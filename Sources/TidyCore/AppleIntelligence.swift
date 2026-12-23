@@ -70,6 +70,7 @@ enum AIRuleAction {
     case keepName
 }
 
+@Generable
 struct AIRule {
     @Guide(description: "The kinds of files the rule covers, from the list given")
     let kinds: [String]

@@ -425,3 +425,27 @@ file is derivable. KEY CORRECTIONS made from this evidence:
   API is `.defaultIsolation(MainActor.self)` (parameter is MainActor.Type?) — fixed,
   pushed (run 42 queued)
 - Probe workflow added to record available Xcodes per image
+
+### Session 7 close-out — CI error trajectory
+| Run | Tree | Errors |
+|---|---|---|
+| 36 (old) | stale root tree, Xcode 16.4 | 4729 |
+| 43 | unified + restructured, Xcode 26.6 | 5291 (more real code surfaced more errors) |
+| 45 | + fix batch A (@Guide labels, Proposal 15 fields, FileDescription/WhyLines moves) + batch B (agent F-1, 29 files) | **1225** (−77%) |
+
+Post-run-45 surgical fixes pushed (run 47+): Classifier.Certainty nested, Vision .quick→.fast,
+SpeechTranscriber preset .default, @Generable restored on AIRule.
+
+REMAINING ERROR CLASSES (for next session, in size order):
+1. NSLock.lock/unlock in async contexts (342) — ReaderHelper/ReadingGuard/HistoryDatabase.
+   Fix pattern: extract critical sections into `nonisolated` sync helper methods (legal there),
+   or lock.withLock { } in sync contexts. The ORIGINAL used plain NSLock fields (fieldmd
+   evidence: FirstAnswer{lock: NSLock}, Streamed{lock}, ReaderHelper, ReadingGuard, MeaningSearch)
+   and compiled under default isolation — so its lock-touching methods were nonisolated/sync.
+2. AppleIntelligence.Status case references losing context (190: unsupported/unavailable/on/off/
+   downloading) — qualify as Status.xxx or AppleIntelligence.Status.xxx at call sites.
+3. UUID? unwraps (76), Int64/Int/Double conversions (76), [String]→String (38) — mechanical.
+4. SearchHit Hashable (40), public-method-internal-type (40) — make types public/Hashable.
+5. AIRule Generable conformance (38) — @Generable attribute re-added; verify macro expansion
+   on Xcode 26.6 next run.
+6. SpeechTranscriber API details — verify preset names against macOS 26 SDK headers on runner.

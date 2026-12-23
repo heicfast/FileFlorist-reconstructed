@@ -111,7 +111,7 @@ public enum SpeechReader {
 
     /// The pieces heard in one file's head, in the locale that understood it.
     static func hear(_ file: AVAudioFile, locale: Locale, seconds: Double) async -> [SpokenPiece]? {
-        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .brief) else { return nil }
+        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .default) else { return nil }
         guard await prepare(locale, transcriber) else { return nil }
         guard await feed(file, to: transcriber, seconds: seconds, stretches: nil) else { return nil }
         do {
@@ -124,7 +124,7 @@ public enum SpeechReader {
 
     /// Per-segment confidences for the head of a file, transcribed in a locale.
     static func confidences(of file: AVAudioFile, locale: Locale, seconds: Double) async throws -> [Double] {
-        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .brief) else { return [] }
+        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .default) else { return [] }
         guard await prepare(locale, transcriber) else { return [] }
         let transcription = try await transcriber.transcribe(audioFileURL: file.url)
         return transcription.segments.map { $0.confidence }
