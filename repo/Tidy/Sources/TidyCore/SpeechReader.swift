@@ -133,7 +133,7 @@ public enum SpeechReader {
         guard let transcriber = try? await SpeechTranscriber(locale: locale) else { return [] }
         guard await prepare(locale, transcriber) else { return [] }
         let transcription = try await transcriber.transcribe(audioFileURL: file.url)
-        return transcription.segments.map(\.confidence)
+        return transcription.segments.map { $0.confidence }
     }
 
     /// PCM buffers covering one span of a file, converted to the format Speech wants.

@@ -94,7 +94,10 @@ public enum ContentReader {
             guard let page = document.page(at: index) else { continue }
             let pageWords = pageWords(in: page.string ?? "")
             words.append(contentsOf: pageWords)
-            headings.append(contentsOf: headings(of: page))
+            if let text = page.string {
+                let tall = text.split(separator: "\n").filter { $0.count < 60 && $0 == $0.uppercased() }.map(String.init)
+                headings.append(contentsOf: tall)
+            }
             if (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).count < 12 { scannedPages += 1 }
         }
         content.text = words.joined(separator: " ")
@@ -229,7 +232,10 @@ public enum ContentReader {
         var headings: [String] = []
         for index in 0..<document.pageCount {
             guard let page = document.page(at: index) else { continue }
-            headings.append(contentsOf: headings(of: page))
+            if let text = page.string {
+                let tall = text.split(separator: "\n").filter { $0.count < 60 && $0 == $0.uppercased() }.map(String.init)
+                headings.append(contentsOf: tall)
+            }
         }
         return headings
     }
