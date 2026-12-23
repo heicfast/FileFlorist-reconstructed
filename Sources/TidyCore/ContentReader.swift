@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import ImageIO
 import PDFKit
 import UniformTypeIdentifiers
 import Vision
@@ -123,7 +124,7 @@ public enum ContentReader {
     static func headings(of page: PDFPage) -> [String] {
         guard let string = page.string else { return [] }
         var found: [String] = []
-        string.enumerateLines { line, _, _, _ in
+        string.enumerateLines { line, _ in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty, trimmed.count < 80 else { return }
             let bare = trimmed.trimmingCharacters(in: CharacterSet(charactersIn: "•‣⁃·▪▫–—*-"))
@@ -152,7 +153,7 @@ public enum ContentReader {
         content.pictureSize = CGSize(width: shot.width, height: shot.height)
         if let look = await bestReading(of: shot, starting: nil) {
             content.text = look.lines.joined(separator: " ")
-            content.imageLabels = Array(look.joinedLabels)
+            content.imageLabels = look.rowLines
         }
         if let faces = await Eyes.faces(in: shot) {
             content.faceCount = faces.count
@@ -173,7 +174,6 @@ public enum ContentReader {
         content.camera = (tiff[kCGImagePropertyTIFFModel] as? String)
             ?? (properties[kCGImagePropertyExifUserComment] as? String)
         content.software = (tiff[kCGImagePropertyTIFFSoftware] as? String)
-            ?? (exif[kCGImagePropertyExifSoftware] as? String)
         if let latitude = gps[kCGImagePropertyGPSLatitude] as? Double,
            let longitude = gps[kCGImagePropertyGPSLongitude] as? Double {
             content.latitude = (gps[kCGImagePropertyGPSLatitudeRef] as? String == "S") ? -latitude : latitude

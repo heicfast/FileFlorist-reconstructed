@@ -28,7 +28,7 @@ public enum Habits {
         var movesPerKind: [FileCategory: Int] = [:]
         for entry in history {
             guard let category = entry.category else { continue }
-            kindOfFile[entry.original] = category
+            kindOfFile[entry.from] = category
             movesPerKind[category, default: 0] += 1
         }
 

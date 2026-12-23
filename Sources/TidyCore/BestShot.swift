@@ -11,7 +11,12 @@ import Vision
 // SimilarPhotos: fields from field metadata
 public struct SimilarPhotos: Codable, Equatable, Sendable {
     public var best: URL
-    public var others: String
+    public var others: [URL]
+
+    public init(best: URL, others: [URL]) {
+        self.best = best
+        self.others = others
+    }
 }
 
 public struct PhotoLook {
@@ -33,12 +38,15 @@ public struct PhotoLook {
 
 public enum BestShot {
 
-    /// The extensions that make a file a photo for picture judging.
-    public static let photoExtensions: [String] = ["jpg", "jpeg", "png", "heic", "tif", "tiff", "raw", "webp"]
+    /// The types that make a loose file a photo, for picture judging.
+    public static let photoTypes: [UTType] = [.jpeg, .png, .heic, .tiff, .rawImage, .webP]
 
     /// Whether a loose file is a photo by type.
     public static func isPhoto(_ url: URL) -> Bool {
-        photoTypes.contains { url.pathExtension.lowercased() == $0.preferredFilenameExtension?.lowercased() }
+        let plain = url.pathExtension.lowercased()
+        if ["jpg", "jpeg", "png", "heic", "tif", "tiff", "raw", "webp"].contains(plain) { return true }
+        guard let type = UTType(filenameExtension: plain) else { return false }
+        return photoTypes.contains { type.conforms(to: $0) }
     }
 
     /// Everything one photo's bytes say: when it was taken, how sharp, how pleasing.
@@ -49,21 +57,28 @@ public enum BestShot {
 
     /// Compute a look from scratch, through Vision, and remember it.
     static func fresh(_ url: URL) async -> PhotoLook {
-        let request = VNGenerateImageAestheticsScoresRequest()
-        let handler = VNImageRequestHandler(url: url, options: [:])
         var score: Float = 0
+        var utility = false
+        var print: FeaturePrintObservation? = nil
+        do {
+            let request = CalculateImageAestheticsScoresRequest()
+            let observation = try await request.perform(on: url, orientation: nil)
+            score = observation.overallScore
+            utility = observation.isUtility
+        } catch {
+            score = 0
+            utility = false
+        }
+        if let held = try? await GenerateImageFeaturePrintRequest().perform(on: url, orientation: nil) {
+            print = held
+        }
         var taken: Date? = nil
         var bytes: Int = 0
-        try? handler.perform([request])
-        if let observation = request.results?.first {
-            score = Float(observation.overallScore)
-            taken = observation.metadata.creationDate.map { Date(timeIntervalSince1970: $0.timeIntervalSince1970) }
-        }
         if let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) {
-            taken = taken ?? (attributes[.creationDate] as? Date)
+            taken = (attributes[.creationDate] as? Date)
             bytes = (attributes[.size] as? Int) ?? 0
         }
-        let look = PhotoLook(url: url, taken: taken, print: nil, score: score, utility: false, bytes: bytes)
+        let look = PhotoLook(url: url, taken: taken, print: print, score: score, utility: utility, bytes: bytes)
         await PhotoLooks.shared.keep(look)
         return look
     }
@@ -82,7 +97,7 @@ public enum BestShot {
     public static func sets(among urls: [URL], limit: Int) async -> [SimilarPhotos] {
         var looks: [PhotoLook] = []
         for url in urls where isPhoto(url) { looks.append(await look(at: url)) }
-        return sets(from: looks).prefix(limit)
+        return Array(sets(from: looks).prefix(limit))
     }
 
     /// Gather matching looks into sets, each keeping its best frame as `best`.
@@ -106,7 +121,7 @@ public enum BestShot {
     /// Whether two frames are near-identical, by feature print distance.
     static func similar(_ a: PhotoLook, _ b: PhotoLook) -> Bool {
         guard let pa = a.print, let pb = b.print else { return true }
-        return pa.distance(to: pb) < 0.05
+        return (try? pa.distance(to: pb)).map { $0 < 0.05 } ?? true
     }
 }
 

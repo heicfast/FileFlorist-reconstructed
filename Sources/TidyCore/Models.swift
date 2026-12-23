@@ -18,17 +18,25 @@ import Vision
 // TidyCore/Profile.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
-/// Where a name came from: what was read, and how it was chosen.
-public enum Reason: Codable, Hashable, Sendable {
-    case written     // words read from inside
-    case seen        // what a picture shows
-    case heard       // what a recording says
-    case taught      // you taught this
-    case rules       // one of your rules
-    case calendar    // calendar occasion
-    case contacts    // contacts birthday
-    case plain       // the file's own name and details
-    case similar     // looked like others
+/// Why File Florist decided something: the kind of reason, and the line it adds.
+public struct Reason: Codable, Hashable, Sendable {
+    public let kind: Kind
+    public let text: String
+
+    public init(kind: Kind, text: String) {
+        self.kind = kind
+        self.text = text
+    }
+
+    /// The kinds of reasons: what was read, shown, heard, or taught.
+    public enum Kind: String, Codable, Hashable, Sendable {
+        case heard
+        case seen
+        case read
+        case from
+        case record
+        case learned
+    }
 }
 
 // MonthUnit: fields from field metadata
@@ -230,39 +238,54 @@ extension FileContent {
     }
 }
 
+/// What a recording sounds like: speech, music, quiet, and other named sounds.
+public struct Soundscape: Codable, Hashable, Sendable {
+    public var speech: Double
+    public var music: Double
+    public var quiet: Double
+    public var others: [String]
+
+    public init(speech: Double = 0, music: Double = 0, quiet: Double = 0, others: [String] = []) {
+        self.speech = speech
+        self.music = music
+        self.quiet = quiet
+        self.others = others
+    }
+}
+
 /// What File Florist could read from inside a file.
-public struct FileContent: Sendable {
-    public var text: String
+public struct FileContent: Codable, Sendable {
+    public var text: String = ""
     public var documentTitle: String?
-    public var imageLabels: [String]
-    public var imageHints: [String]
+    public var imageLabels: [String] = []
+    public var imageHints: [String] = []
     public var pageCount: Int?
     public var duration: Double?
-    public var pictureSize: Double?
-    public var faceCount: Int
-    public var largestFace: Double
+    public var pictureSize: CGSize?
+    public var faceCount: Int = 0
+    public var largestFace: Double = 0
     public var taken: Date?
     public var latitude: Double?
     public var longitude: Double?
-    public var scanned: Bool
-    public var headings: [String]
+    public var scanned: Bool = false
+    public var headings: [String] = []
     public var sender: String?
     public var locked: Bool?
     public var paper: Bool?
     public var pageKind: String?
     public var pageKindProbability: Double?
-    public var codes: [PrintedCode]
-    public var wordsMissed: Int?
-    public var speechUnclear: String?
-    public var unopenable: Bool
-    public var spoken: [SpokenPiece]
-    public var heard: String?
-    public var heardAll: Bool
-    public var sounds: [String]?
-    public var goodFrames: [Double]
-    public var stillness: Double?
-    public var chapters: [String]
-    public var subtitles: [String]
+    public var codes: [PrintedCode]?
+    public var wordsMissed: Bool = false
+    public var speechUnclear: Bool?
+    public var unopenable: Bool?
+    public var spoken: [SpokenPiece] = []
+    public var heard: Bool = false
+    public var heardAll: Bool = false
+    public var sounds: Soundscape?
+    public var goodFrames: [Double] = []
+    public var stillness: Double = 0
+    public var chapters: [String] = []
+    public var subtitles: String = ""
     public var note: String?
     public var artist: String?
     public var camera: String?
@@ -289,8 +312,10 @@ public struct Proposal: Sendable, Identifiable {
 
     public var id: URL { original }
 
-    public enum Source: Equatable, Sendable {
-        case appleIntelligence, basicRules, unchanged
+    public enum Source: String, Equatable, Sendable {
+        case appleIntelligence
+        case basicRules
+        case unchanged
     }
 
     public init(original: URL, newName: String, destinationFolder: URL? = nil,
@@ -385,14 +410,26 @@ public struct TidySettings: Equatable, Sendable {
     public enum Separator: String, Codable, CaseIterable, Sendable {
         case space, dash, underscore
     }
+
+    /// The folder name you gave this kind, if you gave one.
+    public func folderName(for category: FileCategory) -> String? {
+        folderNames[category.rawValue]
+    }
 }
 
 
 
 /// What can go wrong while sorting.
-public enum TidyError: Error, Equatable, Sendable {
-    case missing
+public enum TidyError: Error, Equatable, LocalizedError, Sendable {
+    case missing(URL)
     case timedOut
+
+    public var errorDescription: String? {
+        switch self {
+        case .missing: "The file wasn't where File Florist left it."
+        case .timedOut: "File Florist ran out of time waiting for Apple Intelligence."
+        }
+    }
 }
 
 public struct FileDescription: Equatable, Sendable {

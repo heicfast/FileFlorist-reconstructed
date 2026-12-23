@@ -173,7 +173,7 @@ public final class AnswerBook {
 /// Judge that turns a model answer into a `Judgement`, with confidence.
 public enum ModelJudge {
     /// Judge a file with the model, keyed by lessons already learned.
-    public static func judge(_ facts: FileFacts, _ content: FileContent, wantsName: Bool, lessons: Lessons) async throws -> Judgement? {
+    public static func judge(_ facts: FileFacts, _ content: FileContent, wantsName: Bool, lessons: Lessons) async -> Judgement? {
         // Confidence model gates the answer (ConfidenceRules coreml evidence)
         nil
     }

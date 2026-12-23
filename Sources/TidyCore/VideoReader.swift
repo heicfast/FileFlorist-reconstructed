@@ -2,42 +2,37 @@ import Foundation
 import AVFoundation
 import CoreGraphics
 import CoreImage
-import CoreLocation
 import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-// TidyCore/BestShot.swift — which photo of a burst is the one to keep
-// TidyCore/VideoReader.swift — what a video shows, says, and where it was taken
-
-/// What one frame of video showed when looked at closely.
-public struct FrameLook: Sendable {
-    public var close: Bool
-    public var lines: [String]?
-    public var labels: [String]
-    public var faces: [Double]
-
-    public init(close: Bool, lines: [String]?, labels: [String], faces: [Double]) {
-        self.close = close
-        self.lines = lines
-        self.labels = labels
-        self.faces = faces
-    }
-}
-
-extension CGImage {
-    /// A CGImage from a pixel buffer, for frames that came out of a reader.
-    init?(pixel buffer: CVPixelBuffer) {
-        guard let image = CIContext().createCGImage(CIImage(cvPixelBuffer: buffer), from: CIImage(cvPixelBuffer: buffer).extent) else { return nil }
-        self = image
-    }
-}
-
-enum FramePicker {
-    static func pick(from: [Double], every: Double) -> [Double] { [] }
-}
+// TidyCore/VideoReader.swift — what a video shows, says, and where it was taken.
+// Evidence: demangled symbols (read/look(at:seconds:)/unopenable/subtitles(of:)/
+// readRecord(of:into:)/frames(of:at:longestSide:)/lookClosely(at:close:),
+// nested FrameLook {close, lines, labels, faces} and Frame {sample, image}).
 
 public enum VideoReader {
+
+    /// What one frame of video showed when looked at closely.
+    struct FrameLook: Sendable {
+        let close: Bool
+        let lines: [String]?
+        let labels: [String]
+        let faces: [Double]
+
+        nonisolated init(close: Bool, lines: [String]?, labels: [String], faces: [Double]) {
+            self.close = close
+            self.lines = lines
+            self.labels = labels
+            self.faces = faces
+        }
+    }
+
+    /// One frame pulled out of a video, with the sample it came from.
+    struct Frame {
+        let sample: FramePicker.Sample
+        let image: CGImage
+    }
 
     /// Camera names in metadata, like "iPhone 15 Pro" or "X100V".
     static let cameraNamePattern = "^(?:Apple )?iPhone|iPad|GoPro|DJI|Canon|NIKON|SONY|FUJIFILM|X100V|RaspberryPi"
@@ -56,13 +51,14 @@ public enum VideoReader {
         }
         var content = await look(at: asset, seconds: seconds)
         content.duration = seconds
-        if let where_ = try? await whereTaken(asset) {
-            content.taken = where_.taken
-            content.latitude = where_.latitude
-            content.longitude = where_.longitude
+        if let place = try? await whereTaken(asset) {
+            content.taken = place.taken
+            content.latitude = place.latitude
+            content.longitude = place.longitude
         }
         if let maker = try? await camera(of: asset) { content.camera = maker }
         if let tool = try? await software(of: asset) { content.software = tool }
+        await readRecord(of: asset, into: &content)
         return content
     }
 
@@ -72,10 +68,11 @@ public enum VideoReader {
         let looks = await withTaskGroup(of: (Int, FrameLook).self) { group in
             for (index, mark) in marks.enumerated() {
                 group.addTask {
-                    let frame = await frame(at: mark, from: asset) ?? await frame(at: mark, from: asset)
-                    guard let shot = frame else { return (index, FrameLook(close: false, lines: nil, labels: [], faces: [])) }
+                    guard let shot = await frame(at: mark, from: asset) else {
+                        return (index, FrameLook(close: false, lines: nil, labels: [], faces: []))
+                    }
                     return (index, await lookClosely(at: shot, close: false))
-            }
+                }
             }
             var looks = Array(repeating: FrameLook(close: false, lines: nil, labels: [], faces: []), count: marks.count)
             for await (index, look) in group { looks[index] = look }
@@ -94,18 +91,38 @@ public enum VideoReader {
         FileContent()
     }
 
+    /// The words spoken in a video, from its own subtitle track.
+    static func subtitles(of asset: AVURLAsset) async -> String {
+        ""
+    }
+
+    /// The sound of a video — speech, music, quiet — read into the content.
+    static func readRecord(of asset: AVURLAsset, into content: inout FileContent) async {
+    }
+
+    /// Frames of a video at named moments, scaled so no side beats the longest.
+    static func frames(of url: URL, at moments: [Double], longestSide: CGFloat) async -> [CGImage] {
+        let asset = AVURLAsset(url: url)
+        var out: [CGImage] = []
+        for moment in moments {
+            if let shot = await frame(at: moment, from: asset) {
+                out.append(shot)
+            }
+        }
+        return out
+    }
+
     /// What one frame shows: its labels, faces, and printed lines.
     static func lookClosely(at image: CGImage, close: Bool) async -> FrameLook {
-        let labels = await Vision.labels(in: image, close: close) ?? []
-        let faces = await Vision.faces(in: image) ?? []
-        let lines = close ? await Vision.lines(in: image) : nil
+        let labels = await labels(in: image, close: close) ?? []
+        let faces = await faces(in: image) ?? []
+        let lines = close ? await lines(in: image) : nil
         return FrameLook(close: close, lines: lines, labels: labels.map { $0 }, faces: faces)
     }
 
     /// One frame at a moment of an asset, decoded through AVAssetReader.
     static func frame(at seconds: Double, from asset: AVURLAsset) async -> CGImage? {
         guard let track = try? await asset.loadTracks(withMediaType: .video).first else { return nil }
-        guard let size = try? await track.load(.naturalSize) else { return nil }
         guard let reader = try? AVAssetReader(asset: asset) else { return nil }
         reader.timeRange = CMTimeRange(start: CMTime(seconds: seconds, preferredTimescale: 600), duration: CMTime(seconds: 0.01, preferredTimescale: 600))
         guard let output = AVAssetReaderVideoCompositionOutput(videoTracks: [track], videoSettings: [
@@ -120,14 +137,16 @@ public enum VideoReader {
 
     /// A CGImage from one sample buffer, flipped the way video frames come.
     static func imageFrom(_ sample: CMSampleBuffer) -> CGImage? {
-        guard let pixels = CMSampleBufferGetImageBuffer(sample) as? CVPixelBuffer else { return nil }
-        return CGImage(pixel: pixels)
+        guard let pixels = CMSampleBufferGetImageBuffer(sample) else { return nil }
+        let ciImage = CIImage(cvPixelBuffer: pixels)
+        guard let image = CIContext().createCGImage(ciImage, from: ciImage.extent) else { return nil }
+        return image
     }
 
     /// Where and when a video was taken, from its metadata items.
     static func whereTaken(_ asset: AVURLAsset) async throws -> (taken: Date?, latitude: Double?, longitude: Double?) {
         let items = (try? await asset.load(.metadata)) ?? []
-        guard let text = items.first?.stringValue ?? items.first?.dataValue.map({ String(data: $0, encoding: .ascii) }) else {
+        guard let text = items.first?.stringValue ?? items.first?.dataValue.flatMap({ String(data: $0, encoding: .ascii) }) else {
             return (nil, nil, nil)
         }
         return (nil, parse(latitudeFrom: text), parse(longitudeFrom: text))
@@ -159,9 +178,9 @@ public enum VideoReader {
         let matches = pieces.ranges(of: #"[+-]\d+\.\d+"#)
         return matches.count > 1 ? Double(pieces[matches[1]]) : nil
     }
-}
 
-extension Vision {
+    // MARK: - The Vision passes, on one frame
+
     /// What a frame shows, as classified labels with their confidences.
     static func labels(in image: CGImage, close: Bool) async -> [(name: String, confidence: Float)]? {
         let request = VNClassifyImageRequest()

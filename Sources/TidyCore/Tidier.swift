@@ -106,11 +106,11 @@ public struct Tidier {
     }
 
     /// The order to read files in: the ones that are cheapest and surest first.
-    public static func readingOrder(_ urls: [URL]) -> [(url: URL, cost: Int, date: Date)] {
-        urls.compactMap { url in
-            guard let facts = try? FileManager.default.attributesOfItem(atPath: url.path) else { return nil }
-            let date = (facts[.creationDate] as? Date) ?? .distantPast
-            let size = (facts[.size] as? Int) ?? 0
+    public static func readingOrder(_ urls: [URL]) -> [URL] {
+        urls.map { url -> (url: URL, cost: Int, date: Date) in
+            let facts = try? FileManager.default.attributesOfItem(atPath: url.path)
+            let date = (facts?[.creationDate] as? Date) ?? .distantPast
+            let size = (facts?[.size] as? Int) ?? 0
             let plain = url.pathExtension.lowercased()
             var cost = Weights.current.pdf
             if ["jpg", "jpeg", "png", "heic", "tiff"].contains(plain) { cost = Weights.current.picture }
@@ -120,7 +120,7 @@ public struct Tidier {
             return (url: url, cost: cost, date: date)
         }
         .sorted { $0.cost != $1.cost ? $0.cost < $1.cost : $0.date < $1.date }
-        .map { $0 }
+        .map(\.url)
     }
 
     // MARK: - Kinds, known documents, moments
@@ -173,7 +173,7 @@ public struct Tidier {
         if modelReady {
             judged = await AnswerBook.shared.answer(
                 for: AnswerBook.key(facts, content, wantsName: wantsName(facts))) {
-                try? await ModelJudge.judge(facts, content, wantsName: wantsName(facts), lessons: lessons)
+                await ModelJudge.judge(facts, content, wantsName: wantsName(facts), lessons: lessons)
             }
         }
         return build(facts, content, judged: judged, folder: folder)
@@ -237,40 +237,35 @@ public struct Tidier {
         let destination = folder.appendingPathComponent("Duplicates", isDirectory: true)
         return Proposal(original: url, newName: name, destinationFolder: destination,
                         category: .other, summary: "Copy of another file",
-                        source: .similar, sure: true,
-                        why: [WhyLines(heading: "Same file", lines: ["Identical to \(other.lastPathComponent)"])],
+                        source: .basicRules, sure: true,
+                        why: [Reason(kind: .from, text: "Identical to \(other.lastPathComponent)")],
                         doubts: [])
     }
 
     /// The proposal to make from what a file is and what it said, without asking anything more.
     public func build(_ facts: FileFacts, _ content: FileContent,
                       judged: Judgement?, folder: URL) -> Proposal {
-        let category = judged?.category ?? Self.known(facts, content)?.category ?? Self.certainKind(facts, content) ?? .other
-        var name = judged?.title ?? Self.known(facts, content)?.title ?? facts.baseName
+        let known = Self.known(facts, content)
+        let category = judged?.category ?? known?.category ?? Self.certainKind(facts, content) ?? .other
+        var name = judged?.title ?? known?.title ?? facts.baseName
         if wantsName(facts), name == facts.baseName {
             name = facts.baseName
         }
-        let date = printedDate(judged?.date, content, category: category)
+        let date = Self.printedDate(judged?.date, content, category: category)
         _ = date
         let place = destination(for: category, in: folder, theme: judged?.theme, kind: judged?.videoKind)
-        var why: [WhyLines] = []
-        if !content.text.isEmpty {
-            why.append(WhyLines(heading: "What it says",
-                                 lines: content.text.split(separator: "\n").prefix(3).map(String.init)))
-        }
-        if !content.imageLabels.isEmpty {
-            why.append(WhyLines(heading: "What it shows", lines: content.imageLabels))
-        }
+        let taught = lessons.taught.first(where: { $0.category == category })?.word
+        let why = Self.reasons(facts, content, judged: judged, taught: taught)
         var doubts: [String] = []
         if Self.wordsDisagree(with: judged, facts, content) { doubts.append("Its name says one thing, its words another") }
         Self.trace?.note("\(facts.name) — \(category.label)")
         if let judged {
-            Self.trace?.note("Model said \(judged.category.label)")
+            Self.trace?.note("Model said \(judged.category?.label ?? category.label)")
             Self.trace?.keepSignals([category.label: judged.saw ? 1 : 0.5])
         }
         return Proposal(original: facts.url, newName: name, destinationFolder: place,
                         category: category, summary: judged?.summary ?? name,
-                        source: reason(content), sure: judged?.saw ?? false,
+                        source: judged != nil ? .appleIntelligence : .basicRules, sure: judged?.saw ?? false,
                         why: why, doubts: doubts)
     }
 
@@ -316,7 +311,7 @@ public struct Tidier {
         guard settings.renameFiles else { return false }
         guard settings.onlyUnclearNames else { return true }
         let lowered = facts.baseName.lowercased()
-        if vagueNameWords.contains(lowered) { return true }
+        if Self.vagueNameWords.contains(lowered) { return true }
         let digits = lowered.filter(\.isNumber).count
         return digits > 2
     }
@@ -338,50 +333,39 @@ public struct Tidier {
 
     // MARK: - Private
 
-    /// Where a name came from, from what was read.
-    func reason(_ content: FileContent) -> Reason {
-        if !content.text.isEmpty { return .written }
-        if !content.imageLabels.isEmpty { return .seen }
-        if content.duration != nil { return .heard }
-        return .plain
+    /// The lines that explain a proposal: what was read, shown, heard, or taught.
+    static func reasons(_ facts: FileFacts, _ content: FileContent,
+                        judged: Judgement?, taught: String?) -> [Reason] {
+        var why: [Reason] = []
+        if !content.text.isEmpty {
+            let lines = content.text.split(separator: "\n").prefix(3).map(String.init)
+            why.append(contentsOf: lines.map { Reason(kind: .read, text: $0) })
+        }
+        if !content.imageLabels.isEmpty {
+            why.append(Reason(kind: .seen, text: content.imageLabels.joined(separator: ", ")))
+        }
+        if let heard = content.spoken.first?.text, content.heard, !heard.isEmpty {
+            why.append(Reason(kind: .heard, text: heard))
+        }
+        if let taught, !taught.isEmpty {
+            why.append(Reason(kind: .record, text: taught))
+        }
+        if why.isEmpty {
+            why.append(Reason(kind: .from, text: facts.name))
+        }
+        return why
     }
 }
 
-public final class Trace: Codable, Equatable, Sendable {
-    public let lock: NSLock
-    public let noted: [String]
-    public let answered: String
-    public let kept: [String: Double]?
-    public init(lock: NSLock, noted: [String], answered: String, kept: [String: Double]?) {
-        self.lock = lock
-        self.noted = noted
-        self.answered = answered
-        self.kept = kept
-    }
-}
+/// One first answer at a time: the ask in flight, and whether it has landed.
+public final class FirstAnswer: @unchecked Sendable {
+    let lock = NSLock()
+    var continuation: CheckedContinuation<Proposal, Never>?
+    var answered: Bool
 
-struct ModelAnswer: Codable, Equatable {
-    var judged: Judgement?
-    var said: FileCategory?
-    var sure: Bool
-    init(judged: Judgement? = nil, said: FileCategory? = nil, sure: Bool = false) {
-        self.judged = judged
-        self.said = said
-        self.sure = sure
+    public init() {
+        self.answered = false
     }
-}
-
-final class Replay: @unchecked Sendable {
-    var answer: ModelAnswer?
-    var modelOn: Bool
-    init(_ answer: ModelAnswer?, modelOn: Bool) {
-        self.answer = answer
-        self.modelOn = modelOn
-    }
-}
-
-enum Duplicates {
-    static func gather(_ urls: [URL], at: URL?) async -> [[SortedFile]] { [] }
 }
 
 

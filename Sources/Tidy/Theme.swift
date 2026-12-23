@@ -1,18 +1,16 @@
+// Tidy/Theme.swift — the colour scheme face of the app
+// Evidence: Tidy/Theme.o exists in the original build; the pool shows a
+// small private view here backed by _scheme: Environment<ColorScheme>.
 import SwiftUI
+import TidyCore
 
-// Tidy/Theme.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+/// Tints that follow the system scheme, for petals and paper alike.
+struct SchemeTint: View {
+    @Environment(\.colorScheme) private var _scheme
 
-enum Theme: String, CaseIterable {
-    case people
-    case food
-    case travel
-    case nature
-    case animals
-    case style
-    case spaces
-    case sport
-    case music
-    case work
-    case text
+    var body: some View {
+        Rectangle()
+            .fill(_scheme == .dark ? AnyShapeStyle(Color.black.opacity(0.6)) : AnyShapeStyle(Color.white.opacity(0.6)))
+            .ignoresSafeArea()
+    }
 }

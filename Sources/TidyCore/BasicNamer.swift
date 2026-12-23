@@ -93,8 +93,9 @@ public enum BasicNamer {
             if let artist = content.artist, !artist.isEmpty {
                 title = artist
                 settled = true
-            } else if let heard = content.heard, !heard.isEmpty {
+            } else if content.heard, !content.spoken.isEmpty {
                 // the first words that could name it, minus the little filler
+                let heard = content.spoken.map(\.text).joined(separator: " ")
                 let naming: (Substring) -> String? = { word in word.count >= 3 ? String(word) : nil }
                 title = shorten(heard.split(whereSeparator: \.isWhitespace).compactMap(naming).joined(separator: " "))
                 settled = true

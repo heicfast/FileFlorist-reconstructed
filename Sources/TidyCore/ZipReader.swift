@@ -8,12 +8,12 @@ public struct ZipReader {
     /// One entry of a zip's central directory.
     public struct Entry: Sendable {
         public let name: String
-        public let method: Int
+        public let method: UInt16
         public let compressedSize: Int
         public let size: Int
         public let localOffset: Int
 
-        public init(name: String, method: Int, compressedSize: Int, size: Int, localOffset: Int) {
+        public init(name: String, method: UInt16, compressedSize: Int, size: Int, localOffset: Int) {
             self.name = name
             self.method = method
             self.compressedSize = compressedSize
@@ -52,14 +52,14 @@ public struct ZipReader {
         guard entry.localOffset + 30 < local else { return nil }
         let start = data.startIndex + entry.localOffset
         guard data[start..<data.index(start, offsetBy: 4)] == Data([0x50, 0x4B, 0x03, 0x04]) else { return nil }
-        let nameLength = Int(u16(data, entry.localOffset + 26))
-        let extraLength = Int(u16(data, entry.localOffset + 28))
+        let nameLength = Int(Self.u16(data, entry.localOffset + 26))
+        let extraLength = Int(Self.u16(data, entry.localOffset + 28))
         let body = entry.localOffset + 30 + nameLength + extraLength
         guard body + entry.compressedSize <= data.count else { return nil }
         let blob = data.subdata(in: data.startIndex + body..<(data.startIndex + body + entry.compressedSize))
         guard entry.size > 0 else { return nil }
         switch entry.method {
-        case 0: return blob == Data() ? blob : blob
+        case 0: return blob
         case 8: return ZipReader.inflate(blob, size: entry.size)
         default: return nil
         }
@@ -72,7 +72,7 @@ public struct ZipReader {
         var cursor = end.directoryOffset
         for _ in 0..<end.count {
             guard cursor + 46 < data.count, u32(data, cursor) == 0x02014b50 else { break }
-            let method = Int(u16(data, cursor + 10))
+            let method = u16(data, cursor + 10)
             let compressedSize = Int(u32(data, cursor + 20))
             let size = Int(u32(data, cursor + 24))
             let nameLength = Int(u16(data, cursor + 28))
@@ -106,15 +106,14 @@ public struct ZipReader {
     /// Inflate deflated bytes to a given size, through Apple's Compression library.
     static func inflate(_ input: Data, size: Int) -> Data? {
         guard size > 0, !input.isEmpty else { return nil }
-        let output = NSDataManager.data(size: size)
+        var output = NSDataManager.data(size: size)
         let written = output.withUnsafeMutableBytes { raw -> Int? in
             input.withUnsafeBytes { (source: UnsafeRawBufferPointer) -> Int? in
-                let status = source.baseAddress.map { from in
-                    compression_decode_buffer(raw.bindMemory(to: UInt8.self).baseAddress!, size,
-                                              from, input.count,
-                                              nil, COMPRESSION_ZLIB)
-                }
-                return status
+                guard let from = source.baseAddress, let into = raw.bindMemory(to: UInt8.self).baseAddress else { return nil }
+                let status = compression_decode_buffer(into, size,
+                                                       from, input.count,
+                                                       nil, COMPRESSION_ZLIB)
+                return Int(status)
             }
         }
         guard let count = written, count > 0 else { return nil }
@@ -125,15 +124,20 @@ public struct ZipReader {
     static func u32(_ data: Data, _ offset: Int) -> UInt32 {
         let start = data.startIndex + offset
         guard offset + 4 <= data.count else { return 0 }
-        return data[start] | data[data.index(start, offsetBy: 1)] << 8
-             | data[data.index(start, offsetBy: 2)] << 16 | data[data.index(start, offsetBy: 3)] << 24
+        let b0 = UInt32(data[start])
+        let b1 = UInt32(data[data.index(start, offsetBy: 1)])
+        let b2 = UInt32(data[data.index(start, offsetBy: 2)])
+        let b3 = UInt32(data[data.index(start, offsetBy: 3)])
+        return b0 | b1 << 8 | b2 << 16 | b3 << 24
     }
 
     /// A little-endian 16-bit word at an offset, straight from raw bytes.
     static func u16(_ data: Data, _ offset: Int) -> UInt16 {
         let start = data.startIndex + offset
         guard offset + 2 <= data.count else { return 0 }
-        return data[start] | data[data.index(start, offsetBy: 1)] << 8
+        let b0 = UInt16(data[start])
+        let b1 = UInt16(data[data.index(start, offsetBy: 1)])
+        return b0 | b1 << 8
     }
 }
 

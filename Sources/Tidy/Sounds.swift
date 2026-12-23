@@ -1,7 +1,9 @@
 import SwiftUI
 
-// Tidy/Sounds.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/Sounds.swift — the app's own sounds: mallet, glass and water voices.
+// (Soundscape itself lives in TidyCore/Models.swift, per the .o evidence.)
+// Evidence: Tidy.SoundVoice mallet/glass/water; Tidy.Sounds.Cue
+// brush/land/seal/chime/undo/attention.
 
 enum SoundVoice: String, CaseIterable {
     case mallet
@@ -9,19 +11,16 @@ enum SoundVoice: String, CaseIterable {
     case water
 }
 
-struct Soundscape: Equatable {
-    let speech: Double
-    let music: Double
-    let quiet: Double
-    let others: String
-    init(speech: Double, music: Double, quiet: Double, others: String) {
-        speech = speech
-        music = music
-        quiet = quiet
-        others = others
-    }
-}
-
 enum Sounds {
+    /// When a sound plays.
+    enum Cue {
+        case brush
+        case land
+        case seal
+        case chime
+        case undo
+        case attention
+    }
+
     static func play(_ cue: Cue) {}
 }

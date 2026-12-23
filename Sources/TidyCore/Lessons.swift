@@ -102,35 +102,3 @@ public struct Lessons: Codable, Equatable, Sendable {
     }
 }
 
-public struct Renamed: Codable, Equatable {
-    public var category: FileCategory
-    public var suggested: String
-    public var chosen: String
-    public init(category: FileCategory, suggested: String, chosen: String) {
-        self.category = category
-        self.suggested = suggested
-        self.chosen = chosen
-    }
-}
-
-public struct Placed: Codable, Equatable {
-    public var word: String
-    public var category: FileCategory
-    public var folder: String
-    public init(word: String, category: FileCategory, folder: String) {
-        self.word = word
-        self.category = category
-        self.folder = folder
-    }
-}
-
-public struct Taught: Codable, Equatable {
-    public var word: String
-    public var category: FileCategory
-    public var times: Int?
-    public init(word: String, category: FileCategory, times: Int? = nil) {
-        self.word = word
-        self.category = category
-        self.times = times
-    }
-}

@@ -78,7 +78,7 @@ public enum PDFSplitter {
         let title = words.prefix(80)
         _ = title
         if let s = detector.string {
-            _ = detector.tag(at: s.startIndex, unit: .paragraph)
+            _ = detector.tag(at: s.startIndex, unit: .paragraph, scheme: .lexicalClass)
         }
         let first = previous.split(separator: "\n").last ?? Substring(previous)
         let again = words.split(separator: "\n").first ?? Substring(words)

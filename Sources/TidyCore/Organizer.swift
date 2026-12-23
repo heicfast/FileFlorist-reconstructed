@@ -1,35 +1,7 @@
 import Foundation
 
-// TidyCore/Models.swift — data structures reconstructed from field metadata
 // TidyCore/Organizer.swift — carrying out what a proposal says, and putting it back
-
-/// A history entry for one change, as written to the SQLite store.
-public struct HistoryEntry: Codable, Identifiable, Sendable, Hashable {
-    public var id: Int64
-    public var date: Date
-    public var original: URL
-    public var renamed: URL?
-    public var category: FileCategory?
-    public var names: [String]
-    public var summary: String
-
-    public init(id: Int64 = 0, date: Date, original: URL, renamed: URL?,
-                category: FileCategory?, names: [String], summary: String) {
-        self.id = id
-        self.date = date
-        self.original = original
-        self.renamed = renamed
-        self.category = category
-        self.names = names
-        self.summary = summary
-    }
-}
-
-// HistoryStore: fields from field metadata
-public struct HistoryStore: Codable, Equatable, Sendable {
-    public var fileURL: URL
-    public var database: String
-}
+// (HistoryEntry and HistoryStore live in HistoryDatabase.swift, per the .o evidence.)
 
 /// Does the moving and naming, and writes the history entry that undoes it.
 public enum Organizer {
@@ -58,17 +30,42 @@ public enum Organizer {
             try? manager.createDirectory(at: destination, withIntermediateDirectories: true)
             let target = destination.appendingPathComponent(proposal.newName)
             guard !manager.fileExists(atPath: target.path) else { throw Trouble.occupied }
-            try manager.moveItem(at: original, to: target)
+            try move(original, to: target)
             final = target
         } else if proposal.newName != original.lastPathComponent {
             let target = original.deletingLastPathComponent().appendingPathComponent(proposal.newName)
             guard !manager.fileExists(atPath: target.path) else { throw Trouble.occupied }
-            try manager.moveItem(at: original, to: target)
+            try move(original, to: target)
             final = target
         }
-        return HistoryEntry(date: Date(), original: original, renamed: final,
-                            category: proposal.category, names: [proposal.newName],
-                            summary: proposal.summary)
+        let (fileID, device) = identity(of: final)
+        return HistoryEntry(batch: batch, date: Date(), from: original, to: final,
+                            tag: proposal.rule,
+                            noted: settings.notesForSpotlight ? true : nil,
+                            summary: proposal.summary, category: proposal.category,
+                            amount: proposal.amount, fileID: fileID, device: device)
+    }
+
+    /// Move a file, copying across drives where a plain move would fail.
+    static func move(_ url: URL, to target: URL) throws {
+        let manager = FileManager.default
+        if onSameDrive(url, target) {
+            try manager.moveItem(at: url, to: target)
+        } else {
+            try copyThenRemove(url, to: target)
+        }
+    }
+
+    /// Copy a file across drives, then drop the original once the copy has landed.
+    static func copyThenRemove(_ url: URL, to target: URL) throws {
+        let manager = FileManager.default
+        try manager.copyItem(at: url, to: target)
+        try? manager.removeItem(at: url)
+    }
+
+    /// Whether two paths sit on the same drive, where moves are cheap.
+    static func onSameDrive(_ first: URL, _ second: URL) -> Bool {
+        identity(of: first).1 == identity(of: second).1
     }
 
     /// The pair that says a file is the same file, even under a new name: id and volume.
@@ -89,27 +86,26 @@ public enum Organizer {
     /// Put a file back where it was, under the name it had. Returns where it is now.
     public static func undo(_ entry: HistoryEntry) throws -> URL {
         let manager = FileManager.default
-        guard let renamed = entry.renamed else {
-            guard manager.fileExists(atPath: entry.original.path) else { throw Trouble.missing }
-            return entry.original
+        guard manager.fileExists(atPath: entry.to.path) else {
+            guard manager.fileExists(atPath: entry.from.path) else { throw Trouble.missing }
+            return entry.from
         }
-        guard manager.fileExists(atPath: renamed.path) else { throw Trouble.missing }
-        try manager.createDirectory(at: entry.original.deletingLastPathComponent(),
+        try manager.createDirectory(at: entry.from.deletingLastPathComponent(),
                                     withIntermediateDirectories: true)
-        var target = entry.original
+        var target = entry.from
         if manager.fileExists(atPath: target.path) {
             target = target.deletingLastPathComponent()
                 .appendingPathComponent("Restored " + target.lastPathComponent)
         }
-        try manager.moveItem(at: renamed, to: target)
+        try move(entry.to, to: target)
         return target
     }
 
     /// Where the file a history entry is about sits now, if it is still around.
     public static func whereIsNow(_ entry: HistoryEntry) -> URL? {
         let manager = FileManager.default
-        if let renamed = entry.renamed, manager.fileExists(atPath: renamed.path) { return renamed }
-        if manager.fileExists(atPath: entry.original.path) { return entry.original }
+        if manager.fileExists(atPath: entry.to.path) { return entry.to }
+        if manager.fileExists(atPath: entry.from.path) { return entry.from }
         return nil
     }
 }

@@ -81,8 +81,8 @@ public struct Rule: Codable, Identifiable, Hashable {
         if !kinds.isEmpty, !kinds.contains(category) { return false }
         for word in words where !lowered.contains(word.lowercased()) { return false }
         if !extensions.isEmpty {
-            let plain = fileExtension.lowercased()
-            let plain = plain.hasPrefix(".") ? String(plain.dropFirst()) : plain
+            var plain = fileExtension.lowercased()
+            if plain.hasPrefix(".") { plain = String(plain.dropFirst()) }
             if !extensions.contains(where: { $0.lowercased() == plain }) { return false }
         }
         if !places.isEmpty {
@@ -97,18 +97,18 @@ public struct Rule: Codable, Identifiable, Hashable {
         var changed = proposal
         switch action {
         case .moveTo:
-            let destination = folder.appendingPathComponent(folder.isEmpty ? "Work" : folder, isDirectory: true)
-            changed.destinationFolder = destination
-            changed.source = .rules
-            changed.why.append(WhyLines(heading: "Your rule", lines: [text]))
+            let place = self.folder.isEmpty ? "Work" : self.folder
+            changed.destinationFolder = folder.appendingPathComponent(place, isDirectory: true)
+            changed.source = .basicRules
+            changed.why.append(Reason(kind: .learned, text: text))
         case .leaveAlone:
             changed.destinationFolder = nil
             changed.sure = false
             changed.doubts.append(text)
         case .keepName:
             changed.newName = proposal.original.lastPathComponent
-            changed.source = .rules
-            changed.why.append(WhyLines(heading: "Your rule", lines: [text]))
+            changed.source = .basicRules
+            changed.why.append(Reason(kind: .learned, text: text))
         }
         return changed
     }

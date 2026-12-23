@@ -110,7 +110,7 @@ public enum PictureTitle {
             if let held = whole(line) { return held }
         }
         // The printed codes carry references of their own.
-        for code in content.codes {
+        for code in content.codes ?? [] {
             if let reference = code.reference, !reference.isEmpty { return reference }
         }
         return nil
@@ -235,21 +235,24 @@ public enum PictureTitle {
                   "river", "lake", "ocean", "sky", "park", "garden", "leaf", "snow"],
         .food: ["food", "meal", "dinner", "lunch", "breakfast", "coffee", "cake",
                 "restaurant", "menu", "recipe", "pizza", "sushi", "kitchen", "baking"],
-        .family: ["family", "mom", "dad", "baby", "wedding", "birthday", "grandma",
-                  "grandpa", "kids", "home", "brother", "sister"],
+        .people: ["people", "family", "mom", "dad", "baby", "wedding", "birthday",
+                  "grandma", "grandpa", "kids", "home", "brother", "sister", "friend"],
         .animals: ["dog", "cat", "bird", "horse", "animal", "puppy", "kitten", "zoo",
                    "fish", "rabbit", "pet"],
         .travel: ["flight", "airport", "hotel", "passport", "ticket", "trip", "travel",
                   "boarding", "train", "map", "vacation", "holiday", "itinerary"],
+        .style: ["outfit", "fashion", "dress", "shirt", "shoes", "style", "wardrobe",
+                 "jewellery", "jewelry", "makeup", "haircut"],
+        .spaces: ["room", "kitchen", "living", "bedroom", "house", "office", "studio",
+                  "interior", "balcony", "garden", "building", "apartment"],
+        .sport: ["football", "soccer", "tennis", "cricket", "basketball", "match",
+                 "game", "score", "goal", "stadium", "run", "gym", "race"],
         .music: ["music", "song", "concert", "guitar", "piano", "album", "playlist",
                  "band", "singer", "spotify", "vinyl"],
         .work: ["meeting", "invoice", "report", "project", "email", "presentation",
                 "spreadsheet", "document", "contract", "office", "code", "server"],
-        .party: ["party", "celebration", "wedding", "festival", "fireworks", "concert",
-                 "birthday", "drinks", "toast"],
-        .sport: ["football", "soccer", "tennis", "cricket", "basketball", "match",
-                 "game", "score", "goal", "stadium", "run", "gym", "race"],
-        .sports: ["sports", "match", "league", "team", "tournament", "cup"]
+        .text: ["screenshot", "note", "message", "chat", "reply", "form", "letter",
+                "certificate", "card", "slide", "page"]
     ]
 
     /// The kind a line names outright: "INVOICE", "Boarding Pass".
@@ -324,7 +327,7 @@ public enum PictureTitle {
             return "screenshot"
         }
         if let named = content.headings.compactMap({ kindNamed(in: $0) }).first { return named }
-        if !content.codes.isEmpty { return "document" }
+        if !(content.codes ?? []).isEmpty { return "document" }
         return nil
     }
 

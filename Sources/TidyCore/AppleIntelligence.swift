@@ -7,25 +7,60 @@ import FoundationModels
 // TidyCore/ModelHealth.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + demangled symbols (Apple Intelligence readiness)
 
-public final class Lane: @unchecked Sendable {
-    public var free: Int
-    public var waiting: [String]
+/// One ask at a time, so the Mac stays responsive: a counting lane of width one.
+public actor Lane {
+    var free: Int
+    var waiting: [CheckedContinuation<(), Never>] = []
 
-    public init(free: Int = 0, waiting: [String] = []) {
-        self.free = free
-        self.waiting = waiting
+    public init(width: Int) {
+        self.free = width
+    }
+
+    func enter() async {
+        if free > 0 {
+            free -= 1
+        } else {
+            await withCheckedContinuation { (continuation: CheckedContinuation<(), Never>) in
+                waiting.append(continuation)
+            }
+        }
+    }
+
+    func leave() {
+        if let next = waiting.first {
+            waiting.removeFirst()
+            next.resume()
+        } else {
+            free += 1
+        }
+    }
+
+    /// Run one piece of work alone in the lane.
+    public func run<A: Sendable>(_ work: @Sendable () async throws -> A) async throws -> A {
+        await enter()
+        defer { leave() }
+        return try await work()
     }
 }
 
-public final class ModelHealth: @unchecked Sendable {
-    public var ready: Bool
-    public var status: String
-    public var lastChecked: Date?
+/// How the model has been doing: timeouts, failures, and rests between asks.
+public actor ModelHealth {
+    public var missed: Int = 0
+    public var timeouts: Int = 0
+    var restingUntil: ContinuousClock.Instant?
+    public var trouble: Int = 0
+    var failures: Int = 0
 
-    public init(ready: Bool = false, status: String = "unknown", lastChecked: Date? = nil) {
-        self.ready = ready
-        self.status = status
-        self.lastChecked = lastChecked
+    public init() {}
+
+    public func timedOut() {
+        timeouts += 1
+        missed += 1
+    }
+
+    public func failed() {
+        failures += 1
+        missed += 1
     }
 }
 
@@ -83,7 +118,7 @@ public enum AppleIntelligence {
     public static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.Siri-Settings")!
 
     public static var status: Status {
-        guard let model = try? SystemLanguageModel() else { return .unsupported }
+        let model = SystemLanguageModel.default
         switch model.availability {
         case .available: .on
         case .unavailable(.appleIntelligenceNotEnabled): .off
@@ -103,7 +138,7 @@ public enum AppleIntelligence {
     static let lane = Lane(width: 1)
 
     public static func prewarm() {
-        Task.detached(priority: .utility) { _ = try? SystemLanguageModel() }
+        Task.detached(priority: .utility) { _ = try? LanguageModelSession(model: SystemLanguageModel.default) }
     }
 
     static func timeouts() async -> Int {
@@ -114,16 +149,16 @@ public enum AppleIntelligence {
     public static func rule(from text: String) async throws -> Rule? {
         guard canSee else { return nil }
         let ai = try await lane.run {
-            let session = try ModelSession()
-            let instructions = Instructions("""
+            let instructions = """
                 You write filing rules for a Mac app, File Florist. Turn the one request into one rule.
                 Kinds are the words: invoice, receipt, bank statement, tax, contract, id, ticket, resume, study, \
                 spreadsheet, presentation, book, archive, audio, video, code, screenshot, photo, graphic, document, other.
                 Words are single lowercase words to look for in file names. Extensions don't carry the dot.
                 Places are the folders the rule applies in, like Desktop or Downloads; empty means everywhere.
                 The folder is where matching files go, like Work/Bills; leave it empty unless the action moves them.
-                """)
-            let answer = try await session.respond(to: Prompt(text, instructions: instructions), generating: AIRule.self)
+                """
+            let session = LanguageModelSession(model: SystemLanguageModel.default, tools: [], instructions: instructions)
+            let answer = try await session.respond(to: text, generating: AIRule.self)
             return answer.content
         }
         let kinds = Set(ai.kinds.compactMap { FileCategory(rawValue: $0) })
