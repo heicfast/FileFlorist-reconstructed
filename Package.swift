@@ -24,12 +24,12 @@ let package = Package(
             name: "FloristReader",
             path: "Sources/FloristReader"
         ),
-        .executableTarget(
+        .target(
             name: "FloristWidgets",
             dependencies: ["FloristWidgetFace"],
             path: "Sources/FloristWidgets"
         ),
-        .executableTarget(
+        .target(
             name: "FloristBadges",
             path: "Sources/FloristBadges"
         ),

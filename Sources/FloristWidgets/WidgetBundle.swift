@@ -27,7 +27,6 @@ struct FloristWidgetView: View {
     }
 }
 
-@main
 struct FloristWidgets: WidgetBundle {
     var body: some Widget {
         EmptyWidget()
