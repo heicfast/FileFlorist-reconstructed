@@ -1,9 +1,6 @@
 // TidyCore/AppleIntelligence.swift — the on-device model: is it there, and what it's asked
 import Foundation
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
-#if canImport(FoundationModels)
 
 public enum AppleIntelligence {
 
@@ -270,12 +267,3 @@ struct AIWrittenPicture {
     @Guide("What the picture is of")
     let theme: AITheme
 }
-
-
-public enum Status: String, Codable, CaseIterable {
-    case ready, notEnabled, notSupported, preparing, unavailable
-}
-
-#else
-/// Fallback when the SDK lacks FoundationModels (older toolchains).
-#endif

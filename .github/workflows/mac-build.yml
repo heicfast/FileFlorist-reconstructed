@@ -1,28 +1,37 @@
 name: macOS Build & Test
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: macos-build
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
     - uses: actions/checkout@v4
 
-    - name: Select Xcode
-      run: sudo xcode-select -s /Applications/Xcode_16.4.app 2>/dev/null || sudo xcode-select -s /Applications/Xcode.app
+    - name: Select newest Xcode 26
+      run: |
+        ls /Applications/ | grep -i xcode || true
+        XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+        echo "Selecting $XC"
+        sudo xcode-select -s "$XC"
 
     - name: Show toolchain
       run: |
         swift --version
         xcodebuild -version
+        xcrun --show-sdk-path
 
     - name: Parse-validate all sources
       run: |
-        cd Sources
         FAILS=0
-        for f in $(find . -name '*.swift'); do
+        for f in $(find Sources -name '*.swift'); do
           swiftc -parse "$f" 2>&1 | grep -q error && { echo "PARSE FAIL: $f"; FAILS=$((FAILS+1)); } || true
         done
         echo "parse failures: $FAILS"
@@ -34,36 +43,54 @@ jobs:
         echo "BUILD_RC=$rc" >> $GITHUB_ENV
         exit $rc
 
-    - name: Upload build log on failure
-      if: failure()
+    - name: Build release
+      if: success()
+      run: swift build -c release 2>&1 | tee -a build.log
+
+    - name: Dump built-module symbols (parity evidence)
+      if: always()
+      run: |
+        mkdir -p parity
+        # Per-object demangled symbol dumps for every app module
+        for mod in Tidy TidyCore FloristWidgetFace FloristWidgets FloristBadges FloristReader; do
+          find .build -path "*$mod.build*" -name '*.o' 2>/dev/null | while read o; do
+            nm -g "$o" 2>/dev/null | awk '{print $3}' | c++filt > /dev/null 2>&1
+            nm "$o" 2>/dev/null | grep ' T \| t \| S \| s \| D \| d \| B \| b ' | awk '{print $NF}' | xcrun swift-demangle 2>/dev/null
+          done | sort -u > "parity/$mod.symbols.txt"
+          wc -l "parity/$mod.symbols.txt" || true
+        done
+
+    - name: Package rebuilt binaries
+      if: success()
+      run: |
+        mkdir -p dist
+        for p in .build/debug .build/release; do
+          for prod in Tidy TidyCore.o FloristWidgetFace.o FloristWidgets.o FloristBadges.o FloristReader; do
+            [ -e "$p/$prod" ] && cp -R "$p/$prod" dist/ 2>/dev/null || true
+          done
+        done
+        ls -la dist/ || true
+
+    - name: Upload build log
+      if: always()
       uses: actions/upload-artifact@v4
       with:
         name: build-log
         path: build.log
+        retention-days: 7
 
-    - name: Build release artifact
-      if: success()
-      run: |
-        swift build -c release 2>&1 | tee release.log
-
-    - name: List built binaries + checksums
+    - name: Upload parity symbol dumps
       if: always()
-      run: |
-        find .build -type f -perm +111 2>/dev/null | head -20
-        find .build -name '*.swiftmodule' 2>/dev/null | head
+      uses: actions/upload-artifact@v4
+      with:
+        name: parity-symbols
+        path: parity/
+        retention-days: 7
 
-    - name: Symbol-table parity probe
+    - name: Upload rebuilt binaries
       if: success()
-      run: |
-        # Dump demangled symbols of built TidyCore for parity comparison vs original
-        for bin in .build/debug/TidyCore .build/release/TidyCore; do
-          if [ -f "$bin" ]; then
-            nm "$bin" 2>/dev/null | swift demangle 2>/dev/null | grep -E 'TidyCore' | sort -u > "${bin}.symbols.txt" || true
-          fi
-        done
-        ls -la *.symbols.txt 2>/dev/null || echo "no symbol dumps (static lib?)"
-        # static libs: dump .o symbols instead
-        find .build -name '*.o' -path '*TidyCore*' 2>/dev/null | head -5 | while read o; do
-          nm "$o" | swift demangle | grep TidyCore | sort -u >> TidyCore.objs.symbols.txt
-        done
-        wc -l TidyCore.objs.symbols.txt 2>/dev/null || true
+      uses: actions/upload-artifact@v4
+      with:
+        name: rebuilt-binaries
+        path: dist/
+        retention-days: 7
