@@ -1,0 +1,58 @@
+// TidyCore/ContentCache.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + demangled symbols (file-content disk cache)
+import Foundation
+
+public final class ContentCache: @unchecked Sendable {
+    public var content: String { "" }
+    public static let shared = ContentCache()
+
+    public var store: URL?
+    public var entries: [String: Date]
+    public var loaded: Bool
+    public var saving: Bool
+
+    /// Keep one file's content, keyed by URL, for next time.
+    public func keep(_ content: FileContent, for url: URL) async {
+        entries[url.path] = Date()
+    }
+
+    public init(store: URL? = nil, entries: [String: Date] = [:], loaded: Bool = false, saving: Bool = false) {
+        self.store = store
+        self.entries = entries
+        self.loaded = loaded
+        self.saving = saving
+    }
+}
+
+
+public struct Entry: Codable, Equatable, Sendable {
+    public let size: Int
+    public let modified: String
+    public let content: String
+    public let taken: String
+    public let print: String
+    public let score: Float
+    public let utility: Bool
+    public let bytes: Int
+    public let name: String
+    public let method: String
+    public let compressedSize: Int
+    public let localOffset: Int
+    public init() { }
+}
+
+
+public struct Saved: Codable, Equatable, Sendable {
+    public let engine: Int
+    public let entries: String
+    public let answers: String
+    public let version: Int
+    public let system: String
+    public init(engine: Int, entries: String, answers: String, version: Int, system: String) {
+        self.engine = engine
+        self.entries = entries
+        self.answers = answers
+        self.version = version
+        self.system = system
+    }
+}
