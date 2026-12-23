@@ -13,13 +13,3 @@ public final class Stopwatch: Codable, Equatable, Sendable {
     }
 }
 
-public final class Stopwatch: Codable, Equatable, Sendable {
-    public var lock: NSLock
-    public var totals: String
-    public var order: [String]
-    public init(lock: NSLock, totals: SDySSSd7seconds_Si5counttG, order: [String]) {
-        self.lock = lock
-        self.totals = totals
-        self.order = order
-    }
-}

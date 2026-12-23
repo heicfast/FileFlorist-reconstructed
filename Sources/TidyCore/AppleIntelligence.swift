@@ -278,11 +278,4 @@ public enum Status: String, Codable, CaseIterable {
 
 #else
 /// Fallback when the SDK lacks FoundationModels (older toolchains).
-public enum AppleIntelligence {
-    public enum Status: Hashable {
-        case on, off, downloading, unavailable, unsupported
-        public var canBeFixedInSettings: Bool { self == .off }
-    }
-    public static func status() -> Status { .unsupported }
-}
 #endif

@@ -11,14 +11,6 @@ public final class MoveJournal: @unchecked Sendable {
     }
 }
 
-public final class MoveJournal: @unchecked Sendable {
-    public var url: URL
-    public var lock: NSLock
-    public init(url: URL, lock: NSLock) {
-        self.url = url
-        self.lock = lock
-    }
-}
 
 
 enum Journal {

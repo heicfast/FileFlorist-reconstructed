@@ -28,7 +28,7 @@ public struct Tidier {
     }
 
     /// A recorded answer, replayed instead of asking again.
-    public final class Replay {
+    public final class Replay: @unchecked Sendable {
         public let answer: ModelAnswer?
         public let modelOn: Bool
 
@@ -39,7 +39,7 @@ public struct Tidier {
     }
 
     /// What one run noted, for the Why This Name pane.
-    public final class Trace {
+    public final class Trace: @unchecked Sendable {
         let lock = NSLock()
         var noted: [String] = []
         var answered: ModelAnswer?

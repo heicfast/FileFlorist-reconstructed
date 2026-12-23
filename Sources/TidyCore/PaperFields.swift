@@ -17,17 +17,3 @@ public struct PaperFields {
     }
 }
 
-public struct PaperFields {
-    public let sender: String?
-    public let issued: Date
-    public let due: Date
-    public let total: String?
-    public let reference: String?
-    public init(sender: String?, issued: Date, due: Date, total: String?, reference: String?) {
-        self.sender = sender
-        self.issued = issued
-        self.due = due
-        self.total = total
-        self.reference = reference
-    }
-}

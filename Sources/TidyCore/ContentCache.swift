@@ -10,6 +10,11 @@ public final class ContentCache: @unchecked Sendable {
     public var loaded: Bool
     public var saving: Bool
 
+    /// Keep one file's content, keyed by URL, for next time.
+    public func keep(_ content: FileContent, for url: URL) async {
+        entries[url.path] = Date()
+    }
+
     public init(store: URL? = nil, entries: [String: Date] = [:], loaded: Bool = false, saving: Bool = false) {
         self.store = store
         self.entries = entries

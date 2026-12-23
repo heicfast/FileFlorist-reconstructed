@@ -45,15 +45,3 @@ public struct Licence: Codable, Equatable, Sendable {
     }
 }
 
-public struct Licence: Codable, Equatable, Sendable {
-    public let name: String
-    public let email: String
-    public let edition: Edition
-    public let issued: Date
-    public init(name: String, email: String, edition: Edition, issued: Date) {
-        self.name = name
-        self.email = email
-        self.edition = edition
-        self.issued = issued
-    }
-}
