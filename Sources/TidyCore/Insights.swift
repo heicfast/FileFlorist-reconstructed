@@ -14,17 +14,20 @@ public struct Context: Codable, Equatable, Sendable {
 }
 
 public struct Insight: Codable, Equatable, Sendable {
+    public struct Month: Equatable, Sendable { public var id: String = "" }
+    public struct Mini: Equatable, Sendable { public var id: String = "" }
+    public struct Section: Equatable, Sendable { public var id: String = "" }
     public let kind: InsightKind
     public let relevance: Double
     public let figure: String
     public let figureLabel: String
     public let line: String
-    public let months: [TidyCore.Insight.Month]
+    public let months: [Insight.Month]
     public let monthUnit: MonthUnit
-    public let sections: [TidyCore.Insight.Section]
+    public let sections: [Insight.Section]
     public let files: [Foundation.URL]
-    public let minis: [TidyCore.Insight.Mini]
-    public init(kind: InsightKind, relevance: Double, figure: String, figureLabel: String, line: String, months: [TidyCore.Insight.Month], monthUnit: MonthUnit, sections: [TidyCore.Insight.Section], files: [Foundation.URL], minis: [TidyCore.Insight.Mini]) {
+    public let minis: [Insight.Mini]
+    public init(kind: InsightKind, relevance: Double, figure: String, figureLabel: String, line: String, months: [Insight.Month], monthUnit: MonthUnit, sections: [Insight.Section], files: [Foundation.URL], minis: [Insight.Mini]) {
         self.kind = kind
         self.relevance = relevance
         self.figure = figure

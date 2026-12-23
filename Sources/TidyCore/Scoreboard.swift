@@ -14,7 +14,7 @@ public struct Golden {
     public let model: String
     public let seconds: Double?
     public let signals: String
-    public init(file: String, name: String, folder: String, category: String, kind: String?, sure: Bool, summary: String, why: [String]?, model: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, seconds: Double?, signals: [String: Double]?) {
+    public init(file: String, name: String, folder: String, category: String, kind: String?, sure: Bool, summary: String, why: [String]?, model: String, seconds: Double?, signals: [String: Double]?) {
         self.file = file
         self.name = name
         self.folder = folder

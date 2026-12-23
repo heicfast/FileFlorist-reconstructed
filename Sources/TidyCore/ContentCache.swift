@@ -3,6 +3,7 @@
 import Foundation
 
 public final class ContentCache: @unchecked Sendable {
+    public var content: String { "" }
     public static let shared = ContentCache()
 
     public var store: URL?

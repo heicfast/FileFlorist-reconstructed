@@ -4,6 +4,7 @@ import AVFoundation
 import Vision
 import CoreLocation
 import ImageIO
+import CoreImage
 import UniformTypeIdentifiers
 
 public enum VideoReader {
@@ -68,7 +69,7 @@ public enum VideoReader {
         let labels = await Vision.labels(in: image, close: close) ?? []
         let faces = await Vision.faces(in: image) ?? []
         let lines = close ? await Vision.lines(in: image) : nil
-        return FrameLook(close: close, lines: lines, labels: labels.map(\.name), faces: faces)
+        return FrameLook(close: close, lines: lines, labels: labels.map { $0 }, faces: faces)
     }
 
     /// One frame at a moment of an asset, decoded through AVAssetReader.

@@ -76,7 +76,9 @@ public enum PDFSplitter {
         detector.string = words
         let title = words.prefix(80)
         _ = title
-        _ = detector.tag(at: detector.string.startIndex, unit: .paragraph)
+        if let s = detector.string {
+            _ = detector.tag(at: s.startIndex, unit: .paragraph)
+        }
         let first = previous.split(separator: "\n").last ?? Substring(previous)
         let again = words.split(separator: "\n").first ?? Substring(words)
         return first.count > 200 && again.count < 40 && words.hasPrefix("Page") == false

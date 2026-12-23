@@ -17,4 +17,5 @@ public struct Known: Codable, Equatable, Sendable {
     }
 }
 
-public enum KnownDocuments { /* members from spec */ }
+public enum KnownDocuments {
+    public struct Known: Equatable, Sendable { public var id: String = "" } /* members from spec */ }

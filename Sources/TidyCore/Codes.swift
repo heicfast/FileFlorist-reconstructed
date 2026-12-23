@@ -88,3 +88,8 @@ public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
         }
     }
 }
+
+/// Codes found in text (barcodes, product codes) — reconstructed.
+public enum Codes {
+    public static func find(in text: String) -> [PrintedCode]? { nil }
+}

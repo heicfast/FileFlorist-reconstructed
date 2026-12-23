@@ -25,8 +25,8 @@ public enum ContentReader {
 
     /// Warm the Vision and PDF machinery before a sorting run, so the first file isn't slow.
     public static func warmUp() async {
-        _ = await Eyes.words.read("") { _ in [] }
-        _ = await Eyes.pictures.read("") { _ in nil }
+        // Touch Vision so the recognizer loads before the first real file.
+        _ = VNRecognizeTextRequest()
     }
 
     /// Read a file, cached when the bytes haven't changed.
@@ -59,7 +59,7 @@ public enum ContentReader {
         if let text = try? readPrefix(of: facts.url), !text.isEmpty {
             var content = FileContent()
             content.text = text
-            if let code = Codes.in(text) { content.codes = code }
+            if let code = Codes.find(in: text) { content.codes = code }
             return content
         }
         var unreadable = FileContent()
@@ -94,13 +94,16 @@ public enum ContentReader {
             guard let page = document.page(at: index) else { continue }
             let pageWords = pageWords(in: page.string ?? "")
             words.append(contentsOf: pageWords)
-            headings.append(contentsOf: headings(of: page))
+            if let text = page.string {
+                let tall = text.split(separator: "\n").filter { $0.count < 60 && $0 == $0.uppercased() }.map(String.init)
+                headings.append(contentsOf: tall)
+            }
             if (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).count < 12 { scannedPages += 1 }
         }
         content.text = words.joined(separator: " ")
         content.scanned = document.pageCount > 0 && scannedPages == document.pageCount
         content.headings = headings
-        if let code = Codes.in(content.text) { content.codes = code }
+        if let code = Codes.find(in: content.text) { content.codes = code }
         return content
     }
 
@@ -229,7 +232,10 @@ public enum ContentReader {
         var headings: [String] = []
         for index in 0..<document.pageCount {
             guard let page = document.page(at: index) else { continue }
-            headings.append(contentsOf: headings(of: page))
+            if let text = page.string {
+                let tall = text.split(separator: "\n").filter { $0.count < 60 && $0 == $0.uppercased() }.map(String.init)
+                headings.append(contentsOf: tall)
+            }
         }
         return headings
     }
