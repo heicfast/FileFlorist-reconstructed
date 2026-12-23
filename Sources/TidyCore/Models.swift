@@ -1,0 +1,220 @@
+// TidyCore/Models.swift — data structures reconstructed from field metadata
+import Foundation
+
+/// Everything a file's own facts say: name, extension, size, dates, origins.
+public struct FileFacts: Sendable {
+    public var url: URL
+    public var name: String
+    public var baseName: String
+    public var fileExtension: String
+    public var type: String
+    public var size: Int
+    public var created: Date
+    public var modified: Date
+    public var origins: [String]
+    public var isScreenshot: Bool
+
+    public init(url: URL, name: String, baseName: String, fileExtension: String,
+                type: String, size: Int, created: Date, modified: Date,
+                origins: [String], isScreenshot: Bool) {
+        self.url = url
+        self.name = name
+        self.baseName = baseName
+        self.fileExtension = fileExtension
+        self.type = type
+        self.size = size
+        self.created = created
+        self.modified = modified
+        self.origins = origins
+        self.isScreenshot = isScreenshot
+    }
+}
+
+/// What File Florist could read from inside a file.
+public struct FileContent: Sendable, Codable {
+    public var text: String
+    public var documentTitle: String?
+    public var imageLabels: [String]
+    public var imageHints: [String]
+    public var pageCount: Int?
+    public var duration: Double?
+    public var pictureSize: CGSize?
+    public var faceCount: Int
+    public var largestFace: Double
+    public var taken: Date?
+    public var latitude: Double?
+    public var longitude: Double?
+    public var date: String?
+    public var camera: String?
+    public var software: String?
+
+    public init(text: String = "", documentTitle: String? = nil, imageLabels: [String] = [],
+                imageHints: [String] = [], pageCount: Int? = nil, duration: Double? = nil,
+                pictureSize: CGSize? = nil, faceCount: Int = 0, largestFace: Double = 0,
+                taken: Date? = nil, latitude: Double? = nil, longitude: Double? = nil,
+                date: String? = nil, camera: String? = nil, software: String? = nil) {
+        self.text = text
+        self.documentTitle = documentTitle
+        self.imageLabels = imageLabels
+        self.imageHints = imageHints
+        self.pageCount = pageCount
+        self.duration = duration
+        self.pictureSize = pictureSize
+        self.faceCount = faceCount
+        self.largestFace = largestFace
+        self.taken = taken
+        self.latitude = latitude
+        self.longitude = longitude
+        self.date = date
+        self.camera = camera
+        self.software = software
+    }
+}
+
+/// What the model judged a file to be, once.
+public struct Judgement: Codable, Sendable, Hashable {
+    public var category: FileCategory
+    public var title: String?
+    public var date: Date?
+    public var amount: String?
+    public var summary: String
+    public var theme: Theme?
+    public var videoKind: VideoKind?
+    public var saw: Bool
+
+    public init(category: FileCategory, title: String? = nil, date: Date? = nil,
+                amount: String? = nil, summary: String = "", theme: Theme? = nil,
+                videoKind: VideoKind? = nil, saw: Bool = false) {
+        self.category = category
+        self.title = title
+        self.date = date
+        self.amount = amount
+        self.summary = summary
+        self.theme = theme
+        self.videoKind = videoKind
+        self.saw = saw
+    }
+}
+
+/// What File Florist offers to do with one file.
+public struct Proposal: Sendable, Identifiable {
+    public var id: String
+    public var original: URL
+    public var newName: String
+    public var destinationFolder: URL?
+    public var category: FileCategory
+    public var summary: String
+    public var source: Reason
+    public var sure: Bool
+    public var why: [WhyLines]
+    public var doubts: [String]
+    public var sharpens: Bool
+
+    public init(id: String = UUID().uuidString, original: URL, newName: String,
+                destinationFolder: URL?, category: FileCategory, summary: String,
+                source: Reason, sure: Bool, why: [WhyLines], doubts: [String],
+                sharpens: Bool = false) {
+        self.id = id
+        self.original = original
+        self.newName = newName
+        self.destinationFolder = destinationFolder
+        self.category = category
+        self.summary = summary
+        self.source = source
+        self.sure = sure
+        self.why = why
+        self.doubts = doubts
+        self.sharpens = sharpens
+    }
+}
+
+/// Where a name came from: what was read, and how it was chosen.
+public enum Reason: Codable, Hashable, Sendable {
+    case written     // words read from inside
+    case seen        // what a picture shows
+    case heard       // what a recording says
+    case taught      // you taught this
+    case rules       // one of your rules
+    case calendar    // calendar occasion
+    case contacts    // contacts birthday
+    case plain       // the file's own name and details
+    case similar     // looked like others
+}
+
+/// One line of "Why This Name?": a heading and its detail.
+public struct WhyLines: Hashable, Sendable {
+    public var heading: String
+    public var lines: [String]
+    public init(heading: String, lines: [String]) {
+        self.heading = heading
+        self.lines = lines
+    }
+}
+
+/// How sure the classifier was.
+public enum Certainty: Int, Comparable, CaseIterable, Sendable {
+    case weak
+    case likely
+    case certain
+
+    public static func < (l: Certainty, r: Certainty) -> Bool { l.rawValue < r.rawValue }
+}
+
+/// Themes the AI or rules named a photo set with.
+public enum Theme: String, Codable, Hashable, Sendable, CaseIterable {
+    case nature, food, family, animals, sport, sports, travel, music, work, party
+}
+
+/// Kinds of video, named from what they show.
+public enum VideoKind: String, Codable, Hashable, Sendable, CaseIterable {
+    case cameraClip = "camera-clip"
+    case screenRecording = "screen-recording"
+    case meeting = "meeting"
+    case reel = "reel"
+    case musicVideo = "music-video"
+    case film = "film"
+}
+
+/// A history entry for one change, as written to the SQLite store.
+public struct HistoryEntry: Codable, Identifiable, Sendable, Hashable {
+    public var id: Int64
+    public var date: Date
+    public var original: URL
+    public var renamed: URL?
+    public var category: FileCategory?
+    public var names: [String]
+    public var summary: String
+
+    public init(id: Int64 = 0, date: Date, original: URL, renamed: URL?,
+                category: FileCategory?, names: [String], summary: String) {
+        self.id = id
+        self.date = date
+        self.original = original
+        self.renamed = renamed
+        self.category = category
+        self.names = names
+        self.summary = summary
+    }
+}
+
+/// One payment read from an invoice or receipt.
+public struct Payment: Codable, Identifiable, Sendable, Hashable {
+    public var id: Int64
+    public var date: Date
+    public var amount: Double
+    public var currency: String
+    public var payee: String
+    public var category: FileCategory
+    public var url: URL
+
+    public init(id: Int64 = 0, date: Date, amount: Double, currency: String,
+                payee: String, category: FileCategory, url: URL) {
+        self.id = id
+        self.date = date
+        self.amount = amount
+        self.currency = currency
+        self.payee = payee
+        self.category = category
+        self.url = url
+    }
+}
