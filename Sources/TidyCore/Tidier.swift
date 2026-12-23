@@ -348,7 +348,7 @@ public struct Tidier {
 public final class Trace: Codable, Equatable, Sendable {
     public let lock: NSLock
     public let noted: [String]
-    public let answered: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT
+    public let answered: String
     public let kept: SDySSSdGSg
     public init(lock: NSLock, noted: [String], answered: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, kept: SDySSSdGSg) {
         self.lock = lock

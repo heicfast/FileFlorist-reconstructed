@@ -2,11 +2,11 @@
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 
-public final class ReadingGuard: Codable, Equatable, Sendable {
+public final class ReadingGuard: @unchecked Sendable {
     public var log: String
     public var lock: NSLock
     public var open: [String: Int]
-    public var handle: So12NSFileHandleCSg
+    public var handle: String
     public var suspects: Set<String>
     public init(log: String, lock: NSLock, open: [String: Int], handle: So12NSFileHandleCSg, suspects: Set<String>) {
         self.log = log
@@ -17,11 +17,11 @@ public final class ReadingGuard: Codable, Equatable, Sendable {
     }
 }
 
-public final class ReadingGuard: Codable, Equatable, Sendable {
+public final class ReadingGuard: @unchecked Sendable {
     public var log: String
     public var lock: NSLock
     public var open: [String: Int]
-    public var handle: So12NSFileHandleCSg
+    public var handle: String
     public var suspects: Set<String>
     public init(log: String, lock: NSLock, open: [String: Int], handle: So12NSFileHandleCSg, suspects: Set<String>) {
         self.log = log

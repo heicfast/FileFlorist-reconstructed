@@ -2,11 +2,11 @@
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 
-public final class ReaderHelper: Codable, Equatable, Sendable {
+public final class ReaderHelper: @unchecked Sendable {
     public var executable: String
     public var lock: NSLock
     public var process: So6NSTaskCSg
-    public var input: So12NSFileHandleCSg
+    public var input: String
     public var buffer: String
     public var pending: String
     public var nextID: Int
@@ -29,11 +29,11 @@ public final class ReaderHelper: Codable, Equatable, Sendable {
     }
 }
 
-public final class ReaderHelper: Codable, Equatable, Sendable {
+public final class ReaderHelper: @unchecked Sendable {
     public var executable: String
     public var lock: NSLock
     public var process: So6NSTaskCSg
-    public var input: So12NSFileHandleCSg
+    public var input: String
     public var buffer: String
     public var pending: String
     public var nextID: Int

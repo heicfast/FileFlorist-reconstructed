@@ -2,7 +2,7 @@
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 
-public struct KeyDetails: Codable, Equatable, Sendable {
+public struct KeyDetails {
     public let vendor: String?
     public let number: String?
     public let amount: String?
@@ -23,7 +23,7 @@ public struct KeyDetails: Codable, Equatable, Sendable {
     }
 }
 
-public struct KeyDetails: Codable, Equatable, Sendable {
+public struct KeyDetails {
     public let vendor: String?
     public let number: String?
     public let amount: String?
@@ -44,7 +44,7 @@ public struct KeyDetails: Codable, Equatable, Sendable {
     }
 }
 
-public struct KeyDetails: Codable, Equatable, Sendable {
+public struct KeyDetails {
     public let vendor: String?
     public let number: String?
     public let amount: String?

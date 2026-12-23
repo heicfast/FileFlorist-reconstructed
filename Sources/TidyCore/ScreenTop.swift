@@ -56,7 +56,7 @@ public enum Kind: String, Codable, CaseIterable, Sendable {
     case capsule
 }
 
-public struct ScreenTop: Codable, Equatable, Sendable {
+public struct ScreenTop {
     public let kind: Kind
     public let width: CoreGraphics.CGFloat
     public let height: CoreGraphics.CGFloat
@@ -69,7 +69,7 @@ public struct ScreenTop: Codable, Equatable, Sendable {
     }
 }
 
-public struct ScreenTop: Codable, Equatable, Sendable {
+public struct ScreenTop {
     public let kind: Kind
     public let width: CoreGraphics.CGFloat
     public let height: CoreGraphics.CGFloat

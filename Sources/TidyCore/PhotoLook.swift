@@ -2,7 +2,7 @@
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 
-public struct PhotoLook: Codable, Equatable, Sendable {
+public struct PhotoLook {
     public let url: URL
     public let taken: Foundation.Date?
     public let print: Vision.FeaturePrintObservation?

@@ -2,7 +2,7 @@
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 
-public struct Golden: Codable, Equatable, Sendable {
+public struct Golden {
     public let file: String
     public let name: String
     public let folder: String
@@ -11,9 +11,9 @@ public struct Golden: Codable, Equatable, Sendable {
     public let sure: Bool
     public let summary: String
     public let why: SaySSGSg
-    public let model: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT
+    public let model: String
     public let seconds: Double?
-    public let signals: SDySSSdGSg
+    public let signals: String
     public init(file: String, name: String, folder: String, category: String, kind: String?, sure: Bool, summary: String, why: SaySSGSg, model: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, seconds: Double?, signals: SDySSSdGSg) {
         self.file = file
         self.name = name
@@ -29,22 +29,11 @@ public struct Golden: Codable, Equatable, Sendable {
     }
 }
 
-public struct Past: Codable, Equatable, Sendable {
-    public let label: String
-    public let date: Date
-    public let groups: SDySSSaySiGG
-    public let withModel: Bool?
-    public init(label: String, date: Date, groups: SDySSSaySiGG, withModel: Bool?) {
-        self.label = label
-        self.date = date
-        self.groups = groups
-        self.withModel = withModel
-    }
-}
+
 
 public enum Scoreboard { /* members from spec */ }
 
-public struct Truth: Codable, Equatable, Sendable {
+public struct Truth {
     public let file: String
     public let group: String
     public let category: String?

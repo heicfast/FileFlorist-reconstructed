@@ -177,7 +177,7 @@ public final class HistoryDatabase {
     public func flush() {
         queue.sync {
             if let database {
-                sqlite3_wal_checkpoint_v2(database, SQLITE_CHECKPOINT_FULL, nil, nil)
+                sqlite3_wal_checkpoint_v2(database, SQLITE_CHECKPOINT_FULL, nil, nil, nil)
             }
         }
     }

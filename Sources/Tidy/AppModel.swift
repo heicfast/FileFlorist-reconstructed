@@ -6,14 +6,14 @@ import TidyCore
 @MainActor
 @Observable
 final class AppModel {
-    var settings: bKcfU0_AA9AIVerdictV_Tt0G5TQ1_
+    var settings: String
     var folders: [URL]
     var chosenSettings: Set<String>
     var appearance: Theme
     var aiNoticeDismissed: Bool
     var showsIsland: Bool
     var sendsNotifications: Bool
-    var motion: yYaYbctYaF
+    var motion: String
     var sortsStarted: Int
     var sortsFinished: Int
     var playsSounds: Bool
@@ -49,7 +49,7 @@ final class AppModel {
     var nudgeCache: String
     var detailCache: String
     var kindCache: String
-    var aiStatus: aYbKcfU0_AA9AIVerdictV_Tt0G5
+    var aiStatus: String
     var opensAtLogin: Bool
     var loginItemNeedsApproval: Bool
     var automaticSince: String

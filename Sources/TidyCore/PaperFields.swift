@@ -2,7 +2,7 @@
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 
-public struct PaperFields: Codable, Equatable, Sendable {
+public struct PaperFields {
     public let sender: String?
     public let issued: Date
     public let due: Date
@@ -17,7 +17,7 @@ public struct PaperFields: Codable, Equatable, Sendable {
     }
 }
 
-public struct PaperFields: Codable, Equatable, Sendable {
+public struct PaperFields {
     public let sender: String?
     public let issued: Date
     public let due: Date

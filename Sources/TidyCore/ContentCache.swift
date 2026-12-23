@@ -20,7 +20,7 @@ public final class ContentCache: @unchecked Sendable {
 public struct Entry: Codable, Equatable, Sendable {
     public let size: X9b
     public let modified: String
-    public let content: AIPictureV16FoundationModels9GenerableAaD29ConvertibleToGeneratedContentPWb
+    public let content: String
     public let taken: String
     public let print: String
     public let score: Float

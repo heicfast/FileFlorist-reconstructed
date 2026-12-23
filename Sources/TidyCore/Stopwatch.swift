@@ -4,7 +4,7 @@ import Foundation
 
 public final class Stopwatch: Codable, Equatable, Sendable {
     public var lock: NSLock
-    public var totals: SDySSSd7seconds_Si5counttG
+    public var totals: String
     public var order: [String]
     public init(lock: NSLock, totals: SDySSSd7seconds_Si5counttG, order: [String]) {
         self.lock = lock
@@ -15,7 +15,7 @@ public final class Stopwatch: Codable, Equatable, Sendable {
 
 public final class Stopwatch: Codable, Equatable, Sendable {
     public var lock: NSLock
-    public var totals: SDySSSd7seconds_Si5counttG
+    public var totals: String
     public var order: [String]
     public init(lock: NSLock, totals: SDySSSd7seconds_Si5counttG, order: [String]) {
         self.lock = lock

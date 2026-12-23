@@ -3,7 +3,7 @@
 import Foundation
 
 public struct Known: Codable, Equatable, Sendable {
-    public let category: ionModels9GenerableAaD31ConvertibleFromGeneratedContentPWb
+    public let category: String
     public let title: String
     public let undated: Bool
     public let amount: String?

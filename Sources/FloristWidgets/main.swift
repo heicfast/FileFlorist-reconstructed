@@ -11,7 +11,18 @@ import FloristWidgetFace
 struct Entry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot
-    var relevance: TimelineRelevance? { nil }
+}
+
+struct Provider: TimelineProvider {
+    func placeholder(in context: Context) -> Entry {
+        Entry(date: .init(), snapshot: .init())
+    }
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> ()) {
+        completion(Entry(date: .init(), snapshot: .init()))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
+        completion(Timeline(entries: [], policy: .atEnd))
+    }
 }
 
 struct PondEntryView: View {
