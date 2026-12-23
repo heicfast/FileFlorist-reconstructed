@@ -38,37 +38,36 @@ public struct FileContent: Sendable, Codable {
     public var imageHints: [String]
     public var pageCount: Int?
     public var duration: Double?
-    public var pictureSize: CGSize?
+    public var pictureSize: Double?
     public var faceCount: Int
     public var largestFace: Double
     public var taken: Date?
     public var latitude: Double?
     public var longitude: Double?
-    public var date: String?
+    public var scanned: Bool
+    public var headings: [String]
+    public var sender: String?
+    public var locked: Bool?
+    public var paper: Bool?
+    public var pageKind: String?
+    public var pageKindProbability: Double?
+    public var codes: [PrintedCode]
+    public var wordsMissed: Int?
+    public var speechUnclear: String?
+    public var unopenable: Bool
+    public var spoken: [SpokenPiece]
+    public var heard: String?
+    public var heardAll: Bool
+    public var sounds: [String]?
+    public var goodFrames: [Double]
+    public var stillness: Double?
+    public var chapters: [String]
+    public var subtitles: [String]
+    public var note: String?
+    public var artist: String?
     public var camera: String?
     public var software: String?
-
-    public init(text: String = "", documentTitle: String? = nil, imageLabels: [String] = [],
-                imageHints: [String] = [], pageCount: Int? = nil, duration: Double? = nil,
-                pictureSize: CGSize? = nil, faceCount: Int = 0, largestFace: Double = 0,
-                taken: Date? = nil, latitude: Double? = nil, longitude: Double? = nil,
-                date: String? = nil, camera: String? = nil, software: String? = nil) {
-        self.text = text
-        self.documentTitle = documentTitle
-        self.imageLabels = imageLabels
-        self.imageHints = imageHints
-        self.pageCount = pageCount
-        self.duration = duration
-        self.pictureSize = pictureSize
-        self.faceCount = faceCount
-        self.largestFace = largestFace
-        self.taken = taken
-        self.latitude = latitude
-        self.longitude = longitude
-        self.date = date
-        self.camera = camera
-        self.software = software
-    }
+    public init() { }
 }
 
 /// What the model judged a file to be, once.
@@ -256,7 +255,7 @@ public struct SearchItem: Codable, Equatable, Sendable {
     public var text: String
     public var tags: String
     public var modified: Date
-    public var size: X9b
+    public var size: Int
     public var vector: SaySfGSg
     public var spoken: String
     public var upcoming: String

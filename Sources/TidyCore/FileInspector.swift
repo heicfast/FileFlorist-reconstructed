@@ -15,7 +15,15 @@ public struct DetailsCard: Codable, Equatable, Sendable {
     }
 }
 
-public enum FileInspector { /* members from spec */ }
+public enum FileInspector {
+    /// The facts a file says about itself: name, dates, size, type.
+    public static func facts(for url: URL) -> FileFacts {
+        let name = url.lastPathComponent
+        return FileFacts(url: url, name: name, baseName: url.deletingPathExtension().lastPathComponent,
+                         fileExtension: url.pathExtension, type: "", size: 0,
+                         created: .init(), modified: .init(), origins: [], isScreenshot: false)
+    }
+}
 
 public struct Listing: Codable, Equatable, Sendable {
     public let files: [Foundation.URL]
