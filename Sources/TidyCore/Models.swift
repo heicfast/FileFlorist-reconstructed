@@ -220,7 +220,6 @@ public struct Payment: Codable, Identifiable, Sendable, Hashable {
 
 // TidySettings: fields from field metadata
 public struct TidySettings: Equatable, Sendable {
-    public var folderName: String { "" }
     public var renameFiles: Bool
     public var tagsFiles: Bool
     public var notesForSpotlight: Bool
@@ -257,7 +256,7 @@ public struct SearchItem: Equatable, Sendable {
     public var tags: String
     public var modified: Date
     public var size: Int
-    public var vector: [Float]?
+    public var vector: SaySfGSg
     public var spoken: String
     public var upcoming: String
 }
@@ -343,54 +342,4 @@ public struct Moment: Codable, Equatable, Sendable {
 }
 
 /// SpeechTranscriber: referenced by demangled symbols; field layout not recovered.
-public struct SpeechTranscriber: Codable, Equatable, Sendable {
-    public var installedLocales: String { "" }
-    public var supportedLocale: String { "" } }
-
-
-/// DatePosition: reconstructed from field metadata.
-public struct DatePosition: Equatable, Sendable {
-    public var start: String
-    public var end: String
-    public init() { }
-}
-
-/// DateStyle: reconstructed from field metadata.
-public struct DateStyle: Equatable, Sendable {
-    public var day: String
-    public var month: String
-    public var none: String
-    public init() { }
-}
-
-/// PrintedCode: reconstructed from field metadata.
-public struct PrintedCode: Equatable, Sendable {
-    public var kind: Kind
-    public var payee: String?
-    public var amount: Double?
-    public var currency: String?
-    public var reference: String?
-    public var from: String?
-    public var to: String?
-    public var flight: String?
-    public var dayOfYear: Int?
-    public var date: String?
-    public init() { }
-}
-
-/// Separator: reconstructed from field metadata.
-public struct Separator: Equatable, Sendable {
-    public var space: String
-    public var dash: String
-    public var underscore: String
-    public init() { }
-}
-
-/// Timing: reconstructed from field metadata.
-public struct Timing: Equatable, Sendable {
-    public var arrival: String
-    public var hourly: String
-    public var evening: String
-    public init() { }
-}
-
+public struct SpeechTranscriber: Codable, Equatable, Sendable { }
