@@ -29,3 +29,10 @@ HistoryDatabase, ContentReader, SpeechReader, VideoReader, ZipReader, PDFSplitte
 coverage on sample types 100%. Byte-level binary parity not achievable on Linux x86_64
 host (documented limitation).
 **Pushed**: github.com/heicfast/FileFlorist-reconstructed (3 commits).
+
+## Session 4 (macOS CI + behavior evidence)
+- CI loop on GitHub Actions macos-15: 9+ real-error fix iterations (4669 errors → converging)
+- FloristBadges/FloristWidgets/FloristReader rewritten at symbol level from appex/helper binaries
+- AppIntents metadata → Intents.swift exact; CoreML categories cross-validated vs FileCategory
+- 755 UI keys + 4-language translations; icon extracted (parchment+ink 256px)
+- CI run 51344433367 queued at session end; all fixes pushed (15 commits)
