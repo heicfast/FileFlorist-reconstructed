@@ -59,7 +59,7 @@ public enum ContentReader {
         if let text = try? readPrefix(of: facts.url), !text.isEmpty {
             var content = FileContent()
             content.text = text
-            if let code = Codes.in(text) { content.codes = code }
+            if let code = Codes.find(in: text) { content.codes = code }
             return content
         }
         var unreadable = FileContent()
@@ -100,7 +100,7 @@ public enum ContentReader {
         content.text = words.joined(separator: " ")
         content.scanned = document.pageCount > 0 && scannedPages == document.pageCount
         content.headings = headings
-        if let code = Codes.in(content.text) { content.codes = code }
+        if let code = Codes.find(in: content.text) { content.codes = code }
         return content
     }
 

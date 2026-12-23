@@ -91,5 +91,5 @@ public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
 
 /// Codes found in text (barcodes, product codes) — reconstructed.
 public enum Codes {
-    public static func in(_ text: String) -> [PrintedCode]? { nil }
+    public static func find(in text: String) -> [PrintedCode]? { nil }
 }
