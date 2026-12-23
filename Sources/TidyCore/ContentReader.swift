@@ -266,3 +266,7 @@ enum QueryReader {
     static func read(_ text: String) -> [String: String]? { nil }
 }
 
+
+enum RuleReader {
+    static func read(_ text: String) -> [Rule]? { nil }
+}

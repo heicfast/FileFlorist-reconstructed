@@ -147,3 +147,7 @@ struct SeasonVignette: Equatable {
 
 struct Seigaiha: Equatable {
 }
+
+struct PlumStamens: View {
+    var body: some View { VStack { } }
+}
