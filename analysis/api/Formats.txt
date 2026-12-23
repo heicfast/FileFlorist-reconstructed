@@ -1,0 +1,36 @@
+generic specialization <Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?> of TidyCore.FirstAnswer.give(Swift.Result<A, Swift.Error>) -> Swift.Bool
+generic specialization <Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?> of TidyCore.withTimeout<A where A: Swift.Sendable>(seconds: Swift.Double, _: @Sendable () async throws -> A) async throws -> A
+generic specialization <Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?> of closure #1 (Swift.CheckedContinuation<A, Swift.Error>) -> () in TidyCore.withTimeout<A where A: Swift.Sendable>(seconds: Swift.Double, _: @Sendable () async throws -> A) async throws -> A
+generic specialization <Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?> of closure #2 () async -> () in closure #1 (Swift.CheckedContinuation<A, Swift.Error>) -> () in TidyCore.withTimeout<A where A: Swift.Sendable>(seconds: Swift.Double, _: @Sendable () async throws -> A) async throws -> A
+generic specialization <Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?> of closure #1 () async -> () in closure #1 (Swift.CheckedContinuation<A, Swift.Error>) -> () in TidyCore.withTimeout<A where A: Swift.Sendable>(seconds: Swift.Double, _: @Sendable () async throws -> A) async throws -> A
+static TidyCore.Formats.webArchive(Foundation.URL) -> TidyCore.FileContent?
+static TidyCore.Formats.spreadsheets : Swift.Set<Swift.String>
+static TidyCore.Formats.presentations : Swift.Set<Swift.String>
+direct field offset for image : __C.CGImageRef in Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+reflection metadata field descriptor Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+anonymous descriptor Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+type metadata accessor for Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+full type metadata for Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+metaclass for Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+nominal type descriptor for Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+type metadata for Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+__deallocating_deinit in Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+closure #1 @Sendable () async throws -> Picture #1 in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef? in static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+anonymous descriptor static TidyCore.Formats.quickLookPicture(_: Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+static TidyCore.Formats.book(Foundation.URL) -> TidyCore.FileContent?
+closure #3 (Swift.Range<Swift.String.Index>) -> Swift.String? in static TidyCore.Formats.book(Foundation.URL) -> TidyCore.FileContent?
+static TidyCore.Formats.pass(Foundation.URL) -> TidyCore.FileContent?
+static TidyCore.Formats.read(TidyCore.FileFacts) async -> TidyCore.FileContent?
+static TidyCore.Formats.email(Foundation.URL) -> TidyCore.FileContent?
+closure #1 (Swift.Substring) -> (Swift.String, Swift.String)? in static TidyCore.Formats.fields(Foundation.URL) -> [(Swift.String, Swift.String)]
+static TidyCore.Formats.archive(Foundation.URL) -> TidyCore.FileContent?
+static TidyCore.Formats.contact(Foundation.URL) -> TidyCore.FileContent?
+static TidyCore.Formats.bodyText(_: Swift.String, contentType: Swift.String, encoding: Swift.String) -> Swift.String
+closure #2 (Swift.String) -> (type: Swift.String, text: Swift.String) in static TidyCore.Formats.bodyText(_: Swift.String, contentType: Swift.String, encoding: Swift.String) -> Swift.String
+static TidyCore.Formats.calendar(Foundation.URL) -> TidyCore.FileContent?
+closure #1 (Swift.String) -> Swift.String? in static TidyCore.Formats.calendar(Foundation.URL) -> TidyCore.FileContent?
+static TidyCore.Formats.readable : Swift.Set<Swift.String>
+static TidyCore.Formats.oldOffice : Swift.Set<Swift.String>
+__DATA_Picture #1 in static TidyCore.Formats.quickLookPicture(Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+__IVARS_Picture #1 in static TidyCore.Formats.quickLookPicture(Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?
+__METACLASS_DATA_Picture #1 in static TidyCore.Formats.quickLookPicture(Foundation.URL, longestSide: CoreGraphics.CGFloat, within: Swift.Double) async -> __C.CGImageRef?

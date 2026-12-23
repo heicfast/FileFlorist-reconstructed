@@ -6,9 +6,6 @@ import Vision
 
 // TidyCore/ContentReader.swift — reading what a file says inside: words, pictures, pages
 
-enum CommandReader {
-    static func read(_ text: String) -> [FileCommand]? { nil }
-}
 
 public enum ContentReader {
 

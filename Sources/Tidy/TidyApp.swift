@@ -1,42 +1,68 @@
+// Tidy/TidyApp.swift — the app entry, menu-bar face, and dock face
+// Evidence: TidyApp{_appDelegate: NSApplicationDelegateAdaptor<AppDelegate>,
+// __model: LazyState<AppModel>}, body = WindowGroup(frame...) + Settings +
+// Commands (keyboard-shortcut menus, CheckForUpdatesButton); AppDelegate{launchedAtLogin};
+// MenuBarLabel{_model, _openWindow, _openSettings}; MenuBarPond{_model, __question};
+// DockFace{count}
 import SwiftUI
+import Sparkle
 
-// Tidy/CommandBar.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/MainView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/Pond.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/TidyApp.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+/// Startup odds and ends.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    var launchedAtLogin = false
+}
 
-struct AppDelegate: Equatable {
-    var launchedAtLogin: Bool
-    init(launchedAtLogin: Bool) {
-        launchedAtLogin = launchedAtLogin
+/// File Florist.
+@main
+struct TidyApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var _appDelegate
+    @State private var __model = AppModel()
+
+    var body: some Scene {
+        WindowGroup {
+            MainView()
+                .frame(minWidth: 1040, minHeight: 680)
+                .environment(__model)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .commands {
+            FloristCommands()
+        }
+        Settings {
+            SettingsView()
+                .environment(__model)
+        }
     }
 }
 
-struct TidyApp: Equatable {
-}
-
+/// The little pond shown in the menu bar.
 struct MenuBarLabel: View {
+    @Environment(AppModel.self) private var _model
+    @Environment(\.openWindow) private var _openWindow
+    @Environment(\.openSettings) private var _openSettings
+
     var body: some View {
-        VStack { }
+        MenuBarPond()
     }
 }
 
+/// The pond itself, with its sorting question.
 struct MenuBarPond: View {
+    @Environment(AppModel.self) private var _model
+    @State private var __question = ""
+
     var body: some View {
-        VStack { }
+        KoiMark(width: 14, swims: true)
     }
 }
 
+/// What the dock badge counts.
 struct DockFace: View {
     let count: Int
-    init(count: Int) {
-        count = count
-    }
+
     var body: some View {
-        VStack { }
+        Text("\(count)")
+            .font(.caption2)
+            .monospacedDigit()
     }
 }

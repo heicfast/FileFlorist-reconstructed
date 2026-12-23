@@ -1,0 +1,6 @@
+static TidyCore.TitleBlock.paperKinds : Swift.Set<Swift.String>
+static TidyCore.TitleBlock.organisations : Swift.Set<Swift.String>
+static TidyCore.TitleBlock.periodPattern : Swift.String
+static TidyCore.TitleBlock.kinds : Swift.Set<Swift.String>
+static TidyCore.TitleBlock.papers : Swift.Set<Swift.String>
+static TidyCore.TitleBlock.formats : Swift.Set<Swift.String>

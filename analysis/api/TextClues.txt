@@ -1,0 +1,11 @@
+static TidyCore.TextClues.monthNames : [Swift.String : Swift.Int]
+closure #1 () -> [Swift.String : Swift.Int] in variable initialization expression of static TidyCore.TextClues.monthNames : [Swift.String : Swift.Int]
+closure #1 (Swift.Substring) -> Swift.String? in static TidyCore.TextClues.titleLikeLines(in: Swift.String, limit: Swift.Int) -> [Swift.String]
+static TidyCore.TextClues.dates(in: Swift.String, now: Foundation.Date, first: Swift.Bool) -> [Foundation.Date]
+takeNumeric #1 (before: Swift.String.Index) -> Swift.Bool in static TidyCore.TextClues.dates(in: Swift.String, now: Foundation.Date, first: Swift.Bool) -> [Foundation.Date]
+closure #6 (__C.NSTextCheckingResult?, __C.NSMatchingFlags, Swift.UnsafeMutablePointer<ObjectiveC.ObjCBool>) -> () in static TidyCore.TextClues.dates(in: Swift.String, now: Foundation.Date, first: Swift.Bool) -> [Foundation.Date]
+static TidyCore.TextClues.reread(_: Swift.Substring, _: Foundation.Date, dayFirst: Swift.Bool) -> Foundation.Date
+static TidyCore.TextClues.dayFirst : Swift.Bool
+closure #1 () -> Swift.Bool in variable initialization expression of static TidyCore.TextClues.dayFirst : Swift.Bool
+static TidyCore.TextClues.firstDate(in: Swift.String, now: Foundation.Date) -> Foundation.Date?
+default argument 1 of static TidyCore.TextClues.firstDate(in: Swift.String, now: Foundation.Date) -> Foundation.Date?

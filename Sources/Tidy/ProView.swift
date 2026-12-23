@@ -47,12 +47,6 @@ struct ProSheet: View {
     }
 }
 
-struct DemoPill: View {
-    var body: some View {
-        VStack { }
-    }
-}
-
 struct KeyPage: Equatable {
 }
 

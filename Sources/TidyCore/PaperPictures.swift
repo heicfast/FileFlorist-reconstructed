@@ -5,6 +5,4 @@ import Foundation
 
 public enum PaperPictures { /* members from spec */ }
 
-public enum PictureWords {
-    public static func words(labels: [String]) -> [String] { [] }
 }

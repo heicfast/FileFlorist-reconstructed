@@ -29,16 +29,22 @@ struct Provider: TimelineProvider {
 struct PondEntryView: View {
     let entry: Entry
     var body: some View {
-        LinearGradient(colors: [.white, .paper],
-                       startPoint: .top, endPoint: .bottom)
+        PondFace(snapshot: entry.snapshot, wide: false)
+            .containerBackground(for: .widget) {
+                LinearGradient(colors: [.white, .pink.opacity(0.15)],
+                               startPoint: .top, endPoint: .bottom)
+            }
     }
 }
 
 struct ComingUpEntryView: View {
     let entry: Entry
     var body: some View {
-        LinearGradient(colors: [.white, .paper],
-                       startPoint: .top, endPoint: .bottom)
+        DueList(items: entry.snapshot.comingUp, title: "Coming up")
+            .containerBackground(for: .widget) {
+                LinearGradient(colors: [.white, .pink.opacity(0.15)],
+                               startPoint: .top, endPoint: .bottom)
+            }
     }
 }
 

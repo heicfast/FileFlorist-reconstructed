@@ -1,0 +1,9 @@
+static TidyCore.Letterhead.companyEnds : Swift.Set<Swift.String>
+static TidyCore.Letterhead.namedBySender : Swift.Set<TidyCore.FileCategory>
+static TidyCore.Letterhead.sentenceWords : Swift.Set<Swift.String>
+static TidyCore.Letterhead.worldHeadings : Swift.Set<Swift.String>
+static TidyCore.Letterhead.kindQualifiers : Swift.Set<Swift.String>
+static TidyCore.Letterhead.spelledAsPrinted(Swift.String, Swift.String) -> Swift.String
+closure #4 (Swift.String) -> Swift.Bool in static TidyCore.Letterhead.spelledAsPrinted(Swift.String, Swift.String) -> Swift.String
+closure #8 (Swift.String) -> Swift.Bool in static TidyCore.Letterhead.score(_: Swift.String, first: Swift.Bool, large: Swift.Bool) -> Swift.Int?
+static TidyCore.Letterhead.kindNouns : Swift.Set<Swift.String>

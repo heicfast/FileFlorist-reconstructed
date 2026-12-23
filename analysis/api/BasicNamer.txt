@@ -1,0 +1,6 @@
+static TidyCore.BasicNamer.breakWords : Swift.Set<Swift.String>
+static TidyCore.BasicNamer.joiningWords : Swift.Set<Swift.String>
+static TidyCore.BasicNamer.menuBarWords : Swift.Set<Swift.String>
+static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.FileDescription?
+closure #3 (Swift.Substring) -> Swift.String? in static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.FileDescription?
+static TidyCore.BasicNamer.kindWords : [TidyCore.FileCategory : (noun: Swift.String, synonyms: [Swift.String])]

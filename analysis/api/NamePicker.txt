@@ -1,0 +1,3 @@
+closure #3 (Swift.String) -> Swift.Double in static TidyCore.NamePicker.keepsSubject(model: Swift.String, rules: Swift.String, content: TidyCore.FileContent) -> Swift.Bool
+static TidyCore.NamePicker.kindsOwnWords : [TidyCore.FileCategory : [Swift.String]]
+static TidyCore.NamePicker.vague : Swift.Set<Swift.String>

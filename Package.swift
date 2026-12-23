@@ -12,13 +12,13 @@ let package = Package(
         .target(
             name: "TidyCore",
             path: "Sources/TidyCore",
-            swiftSettings: [.defaultIsolation(.MainActor())]
+            swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .target(
             name: "Tidy",
             dependencies: ["TidyCore", "FloristWidgetFace"],
             path: "Sources/Tidy",
-            swiftSettings: [.defaultIsolation(.MainActor())]
+            swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .target(
             name: "FloristWidgetFace",
@@ -32,7 +32,7 @@ let package = Package(
             name: "FloristWidgets",
             dependencies: ["FloristWidgetFace"],
             path: "Sources/FloristWidgets",
-            swiftSettings: [.defaultIsolation(.MainActor())],
+            swiftSettings: [.defaultIsolation(MainActor.self)],
             linkerSettings: [.linkedFramework("WidgetKit", .when(platforms: [.macOS])),
                               .linkedFramework("SwiftUI", .when(platforms: [.macOS]))]
         ),

@@ -1,0 +1,1 @@
+static TidyCore.NamePatterns.kindsSaid : [TidyCore.FileCategory : Swift.Set<Swift.String>]

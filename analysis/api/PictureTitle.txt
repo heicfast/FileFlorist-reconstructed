@@ -1,0 +1,16 @@
+static TidyCore.PictureTitle.codeTitlePattern : Swift.String
+static TidyCore.PictureTitle.windowTitlePattern : Swift.String
+static TidyCore.PictureTitle.alertKinds : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.fromSomeone : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.noticeHeads : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.alertButtons : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.ownLineKinds : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.placeholders : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.promptPattern : Swift.String
+static TidyCore.PictureTitle.referenceWords : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.presenterPattern : Swift.String
+short #1 (Swift.String) -> Swift.String? in static TidyCore.PictureTitle.which(for: Swift.String, in: TidyCore.FileContent) -> Swift.String?
+whole #1 (Swift.String?) -> Swift.String? in static TidyCore.PictureTitle.which(for: Swift.String, in: TidyCore.FileContent) -> Swift.String?
+static TidyCore.PictureTitle.generic : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.bookLines : Swift.Set<Swift.String>
+static TidyCore.PictureTitle.headlined : Swift.Set<Swift.String>

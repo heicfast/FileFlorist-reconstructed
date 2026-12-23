@@ -1,0 +1,3 @@
+static Tidy.SortDownloadsIntent.title : Foundation.LocalizedStringResource
+Tidy.SortDownloadsIntent.perform() async throws -> some
+opaque type descriptor for <<opaque return type of Tidy.SortDownloadsIntent.perform() async throws -> some>>

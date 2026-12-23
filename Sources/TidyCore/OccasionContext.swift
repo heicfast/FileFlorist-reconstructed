@@ -12,4 +12,17 @@ public struct CalendarEvent: Codable, Equatable, Sendable {
     public var allDay: Bool
 }
 
+/// One person's birthday, for naming files around it.
+public struct Birthday: Codable, Equatable, Sendable {
+    public var name: String
+    public var month: Int
+    public var day: Int
+
+    public init(name: String, month: Int, day: Int) {
+        self.name = name
+        self.month = month
+        self.day = day
+    }
+}
+
 public enum OccasionContext { /* members from spec */ }

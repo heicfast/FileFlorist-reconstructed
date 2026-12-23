@@ -373,3 +373,10 @@ public struct TidySettings: Equatable, Sendable {
     }
 }
 
+
+
+/// What can go wrong while sorting.
+public enum TidyError: Error, Equatable, Sendable {
+    case missing
+    case timedOut
+}
