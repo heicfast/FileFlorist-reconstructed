@@ -62,3 +62,11 @@ struct HistoryEntry: Equatable {
         device = device
     }
 }
+
+
+struct UndoReport: Identifiable {
+    var id: UUID = UUID()
+    var undone: Int
+    var failures: Int
+}
+

@@ -81,3 +81,9 @@ struct Proposal: Equatable {
     let moment: String
     let occasion: String?
 }
+
+
+enum Pro {
+    static let price = "$19"
+}
+

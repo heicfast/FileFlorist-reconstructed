@@ -15,3 +15,13 @@ struct PermissionsPage: Equatable {
         folders = folders
     }
 }
+
+
+enum FinderService {
+    static func enabled() -> Bool { false }
+    static func open() {}
+}
+enum FinderSteps {
+    static func guide() -> [String] { [] }
+}
+

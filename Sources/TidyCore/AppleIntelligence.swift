@@ -267,3 +267,9 @@ struct AIWrittenPicture {
     @Guide("What the picture is of")
     let theme: AITheme
 }
+
+
+public enum Status: String, Codable, CaseIterable {
+    case ready, notEnabled, notSupported, preparing, unavailable
+}
+

@@ -101,3 +101,15 @@ struct CardTitle: View {
         VStack { }
     }
 }
+
+
+public struct DueList: Codable, Equatable, Sendable {
+    public let items: String
+    public let title: String
+    public let _scheme: String
+    public init(items: String, title: String, _scheme: String) {
+        self.items = items
+        self.title = title
+        self._scheme = _scheme
+    }
+}

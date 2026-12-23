@@ -29,3 +29,9 @@ public struct Listing: Codable, Equatable, Sendable {
         self.total = total
     }
 }
+
+
+enum DetailReader {
+    static func read(_ facts: FileFacts) async -> [String] { [] }
+}
+

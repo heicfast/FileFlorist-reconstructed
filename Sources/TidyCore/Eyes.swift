@@ -20,3 +20,27 @@ public struct Reading: Codable, Equatable, Sendable {
         self.confidence = confidence
     }
 }
+
+
+public final class PhotoLooks: Codable, Equatable, Sendable {
+    public let store: String
+    public let entries: String
+    public let loaded: Bool
+    public let saving: String
+    public let made: Int
+    public let reused: Int
+    public init(store: String, entries: String, loaded: Bool, saving: String, made: Int, reused: Int) {
+        self.store = store
+        self.entries = entries
+        self.loaded = loaded
+        self.saving = saving
+        self.made = made
+        self.reused = reused
+    }
+}
+
+
+public enum PhotoLooks {
+    public static func look(at: Any) async -> [String] { [] }
+}
+

@@ -152,3 +152,9 @@ public enum SpeechReader {
         return out
     }
 }
+
+
+public enum SpeechLanguages {
+    public static let supported: [String] = ["en-US", "ja-JP", "hi-IN", "es-ES", "de-DE"]
+}
+

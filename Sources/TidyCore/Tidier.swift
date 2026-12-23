@@ -343,3 +343,38 @@ public struct Tidier {
         return .plain
     }
 }
+
+
+public final class Trace: Codable, Equatable, Sendable {
+    public let lock: NSLock
+    public let noted: [String]
+    public let answered: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT
+    public let kept: SDySSSdGSg
+    public init(lock: NSLock, noted: [String], answered: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, kept: SDySSSdGSg) {
+        self.lock = lock
+        self.noted = noted
+        self.answered = answered
+        self.kept = kept
+    }
+}
+
+
+struct ModelAnswer: Codable, Equatable {
+    var judged: Judgement?
+    var said: FileCategory?
+    var sure: Bool
+    init(judged: Judgement? = nil, said: FileCategory? = nil, sure: Bool = false) {
+        self.judged = judged
+        self.said = said
+        self.sure = sure
+    }
+}
+final class Replay: @unchecked Sendable {
+    var answer: ModelAnswer?
+    var modelOn: Bool
+    init(_ answer: ModelAnswer?, modelOn: Bool) {
+        self.answer = answer
+        self.modelOn = modelOn
+    }
+}
+

@@ -4,3 +4,13 @@ import SwiftUI
 
 struct FindFilesIntent: Equatable {
 }
+
+
+struct SortDownloadsIntent: AppIntent {
+    static var title: LocalizedStringResource = "Sort Downloads"
+    func perform() async throws -> some IntentResult { .result() }
+}
+struct TidyShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] { [] }
+}
+

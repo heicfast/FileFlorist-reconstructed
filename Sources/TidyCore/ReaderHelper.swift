@@ -55,3 +55,9 @@ public final class ReaderHelper: Codable, Equatable, Sendable {
         self.folder = folder
     }
 }
+
+
+enum ReadingHelperStatus: String, Codable {
+    case idle, reading, done, failed
+}
+

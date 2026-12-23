@@ -40,3 +40,28 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 }
+
+
+public struct WidgetBloom: Codable, Equatable, Sendable {
+    public let size: String
+    public let _scheme: String
+    public init(size: String, _scheme: String) {
+        self.size = size
+        self._scheme = _scheme
+    }
+}
+
+
+public struct Due: Codable, Equatable, Identifiable, Sendable {
+    public var id: UUID
+    public var title: String
+    public var when: Date
+}
+public struct WidgetBlossomShape: Shape {
+    public func path(in rect: CGRect) -> Path { Path() }
+}
+public struct WidgetPalette {
+    public var ink: String
+    public var paper: String
+}
+

@@ -30,3 +30,9 @@ struct SpendingView: View {
         VStack { }
     }
 }
+
+
+struct ReceiptExport {
+    var rows: [String]
+}
+

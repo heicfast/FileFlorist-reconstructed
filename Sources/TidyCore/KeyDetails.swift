@@ -64,3 +64,14 @@ public struct KeyDetails: Codable, Equatable, Sendable {
         self.expires = expires
     }
 }
+
+
+public struct TaxPack: Codable, Equatable {
+    public var year: String
+    public var files: [String]
+    public init(year: String, files: [String]) {
+        self.year = year
+        self.files = files
+    }
+}
+

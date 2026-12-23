@@ -80,3 +80,12 @@ public enum BestShot {
         return pa.distance(to: pb) < 0.05
     }
 }
+
+
+enum FramePicker {
+    static func pick(from: [Double], every: Double) -> [Double] { [] }
+}
+enum HighlightReel {
+    static func best(frames: [Double]) async -> [Double] { [] }
+}
+

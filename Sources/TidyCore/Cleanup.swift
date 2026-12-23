@@ -14,3 +14,9 @@ public struct CleanupItem: Codable, Equatable, Sendable {
         self.size = size
     }
 }
+
+
+enum Duplicates {
+    static func gather(_ urls: [URL], at: URL?) async -> [[SortedFile]] { [] }
+}
+

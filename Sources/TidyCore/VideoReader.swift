@@ -184,3 +184,10 @@ extension Vision {
         return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
     }
 }
+
+
+public struct Streamed {
+    public var start: Double
+    public var text: String
+}
+

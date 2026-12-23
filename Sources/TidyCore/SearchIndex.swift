@@ -11,3 +11,9 @@ public final class SearchIndex: @unchecked Sendable {
         self.open = open
     }
 }
+
+
+public enum SpotlightSearch {
+    public static func search(_ text: String) -> [SearchItem] { [] }
+}
+

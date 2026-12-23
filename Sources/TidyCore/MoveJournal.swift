@@ -19,3 +19,9 @@ public final class MoveJournal: Codable, Equatable, Sendable {
         self.lock = lock
     }
 }
+
+
+enum Journal {
+    static func record(_ entry: HistoryEntry, to: URL?) {}
+}
+

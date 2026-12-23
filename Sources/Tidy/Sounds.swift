@@ -20,3 +20,9 @@ struct Soundscape: Equatable {
         others = others
     }
 }
+
+
+enum Sounds {
+    static func play(_ cue: Cue) {}
+}
+

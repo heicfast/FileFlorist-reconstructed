@@ -39,3 +39,9 @@ public struct Insight: Codable, Equatable, Sendable {
 }
 
 public enum Insights { /* members from spec */ }
+
+
+enum Habits {
+    static func learn(from entries: [HistoryEntry]) -> [String: Date] { [:] }
+}
+

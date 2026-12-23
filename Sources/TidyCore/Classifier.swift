@@ -3,3 +3,9 @@
 import Foundation
 
 public enum Classifier { /* members from spec */ }
+
+
+enum Engine {
+    static let version = "1.0.0"
+}
+

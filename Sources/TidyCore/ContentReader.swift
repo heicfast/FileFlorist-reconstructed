@@ -257,3 +257,12 @@ extension FileContent {
         spoken.map(\.text).joined(separator: " ")
     }
 }
+
+
+enum CommandReader {
+    static func read(_ text: String) -> [FileCommand]? { nil }
+}
+enum QueryReader {
+    static func read(_ text: String) -> [String: String]? { nil }
+}
+
