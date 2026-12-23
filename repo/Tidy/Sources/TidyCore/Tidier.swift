@@ -242,7 +242,7 @@ public struct Tidier {
     /// The proposal to make from what a file is and what it said, without asking anything more.
     public func build(_ facts: FileFacts, _ content: FileContent,
                       judged: Judgement?, folder: URL) -> Proposal {
-        let category = judged?.category ?? known(facts, content)?.category ?? certainKind(facts, content) ?? .other
+        let category = judged?.category ?? known(facts, content)?.category ?? Self.certainKind(facts, content) ?? .other
         var name = judged?.title ?? known(facts, content)?.title ?? facts.baseName
         if wantsName(facts), name == facts.baseName {
             name = facts.baseName
@@ -259,7 +259,7 @@ public struct Tidier {
             why.append(WhyLines(heading: "What it shows", lines: content.imageLabels))
         }
         var doubts: [String] = []
-        if wordsDisagree(with: judged, facts, content) { doubts.append("Its name says one thing, its words another") }
+        if Self.wordsDisagree(with: judged, facts, content) { doubts.append("Its name says one thing, its words another") }
         Self.trace?.note("\(facts.name) — \(category.label)")
         if let judged {
             Self.trace?.note("Model said \(judged.category.label)")
@@ -296,7 +296,7 @@ public struct Tidier {
     /// What a recording's own words say it is, when they can be heard.
     public func spokenTitle(_ facts: FileFacts, _ content: FileContent) -> Judgement? {
         guard let title = content.documentTitle, !title.isEmpty else { return nil }
-        let category = certainKind(facts, content) ?? .other
+        let category = Self.certainKind(facts, content) ?? .other
         return Judgement(category: category, title: title, date: content.taken,
                          summary: title, saw: false)
     }
@@ -305,7 +305,7 @@ public struct Tidier {
     public func wantsCloserLook(_ facts: FileFacts, _ content: FileContent) -> Bool {
         guard modelReady else { return false }
         if content.text.isEmpty && content.imageLabels.isEmpty { return true }
-        return wordsDisagree(with: nil, facts, content)
+        return Self.wordsDisagree(with: nil, facts, content)
     }
 
     /// Whether a file's own name is unclear and needs a new one.
