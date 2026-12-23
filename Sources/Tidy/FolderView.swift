@@ -54,15 +54,11 @@ struct Board: Equatable {
     }
 }
 
+/// The lines shown when a file asks "why?".
 struct WhyLines: Equatable {
-    let reasons: String
+    let reasons: [TidyCore.Reason]
     let limit: Int
-    init(reasons: String, limit: Int) {
-        reasons = reasons
-        limit = limit
-    }
 }
-
 struct ReviewSheet: View {
     let proposals: String
     let apply: String
@@ -196,26 +192,5 @@ struct FileContent: Equatable {
     let artist: String?
     let camera: String?
     let software: String?
-}
-
-struct FileDescription: Equatable {
-    let title: String
-    let date: Foundation.Date?
-    let amount: String?
-    let category: String
-    let summary: String
-    let undated: Bool
-    let settled: Bool
-    let theme: Tt0G5
-    init(title: String, date: Foundation.Date?, amount: String?, category: String, summary: String, undated: Bool, settled: Bool, theme: Tt0G5) {
-        title = title
-        date = date
-        amount = amount
-        category = category
-        summary = summary
-        undated = undated
-        settled = settled
-        theme = theme
-    }
 }
 

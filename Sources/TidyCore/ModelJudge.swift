@@ -31,46 +31,46 @@ public struct Judgement: Codable, Equatable, Sendable {
 }
 
 struct AIPicture {
-    @Guide("What the picture shows, a sentence")
+    @Guide(description: "What the picture shows, a sentence")
     let summary: String
-    @Guide("A clear name for the picture, title case, no extension")
+    @Guide(description: "A clear name for the picture, title case, no extension")
     let title: String
-    @Guide("The kind of picture it is")
+    @Guide(description: "The kind of picture it is")
     let kind: AIPictureKind
-    @Guide("What the picture is of")
+    @Guide(description: "What the picture is of")
     let theme: AITheme
 }
 
 struct AIRecording {
-    @Guide("What the recording says, a sentence or two")
+    @Guide(description: "What the recording says, a sentence or two")
     let summary: String
-    @Guide("A clear name for the recording, title case, no extension")
+    @Guide(description: "A clear name for the recording, title case, no extension")
     let title: String
 }
 
 struct AIVideo {
-    @Guide("What the video shows, a sentence")
+    @Guide(description: "What the video shows, a sentence")
     let summary: String
-    @Guide("A clear name for the video, title case, no extension")
+    @Guide(description: "A clear name for the video, title case, no extension")
     let title: String
-    @Guide("The kind of video it is")
+    @Guide(description: "The kind of video it is")
     let kind: AIVideoKind
-    @Guide("What the video is of")
+    @Guide(description: "What the video is of")
     let theme: AITheme
 }
 
 struct AIWrittenPicture {
-    @Guide("What the picture shows, a sentence")
+    @Guide(description: "What the picture shows, a sentence")
     let summary: String
-    @Guide("The kind of thing in it, a short phrase")
+    @Guide(description: "The kind of thing in it, a short phrase")
     let whatItIs: String
-    @Guide("Which one of those things it is, a short phrase")
+    @Guide(description: "Which one of those things it is, a short phrase")
     let whichOne: String
-    @Guide("A clear name for the picture, title case, no extension")
+    @Guide(description: "A clear name for the picture, title case, no extension")
     let title: String
-    @Guide("The kind of picture it is")
+    @Guide(description: "The kind of picture it is")
     let kind: AIPictureKind
-    @Guide("What the picture is of")
+    @Guide(description: "What the picture is of")
     let theme: AITheme
 }
 

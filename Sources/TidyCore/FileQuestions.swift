@@ -42,21 +42,21 @@ public enum Source: String, Codable, CaseIterable, Sendable {
 }
 
 struct AIOutline {
-    @Guide("A title for the whole set of points")
+    @Guide(description: "A title for the whole set of points")
     let title: String
-    @Guide("The points, each one line, in order")
+    @Guide(description: "The points, each one line, in order")
     let parts: [String]
 }
 
 struct AISummary {
-    @Guide("The points worth saying, each one line")
+    @Guide(description: "The points worth saying, each one line")
     let points: [String]
 }
 
 struct AIAnswer {
-    @Guide("The answer, in plain words, a sentence or two")
+    @Guide(description: "The answer, in plain words, a sentence or two")
     let answer: String
-    @Guide("The numbers of the files, in the order they were listed, that the answer comes from")
+    @Guide(description: "The numbers of the files, in the order they were listed, that the answer comes from")
     let files: [Int]
 }
 

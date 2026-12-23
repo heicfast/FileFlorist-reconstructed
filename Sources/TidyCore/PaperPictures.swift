@@ -4,5 +4,3 @@ import Foundation
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 public enum PaperPictures { /* members from spec */ }
-
-}

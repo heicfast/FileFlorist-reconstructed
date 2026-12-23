@@ -36,22 +36,22 @@ enum AIRuleAction {
 }
 
 struct AIRule {
-    @Guide("The kinds of files the rule covers, from the list given")
+    @Guide(description: "The kinds of files the rule covers, from the list given")
     let kinds: [String]
-    @Guide("Single lowercase words to look for in file names")
+    @Guide(description: "Single lowercase words to look for in file names")
     let words: [String]
-    @Guide("File extensions to match, without the dot")
+    @Guide(description: "File extensions to match, without the dot")
     let extensions: [String]
-    @Guide("The folders the rule applies in, like Desktop or Downloads; empty means everywhere")
+    @Guide(description: "The folders the rule applies in, like Desktop or Downloads; empty means everywhere")
     let places: [String]
-    @Guide("What File Florist does with a file that fits")
+    @Guide(description: "What File Florist does with a file that fits")
     let action: AIRuleAction
-    @Guide("The folder files go into, like Work/Bills; empty unless the action moves them")
+    @Guide(description: "The folder files go into, like Work/Bills; empty unless the action moves them")
     let folder: String
 }
 
 struct AIOccasionName {
-    @Guide("A short name for the occasion, like Maria's birthday")
+    @Guide(description: "A short name for the occasion, like Maria's birthday")
     let name: String
 }
 

@@ -46,22 +46,22 @@ enum AIKind {
 }
 
 struct AIDocument {
-    @Guide("What the document is for, one short phrase")
+    @Guide(description: "What the document is for, one short phrase")
     let purpose: String
-    @Guide("The kind of document it is")
+    @Guide(description: "The kind of document it is")
     let kind: AIKind
-    @Guide("A clear name for it, title case, no date or extension")
+    @Guide(description: "A clear name for it, title case, no date or extension")
     let title: String
-    @Guide("The date written in it, like 12 March 2026; empty if there is none")
+    @Guide(description: "The date written in it, like 12 March 2026; empty if there is none")
     let date: String
-    @Guide("The amount it is for, like €12.40; empty if there is none")
+    @Guide(description: "The amount it is for, like €12.40; empty if there is none")
     let amount: String
 }
 
 struct AIVerdict {
-    @Guide("What the document is for, one short phrase")
+    @Guide(description: "What the document is for, one short phrase")
     let purpose: String
-    @Guide("The kind of document it is")
+    @Guide(description: "The kind of document it is")
     let kind: AIKind
 }
 
@@ -91,7 +91,7 @@ enum AITheme {
 }
 
 struct AIPictureDetail {
-    @Guide("The one thing the picture is of, a short phrase")
+    @Guide(description: "The one thing the picture is of, a short phrase")
     let subject: String
 }
 
@@ -270,25 +270,34 @@ public struct FileContent: Sendable {
     public init() { }
 }
 
-/// What File Florist offers to do with one file.
 public struct Proposal: Sendable, Identifiable {
-    public var id: String
-    public var original: URL
+    public let original: URL
     public var newName: String
     public var destinationFolder: URL?
     public var category: FileCategory
     public var summary: String
-    public var source: Reason
+    public var source: Proposal.Source
     public var sure: Bool
-    public var why: [WhyLines]
+    public var why: [Reason]
     public var doubts: [String]
     public var sharpens: Bool
+    public var videoKind: VideoKind?
+    public var amount: String?
+    public var rule: String?
+    public var moment: Moment?
+    public var occasion: String?
 
-    public init(id: String = UUID().uuidString, original: URL, newName: String,
-                destinationFolder: URL?, category: FileCategory, summary: String,
-                source: Reason, sure: Bool, why: [WhyLines], doubts: [String],
-                sharpens: Bool = false) {
-        self.id = id
+    public var id: URL { original }
+
+    public enum Source: Equatable, Sendable {
+        case appleIntelligence, basicRules, unchanged
+    }
+
+    public init(original: URL, newName: String, destinationFolder: URL? = nil,
+                category: FileCategory, summary: String = "", source: Proposal.Source = .basicRules,
+                sure: Bool = false, why: [Reason] = [], doubts: [String] = [],
+                sharpens: Bool = false, videoKind: VideoKind? = nil, amount: String? = nil,
+                rule: String? = nil, moment: Moment? = nil, occasion: String? = nil) {
         self.original = original
         self.newName = newName
         self.destinationFolder = destinationFolder
@@ -299,6 +308,11 @@ public struct Proposal: Sendable, Identifiable {
         self.why = why
         self.doubts = doubts
         self.sharpens = sharpens
+        self.videoKind = videoKind
+        self.amount = amount
+        self.rule = rule
+        self.moment = moment
+        self.occasion = occasion
     }
 }
 
@@ -379,4 +393,28 @@ public struct TidySettings: Equatable, Sendable {
 public enum TidyError: Error, Equatable, Sendable {
     case missing
     case timedOut
+}
+
+public struct FileDescription: Equatable, Sendable {
+    public var title: String
+    public var date: Date?
+    public var amount: String?
+    public var category: FileCategory
+    public var summary: String
+    public var undated: Bool
+    public var settled: Bool
+    public var theme: Theme?
+
+    public init(title: String, date: Date? = nil, amount: String? = nil,
+                category: FileCategory, summary: String = "", undated: Bool = false,
+                settled: Bool = false, theme: Theme? = nil) {
+        self.title = title
+        self.date = date
+        self.amount = amount
+        self.category = category
+        self.summary = summary
+        self.undated = undated
+        self.settled = settled
+        self.theme = theme
+    }
 }
