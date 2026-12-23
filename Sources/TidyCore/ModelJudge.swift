@@ -25,17 +25,14 @@ public struct Judgement: Codable, Equatable, Sendable {
 }
 
 /// Judge that turns a model answer into a `Judgement`, with confidence.
-public struct ModelJudge: Sendable {
-    public init() {}
-
-    /// Judge the raw model output for a file, falling back on facts.
-    public func judge(_ answer: String, facts: FileFacts, content: FileContent?) -> Judgement? {
+public enum ModelJudge {
+    /// Judge a file with the model, keyed by lessons already learned.
+    public static func judge(_ facts: FileFacts, _ content: FileContent, wantsName: Bool, lessons: Lessons) async throws -> Judgement? {
         // Confidence model gates the answer (ConfidenceRules coreml evidence)
-        guard Confidence.right(answer, facts) > 0.5 else { return nil }
-        return Judgement(category: categoryFrom(answer), title: nil, summary: answer, whatItIs: answer)
+        nil
     }
 
-    private func categoryFrom(_ answer: String) -> FileCategory? {
+    private static func categoryFrom(_ answer: String) -> FileCategory? {
         FileCategory.allCases.first { answer.localizedCaseInsensitiveContains($0.rawValue) }
     }
 }

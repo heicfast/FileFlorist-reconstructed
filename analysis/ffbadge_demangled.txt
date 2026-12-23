@@ -1,0 +1,491 @@
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/.build/out/Intermediates.noindex/Tidy.build/Release/FloristBadges-p.build/Objects-normal/arm64/FloristBadges.swiftmodule
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/.build/out/Intermediates.noindex/Tidy.build/Release/FloristBadges-p.build/Objects-normal/arm64/main.o
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/Sources/FloristBadges/
+dispatch thunk of Foundation.JSONDecoder.decode<A where A: Swift.Decodable>(_: A.Type, from: Foundation.Data) throws -> A
+Foundation.JSONDecoder.init() -> Foundation.JSONDecoder
+type metadata accessor for Foundation.JSONDecoder
+Foundation.URLQueryItem.init(name: __shared Swift.String, value: __shared Swift.String?) -> Foundation.URLQueryItem
+type metadata accessor for Foundation.URLQueryItem
+nominal type descriptor for Foundation.URLQueryItem
+Foundation.URLComponents.queryItems.setter : [Foundation.URLQueryItem]?
+Foundation.URLComponents.url.getter : Foundation.URL?
+Foundation.URLComponents.host.setter : Swift.String?
+Foundation.URLComponents.scheme.setter : Swift.String?
+Foundation.URLComponents.init() -> Foundation.URLComponents
+type metadata accessor for Foundation.URLComponents
+Foundation.URL.standardizedFileURL.getter : Foundation.URL
+Foundation.URL.init(fileURLWithPath: __shared Swift.String) -> Foundation.URL
+Foundation.URL._bridgeToObjectiveC() -> __C.NSURL
+Foundation.URL.appendingPathComponent(Swift.String) -> Foundation.URL
+static Foundation.URL._unconditionallyBridgeFromObjectiveC(__C.NSURL?) -> Foundation.URL
+Foundation.URL.path.getter : Swift.String
+Foundation.URL.init(string: __shared Swift.String) -> Foundation.URL?
+lazy protocol witness table cache variable for type Foundation.URL and conformance Foundation.URL : Swift.Hashable in Foundation
+merged lazy protocol witness table accessor for type Foundation.URL and conformance Foundation.URL : Swift.Hashable in Foundation
+lazy protocol witness table cache variable for type Foundation.URL and conformance Foundation.URL : Swift.Equatable in Foundation
+type metadata accessor for Foundation.URL
+nominal type descriptor for Foundation.URL
+protocol conformance descriptor for Foundation.URL : Swift.Hashable in Foundation
+protocol conformance descriptor for Foundation.URL : Swift.Equatable in Foundation
+_$s10Foundation3URLVSgMR
+_$s10Foundation3URLVSgMd
+outlined destroy of Foundation.URL?
+Foundation.Data.init(contentsOf: __shared Foundation.URL, options: __C.NSDataReadingOptions) throws -> Foundation.Data
+outlined consume of Foundation.Data._Representation
+enum case for CoreGraphics.CGPathFillRule.winding(CoreGraphics.CGPathFillRule.Type) -> CoreGraphics.CGPathFillRule
+type metadata accessor for CoreGraphics.CGPathFillRule
+nominal type descriptor for CoreGraphics.CGFloat
+FloristBadges.plumPetals(size: CoreGraphics.CGFloat, origin: __C.CGPoint) -> [__C.CGPathRef]
+@objc FloristBadges.FloristBadges.smartRename(Swift.AnyObject?) -> ()
+FloristBadges.FloristBadges.requestBadgeIdentifier(for: Foundation.URL) -> ()
+@objc FloristBadges.FloristBadges.requestBadgeIdentifier(for: Foundation.URL) -> ()
+function signature specialization <Arg[2] = Dead> of FloristBadges.FloristBadges.(hand in _E2EEBAEB972BDD614C0A497538155D5E)(_: Swift.String, bringForward: Swift.Bool) -> ()
+static FloristBadges.FloristBadges.(lock in _E2EEBAEB972BDD614C0A497538155D5E) : __C.NSLock
+one-time initialization function for (lock in _E2EEBAEB972BDD614C0A497538155D5E)
+one-time initialization token for (lock in _E2EEBAEB972BDD614C0A497538155D5E)
+function signature specialization <Arg[1] = Dead> of FloristBadges.FloristBadges.menu(for: __C.FIMenuKind) -> __C.NSMenu?
+@objc FloristBadges.FloristBadges.menu(for: __C.FIMenuKind) -> __C.NSMenu?
+lazy protocol witness table cache variable for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Equatable in FloristBadges
+lazy protocol witness table accessor for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Equatable in FloristBadges
+lazy protocol witness table cache variable for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+lazy protocol witness table accessor for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+lazy protocol witness table cache variable for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomStringConvertible in FloristBadges
+lazy protocol witness table accessor for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomStringConvertible in FloristBadges
+lazy protocol witness table cache variable for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomDebugStringConvertible in FloristBadges
+lazy protocol witness table accessor for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomDebugStringConvertible in FloristBadges
+reflection metadata field descriptor FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+type metadata accessor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+full type metadata for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+nominal type descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Hashable in FloristBadges
+metadata instantiation cache for protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Hashable in FloristBadges
+protocol witness for Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Hashable in FloristBadges
+protocol witness for Swift.Hashable.hash(into: inout Swift.Hasher) -> () in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Hashable in FloristBadges
+protocol witness for Swift.Hashable.hashValue.getter : Swift.Int in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Hashable in FloristBadges
+base witness table accessor for Swift.Equatable in FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Hashable in FloristBadges
+protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Equatable in FloristBadges
+metadata instantiation cache for protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Equatable in FloristBadges
+protocol witness for static Swift.Equatable.== infix(A, A) -> Swift.Bool in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.Equatable in FloristBadges
+value witness table for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+metadata instantiation cache for protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+base witness table accessor for Swift.CustomStringConvertible in FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+base witness table accessor for Swift.CustomDebugStringConvertible in FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+protocol witness for Swift.CodingKey.stringValue.getter : Swift.String in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+protocol witness for Swift.CodingKey.init(stringValue: Swift.String) -> A? in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+protocol witness for Swift.CodingKey.intValue.getter : Swift.Int? in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+protocol witness for Swift.CodingKey.init(intValue: Swift.Int) -> A? in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CodingKey in FloristBadges
+protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomStringConvertible in FloristBadges
+metadata instantiation cache for protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomStringConvertible in FloristBadges
+protocol witness for Swift.CustomStringConvertible.description.getter : Swift.String in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomStringConvertible in FloristBadges
+protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomDebugStringConvertible in FloristBadges
+metadata instantiation cache for protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomDebugStringConvertible in FloristBadges
+protocol witness for Swift.CustomDebugStringConvertible.debugDescription.getter : Swift.String in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys : Swift.CustomDebugStringConvertible in FloristBadges
+getEnumTagSinglePayload value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+storeEnumTagSinglePayload value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+getEnumTag value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+destructiveInjectEnumTag value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+destructiveProjectEnumData value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).CodingKeys
+function signature specialization <Arg[1] = Dead> of FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E).init(from: Swift.Decoder) throws -> FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+lazy protocol witness table cache variable for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E) and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E) : Swift.Decodable in FloristBadges
+lazy protocol witness table accessor for type FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E) and conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E) : Swift.Decodable in FloristBadges
+reflection metadata field descriptor FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+anonymous descriptor FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+type metadata accessor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+full type metadata for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+nominal type descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E) : Swift.Decodable in FloristBadges
+metadata instantiation cache for protocol conformance descriptor for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E) : Swift.Decodable in FloristBadges
+protocol witness for Swift.Decodable.init(from: Swift.Decoder) throws -> A in conformance FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E) : Swift.Decodable in FloristBadges
+value witness table for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+initializeBufferWithCopyOfBuffer value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+merged initializeBufferWithCopyOfBuffer value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+assignWithCopy value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+initializeWithCopy value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+getEnumTagSinglePayload value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+storeEnumTagSinglePayload value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+assignWithTake value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+destroy value witness for FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)
+function signature specialization <Arg[1] = Dead> of static FloristBadges.FloristBadges.(forget in _E2EEBAEB972BDD614C0A497538155D5E)(FloristBadges.FloristBadges) -> ()
+function signature specialization <Arg[0] = Dead, Arg[1] = Dead, Arg[2] = Dead, Arg[3] = Dead, Arg[4] = Dead> of closure #2 (__C.CFNotificationCenterRef?, Swift.UnsafeMutableRawPointer?, __C.CFNotificationName?, Swift.UnsafeRawPointer?, __C.CFDictionaryRef?) -> () in static FloristBadges.FloristBadges.(listen in _E2EEBAEB972BDD614C0A497538155D5E)(FloristBadges.FloristBadges) -> ()
+@objc closure #2 (__C.CFNotificationCenterRef?, Swift.UnsafeMutableRawPointer?, __C.CFNotificationName?, Swift.UnsafeRawPointer?, __C.CFDictionaryRef?) -> () in static FloristBadges.FloristBadges.(listen in _E2EEBAEB972BDD614C0A497538155D5E)(FloristBadges.FloristBadges) -> ()
+closure #1 @Swift.MainActor () -> () in closure #2 (__C.CFNotificationCenterRef?, Swift.UnsafeMutableRawPointer?, __C.CFNotificationName?, Swift.UnsafeRawPointer?, __C.CFDictionaryRef?) -> () in static FloristBadges.FloristBadges.(listen in _E2EEBAEB972BDD614C0A497538155D5E)(FloristBadges.FloristBadges) -> ()
+FloristBadges.FloristBadges.reload() -> ()
+direct field offset for FloristBadges.FloristBadges.(sorted in _E2EEBAEB972BDD614C0A497538155D5E) : Swift.Set<Swift.String>
+static FloristBadges.FloristBadges.blossom : __C.NSImage
+closure #1 (__C.CGRect) -> Swift.Bool in variable initialization expression of static FloristBadges.FloristBadges.blossom : __C.NSImage
+one-time initialization function for blossom
+one-time initialization token for blossom
+@objc FloristBadges.FloristBadges.whyName(Swift.AnyObject?) -> ()
+merged @objc FloristBadges.FloristBadges.whyName(Swift.AnyObject?) -> ()
+direct field offset for FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E).badges : FloristBadges.FloristBadges?
+reflection metadata field descriptor FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+anonymous descriptor FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+type metadata accessor for FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+full type metadata for FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+metaclass for FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+nominal type descriptor for FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+type metadata for FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E).__deallocating_deinit
+static FloristBadges.FloristBadges.menuIcon : __C.NSImage
+outlined read-only object #0 of closure #1 () -> __C.NSImage in variable initialization expression of static FloristBadges.FloristBadges.menuIcon : __C.NSImage
+one-time initialization function for menuIcon
+one-time initialization token for menuIcon
+function signature specialization <Arg[3] = Dead> of static FloristBadges.FloristBadges.(drawBloom in _E2EEBAEB972BDD614C0A497538155D5E)(in: __C.CGContextRef, size: CoreGraphics.CGFloat, center: __C.CGPoint) -> ()
+outlined read-only object #0 of static FloristBadges.FloristBadges.(drawBloom in _E2EEBAEB972BDD614C0A497538155D5E)(in: __C.CGContextRef, size: CoreGraphics.CGFloat, center: __C.CGPoint) -> ()
+static FloristBadges.FloristBadges.(listeners in _E2EEBAEB972BDD614C0A497538155D5E) : [FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)]
+one-time initialization function for (listeners in _E2EEBAEB972BDD614C0A497538155D5E)
+one-time initialization token for (listeners in _E2EEBAEB972BDD614C0A497538155D5E)
+static FloristBadges.FloristBadges.(observing in _E2EEBAEB972BDD614C0A497538155D5E) : Swift.Bool
+@objc FloristBadges.FloristBadges.renameNow(Swift.AnyObject?) -> ()
+@objc FloristBadges.FloristBadges.sortFiles(Swift.AnyObject?) -> ()
+FloristBadges.FloristBadges.init() -> FloristBadges.FloristBadges
+@objc FloristBadges.FloristBadges.init() -> FloristBadges.FloristBadges
+reflection metadata field descriptor FloristBadges.FloristBadges
+type metadata accessor for FloristBadges.FloristBadges
+full type metadata for FloristBadges.FloristBadges
+nominal type descriptor for FloristBadges.FloristBadges
+type metadata for FloristBadges.FloristBadges
+FloristBadges.FloristBadges.__deallocating_deinit
+@objc FloristBadges.FloristBadges.__deallocating_deinit
+@objc FloristBadges.FloristBadges.__ivar_destroyer
+module descriptor FloristBadges
+lazy protocol witness table cache variable for type Dispatch.DispatchWorkItemFlags and conformance Dispatch.DispatchWorkItemFlags : Swift.SetAlgebra in Dispatch
+type metadata accessor for Dispatch.DispatchWorkItemFlags
+nominal type descriptor for Dispatch.DispatchWorkItemFlags
+protocol conformance descriptor for Dispatch.DispatchWorkItemFlags : Swift.SetAlgebra in Dispatch
+static Dispatch.DispatchQoS.unspecified.getter : Dispatch.DispatchQoS
+type metadata accessor for Dispatch.DispatchQoS
+value witness table for Builtin.UnknownObject
+value witness table for Builtin.NativeObject
+reabstraction thunk helper from @escaping @callee_guaranteed () -> () to @escaping @callee_unowned @convention(block) () -> ()
+dispatch thunk of Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int
+method descriptor for Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int
+method descriptor for Swift.Hashable.hash(into: inout Swift.Hasher) -> ()
+method descriptor for Swift.Hashable.hashValue.getter : Swift.Int
+protocol descriptor for Swift.Hashable
+base conformance descriptor for Swift.Hashable: Swift.Equatable
+dispatch thunk of static Swift.Equatable.== infix(A, A) -> Swift.Bool
+method descriptor for static Swift.Equatable.== infix(A, A) -> Swift.Bool
+protocol descriptor for Swift.Equatable
+(extension in Foundation):Swift.String._bridgeToObjectiveC() -> __C.NSString
+static (extension in Foundation):Swift.String._unconditionallyBridgeFromObjectiveC(__C.NSString?) -> Swift.String
+Swift.String.hash(into: inout Swift.Hasher) -> ()
+Swift.String.init(cString: Swift.UnsafePointer<Swift.Int8>) -> Swift.String
+type metadata for Swift.String
+protocol witness table for Swift.String : Swift.Hashable in Swift
+generic pre-specialization <Swift.AnyObject> of Swift.Array._makeUniqueAndReserveCapacityIfNotUnique() -> ()
+(extension in Foundation):Swift.Array._bridgeToObjectiveC() -> __C.NSArray
+static (extension in Foundation):Swift.Array._unconditionallyBridgeFromObjectiveC(__C.NSArray?) -> [A]
+function signature specialization <Arg[1] = Dead> of generic specialization <FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E), Swift.EmptyCollection<FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)>> of Swift.Array.replaceSubrange<A where A == A1.Element, A1: Swift.Collection>(_: Swift.Range<Swift.Int>, with: __owned A1) -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.Array._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+generic specialization <FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)> of Swift.Array._reserveCapacityImpl(minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.Array._appendElementAssumeUniqueAndCapacity(_: Swift.Int, newElement: __owned A) -> ()
+_$sSay13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLVGMR
+_$sSay13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLVGMd
+lazy protocol witness table cache variable for type [FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)] and conformance <A where A: Swift.Decodable> [A] : Swift.Decodable in Swift
+lazy protocol witness table accessor for type [FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)] and conformance <A where A: Swift.Decodable> [A] : Swift.Decodable in Swift
+_$sSay8Dispatch0A13WorkItemFlagsVGMR
+_$sSay8Dispatch0A13WorkItemFlagsVGMd
+lazy protocol witness table cache variable for type [Dispatch.DispatchWorkItemFlags] and conformance [A] : Swift.Sequence in Swift
+lazy protocol witness table accessor for type [Dispatch.DispatchWorkItemFlags] and conformance [A] : Swift.Sequence in Swift
+protocol conformance descriptor for [A] : Swift.Sequence in Swift
+protocol conformance descriptor for <A where A: Swift.Decodable> [A] : Swift.Decodable in Swift
+method descriptor for Swift.Decodable.init(from: Swift.Decoder) throws -> A
+protocol descriptor for Swift.Decodable
+(extension in Foundation):Swift.Set._bridgeToObjectiveC() -> __C.NSSet
+Swift.Set.init(minimumCapacity: Swift.Int) -> Swift.Set<A>
+_$sSh21_nonEmptyArrayLiteralShyxGSayxG_tcfC10Foundation3URLV_Tt0g5Tf4g_n
+generic specialization <Swift.String> of Swift.Set._Variant.insert(__owned A) -> (inserted: Swift.Bool, memberAfterInsert: A)
+generic specialization <Swift.String> of Swift.Set.contains(A) -> Swift.Bool
+_$sShyShyxGqd__nc7ElementQyd__RszSTRd__lufCSS_SaySSGTt0g5Tf4g_n
+lazy cache variable for type metadata for __C.CGColorRef
+type metadata accessor for __C.CGColorRef
+merged type metadata accessor for __C.CGColorRef
+full type metadata for __C.CGColorRef
+nominal type descriptor for __C.CGColorRef
+(extension in CoreGraphics):__C.CGContextRef.clip(using: CoreGraphics.CGPathFillRule) -> ()
+static (extension in Dispatch):__C.OS_dispatch_queue.main.getter : __C.OS_dispatch_queue
+(extension in Dispatch):__C.OS_dispatch_queue.async(group: __C.OS_dispatch_group?, qos: Dispatch.DispatchQoS, flags: Dispatch.DispatchWorkItemFlags, execute: @convention(block) () -> ()) -> ()
+lazy cache variable for type metadata for __C.OS_dispatch_queue
+type metadata accessor for __C.OS_dispatch_queue
+reabstraction thunk helper from @escaping @callee_guaranteed (@unowned __C.CGRect) -> (@unowned Swift.Bool) to @escaping @callee_unowned @convention(block) (@unowned __C.CGRect) -> (@unowned Swift.Bool)
+reflection metadata builtin descriptor __C.CGPoint
+reflection metadata field descriptor __C.CGPoint
+lazy cache variable for type metadata for __C.CGPoint
+type metadata accessor for __C.CGPoint
+full type metadata for __C.CGPoint
+nominal type descriptor for __C.CGPoint
+value witness table for __C.CGPoint
+getEnumTagSinglePayload value witness for __C.CGPoint
+storeEnumTagSinglePayload value witness for __C.CGPoint
+(extension in CoreGraphics):__C.CGPathRef.subtracting(_: __C.CGPathRef, using: CoreGraphics.CGPathFillRule) -> __C.CGPathRef
+module descriptor __C
+dispatch thunk of Swift.SetAlgebra.init<A where A1: Swift.Sequence, A.Element == A1.Element>(__owned A1) -> A
+generic specialization <Swift.String> of Swift._NativeSet.copyAndResize(capacity: Swift.Int) -> ()
+generic specialization <Swift.String> of Swift._NativeSet.copy() -> ()
+generic specialization <Swift.String> of Swift._NativeSet.resize(capacity: Swift.Int) -> ()
+generic specialization <Swift.String> of Swift._NativeSet.insertNew(_: __owned A, at: Swift._HashTable.Bucket, isUnique: Swift.Bool) -> ()
+static Swift.CommandLine.unsafeArgv.getter : Swift.UnsafeMutablePointer<Swift.UnsafeMutablePointer<Swift.Int8>?>
+static Swift.CommandLine.argc.getter : Swift.Int32
+static Swift._SetStorage.copy(original: Swift.__RawSetStorage) -> Swift._SetStorage<A>
+static Swift._SetStorage.resize(original: Swift.__RawSetStorage, capacity: Swift.Int, move: Swift.Bool) -> Swift._SetStorage<A>
+static Swift._SetStorage.allocate(capacity: Swift.Int) -> Swift._SetStorage<A>
+nominal type descriptor for Swift._SetStorage
+_$ss11_SetStorageCy10Foundation3URLVGMR
+_$ss11_SetStorageCy10Foundation3URLVGMd
+_$ss11_SetStorageCySSGMR
+_$ss11_SetStorageCySSGMd
+generic pre-specialization <Swift.AnyObject> of Swift._ArrayBuffer._getElementSlowPath(Swift.Int) -> Swift.AnyObject
+generic specialization <Swift.String> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+generic pre-specialization <Swift.AnyObject> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+generic specialization <FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)> of Swift._ArrayBuffer._consumeAndCreateNew() -> Swift._ArrayBuffer<A>
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._makeUniqueAndReserveCapacityIfNotUnique() -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._endMutation() -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray.reserveCapacity(Swift.Int) -> ()
+generic specialization <Foundation.URLQueryItem> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+generic specialization <FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+generic specialization <__C.CGPoint> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._reserveCapacityAssumingUniqueBuffer(oldCount: Swift.Int) -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._appendElementAssumeUniqueAndCapacity(_: Swift.Int, newElement: __owned A) -> ()
+Swift._CocoaArrayWrapper.endIndex.getter : Swift.Int
+function signature specialization <Arg[2] = Dead> of generic specialization <Swift._ArrayBuffer<FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)>, Swift.EmptyCollection<FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)>> of (extension in Swift):Swift._ArrayBufferProtocol.replaceSubrange<A where A1: Swift.Collection, A.Element == A1.Element>(_: Swift.Range<Swift.Int>, with: Swift.Int, elementsOf: __owned A1) -> ()
+type metadata for Swift.__StaticArrayStorage
+Swift.KeyedDecodingContainer.decode(_: Swift.String.Type, forKey: A) throws -> Swift.String
+Swift.KeyedDecodingContainer.decode(_: Swift.Bool.Type, forKey: A) throws -> Swift.Bool
+nominal type descriptor for Swift.KeyedDecodingContainer
+_$ss22KeyedDecodingContainerVy13FloristBadgesACC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV10CodingKeysOGMR
+_$ss22KeyedDecodingContainerVy13FloristBadgesACC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV10CodingKeysOGMd
+generic specialization <Foundation.URLQueryItem> of Swift._ContiguousArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ContiguousArrayBuffer<A>
+generic specialization <FloristBadges.FloristBadges.(Entry in _E2EEBAEB972BDD614C0A497538155D5E)> of Swift._ContiguousArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ContiguousArrayBuffer<A>
+generic specialization <__C.CGPoint> of Swift._ContiguousArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ContiguousArrayBuffer<A>
+protocol descriptor for Swift.CustomStringConvertible
+method descriptor for Swift.CustomStringConvertible.description.getter : Swift.String
+nominal type descriptor for Swift._ContiguousArrayStorage
+_$ss23_ContiguousArrayStorageCy10Foundation12URLQueryItemVGMR
+_$ss23_ContiguousArrayStorageCy10Foundation12URLQueryItemVGMd
+_$ss23_ContiguousArrayStorageCy10Foundation3URLVGMR
+_$ss23_ContiguousArrayStorageCy10Foundation3URLVGMd
+_$ss23_ContiguousArrayStorageCy13FloristBadgesACC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLVGMR
+_$ss23_ContiguousArrayStorageCy13FloristBadgesACC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLVGMd
+_$ss23_ContiguousArrayStorageCySSGMR
+_$ss23_ContiguousArrayStorageCySSGMd
+_$ss23_ContiguousArrayStorageCySo7CGPointVGMR
+_$ss23_ContiguousArrayStorageCySo7CGPointVGMd
+_$ss23_ContiguousArrayStorageCyyXlGMR
+_$ss23_ContiguousArrayStorageCyyXlGMd
+Swift._stringCompareWithSmolCheck(_: Swift._StringGuts, _: Swift._StringGuts, expecting: Swift._StringComparisonResult) -> Swift.Bool
+protocol descriptor for Swift.CustomDebugStringConvertible
+method descriptor for Swift.CustomDebugStringConvertible.debugDescription.getter : Swift.String
+Swift.ELEMENT_TYPE_OF_SET_VIOLATES_HASHABLE_REQUIREMENTS(Any.Type) -> Swift.Never
+Swift.Hasher.init(_seed: Swift.Int) -> Swift.Hasher
+Swift.Hasher._combine(Swift.UInt) -> ()
+Swift.Hasher._finalize() -> Swift.Int
+dispatch thunk of Swift.Decoder.container<A where A1: Swift.CodingKey>(keyedBy: A1.Type) throws -> Swift.KeyedDecodingContainer<A1>
+protocol descriptor for Swift.CodingKey
+method descriptor for Swift.CodingKey.stringValue.getter : Swift.String
+method descriptor for Swift.CodingKey.init(stringValue: Swift.String) -> A?
+method descriptor for Swift.CodingKey.intValue.getter : Swift.Int?
+method descriptor for Swift.CodingKey.init(intValue: Swift.Int) -> A?
+base conformance descriptor for Swift.CodingKey: Swift.CustomStringConvertible
+base conformance descriptor for Swift.CodingKey: Swift.CustomDebugStringConvertible
+(extension in Swift):Swift.CodingKey.description.getter : Swift.String
+(extension in Swift):Swift.CodingKey.debugDescription.getter : Swift.String
+_CFNotificationCenterAddObserver
+_CFNotificationCenterGetDarwinNotifyCenter
+_CGColorCreateSRGB
+_CGColorSpaceCreateWithName
+_CGContextAddPath
+_CGContextDrawRadialGradient
+_CGContextRestoreGState
+_CGContextSaveGState
+_CGContextScaleCTM
+_CGContextTranslateCTM
+_CGGradientCreateWithColors
+_CGPathCreateWithEllipseInRect
+_CGRectGetMidX
+_CGRectGetMidY
+_CGRectInset
+_NSDeviceRGBColorSpace
+_NSExtensionMain
+_NSHomeDirectory
+_OBJC_CLASS_$_FIFinderSync
+_OBJC_CLASS_$_FIFinderSyncController
+_OBJC_CLASS_$_FloristBadges
+_OBJC_CLASS_$_NSBezierPath
+_OBJC_CLASS_$_NSBitmapImageRep
+_OBJC_CLASS_$_NSColor
+_OBJC_CLASS_$_NSGraphicsContext
+_OBJC_CLASS_$_NSImage
+_OBJC_CLASS_$_NSLock
+_OBJC_CLASS_$_NSMenu
+_OBJC_CLASS_$_NSMenuItem
+_OBJC_CLASS_$_NSWorkspace
+_OBJC_CLASS_$_NSWorkspaceOpenConfiguration
+_OBJC_CLASS_$_OS_dispatch_queue
+_OBJC_CLASS_$_Swift._SwiftObject
+_OBJC_METACLASS_$_FIFinderSync
+_OBJC_METACLASS_$_FloristBadges
+_OBJC_METACLASS_$_NSObject
+_OBJC_METACLASS_$_Swift._SwiftObject
+__Block_copy
+__Block_release
+__DATA_FloristBadges
+__DATA_FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+__INSTANCE_METHODS_FloristBadges
+__IVARS_FloristBadges
+__IVARS_FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+__METACLASS_DATA_FloristBadges
+__METACLASS_DATA_FloristBadges.FloristBadges.(Listener in _E2EEBAEB972BDD614C0A497538155D5E)
+__NSConcreteStackBlock
+___chkstk_darwin
+___swift_destroy_boxed_opaque_existential_1
+___swift_instantiateConcreteTypeFromMangledNameAbstractV2
+___swift_instantiateConcreteTypeFromMangledNameV2
+___swift_memcpy16_8
+___swift_memcpy17_8
+___swift_memcpy1_1
+___swift_noop_void_return
+___swift_project_boxed_opaque_existential_1
+___swift_reflection_version
+__mh_execute_header
+__objc_empty_cache
+__swiftEmptyArrayStorage
+__swiftEmptySetSingleton
+__swiftImmortalRefCount
+__swift_FORCE_LOAD_$_swiftCoreFoundation
+__swift_FORCE_LOAD_$_swiftCoreFoundation_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftCoreImage
+__swift_FORCE_LOAD_$_swiftCoreImage_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftDispatch
+__swift_FORCE_LOAD_$_swiftDispatch_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftFoundation
+__swift_FORCE_LOAD_$_swiftFoundation_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftIOKit
+__swift_FORCE_LOAD_$_swiftIOKit_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftMetal
+__swift_FORCE_LOAD_$_swiftMetal_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftOSLog
+__swift_FORCE_LOAD_$_swiftOSLog_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftObjectiveC
+__swift_FORCE_LOAD_$_swiftObjectiveC_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftQuartzCore
+__swift_FORCE_LOAD_$_swiftQuartzCore_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftSpatial
+__swift_FORCE_LOAD_$_swiftSpatial_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers
+__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftXPC
+__swift_FORCE_LOAD_$_swiftXPC_$_FloristBadges
+__swift_FORCE_LOAD_$_swift_Builtin_float
+__swift_FORCE_LOAD_$_swift_Builtin_float_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftos
+__swift_FORCE_LOAD_$_swiftos_$_FloristBadges
+__swift_FORCE_LOAD_$_swiftsimd
+__swift_FORCE_LOAD_$_swiftsimd_$_FloristBadges
+_associated conformance 13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV10CodingKeysOSHAASQ
+_associated conformance 13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV10CodingKeysOs0J3KeyAAs23CustomStringConvertible
+_associated conformance 13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV10CodingKeysOs0J3KeyAAs28CustomDebugStringConvertible
+_block_copy_helper
+_block_copy_helper.2
+_block_descriptor
+_block_descriptor.4
+_block_destroy_helper
+_block_destroy_helper.3
+_bzero
+_getpwuid
+_getuid
+_kCGColorSpaceSRGB
+_main
+_malloc_size
+_memcpy
+_memmove
+_objc_allocWithZone
+_objc_autoreleaseReturnValue
+_objc_msgSend
+_objc_msgSend$CGContext
+_objc_msgSend$addItem:
+_objc_msgSend$addRepresentation:
+_objc_msgSend$bezierPathWithOvalInRect:
+_objc_msgSend$colorWithSRGBRed:green:blue:alpha:
+_objc_msgSend$currentContext
+_objc_msgSend$defaultController
+_objc_msgSend$fill
+_objc_msgSend$graphicsContextWithBitmapImageRep:
+_objc_msgSend$imageWithSize:flipped:drawingHandler:
+_objc_msgSend$init
+_objc_msgSend$initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bytesPerRow:bitsPerPixel:
+_objc_msgSend$initWithSize:
+_objc_msgSend$initWithTitle:
+_objc_msgSend$initWithTitle:action:keyEquivalent:
+_objc_msgSend$lock
+_objc_msgSend$openURL:configuration:completionHandler:
+_objc_msgSend$selectedItemURLs
+_objc_msgSend$setActivates:
+_objc_msgSend$setBadgeIdentifier:forURL:
+_objc_msgSend$setBadgeImage:label:forBadgeIdentifier:
+_objc_msgSend$setDirectoryURLs:
+_objc_msgSend$setFill
+_objc_msgSend$setImage:
+_objc_msgSend$setSize:
+_objc_msgSend$sharedWorkspace
+_objc_msgSend$unlock
+_objc_msgSendSuper2
+_objc_opt_self
+_objc_release
+_objc_retain
+_objc_retainAutoreleasedReturnValue
+_swift_allocObject
+_swift_arrayDestroy
+_swift_arrayInitWithCopy
+_swift_arrayInitWithTakeBackToFront
+_swift_arrayInitWithTakeFrontToBack
+_swift_beginAccess
+_swift_bridgeObjectRelease
+_swift_bridgeObjectRetain
+_swift_deallocClassInstance
+_swift_deletedMethodError
+_swift_endAccess
+_swift_errorRelease
+_swift_getForeignTypeMetadata
+_swift_getObjCClassMetadata
+_swift_getObjectType
+_swift_getTypeByMangledNameInContext2
+_swift_getTypeByMangledNameInContextInMetadataState2
+_swift_getWitnessTable
+_swift_isUniquelyReferenced_nonNull_bridgeObject
+_swift_isUniquelyReferenced_nonNull_native
+_swift_once
+_swift_release
+_swift_retain
+_swift_setDeallocating
+_swift_unknownObjectRelease
+_swift_unknownObjectRetain
+_swift_unknownObjectWeakAssign
+_swift_unknownObjectWeakDestroy
+_swift_unknownObjectWeakInit
+_swift_unknownObjectWeakLoadStrong
+_symbolic SS
+_symbolic Say_____G 13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV
+_symbolic Say_____G 8Dispatch0A13WorkItemFlagsV
+_symbolic Sb
+_symbolic ShySSG
+_symbolic So12FIFinderSyncC
+_symbolic _____ 12CoreGraphics7CGFloatV
+_symbolic _____ 13FloristBadgesAAC
+_symbolic _____ 13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV
+_symbolic _____ 13FloristBadgesAAC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV10CodingKeysO
+_symbolic _____ 13FloristBadgesAAC8Listener33_E2EEBAEB972BDD614C0A497538155D5ELLC
+_symbolic _____ So7CGPointV
+_symbolic _____Sg 10Foundation3URLV
+_symbolic _____SgXw 13FloristBadgesAAC
+_symbolic _____ySSG s11_SetStorageC
+_symbolic _____ySSG s23_ContiguousArrayStorageC
+_symbolic _____y_____G s11_SetStorageC 10Foundation3URLV
+_symbolic _____y_____G s22KeyedDecodingContainerV 13FloristBadgesACC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV10CodingKeysO
+_symbolic _____y_____G s23_ContiguousArrayStorageC 10Foundation12URLQueryItemV
+_symbolic _____y_____G s23_ContiguousArrayStorageC 10Foundation3URLV
+_symbolic _____y_____G s23_ContiguousArrayStorageC 13FloristBadgesACC5Entry33_E2EEBAEB972BDD614C0A497538155D5ELLV
+_symbolic _____y_____G s23_ContiguousArrayStorageC So7CGPointV
+_symbolic _____yyXlG s23_ContiguousArrayStorageC
+main.swift

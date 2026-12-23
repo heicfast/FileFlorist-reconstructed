@@ -1,6 +1,8 @@
-// swift-tools-version:6.0
+// swift-tools-version:6.2
 // File Florist — reconstructed Package.swift
 // Original build: SwiftPM Release, arm64, macOS 26.0 SDK, Xcode 26 linker 27037.1.0
+// Evidence: every TidyCore class carries a $defaultActor field -> module-wide
+// default MainActor isolation (Swift 6.2 defaultIsolation).
 import PackageDescription
 
 let package = Package(
@@ -9,12 +11,14 @@ let package = Package(
     targets: [
         .target(
             name: "TidyCore",
-            path: "Sources/TidyCore"
+            path: "Sources/TidyCore",
+            swiftSettings: [.defaultIsolation(.MainActor())]
         ),
         .target(
             name: "Tidy",
             dependencies: ["TidyCore", "FloristWidgetFace"],
-            path: "Sources/Tidy"
+            path: "Sources/Tidy",
+            swiftSettings: [.defaultIsolation(.MainActor())]
         ),
         .target(
             name: "FloristWidgetFace",
@@ -28,6 +32,7 @@ let package = Package(
             name: "FloristWidgets",
             dependencies: ["FloristWidgetFace"],
             path: "Sources/FloristWidgets",
+            swiftSettings: [.defaultIsolation(.MainActor())],
             linkerSettings: [.linkedFramework("WidgetKit", .when(platforms: [.macOS])),
                               .linkedFramework("SwiftUI", .when(platforms: [.macOS]))]
         ),

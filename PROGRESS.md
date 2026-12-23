@@ -300,3 +300,68 @@ All validated with swift-frontend -parse (exit 0).
 
 Residual: enum case completeness 37/43; method bodies declaration-level (except 10 core files
 with hand-written logic); GOT-indirect field types approximated.
+
+---
+
+## Session 7 — 2026-12-23 (evening): dual-tree bug fixed, CI to macOS 26 SDK, reflection metadata 100% cracked
+
+### Critical process bug found and fixed
+Sessions 6/6b/6c/6d committed fixes to `repo/Tidy/Sources/` while CI builds the ROOT
+`Sources/` tree — so round5+ fixes NEVER reached CI (runs 33-37 all built the round5 tree:
+4729 errors). Fixed: `repo/` deleted, root `Sources/` is the single canonical tree
+(commit 7398e55). Session6d's Linux-compat rewrites (PlatformCompat.swift, UTType→string
+workarounds) were REJECTED as fidelity-reducing; its evidence-based finds were ported:
+ModelJudge static API, Judgement moved to ModelJudge.swift (11 fields incl heard/whatItIs/
+whichOne), AnswerBook.swift (fixed: saving is Task<(),Never>?, Saved has engine:Int),
+ContentCache.content(for:), BestShot evidence fixes.
+
+### CI now builds with the ORIGINAL toolchain class
+- Workflow: macos-26 runner, newest Xcode 26 (macOS 26.0 SDK like the original;
+  was macos-15/Xcode16.4/macOS15 SDK)
+- FoundationModels canImport guards stripped from AppleIntelligence.swift
+- Package.swift: swift-tools-version 6.2 + `.defaultIsolation(.MainActor())` on
+  Tidy/TidyCore/FloristWidgets — EVIDENCE: every TidyCore class has a
+  `$defaultActor: Builtin.DefaultActorStorage` field (Swift 6.2 default isolation).
+
+### Mach-O reflection metadata: FULLY decoded (analysis/FF_FIELDS.json = ground truth)
+1. Symbolic references: tag 0x01 (direct) / 0x02 (indirect→GOT) + rel32 where
+   target = (address of the rel32 field) + rel. VALIDATED (FolderCard.card → CardModel).
+2. 0x02 refs: GOT slots are chained-fixup binds. Wrote a self-contained
+   LC_DYLD_CHAINED_FIXUPS decoder (scripts/parse_fixups.py):
+   header 7×u32 {version, starts, imports, symbols, imports_count, imports_format,
+   symbols_format}; imports {lib_ordinal:8, weak:1, name_offset:23}; arm64e-style
+   entries {bind:1@63, next:11@51, target:43 offset-from-base / ordinal:16}.
+   4765 binds + 3761 rebases decoded → Foundation.UUID etc. resolve perfectly.
+3. swift-demangle requires the `$s` prefix for bare fieldmd types ("SSSg" → echo;
+   "$sSSSg" → Swift.String?). Strings with control bytes must be filtered (batch
+   line-alignment corruption otherwise).
+4. FieldRecord mtype strings must be read as RAW BYTES (rel32 high bytes are often
+   0x00 which cstr treats as terminator).
+5. **Class FD pointer is at +16, not +36** (unified new layout; validated across all
+   37 classes). HistoryEntry/AnswerBook/PhotoLooks now decode 100% correctly.
+
+### String-pool file mapping (scripts/reflstr_groups.py → analysis/FF_TYPE_ORDER.json)
+__swift5_reflstr is emitted per-.o in link order (alphabetical file order per target).
+Field-name runs map 1:1 to source files. KEY FINDINGS:
+- ModelJudge.swift holds: Judgement + AIPicture/AIRecording/AIVideo/AIWrittenPicture/
+  PictureAnswer + AnswerBook(+Saved) [pool 1577-1599]
+- AppleIntelligence.swift holds: Status, Lane, ModelHealth, AIRule, AIOccasionName
+  + all AI* DTOs (AIKind, AIDocument, AIVerdict, AIPictureKind, AITheme,
+  AIPictureDetail, AIVideoKind)
+- Nested types confirmed: Insight{Month,Mini,Row,Section,MonthUnit}, Eyes{Reading,Shown},
+  ContentCache{Entry,Saved}, PhotoLooks{Entry,Saved}, Lessons{Renamed,Placed,Taught},
+  Licence{Edition}, Pro{Feature}, CleanupItem{Reason}, Proposal{Source}, Reason{Kind}
+- New types discovered: Turns, Vigil (focus watch), Streamed.Progress, Still, Moment,
+  Occasion, OccasionKind, TaxPack.Period, FileDescription, FileCommand, RuleSuggestion
+
+### Environment recovery (all re-created after sandbox loss, now COMMITTED)
+- Swift 6.0.3 toolchain (Ubuntu 24.04 build) works on Debian 13 with
+  LD_LIBRARY_PATH=/tmp/swift-libs:/tmp/.../usr/lib/swift/linux (libncurses symlink
+  trick). swift-demangle + swiftc -parse both functional.
+- lief 1.0 is FLAKY on the 20MB main binary (random segfaults) → all parsers now
+  self-contained (raw Mach-O reading).
+
+### Next
+1. Get CI green on macos-26 (error inventory from run 39+)
+2. Use FF_FIELDS.json + FF_TYPE_ORDER.json to re-place types into original files
+3. Symbol-parity harness (CI dumps per-module .o symbols vs analysis/ffmain_demangled.txt)

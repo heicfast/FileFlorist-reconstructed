@@ -70,31 +70,6 @@ public struct FileContent: Sendable {
     public init() { }
 }
 
-/// What the model judged a file to be, once.
-public struct Judgement: Codable, Sendable, Hashable {
-    public var category: FileCategory
-    public var title: String?
-    public var date: Date?
-    public var amount: String?
-    public var summary: String
-    public var theme: Theme?
-    public var videoKind: VideoKind?
-    public var saw: Bool
-
-    public init(category: FileCategory, title: String? = nil, date: Date? = nil,
-                amount: String? = nil, summary: String = "", theme: Theme? = nil,
-                videoKind: VideoKind? = nil, saw: Bool = false) {
-        self.category = category
-        self.title = title
-        self.date = date
-        self.amount = amount
-        self.summary = summary
-        self.theme = theme
-        self.videoKind = videoKind
-        self.saw = saw
-    }
-}
-
 /// What File Florist offers to do with one file.
 public struct Proposal: Sendable, Identifiable {
     public var id: String

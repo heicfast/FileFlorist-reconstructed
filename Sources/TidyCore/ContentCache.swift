@@ -3,7 +3,8 @@
 import Foundation
 
 public final class ContentCache: @unchecked Sendable {
-    public var content: String { "" }
+    /// Cached content for a URL, when the bytes haven't changed.
+    public func content(for url: URL) async -> FileContent? { nil }
     public static let shared = ContentCache()
 
     public var store: URL?

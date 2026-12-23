@@ -1,0 +1,1291 @@
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/.build/out/Intermediates.noindex/Tidy.build/Release/FloristWidgetFace-t.build/Objects-normal/arm64/WidgetFace.o
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/.build/out/Intermediates.noindex/Tidy.build/Release/FloristWidgets-p.build/Objects-normal/arm64/FloristWidgets.swiftmodule
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/.build/out/Intermediates.noindex/Tidy.build/Release/FloristWidgets-p.build/Objects-normal/arm64/main.o
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/Sources/FloristWidgetFace/
+/Users/pranavmailarpawar/Library/Application Support/Claude/scratch-workspaces/cf7025f2-f80e-445d-8c4b-da00c4af1ffa/dc6984c1-59ef-4726-a3d9-dec5cdb59748/scratch-2026-10-21-df56a1/Tidy/Sources/FloristWidgets/
+WidgetFace.swift
+static (extension in Foundation):Foundation.FormatStyle< where A == Foundation.Date.FormatStyle>.dateTime.getter : Foundation.Date.FormatStyle
+enum case for Foundation.JSONDecoder.DateDecodingStrategy.iso8601(Foundation.JSONDecoder.DateDecodingStrategy.Type) -> Foundation.JSONDecoder.DateDecodingStrategy
+type metadata accessor for Foundation.JSONDecoder.DateDecodingStrategy
+dispatch thunk of Foundation.JSONDecoder.dateDecodingStrategy.setter : Foundation.JSONDecoder.DateDecodingStrategy
+dispatch thunk of Foundation.JSONDecoder.decode<A where A: Swift.Decodable>(_: A.Type, from: Foundation.Data) throws -> A
+Foundation.JSONDecoder.init() -> Foundation.JSONDecoder
+type metadata accessor for Foundation.JSONDecoder
+enum case for Foundation.JSONEncoder.DateEncodingStrategy.iso8601(Foundation.JSONEncoder.DateEncodingStrategy.Type) -> Foundation.JSONEncoder.DateEncodingStrategy
+type metadata accessor for Foundation.JSONEncoder.DateEncodingStrategy
+dispatch thunk of Foundation.JSONEncoder.dateEncodingStrategy.setter : Foundation.JSONEncoder.DateEncodingStrategy
+dispatch thunk of Foundation.JSONEncoder.encode<A where A: Swift.Encodable>(A) throws -> Foundation.Data
+Foundation.JSONEncoder.init() -> Foundation.JSONEncoder
+type metadata accessor for Foundation.JSONEncoder
+Foundation._convertNSErrorToError(__C.NSError?) -> Swift.Error
+Foundation.URL.init(fileURLWithPath: __shared Swift.String) -> Foundation.URL
+Foundation.URL._bridgeToObjectiveC() -> __C.NSURL
+Foundation.URL.appendingPathComponent(Swift.String) -> Foundation.URL
+Foundation.URL.deletingLastPathComponent() -> Foundation.URL
+Foundation.URL.init(string: __shared Swift.String) -> Foundation.URL?
+type metadata accessor for Foundation.URL
+nominal type descriptor for Foundation.URL
+_$s10Foundation3URLVSgMR
+_$s10Foundation3URLVSgMd
+Foundation.Data.init(contentsOf: __shared Foundation.URL, options: __C.NSDataReadingOptions) throws -> Foundation.Data
+outlined consume of Foundation.Data._Representation
+Foundation.Data.write(to: Foundation.URL, options: __C.NSDataWritingOptions) throws -> ()
+Foundation.Date.FormatStyle.day(Foundation.Date.FormatStyle.Symbol.Day) -> Foundation.Date.FormatStyle
+Foundation.Date.FormatStyle.month(Foundation.Date.FormatStyle.Symbol.Month) -> Foundation.Date.FormatStyle
+static Foundation.Date.FormatStyle.Symbol.Day.defaultDigits.getter : Foundation.Date.FormatStyle.Symbol.Day
+type metadata accessor for Foundation.Date.FormatStyle.Symbol.Day
+static Foundation.Date.FormatStyle.Symbol.Month.abbreviated.getter : Foundation.Date.FormatStyle.Symbol.Month
+type metadata accessor for Foundation.Date.FormatStyle.Symbol.Month
+protocol conformance descriptor for Foundation.Date.FormatStyle : Foundation.FormatStyle in Foundation
+lazy protocol witness table cache variable for type Foundation.Date.FormatStyle and conformance Foundation.Date.FormatStyle : Foundation.FormatStyle in Foundation
+type metadata accessor for Foundation.Date.FormatStyle
+Foundation.Date.description.getter : Swift.String
+Foundation.Date.addingTimeInterval(Swift.Double) -> Foundation.Date
+Foundation.Date.timeIntervalSinceNow.getter : Swift.Double
+static Foundation.Date.== infix(Foundation.Date, Foundation.Date) -> Swift.Bool
+static Foundation.Date.now.getter : Foundation.Date
+Foundation.Date.formatted<A where A: Foundation.FormatStyle, A.FormatInput == Foundation.Date>(A) -> A.FormatOutput
+lazy protocol witness table cache variable for type Foundation.Date and conformance Foundation.Date : Swift.Encodable in Foundation
+merged lazy protocol witness table accessor for type Foundation.Date and conformance Foundation.Date : Swift.Encodable in Foundation
+lazy protocol witness table cache variable for type Foundation.Date and conformance Foundation.Date : Swift.Decodable in Foundation
+type metadata accessor for Foundation.Date
+nominal type descriptor for Foundation.Date
+protocol conformance descriptor for Foundation.Date : Swift.Encodable in Foundation
+protocol conformance descriptor for Foundation.Date : Swift.Decodable in Foundation
+enum case for CoreGraphics.CGPathFillRule.winding(CoreGraphics.CGPathFillRule.Type) -> CoreGraphics.CGPathFillRule
+type metadata accessor for CoreGraphics.CGPathFillRule
+nominal type descriptor for CoreGraphics.CGFloat
+associated type descriptor for SwiftUI.Animatable.AnimatableData
+FloristWidgets.PondWidget.body.getter : some
+closure #1 (FloristWidgets.Entry) -> FloristWidgets.PondEntryView in FloristWidgets.PondWidget.body.getter : some
+merged closure #1 (FloristWidgets.Entry) -> FloristWidgets.PondEntryView in FloristWidgets.PondWidget.body.getter : some
+opaque type descriptor for <<opaque return type of FloristWidgets.PondWidget.body : some>>
+associated type witness table accessor for SwiftUI.Widget.Body : SwiftUI.WidgetConfiguration in FloristWidgets.PondWidget : SwiftUI.Widget in FloristWidgets
+reflection metadata associated type descriptor FloristWidgets.PondWidget : SwiftUI.Widget in FloristWidgets
+protocol conformance descriptor for FloristWidgets.PondWidget : SwiftUI.Widget in FloristWidgets
+metadata instantiation cache for protocol conformance descriptor for FloristWidgets.PondWidget : SwiftUI.Widget in FloristWidgets
+protocol witness for SwiftUI.Widget.body.getter : A.Body in conformance FloristWidgets.PondWidget : SwiftUI.Widget in FloristWidgets
+protocol witness for SwiftUI.Widget.init() -> A in conformance FloristWidgets.PondWidget : SwiftUI.Widget in FloristWidgets
+reflection metadata field descriptor FloristWidgets.PondWidget
+type metadata accessor for FloristWidgets.PondWidget
+full type metadata for FloristWidgets.PondWidget
+nominal type descriptor for FloristWidgets.PondWidget
+type metadata for FloristWidgets.PondWidget
+_$s14FloristWidgets10PondWidgetV_AA08ComingUpD0VtMR
+_$s14FloristWidgets10PondWidgetV_AA08ComingUpD0VtMd
+FloristWidgets.PondEntryView.body.getter : some
+partial apply forwarder for closure #1 () -> SwiftUI.LinearGradient in FloristWidgets.PondEntryView.body.getter : some
+merged closure #1 () -> SwiftUI.LinearGradient in FloristWidgets.PondEntryView.body.getter : some
+opaque type descriptor for <<opaque return type of FloristWidgets.PondEntryView.body : some>>
+associated type witness table accessor for SwiftUI.View.Body : SwiftUI.View in FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+reflection metadata associated type descriptor FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+protocol conformance descriptor for FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+metadata instantiation cache for protocol conformance descriptor for FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+protocol witness for static SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs in conformance FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+protocol witness for static SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int? in conformance FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+protocol witness for SwiftUI.View.body.getter : A.Body in conformance FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+lazy protocol witness table cache variable for type FloristWidgets.PondEntryView and conformance FloristWidgets.PondEntryView : SwiftUI.View in FloristWidgets
+reflection metadata field descriptor FloristWidgets.PondEntryView
+type metadata accessor for FloristWidgets.PondEntryView
+full type metadata for FloristWidgets.PondEntryView
+type metadata singleton initialization cache for FloristWidgets.PondEntryView
+nominal type descriptor for FloristWidgets.PondEntryView
+type metadata completion function for FloristWidgets.PondEntryView
+type metadata for FloristWidgets.PondEntryView
+value witness table for FloristWidgets.PondEntryView
+initializeBufferWithCopyOfBuffer value witness for FloristWidgets.PondEntryView
+assignWithCopy value witness for FloristWidgets.PondEntryView
+initializeWithCopy value witness for FloristWidgets.PondEntryView
+getEnumTagSinglePayload value witness for FloristWidgets.PondEntryView
+storeEnumTagSinglePayload value witness for FloristWidgets.PondEntryView
+assignWithTake value witness for FloristWidgets.PondEntryView
+initializeWithTake value witness for FloristWidgets.PondEntryView
+destroy value witness for FloristWidgets.PondEntryView
+FloristWidgets.ComingUpWidget.body.getter : some
+closure #1 (FloristWidgets.Entry) -> FloristWidgets.ComingUpEntryView in FloristWidgets.ComingUpWidget.body.getter : some
+opaque type descriptor for <<opaque return type of FloristWidgets.ComingUpWidget.body : some>>
+associated type witness table accessor for SwiftUI.Widget.Body : SwiftUI.WidgetConfiguration in FloristWidgets.ComingUpWidget : SwiftUI.Widget in FloristWidgets
+reflection metadata associated type descriptor FloristWidgets.ComingUpWidget : SwiftUI.Widget in FloristWidgets
+protocol conformance descriptor for FloristWidgets.ComingUpWidget : SwiftUI.Widget in FloristWidgets
+metadata instantiation cache for protocol conformance descriptor for FloristWidgets.ComingUpWidget : SwiftUI.Widget in FloristWidgets
+protocol witness for SwiftUI.Widget.body.getter : A.Body in conformance FloristWidgets.ComingUpWidget : SwiftUI.Widget in FloristWidgets
+protocol witness for SwiftUI.Widget.init() -> A in conformance FloristWidgets.ComingUpWidget : SwiftUI.Widget in FloristWidgets
+reflection metadata field descriptor FloristWidgets.ComingUpWidget
+type metadata accessor for FloristWidgets.ComingUpWidget
+full type metadata for FloristWidgets.ComingUpWidget
+nominal type descriptor for FloristWidgets.ComingUpWidget
+type metadata for FloristWidgets.ComingUpWidget
+FloristWidgets.ComingUpEntryView.body.getter : some
+partial apply forwarder for closure #1 () -> SwiftUI.LinearGradient in FloristWidgets.ComingUpEntryView.body.getter : some
+opaque type descriptor for <<opaque return type of FloristWidgets.ComingUpEntryView.body : some>>
+associated type witness table accessor for SwiftUI.View.Body : SwiftUI.View in FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+reflection metadata associated type descriptor FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+protocol conformance descriptor for FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+metadata instantiation cache for protocol conformance descriptor for FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+protocol witness for static SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs in conformance FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+protocol witness for static SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int? in conformance FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+protocol witness for SwiftUI.View.body.getter : A.Body in conformance FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+lazy protocol witness table cache variable for type FloristWidgets.ComingUpEntryView and conformance FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+merged lazy protocol witness table accessor for type FloristWidgets.ComingUpEntryView and conformance FloristWidgets.ComingUpEntryView : SwiftUI.View in FloristWidgets
+reflection metadata field descriptor FloristWidgets.ComingUpEntryView
+type metadata accessor for FloristWidgets.ComingUpEntryView
+merged type metadata accessor for FloristWidgets.ComingUpEntryView
+full type metadata for FloristWidgets.ComingUpEntryView
+type metadata singleton initialization cache for FloristWidgets.ComingUpEntryView
+nominal type descriptor for FloristWidgets.ComingUpEntryView
+type metadata completion function for FloristWidgets.ComingUpEntryView
+merged type metadata completion function for FloristWidgets.ComingUpEntryView
+type metadata for FloristWidgets.ComingUpEntryView
+value witness table for FloristWidgets.ComingUpEntryView
+initializeBufferWithCopyOfBuffer value witness for FloristWidgets.ComingUpEntryView
+merged initializeBufferWithCopyOfBuffer value witness for FloristWidgets.ComingUpEntryView
+assignWithCopy value witness for FloristWidgets.ComingUpEntryView
+merged assignWithCopy value witness for FloristWidgets.ComingUpEntryView
+initializeWithCopy value witness for FloristWidgets.ComingUpEntryView
+merged initializeWithCopy value witness for FloristWidgets.ComingUpEntryView
+getEnumTagSinglePayload value witness for FloristWidgets.ComingUpEntryView
+storeEnumTagSinglePayload value witness for FloristWidgets.ComingUpEntryView
+assignWithTake value witness for FloristWidgets.ComingUpEntryView
+merged assignWithTake value witness for FloristWidgets.ComingUpEntryView
+initializeWithTake value witness for FloristWidgets.ComingUpEntryView
+merged initializeWithTake value witness for FloristWidgets.ComingUpEntryView
+destroy value witness for FloristWidgets.ComingUpEntryView
+merged destroy value witness for FloristWidgets.ComingUpEntryView
+protocol conformance descriptor for FloristWidgets.Entry : WidgetKit.TimelineEntry in FloristWidgets
+metadata instantiation cache for protocol conformance descriptor for FloristWidgets.Entry : WidgetKit.TimelineEntry in FloristWidgets
+protocol witness for WidgetKit.TimelineEntry.date.getter : Foundation.Date in conformance FloristWidgets.Entry : WidgetKit.TimelineEntry in FloristWidgets
+protocol witness for WidgetKit.TimelineEntry.relevance.getter : WidgetKit.TimelineEntryRelevance? in conformance FloristWidgets.Entry : WidgetKit.TimelineEntry in FloristWidgets
+lazy protocol witness table cache variable for type FloristWidgets.Entry and conformance FloristWidgets.Entry : WidgetKit.TimelineEntry in FloristWidgets
+reflection metadata field descriptor FloristWidgets.Entry
+type metadata accessor for FloristWidgets.Entry
+full type metadata for FloristWidgets.Entry
+type metadata singleton initialization cache for FloristWidgets.Entry
+nominal type descriptor for FloristWidgets.Entry
+type metadata completion function for FloristWidgets.Entry
+type metadata for FloristWidgets.Entry
+outlined init with copy of FloristWidgets.Entry
+value witness table for FloristWidgets.Entry
+initializeBufferWithCopyOfBuffer value witness for FloristWidgets.Entry
+assignWithCopy value witness for FloristWidgets.Entry
+initializeWithCopy value witness for FloristWidgets.Entry
+getEnumTagSinglePayload value witness for FloristWidgets.Entry
+storeEnumTagSinglePayload value witness for FloristWidgets.Entry
+assignWithTake value witness for FloristWidgets.Entry
+initializeWithTake value witness for FloristWidgets.Entry
+destroy value witness for FloristWidgets.Entry
+function signature specialization <Arg[2] = Dead> of FloristWidgets.Provider.getSnapshot(in: WidgetKit.TimelineProviderContext, completion: (FloristWidgets.Entry) -> ()) -> ()
+function signature specialization <Arg[2] = Dead> of FloristWidgets.Provider.getTimeline(in: WidgetKit.TimelineProviderContext, completion: (WidgetKit.Timeline<FloristWidgets.Entry>) -> ()) -> ()
+associated type witness table accessor for WidgetKit.TimelineProvider.Entry : WidgetKit.TimelineEntry in FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+reflection metadata associated type descriptor FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+protocol conformance descriptor for FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+metadata instantiation cache for protocol conformance descriptor for FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+protocol witness for WidgetKit.TimelineProvider.getTimeline(in: WidgetKit.TimelineProviderContext, completion: (WidgetKit.Timeline<A.Entry>) -> ()) -> () in conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+protocol witness for WidgetKit.TimelineProvider.getSnapshot(in: WidgetKit.TimelineProviderContext, completion: (A.Entry) -> ()) -> () in conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+protocol witness for WidgetKit.TimelineProvider.placeholder(in: WidgetKit.TimelineProviderContext) -> A.Entry in conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+protocol witness for WidgetKit.TimelineProvider.relevance() async -> WidgetKit.WidgetRelevance<()> in conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+(1) await resume partial function for protocol witness for WidgetKit.TimelineProvider.relevance() async -> WidgetKit.WidgetRelevance<()> in conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+async function pointer to protocol witness for WidgetKit.TimelineProvider.relevance() async -> WidgetKit.WidgetRelevance<()> in conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+lazy protocol witness table cache variable for type FloristWidgets.Provider and conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+lazy protocol witness table accessor for type FloristWidgets.Provider and conformance FloristWidgets.Provider : WidgetKit.TimelineProvider in FloristWidgets
+reflection metadata field descriptor FloristWidgets.Provider
+type metadata accessor for FloristWidgets.Provider
+full type metadata for FloristWidgets.Provider
+nominal type descriptor for FloristWidgets.Provider
+type metadata for FloristWidgets.Provider
+opaque type descriptor for <<opaque return type of FloristWidgets.FloristWidgets.body : some>>
+associated type witness table accessor for SwiftUI.WidgetBundle.Body : SwiftUI.Widget in FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+reflection metadata associated type descriptor FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+protocol conformance descriptor for FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+metadata instantiation cache for protocol conformance descriptor for FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+protocol witness for SwiftUI.WidgetBundle.body.getter : A.Body in conformance FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+protocol witness for SwiftUI.WidgetBundle.init() -> A in conformance FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+lazy protocol witness table cache variable for type FloristWidgets.FloristWidgets and conformance FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+lazy protocol witness table accessor for type FloristWidgets.FloristWidgets and conformance FloristWidgets.FloristWidgets : SwiftUI.WidgetBundle in FloristWidgets
+reflection metadata field descriptor FloristWidgets.FloristWidgets
+type metadata accessor for FloristWidgets.FloristWidgets
+full type metadata for FloristWidgets.FloristWidgets
+nominal type descriptor for FloristWidgets.FloristWidgets
+type metadata for FloristWidgets.FloristWidgets
+module descriptor FloristWidgets
+FloristWidgetFace.PondFace.body.getter : some
+closure #1 () -> SwiftUI.TupleView<(SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(FloristWidgetFace.WidgetBloom, SwiftUI.Text)>>, SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text, SwiftUI.Text)>>, SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, FloristWidgetFace.DueList)>?)> in FloristWidgetFace.PondFace.body.getter : some
+closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(FloristWidgetFace.WidgetBloom, SwiftUI.Text)>>, SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(FloristWidgetFace.WidgetBloom, SwiftUI.Text)>>, SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text, SwiftUI.Text)>>, SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, FloristWidgetFace.DueList)>?)> in FloristWidgetFace.PondFace.body.getter : some
+closure #1 () -> SwiftUI.TupleView<(FloristWidgetFace.WidgetBloom, SwiftUI.Text)> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(FloristWidgetFace.WidgetBloom, SwiftUI.Text)>>, SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(FloristWidgetFace.WidgetBloom, SwiftUI.Text)>>, SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text, SwiftUI.Text)>>, SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, FloristWidgetFace.DueList)>?)> in FloristWidgetFace.PondFace.body.getter : some
+property descriptor for FloristWidgetFace.PondFace.body : some
+opaque type descriptor for <<opaque return type of FloristWidgetFace.PondFace.body : some>>
+associated type witness table accessor for SwiftUI.View.Body : SwiftUI.View in FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+reflection metadata associated type descriptor FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs in conformance FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int? in conformance FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+protocol witness for SwiftUI.View.body.getter : A.Body in conformance FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+variable initialization expression of FloristWidgetFace.PondFace.(_scheme in _FCCC2BEEB4C30299190D97C655CBAE05) : SwiftUI.Environment<SwiftUI.ColorScheme>
+FloristWidgetFace.PondFace.init(snapshot: FloristWidgetFace.WidgetSnapshot, wide: Swift.Bool) -> FloristWidgetFace.PondFace
+lazy protocol witness table cache variable for type FloristWidgetFace.PondFace and conformance FloristWidgetFace.PondFace : SwiftUI.View in FloristWidgetFace
+reflection metadata field descriptor FloristWidgetFace.PondFace
+type metadata accessor for FloristWidgetFace.PondFace
+full type metadata for FloristWidgetFace.PondFace
+type metadata singleton initialization cache for FloristWidgetFace.PondFace
+nominal type descriptor for FloristWidgetFace.PondFace
+type metadata completion function for FloristWidgetFace.PondFace
+type metadata for FloristWidgetFace.PondFace
+value witness table for FloristWidgetFace.PondFace
+initializeBufferWithCopyOfBuffer value witness for FloristWidgetFace.PondFace
+assignWithCopy value witness for FloristWidgetFace.PondFace
+initializeWithCopy value witness for FloristWidgetFace.PondFace
+getEnumTagSinglePayload value witness for FloristWidgetFace.PondFace
+storeEnumTagSinglePayload value witness for FloristWidgetFace.PondFace
+assignWithTake value witness for FloristWidgetFace.PondFace
+initializeWithTake value witness for FloristWidgetFace.PondFace
+destroy value witness for FloristWidgetFace.PondFace
+function signature specialization <Arg[1] = Dead> of FloristWidgetFace.WidgetBlossomShape.path(in: __C.CGRect) -> SwiftUI.Path
+protocol conformance descriptor for FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+base witness table accessor for SwiftUI.Animatable in FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+base witness table accessor for SwiftUI.View in FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+protocol witness for SwiftUI.Shape.sizeThatFits(SwiftUI.ProposedViewSize) -> __C.CGSize in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+protocol witness for SwiftUI.Shape.layoutDirectionBehavior.getter : SwiftUI.LayoutDirectionBehavior in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+protocol witness for SwiftUI.Shape.path(in: __C.CGRect) -> SwiftUI.Path in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+protocol witness for static SwiftUI.Shape.role.getter : SwiftUI.ShapeRole in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+associated type witness table accessor for SwiftUI.Animatable.AnimatableData : SwiftUI.VectorArithmetic in FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+reflection metadata associated type descriptor FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+protocol witness for static SwiftUI.Animatable._makeAnimatable(value: inout SwiftUI._GraphValue<A>, inputs: SwiftUI._GraphInputs) -> () in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+protocol witness for SwiftUI.Animatable.animatableData.modify : A.AnimatableData in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+protocol witness for SwiftUI.Animatable.animatableData.modify : A.AnimatableData in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace with unmangled suffix ".resume.0"
+protocol witness for SwiftUI.Animatable.animatableData.getter : A.AnimatableData in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+protocol witness for SwiftUI.Animatable.animatableData.setter : A.AnimatableData in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+associated type witness table accessor for SwiftUI.View.Body : SwiftUI.View in FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+reflection metadata associated type descriptor FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int? in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+protocol witness for SwiftUI.View.body.getter : A.Body in conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetBlossomShape and conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetBlossomShape and conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Shape in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetBlossomShape and conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetBlossomShape and conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.Animatable in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetBlossomShape and conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetBlossomShape and conformance FloristWidgetFace.WidgetBlossomShape : SwiftUI.View in FloristWidgetFace
+reflection metadata field descriptor FloristWidgetFace.WidgetBlossomShape
+type metadata accessor for FloristWidgetFace.WidgetBlossomShape
+full type metadata for FloristWidgetFace.WidgetBlossomShape
+nominal type descriptor for FloristWidgetFace.WidgetBlossomShape
+type metadata for FloristWidgetFace.WidgetBlossomShape
+FloristWidgetFace.WidgetBloom.body.getter : some
+property descriptor for FloristWidgetFace.WidgetBloom.body : some
+opaque type descriptor for <<opaque return type of FloristWidgetFace.WidgetBloom.body : some>>
+FloristWidgetFace.WidgetBloom.init(size: CoreGraphics.CGFloat) -> FloristWidgetFace.WidgetBloom
+associated type witness table accessor for SwiftUI.View.Body : SwiftUI.View in FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+reflection metadata associated type descriptor FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs in conformance FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int? in conformance FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+protocol witness for SwiftUI.View.body.getter : A.Body in conformance FloristWidgetFace.WidgetBloom : SwiftUI.View in FloristWidgetFace
+variable initialization expression of FloristWidgetFace.WidgetBloom.(_scheme in _FCCC2BEEB4C30299190D97C655CBAE05) : SwiftUI.Environment<SwiftUI.ColorScheme>
+merged variable initialization expression of FloristWidgetFace.WidgetBloom.(_scheme in _FCCC2BEEB4C30299190D97C655CBAE05) : SwiftUI.Environment<SwiftUI.ColorScheme>
+reflection metadata field descriptor FloristWidgetFace.WidgetBloom
+type metadata accessor for FloristWidgetFace.WidgetBloom
+full type metadata for FloristWidgetFace.WidgetBloom
+type metadata singleton initialization cache for FloristWidgetFace.WidgetBloom
+nominal type descriptor for FloristWidgetFace.WidgetBloom
+type metadata completion function for FloristWidgetFace.WidgetBloom
+type metadata for FloristWidgetFace.WidgetBloom
+value witness table for FloristWidgetFace.WidgetBloom
+_$s17FloristWidgetFace0B5BloomV_7SwiftUI4TextVtMR
+_$s17FloristWidgetFace0B5BloomV_7SwiftUI4TextVtMd
+initializeBufferWithCopyOfBuffer value witness for FloristWidgetFace.WidgetBloom
+assignWithCopy value witness for FloristWidgetFace.WidgetBloom
+initializeWithCopy value witness for FloristWidgetFace.WidgetBloom
+getEnumTagSinglePayload value witness for FloristWidgetFace.WidgetBloom
+storeEnumTagSinglePayload value witness for FloristWidgetFace.WidgetBloom
+assignWithTake value witness for FloristWidgetFace.WidgetBloom
+initializeWithTake value witness for FloristWidgetFace.WidgetBloom
+destroy value witness for FloristWidgetFace.WidgetBloom
+function signature specialization <Arg[3] = Dead> of static FloristWidgetFace.WidgetPalette.color(Swift.UInt32, Swift.UInt32, SwiftUI.ColorScheme) -> SwiftUI.Color
+static FloristWidgetFace.WidgetPalette.paper(SwiftUI.ColorScheme) -> SwiftUI.LinearGradient
+reflection metadata field descriptor FloristWidgetFace.WidgetPalette
+type metadata accessor for FloristWidgetFace.WidgetPalette
+full type metadata for FloristWidgetFace.WidgetPalette
+nominal type descriptor for FloristWidgetFace.WidgetPalette
+type metadata for FloristWidgetFace.WidgetPalette
+function signature specialization <Arg[1] = Dead> of FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05).init(stringValue: Swift.String) -> FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)?
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+reflection metadata field descriptor FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+anonymous descriptor FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+type metadata accessor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+full type metadata for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+nominal type descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol witness for Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol witness for Swift.Hashable.hash(into: inout Swift.Hasher) -> () in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol witness for Swift.Hashable.hashValue.getter : Swift.Int in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+base witness table accessor for Swift.Equatable in FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+protocol witness for static Swift.Equatable.== infix(A, A) -> Swift.Bool in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+value witness table for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+base witness table accessor for Swift.CustomStringConvertible in FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+base witness table accessor for Swift.CustomDebugStringConvertible in FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.stringValue.getter : Swift.String in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.init(stringValue: Swift.String) -> A? in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.intValue.getter : Swift.Int? in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.init(intValue: Swift.Int) -> A? in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+protocol witness for Swift.CustomStringConvertible.description.getter : Swift.String in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+protocol witness for Swift.CustomDebugStringConvertible.debugDescription.getter : Swift.String in conformance FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+getEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+storeEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+getEnumTag value witness for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+destructiveInjectEnumTag value witness for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+destructiveProjectEnumData value witness for FloristWidgetFace.WidgetSnapshot.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+FloristWidgetFace.WidgetSnapshot.sortedToday.modify : Swift.Int
+FloristWidgetFace.WidgetSnapshot.sortedToday.modify : Swift.Int with unmangled suffix ".resume.0"
+FloristWidgetFace.WidgetSnapshot.sortedToday.getter : Swift.Int
+property descriptor for FloristWidgetFace.WidgetSnapshot.sortedToday : Swift.Int
+FloristWidgetFace.WidgetSnapshot.sortedToday.setter : Swift.Int
+FloristWidgetFace.WidgetSnapshot.sortedThisWeek.modify : Swift.Int
+FloristWidgetFace.WidgetSnapshot.sortedThisWeek.modify : Swift.Int with unmangled suffix ".resume.0"
+FloristWidgetFace.WidgetSnapshot.sortedThisWeek.getter : Swift.Int
+property descriptor for FloristWidgetFace.WidgetSnapshot.sortedThisWeek : Swift.Int
+FloristWidgetFace.WidgetSnapshot.sortedThisWeek.setter : Swift.Int
+static FloristWidgetFace.WidgetSnapshot.__derived_struct_equals(FloristWidgetFace.WidgetSnapshot, FloristWidgetFace.WidgetSnapshot) -> Swift.Bool
+function signature specialization <Arg[1] = Dead> of FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05).init(stringValue: Swift.String) -> FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)?
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) and conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+reflection metadata field descriptor FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+anonymous descriptor FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+type metadata accessor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+full type metadata for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+nominal type descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol witness for Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+merged protocol witness for Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol witness for Swift.Hashable.hash(into: inout Swift.Hasher) -> () in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol witness for Swift.Hashable.hashValue.getter : Swift.Int in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+merged protocol witness for Swift.Hashable.hashValue.getter : Swift.Int in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+base witness table accessor for Swift.Equatable in FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Hashable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+protocol witness for static Swift.Equatable.== infix(A, A) -> Swift.Bool in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.Equatable in FloristWidgetFace
+value witness table for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+base witness table accessor for Swift.CustomStringConvertible in FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+base witness table accessor for Swift.CustomDebugStringConvertible in FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.stringValue.getter : Swift.String in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.init(stringValue: Swift.String) -> A? in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.intValue.getter : Swift.Int? in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol witness for Swift.CodingKey.init(intValue: Swift.Int) -> A? in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CodingKey in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+protocol witness for Swift.CustomStringConvertible.description.getter : Swift.String in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomStringConvertible in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+protocol witness for Swift.CustomDebugStringConvertible.debugDescription.getter : Swift.String in conformance FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05) : Swift.CustomDebugStringConvertible in FloristWidgetFace
+getEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+storeEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+getEnumTag value witness for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+destructiveInjectEnumTag value witness for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+destructiveProjectEnumData value witness for FloristWidgetFace.WidgetSnapshot.Due.(CodingKeys in _FCCC2BEEB4C30299190D97C655CBAE05)
+static FloristWidgetFace.WidgetSnapshot.Due.__derived_struct_equals(FloristWidgetFace.WidgetSnapshot.Due, FloristWidgetFace.WidgetSnapshot.Due) -> Swift.Bool
+function signature specialization <Arg[2] = Dead> of static FloristWidgetFace.WidgetSnapshot.Due.__derived_struct_equals(FloristWidgetFace.WidgetSnapshot.Due, FloristWidgetFace.WidgetSnapshot.Due) -> Swift.Bool
+FloristWidgetFace.WidgetSnapshot.Due.id.getter : Swift.String
+property descriptor for FloristWidgetFace.WidgetSnapshot.Due.id : Swift.String
+FloristWidgetFace.WidgetSnapshot.Due.date.modify : Foundation.Date
+FloristWidgetFace.WidgetSnapshot.Due.date.modify : Foundation.Date with unmangled suffix ".resume.0"
+FloristWidgetFace.WidgetSnapshot.Due.date.getter : Foundation.Date
+property descriptor for FloristWidgetFace.WidgetSnapshot.Due.date : Foundation.Date
+FloristWidgetFace.WidgetSnapshot.Due.date.setter : Foundation.Date
+FloristWidgetFace.WidgetSnapshot.Due.init(from: Swift.Decoder) throws -> FloristWidgetFace.WidgetSnapshot.Due
+FloristWidgetFace.WidgetSnapshot.Due.init(title: Swift.String, amount: Swift.String?, date: Foundation.Date) -> FloristWidgetFace.WidgetSnapshot.Due
+FloristWidgetFace.WidgetSnapshot.Due.title.modify : Swift.String
+FloristWidgetFace.WidgetSnapshot.Due.title.modify : Swift.String with unmangled suffix ".resume.0"
+FloristWidgetFace.WidgetSnapshot.Due.title.getter : Swift.String
+property descriptor for FloristWidgetFace.WidgetSnapshot.Due.title : Swift.String
+FloristWidgetFace.WidgetSnapshot.Due.title.setter : Swift.String
+FloristWidgetFace.WidgetSnapshot.Due.amount.modify : Swift.String?
+FloristWidgetFace.WidgetSnapshot.Due.amount.modify : Swift.String? with unmangled suffix ".resume.0"
+FloristWidgetFace.WidgetSnapshot.Due.amount.getter : Swift.String?
+property descriptor for FloristWidgetFace.WidgetSnapshot.Due.amount : Swift.String?
+variable initialization expression of FloristWidgetFace.WidgetSnapshot.Due.amount : Swift.String?
+FloristWidgetFace.WidgetSnapshot.Due.amount.setter : Swift.String?
+FloristWidgetFace.WidgetSnapshot.Due.encode(to: Swift.Encoder) throws -> ()
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.Due and conformance FloristWidgetFace.WidgetSnapshot.Due : Swift.Encodable in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.Due and conformance FloristWidgetFace.WidgetSnapshot.Due : Swift.Decodable in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot.Due and conformance FloristWidgetFace.WidgetSnapshot.Due : Swift.Identifiable in FloristWidgetFace
+reflection metadata field descriptor FloristWidgetFace.WidgetSnapshot.Due
+type metadata accessor for FloristWidgetFace.WidgetSnapshot.Due
+merged type metadata accessor for FloristWidgetFace.WidgetSnapshot.Due
+full type metadata for FloristWidgetFace.WidgetSnapshot.Due
+type metadata singleton initialization cache for FloristWidgetFace.WidgetSnapshot.Due
+nominal type descriptor for FloristWidgetFace.WidgetSnapshot.Due
+type metadata completion function for FloristWidgetFace.WidgetSnapshot.Due
+merged type metadata completion function for FloristWidgetFace.WidgetSnapshot.Due
+type metadata for FloristWidgetFace.WidgetSnapshot.Due
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Encodable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Encodable in FloristWidgetFace
+protocol witness for Swift.Encodable.encode(to: Swift.Encoder) throws -> () in conformance FloristWidgetFace.WidgetSnapshot.Due : Swift.Encodable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Equatable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Equatable in FloristWidgetFace
+protocol witness for static Swift.Equatable.== infix(A, A) -> Swift.Bool in conformance FloristWidgetFace.WidgetSnapshot.Due : Swift.Equatable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Decodable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Decodable in FloristWidgetFace
+protocol witness for Swift.Decodable.init(from: Swift.Decoder) throws -> A in conformance FloristWidgetFace.WidgetSnapshot.Due : Swift.Decodable in FloristWidgetFace
+merged outlined init with copy of FloristWidgetFace.WidgetSnapshot.Due
+merged outlined destroy of FloristWidgetFace.WidgetSnapshot.Due
+value witness table for FloristWidgetFace.WidgetSnapshot.Due
+associated type witness table accessor for Swift.Identifiable.ID : Swift.Hashable in FloristWidgetFace.WidgetSnapshot.Due : Swift.Identifiable in FloristWidgetFace
+reflection metadata associated type descriptor FloristWidgetFace.WidgetSnapshot.Due : Swift.Identifiable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Identifiable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot.Due : Swift.Identifiable in FloristWidgetFace
+protocol witness for Swift.Identifiable.id.getter : A.ID in conformance FloristWidgetFace.WidgetSnapshot.Due : Swift.Identifiable in FloristWidgetFace
+initializeBufferWithCopyOfBuffer value witness for FloristWidgetFace.WidgetSnapshot.Due
+assignWithCopy value witness for FloristWidgetFace.WidgetSnapshot.Due
+initializeWithCopy value witness for FloristWidgetFace.WidgetSnapshot.Due
+getEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot.Due
+storeEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot.Due
+assignWithTake value witness for FloristWidgetFace.WidgetSnapshot.Due
+initializeWithTake value witness for FloristWidgetFace.WidgetSnapshot.Due
+destroy value witness for FloristWidgetFace.WidgetSnapshot.Due
+static FloristWidgetFace.WidgetSnapshot.file.getter : Foundation.URL
+property descriptor for static FloristWidgetFace.WidgetSnapshot.file : Foundation.URL
+FloristWidgetFace.WidgetSnapshot.init(from: Swift.Decoder) throws -> FloristWidgetFace.WidgetSnapshot
+function signature specialization <Arg[1] = Dead> of FloristWidgetFace.WidgetSnapshot.init(from: Swift.Decoder) throws -> FloristWidgetFace.WidgetSnapshot
+static FloristWidgetFace.WidgetSnapshot.load(from: Foundation.URL) -> FloristWidgetFace.WidgetSnapshot?
+FloristWidgetFace.WidgetSnapshot.save(to: Foundation.URL) -> ()
+FloristWidgetFace.WidgetSnapshot.encode(to: Swift.Encoder) throws -> ()
+FloristWidgetFace.WidgetSnapshot.sample.unsafeMutableAddressor : FloristWidgetFace.WidgetSnapshot
+static FloristWidgetFace.WidgetSnapshot.sample.getter : FloristWidgetFace.WidgetSnapshot
+static FloristWidgetFace.WidgetSnapshot.sample : FloristWidgetFace.WidgetSnapshot
+property descriptor for static FloristWidgetFace.WidgetSnapshot.sample : FloristWidgetFace.WidgetSnapshot
+one-time initialization function for sample
+one-time initialization token for sample
+FloristWidgetFace.WidgetSnapshot.init(waiting: Swift.Int, sortedToday: Swift.Int, sortedThisWeek: Swift.Int, comingUp: [FloristWidgetFace.WidgetSnapshot.Due]) -> FloristWidgetFace.WidgetSnapshot
+FloristWidgetFace.WidgetSnapshot.waiting.modify : Swift.Int
+FloristWidgetFace.WidgetSnapshot.waiting.modify : Swift.Int with unmangled suffix ".resume.0"
+FloristWidgetFace.WidgetSnapshot.waiting.getter : Swift.Int
+property descriptor for FloristWidgetFace.WidgetSnapshot.waiting : Swift.Int
+FloristWidgetFace.WidgetSnapshot.waiting.setter : Swift.Int
+FloristWidgetFace.WidgetSnapshot.comingUp.modify : [FloristWidgetFace.WidgetSnapshot.Due]
+FloristWidgetFace.WidgetSnapshot.comingUp.modify : [FloristWidgetFace.WidgetSnapshot.Due] with unmangled suffix ".resume.0"
+FloristWidgetFace.WidgetSnapshot.comingUp.getter : [FloristWidgetFace.WidgetSnapshot.Due]
+property descriptor for FloristWidgetFace.WidgetSnapshot.comingUp : [FloristWidgetFace.WidgetSnapshot.Due]
+FloristWidgetFace.WidgetSnapshot.comingUp.setter : [FloristWidgetFace.WidgetSnapshot.Due]
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot and conformance FloristWidgetFace.WidgetSnapshot : Swift.Encodable in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot and conformance FloristWidgetFace.WidgetSnapshot : Swift.Encodable in FloristWidgetFace
+lazy protocol witness table cache variable for type FloristWidgetFace.WidgetSnapshot and conformance FloristWidgetFace.WidgetSnapshot : Swift.Decodable in FloristWidgetFace
+lazy protocol witness table accessor for type FloristWidgetFace.WidgetSnapshot and conformance FloristWidgetFace.WidgetSnapshot : Swift.Decodable in FloristWidgetFace
+reflection metadata field descriptor FloristWidgetFace.WidgetSnapshot
+type metadata accessor for FloristWidgetFace.WidgetSnapshot
+full type metadata for FloristWidgetFace.WidgetSnapshot
+nominal type descriptor for FloristWidgetFace.WidgetSnapshot
+type metadata for FloristWidgetFace.WidgetSnapshot
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot : Swift.Encodable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot : Swift.Encodable in FloristWidgetFace
+protocol witness for Swift.Encodable.encode(to: Swift.Encoder) throws -> () in conformance FloristWidgetFace.WidgetSnapshot : Swift.Encodable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot : Swift.Equatable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot : Swift.Equatable in FloristWidgetFace
+protocol witness for static Swift.Equatable.== infix(A, A) -> Swift.Bool in conformance FloristWidgetFace.WidgetSnapshot : Swift.Equatable in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot : Swift.Decodable in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.WidgetSnapshot : Swift.Decodable in FloristWidgetFace
+protocol witness for Swift.Decodable.init(from: Swift.Decoder) throws -> A in conformance FloristWidgetFace.WidgetSnapshot : Swift.Decodable in FloristWidgetFace
+value witness table for FloristWidgetFace.WidgetSnapshot
+initializeBufferWithCopyOfBuffer value witness for FloristWidgetFace.WidgetSnapshot
+assignWithCopy value witness for FloristWidgetFace.WidgetSnapshot
+initializeWithCopy value witness for FloristWidgetFace.WidgetSnapshot
+getEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot
+storeEnumTagSinglePayload value witness for FloristWidgetFace.WidgetSnapshot
+assignWithTake value witness for FloristWidgetFace.WidgetSnapshot
+destroy value witness for FloristWidgetFace.WidgetSnapshot
+FloristWidgetFace.plumPetals(size: CoreGraphics.CGFloat, origin: __C.CGPoint) -> [__C.CGPathRef]
+FloristWidgetFace.DueList.body.getter : some
+closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)> in FloristWidgetFace.DueList.body.getter : some
+closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)> in closure #1 (FloristWidgetFace.WidgetSnapshot.Due) -> SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)>> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)> in FloristWidgetFace.DueList.body.getter : some
+closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)> in closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)> in closure #1 (FloristWidgetFace.WidgetSnapshot.Due) -> SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)>> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)> in FloristWidgetFace.DueList.body.getter : some
+partial apply forwarder for closure #1 (FloristWidgetFace.WidgetSnapshot.Due) -> SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)>> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, SwiftUI.VStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.lineLimit(Swift.Int?) -> some>>.0, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)> in FloristWidgetFace.DueList.body.getter : some
+property descriptor for FloristWidgetFace.DueList.body : some
+opaque type descriptor for <<opaque return type of FloristWidgetFace.DueList.body : some>>
+FloristWidgetFace.DueList.init(items: [FloristWidgetFace.WidgetSnapshot.Due], title: Swift.String) -> FloristWidgetFace.DueList
+associated type witness table accessor for SwiftUI.View.Body : SwiftUI.View in FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+reflection metadata associated type descriptor FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+protocol conformance descriptor for FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+metadata instantiation cache for protocol conformance descriptor for FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs in conformance FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs in conformance FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+protocol witness for static SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int? in conformance FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+protocol witness for SwiftUI.View.body.getter : A.Body in conformance FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+variable initialization expression of FloristWidgetFace.DueList.(_scheme in _FCCC2BEEB4C30299190D97C655CBAE05) : SwiftUI.Environment<SwiftUI.ColorScheme>
+lazy protocol witness table cache variable for type FloristWidgetFace.DueList and conformance FloristWidgetFace.DueList : SwiftUI.View in FloristWidgetFace
+reflection metadata field descriptor FloristWidgetFace.DueList
+type metadata accessor for FloristWidgetFace.DueList
+full type metadata for FloristWidgetFace.DueList
+type metadata singleton initialization cache for FloristWidgetFace.DueList
+nominal type descriptor for FloristWidgetFace.DueList
+type metadata completion function for FloristWidgetFace.DueList
+type metadata for FloristWidgetFace.DueList
+outlined init with take of FloristWidgetFace.DueList
+merged outlined destroy of FloristWidgetFace.DueList
+value witness table for FloristWidgetFace.DueList
+initializeBufferWithCopyOfBuffer value witness for FloristWidgetFace.DueList
+assignWithCopy value witness for FloristWidgetFace.DueList
+initializeWithCopy value witness for FloristWidgetFace.DueList
+getEnumTagSinglePayload value witness for FloristWidgetFace.DueList
+storeEnumTagSinglePayload value witness for FloristWidgetFace.DueList
+assignWithTake value witness for FloristWidgetFace.DueList
+initializeWithTake value witness for FloristWidgetFace.DueList
+destroy value witness for FloristWidgetFace.DueList
+module descriptor FloristWidgetFace
+associated type descriptor for Swift.Identifiable.ID
+os.os_log(_: __C.os_log_type_t, dso: Swift.UnsafeRawPointer, log: __C.OS_os_log, _: Swift.StaticString, _: Swift.CVarArg...) -> ()
+partial apply forwarder for closure #1 (inout Swift.UnsafeMutablePointer<Swift.UInt8>, inout Swift.UnsafeMutablePointer<__C.NSObject?>?, inout Swift.UnsafeMutablePointer<Any>?) -> () in os.OSLogArguments.append(() -> Swift.String) -> ()
+closure #1 (inout Swift.UnsafeMutablePointer<Swift.UInt8>, inout Swift.UnsafeMutablePointer<__C.NSObject?>?, inout Swift.UnsafeMutablePointer<Any>?) -> () in os.OSLogArguments.append(() -> Swift.String) -> ()partial apply forwarder with unmangled suffix ".20"
+merged partial apply forwarder for closure #1 (inout Swift.UnsafeMutablePointer<Swift.UInt8>, inout Swift.UnsafeMutablePointer<__C.NSObject?>?, inout Swift.UnsafeMutablePointer<Any>?) -> () in os.OSLogArguments.append(() -> Swift.String) -> ()
+_$s2os14OSLogArgumentsV6appendyys5UInt8VFySpyAFGz_SpySo8NSObjectCSgGSgzSpyypGSgztcfU_AFTf3nnnnpSi32_n
+_$s2os14OSLogArgumentsV6appendyys5UInt8VFySpyAFGz_SpySo8NSObjectCSgGSgzSpyypGSgztcfU_AFTf3nnnnpSi8_n
+partial apply forwarder for implicit closure #1 () -> Swift.String in os.OSLogInterpolation.appendInterpolation(_: @autoclosure () -> Swift.String, align: os.OSLogStringAlignment, privacy: os.OSLogPrivacy) -> ()
+implicit closure #1 () -> Swift.String in os.OSLogInterpolation.appendInterpolation(_: @autoclosure () -> Swift.String, align: os.OSLogStringAlignment, privacy: os.OSLogPrivacy) -> ()partial apply forwarder with unmangled suffix ".16"
+function signature specialization <Arg[0] = [Constant Propagated Function : generic specialization <SwiftUI.ColorScheme> of implicit closure #1 () -> Any.Type in SwiftUI.Environment.wrappedValue.getter : A]> of implicit closure #1 () -> Swift.String in os.OSLogInterpolation.appendInterpolation(_: @autoclosure () -> Any.Type, align: os.OSLogStringAlignment, privacy: os.OSLogPrivacy) -> ()
+function signature specialization <Arg[0] = [Constant Propagated Function : generic specialization <WidgetKit.WidgetFamily> of implicit closure #1 () -> Any.Type in SwiftUI.Environment.wrappedValue.getter : A]> of implicit closure #1 () -> Swift.String in os.OSLogInterpolation.appendInterpolation(_: @autoclosure () -> Any.Type, align: os.OSLogStringAlignment, privacy: os.OSLogPrivacy) -> ()
+os.getNullTerminatedUTF8PointerImpl(_: Swift.String, storingStringOwnersIn: inout Swift.UnsafeMutablePointer<Any>?) -> Swift.UnsafeRawPointer
+associated type descriptor for SwiftUI.WidgetBundle.Body
+associated type descriptor for SwiftUI.View.Body
+associated type descriptor for SwiftUI.Widget.Body
+associated type descriptor for WidgetKit.TimelineProvider.Entry
+protocol descriptor for SwiftUI.Animatable
+method descriptor for static SwiftUI.Animatable._makeAnimatable(value: inout SwiftUI._GraphValue<A>, inputs: SwiftUI._GraphInputs) -> ()
+associated conformance descriptor for SwiftUI.Animatable.SwiftUI.Animatable.AnimatableData: SwiftUI.VectorArithmetic
+method descriptor for SwiftUI.Animatable.animatableData.modify : A.AnimatableData
+method descriptor for SwiftUI.Animatable.animatableData.getter : A.AnimatableData
+method descriptor for SwiftUI.Animatable.animatableData.setter : A.AnimatableData
+(extension in SwiftUI):SwiftUI.Animatable< where A.AnimatableData == SwiftUI.EmptyAnimatableData>.animatableData.modify : SwiftUI.EmptyAnimatableData
+static (extension in SwiftUI):SwiftUI.Animatable< where A.AnimatableData == SwiftUI.EmptyAnimatableData>._makeAnimatable(value: inout SwiftUI._GraphValue<A>, inputs: SwiftUI._GraphInputs) -> ()
+nominal type descriptor for SwiftUI._ShapeView
+lazy protocol witness table cache variable for type SwiftUI._ShapeView<FloristWidgetFace.WidgetBlossomShape, SwiftUI.RadialGradient> and conformance SwiftUI._ShapeView<A, B> : SwiftUI.View in SwiftUI
+merged lazy protocol witness table accessor for type SwiftUI._ShapeView<FloristWidgetFace.WidgetBlossomShape, SwiftUI.RadialGradient> and conformance SwiftUI._ShapeView<A, B> : SwiftUI.View in SwiftUI
+_$s7SwiftUI10_ShapeViewVy17FloristWidgetFace0f7BlossomC0VAA14RadialGradientVGMR
+_$s7SwiftUI10_ShapeViewVy17FloristWidgetFace0f7BlossomC0VAA14RadialGradientVGMd
+lazy protocol witness table cache variable for type SwiftUI._ShapeView<FloristWidgetFace.WidgetBlossomShape, SwiftUI.ForegroundStyle> and conformance SwiftUI._ShapeView<A, B> : SwiftUI.View in SwiftUI
+_$s7SwiftUI10_ShapeViewVy17FloristWidgetFace0f7BlossomC0VAA15ForegroundStyleVGMR
+_$s7SwiftUI10_ShapeViewVy17FloristWidgetFace0f7BlossomC0VAA15ForegroundStyleVGMd
+protocol conformance descriptor for SwiftUI._ShapeView<A, B> : SwiftUI.View in SwiftUI
+static SwiftUI.ColorScheme.== infix(SwiftUI.ColorScheme, SwiftUI.ColorScheme) -> Swift.Bool
+enum case for SwiftUI.ColorScheme.dark(SwiftUI.ColorScheme.Type) -> SwiftUI.ColorScheme
+type metadata accessor for SwiftUI.ColorScheme
+nominal type descriptor for SwiftUI.ColorScheme
+generic specialization <WidgetKit.WidgetFamily> of SwiftUI.Environment.wrappedValue.getter : A
+generic specialization <SwiftUI.ColorScheme> of SwiftUI.Environment.wrappedValue.getter : A
+type metadata accessor for SwiftUI.Environment.Content
+nominal type descriptor for SwiftUI.Environment.Content
+lazy cache variable for type metadata for SwiftUI.Environment<WidgetKit.WidgetFamily>.Content
+_$s7SwiftUI11EnvironmentV7ContentOy9WidgetKit0E6FamilyO_GMR
+merged type metadata accessor for SwiftUI.Environment<WidgetKit.WidgetFamily>.Content
+_$s7SwiftUI11EnvironmentV7ContentOy9WidgetKit0E6FamilyO_GMd
+merged outlined destroy of SwiftUI.Environment<WidgetKit.WidgetFamily>.Content
+lazy cache variable for type metadata for SwiftUI.Environment<SwiftUI.ColorScheme>.Content
+_$s7SwiftUI11EnvironmentV7ContentOyAA11ColorSchemeO_GMR
+type metadata accessor for SwiftUI.Environment<SwiftUI.ColorScheme>.Content
+_$s7SwiftUI11EnvironmentV7ContentOyAA11ColorSchemeO_GMd
+merged outlined destroy of SwiftUI.Environment<SwiftUI.ColorScheme>.Content
+nominal type descriptor for SwiftUI.Environment
+_$s7SwiftUI11EnvironmentVy9WidgetKit0D6FamilyOGMR
+_$s7SwiftUI11EnvironmentVy9WidgetKit0D6FamilyOGMd
+_$s7SwiftUI11EnvironmentVyAA11ColorSchemeOGMR
+_$s7SwiftUI11EnvironmentVyAA11ColorSchemeOGMd
+nominal type descriptor for SwiftUI.TupleWidget
+lazy protocol witness table cache variable for type SwiftUI.TupleWidget<(FloristWidgets.PondWidget, FloristWidgets.ComingUpWidget)> and conformance SwiftUI.TupleWidget<A> : SwiftUI.Widget in SwiftUI
+merged lazy protocol witness table accessor for type SwiftUI.TupleWidget<(FloristWidgets.PondWidget, FloristWidgets.ComingUpWidget)> and conformance SwiftUI.TupleWidget<A> : SwiftUI.Widget in SwiftUI
+_$s7SwiftUI11TupleWidgetVy14FloristWidgets04PondD0V_AD08ComingUpD0VtGMR
+_$s7SwiftUI11TupleWidgetVy14FloristWidgets04PondD0V_AD08ComingUpD0VtGMd
+SwiftUI.TupleWidget.init(A) -> SwiftUI.TupleWidget<A>
+protocol conformance descriptor for SwiftUI.TupleWidget<A> : SwiftUI.Widget in SwiftUI
+protocol descriptor for SwiftUI.WidgetBundle
+static (extension in WidgetKit):SwiftUI.WidgetBundle.main() -> ()
+associated conformance descriptor for SwiftUI.WidgetBundle.SwiftUI.WidgetBundle.Body: SwiftUI.Widget
+method descriptor for SwiftUI.WidgetBundle.body.getter : A.Body
+method descriptor for SwiftUI.WidgetBundle.init() -> A
+SwiftUI._FrameLayout.init(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> SwiftUI._FrameLayout
+protocol witness table for SwiftUI._FrameLayout : SwiftUI.ViewModifier in SwiftUI
+nominal type descriptor for SwiftUI._FrameLayout
+nominal type descriptor for SwiftUI._HStackLayout
+nominal type descriptor for SwiftUI._VStackLayout
+nominal type descriptor for SwiftUI._VariadicView.Tree
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_HStackLayoutVAA05TupleD0Vy17FloristWidgetFace0J5BloomV_AA4TextVtGGMR
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_HStackLayoutVAA05TupleD0Vy17FloristWidgetFace0J5BloomV_AA4TextVtGGMd
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_HStackLayoutVAA05TupleD0VyAA6VStackVyAIyAA0F0VyAIy17FloristWidgetFace0K5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyAXyArA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGAZySiSgGGA2RtGG_AIyAXyAA06_ShapeD0VyAA9RectangleVAA5ColorVGAA06_FrameG0VG_AN7DueListVtGSgtGGMR
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_HStackLayoutVAA05TupleD0VyAA6VStackVyAIyAA0F0VyAIy17FloristWidgetFace0K5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyAXyArA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGAZySiSgGGA2RtGG_AIyAXyAA06_ShapeD0VyAA9RectangleVAA5ColorVGAA06_FrameG0VG_AN7DueListVtGSgtGGMd
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_VStackLayoutVAA05TupleD0VyAA4TextV_AKSgAA7ForEachVySay17FloristWidgetFace0M8SnapshotV3DueVGSSAA6HStackVyAIyAA15ModifiedContentVyAA06_ShapeD0VyAA6CircleVAA5ColorVGAA06_FrameG0VG_AA0F0VyAIyAXyAkA30_EnvironmentKeyWritingModifierVySiSgGG_AKtGGtGGGAA6SpacerVtGGMR
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_VStackLayoutVAA05TupleD0VyAA4TextV_AKSgAA7ForEachVySay17FloristWidgetFace0M8SnapshotV3DueVGSSAA6HStackVyAIyAA15ModifiedContentVyAA06_ShapeD0VyAA6CircleVAA5ColorVGAA06_FrameG0VG_AA0F0VyAIyAXyAkA30_EnvironmentKeyWritingModifierVySiSgGG_AKtGGtGGGAA6SpacerVtGGMd
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_VStackLayoutVAA05TupleD0VyAA6HStackVyAIy17FloristWidgetFace0K5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyAVyApA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGAXySiSgGGA2PtGGMR
+_$s7SwiftUI13_VariadicViewO4TreeVy_AA13_VStackLayoutVAA05TupleD0VyAA6HStackVyAIy17FloristWidgetFace0K5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyAVyApA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGAXySiSgGGA2PtGGMd
+SwiftUI.LinearGradient.init(gradient: SwiftUI.Gradient, startPoint: SwiftUI.UnitPoint, endPoint: SwiftUI.UnitPoint) -> SwiftUI.LinearGradient
+protocol conformance descriptor for SwiftUI.LinearGradient : SwiftUI.View in SwiftUI
+lazy protocol witness table cache variable for type SwiftUI.LinearGradient and conformance SwiftUI.LinearGradient : SwiftUI.View in SwiftUI
+lazy protocol witness table accessor for type SwiftUI.LinearGradient and conformance SwiftUI.LinearGradient : SwiftUI.View in SwiftUI
+nominal type descriptor for SwiftUI.LinearGradient
+type metadata for SwiftUI.LinearGradient
+SwiftUI.RadialGradient.init(gradient: SwiftUI.Gradient, center: SwiftUI.UnitPoint, startRadius: CoreGraphics.CGFloat, endRadius: CoreGraphics.CGFloat) -> SwiftUI.RadialGradient
+nominal type descriptor for SwiftUI.RadialGradient
+nominal type descriptor for SwiftUI.ForegroundStyle
+nominal type descriptor for SwiftUI.ModifiedContent
+lazy protocol witness table cache variable for type SwiftUI.ModifiedContent<SwiftUI._ShapeView<FloristWidgetFace.WidgetBlossomShape, SwiftUI.RadialGradient>, SwiftUI._FrameLayout> and conformance < where A: SwiftUI.View, B: SwiftUI.ViewModifier> SwiftUI.ModifiedContent<A, B> : SwiftUI.View in SwiftUI
+lazy protocol witness table accessor for type SwiftUI.ModifiedContent<SwiftUI._ShapeView<FloristWidgetFace.WidgetBlossomShape, SwiftUI.RadialGradient>, SwiftUI._FrameLayout> and conformance < where A: SwiftUI.View, B: SwiftUI.ViewModifier> SwiftUI.ModifiedContent<A, B> : SwiftUI.View in SwiftUI
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVy17FloristWidgetFace0h7BlossomE0VAA14RadialGradientVGAA12_FrameLayoutVGMR
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVy17FloristWidgetFace0h7BlossomE0VAA14RadialGradientVGAA12_FrameLayoutVGMd
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVyAA6CircleVAA5ColorVGAA12_FrameLayoutVGMR
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVyAA6CircleVAA5ColorVGAA12_FrameLayoutVGMd
+merged outlined init with copy of SwiftUI.ModifiedContent<SwiftUI._ShapeView<SwiftUI.Circle, SwiftUI.Color>, SwiftUI._FrameLayout>
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVyAA9RectangleVAA5ColorVGAA12_FrameLayoutVGMR
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVyAA9RectangleVAA5ColorVGAA12_FrameLayoutVGMd
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_17FloristWidgetFace7DueListVtMR
+_$s7SwiftUI15ModifiedContentVyAA10_ShapeViewVyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_17FloristWidgetFace7DueListVtMd
+lazy protocol witness table cache variable for type SwiftUI.ModifiedContent<SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI._ShapeView<SwiftUI.Circle, SwiftUI.Color>, SwiftUI._FrameLayout>, SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI.Text, SwiftUI._EnvironmentKeyWritingModifier<Swift.Int?>>, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)>>, SwiftUI._FlexFrameLayout> and conformance < where A: SwiftUI.View, B: SwiftUI.ViewModifier> SwiftUI.ModifiedContent<A, B> : SwiftUI.View in SwiftUI
+lazy protocol witness table accessor for type SwiftUI.ModifiedContent<SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI._ShapeView<SwiftUI.Circle, SwiftUI.Color>, SwiftUI._FrameLayout>, SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI.Text, SwiftUI._EnvironmentKeyWritingModifier<Swift.Int?>>, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)>>, SwiftUI._FlexFrameLayout> and conformance < where A: SwiftUI.View, B: SwiftUI.ViewModifier> SwiftUI.ModifiedContent<A, B> : SwiftUI.View in SwiftUI
+_$s7SwiftUI15ModifiedContentVyAA6VStackVyAA9TupleViewVyAA4TextV_AISgAA7ForEachVySay17FloristWidgetFace0L8SnapshotV3DueVGSSAA6HStackVyAGyACyAA06_ShapeG0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AEyAGyACyAiA30_EnvironmentKeyWritingModifierVySiSgGG_AItGGtGGGAA6SpacerVtGGAA05_FlextU0VGMR
+_$s7SwiftUI15ModifiedContentVyAA6VStackVyAA9TupleViewVyAA4TextV_AISgAA7ForEachVySay17FloristWidgetFace0L8SnapshotV3DueVGSSAA6HStackVyAGyACyAA06_ShapeG0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AEyAGyACyAiA30_EnvironmentKeyWritingModifierVySiSgGG_AItGGtGGGAA6SpacerVtGGAA05_FlextU0VGMd
+_$s7SwiftUI15ModifiedContentVyACyAA4TextVAA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGAGySiSgGGMR
+_$s7SwiftUI15ModifiedContentVyACyAA4TextVAA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGAGySiSgGGMd
+protocol conformance descriptor for < where A: SwiftUI.View, B: SwiftUI.ViewModifier> SwiftUI.ModifiedContent<A, B> : SwiftUI.View in SwiftUI
+SwiftUI._FlexFrameLayout.init(minWidth: CoreGraphics.CGFloat?, idealWidth: CoreGraphics.CGFloat?, maxWidth: CoreGraphics.CGFloat?, minHeight: CoreGraphics.CGFloat?, idealHeight: CoreGraphics.CGFloat?, maxHeight: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> SwiftUI._FlexFrameLayout
+protocol witness table for SwiftUI._FlexFrameLayout : SwiftUI.ViewModifier in SwiftUI
+nominal type descriptor for SwiftUI._FlexFrameLayout
+SwiftUI.EnvironmentValues.colorScheme.getter : SwiftUI.ColorScheme
+key path getter for SwiftUI.EnvironmentValues.colorScheme : SwiftUI.ColorScheme : SwiftUI.EnvironmentValues
+key path setter for SwiftUI.EnvironmentValues.colorScheme : SwiftUI.ColorScheme : SwiftUI.EnvironmentValues
+property descriptor for SwiftUI.EnvironmentValues.colorScheme : SwiftUI.ColorScheme
+SwiftUI.EnvironmentValues.colorScheme.setter : SwiftUI.ColorScheme
+SwiftUI.EnvironmentValues.minimumScaleFactor.getter : CoreGraphics.CGFloat
+property descriptor for SwiftUI.EnvironmentValues.minimumScaleFactor : CoreGraphics.CGFloat
+SwiftUI.EnvironmentValues.minimumScaleFactor.setter : CoreGraphics.CGFloat
+key path getter for SwiftUI.EnvironmentValues.minimumScaleFactor : CoreFoundation.CGFloat : SwiftUI.EnvironmentValues, serialized
+key path setter for SwiftUI.EnvironmentValues.minimumScaleFactor : CoreFoundation.CGFloat : SwiftUI.EnvironmentValues, serialized
+(extension in WidgetKit):SwiftUI.EnvironmentValues.widgetFamily.getter : WidgetKit.WidgetFamily
+key path getter for (extension in WidgetKit):SwiftUI.EnvironmentValues.widgetFamily : WidgetKit.WidgetFamily : SwiftUI.EnvironmentValues
+property descriptor for (extension in WidgetKit):SwiftUI.EnvironmentValues.widgetFamily : WidgetKit.WidgetFamily
+SwiftUI.EnvironmentValues.lineLimit.getter : Swift.Int?
+key path getter for SwiftUI.EnvironmentValues.lineLimit : Swift.Int? : SwiftUI.EnvironmentValues, serialized
+key path setter for SwiftUI.EnvironmentValues.lineLimit : Swift.Int? : SwiftUI.EnvironmentValues, serialized
+property descriptor for SwiftUI.EnvironmentValues.lineLimit : Swift.Int?
+SwiftUI.EnvironmentValues.lineLimit.setter : Swift.Int?
+SwiftUI.EnvironmentValues.init() -> SwiftUI.EnvironmentValues
+type metadata accessor for SwiftUI.EnvironmentValues
+nominal type descriptor for SwiftUI.EnvironmentValues
+static SwiftUI.VerticalAlignment.firstTextBaseline.getter : SwiftUI.VerticalAlignment
+static SwiftUI.VerticalAlignment.top.getter : SwiftUI.VerticalAlignment
+static SwiftUI.VerticalAlignment.center.getter : SwiftUI.VerticalAlignment
+SwiftUI.LocalizedStringKey.StringInterpolation.appendInterpolation<A where A: SwiftUI._FormatSpecifiable>(_: A, specifier: Swift.String) -> ()
+SwiftUI.LocalizedStringKey.StringInterpolation.appendLiteral(Swift.String) -> ()
+SwiftUI.LocalizedStringKey.StringInterpolation.init(literalCapacity: Swift.Int, interpolationCount: Swift.Int) -> SwiftUI.LocalizedStringKey.StringInterpolation
+type metadata accessor for SwiftUI.LocalizedStringKey.StringInterpolation
+SwiftUI.LocalizedStringKey.init(stringLiteral: Swift.String) -> SwiftUI.LocalizedStringKey
+SwiftUI.LocalizedStringKey.init(stringInterpolation: SwiftUI.LocalizedStringKey.StringInterpolation) -> SwiftUI.LocalizedStringKey
+protocol conformance descriptor for SwiftUI.EmptyAnimatableData : SwiftUI.VectorArithmetic in SwiftUI
+lazy protocol witness table cache variable for type SwiftUI.EmptyAnimatableData and conformance SwiftUI.EmptyAnimatableData : SwiftUI.VectorArithmetic in SwiftUI
+lazy protocol witness table accessor for type SwiftUI.EmptyAnimatableData and conformance SwiftUI.EmptyAnimatableData : SwiftUI.VectorArithmetic in SwiftUI
+nominal type descriptor for SwiftUI.EmptyAnimatableData
+type metadata for SwiftUI.EmptyAnimatableData
+static SwiftUI.HorizontalAlignment.leading.getter : SwiftUI.HorizontalAlignment
+protocol descriptor for SwiftUI.WidgetConfiguration
+(extension in WidgetKit):SwiftUI.WidgetConfiguration.description(SwiftUI.LocalizedStringKey) -> some
+opaque type descriptor for <<opaque return type of (extension in WidgetKit):SwiftUI.WidgetConfiguration.description(SwiftUI.LocalizedStringKey) -> some>>
+_$s7SwiftUI19WidgetConfigurationP0C3KitE11descriptionyQrAA18LocalizedStringKeyVFQOyAcDE24configurationDisplayNameyQrAGFQOyAD06StaticD0Vy14FloristWidgets13PondEntryViewVG_Qo__Qo_MR
+_$s7SwiftUI19WidgetConfigurationP0C3KitE11descriptionyQrAA18LocalizedStringKeyVFQOyAcDE24configurationDisplayNameyQrAGFQOyAD06StaticD0Vy14FloristWidgets13PondEntryViewVG_Qo__Qo_Md
+_$s7SwiftUI19WidgetConfigurationP0C3KitE11descriptionyQrAA18LocalizedStringKeyVFQOyAcDE24configurationDisplayNameyQrAGFQOyAD06StaticD0Vy14FloristWidgets17ComingUpEntryViewVG_Qo__Qo_MR
+_$s7SwiftUI19WidgetConfigurationP0C3KitE11descriptionyQrAA18LocalizedStringKeyVFQOyAcDE24configurationDisplayNameyQrAGFQOyAD06StaticD0Vy14FloristWidgets17ComingUpEntryViewVG_Qo__Qo_Md
+(extension in WidgetKit):SwiftUI.WidgetConfiguration.supportedFamilies([WidgetKit.WidgetFamily]) -> some
+opaque type descriptor for <<opaque return type of (extension in WidgetKit):SwiftUI.WidgetConfiguration.supportedFamilies([WidgetKit.WidgetFamily]) -> some>>
+(extension in WidgetKit):SwiftUI.WidgetConfiguration.configurationDisplayName(SwiftUI.LocalizedStringKey) -> some
+opaque type descriptor for <<opaque return type of (extension in WidgetKit):SwiftUI.WidgetConfiguration.configurationDisplayName(SwiftUI.LocalizedStringKey) -> some>>
+_$s7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVFQOyAD06StaticD0Vy14FloristWidgets13PondEntryViewVG_Qo_MR
+_$s7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVFQOyAD06StaticD0Vy14FloristWidgets13PondEntryViewVG_Qo_Md
+_$s7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVFQOyAD06StaticD0Vy14FloristWidgets17ComingUpEntryViewVG_Qo_MR
+_$s7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVFQOyAD06StaticD0Vy14FloristWidgets17ComingUpEntryViewVG_Qo_Md
+static (extension in WidgetKit):SwiftUI.ContainerBackgroundPlacement.widget.getter : SwiftUI.ContainerBackgroundPlacement
+type metadata accessor for SwiftUI.ContainerBackgroundPlacement
+nominal type descriptor for SwiftUI._EnvironmentKeyWritingModifier
+static SwiftUI.Log.runtimeIssuesLog.getter : __C.OS_os_log
+type metadata accessor for SwiftUI.Font.Design
+nominal type descriptor for SwiftUI.Font.Design
+_$s7SwiftUI4FontV6DesignOSgMR
+_$s7SwiftUI4FontV6DesignOSgMd
+static SwiftUI.Font.Weight.medium.getter : SwiftUI.Font.Weight
+static SwiftUI.Font.Weight.semibold.getter : SwiftUI.Font.Weight
+static SwiftUI.Font.custom(_: Swift.String, size: CoreGraphics.CGFloat) -> SwiftUI.Font
+static SwiftUI.Font.system(size: CoreGraphics.CGFloat, weight: SwiftUI.Font.Weight?, design: SwiftUI.Font.Design?) -> SwiftUI.Font
+SwiftUI.Path.addPath(_: SwiftUI.Path, transform: __C.CGAffineTransform) -> ()
+SwiftUI.Path.init() -> SwiftUI.Path
+type metadata for SwiftUI.Path
+outlined destroy of SwiftUI.Path
+SwiftUI.Path.init(__C.CGPathRef) -> SwiftUI.Path
+SwiftUI.Text.foregroundStyle<A where A: SwiftUI.ShapeStyle>(A) -> SwiftUI.Text
+SwiftUI.Text.font(SwiftUI.Font?) -> SwiftUI.Text
+outlined consume of SwiftUI.Text.Storage
+outlined copy of SwiftUI.Text.Storage
+SwiftUI.Text.tracking(CoreGraphics.CGFloat) -> SwiftUI.Text
+nominal type descriptor for SwiftUI.Text
+outlined consume of SwiftUI.Text?
+outlined copy of SwiftUI.Text?
+SwiftUI.Text.init(_: SwiftUI.LocalizedStringKey, tableName: Swift.String?, bundle: __C.NSBundle?, comment: Swift.StaticString?) -> SwiftUI.Text
+_$s7SwiftUI4TextV_ACSgAA7ForEachVySay17FloristWidgetFace0G8SnapshotV3DueVGSSAA6HStackVyAA9TupleViewVyAA15ModifiedContentVyAA06_ShapeM0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AA6VStackVyAPyARyAcA30_EnvironmentKeyWritingModifierVySiSgGG_ACtGGtGGGAA6SpacerVtMR
+_$s7SwiftUI4TextV_ACSgAA7ForEachVySay17FloristWidgetFace0G8SnapshotV3DueVGSSAA6HStackVyAA9TupleViewVyAA15ModifiedContentVyAA06_ShapeM0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AA6VStackVyAPyARyAcA30_EnvironmentKeyWritingModifierVySiSgGG_ACtGGtGGGAA6SpacerVtMd
+SwiftUI.Text.init<A where A: Swift.StringProtocol>(A) -> SwiftUI.Text
+protocol descriptor for SwiftUI.View
+method descriptor for static SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs
+method descriptor for static SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs
+method descriptor for static SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int?
+associated conformance descriptor for SwiftUI.View.SwiftUI.View.Body: SwiftUI.View
+method descriptor for SwiftUI.View.body.getter : A.Body
+(extension in WidgetKit):SwiftUI.View.widgetURL(Foundation.URL?) -> some
+opaque type descriptor for <<opaque return type of (extension in WidgetKit):SwiftUI.View.widgetURL(Foundation.URL?) -> some>>
+static (extension in SwiftUI):SwiftUI.View._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs
+static (extension in SwiftUI):SwiftUI.View._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs
+static (extension in SwiftUI):SwiftUI.View._viewListCount(inputs: SwiftUI._ViewListCountInputs) -> Swift.Int?
+(extension in SwiftUI):SwiftUI.View.containerBackground<A where A1: SwiftUI.View>(for: SwiftUI.ContainerBackgroundPlacement, alignment: SwiftUI.Alignment, content: () -> A1) -> some
+opaque type descriptor for <<opaque return type of (extension in SwiftUI):SwiftUI.View.containerBackground<A where A1: SwiftUI.View>(for: SwiftUI.ContainerBackgroundPlacement, alignment: SwiftUI.Alignment, content: () -> A1) -> some>>
+_$s7SwiftUI4ViewPAAE19containerBackground3for9alignment7contentQrAA09ContainerE9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQOy17FloristWidgetFace04PondN0V_AA14LinearGradientVQo_MR
+_$s7SwiftUI4ViewPAAE19containerBackground3for9alignment7contentQrAA09ContainerE9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQOy17FloristWidgetFace04PondN0V_AA14LinearGradientVQo_Md
+_$s7SwiftUI4ViewPAAE19containerBackground3for9alignment7contentQrAA09ContainerE9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQOy17FloristWidgetFace7DueListV_AA14LinearGradientVQo_MR
+_$s7SwiftUI4ViewPAAE19containerBackground3for9alignment7contentQrAA09ContainerE9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQOy17FloristWidgetFace7DueListV_AA14LinearGradientVQo_Md
+enum case for SwiftUI.Color.RGBColorSpace.sRGB(SwiftUI.Color.RGBColorSpace.Type) -> SwiftUI.Color.RGBColorSpace
+type metadata accessor for SwiftUI.Color.RGBColorSpace
+SwiftUI.Color.opacity(Swift.Double) -> SwiftUI.Color
+protocol witness table for SwiftUI.Color : SwiftUI.ShapeStyle in SwiftUI
+nominal type descriptor for SwiftUI.Color
+type metadata for SwiftUI.Color
+SwiftUI.Color.init(_: SwiftUI.Color.RGBColorSpace, red: Swift.Double, green: Swift.Double, blue: Swift.Double, opacity: Swift.Double) -> SwiftUI.Color
+protocol descriptor for SwiftUI.Shape
+method descriptor for SwiftUI.Shape.sizeThatFits(SwiftUI.ProposedViewSize) -> __C.CGSize
+method descriptor for SwiftUI.Shape.layoutDirectionBehavior.getter : SwiftUI.LayoutDirectionBehavior
+method descriptor for SwiftUI.Shape.path(in: __C.CGRect) -> SwiftUI.Path
+method descriptor for static SwiftUI.Shape.role.getter : SwiftUI.ShapeRole
+base conformance descriptor for SwiftUI.Shape: SwiftUI.Animatable
+base conformance descriptor for SwiftUI.Shape: SwiftUI.View
+(extension in SwiftUI):SwiftUI.Shape.sizeThatFits(SwiftUI.ProposedViewSize) -> __C.CGSize
+static (extension in SwiftUI):SwiftUI.Shape._makeViewList(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewListInputs) -> SwiftUI._ViewListOutputs
+(extension in SwiftUI):SwiftUI.Shape.layoutDirectionBehavior.getter : SwiftUI.LayoutDirectionBehavior
+(extension in SwiftUI):SwiftUI.Shape.body.getter : SwiftUI._ShapeView<A, SwiftUI.ForegroundStyle>
+static (extension in SwiftUI):SwiftUI.Shape.role.getter : SwiftUI.ShapeRole
+static (extension in SwiftUI):SwiftUI.Shape._makeView(view: SwiftUI._GraphValue<A>, inputs: SwiftUI._ViewInputs) -> SwiftUI._ViewOutputs
+nominal type descriptor for SwiftUI.Circle
+nominal type descriptor for SwiftUI.HStack
+_$s7SwiftUI6HStackVyAA9TupleViewVy17FloristWidgetFace0G5BloomV_AA4TextVtGGMR
+_$s7SwiftUI6HStackVyAA9TupleViewVy17FloristWidgetFace0G5BloomV_AA4TextVtGGMd
+_$s7SwiftUI6HStackVyAA9TupleViewVy17FloristWidgetFace0G5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyAPyAjA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGARySiSgGGA2JtMR
+_$s7SwiftUI6HStackVyAA9TupleViewVy17FloristWidgetFace0G5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyAPyAjA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGARySiSgGGA2JtMd
+_$s7SwiftUI6HStackVyAA9TupleViewVyAA15ModifiedContentVyAA06_ShapeE0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AA6VStackVyAEyAGyAA4TextVAA30_EnvironmentKeyWritingModifierVySiSgGG_AUtGGtGGMR
+_$s7SwiftUI6HStackVyAA9TupleViewVyAA15ModifiedContentVyAA06_ShapeE0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AA6VStackVyAEyAGyAA4TextVAA30_EnvironmentKeyWritingModifierVySiSgGG_AUtGGtGGMd
+lazy protocol witness table cache variable for type SwiftUI.HStack<SwiftUI.TupleView<(SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(FloristWidgetFace.WidgetBloom, SwiftUI.Text)>>, SwiftUI.Spacer, SwiftUI.ModifiedContent<SwiftUI.ModifiedContent<SwiftUI.Text, SwiftUI._EnvironmentKeyWritingModifier<CoreGraphics.CGFloat>>, SwiftUI._EnvironmentKeyWritingModifier<Swift.Int?>>, SwiftUI.Text, SwiftUI.Text)>>, SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI._ShapeView<SwiftUI.Rectangle, SwiftUI.Color>, SwiftUI._FrameLayout>, FloristWidgetFace.DueList)>?)>> and conformance SwiftUI.HStack<A> : SwiftUI.View in SwiftUI
+_$s7SwiftUI6HStackVyAA9TupleViewVyAA6VStackVyAEyACyAEy17FloristWidgetFace0H5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyARyAlA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGATySiSgGGA2LtGG_AEyARyAA06_ShapeE0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_AH7DueListVtGSgtGGMR
+_$s7SwiftUI6HStackVyAA9TupleViewVyAA6VStackVyAEyACyAEy17FloristWidgetFace0H5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyARyAlA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGATySiSgGGA2LtGG_AEyARyAA06_ShapeE0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_AH7DueListVtGSgtGGMd
+protocol conformance descriptor for SwiftUI.HStack<A> : SwiftUI.View in SwiftUI
+nominal type descriptor for SwiftUI.Spacer
+nominal type descriptor for SwiftUI.VStack
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA15ModifiedContentVyAA4TextVAA30_EnvironmentKeyWritingModifierVySiSgGG_AItGGMR
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA15ModifiedContentVyAA4TextVAA30_EnvironmentKeyWritingModifierVySiSgGG_AItGGMd
+lazy protocol witness table cache variable for type SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI._ShapeView<SwiftUI.Circle, SwiftUI.Color>, SwiftUI._FrameLayout>, SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI.Text, SwiftUI._EnvironmentKeyWritingModifier<Swift.Int?>>, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)>> and conformance SwiftUI.VStack<A> : SwiftUI.View in SwiftUI
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA4TextV_AGSgAA7ForEachVySay17FloristWidgetFace0J8SnapshotV3DueVGSSAA6HStackVyAEyAA15ModifiedContentVyAA06_ShapeE0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_ACyAEyATyAgA30_EnvironmentKeyWritingModifierVySiSgGG_AGtGGtGGGAA6SpacerVtGGMR
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA4TextV_AGSgAA7ForEachVySay17FloristWidgetFace0J8SnapshotV3DueVGSSAA6HStackVyAEyAA15ModifiedContentVyAA06_ShapeE0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_ACyAEyATyAgA30_EnvironmentKeyWritingModifierVySiSgGG_AGtGGtGGGAA6SpacerVtGGMd
+outlined init with take of SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text?, SwiftUI.ForEach<[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI._ShapeView<SwiftUI.Circle, SwiftUI.Color>, SwiftUI._FrameLayout>, SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI.Text, SwiftUI._EnvironmentKeyWritingModifier<Swift.Int?>>, SwiftUI.Text)>>)>>>, SwiftUI.Spacer)>>
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA6HStackVyAEy17FloristWidgetFace0H5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyARyAlA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGATySiSgGGA2LtGGMR
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA6HStackVyAEy17FloristWidgetFace0H5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyARyAlA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGATySiSgGGA2LtGGMd
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA6HStackVyAEy17FloristWidgetFace0H5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyARyAlA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGATySiSgGGA2LtGG_AEyARyAA06_ShapeE0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_AH7DueListVtGSgtMR
+_$s7SwiftUI6VStackVyAA9TupleViewVyAA6HStackVyAEy17FloristWidgetFace0H5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyARyAlA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGATySiSgGGA2LtGG_AEyARyAA06_ShapeE0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_AH7DueListVtGSgtMd
+protocol conformance descriptor for SwiftUI.VStack<A> : SwiftUI.View in SwiftUI
+protocol descriptor for SwiftUI.Widget
+associated conformance descriptor for SwiftUI.Widget.SwiftUI.Widget.Body: SwiftUI.WidgetConfiguration
+method descriptor for SwiftUI.Widget.body.getter : A.Body
+method descriptor for SwiftUI.Widget.init() -> A
+SwiftUI.ForEach.content.setter : (A.Element) -> C
+(extension in SwiftUI):SwiftUI.ForEach< where B == A.Element.ID, C: SwiftUI.View, A.Element: Swift.Identifiable>.init(_: A, content: (A.Element) -> C) -> SwiftUI.ForEach<A, B, C>
+static (extension in SwiftUI):SwiftUI.ForEach< where B == A.Element.ID, A.Element: Swift.Identifiable>.create(_: A, content: (A.Element) -> C) -> SwiftUI.ForEach<A, B, C>
+_$s7SwiftUI7ForEachVAA7Element_2IDQZRs_s12IdentifiableADRpzrlE_7contentACyxq_q0_Gx_q0_AHctcfCSay17FloristWidgetFace0J8SnapshotV3DueVG_SSAA6HStackVyAA9TupleViewVyAA15ModifiedContentVyAA06_ShapeP0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AA6VStackVyATyAVyAA4TextVAA30_EnvironmentKeyWritingModifierVySiSgGG_A8_tGGtGGTt2g5
+generic not re-abstracted specialization <[FloristWidgetFace.WidgetSnapshot.Due], Swift.String, SwiftUI.HStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI._ShapeView<SwiftUI.Circle, SwiftUI.Color>, SwiftUI._FrameLayout>, SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.ModifiedContent<SwiftUI.Text, SwiftUI._EnvironmentKeyWritingModifier<Swift.Int?>>, SwiftUI.Text)>>)>>> of closure #1 (A.Element) -> SwiftUI.EmptyView in (extension in SwiftUI):SwiftUI.ForEach< where B == A.Element.ID, A.Element: Swift.Identifiable>.init(_: A, content: (A.Element) -> C) -> SwiftUI.ForEach<A, B, C>
+nominal type descriptor for SwiftUI.ForEach
+_$s7SwiftUI7ForEachVySay17FloristWidgetFace0F8SnapshotV3DueVGSSAA6HStackVyAA9TupleViewVyAA15ModifiedContentVyAA06_ShapeL0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AA6VStackVyAMyAOyAA4TextVAA30_EnvironmentKeyWritingModifierVySiSgGG_A1_tGGtGGGMR
+_$s7SwiftUI7ForEachVySay17FloristWidgetFace0F8SnapshotV3DueVGSSAA6HStackVyAA9TupleViewVyAA15ModifiedContentVyAA06_ShapeL0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AA6VStackVyAMyAOyAA4TextVAA30_EnvironmentKeyWritingModifierVySiSgGG_A1_tGGtGGGMd
+_$s7SwiftUI7ForEachVySay17FloristWidgetFace0F8SnapshotV3DueVGSSAA9EmptyViewVGMR
+_$s7SwiftUI7ForEachVySay17FloristWidgetFace0F8SnapshotV3DueVGSSAA9EmptyViewVGMd
+SwiftUI.Gradient.init(colors: [SwiftUI.Color]) -> SwiftUI.Gradient
+static SwiftUI.Alignment.center.getter : SwiftUI.Alignment
+static SwiftUI.Alignment.leading.getter : SwiftUI.Alignment
+protocol witness table for SwiftUI.EmptyView : SwiftUI.View in SwiftUI
+nominal type descriptor for SwiftUI.EmptyView
+type metadata for SwiftUI.EmptyView
+nominal type descriptor for SwiftUI.Rectangle
+nominal type descriptor for SwiftUI.TupleView
+_$s7SwiftUI9TupleViewVyAA15ModifiedContentVyAA06_ShapeD0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_17FloristWidgetFace7DueListVtGMR
+_$s7SwiftUI9TupleViewVyAA15ModifiedContentVyAA06_ShapeD0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_17FloristWidgetFace7DueListVtGMd
+_$s7SwiftUI9TupleViewVyAA15ModifiedContentVyAA06_ShapeD0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_17FloristWidgetFace7DueListVtGSgMR
+_$s7SwiftUI9TupleViewVyAA15ModifiedContentVyAA06_ShapeD0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_17FloristWidgetFace7DueListVtGSgMd
+static SwiftUI.UnitPoint.top.getter : SwiftUI.UnitPoint
+static SwiftUI.UnitPoint.bottom.getter : SwiftUI.UnitPoint
+enum case for WidgetKit.WidgetFamily.systemLarge(WidgetKit.WidgetFamily.Type) -> WidgetKit.WidgetFamily
+enum case for WidgetKit.WidgetFamily.systemSmall(WidgetKit.WidgetFamily.Type) -> WidgetKit.WidgetFamily
+enum case for WidgetKit.WidgetFamily.systemMedium(WidgetKit.WidgetFamily.Type) -> WidgetKit.WidgetFamily
+lazy protocol witness table cache variable for type WidgetKit.WidgetFamily and conformance WidgetKit.WidgetFamily : Swift.Equatable in WidgetKit
+type metadata accessor for WidgetKit.WidgetFamily
+nominal type descriptor for WidgetKit.WidgetFamily
+protocol conformance descriptor for WidgetKit.WidgetFamily : Swift.Equatable in WidgetKit
+protocol descriptor for WidgetKit.TimelineEntry
+method descriptor for WidgetKit.TimelineEntry.date.getter : Foundation.Date
+method descriptor for WidgetKit.TimelineEntry.relevance.getter : WidgetKit.TimelineEntryRelevance?
+(extension in WidgetKit):WidgetKit.TimelineEntry.relevance.getter : WidgetKit.TimelineEntryRelevance?
+protocol descriptor for WidgetKit.TimelineProvider
+method descriptor for WidgetKit.TimelineProvider.getTimeline(in: WidgetKit.TimelineProviderContext, completion: (WidgetKit.Timeline<A.Entry>) -> ()) -> ()
+method descriptor for WidgetKit.TimelineProvider.getSnapshot(in: WidgetKit.TimelineProviderContext, completion: (A.Entry) -> ()) -> ()
+method descriptor for WidgetKit.TimelineProvider.placeholder(in: WidgetKit.TimelineProviderContext) -> A.Entry
+associated conformance descriptor for WidgetKit.TimelineProvider.WidgetKit.TimelineProvider.Entry: WidgetKit.TimelineEntry
+method descriptor for WidgetKit.TimelineProvider.relevance() async -> WidgetKit.WidgetRelevance<()>
+(extension in WidgetKit):WidgetKit.TimelineProvider.relevance() async -> WidgetKit.WidgetRelevance<()>
+async function pointer to (extension in WidgetKit):WidgetKit.TimelineProvider.relevance() async -> WidgetKit.WidgetRelevance<()>
+WidgetKit.StaticConfiguration.init<A where A1: WidgetKit.TimelineProvider>(kind: Swift.String, provider: A1, content: (A1.Entry) -> A) -> WidgetKit.StaticConfiguration<A>
+nominal type descriptor for WidgetKit.StaticConfiguration
+lazy protocol witness table cache variable for type WidgetKit.StaticConfiguration<FloristWidgets.PondEntryView> and conformance WidgetKit.StaticConfiguration<A> : SwiftUI.WidgetConfiguration in WidgetKit
+_$s9WidgetKit19StaticConfigurationVy14FloristWidgets13PondEntryViewVGMR
+_$s9WidgetKit19StaticConfigurationVy14FloristWidgets13PondEntryViewVGMd
+lazy protocol witness table cache variable for type WidgetKit.StaticConfiguration<FloristWidgets.ComingUpEntryView> and conformance WidgetKit.StaticConfiguration<A> : SwiftUI.WidgetConfiguration in WidgetKit
+_$s9WidgetKit19StaticConfigurationVy14FloristWidgets17ComingUpEntryViewVGMR
+_$s9WidgetKit19StaticConfigurationVy14FloristWidgets17ComingUpEntryViewVGMd
+protocol conformance descriptor for WidgetKit.StaticConfiguration<A> : SwiftUI.WidgetConfiguration in WidgetKit
+static WidgetKit.TimelineReloadPolicy.after(Foundation.Date) -> WidgetKit.TimelineReloadPolicy
+type metadata accessor for WidgetKit.TimelineReloadPolicy
+WidgetKit.TimelineProviderContext.isPreview.getter : Swift.Bool
+WidgetKit.Timeline.init(entries: [A], policy: WidgetKit.TimelineReloadPolicy) -> WidgetKit.Timeline<A>
+nominal type descriptor for WidgetKit.Timeline
+_$s9WidgetKit8TimelineVy14FloristWidgets5EntryVGMR
+_$s9WidgetKit8TimelineVy14FloristWidgets5EntryVGMd
+value witness table for Builtin.BridgeObject
+value witness table for Builtin.Int64
+lazy protocol witness table cache variable for type Swift.String and conformance Swift.String : Swift.StringProtocol in Swift
+lazy protocol witness table accessor for type Swift.String and conformance Swift.String : Swift.StringProtocol in Swift
+method descriptor for Swift.Encodable.encode(to: Swift.Encoder) throws -> ()
+protocol descriptor for Swift.Encodable
+method descriptor for Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int
+method descriptor for Swift.Hashable.hash(into: inout Swift.Hasher) -> ()
+method descriptor for Swift.Hashable.hashValue.getter : Swift.Int
+protocol descriptor for Swift.Hashable
+base conformance descriptor for Swift.Hashable: Swift.Equatable
+(extension in Swift):Swift.BidirectionalCollection< where A.Element == Swift.String>.joined(separator: Swift.String) -> Swift.String
+dispatch thunk of static Swift.Equatable.== infix(A, A) -> Swift.Bool
+method descriptor for static Swift.Equatable.== infix(A, A) -> Swift.Bool
+protocol descriptor for Swift.Equatable
+static (extension in Foundation):Swift.String._unconditionallyBridgeFromObjectiveC(__C.NSString?) -> Swift.String
+Swift.String.uppercased() -> Swift.String
+Swift.String.append(Swift.String) -> ()
+Swift.String.init(cString: Swift.UnsafePointer<Swift.Int8>) -> Swift.String
+Swift.String.UTF8View._foreignCount() -> Swift.Int
+type metadata for Swift.String
+protocol witness table for Swift.String : Swift.Hashable in Swift
+_$sSSSgMR
+_$sSSSgMd
+protocol conformance descriptor for Swift.String : Swift.StringProtocol in Swift
+generic specialization <serialized, Swift.UInt8, [Swift.UInt8]> of Swift.Array.append<A where A == A1.Element, A1: Swift.Sequence>(contentsOf: __owned A1) -> ()
+_$sSasSQRzlE2eeoiySbSayxG_ABtFZ17FloristWidgetFace0C8SnapshotV3DueV_Tt1g5
+_$sSay17FloristWidgetFace0B8SnapshotV3DueVGMR
+_$sSay17FloristWidgetFace0B8SnapshotV3DueVGMd
+lazy protocol witness table cache variable for type [FloristWidgetFace.WidgetSnapshot.Due] and conformance <A where A: Swift.Encodable> [A] : Swift.Encodable in Swift
+merged lazy protocol witness table accessor for type [FloristWidgetFace.WidgetSnapshot.Due] and conformance <A where A: Swift.Encodable> [A] : Swift.Encodable in Swift
+lazy protocol witness table cache variable for type [FloristWidgetFace.WidgetSnapshot.Due] and conformance <A where A: Swift.Decodable> [A] : Swift.Decodable in Swift
+lazy protocol witness table cache variable for type [FloristWidgetFace.WidgetSnapshot.Due] and conformance [A] : Swift.RandomAccessCollection in Swift
+_$sSaySSGMR
+_$sSaySSGMd
+lazy protocol witness table cache variable for type [Swift.String] and conformance [A] : Swift.BidirectionalCollection in Swift
+protocol conformance descriptor for <A where A: Swift.Encodable> [A] : Swift.Encodable in Swift
+protocol conformance descriptor for [A] : Swift.BidirectionalCollection in Swift
+protocol conformance descriptor for <A where A: Swift.Decodable> [A] : Swift.Decodable in Swift
+protocol conformance descriptor for [A] : Swift.RandomAccessCollection in Swift
+dispatch thunk of Swift.Actor.unownedExecutor.getter : Swift.UnownedSerialExecutor
+static Swift.MainActor.shared.getter : Swift.MainActor
+type metadata accessor for Swift.MainActor
+protocol witness table for Swift.MainActor : Swift.Actor in Swift
+method descriptor for Swift.Decodable.init(from: Swift.Decoder) throws -> A
+protocol descriptor for Swift.Decodable
+protocol witness table for Swift.Int : SwiftUI._FormatSpecifiable in SwiftUI
+type metadata for Swift.Int
+generic specialization <[FloristWidgetFace.WidgetSnapshot.Due]> of (extension in Swift):Swift.Collection.prefix(Swift.Int) -> A.SubSequence
+static (extension in os):__C.os_log_type_t.fault.getter : __C.os_log_type_t
+reflection metadata builtin descriptor __C.CGPoint
+reflection metadata field descriptor __C.CGPoint
+lazy cache variable for type metadata for __C.CGPoint
+type metadata accessor for __C.CGPoint
+full type metadata for __C.CGPoint
+nominal type descriptor for __C.CGPoint
+value witness table for __C.CGPoint
+getEnumTagSinglePayload value witness for __C.CGPoint
+storeEnumTagSinglePayload value witness for __C.CGPoint
+(extension in CoreGraphics):__C.CGPathRef.subtracting(_: __C.CGPathRef, using: CoreGraphics.CGPathFillRule) -> __C.CGPathRef
+module descriptor __C
+Swift._stdlib_isOSVersionAtLeastOrVariantVersionAtLeast(Builtin.Word, Builtin.Word, Builtin.Word, Builtin.Word, Builtin.Word, Builtin.Word) -> Builtin.Int1
+generic specialization <serialized, Swift.UnsafeRawPointer> of Swift._StringGuts._deconstructUTF8<A where A: Swift._Pointer>(scratch: Swift.UnsafeMutableRawBufferPointer?) -> (owner: Swift.AnyObject?, A, length: Swift.Int, usesScratch: Swift.Bool, allocatedMemory: Swift.Bool)
+Swift._StringGuts._allocateForDeconstruct() -> (owner: Swift.AnyObject, Swift.UnsafeRawPointer, length: Swift.Int)
+outlined read-only object #0 of Swift._StringGuts._allocateForDeconstruct() -> (owner: Swift.AnyObject, Swift.UnsafeRawPointer, length: Swift.Int)
+Swift._StringGuts.copyUTF8(into: Swift.UnsafeMutableBufferPointer<Swift.UInt8>) -> Swift.Int?
+type metadata for Swift._StringGuts
+protocol descriptor for Swift.Identifiable
+associated conformance descriptor for Swift.Identifiable.Swift.Identifiable.ID: Swift.Hashable
+method descriptor for Swift.Identifiable.id.getter : A.ID
+generic pre-specialization <Swift.AnyObject> of Swift._ArrayBuffer._getElementSlowPath(Swift.Int) -> Swift.AnyObject
+generic specialization <Swift.String> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+generic specialization <serialized, Swift.UInt8> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+Swift._StringObject.sharedUTF8.getter : Swift.UnsafeBufferPointer<Swift.UInt8>
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._makeUniqueAndReserveCapacityIfNotUnique() -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._endMutation() -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray.reserveCapacity(Swift.Int) -> ()
+generic specialization <__C.CGPoint> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._reserveCapacityAssumingUniqueBuffer(oldCount: Swift.Int) -> ()
+generic pre-specialization <Swift.AnyObject> of Swift.ContiguousArray._appendElementAssumeUniqueAndCapacity(_: Swift.Int, newElement: __owned A) -> ()
+Swift._CocoaArrayWrapper.endIndex.getter : Swift.Int
+type metadata for Swift.__StaticArrayStorage
+Swift.KeyedDecodingContainer.decodeIfPresent(_: Swift.String.Type, forKey: A) throws -> Swift.String?
+Swift.KeyedDecodingContainer.decode(_: Swift.String.Type, forKey: A) throws -> Swift.String
+Swift.KeyedDecodingContainer.decode(_: Swift.Int.Type, forKey: A) throws -> Swift.Int
+Swift.KeyedDecodingContainer.decode<A where A1: Swift.Decodable>(_: A1.Type, forKey: A) throws -> A1
+nominal type descriptor for Swift.KeyedDecodingContainer
+_$ss22KeyedDecodingContainerVy17FloristWidgetFace0E8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMR
+_$ss22KeyedDecodingContainerVy17FloristWidgetFace0E8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMd
+_$ss22KeyedDecodingContainerVy17FloristWidgetFace0E8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMR
+_$ss22KeyedDecodingContainerVy17FloristWidgetFace0E8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMd
+Swift.KeyedEncodingContainer.encodeIfPresent(_: Swift.String?, forKey: A) throws -> ()
+Swift.KeyedEncodingContainer.encode(_: Swift.String, forKey: A) throws -> ()
+Swift.KeyedEncodingContainer.encode(_: Swift.Int, forKey: A) throws -> ()
+Swift.KeyedEncodingContainer.encode<A where A1: Swift.Encodable>(_: A1, forKey: A) throws -> ()
+nominal type descriptor for Swift.KeyedEncodingContainer
+_$ss22KeyedEncodingContainerVy17FloristWidgetFace0E8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMR
+_$ss22KeyedEncodingContainerVy17FloristWidgetFace0E8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMd
+_$ss22KeyedEncodingContainerVy17FloristWidgetFace0E8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMR
+_$ss22KeyedEncodingContainerVy17FloristWidgetFace0E8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOGMd
+_$ss22_ContiguousArrayBufferV19_uninitializedCount15minimumCapacityAByxGSi_SitcfCs5UInt8V_Tt1gq5
+generic specialization <__C.CGPoint> of Swift._ContiguousArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ContiguousArrayBuffer<A>
+protocol descriptor for Swift.CustomStringConvertible
+method descriptor for Swift.CustomStringConvertible.description.getter : Swift.String
+nominal type descriptor for Swift._ContiguousArrayStorage
+_$ss23_ContiguousArrayStorageCy14FloristWidgets5EntryVGMR
+_$ss23_ContiguousArrayStorageCy14FloristWidgets5EntryVGMd
+_$ss23_ContiguousArrayStorageCy17FloristWidgetFace0E8SnapshotV3DueVGMR
+_$ss23_ContiguousArrayStorageCy17FloristWidgetFace0E8SnapshotV3DueVGMd
+_$ss23_ContiguousArrayStorageCy7SwiftUI5ColorVGMR
+_$ss23_ContiguousArrayStorageCy7SwiftUI5ColorVGMd
+_$ss23_ContiguousArrayStorageCy9WidgetKit0D6FamilyOGMR
+_$ss23_ContiguousArrayStorageCy9WidgetKit0D6FamilyOGMd
+_$ss23_ContiguousArrayStorageCySSGMR
+_$ss23_ContiguousArrayStorageCySSGMd
+_$ss23_ContiguousArrayStorageCySo7CGPointVGMR
+_$ss23_ContiguousArrayStorageCySo7CGPointVGMd
+_$ss23_ContiguousArrayStorageCys5UInt8VGMR
+_$ss23_ContiguousArrayStorageCys5UInt8VGMd
+_$ss23_ContiguousArrayStorageCyySpys5UInt8VGz_SpySo8NSObjectCSgGSgzSpyypGSgztcGMR
+_$ss23_ContiguousArrayStorageCyySpys5UInt8VGz_SpySo8NSObjectCSgGSgzSpyypGSgztcGMd
+Swift._stringCompareWithSmolCheck(_: Swift._StringGuts, _: Swift._StringGuts, expecting: Swift._StringComparisonResult) -> Swift.Bool
+protocol descriptor for Swift.CustomDebugStringConvertible
+method descriptor for Swift.CustomDebugStringConvertible.debugDescription.getter : Swift.String
+type metadata accessor for Swift.__ContiguousArrayStorageBase
+generic specialization <serialized, Swift.String.UTF8View> of Swift._copyCollectionToContiguousArray<A where A: Swift.Collection>(A) -> Swift.ContiguousArray<A.Element>
+generic specialization <Swift.ArraySlice<FloristWidgetFace.WidgetSnapshot.Due>> of Swift._copyCollectionToContiguousArray<A where A: Swift.Collection>(A) -> Swift.ContiguousArray<A.Element>
+nominal type descriptor for Swift.UInt8
+Swift.Hasher.init(_seed: Swift.Int) -> Swift.Hasher
+Swift.Hasher._combine(Swift.UInt) -> ()
+Swift.Hasher._finalize() -> Swift.Int
+dispatch thunk of Swift.Decoder.container<A where A1: Swift.CodingKey>(keyedBy: A1.Type) throws -> Swift.KeyedDecodingContainer<A1>
+dispatch thunk of Swift.Encoder.container<A where A1: Swift.CodingKey>(keyedBy: A1.Type) -> Swift.KeyedEncodingContainer<A1>
+protocol descriptor for Swift.CodingKey
+method descriptor for Swift.CodingKey.stringValue.getter : Swift.String
+method descriptor for Swift.CodingKey.init(stringValue: Swift.String) -> A?
+method descriptor for Swift.CodingKey.intValue.getter : Swift.Int?
+method descriptor for Swift.CodingKey.init(intValue: Swift.Int) -> A?
+base conformance descriptor for Swift.CodingKey: Swift.CustomStringConvertible
+base conformance descriptor for Swift.CodingKey: Swift.CustomDebugStringConvertible
+(extension in Swift):Swift.CodingKey.description.getter : Swift.String
+(extension in Swift):Swift.CodingKey.debugDescription.getter : Swift.String
+Swift._typeName(_: Any.Type, qualified: Swift.Bool) -> Swift.String
+outlined init with copy of Any
+value witness table for ()
+_CGPathCreateWithEllipseInRect
+_CGRectGetHeight
+_CGRectGetWidth
+_NSHomeDirectory
+_OBJC_CLASS_$_NSFileManager
+___chkstk_darwin
+___stack_chk_fail
+___stack_chk_guard
+___swift_async_entry_functlets
+___swift_async_ret_functlets
+___swift_closure_destructor
+___swift_closure_destructor.11
+___swift_closure_destructor.14
+___swift_closure_destructor.15
+___swift_closure_destructor.18
+___swift_destroy_boxed_opaque_existential_0
+___swift_destroy_boxed_opaque_existential_1Tm
+___swift_get_extra_inhabitant_index.4Tm
+___swift_instantiateConcreteTypeFromMangledNameAbstractV2
+___swift_instantiateConcreteTypeFromMangledNameV2
+___swift_memcpy16_8
+___swift_memcpy1_1
+___swift_memcpy32_8
+___swift_noop_void_return
+___swift_project_boxed_opaque_existential_1
+___swift_reflection_version
+___swift_store_extra_inhabitant_index.5Tm
+__mh_execute_header
+__os_log_impl
+__swiftEmptyArrayStorage
+__swiftImmortalRefCount
+__swift_FORCE_LOAD_$_swiftCoreAudio
+__swift_FORCE_LOAD_$_swiftCoreAudio_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftCoreAudio_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftCoreFoundation
+__swift_FORCE_LOAD_$_swiftCoreFoundation_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftCoreFoundation_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftCoreImage
+__swift_FORCE_LOAD_$_swiftCoreImage_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftCoreImage_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftCoreLocation
+__swift_FORCE_LOAD_$_swiftCoreLocation_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftDispatch
+__swift_FORCE_LOAD_$_swiftDispatch_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftDispatch_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftFoundation
+__swift_FORCE_LOAD_$_swiftFoundation_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftFoundation_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftIOKit
+__swift_FORCE_LOAD_$_swiftIOKit_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftIOKit_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftIntents
+__swift_FORCE_LOAD_$_swiftIntents_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftMetal
+__swift_FORCE_LOAD_$_swiftMetal_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftMetal_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftOSLog
+__swift_FORCE_LOAD_$_swiftOSLog_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftOSLog_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftObjectiveC
+__swift_FORCE_LOAD_$_swiftObjectiveC_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftObjectiveC_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftQuartzCore
+__swift_FORCE_LOAD_$_swiftQuartzCore_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftQuartzCore_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftSpatial
+__swift_FORCE_LOAD_$_swiftSpatial_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftSpatial_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers
+__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftXPC
+__swift_FORCE_LOAD_$_swiftXPC_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftXPC_$_FloristWidgets
+__swift_FORCE_LOAD_$_swift_Builtin_float
+__swift_FORCE_LOAD_$_swift_Builtin_float_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swift_Builtin_float_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftos
+__swift_FORCE_LOAD_$_swiftos_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftos_$_FloristWidgets
+__swift_FORCE_LOAD_$_swiftsimd
+__swift_FORCE_LOAD_$_swiftsimd_$_FloristWidgetFace
+__swift_FORCE_LOAD_$_swiftsimd_$_FloristWidgets
+_associated conformance 14FloristWidgets10PondWidgetV7SwiftUI0D0AA4BodyAdEP_AD0D13Configuration
+_associated conformance 14FloristWidgets13PondEntryViewV7SwiftUI0E0AA4BodyAdEP_AdE
+_associated conformance 14FloristWidgets14ComingUpWidgetV7SwiftUI0E0AA4BodyAdEP_AD0E13Configuration
+_associated conformance 14FloristWidgets17ComingUpEntryViewV7SwiftUI0F0AA4BodyAdEP_AdE
+_associated conformance 14FloristWidgets8ProviderV9WidgetKit08TimelineC0AA5EntryAdEP_AD0fG0
+_associated conformance 14FloristWidgetsAAV7SwiftUI12WidgetBundleAA4BodyAcDP_AC0E0
+_associated conformance 17FloristWidgetFace04PondC0V7SwiftUI4ViewAA4BodyAdEP_AdE
+_associated conformance 17FloristWidgetFace0B12BlossomShapeV7SwiftUI0E0AaD10Animatable
+_associated conformance 17FloristWidgetFace0B12BlossomShapeV7SwiftUI0E0AaD4View
+_associated conformance 17FloristWidgetFace0B12BlossomShapeV7SwiftUI10AnimatableAA0H4DataAdEP_AD16VectorArithmetic
+_associated conformance 17FloristWidgetFace0B12BlossomShapeV7SwiftUI4ViewAA4BodyAdEP_AdE
+_associated conformance 17FloristWidgetFace0B5BloomV7SwiftUI4ViewAA4BodyAdEP_AdE
+_associated conformance 17FloristWidgetFace0B8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOSHAASQ
+_associated conformance 17FloristWidgetFace0B8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOs0E3KeyAAs23CustomStringConvertible
+_associated conformance 17FloristWidgetFace0B8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOs0E3KeyAAs28CustomDebugStringConvertible
+_associated conformance 17FloristWidgetFace0B8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOSHAASQ
+_associated conformance 17FloristWidgetFace0B8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOs0F3KeyAAs23CustomStringConvertible
+_associated conformance 17FloristWidgetFace0B8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLOs0F3KeyAAs28CustomDebugStringConvertible
+_associated conformance 17FloristWidgetFace0B8SnapshotV3DueVs12IdentifiableAA2IDsAFP_SH
+_associated conformance 17FloristWidgetFace7DueListV7SwiftUI4ViewAA4BodyAdEP_AdE
+_free
+_get_witness_table 7SwiftUI11TupleWidgetVy14FloristWidgets04PondD0V_AD08ComingUpD0VtGAA0D0HPyHC.1
+_get_witness_table 7SwiftUI15ModifiedContentVyAA10_ShapeViewVy17FloristWidgetFace0h7BlossomE0VAA14RadialGradientVGAA12_FrameLayoutVGAA0F0HPAkaOHPyHC_AmA0F8ModifierHPyHCHC.7
+_get_witness_table 7SwiftUI15ModifiedContentVyAA6VStackVyAA9TupleViewVyAA4TextV_AISgAA7ForEachVySay17FloristWidgetFace0L8SnapshotV3DueVGSSAA6HStackVyAGyACyAA06_ShapeG0VyAA6CircleVAA5ColorVGAA12_FrameLayoutVG_AEyAGyACyAiA30_EnvironmentKeyWritingModifierVySiSgGG_AItGGtGGGAA6SpacerVtGGAA05_FlextU0VGAA0G0HPA16_AAA20_HPyHC_A18_AA0gY0HPyHCHC.9
+_get_witness_table 7SwiftUI6HStackVyAA9TupleViewVyAA6VStackVyAEyACyAEy17FloristWidgetFace0H5BloomV_AA4TextVtGG_AA6SpacerVAA15ModifiedContentVyARyAlA30_EnvironmentKeyWritingModifierVy12CoreGraphics7CGFloatVGGATySiSgGGA2LtGG_AEyARyAA06_ShapeE0VyAA9RectangleVAA5ColorVGAA12_FrameLayoutVG_AH7DueListVtGSgtGGAA0E0HPyHC.8
+_get_witness_table qd__7SwiftUI19WidgetConfigurationHD2_AaBP0C3KitE17supportedFamiliesyQrSayAD0C6FamilyOGFQOyAcDE11descriptionyQrAA18LocalizedStringKeyVFQOyAcDE24configurationDisplayNameyQrAKFQOyAD06StaticD0Vy14FloristWidgets13PondEntryViewVG_Qo__Qo__Qo_HO.9
+_get_witness_table qd__7SwiftUI19WidgetConfigurationHD2_AaBP0C3KitE17supportedFamiliesyQrSayAD0C6FamilyOGFQOyAcDE11descriptionyQrAA18LocalizedStringKeyVFQOyAcDE24configurationDisplayNameyQrAKFQOyAD06StaticD0Vy14FloristWidgets17ComingUpEntryViewVG_Qo__Qo__Qo_HO.8
+_get_witness_table qd__7SwiftUI4ViewHD2_AaBP9WidgetKitE9widgetURLyQr10Foundation0G0VSgFQOyAcAE19containerBackground3for9alignment7contentQrAA09ContainerJ9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQOy07FloristD4Face04PondR0V_AA14LinearGradientVQo__Qo_HO.23
+_get_witness_table qd__7SwiftUI4ViewHD2_AaBP9WidgetKitE9widgetURLyQr10Foundation0G0VSgFQOyAcAE19containerBackground3for9alignment7contentQrAA09ContainerJ9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQOy07FloristD4Face7DueListV_AA14LinearGradientVQo__Qo_HO.22
+_getpwuid
+_getuid
+_main
+_malloc_size
+_memcpy
+_memmove
+_objc_msgSend
+_objc_msgSend$createDirectoryAtURL:withIntermediateDirectories:attributes:error:
+_objc_msgSend$defaultManager
+_objc_opt_self
+_objc_release
+_objc_retain
+_objc_retainAutoreleasedReturnValue
+_os_log_type_enabled
+_swift_allocObject
+_swift_arrayDestroy
+_swift_arrayInitWithCopy
+_swift_bridgeObjectRelease
+_swift_bridgeObjectRetain
+_swift_coroFrameAlloc
+_swift_deallocObject
+_swift_dynamicCastClass
+_swift_errorRelease
+_swift_getAtKeyPath
+_swift_getEnumCaseMultiPayload
+_swift_getEnumTagSinglePayloadGeneric
+_swift_getForeignTypeMetadata
+_swift_getKeyPath
+_swift_getObjectType
+_swift_getOpaqueTypeConformance2
+_swift_getSingletonMetadata
+_swift_getTypeByMangledNameInContext2
+_swift_getTypeByMangledNameInContextInMetadataState2
+_swift_getWitnessTable
+_swift_initStackObject
+_swift_initStructMetadata
+_swift_isUniquelyReferenced_nonNull_native
+_swift_once
+_swift_release
+_swift_retain
+_swift_slowAlloc
+_swift_slowDealloc
+_swift_storeEnumTagMultiPayload
+_swift_storeEnumTagSinglePayloadGeneric
+_swift_task_alloc
+_swift_task_dealloc
+_swift_task_isCurrentExecutor
+_swift_task_reportUnexpectedExecutor
+_swift_unknownObjectRelease
+_swift_unknownObjectRetain
+_swift_willThrow
+_symbolic SwiftUI.Animatable
+_symbolic SwiftUI.WidgetBundle
+_symbolic SwiftUI.View
+_symbolic SwiftUI.Widget
+_symbolic WidgetKit.TimelineProvider
+_symbolic Swift.Identifiable
+_symbolic SS
+_symbolic SSIego_
+_symbolic SSSg
+_symbolic SaySSG
+_symbolic Say_____G 17FloristWidgetFace0B8SnapshotV3DueV
+_symbolic Sb
+_symbolic Si
+_symbolic SiSg
+_symbolic _____ 10Foundation4DateV
+_symbolic _____ 12CoreGraphics7CGFloatV
+_symbolic _____ 14FloristWidgets10PondWidgetV
+_symbolic _____ 14FloristWidgets13PondEntryViewV
+_symbolic _____ 14FloristWidgets14ComingUpWidgetV
+_symbolic _____ 14FloristWidgets17ComingUpEntryViewV
+_symbolic _____ 14FloristWidgets5EntryV
+_symbolic _____ 14FloristWidgets8ProviderV
+_symbolic _____ 14FloristWidgetsAAV
+_symbolic _____ 17FloristWidgetFace04PondC0V
+_symbolic _____ 17FloristWidgetFace0B12BlossomShapeV
+_symbolic _____ 17FloristWidgetFace0B5BloomV
+_symbolic _____ 17FloristWidgetFace0B7PaletteO
+_symbolic _____ 17FloristWidgetFace0B8SnapshotV
+_symbolic _____ 17FloristWidgetFace0B8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLO
+_symbolic _____ 17FloristWidgetFace0B8SnapshotV3DueV
+_symbolic _____ 17FloristWidgetFace0B8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLO
+_symbolic _____ 17FloristWidgetFace7DueListV
+_symbolic _____ 7SwiftUI11ColorSchemeO
+_symbolic _____ 7SwiftUI17EnvironmentValuesV
+_symbolic _____ 7SwiftUI19EmptyAnimatableDataV
+_symbolic _____ 9WidgetKit0A6FamilyO
+_symbolic _____ So7CGPointV
+_symbolic _____Sg 10Foundation3URLV
+_symbolic _____Sg 7SwiftUI4FontV6DesignO
+_symbolic ______AASg_____ySay_____GSS_____y_____y_____y_____y__________G_____G______yAGyAHyAA_____ySiSgGG_AAtGGtGGG_____t 7SwiftUI4TextV AA7ForEachV 17FloristWidgetFace0G8SnapshotV3DueV AA6HStackV AA9TupleViewV AA15ModifiedContentV AA06_ShapeM0V AA6CircleV AA5ColorV AA12_FrameLayoutV AA6VStackV AA30_EnvironmentKeyWritingModifierV AA6SpacerV
+_symbolic ___________t 14FloristWidgets10PondWidgetV AA08ComingUpD0V
+_symbolic ___________t 17FloristWidgetFace0B5BloomV 7SwiftUI4TextV
+_symbolic _____yAAy__________y_____GGACySiSgGG 7SwiftUI15ModifiedContentV AA4TextV AA30_EnvironmentKeyWritingModifierV 12CoreGraphics7CGFloatV
+_symbolic _____ySSG s23_ContiguousArrayStorageC
+_symbolic _____ySay_____GSS_____G 7SwiftUI7ForEachV 17FloristWidgetFace0F8SnapshotV3DueV AA9EmptyViewV
+_symbolic _____ySay_____GSS_____y_____y_____y_____y__________G_____G______yAEyAFy__________ySiSgGG_ANtGGtGGG 7SwiftUI7ForEachV 17FloristWidgetFace0F8SnapshotV3DueV AA6HStackV AA9TupleViewV AA15ModifiedContentV AA06_ShapeL0V AA6CircleV AA5ColorV AA12_FrameLayoutV AA6VStackV AA4TextV AA30_EnvironmentKeyWritingModifierV
+_symbolic _____y_____G 7SwiftUI11EnvironmentV 9WidgetKit0D6FamilyO
+_symbolic _____y_____G 7SwiftUI11EnvironmentV AA11ColorSchemeO
+_symbolic _____y_____G 9WidgetKit19StaticConfigurationV 14FloristWidgets13PondEntryViewV
+_symbolic _____y_____G 9WidgetKit19StaticConfigurationV 14FloristWidgets17ComingUpEntryViewV
+_symbolic _____y_____G 9WidgetKit8TimelineV 14FloristWidgets5EntryV
+_symbolic _____y_____G s22KeyedDecodingContainerV 17FloristWidgetFace0E8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLO
+_symbolic _____y_____G s22KeyedDecodingContainerV 17FloristWidgetFace0E8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLO
+_symbolic _____y_____G s22KeyedEncodingContainerV 17FloristWidgetFace0E8SnapshotV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLO
+_symbolic _____y_____G s22KeyedEncodingContainerV 17FloristWidgetFace0E8SnapshotV3DueV10CodingKeys33_FCCC2BEEB4C30299190D97C655CBAE05LLO
+_symbolic _____y_____G s23_ContiguousArrayStorageC 14FloristWidgets5EntryV
+_symbolic _____y_____G s23_ContiguousArrayStorageC 17FloristWidgetFace0E8SnapshotV3DueV
+_symbolic _____y_____G s23_ContiguousArrayStorageC 7SwiftUI5ColorV
+_symbolic _____y_____G s23_ContiguousArrayStorageC 9WidgetKit0D6FamilyO
+_symbolic _____y_____G s23_ContiguousArrayStorageC So7CGPointV
+_symbolic _____y_____G s23_ContiguousArrayStorageC s5UInt8V
+_symbolic _____y______G 7SwiftUI11EnvironmentV7ContentO 9WidgetKit0E6FamilyO
+_symbolic _____y______G 7SwiftUI11EnvironmentV7ContentO AA11ColorSchemeO
+_symbolic _____y__________G 7SwiftUI10_ShapeViewV 17FloristWidgetFace0f7BlossomC0V AA14RadialGradientV
+_symbolic _____y__________G 7SwiftUI10_ShapeViewV 17FloristWidgetFace0f7BlossomC0V AA15ForegroundStyleV
+_symbolic _____y___________Qo_ 7SwiftUI4ViewPAAE19containerBackground3for9alignment7contentQrAA09ContainerE9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQO 17FloristWidgetFace04PondN0V AA14LinearGradientV
+_symbolic _____y___________Qo_ 7SwiftUI4ViewPAAE19containerBackground3for9alignment7contentQrAA09ContainerE9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQO 17FloristWidgetFace7DueListV AA14LinearGradientV
+_symbolic _____y___________tG 7SwiftUI11TupleWidgetV 14FloristWidgets04PondD0V AD08ComingUpD0V
+_symbolic _____y___________y______ADSg_____ySay_____GSS_____yACy_____y_____y__________G_____G______yACyAJyAD_____ySiSgGG_ADtGGtGGG_____tGG 7SwiftUI13_VariadicViewO4TreeV AA13_VStackLayoutV AA05TupleD0V AA4TextV AA7ForEachV 17FloristWidgetFace0M8SnapshotV3DueV AA6HStackV AA15ModifiedContentV AA06_ShapeD0V AA6CircleV AA5ColorV AA06_FrameG0V AA0F0V AA30_EnvironmentKeyWritingModifierV AA6SpacerV
+_symbolic _____y___________y___________tGG 7SwiftUI13_VariadicViewO4TreeV AA13_HStackLayoutV AA05TupleD0V 17FloristWidgetFace0J5BloomV AA4TextV
+_symbolic _____y___________y_____yACy___________tGG___________yAJyAF_____y_____GGAKySiSgGGA2FtGG 7SwiftUI13_VariadicViewO4TreeV AA13_VStackLayoutV AA05TupleD0V AA6HStackV 17FloristWidgetFace0K5BloomV AA4TextV AA6SpacerV AA15ModifiedContentV AA30_EnvironmentKeyWritingModifierV 12CoreGraphics7CGFloatV
+_symbolic _____y___________y_____yACy_____yACy___________tGG___________yAKyAG_____y_____GGALySiSgGGA2GtGG_ACyAKy_____y__________G_____G______tGSgtGG 7SwiftUI13_VariadicViewO4TreeV AA13_HStackLayoutV AA05TupleD0V AA6VStackV AA0F0V 17FloristWidgetFace0K5BloomV AA4TextV AA6SpacerV AA15ModifiedContentV AA30_EnvironmentKeyWritingModifierV 12CoreGraphics7CGFloatV AA06_ShapeD0V AA9RectangleV AA5ColorV AA06_FrameG0V AN7DueListV
+_symbolic _____y_____y_____G_Qo_ 7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVFQO AD06StaticD0V 14FloristWidgets13PondEntryViewV
+_symbolic _____y_____y_____G_Qo_ 7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVFQO AD06StaticD0V 14FloristWidgets17ComingUpEntryViewV
+_symbolic _____y_____y______ACSg_____ySay_____GSS_____yABy_____y_____y__________G_____G_AAyAByAIyAC_____ySiSgGG_ACtGGtGGG_____tGG 7SwiftUI6VStackV AA9TupleViewV AA4TextV AA7ForEachV 17FloristWidgetFace0J8SnapshotV3DueV AA6HStackV AA15ModifiedContentV AA06_ShapeE0V AA6CircleV AA5ColorV AA12_FrameLayoutV AA30_EnvironmentKeyWritingModifierV AA6SpacerV
+_symbolic _____y_____y__________G_____G 7SwiftUI15ModifiedContentV AA10_ShapeViewV 17FloristWidgetFace0h7BlossomE0V AA14RadialGradientV AA12_FrameLayoutV
+_symbolic _____y_____y__________G_____G 7SwiftUI15ModifiedContentV AA10_ShapeViewV AA6CircleV AA5ColorV AA12_FrameLayoutV
+_symbolic _____y_____y__________G_____G 7SwiftUI15ModifiedContentV AA10_ShapeViewV AA9RectangleV AA5ColorV AA12_FrameLayoutV
+_symbolic _____y_____y__________G_____G______t 7SwiftUI15ModifiedContentV AA10_ShapeViewV AA9RectangleV AA5ColorV AA12_FrameLayoutV 17FloristWidgetFace7DueListV
+_symbolic _____y_____y___________Qo__Qo_ 7SwiftUI4ViewP9WidgetKitE9widgetURLyQr10Foundation0G0VSgFQO AcAE19containerBackground3for9alignment7contentQrAA09ContainerJ9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQO 07FloristD4Face04PondR0V AA14LinearGradientV
+_symbolic _____y_____y___________Qo__Qo_ 7SwiftUI4ViewP9WidgetKitE9widgetURLyQr10Foundation0G0VSgFQO AcAE19containerBackground3for9alignment7contentQrAA09ContainerJ9PlacementV_AA9AlignmentVqd__yXEtAaBRd__lFQO 07FloristD4Face7DueListV AA14LinearGradientV
+_symbolic _____y_____y___________tGG 7SwiftUI6HStackV AA9TupleViewV 17FloristWidgetFace0G5BloomV AA4TextV
+_symbolic _____y_____y___________tGG___________yAHyAD_____y_____GGAIySiSgGGA2Dt 7SwiftUI6HStackV AA9TupleViewV 17FloristWidgetFace0G5BloomV AA4TextV AA6SpacerV AA15ModifiedContentV AA30_EnvironmentKeyWritingModifierV 12CoreGraphics7CGFloatV
+_symbolic _____y_____y_____yAByAAyABy___________tGG___________yAIyAE_____y_____GGAJySiSgGGA2EtGG_AByAIy_____y__________G_____G______tGSgtGG 7SwiftUI6HStackV AA9TupleViewV AA6VStackV 17FloristWidgetFace0H5BloomV AA4TextV AA6SpacerV AA15ModifiedContentV AA30_EnvironmentKeyWritingModifierV 12CoreGraphics7CGFloatV AA06_ShapeE0V AA9RectangleV AA5ColorV AA12_FrameLayoutV AH7DueListV
+_symbolic _____y_____y_____yABy___________tGG___________yAIyAE_____y_____GGAJySiSgGGA2EtGG 7SwiftUI6VStackV AA9TupleViewV AA6HStackV 17FloristWidgetFace0H5BloomV AA4TextV AA6SpacerV AA15ModifiedContentV AA30_EnvironmentKeyWritingModifierV 12CoreGraphics7CGFloatV
+_symbolic _____y_____y_____yABy___________tGG___________yAIyAE_____y_____GGAJySiSgGGA2EtGG_AByAIy_____y__________G_____G______tGSgt 7SwiftUI6VStackV AA9TupleViewV AA6HStackV 17FloristWidgetFace0H5BloomV AA4TextV AA6SpacerV AA15ModifiedContentV AA30_EnvironmentKeyWritingModifierV 12CoreGraphics7CGFloatV AA06_ShapeE0V AA9RectangleV AA5ColorV AA12_FrameLayoutV AH7DueListV
+_symbolic _____y_____y_____y_____G_Qo__Qo_ 7SwiftUI19WidgetConfigurationP0C3KitE11descriptionyQrAA18LocalizedStringKeyVFQO AcDE24configurationDisplayNameyQrAGFQO AD06StaticD0V 14FloristWidgets13PondEntryViewV
+_symbolic _____y_____y_____y_____G_Qo__Qo_ 7SwiftUI19WidgetConfigurationP0C3KitE11descriptionyQrAA18LocalizedStringKeyVFQO AcDE24configurationDisplayNameyQrAGFQO AD06StaticD0V 14FloristWidgets17ComingUpEntryViewV
+_symbolic _____y_____y_____y______ADSg_____ySay_____GSS_____yACyAAy_____y__________G_____G_AByACyAAyAD_____ySiSgGG_ADtGGtGGG_____tGG_____G 7SwiftUI15ModifiedContentV AA6VStackV AA9TupleViewV AA4TextV AA7ForEachV 17FloristWidgetFace0L8SnapshotV3DueV AA6HStackV AA06_ShapeG0V AA6CircleV AA5ColorV AA12_FrameLayoutV AA30_EnvironmentKeyWritingModifierV AA6SpacerV AA05_FlextU0V
+_symbolic _____y_____y_____y__________G_____G______tG 7SwiftUI9TupleViewV AA15ModifiedContentV AA06_ShapeD0V AA9RectangleV AA5ColorV AA12_FrameLayoutV 17FloristWidgetFace7DueListV
+_symbolic _____y_____y_____y__________G_____G______tGSg 7SwiftUI9TupleViewV AA15ModifiedContentV AA06_ShapeD0V AA9RectangleV AA5ColorV AA12_FrameLayoutV 17FloristWidgetFace7DueListV
+_symbolic _____y_____y_____y__________ySiSgGG_ADtGG 7SwiftUI6VStackV AA9TupleViewV AA15ModifiedContentV AA4TextV AA30_EnvironmentKeyWritingModifierV
+_symbolic _____y_____y_____y_____y_____G_Qo__Qo__Qo_ 7SwiftUI19WidgetConfigurationP0C3KitE17supportedFamiliesyQrSayAD0C6FamilyOGFQO AcDE11descriptionyQrAA18LocalizedStringKeyVFQO AcDE24configurationDisplayNameyQrAKFQO AD06StaticD0V 14FloristWidgets13PondEntryViewV
+_symbolic _____y_____y_____y_____y_____G_Qo__Qo__Qo_ 7SwiftUI19WidgetConfigurationP0C3KitE17supportedFamiliesyQrSayAD0C6FamilyOGFQO AcDE11descriptionyQrAA18LocalizedStringKeyVFQO AcDE24configurationDisplayNameyQrAKFQO AD06StaticD0V 14FloristWidgets17ComingUpEntryViewV
+_symbolic _____y_____y_____y_____y__________G_____G______yAByACy__________ySiSgGG_AKtGGtGG 7SwiftUI6HStackV AA9TupleViewV AA15ModifiedContentV AA06_ShapeE0V AA6CircleV AA5ColorV AA12_FrameLayoutV AA6VStackV AA4TextV AA30_EnvironmentKeyWritingModifierV
+_symbolic _____yySpy_____Gz_SpySo8NSObjectCSgGSgzSpyypGSgztcG s23_ContiguousArrayStorageC s5UInt8V
+_symbolic x
+main.swift

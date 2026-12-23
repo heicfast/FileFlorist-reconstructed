@@ -242,8 +242,8 @@ public struct Tidier {
     /// The proposal to make from what a file is and what it said, without asking anything more.
     public func build(_ facts: FileFacts, _ content: FileContent,
                       judged: Judgement?, folder: URL) -> Proposal {
-        let category = judged?.category ?? known(facts, content)?.category ?? Self.certainKind(facts, content) ?? .other
-        var name = judged?.title ?? known(facts, content)?.title ?? facts.baseName
+        let category = judged?.category ?? Self.known(facts, content)?.category ?? Self.certainKind(facts, content) ?? .other
+        var name = judged?.title ?? Self.known(facts, content)?.title ?? facts.baseName
         if wantsName(facts), name == facts.baseName {
             name = facts.baseName
         }

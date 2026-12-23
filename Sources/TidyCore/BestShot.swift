@@ -1,12 +1,13 @@
 // TidyCore/BestShot.swift — which photo of a burst is the one to keep
 import Foundation
 import Vision
+import CoreGraphics
 import UniformTypeIdentifiers
 
 public enum BestShot {
 
     /// The extensions that make a file a photo for picture judging.
-    public static let photoTypes: [UTType] = [.jpeg, .png, .heic, .tiff, .rawImage, .webP]
+    public static let photoExtensions: [String] = ["jpg", "jpeg", "png", "heic", "tif", "tiff", "raw", "webp"]
 
     /// Whether a loose file is a photo by type.
     public static func isPhoto(_ url: URL) -> Bool {
