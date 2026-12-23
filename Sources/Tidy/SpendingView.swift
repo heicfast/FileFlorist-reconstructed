@@ -1,6 +1,7 @@
+import SwiftUI
+
 // Tidy/SpendingView.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import SwiftUI
 
 struct Payment: Equatable {
     let file: URL
@@ -30,7 +31,6 @@ struct SpendingView: View {
         VStack { }
     }
 }
-
 
 struct ReceiptExport {
     var rows: [String]

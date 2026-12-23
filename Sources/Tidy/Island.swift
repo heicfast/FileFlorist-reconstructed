@@ -1,8 +1,9 @@
+import SwiftUI
+import TidyCore
+
 // Tidy/Island.swift — reconstructed from demangled symbol evidence
 // Evidence: show([(entry: HistoryEntry, category: FileCategory)]), showNote(String, String),
 // showSample(), showInFinder(), dismiss(), markSeen(), undo(), working(on: Int)
-import SwiftUI
-import TidyCore
 
 /// The island: a Dynamic-Island-style panel that reports each sort.
 struct Island: View {

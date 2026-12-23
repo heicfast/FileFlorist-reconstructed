@@ -1,3 +1,3 @@
-// TidyCore/NamePatterns.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
+
+// (no reflected types in the original; logic only)

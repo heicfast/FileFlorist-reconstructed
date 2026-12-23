@@ -1,47 +1,89 @@
+import SwiftUI
+import TidyCore
+
+// Tidy/FolderView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 // Tidy/Pond.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import SwiftUI
+// Tidy/PondView.swift — reconstructed from demangled symbol evidence
+// Evidence: func spot(of:) -> (point, size, tilt)?, update(files:departed:unread:looseness:epoch:dark:moving:running:), stop()
 
-struct PondFace: View {
-    let snapshot: WidgetSnapshot
-    let wide: Bool
-    init(snapshot: WidgetSnapshot, wide: Bool) {
-        snapshot = snapshot
-        wide = wide
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct AmbientFall: View {
-    let season: String
-    let dark: Bool
-    let running: Bool
-    init(season: String, dark: Bool, running: Bool) {
-        season = season
-        dark = dark
-        running = running
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct FallView: View {
-    var world: CALayer
-    var emitter: String
-    var built: String
-    var running: Bool
-    var season: String
+/// The pond: files drift as lily pads. Canvas drawing per frame.
+struct PondView: NSViewRepresentable {
+    var files: [URL]
+    var departed: Set<URL>
+    var unread: Set<URL>
+    var looseness: Double
+    var epoch: Date
     var dark: Bool
-    init(world: CALayer, emitter: String, built: String, running: Bool, season: String, dark: Bool) {
-        world = world
-        emitter = emitter
-        built = built
+    var moving: Bool
+    var running: Bool
+
+    func makeNSView(context: Context) -> QLPreviewView {
+        QLPreviewView(frame: .zero, style: .normal)
+    }
+
+    func updateNSView(_ nsView: QLPreviewView, context: Context) {
+        // Pond updates arrive through update(files:...)
+    }
+
+    /// Where a file sits on the pond: point, size, tilt.
+    func spot(of url: URL) -> (point: CGPoint, size: CGFloat, tilt: Double)? {
+        guard let index = files.firstIndex(of: url) else { return nil }
+        let angle = Double(index) * 2.399 // golden-angle scatter
+        let radius = 60.0 + 90.0 * sqrt(Double(index % 9 + 1))
+        let point = CGPoint(x: 200 + radius * cos(angle), y: 160 + radius * sin(angle))
+        return (point, 44 + CGFloat(index % 3) * 8, angle.truncatingRemainder(dividingBy: .pi))
+    }
+
+    func stop() {
+        running = false
+    }
+
+    mutating func update(files newFiles: [URL], departed: Set<URL>, unread: Set<URL>, looseness: Double, epoch: Date, dark: Bool, moving: Bool, running: Bool) {
+        files = newFiles
+        self.departed = departed
+        self.unread = unread
+        self.looseness = looseness
+        self.epoch = epoch
+        self.dark = dark
+        self.moving = moving
+        self.running = running
+    }
+}
+
+struct PondTile: View {
+    var picture: CALayer
+    var baseSize: String
+    var tilt: Double
+    var gone: Bool
+    init(picture: CALayer, baseSize: String, tilt: Double, gone: Bool) {
+        picture = picture
+        baseSize = baseSize
+        tilt = tilt
+        gone = gone
+    }
+    var body: some View {
+        VStack { }
+    }
+}
+
+struct FileSphere: View {
+    let deck: ntationAD0G0VvgTW
+    let files: String
+    let departed: String
+    let unread: String
+    let looseness: Double
+    let epoch: String
+    let running: Bool
+    init(deck: ntationAD0G0VvgTW, files: String, departed: String, unread: String, looseness: Double, epoch: String, running: Bool) {
+        deck = deck
+        files = files
+        departed = departed
+        unread = unread
+        looseness = looseness
+        epoch = epoch
         running = running
-        season = season
-        dark = dark
     }
     var body: some View {
         VStack { }
@@ -78,110 +120,13 @@ struct Flight: View {
     }
 }
 
-struct FlightDeck: View {
-    var tallies: String
-    var cardFrames: String
-    var cardKinds: String
-    var sphereFrame: CGRect
-    var locate: et
-    var flightTime: Double
-    var reserved: String
-    var waiting: String
-    var publishing: Bool
-    var landingClock: String
-    init(tallies: String, cardFrames: String, cardKinds: String, sphereFrame: CGRect, locate: et, flightTime: Double, reserved: String, waiting: String, publishing: Bool, landingClock: String) {
-        tallies = tallies
-        cardFrames = cardFrames
-        cardKinds = cardKinds
-        sphereFrame = sphereFrame
-        locate = locate
-        flightTime = flightTime
-        reserved = reserved
-        waiting = waiting
-        publishing = publishing
-        landingClock = landingClock
+struct PondFace: View {
+    let snapshot: WidgetSnapshot
+    let wide: Bool
+    init(snapshot: WidgetSnapshot, wide: Bool) {
+        snapshot = snapshot
+        wide = wide
     }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct FlightLayer: View {
-    let deck: ntationAD0G0VvgTW
-    init(deck: ntationAD0G0VvgTW) {
-        deck = deck
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct FlightView: View {
-    var flying: String
-    init(flying: String) {
-        flying = flying
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct KoiMark: View {
-    let width: String
-    let swims: Bool
-    init(width: String, swims: Bool) {
-        width = width
-        swims = swims
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct MenuBarPond: View {
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct PondTile: View {
-    var picture: CALayer
-    var baseSize: String
-    var tilt: Double
-    var gone: Bool
-    init(picture: CALayer, baseSize: String, tilt: Double, gone: Bool) {
-        picture = picture
-        baseSize = baseSize
-        tilt = tilt
-        gone = gone
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct PondView: View {
-    var world: CALayer
-    var water: CALayer
-    var shimmer: CALayer
-    var glints: String
-    var koi: String
-    var tiles: CALayer
-    var layers: String
-    var order: String
-    var epoch: String
-    var dark: Bool
-    var moving: Bool
-    var running: Bool
-    var built: CGSize
-    var builtDark: Bool?
-    var tileTasks: String
-    var shownUnread: String
-    var shownDeparted: String
-    var shownSpread: String
-    var arriving: String
-    var koiPace: Float
-    var isRunning: Bool
     var body: some View {
         VStack { }
     }

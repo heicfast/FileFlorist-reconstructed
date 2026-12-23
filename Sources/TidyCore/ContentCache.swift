@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/ContentCache.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + demangled symbols (file-content disk cache)
-import Foundation
 
 public final class ContentCache: @unchecked Sendable {
     /// Cached content for a URL, when the bytes haven't changed.
@@ -25,7 +26,6 @@ public final class ContentCache: @unchecked Sendable {
     }
 }
 
-
 public struct Entry: Codable, Equatable, Sendable {
     public let size: Int
     public let modified: String
@@ -41,7 +41,6 @@ public struct Entry: Codable, Equatable, Sendable {
     public let localOffset: Int
     public init() { }
 }
-
 
 public struct Saved: Codable, Equatable, Sendable {
     public let engine: Int

@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/FolderWatcher.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
 
 public final class FolderWatcher: @unchecked Sendable {
     public var queue: DispatchQueue

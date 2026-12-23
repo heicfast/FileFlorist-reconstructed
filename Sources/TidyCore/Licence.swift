@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/Licence.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
 
 public struct LicenceField: Codable, Equatable, Sendable {
     public let _model: String
@@ -25,13 +26,6 @@ public enum LicenceProblem: String, Codable, CaseIterable, Sendable {
     case server
 }
 
-public enum LicenceServer { /* members from spec */ }
-
-public enum Edition: String, Codable, CaseIterable, Sendable {
-    case pro
-    case family
-}
-
 public struct Licence: Codable, Equatable, Sendable {
     public let name: String
     public let email: String
@@ -45,3 +39,9 @@ public struct Licence: Codable, Equatable, Sendable {
     }
 }
 
+public enum Edition: String, Codable, CaseIterable, Sendable {
+    case pro
+    case family
+}
+
+public enum LicenceServer { /* members from spec */ }

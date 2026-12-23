@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/MoveJournal.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
 
 public final class MoveJournal: @unchecked Sendable {
     public var url: URL
@@ -11,9 +12,6 @@ public final class MoveJournal: @unchecked Sendable {
     }
 }
 
-
-
 enum Journal {
     static func record(_ entry: HistoryEntry, to: URL?) {}
 }
-

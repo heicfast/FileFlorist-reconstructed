@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/KeyDetails.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
 
 public struct KeyDetails {
     public let vendor: String?
@@ -22,16 +23,3 @@ public struct KeyDetails {
         self.expires = expires
     }
 }
-
-
-
-
-public struct TaxPack: Codable, Equatable {
-    public var year: String
-    public var files: [String]
-    public init(year: String, files: [String]) {
-        self.year = year
-        self.files = files
-    }
-}
-

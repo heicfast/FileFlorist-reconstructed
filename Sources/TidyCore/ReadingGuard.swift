@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/ReadingGuard.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
 
 public final class ReadingGuard: @unchecked Sendable {
     public var log: String
@@ -16,4 +17,3 @@ public final class ReadingGuard: @unchecked Sendable {
         self.suspects = suspects
     }
 }
-

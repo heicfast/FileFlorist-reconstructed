@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/ReaderHelper.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
 
 public final class ReaderHelper: @unchecked Sendable {
     public var executable: String
@@ -29,9 +30,6 @@ public final class ReaderHelper: @unchecked Sendable {
     }
 }
 
-
-
 enum ReadingHelperStatus: String, Codable {
     case idle, reading, done, failed
 }
-

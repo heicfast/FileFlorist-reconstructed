@@ -1,6 +1,7 @@
+import Foundation
+
 // TidyCore/Scoreboard.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
 
 public struct Golden {
     public let file: String
@@ -28,10 +29,6 @@ public struct Golden {
         self.signals = signals
     }
 }
-
-
-
-public enum Scoreboard { /* members from spec */ }
 
 public struct Truth {
     public let file: String
@@ -61,3 +58,5 @@ public struct Truth {
         self.sumsInPaper = sumsInPaper
     }
 }
+
+public enum Scoreboard { /* members from spec */ }

@@ -1,8 +1,7 @@
-// TidyCore/Cleanup.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 
-public enum Cleanup { /* members from spec */ }
+// TidyCore/Cleanup.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 public struct CleanupItem: Codable, Equatable, Sendable {
     public let url: URL
@@ -15,8 +14,4 @@ public struct CleanupItem: Codable, Equatable, Sendable {
     }
 }
 
-
-enum Duplicates {
-    static func gather(_ urls: [URL], at: URL?) async -> [[SortedFile]] { [] }
-}
-
+public enum Cleanup { /* members from spec */ }

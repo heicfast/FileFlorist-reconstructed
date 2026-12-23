@@ -1,25 +1,9 @@
+import Foundation
+import CoreGraphics
+import Vision
+
 // TidyCore/PhotoLook.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
-import Vision
-import CoreGraphics
-
-public struct PhotoLook {
-    public let url: URL
-    public let taken: Foundation.Date?
-    public let print: FeaturePrintObservation?
-    public let score: Float
-    public let utility: Bool
-    public let bytes: Int
-    public init(url: URL, taken: Foundation.Date?, print: FeaturePrintObservation?, score: Float, utility: Bool, bytes: Int) {
-        self.url = url
-        self.taken = taken
-        self.print = print
-        self.score = score
-        self.utility = utility
-        self.bytes = bytes
-    }
-}
 
 /// The shared photo-look cache: keeps each photo's print so duplicates compare fast.
 public final class PhotoLooks: @unchecked Sendable {

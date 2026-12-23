@@ -1,12 +1,13 @@
+import WidgetKit
+import SwiftUI
+import FloristWidgetFace
+
 // FloristWidgets/main.swift — reconstructed from the original appex binary
 // Symbol evidence:
 //   PondWidget: Widget + PondEntryView(body: LinearGradient)
 //   ComingUpWidget: Widget + ComingUpEntryView(body: LinearGradient)
 //   Entry: TimelineEntry (date, relevance?) — with WidgetKit conformance witnesses
 //   FloristWidgetFace: WidgetSnapshot(items: [Due], title: String) / (snapshot, wide)
-import WidgetKit
-import SwiftUI
-import FloristWidgetFace
 
 struct Entry: TimelineEntry {
     let date: Date

@@ -1,6 +1,7 @@
-// TidyCore/CameraCard.swift — spotting camera memory cards so photos can be offered for import
 import Foundation
 import UniformTypeIdentifiers
+
+// TidyCore/CameraCard.swift — spotting camera memory cards so photos can be offered for import
 
 public enum CameraCard {
 

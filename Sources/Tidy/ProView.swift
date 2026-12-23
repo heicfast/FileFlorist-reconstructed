@@ -1,40 +1,15 @@
-// Tidy/ProView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import SwiftUI
 
-struct ProOffer: Equatable {
-    let feature: String
-    init(feature: String) {
-        feature = feature
-    }
-}
-
-struct ProPane: View {
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct ProSheet: View {
-    let offer: ProOffer
-    init(offer: ProOffer) {
-        offer = offer
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct SplitOffer: Equatable {
-    let id: UUID
-    let url: URL
-    let parts: String
-    init(id: UUID, url: URL, parts: String) {
-        id = id
-        url = url
-        parts = parts
-    }
-}
+// Tidy/Licence.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/MainView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/Permissions.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/PracticeFiles.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/ProView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 struct StoreLicence: Equatable {
     let key: String
@@ -55,13 +30,55 @@ struct StoreLicence: Equatable {
     }
 }
 
-struct HistoryStore: Equatable {
-    let fileURL: URL
-    let database: String
-    init(fileURL: URL, database: String) {
-        fileURL = fileURL
-        database = database
+struct ProOffer: Equatable {
+    let feature: String
+    init(feature: String) {
+        feature = feature
     }
+}
+
+struct ProSheet: View {
+    let offer: ProOffer
+    init(offer: ProOffer) {
+        offer = offer
+    }
+    var body: some View {
+        VStack { }
+    }
+}
+
+struct DemoPill: View {
+    var body: some View {
+        VStack { }
+    }
+}
+
+struct KeyPage: Equatable {
+}
+
+struct LicenceField: View {
+    var body: some View {
+        VStack { }
+    }
+}
+
+struct ProPane: View {
+    var body: some View {
+        VStack { }
+    }
+}
+
+enum LicenceProblem: String, CaseIterable {
+    case notFound
+    case turnedOff
+    case tooManyMacs
+    case offline
+    case server
+}
+
+enum Access: String, CaseIterable {
+    case licensed
+    case unlicensed
 }
 
 struct Proposal: Equatable {
@@ -82,8 +99,15 @@ struct Proposal: Equatable {
     let occasion: String?
 }
 
+struct HistoryStore: Equatable {
+    let fileURL: URL
+    let database: String
+    init(fileURL: URL, database: String) {
+        fileURL = fileURL
+        database = database
+    }
+}
 
 enum Pro {
     static let price = "$19"
 }
-

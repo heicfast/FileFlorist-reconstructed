@@ -1,6 +1,7 @@
+import SwiftUI
+
 // Tidy/Profile.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import SwiftUI
 
 struct Profile: Equatable {
     let defaults: String
@@ -14,3 +15,4 @@ struct Profile: Equatable {
         isTest = isTest
     }
 }
+

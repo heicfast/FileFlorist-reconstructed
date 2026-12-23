@@ -1,8 +1,9 @@
+import Foundation
+import CoreML
+
 // TidyCore/Confidence.swift — reconstructed from CoreML model evidence
 // Evidence: ConfidenceRules coreml — 17 cat_* features (the ML class subset of FileCategory),
 // output rightProbability ("how right the AI answer is").
-import Foundation
-import CoreML
 
 /// How much to trust a model answer. Backed by the bundled ConfidenceRules
 /// decision model whose features are one-hot category flags.

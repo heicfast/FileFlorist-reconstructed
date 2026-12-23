@@ -1,6 +1,28 @@
+import SwiftUI
+
 // Tidy/SmartRename.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import SwiftUI
+
+struct RenameSession: Equatable {
+}
+
+struct SmartRename: Equatable {
+    var panel: So7NSPanelCSg
+    var reading: String
+    var session: RenameSession
+    init(panel: So7NSPanelCSg, reading: String, session: RenameSession) {
+        panel = panel
+        reading = reading
+        session = session
+    }
+}
+
+struct RenameWindow: Equatable {
+    let session: RenameSession
+    init(session: RenameSession) {
+        session = session
+    }
+}
 
 struct RenameItem: Equatable {
     let original: String
@@ -12,27 +34,6 @@ struct RenameItem: Equatable {
         suggestion = suggestion
         name = name
         proposal = proposal
-    }
-}
-
-struct RenameSession: Equatable {
-}
-
-struct RenameWindow: Equatable {
-    let session: RenameSession
-    init(session: RenameSession) {
-        session = session
-    }
-}
-
-struct SmartRename: Equatable {
-    var panel: So7NSPanelCSg
-    var reading: String
-    var session: RenameSession
-    init(panel: So7NSPanelCSg, reading: String, session: RenameSession) {
-        panel = panel
-        reading = reading
-        session = session
     }
 }
 

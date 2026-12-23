@@ -1,7 +1,21 @@
-// TidyCore/ScreenTop.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import Foundation
 import CoreGraphics
+
+// TidyCore/ScreenTop.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+public struct ScreenTop {
+    public let kind: ScreenKind
+    public let width: CGFloat
+    public let height: CGFloat
+    public let top: CGFloat
+    public init(kind: ScreenKind, width: CGFloat, height: CGFloat, top: CGFloat) {
+        self.kind = kind
+        self.width = width
+        self.height = height
+        self.top = top
+    }
+}
 
 public enum ScreenKind: String, Codable, CaseIterable, Sendable {
     case waiting
@@ -29,18 +43,3 @@ public enum ScreenKind: String, Codable, CaseIterable, Sendable {
     case notch
     case capsule
 }
-
-
-public struct ScreenTop {
-    public let kind: ScreenKind
-    public let width: CGFloat
-    public let height: CGFloat
-    public let top: CGFloat
-    public init(kind: ScreenKind, width: CGFloat, height: CGFloat, top: CGFloat) {
-        self.kind = kind
-        self.width = width
-        self.height = height
-        self.top = top
-    }
-}
-

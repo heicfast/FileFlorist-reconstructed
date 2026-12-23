@@ -1,6 +1,15 @@
+import SwiftUI
+
 // Tidy/CommandBar.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import SwiftUI
+// Tidy/MainView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+struct CommandBar: View {
+    var body: some View {
+        VStack { }
+    }
+}
 
 struct Command: Equatable {
     let id: String
@@ -19,12 +28,6 @@ struct Command: Equatable {
     }
 }
 
-struct CommandBar: View {
-    var body: some View {
-        VStack { }
-    }
-}
-
 struct CommandCard: View {
     let command: String
     let hits: String
@@ -37,30 +40,5 @@ struct CommandCard: View {
     }
 }
 
-struct MenuBarLabel: View {
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct PlaceholderBar: View {
-    let width: String
-    let height: String
-    init(width: String, height: String) {
-        width = width
-        height = height
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct RankBar: View {
-    let fraction: Double
-    init(fraction: Double) {
-        fraction = fraction
-    }
-    var body: some View {
-        VStack { }
-    }
+struct SuggestedRules: Equatable {
 }

@@ -1,5 +1,6 @@
-// TidyCore/Rules.swift — your own filing rules, in your own words
 import Foundation
+
+// TidyCore/Rules.swift — your own filing rules, in your own words
 
 /// One rule you wrote: what it matches, and what to do with what it matches.
 public struct Rule: Codable, Identifiable, Hashable {
@@ -110,18 +111,5 @@ public struct Rule: Codable, Identifiable, Hashable {
             changed.why.append(WhyLines(heading: "Your rule", lines: [text]))
         }
         return changed
-    }
-}
-
-/// A rule File Florist offers you, with why it thought of it.
-public struct RuleSuggestion: Identifiable, Equatable {
-    public let rule: Rule
-    public let because: String
-
-    public var id: String { rule.id.uuidString }
-
-    public init(rule: Rule, because: String) {
-        self.rule = rule
-        self.because = because
     }
 }

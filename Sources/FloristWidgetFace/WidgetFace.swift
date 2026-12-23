@@ -1,7 +1,8 @@
-// FloristWidgetFace/WidgetFace.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + demangled symbols (shared widget/app snapshot)
 import Foundation
 import SwiftUI
+
+// FloristWidgetFace/WidgetFace.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + demangled symbols (shared widget/app snapshot)
 
 /// The snapshot both the app and the widget extension render.
 public struct WidgetSnapshot: Codable, Equatable, Sendable {

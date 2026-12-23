@@ -1,5 +1,35 @@
-// TidyCore/Organizer.swift — carrying out what a proposal says, and putting it back
 import Foundation
+
+// TidyCore/Models.swift — data structures reconstructed from field metadata
+// TidyCore/Organizer.swift — carrying out what a proposal says, and putting it back
+
+/// A history entry for one change, as written to the SQLite store.
+public struct HistoryEntry: Codable, Identifiable, Sendable, Hashable {
+    public var id: Int64
+    public var date: Date
+    public var original: URL
+    public var renamed: URL?
+    public var category: FileCategory?
+    public var names: [String]
+    public var summary: String
+
+    public init(id: Int64 = 0, date: Date, original: URL, renamed: URL?,
+                category: FileCategory?, names: [String], summary: String) {
+        self.id = id
+        self.date = date
+        self.original = original
+        self.renamed = renamed
+        self.category = category
+        self.names = names
+        self.summary = summary
+    }
+}
+
+// HistoryStore: fields from field metadata
+public struct HistoryStore: Codable, Equatable, Sendable {
+    public var fileURL: URL
+    public var database: String
+}
 
 /// Does the moving and naming, and writes the history entry that undoes it.
 public enum Organizer {

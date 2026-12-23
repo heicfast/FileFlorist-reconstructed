@@ -1,32 +1,57 @@
-// Tidy/Viewer.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import SwiftUI
 
-struct GlyphReveal: View {
-    let progress: Double
-    init(progress: Double) {
-        progress = progress
+// Tidy/FolderView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/MainView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/Viewer.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+struct FileView: View {
+    let url: URL
+    let at: Double?
+    init(url: URL, at: Double?) {
+        url = url
+        at = at
     }
     var body: some View {
         VStack { }
     }
 }
 
-struct Hanko: View {
-    let text: String
-    let size: String
-    let stamps: Bool
-    init(text: String, size: String, stamps: Bool) {
-        text = text
-        size = size
-        stamps = stamps
+struct PDFPages: Equatable {
+    let url: URL
+    init(url: URL) {
+        url = url
+    }
+}
+
+struct PhotoView: View {
+    let url: URL
+    init(url: URL) {
+        url = url
     }
     var body: some View {
         VStack { }
     }
 }
 
-struct InkReveal: View {
+struct Previewing: Equatable {
+    let url: URL
+    let among: String
+    let at: Double?
+    init(url: URL, among: String, at: Double?) {
+        url = url
+        among = among
+        at = at
+    }
+}
+
+struct QuickLookView: View {
+    let url: URL
+    init(url: URL) {
+        url = url
+    }
     var body: some View {
         VStack { }
     }

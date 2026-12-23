@@ -1,27 +1,37 @@
-// Tidy/SearchView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import SwiftUI
 
-struct BackPill: View {
-    let title: String
-    let action: String
-    init(title: String, action: String) {
-        title = title
-        action = action
-    }
-    var body: some View {
-        VStack { }
-    }
-}
+// Tidy/MainView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/SearchView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 enum SearchStyle: String, CaseIterable {
     case smart
     case classic
 }
 
+struct SplitSheet: View {
+    let offer: SplitOffer
+    init(offer: SplitOffer) {
+        offer = offer
+    }
+    var body: some View {
+        VStack { }
+    }
+}
+
 struct SearchView: View {
     var body: some View {
         VStack { }
+    }
+}
+
+struct FileMenu: Equatable {
+    let url: URL
+    let among: String
+    init(url: URL, among: String) {
+        url = url
+        among = among
     }
 }
 
@@ -34,20 +44,34 @@ struct AIAnswer: Equatable {
     }
 }
 
-struct AnswerBook: Equatable {
-    var store: String
-    var answers: String
-    var waiting: String
-    var loaded: Bool
-    var saving: String
-    var reused: Int
-    init(store: String, answers: String, waiting: String, loaded: Bool, saving: String, reused: Int) {
-        store = store
-        answers = answers
-        waiting = waiting
-        loaded = loaded
-        saving = saving
-        reused = reused
+struct SearchItem: Equatable {
+    let id: URL
+    let summary: String
+    let category: String
+    let date: Date
+    let folder: String
+    let labels: String
+    let faces: Int
+    let largestFace: Double
+    let text: String
+    let tags: String
+    let modified: Date
+    let size: X9b
+    let vector: SaySfGSg
+    let spoken: String
+    let upcoming: String
+}
+
+struct SearchHit: Equatable {
+    let item: SearchItem
+    let score: Double
+    let reasons: String
+    let moment: Double?
+    init(item: SearchItem, score: Double, reasons: String, moment: Double?) {
+        item = item
+        score = score
+        reasons = reasons
+        moment = moment
     }
 }
 
@@ -68,33 +92,19 @@ struct PictureAnswer: Equatable {
     }
 }
 
-struct SearchHit: Equatable {
-    let item: SearchItem
-    let score: Double
-    let reasons: String
-    let moment: Double?
-    init(item: SearchItem, score: Double, reasons: String, moment: Double?) {
-        item = item
-        score = score
-        reasons = reasons
-        moment = moment
+struct AnswerBook: Equatable {
+    var store: String
+    var answers: String
+    var waiting: String
+    var loaded: Bool
+    var saving: String
+    var reused: Int
+    init(store: String, answers: String, waiting: String, loaded: Bool, saving: String, reused: Int) {
+        store = store
+        answers = answers
+        waiting = waiting
+        loaded = loaded
+        saving = saving
+        reused = reused
     }
-}
-
-struct SearchItem: Equatable {
-    let id: URL
-    let summary: String
-    let category: String
-    let date: Date
-    let folder: String
-    let labels: String
-    let faces: Int
-    let largestFace: Double
-    let text: String
-    let tags: String
-    let modified: Date
-    let size: X9b
-    let vector: SaySfGSg
-    let spoken: String
-    let upcoming: String
 }

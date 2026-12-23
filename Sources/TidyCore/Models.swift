@@ -1,5 +1,198 @@
-// TidyCore/Models.swift — data structures reconstructed from field metadata
 import Foundation
+import AVFoundation
+import CoreGraphics
+import FoundationModels
+import PDFKit
+import UniformTypeIdentifiers
+import Vision
+
+// TidyCore/AppleIntelligence.swift — the on-device model: is it there, and what it's asked
+// TidyCore/Codes.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd descriptors + demangled symbols
+// TidyCore/ContentReader.swift — reading what a file says inside: words, pictures, pages
+// TidyCore/Language.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// TidyCore/Mini.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// TidyCore/Models.swift — data structures reconstructed from field metadata
+// TidyCore/Profile.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+/// Where a name came from: what was read, and how it was chosen.
+public enum Reason: Codable, Hashable, Sendable {
+    case written     // words read from inside
+    case seen        // what a picture shows
+    case heard       // what a recording says
+    case taught      // you taught this
+    case rules       // one of your rules
+    case calendar    // calendar occasion
+    case contacts    // contacts birthday
+    case plain       // the file's own name and details
+    case similar     // looked like others
+}
+
+// MonthUnit: fields from field metadata
+enum AIKind {
+    case invoice
+    case receipt
+    case bankStatement
+    case taxDocument
+    case contract
+    case idDocument
+    case ticket
+    case resume
+    case studyMaterial
+    case otherDocument
+}
+
+struct AIDocument {
+    @Guide("What the document is for, one short phrase")
+    let purpose: String
+    @Guide("The kind of document it is")
+    let kind: AIKind
+    @Guide("A clear name for it, title case, no date or extension")
+    let title: String
+    @Guide("The date written in it, like 12 March 2026; empty if there is none")
+    let date: String
+    @Guide("The amount it is for, like €12.40; empty if there is none")
+    let amount: String
+}
+
+struct AIVerdict {
+    @Guide("What the document is for, one short phrase")
+    let purpose: String
+    @Guide("The kind of document it is")
+    let kind: AIKind
+}
+
+enum AIPictureKind {
+    case photo
+    case graphic
+    case invoice
+    case receipt
+    case ticket
+    case idDocument
+    case otherDocument
+}
+
+enum AITheme {
+    case people
+    case food
+    case travel
+    case nature
+    case animals
+    case style
+    case spaces
+    case sport
+    case music
+    case work
+    case text
+    case none
+}
+
+struct AIPictureDetail {
+    @Guide("The one thing the picture is of, a short phrase")
+    let subject: String
+}
+
+enum AIVideoKind {
+    case camera
+    case screenRecording
+    case meeting
+    case social
+    case music
+    case film
+    case tutorial
+    case gameplay
+    case other
+}
+
+/// The kinds of files File Florist sorts. Case names and order match the binary's
+/// field metadata; raw values reverse-engineered from classifier strings.
+public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
+    case invoice
+    case receipt
+    case bankStatement = "bank-statement"
+    case taxDocument = "tax"
+    case contract
+    case idDocument = "id"
+    case ticket
+    case resume
+    case studyMaterial = "study"
+    case document
+    case screenshot
+    case photo
+    case graphic
+    case spreadsheet
+    case presentation
+    case ebook
+    case installer
+    case archive
+    case audio
+    case video
+    case code
+    case other
+
+    public var label: String { rawValue }
+    public var plural: String {
+        switch self {
+        case .invoice: "Invoices"
+        case .receipt: "Receipts"
+        case .bankStatement: "Bank statements"
+        case .taxDocument: "Tax documents"
+        case .contract: "Contracts"
+        case .idDocument: "ID documents"
+        case .ticket: "Tickets and bookings"
+        case .resume: "Résumés"
+        case .studyMaterial: "Study material"
+        case .document: "Documents"
+        case .screenshot: "Screenshots"
+        case .photo: "Photos"
+        case .graphic: "Graphics"
+        case .spreadsheet: "Spreadsheets"
+        case .presentation: "Presentations"
+        case .ebook: "Books"
+        case .installer: "Installers"
+        case .archive: "Archives"
+        case .audio: "Audio"
+        case .video: "Videos"
+        case .code: "Code"
+        case .other: "Other"
+        }
+    }
+
+    /// Categories that carry an amount (invoices, receipts, statements, taxes).
+    public var carriesAmount: Bool {
+        switch self {
+        case .invoice, .receipt, .bankStatement, .taxDocument: true
+        default: false
+        }
+    }
+
+    /// Photos and videos are dated by creation, not by printed dates.
+    public var datedByCreation: Bool {
+        switch self {
+        case .photo, .video, .screenshot: true
+        default: false
+        }
+    }
+
+    /// The folder this category sorts into (nil keeps the loose top level).
+    public var folderName: String? {
+        switch self {
+        case .invoice, .receipt, .bankStatement, .taxDocument: "Finance"
+        case .contract, .document, .ebook, .studyMaterial: "Documents"
+        case .screenshot: "Screenshots"
+        case .photo, .graphic: "Images"
+        case .video: "Video"
+        case .installer: "Installers"
+        case .archive: "Archives"
+        case .audio: "Audio"
+        case .code: "Code"
+        default: nil
+        }
+    }
+}
 
 /// Everything a file's own facts say: name, extension, size, dates, origins.
 public struct FileFacts: Sendable {
@@ -27,6 +220,13 @@ public struct FileFacts: Sendable {
         self.modified = modified
         self.origins = origins
         self.isScreenshot = isScreenshot
+    }
+}
+
+extension FileContent {
+    /// The words one Vision reading found, joined for the text field.
+    var said: String {
+        spoken.map(\.text).joined(separator: " ")
     }
 }
 
@@ -102,106 +302,14 @@ public struct Proposal: Sendable, Identifiable {
     }
 }
 
-/// Where a name came from: what was read, and how it was chosen.
-public enum Reason: Codable, Hashable, Sendable {
-    case written     // words read from inside
-    case seen        // what a picture shows
-    case heard       // what a recording says
-    case taught      // you taught this
-    case rules       // one of your rules
-    case calendar    // calendar occasion
-    case contacts    // contacts birthday
-    case plain       // the file's own name and details
-    case similar     // looked like others
-}
-
-/// One line of "Why This Name?": a heading and its detail.
-public struct WhyLines: Hashable, Sendable {
-    public var heading: String
-    public var lines: [String]
-    public init(heading: String, lines: [String]) {
-        self.heading = heading
-        self.lines = lines
-    }
-}
-
-/// How sure the classifier was.
-public enum Certainty: Int, Comparable, CaseIterable, Sendable {
-    case weak
-    case likely
-    case certain
-
-    public static func < (l: Certainty, r: Certainty) -> Bool { l.rawValue < r.rawValue }
-}
-
-/// Themes the AI or rules named a photo set with.
-public enum Theme: String, Codable, Hashable, Sendable, CaseIterable {
-    case nature, food, family, animals, sport, sports, travel, music, work, party
-}
-
-/// Kinds of video, named from what they show.
-public enum VideoKind: String, Codable, Hashable, Sendable, CaseIterable {
-    case cameraClip = "camera-clip"
-    case screenRecording = "screen-recording"
-    case meeting = "meeting"
-    case reel = "reel"
-    case musicVideo = "music-video"
-    case film = "film"
-}
-
-/// A history entry for one change, as written to the SQLite store.
-public struct HistoryEntry: Codable, Identifiable, Sendable, Hashable {
-    public var id: Int64
-    public var date: Date
-    public var original: URL
-    public var renamed: URL?
-    public var category: FileCategory?
-    public var names: [String]
-    public var summary: String
-
-    public init(id: Int64 = 0, date: Date, original: URL, renamed: URL?,
-                category: FileCategory?, names: [String], summary: String) {
-        self.id = id
-        self.date = date
-        self.original = original
-        self.renamed = renamed
-        self.category = category
-        self.names = names
-        self.summary = summary
-    }
-}
-
-/// One payment read from an invoice or receipt.
-public struct Payment: Codable, Identifiable, Sendable, Hashable {
-    public var id: Int64
-    public var date: Date
-    public var amount: Double
-    public var currency: String
-    public var payee: String
-    public var category: FileCategory
-    public var url: URL
-
-    public init(id: Int64 = 0, date: Date, amount: Double, currency: String,
-                payee: String, category: FileCategory, url: URL) {
-        self.id = id
-        self.date = date
-        self.amount = amount
-        self.currency = currency
-        self.payee = payee
-        self.category = category
-        self.url = url
-    }
-}
-
 // TidySettings: fields from field metadata
 public struct TidySettings: Equatable, Sendable {
-    public var folderName: String { "" }
     public var renameFiles: Bool
     public var tagsFiles: Bool
     public var notesForSpotlight: Bool
-    public var folderNames: String
+    public var folderNames: [String: String]
     public var unsortedFolders: Set<String>
-    public var rules: String
+    public var rules: [Rule]
     public var gathersEvents: Bool
     public var coversEvents: Bool
     public var namesFromCalendar: Bool
@@ -216,156 +324,52 @@ public struct TidySettings: Equatable, Sendable {
     public var timing: Timing
     public var sortByTheme: Bool
     public var gatherDuplicates: Bool
-}
 
-// SearchItem: fields from field metadata
-public struct SearchItem: Equatable, Sendable {
-    public var id: URL
-    public var summary: String
-    public var category: String
-    public var date: Date
-    public var folder: String
-    public var labels: String
-    public var faces: Int
-    public var largestFace: Double
-    public var text: String
-    public var tags: String
-    public var modified: Date
-    public var size: Int
-    public var vector: [Float]?
-    public var spoken: String
-    public var upcoming: String
-}
+    public init(renameFiles: Bool = true, tagsFiles: Bool = true, notesForSpotlight: Bool = true,
+                folderNames: [String: String] = [:], unsortedFolders: Set<String> = [],
+                rules: [Rule] = [], gathersEvents: Bool = true, coversEvents: Bool = true,
+                namesFromCalendar: Bool = true, dateStyle: DateStyle = .day,
+                datePosition: DatePosition = .start, separator: Separator = .space,
+                includeAmount: Bool = true, sortIntoFolders: Bool = true,
+                onlyUnclearNames: Bool = false, useAppleIntelligence: Bool = true,
+                automatic: Bool = false, timing: Timing = .arrival, sortByTheme: Bool = true,
+                gatherDuplicates: Bool = true) {
+        self.renameFiles = renameFiles
+        self.tagsFiles = tagsFiles
+        self.notesForSpotlight = notesForSpotlight
+        self.folderNames = folderNames
+        self.unsortedFolders = unsortedFolders
+        self.rules = rules
+        self.gathersEvents = gathersEvents
+        self.coversEvents = coversEvents
+        self.namesFromCalendar = namesFromCalendar
+        self.dateStyle = dateStyle
+        self.datePosition = datePosition
+        self.separator = separator
+        self.includeAmount = includeAmount
+        self.sortIntoFolders = sortIntoFolders
+        self.onlyUnclearNames = onlyUnclearNames
+        self.useAppleIntelligence = useAppleIntelligence
+        self.automatic = automatic
+        self.timing = timing
+        self.sortByTheme = sortByTheme
+        self.gatherDuplicates = gatherDuplicates
+    }
 
-// SimilarPhotos: fields from field metadata
-public struct SimilarPhotos: Codable, Equatable, Sendable {
-    public var best: URL
-    public var others: String
-}
+    public enum Timing: String, Codable, CaseIterable, Sendable {
+        case arrival, hourly, evening
+    }
 
-// SortedFile: fields from field metadata
-public struct SortedFile: Codable, Equatable, Sendable {
-    public var id: String
-    public var original: String
-    public var group: String
-}
+    public enum DateStyle: String, Codable, CaseIterable, Sendable {
+        case day, month, none
+    }
 
-// CalendarEvent: fields from field metadata
-public struct CalendarEvent: Codable, Equatable, Sendable {
-    public var title: String
-    public var start: Date
-    public var end: Date
-    public var allDay: Bool
-}
+    public enum DatePosition: String, Codable, CaseIterable, Sendable {
+        case start, end
+    }
 
-// HistoryStore: fields from field metadata
-public struct HistoryStore: Codable, Equatable, Sendable {
-    public var fileURL: URL
-    public var database: String
-}
-
-// InsightKind: fields from field metadata
-public struct InsightKind: Codable, Equatable, Sendable {
-    public var bills: String
-    public var expiring: String
-    public var spending: String
-    public var trips: String
-    public var tax: String
-    public var studies: String
-    public var memories: String
-    public var screenshots: String
-    public var videos: String
-    public var storage: String
-}
-
-// MonthUnit: fields from field metadata
-public struct MonthUnit: Codable, Equatable, Sendable {
-    public var money: String
-    public var count: String
-    public var bytes: String
-}
-
-// OccasionKind: fields from field metadata
-public struct OccasionKind: Codable, Equatable, Sendable {
-    public var wedding: String
-    public var birthday: String
-    public var graduation: String
-    public var christmas: String
-    public var diwali: String
-    public var halloween: String
-    public var newYear: String
-    public var concert: String
-    public var festival: String
-    public var sports: String
-    public var party: String
-    public var trip: String
-}
-
-// FileCommand: fields from field metadata
-public struct FileCommand: Codable, Equatable, Sendable {
-    public var files: String
-    public var folder: String
-}
-
-// Moment: fields from field metadata
-public struct Moment: Codable, Equatable, Sendable {
-    public var taken: Foundation.Date?
-    public var latitude: Double?
-    public var longitude: Double?
-    public var labels: String
-    public var faces: Int
-    public var text: String
-}
-
-/// SpeechTranscriber: referenced by demangled symbols; field layout not recovered.
-public struct SpeechTranscriber: Codable, Equatable, Sendable {
-    public var installedLocales: String { "" }
-    public var supportedLocale: String { "" } }
-
-
-/// DatePosition: reconstructed from field metadata.
-public struct DatePosition: Equatable, Sendable {
-    public var start: String
-    public var end: String
-    public init() { }
-}
-
-/// DateStyle: reconstructed from field metadata.
-public struct DateStyle: Equatable, Sendable {
-    public var day: String
-    public var month: String
-    public var none: String
-    public init() { }
-}
-
-/// PrintedCode: reconstructed from field metadata.
-public struct PrintedCode: Equatable, Sendable {
-    public var kind: Kind
-    public var payee: String?
-    public var amount: Double?
-    public var currency: String?
-    public var reference: String?
-    public var from: String?
-    public var to: String?
-    public var flight: String?
-    public var dayOfYear: Int?
-    public var date: String?
-    public init() { }
-}
-
-/// Separator: reconstructed from field metadata.
-public struct Separator: Equatable, Sendable {
-    public var space: String
-    public var dash: String
-    public var underscore: String
-    public init() { }
-}
-
-/// Timing: reconstructed from field metadata.
-public struct Timing: Equatable, Sendable {
-    public var arrival: String
-    public var hourly: String
-    public var evening: String
-    public init() { }
+    public enum Separator: String, Codable, CaseIterable, Sendable {
+        case space, dash, underscore
+    }
 }
 

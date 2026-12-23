@@ -1,5 +1,8 @@
-// TidyCore/Tidier.swift — turns files into proposals: reads, names, places
 import Foundation
+
+// TidyCore/Cleanup.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// TidyCore/Tidier.swift — turns files into proposals: reads, names, places
 
 /// The sorter itself: settings and lessons in, proposals out.
 public struct Tidier {
@@ -344,7 +347,6 @@ public struct Tidier {
     }
 }
 
-
 public final class Trace: Codable, Equatable, Sendable {
     public let lock: NSLock
     public let noted: [String]
@@ -358,7 +360,6 @@ public final class Trace: Codable, Equatable, Sendable {
     }
 }
 
-
 struct ModelAnswer: Codable, Equatable {
     var judged: Judgement?
     var said: FileCategory?
@@ -369,6 +370,7 @@ struct ModelAnswer: Codable, Equatable {
         self.sure = sure
     }
 }
+
 final class Replay: @unchecked Sendable {
     var answer: ModelAnswer?
     var modelOn: Bool
@@ -378,3 +380,6 @@ final class Replay: @unchecked Sendable {
     }
 }
 
+enum Duplicates {
+    static func gather(_ urls: [URL], at: URL?) async -> [[SortedFile]] { [] }
+}

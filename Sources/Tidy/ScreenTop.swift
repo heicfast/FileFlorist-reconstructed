@@ -1,6 +1,7 @@
+import SwiftUI
+
 // Tidy/ScreenTop.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import SwiftUI
 
 enum Kind: String, CaseIterable {
     case waiting

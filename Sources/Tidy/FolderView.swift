@@ -1,59 +1,21 @@
-// Tidy/FolderView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import SwiftUI
 
-struct FileSphere: View {
-    let deck: ntationAD0G0VvgTW
-    let files: String
-    let departed: String
-    let unread: String
-    let looseness: Double
-    let epoch: String
-    let running: Bool
-    init(deck: ntationAD0G0VvgTW, files: String, departed: String, unread: String, looseness: Double, epoch: String, running: Bool) {
-        deck = deck
-        files = files
-        departed = departed
-        unread = unread
-        looseness = looseness
-        epoch = epoch
-        running = running
+// Tidy/Dashboard.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/FolderView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/InsightsView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/MainView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+struct CheckSheet: View {
+    let folder: URL
+    init(folder: URL) {
+        folder = folder
     }
     var body: some View {
         VStack { }
-    }
-}
-
-struct FileTile: View {
-    let url: URL
-    let size: String
-    init(url: URL, size: String) {
-        url = url
-        size = size
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct FileView: View {
-    let url: URL
-    let at: Double?
-    init(url: URL, at: Double?) {
-        url = url
-        at = at
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
-struct FolderChip: Equatable {
-    let name: String
-    let category: String
-    init(name: String, category: String) {
-        name = name
-        category = category
     }
 }
 
@@ -67,18 +29,85 @@ struct FolderView: View {
     }
 }
 
-struct SortFolderIntent: Equatable {
+struct CardModel: View {
+    let id: String
+    let planned: String
+    let sorted: String
+    init(id: String, planned: String, sorted: String) {
+        id = id
+        planned = planned
+        sorted = sorted
+    }
+    var body: some View {
+        VStack { }
+    }
 }
 
-struct SortedFile: Equatable {
-    let id: UUID
-    let original: String
-    let group: String
-    init(id: UUID, original: String, group: String) {
-        id = id
-        original = original
-        group = group
+struct Board: Equatable {
+    let photos: String
+    let others: String
+    let duplicates: CardModel
+    init(photos: String, others: String, duplicates: CardModel) {
+        photos = photos
+        others = others
+        duplicates = duplicates
     }
+}
+
+struct WhyLines: Equatable {
+    let reasons: String
+    let limit: Int
+    init(reasons: String, limit: Int) {
+        reasons = reasons
+        limit = limit
+    }
+}
+
+struct ReviewSheet: View {
+    let proposals: String
+    let apply: String
+    init(proposals: String, apply: String) {
+        proposals = proposals
+        apply = apply
+    }
+    var body: some View {
+        VStack { }
+    }
+}
+
+struct FileCommand: Equatable {
+    let files: String
+    let folder: String
+    init(files: String, folder: String) {
+        files = files
+        folder = folder
+    }
+}
+
+struct InsightFile: Equatable {
+    let url: URL
+    let category: String
+    let date: Date
+    let size: X9b
+    let folder: String
+    let details: tableAAWl
+    let suggestedName: String?
+    init(url: URL, category: String, date: Date, size: X9b, folder: String, details: tableAAWl, suggestedName: String?) {
+        url = url
+        category = category
+        date = date
+        size = size
+        folder = folder
+        details = details
+        suggestedName = suggestedName
+    }
+    // MARK: - Actions (from demangled symbol table)
+    func flyHome() { }
+    init() { }
+    func launch(_ url: URL, to: String) { }
+    func reset(files: String, sortedSoFar: String) { }
+    func tally(for: String) -> CardTally { }
+
 }
 
 enum FileCategory: String, CaseIterable {
@@ -106,12 +135,28 @@ enum FileCategory: String, CaseIterable {
     case other
 }
 
-struct FileCommand: Equatable {
-    let files: String
-    let folder: String
-    init(files: String, folder: String) {
-        files = files
-        folder = folder
+struct FileFacts: Equatable {
+    let url: URL
+    let name: String
+    let baseName: String
+    let fileExtension: String
+    let type: UniformTypeIdentifiers.UTType?
+    let size: X9b
+    let created: Date
+    let modified: Date
+    let origins: String
+    let isScreenshot: Bool
+    init(url: URL, name: String, baseName: String, fileExtension: String, type: UniformTypeIdentifiers.UTType?, size: X9b, created: Date, modified: Date, origins: String, isScreenshot: Bool) {
+        url = url
+        name = name
+        baseName = baseName
+        fileExtension = fileExtension
+        type = type
+        size = size
+        created = created
+        modified = modified
+        origins = origins
+        isScreenshot = isScreenshot
     }
 }
 
@@ -174,53 +219,3 @@ struct FileDescription: Equatable {
     }
 }
 
-struct FileFacts: Equatable {
-    let url: URL
-    let name: String
-    let baseName: String
-    let fileExtension: String
-    let type: UniformTypeIdentifiers.UTType?
-    let size: X9b
-    let created: Date
-    let modified: Date
-    let origins: String
-    let isScreenshot: Bool
-    init(url: URL, name: String, baseName: String, fileExtension: String, type: UniformTypeIdentifiers.UTType?, size: X9b, created: Date, modified: Date, origins: String, isScreenshot: Bool) {
-        url = url
-        name = name
-        baseName = baseName
-        fileExtension = fileExtension
-        type = type
-        size = size
-        created = created
-        modified = modified
-        origins = origins
-        isScreenshot = isScreenshot
-    }
-}
-
-struct InsightFile: Equatable {
-    let url: URL
-    let category: String
-    let date: Date
-    let size: X9b
-    let folder: String
-    let details: tableAAWl
-    let suggestedName: String?
-    init(url: URL, category: String, date: Date, size: X9b, folder: String, details: tableAAWl, suggestedName: String?) {
-        url = url
-        category = category
-        date = date
-        size = size
-        folder = folder
-        details = details
-        suggestedName = suggestedName
-    }
-    // MARK: - Actions (from demangled symbol table)
-    func flyHome() { }
-    init() { }
-    func launch(_ url: URL, to: String) { }
-    func reset(files: String, sortedSoFar: String) { }
-    func tally(for: String) -> CardTally { }
-
-}

@@ -1,8 +1,35 @@
-// TidyCore/BestShot.swift — which photo of a burst is the one to keep
 import Foundation
-import Vision
 import CoreGraphics
 import UniformTypeIdentifiers
+import Vision
+
+// TidyCore/BestShot.swift — which photo of a burst is the one to keep
+// TidyCore/Models.swift — data structures reconstructed from field metadata
+// TidyCore/PhotoLook.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+// SimilarPhotos: fields from field metadata
+public struct SimilarPhotos: Codable, Equatable, Sendable {
+    public var best: URL
+    public var others: String
+}
+
+public struct PhotoLook {
+    public let url: URL
+    public let taken: Foundation.Date?
+    public let print: FeaturePrintObservation?
+    public let score: Float
+    public let utility: Bool
+    public let bytes: Int
+    public init(url: URL, taken: Foundation.Date?, print: FeaturePrintObservation?, score: Float, utility: Bool, bytes: Int) {
+        self.url = url
+        self.taken = taken
+        self.print = print
+        self.score = score
+        self.utility = utility
+        self.bytes = bytes
+    }
+}
 
 public enum BestShot {
 
@@ -83,11 +110,6 @@ public enum BestShot {
     }
 }
 
-
-enum FramePicker {
-    static func pick(from: [Double], every: Double) -> [Double] { [] }
-}
 enum HighlightReel {
     static func best(frames: [Double]) async -> [Double] { [] }
 }
-

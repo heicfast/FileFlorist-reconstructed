@@ -1,5 +1,6 @@
-// TidyCore/Lessons.swift — what the florist has learned from you
 import Foundation
+
+// TidyCore/Lessons.swift — what the florist has learned from you
 
 /// What File Florist has learned: where you put kinds, and names you changed.
 public struct Lessons: Codable, Equatable, Sendable {
@@ -101,6 +102,16 @@ public struct Lessons: Codable, Equatable, Sendable {
     }
 }
 
+public struct Renamed: Codable, Equatable {
+    public var category: FileCategory
+    public var suggested: String
+    public var chosen: String
+    public init(category: FileCategory, suggested: String, chosen: String) {
+        self.category = category
+        self.suggested = suggested
+        self.chosen = chosen
+    }
+}
 
 public struct Placed: Codable, Equatable {
     public var word: String
@@ -112,16 +123,7 @@ public struct Placed: Codable, Equatable {
         self.folder = folder
     }
 }
-public struct Renamed: Codable, Equatable {
-    public var category: FileCategory
-    public var suggested: String
-    public var chosen: String
-    public init(category: FileCategory, suggested: String, chosen: String) {
-        self.category = category
-        self.suggested = suggested
-        self.chosen = chosen
-    }
-}
+
 public struct Taught: Codable, Equatable {
     public var word: String
     public var category: FileCategory
@@ -132,4 +134,3 @@ public struct Taught: Codable, Equatable {
         self.times = times
     }
 }
-

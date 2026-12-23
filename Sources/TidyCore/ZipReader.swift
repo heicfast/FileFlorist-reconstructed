@@ -1,6 +1,7 @@
-// TidyCore/ZipReader.swift — reading inside a zip archive, without third-party code
 import Foundation
 import Compression
+
+// TidyCore/ZipReader.swift — reading inside a zip archive, without third-party code
 
 public struct ZipReader {
 

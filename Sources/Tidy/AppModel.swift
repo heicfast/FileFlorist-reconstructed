@@ -1,10 +1,21 @@
-// Tidy/AppModel.swift — the app's central model object
-// Evidence: 107 stored properties (ff_fieldmd) + demangled method signatures
 import SwiftUI
 import TidyCore
 
-@MainActor
-@Observable
+// Tidy/AppModel.swift — the app's central model object
+// Evidence: 107 stored properties (ff_fieldmd) + demangled method signatures
+// Tidy/Cleanup.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/FloristLink.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/FolderView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/Licence.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/MainView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/ProView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
 final class AppModel {
     var settings: String
     var folders: [URL]
@@ -152,3 +163,75 @@ final class AppModel {
     func removeLicence(_ x: String) { }
     func rename(_ rename: String) { }
 }
+
+enum SidebarItem: String, CaseIterable {
+    case folder
+    case browse
+    case insights
+    case overview
+    case history
+    case fileMap
+    case cleanup
+}
+
+struct SortedFile: Equatable {
+    let id: UUID
+    let original: String
+    let group: String
+    init(id: UUID, original: String, group: String) {
+        id = id
+        original = original
+        group = group
+    }
+}
+
+struct SplitOffer: Equatable {
+    let id: UUID
+    let url: URL
+    let parts: String
+    init(id: UUID, url: URL, parts: String) {
+        id = id
+        url = url
+        parts = parts
+    }
+}
+
+struct CleanupItem: Equatable {
+    let url: URL
+    let reason: Reason
+    let size: X9b
+    init(url: URL, reason: Reason, size: X9b) {
+        url = url
+        reason = reason
+        size = size
+    }
+}
+
+enum Action: String, CaseIterable {
+    case rename
+    case renameNow
+    case sort
+    case why
+    case move
+    case leaveAlone
+    case keepName
+}
+
+struct Licence: Equatable {
+    let name: String
+    let email: String
+    let edition: Edition
+    let issued: Date
+    init(name: String, email: String, edition: Edition, issued: Date) {
+        name = name
+        email = email
+        edition = edition
+        issued = issued
+    }
+}
+
+enum Edition: String, CaseIterable {
+    case pro
+    case family
+}
+

@@ -1,3 +1,5 @@
+import Foundation
+
 // FloristReader/main.swift — reconstructed from the original helper binary
 // Symbol evidence:
 //   FloristReader (top level): ready(Request) -> Answer, send(Answer),
@@ -5,7 +7,6 @@
 //     writing: NSLock, main throws -> ()
 //   Request: Codable (init(from:))
 //   Answer: Codable + Equatable (CodingKeys synthesized)
-import Foundation
 
 /// What the host app asked the helper to read.
 struct Request: Codable {

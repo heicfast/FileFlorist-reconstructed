@@ -1,6 +1,7 @@
-// TidyCore/HistoryDatabase.swift — the SQLite store of what was done, for History and Undo
 import Foundation
 import SQLite3
+
+// TidyCore/HistoryDatabase.swift — the SQLite store of what was done, for History and Undo
 
 /// Every change File Florist made, kept in SQLite so History and Undo survive restarts.
 public final class HistoryDatabase {

@@ -1,21 +1,7 @@
-// Tidy/SettingsView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import SwiftUI
 
-enum Appearance: String, CaseIterable {
-    case system
-    case light
-    case dark
-}
-
-struct MacPermissions: Equatable {
-    var model: AppModel
-    var pretend: Bool
-    init(model: AppModel, pretend: Bool) {
-        model = model
-        pretend = pretend
-    }
-}
+// Tidy/SettingsView.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 enum Pane: String, CaseIterable {
     case general

@@ -1,3 +1,7 @@
+import FinderSync
+import Foundation
+import CoreGraphics
+
 // FloristBadges/main.swift — reconstructed from the original appex binary
 // Symbol evidence (exact from appex):
 //   FloristBadges.requestBadgeIdentifier(for:) / .menu(for: FIMenuKind) -> NSMenu?
@@ -6,9 +10,6 @@
 // ObjC selectors used: requestBadgeIdentifierForURL:, setBadgeIdentifier:forURL:,
 //   setDirectoryURLs:, setBadgeImage:label:forBadgeIdentifier:
 // C APIs: CFNotificationCenterAddObserver (Darwin notify), CGContextDrawRadialGradient
-import FinderSync
-import Foundation
-import CoreGraphics
 
 @main
 final class BadgesMain {

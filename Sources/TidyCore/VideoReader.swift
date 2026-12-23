@@ -1,11 +1,41 @@
-// TidyCore/VideoReader.swift — what a video shows, says, and where it was taken
 import Foundation
 import AVFoundation
-import Vision
+import CoreGraphics
+import CoreImage
 import CoreLocation
 import ImageIO
-import CoreImage
 import UniformTypeIdentifiers
+import Vision
+
+// TidyCore/BestShot.swift — which photo of a burst is the one to keep
+// TidyCore/VideoReader.swift — what a video shows, says, and where it was taken
+
+/// What one frame of video showed when looked at closely.
+public struct FrameLook: Sendable {
+    public var close: Bool
+    public var lines: [String]?
+    public var labels: [String]
+    public var faces: [Double]
+
+    public init(close: Bool, lines: [String]?, labels: [String], faces: [Double]) {
+        self.close = close
+        self.lines = lines
+        self.labels = labels
+        self.faces = faces
+    }
+}
+
+extension CGImage {
+    /// A CGImage from a pixel buffer, for frames that came out of a reader.
+    init?(pixel buffer: CVPixelBuffer) {
+        guard let image = CIContext().createCGImage(CIImage(cvPixelBuffer: buffer), from: CIImage(cvPixelBuffer: buffer).extent) else { return nil }
+        self = image
+    }
+}
+
+enum FramePicker {
+    static func pick(from: [Double], every: Double) -> [Double] { [] }
+}
 
 public enum VideoReader {
 
@@ -131,29 +161,6 @@ public enum VideoReader {
     }
 }
 
-/// What one frame of video showed when looked at closely.
-public struct FrameLook: Sendable {
-    public var close: Bool
-    public var lines: [String]?
-    public var labels: [String]
-    public var faces: [Double]
-
-    public init(close: Bool, lines: [String]?, labels: [String], faces: [Double]) {
-        self.close = close
-        self.lines = lines
-        self.labels = labels
-        self.faces = faces
-    }
-}
-
-extension CGImage {
-    /// A CGImage from a pixel buffer, for frames that came out of a reader.
-    init?(pixel buffer: CVPixelBuffer) {
-        guard let image = CIContext().createCGImage(CIImage(cvPixelBuffer: buffer), from: CIImage(cvPixelBuffer: buffer).extent) else { return nil }
-        self = image
-    }
-}
-
 extension Vision {
     /// What a frame shows, as classified labels with their confidences.
     static func labels(in image: CGImage, close: Bool) async -> [(name: String, confidence: Float)]? {
@@ -183,10 +190,3 @@ extension Vision {
         return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
     }
 }
-
-
-public struct Streamed {
-    public var start: Double
-    public var text: String
-}
-

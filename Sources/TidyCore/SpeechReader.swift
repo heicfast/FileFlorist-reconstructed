@@ -1,17 +1,11 @@
-// TidyCore/SpeechReader.swift — hearing what an audio file says, through the Speech transcriber
 import Foundation
 import AVFoundation
 import Speech
 
-/// One stretch of speech: when it begins, and the words said in it.
-public struct SpokenPiece: Hashable, Codable, Sendable {
-    public let start: Double
-    public let text: String
+// TidyCore/SpeechReader.swift — hearing what an audio file says, through the Speech transcriber
 
-    public init(start: Double, text: String) {
-        self.start = start
-        self.text = text
-    }
+public enum SpeechLanguages {
+    public static let supported: [String] = ["en-US", "ja-JP", "hi-IN", "es-ES", "de-DE"]
 }
 
 public enum SpeechReader {
@@ -152,9 +146,3 @@ public enum SpeechReader {
         return out
     }
 }
-
-
-public enum SpeechLanguages {
-    public static let supported: [String] = ["en-US", "ja-JP", "hi-IN", "es-ES", "de-DE"]
-}
-

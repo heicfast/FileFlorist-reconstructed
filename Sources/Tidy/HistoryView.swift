@@ -1,6 +1,18 @@
+import SwiftUI
+
 // Tidy/HistoryView.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import SwiftUI
+
+struct Change: Equatable {
+    let text: String
+    let direction: Int
+    let upIsGood: Bool?
+    init(text: String, direction: Int, upIsGood: Bool?) {
+        text = text
+        direction = direction
+        upIsGood = upIsGood
+    }
+}
 
 struct BeforeAfter: Equatable {
     let proposal: String
@@ -12,17 +24,6 @@ struct BeforeAfter: Equatable {
         editing = editing
         stage = stage
         reveal = reveal
-    }
-}
-
-struct Change: Equatable {
-    let text: String
-    let direction: Int
-    let upIsGood: Bool?
-    init(text: String, direction: Int, upIsGood: Bool?) {
-        text = text
-        direction = direction
-        upIsGood = upIsGood
     }
 }
 
@@ -63,7 +64,6 @@ struct HistoryEntry: Equatable {
     }
 }
 
-
 struct UndoReport: Identifiable {
     var id: UUID = UUID()
     var undone: Int
@@ -73,4 +73,3 @@ struct UndoReport: Identifiable {
     func makeTaxPack(_ string: String) { }
 
 }
-

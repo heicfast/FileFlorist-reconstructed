@@ -1,8 +1,11 @@
+import SwiftUI
+import TidyCore
+
 // Tidy/FlightDeck.swift — reconstructed from demangled symbol evidence
 // Evidence: launch(URL, to: String), flyHome([(url, group, slot)]),
 // reset(files: [URL], sortedSoFar: [String: Int]), tally(for: String) -> CardTally
-import SwiftUI
-import TidyCore
+// Tidy/Pond.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 /// The flight deck: cards that fly files to their folders.
 struct FlightDeck: View {
@@ -56,8 +59,28 @@ struct FlightDeck: View {
     }
 }
 
+struct FlightView: View {
+    var flying: String
+    init(flying: String) {
+        flying = flying
+    }
+    var body: some View {
+        VStack { }
+    }
+}
+
 /// One folder's running count, as shown on the deck.
 struct CardTally: Equatable {
     var count: Int
     var last: String
+}
+
+struct FlightLayer: View {
+    let deck: ntationAD0G0VvgTW
+    init(deck: ntationAD0G0VvgTW) {
+        deck = deck
+    }
+    var body: some View {
+        VStack { }
+    }
 }

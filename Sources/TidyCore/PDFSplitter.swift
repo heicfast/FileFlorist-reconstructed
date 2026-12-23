@@ -1,7 +1,8 @@
-// TidyCore/PDFSplitter.swift — finding where one PDF is really several documents
 import Foundation
-import PDFKit
 import NaturalLanguage
+import PDFKit
+
+// TidyCore/PDFSplitter.swift — finding where one PDF is really several documents
 
 public enum PDFSplitter {
 
@@ -92,5 +93,3 @@ public enum PDFSplitter {
         return line.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
-
-

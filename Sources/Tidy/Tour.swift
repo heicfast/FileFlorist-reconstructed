@@ -1,12 +1,25 @@
-// Tidy/Tour.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 import SwiftUI
 
-struct NumberedSteps: Equatable {
-    let steps: String
-    init(steps: String) {
-        steps = steps
-    }
+// Tidy/Pond.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/Tour.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+enum TourStop: String, CaseIterable {
+    case start
+    case pond
+    case card
+    case sort
+    case undo
+    case search
+    case autoSort
+    case insights
+    case intelligence
+    case finder
+    case finish
+}
+
+struct TourOverlay: Equatable {
 }
 
 struct TourCard: View {
@@ -21,19 +34,14 @@ struct TourCard: View {
     }
 }
 
-struct TourOverlay: Equatable {
-}
-
-enum TourStop: String, CaseIterable {
-    case start
-    case pond
-    case card
-    case sort
-    case undo
-    case search
-    case autoSort
-    case insights
-    case intelligence
-    case finder
-    case finish
+struct KoiMark: View {
+    let width: String
+    let swims: Bool
+    init(width: String, swims: Bool) {
+        width = width
+        swims = swims
+    }
+    var body: some View {
+        VStack { }
+    }
 }

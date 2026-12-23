@@ -1,6 +1,59 @@
-// TidyCore/AppleIntelligence.swift — the on-device model: is it there, and what it's asked
 import Foundation
 import FoundationModels
+
+// TidyCore/AppleIntelligence.swift — the on-device model: is it there, and what it's asked
+// TidyCore/Lane.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + demangled symbols (concurrency lane accounting)
+// TidyCore/ModelHealth.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + demangled symbols (Apple Intelligence readiness)
+
+public final class Lane: @unchecked Sendable {
+    public var free: Int
+    public var waiting: [String]
+
+    public init(free: Int = 0, waiting: [String] = []) {
+        self.free = free
+        self.waiting = waiting
+    }
+}
+
+public final class ModelHealth: @unchecked Sendable {
+    public var ready: Bool
+    public var status: String
+    public var lastChecked: Date?
+
+    public init(ready: Bool = false, status: String = "unknown", lastChecked: Date? = nil) {
+        self.ready = ready
+        self.status = status
+        self.lastChecked = lastChecked
+    }
+}
+
+enum AIRuleAction {
+    case move
+    case leaveAlone
+    case keepName
+}
+
+struct AIRule {
+    @Guide("The kinds of files the rule covers, from the list given")
+    let kinds: [String]
+    @Guide("Single lowercase words to look for in file names")
+    let words: [String]
+    @Guide("File extensions to match, without the dot")
+    let extensions: [String]
+    @Guide("The folders the rule applies in, like Desktop or Downloads; empty means everywhere")
+    let places: [String]
+    @Guide("What File Florist does with a file that fits")
+    let action: AIRuleAction
+    @Guide("The folder files go into, like Work/Bills; empty unless the action moves them")
+    let folder: String
+}
+
+struct AIOccasionName {
+    @Guide("A short name for the occasion, like Maria's birthday")
+    let name: String
+}
 
 public enum AppleIntelligence {
 
@@ -83,187 +136,4 @@ public enum AppleIntelligence {
         return Rule(text: text, kinds: kinds, words: ai.words, extensions: ai.extensions,
                     places: ai.places, action: action, folder: ai.folder)
     }
-}
-
-// The shapes answers come in, each filled field by field with guided generation.
-
-@Generable
-struct AIAnswer {
-    @Guide("The answer, in plain words, a sentence or two")
-    let answer: String
-    @Guide("The numbers of the files, in the order they were listed, that the answer comes from")
-    let files: [Int]
-}
-
-@Generable
-struct AIDocument {
-    @Guide("What the document is for, one short phrase")
-    let purpose: String
-    @Guide("The kind of document it is")
-    let kind: AIKind
-    @Guide("A clear name for it, title case, no date or extension")
-    let title: String
-    @Guide("The date written in it, like 12 March 2026; empty if there is none")
-    let date: String
-    @Guide("The amount it is for, like €12.40; empty if there is none")
-    let amount: String
-}
-
-@Generable
-enum AIKind {
-    case invoice
-    case receipt
-    case bankStatement
-    case taxDocument
-    case contract
-    case idDocument
-    case ticket
-    case resume
-    case studyMaterial
-    case otherDocument
-}
-
-@Generable
-struct AIOccasionName {
-    @Guide("A short name for the occasion, like Maria's birthday")
-    let name: String
-}
-
-@Generable
-struct AIOutline {
-    @Guide("A title for the whole set of points")
-    let title: String
-    @Guide("The points, each one line, in order")
-    let parts: [String]
-}
-
-@Generable
-struct AIPicture {
-    @Guide("What the picture shows, a sentence")
-    let summary: String
-    @Guide("A clear name for the picture, title case, no extension")
-    let title: String
-    @Guide("The kind of picture it is")
-    let kind: AIPictureKind
-    @Guide("What the picture is of")
-    let theme: AITheme
-}
-
-@Generable
-enum AIPictureKind {
-    case photo
-    case graphic
-    case invoice
-    case receipt
-    case ticket
-    case idDocument
-    case otherDocument
-}
-
-@Generable
-struct AIPictureDetail {
-    @Guide("The one thing the picture is of, a short phrase")
-    let subject: String
-}
-
-@Generable
-struct AIRecording {
-    @Guide("What the recording says, a sentence or two")
-    let summary: String
-    @Guide("A clear name for the recording, title case, no extension")
-    let title: String
-}
-
-@Generable
-struct AIRule {
-    @Guide("The kinds of files the rule covers, from the list given")
-    let kinds: [String]
-    @Guide("Single lowercase words to look for in file names")
-    let words: [String]
-    @Guide("File extensions to match, without the dot")
-    let extensions: [String]
-    @Guide("The folders the rule applies in, like Desktop or Downloads; empty means everywhere")
-    let places: [String]
-    @Guide("What File Florist does with a file that fits")
-    let action: AIRuleAction
-    @Guide("The folder files go into, like Work/Bills; empty unless the action moves them")
-    let folder: String
-}
-
-@Generable
-enum AIRuleAction {
-    case move
-    case leaveAlone
-    case keepName
-}
-
-@Generable
-struct AISummary {
-    @Guide("The points worth saying, each one line")
-    let points: [String]
-}
-
-@Generable
-enum AITheme {
-    case people
-    case food
-    case travel
-    case nature
-    case animals
-    case style
-    case spaces
-    case sport
-    case music
-    case work
-    case text
-    case none
-}
-
-@Generable
-struct AIVerdict {
-    @Guide("What the document is for, one short phrase")
-    let purpose: String
-    @Guide("The kind of document it is")
-    let kind: AIKind
-}
-
-@Generable
-struct AIVideo {
-    @Guide("What the video shows, a sentence")
-    let summary: String
-    @Guide("A clear name for the video, title case, no extension")
-    let title: String
-    @Guide("The kind of video it is")
-    let kind: AIVideoKind
-    @Guide("What the video is of")
-    let theme: AITheme
-}
-
-@Generable
-enum AIVideoKind {
-    case camera
-    case screenRecording
-    case meeting
-    case social
-    case music
-    case film
-    case tutorial
-    case gameplay
-    case other
-}
-
-@Generable
-struct AIWrittenPicture {
-    @Guide("What the picture shows, a sentence")
-    let summary: String
-    @Guide("The kind of thing in it, a short phrase")
-    let whatItIs: String
-    @Guide("Which one of those things it is, a short phrase")
-    let whichOne: String
-    @Guide("A clear name for the picture, title case, no extension")
-    let title: String
-    @Guide("The kind of picture it is")
-    let kind: AIPictureKind
-    @Guide("What the picture is of")
-    let theme: AITheme
 }

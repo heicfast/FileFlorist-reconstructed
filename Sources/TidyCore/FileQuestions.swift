@@ -1,6 +1,16 @@
+import Foundation
+import AVFoundation
+import CoreImage
+import CoreLocation
+import FoundationModels
+import ImageIO
+import UniformTypeIdentifiers
+import Vision
+
+// TidyCore/AppleIntelligence.swift — the on-device model: is it there, and what it's asked
 // TidyCore/FileQuestions.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-import Foundation
+// TidyCore/VideoReader.swift — what a video shows, says, and where it was taken
 
 public struct Answer: Codable, Equatable, Sendable {
     public let unasked: String
@@ -23,13 +33,36 @@ public struct Answer: Codable, Equatable, Sendable {
     public init() { }
 }
 
-
-public enum FileQuestions { /* members from spec */ }
-
 public enum Source: String, Codable, CaseIterable, Sendable {
     case url
     case text
     case appleIntelligence
     case basicRules
     case unchanged
+}
+
+struct AIOutline {
+    @Guide("A title for the whole set of points")
+    let title: String
+    @Guide("The points, each one line, in order")
+    let parts: [String]
+}
+
+struct AISummary {
+    @Guide("The points worth saying, each one line")
+    let points: [String]
+}
+
+struct AIAnswer {
+    @Guide("The answer, in plain words, a sentence or two")
+    let answer: String
+    @Guide("The numbers of the files, in the order they were listed, that the answer comes from")
+    let files: [Int]
+}
+
+public enum FileQuestions { /* members from spec */ }
+
+public struct Streamed {
+    public var start: Double
+    public var text: String
 }

@@ -1,9 +1,14 @@
-// TidyCore/ContentReader.swift — reading what a file says inside: words, pictures, pages
 import Foundation
 import AVFoundation
 import PDFKit
-import Vision
 import UniformTypeIdentifiers
+import Vision
+
+// TidyCore/ContentReader.swift — reading what a file says inside: words, pictures, pages
+
+enum CommandReader {
+    static func read(_ text: String) -> [FileCommand]? { nil }
+}
 
 public enum ContentReader {
 
@@ -258,21 +263,9 @@ public enum ContentReader {
     }
 }
 
-extension FileContent {
-    /// The words one Vision reading found, joined for the text field.
-    var said: String {
-        spoken.map(\.text).joined(separator: " ")
-    }
-}
-
-
-enum CommandReader {
-    static func read(_ text: String) -> [FileCommand]? { nil }
-}
 enum QueryReader {
     static func read(_ text: String) -> [String: String]? { nil }
 }
-
 
 enum RuleReader {
     static func read(_ text: String) -> [Rule]? { nil }

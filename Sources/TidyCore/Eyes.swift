@@ -1,12 +1,13 @@
+import Foundation
+import CoreGraphics
+import ImageIO
+import Vision
+
 // TidyCore/Eyes.swift — reconstructed from demangled symbols + field metadata
 // Evidence: reading(in:quick:orientation:languages:extra:seconds:) -> Reading?,
 // faces(in: CGImage) -> [Double]?, lines(in:quick:) -> [String]?, page(in:) -> CGImage?,
 // Reading: lines/heights/tops/lefts/rights/confidence fields + garbled/headings/words/
 // letters/summary/devanagari/rowLines/looksMisread getters, static readsIndianScripts
-import Foundation
-import CoreGraphics
-import Vision
-import ImageIO
 
 /// Vision wrapper: what the reader's eyes see in images.
 public enum Eyes {

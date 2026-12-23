@@ -1,9 +1,11 @@
+import AppIntents
+import Foundation
+import SwiftUI
+import TidyCore
+
 // Tidy/Intents.swift — reconstructed from AppIntents metadata (Metadata.appintents)
 // Evidence: ff_appintents_full.json — 3 intents w/ exact descriptions & params:
 //   FindFilesIntent(question), SortDownloadsIntent, SortFolderIntent(folder)
-import AppIntents
-import Foundation
-import TidyCore
 
 /// Opens File Florist and looks for files by what's in them, like “the lease from March”.
 struct FindFilesIntent: AppIntent {
@@ -18,16 +20,6 @@ struct FindFilesIntent: AppIntent {
     }
 }
 
-/// Names and sorts every file in your Downloads folder.
-struct SortDownloadsIntent: AppIntent {
-    static var title: LocalizedStringResource = "Sort Downloads"
-    static var description = IntentDescription("Names and sorts every file in your Downloads folder.")
-
-    func perform() async throws -> some IntentResult {
-        .result()
-    }
-}
-
 /// Names and sorts every file in a folder, the way File Florist would. Each change can be undone.
 struct SortFolderIntent: AppIntent {
     static var title: LocalizedStringResource = "Sort Folder"
@@ -35,6 +27,16 @@ struct SortFolderIntent: AppIntent {
 
     @Parameter(title: "Folder")
     var folder: URL
+
+    func perform() async throws -> some IntentResult {
+        .result()
+    }
+}
+
+/// Names and sorts every file in your Downloads folder.
+struct SortDownloadsIntent: AppIntent {
+    static var title: LocalizedStringResource = "Sort Downloads"
+    static var description = IntentDescription("Names and sorts every file in your Downloads folder.")
 
     func perform() async throws -> some IntentResult {
         .result()
