@@ -95,8 +95,7 @@ public enum VideoReader {
 
     /// Where and when a video was taken, from its metadata items.
     static func whereTaken(_ asset: AVURLAsset) async throws -> (taken: Date?, latitude: Double?, longitude: Double?) {
-        let items = try await asset.loadMetadata(for: [AVMetadataIdentifier.quickTimeMetadataLocationISO6709,
-                                                        AVMetadataIdentifier("iso/isom:mdta/com.apple.quicktime.location.ISO6709")])
+        let items = (try? await asset.load(.metadata)) ?? []
         guard let text = items.first?.stringValue ?? items.first?.dataValue.map({ String(data: $0, encoding: .ascii) }) else {
             return (nil, nil, nil)
         }
@@ -105,15 +104,14 @@ public enum VideoReader {
 
     /// Which camera made a video, from its maker metadata.
     static func camera(of asset: AVURLAsset) async throws -> String? {
-        let items = try await asset.loadMetadata(for: [AVMetadataIdentifier.quickTimeMetadataMake,
-                                                       AVMetadataIdentifier("iso/isom:mdta/com.apple.quicktime.make")])
+        let items = (try? await asset.load(.metadata)) ?? []
         let maker = items.compactMap(\.stringValue).first
         return maker?.range(of: cameraNamePattern, options: .regularExpression) != nil ? maker : nil
     }
 
     /// Which software produced a video, from its tools metadata.
     static func software(of asset: AVURLAsset) async throws -> String? {
-        let items = try await asset.loadMetadata(for: [AVMetadataIdentifier.quickTimeMetadataSoftware])
+        let items = (try? await asset.load(.metadata)) ?? []
         return items.compactMap(\.stringValue).first
     }
 

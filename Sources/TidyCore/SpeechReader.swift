@@ -35,7 +35,7 @@ public enum SpeechReader {
 
     /// The locale that hears this recording best, or nil when none can.
     public static func bestLocale(for url: URL) async -> Locale? {
-        guard let file = try? AVAudioFile(forReadingURL: url) else { return nil }
+        guard let file = try? AVAudioFile(forReading: url) else { return nil }
         for locale in await candidates() {
             if await sureness(of: file, locale: locale, seconds: forNaming) != nil { return locale }
         }
@@ -44,7 +44,7 @@ public enum SpeechReader {
 
     /// Transcribe an audio file into spoken pieces, or nil when nothing could be heard.
     public static func segments(of url: URL, longest: Double, firstSeconds: Double?) async -> (segments: [SpokenPiece], duration: Double, whole: Bool)? {
-        guard let file = try? AVAudioFile(forReadingURL: url) else { return nil }
+        guard let file = try? AVAudioFile(forReading: url) else { return nil }
         let length = duration(of: file)
         guard length > 0 else { return nil }
         let head = min(firstSeconds ?? longest, length, longest)
@@ -65,7 +65,7 @@ public enum SpeechReader {
 
     /// Whether a recording's speech couldn't be made out well enough to use.
     public static func unclear(_ url: URL, firstSeconds: Double) async -> Bool {
-        guard let file = try? AVAudioFile(forReadingURL: url) else { return true }
+        guard let file = try? AVAudioFile(forReading: url) else { return true }
         for locale in await candidates() {
             if let sure = await sureness(of: file, locale: locale, seconds: firstSeconds) {
                 return sure < leastSureness

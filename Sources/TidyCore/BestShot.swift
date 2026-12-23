@@ -15,7 +15,8 @@ public enum BestShot {
 
     /// Everything one photo's bytes say: when it was taken, how sharp, how pleasing.
     public static func look(at url: URL) async -> PhotoLook {
-        await PhotoLooks.shared.look(for: url) ?? await fresh(url)
+        if let cached = await PhotoLooks.shared.look(for: url) { return cached }
+        return await fresh(url)
     }
 
     /// Compute a look from scratch, through Vision, and remember it.

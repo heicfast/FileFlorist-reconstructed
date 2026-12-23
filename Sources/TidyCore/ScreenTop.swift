@@ -3,7 +3,7 @@
 import Foundation
 import CoreGraphics
 
-public enum Kind: String, Codable, CaseIterable, Sendable {
+public enum ScreenKind: String, Codable, CaseIterable, Sendable {
     case waiting
     case due
     case expires
@@ -30,7 +30,7 @@ public enum Kind: String, Codable, CaseIterable, Sendable {
     case capsule
 }
 
-public enum Kind: String, Codable, CaseIterable, Sendable {
+public enum ScreenKind: String, Codable, CaseIterable, Sendable {
     case waiting
     case due
     case expires
@@ -58,11 +58,11 @@ public enum Kind: String, Codable, CaseIterable, Sendable {
 }
 
 public struct ScreenTop {
-    public let kind: Kind
+    public let kind: ScreenKind
     public let width: CGFloat
     public let height: CGFloat
     public let top: CGFloat
-    public init(kind: Kind, width: CGFloat, height: CGFloat, top: CGFloat) {
+    public init(kind: ScreenKind, width: CGFloat, height: CGFloat, top: CGFloat) {
         self.kind = kind
         self.width = width
         self.height = height
@@ -71,11 +71,11 @@ public struct ScreenTop {
 }
 
 public struct ScreenTop {
-    public let kind: Kind
+    public let kind: ScreenKind
     public let width: CGFloat
     public let height: CGFloat
     public let top: CGFloat
-    public init(kind: Kind, width: CGFloat, height: CGFloat, top: CGFloat) {
+    public init(kind: ScreenKind, width: CGFloat, height: CGFloat, top: CGFloat) {
         self.kind = kind
         self.width = width
         self.height = height

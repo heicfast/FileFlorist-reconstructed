@@ -31,7 +31,7 @@ public struct FileFacts: Sendable {
 }
 
 /// What File Florist could read from inside a file.
-public struct FileContent: Sendable, Codable {
+public struct FileContent: Sendable {
     public var text: String
     public var documentTitle: String?
     public var imageLabels: [String]
@@ -219,7 +219,7 @@ public struct Payment: Codable, Identifiable, Sendable, Hashable {
 }
 
 // TidySettings: fields from field metadata
-public struct TidySettings: Codable, Equatable, Sendable {
+public struct TidySettings: Equatable, Sendable {
     public var renameFiles: Bool
     public var tagsFiles: Bool
     public var notesForSpotlight: Bool
@@ -243,7 +243,7 @@ public struct TidySettings: Codable, Equatable, Sendable {
 }
 
 // SearchItem: fields from field metadata
-public struct SearchItem: Codable, Equatable, Sendable {
+public struct SearchItem: Equatable, Sendable {
     public var id: URL
     public var summary: String
     public var category: String

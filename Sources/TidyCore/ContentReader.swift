@@ -57,7 +57,8 @@ public enum ContentReader {
             if let content = try? await readImage(facts.url) { return content }
         }
         if let text = try? readPrefix(of: facts.url), !text.isEmpty {
-            var content = FileContent(text: text)
+            var content = FileContent()
+            content.text = text
             if let code = Codes.in(text) { content.codes = code }
             return content
         }
@@ -196,8 +197,8 @@ public enum ContentReader {
             if pages == 0, let again = try? await readPDF(facts.url) {
                 deeper = again
             } else if pages > 1, pages <= 3 {
-                deeper.text = deeper.text + " " + await pdftkWords(facts.url)
-                deeper.headings = deeper.headings + await pdftkHeadings(facts.url)
+                deeper.text = deeper.text + " " + (await pdftkWords(facts.url))
+                deeper.headings = deeper.headings + (await pdftkHeadings(facts.url))
                 deeper.text = deeper.text.trimmingCharacters(in: .whitespacesAndNewlines)
             }
             return deeper
