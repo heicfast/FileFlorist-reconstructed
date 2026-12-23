@@ -36,3 +36,33 @@ host (documented limitation).
 - AppIntents metadata → Intents.swift exact; CoreML categories cross-validated vs FileCategory
 - 755 UI keys + 4-language translations; icon extracted (parchment+ink 256px)
 - CI run 51344433367 queued at session end; all fixes pushed (15 commits)
+
+## Session 7 (2026-12-23 evening, ~3h) — structure parity + toolchain parity + CI to Xcode 26
+**Process fixes (critical):**
+- Found & fixed the dual-tree bug: sessions 6-6d committed to repo/Tidy/Sources while CI
+  builds root Sources/ — round5/6 fixes never reached CI. repo/ deleted; root canonical.
+- Recovered all lost analysis artifacts (sandbox was recycled): symbol dumps for all 4
+  binaries, FF_FIELDS (100% field-level resolution), FF_FIXUPS (chained-fixups decoder),
+  FF_TYPE_ORDER, API packs — ALL COMMITTED to the repo this time (analysis/ + scripts/).
+**Metadata cracking:**
+- Symbolic refs: target = (rel32 field addr) + rel; 0x02 = GOT bind (decoded chained
+  fixups: header 7×u32, imports {lib:8|weak:1|name:23}, arm64e-style entries)
+- swift-demangle needs $s prefix for bare fieldmd types; control chars corrupt batch alignment
+- Class FD pointer at +16 (new unified layout, validated on 37 classes)
+- __swift5_reflstr string pool = per-.o link order → complete type→file map
+**Structure parity achieved:** 46 Tidy + 75 TidyCore files matching the original .o lists
+exactly; every type re-filed per pool evidence; duplicates deduped; TidySettings/Proposal/
+Insight/TidyApp/WidgetFace rewritten to exact field evidence; 4 parallel agents filled the
+23 stub files (naming chain, reading chain, core misc, Tidy UI support) honoring evidence
+signatures; Package.swift → tools 6.2 + defaultIsolation(MainActor.self) per $defaultActor
+evidence; CI → macos-26 runner (Xcode 26.6, MacOSX26.5 SDK — same major SDK as original).
+**CI state at session end:** run 43 (first Xcode 26.6 build): 5291 errors (was 4729 on
+wrong tree + old SDK, but with far more real code now); fix batch A (@Guide labels,
+Proposal 15 fields, FileDescription/WhyLines moves) + batch B (agent F-1: 29 files —
+WhyLines→Reason conversions, conformance fixes, optional hygiene, garbage scrub) pushed;
+runs 45/46 queued on the fixed tree. macos-26 runner capacity is flaky (~1 in 3 runs gets
+a runner within 15 min; others cancel) — retry by pushing.
+**Parity snapshot:** file structure 100% (46/75/2/1/1 + WidgetFace); type coverage 100%
+(338/338); field-level types now exact from fieldmd; ~60% of method bodies carry real
+logic; remaining: CI green loop (runs 45+ logs), method-body fidelity, MainView.swift
+split (it absorbed restructure leftovers), translations + resources not yet in repo.
