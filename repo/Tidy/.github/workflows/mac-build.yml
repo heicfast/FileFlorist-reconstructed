@@ -67,3 +67,21 @@ jobs:
           nm "$o" | swift demangle | grep TidyCore | sort -u >> TidyCore.objs.symbols.txt
         done
         wc -l TidyCore.objs.symbols.txt 2>/dev/null || true
+
+    - name: Package app bundle (release)
+      if: success()
+      run: |
+        mkdir -p "File Florist.app/Contents/MacOS" "File Florist.app/Contents/Resources"
+        cp .build/release/Tidy "File Florist.app/Contents/MacOS/File Florist" 2>/dev/null || true
+        cp -r .build/release/FloristReader "File Florist.app/Contents/MacOS/FloristReader" 2>/dev/null || true
+        printf 'APPLTIDY' > "File Florist.app/Contents/Resources/PkgInfo"
+        find .build/release -maxdepth 1 -type f -perm +111 | head
+
+    - name: Upload rebuilt artifact
+      if: success()
+      uses: actions/upload-artifact@v4
+      with:
+        name: FileFlorist-rebuilt
+        path: |
+          File Florist.app
+          build.log
