@@ -68,5 +68,9 @@ struct UndoReport: Identifiable {
     var id: UUID = UUID()
     var undone: Int
     var failures: Int
+    // MARK: - Actions (from demangled symbol table)
+    func exportReceipts(_ string: String) { }
+    func makeTaxPack(_ string: String) { }
+
 }
 

@@ -32,4 +32,9 @@ struct BrowserView: View {
     var body: some View {
         VStack { }
     }
+    // MARK: - Actions (from demangled symbol table)
+    func go(to: URL, selecting: String, remember: String) { }
+    func goUp(_ string: String) { }
+    func reload(_ string: String) { }
+
 }

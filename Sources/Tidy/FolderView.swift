@@ -216,4 +216,11 @@ struct InsightFile: Equatable {
         details = details
         suggestedName = suggestedName
     }
+    // MARK: - Actions (from demangled symbol table)
+    func flyHome() { }
+    init() { }
+    func launch(_ url: URL, to: String) { }
+    func reset(files: String, sortedSoFar: String) { }
+    func tally(for: String) -> CardTally { }
+
 }
