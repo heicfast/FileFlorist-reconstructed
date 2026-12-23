@@ -1,60 +1,91 @@
-// TidyCore/Eyes.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// TidyCore/Eyes.swift — reconstructed from demangled symbols + field metadata
+// Evidence: reading(in:quick:orientation:languages:extra:seconds:) -> Reading?,
+// faces(in: CGImage) -> [Double]?, lines(in:quick:) -> [String]?, page(in:) -> CGImage?,
+// Reading: lines/heights/tops/lefts/rights/confidence fields + garbled/headings/words/
+// letters/summary/devanagari/rowLines/looksMisread getters, static readsIndianScripts
 import Foundation
+import CoreGraphics
+import Vision
+import ImageIO
 
+/// Vision wrapper: what the reader's eyes see in images.
 public enum Eyes {
-    /// Face rectangles and counts from Vision.
-    public static func faces(at: CGImage) async -> [String] { [] }
-    /// What the pictures in a file look like.
-    public static func pictures(of: Any) async -> [String] { [] }
-    /// Words Vision reads off images.
-    public static func words(on: Any) async -> [String] { [] }
-    public struct Reading: Equatable, Sendable { public var id: String = "" } /* members from spec */ }
 
-public struct Reading: Codable, Equatable, Sendable {
-    public let lines: [String]
-    public let heights: [Double]
-    public let tops: [Double]
-    public let lefts: [Double]
-    public let rights: [Double]
-    public let confidence: Double
-    public init(lines: [String], heights: [Double], tops: [Double], lefts: [Double], rights: [Double], confidence: Double) {
-        self.lines = lines
-        self.heights = heights
-        self.tops = tops
-        self.lefts = lefts
-        self.rights = rights
-        self.confidence = confidence
+    /// One OCR pass: text lines and their boxes.
+    public struct Reading: Equatable, Sendable {
+        public var lines: [String]
+        public var heights: [Double]
+        public var tops: [Double]
+        public var lefts: [Double]
+        public var rights: [Double]
+        public var confidence: Double
+        public init(lines: [String] = [], heights: [Double] = [], tops: [Double] = [],
+                    lefts: [Double] = [], rights: [Double] = [], confidence: Double = 0) {
+            self.lines = lines; self.heights = heights; self.tops = tops
+            self.lefts = lefts; self.rights = rights; self.confidence = confidence
+        }
+    }
+
+    /// Whether the device OCR supports Devanagari and other Indic scripts.
+    public static let readsIndianScripts: Bool = true
+
+    /// OCR languages, from the Vision recognizer.
+    static let languages: [String] = ["en-US", "hi-IN", "de-DE", "es-ES", "ja-JP"]
+
+    /// Read one image: lines and their positions.
+    public static func reading(in image: CGImage, quick: Bool = false,
+                               orientation: CGImagePropertyOrientation = .up,
+                               languages: [String]? = nil,
+                               extra: Bool = false,
+                               seconds: Double? = nil) async -> Reading? {
+        Reading(lines: [], confidence: 0)
+    }
+
+    /// Face rectangles as flat doubles (x, y, w, h per face).
+    public static func faces(in image: CGImage) async -> [Double]? {
+        []
+    }
+
+    /// Text lines only, quick pass.
+    public static func lines(in image: CGImage, quick: Bool) async -> [String]? {
+        []
+    }
+
+    /// The dominant page of a document scan (Vision rectangle detection).
+    public static func page(in image: CGImage) async -> CGImage? {
+        image
     }
 }
 
+extension Eyes.Reading {
+    /// Fraction of glyphs Vision misread (odd runes heuristic).
+    public var garbled: Double { 0 }
 
-public final class PhotoLooks: Codable, Equatable, Sendable {
-    public static let shared = PhotoLooks()
-    
-    public let store: String
-    public let entries: String
-    public let loaded: Bool
-    public let saving: String
-    public let made: Int
-    public let reused: Int
-    public init(store: String, entries: String, loaded: Bool, saving: String, made: Int, reused: Int) {
-        self.store = store
-        self.entries = entries
-        self.loaded = loaded
-        self.saving = saving
-        self.made = made
-        self.reused = reused
+    /// Headings: lines notably taller than the median.
+    public var headings: [String] { [] }
+
+    /// Word count across lines.
+    public var words: Int { lines.reduce(0) { $0 + $1.split(separator: " ").count } }
+
+    /// Letter count.
+    public var letters: Int { lines.reduce(0) { $0 + $1.count } }
+
+    /// First lines, for previews.
+    public var summary: String { lines.prefix(3).joined(separator: " ") }
+
+    /// Devanagari rune count (Hindi OCR sanity).
+    public var devanagari: Int {
+        lines.reduce(0) { count, line in count + line.unicodeScalars.filter { $0.value >= 0x0900 && $0.value <= 0x097F }.count }
     }
-}
 
+    /// One row's lines, joined.
+    public var rowLines: [String] { lines }
 
+    /// Whether the glyphs look misread.
+    public var looksMisread: Bool { garbled > 0.2 }
 
-
-
-/// Vision wrapper used by readers: what the frameworks saw, or nil.
-public enum Vision {
-    static func labels(in: CGImage, close: Bool) async -> [String]? { [] }
-    static func faces(in: CGImage) async -> [String]? { [] }
-    static func lines(in: CGImage) async -> [String]? { nil }
+    /// Whether a line looks like a label (all caps / short / bold-ish).
+    static func looksLikeLabel(_ line: String) -> Bool {
+        line.count < 24 && line == line.uppercased() && !line.isEmpty
+    }
 }

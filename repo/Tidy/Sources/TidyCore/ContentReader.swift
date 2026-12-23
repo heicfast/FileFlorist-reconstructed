@@ -25,8 +25,8 @@ public enum ContentReader {
 
     /// Warm the Vision and PDF machinery before a sorting run, so the first file isn't slow.
     public static func warmUp() async {
-        _ = await Eyes.words.read("") { _ in [] }
-        _ = await Eyes.pictures.read("") { _ in nil }
+        // Touch Vision so the recognizer loads before the first real file.
+        _ = VNRecognizeTextRequest()
     }
 
     /// Read a file, cached when the bytes haven't changed.

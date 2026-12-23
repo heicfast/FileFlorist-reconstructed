@@ -4,6 +4,7 @@ import AVFoundation
 import Vision
 import CoreLocation
 import ImageIO
+import CoreImage
 import UniformTypeIdentifiers
 
 public enum VideoReader {
