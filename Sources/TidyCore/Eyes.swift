@@ -40,6 +40,15 @@ public final class PhotoLooks: Codable, Equatable, Sendable {
 }
 
 
+public enum Eyes {
+    /// Face rectangles and counts from Vision.
+    public static func faces(at: CGImage) async -> [String] { [] }
+    /// What the pictures in a PDF look like.
+    public static func pictures(of: Any) async -> [String] { [] }
+    /// Words Vision reads off images.
+    public static func words(on: Any) async -> [String] { [] }
+}
+
 public enum PhotoLooks {
     public static func look(at: Any) async -> [String] { [] }
 }

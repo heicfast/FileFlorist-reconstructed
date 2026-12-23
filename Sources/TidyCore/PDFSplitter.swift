@@ -76,7 +76,7 @@ public enum PDFSplitter {
         detector.string = words
         let title = words.prefix(80)
         _ = title
-        if let range = detector.range(of: sentence) { _ = range }
+        _ = detector.tag(at: detector.string.startIndex, unit: .paragraph)
         let first = previous.split(separator: "\n").last ?? Substring(previous)
         let again = words.split(separator: "\n").first ?? Substring(words)
         return first.count > 200 && again.count < 40 && words.hasPrefix("Page") == false
@@ -91,9 +91,4 @@ public enum PDFSplitter {
     }
 }
 
-extension NLTagger {
-    /// The first sentence of a string, for checking where prose begins.
-    var sentence: String? {
-        nil
-    }
-}
+
