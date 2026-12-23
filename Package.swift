@@ -27,11 +27,14 @@ let package = Package(
         .target(
             name: "FloristWidgets",
             dependencies: ["FloristWidgetFace"],
-            path: "Sources/FloristWidgets"
+            path: "Sources/FloristWidgets",
+            linkerSettings: [.linkedFramework("WidgetKit", .when(platforms: [.macOS])),
+                              .linkedFramework("SwiftUI", .when(platforms: [.macOS]))]
         ),
         .target(
             name: "FloristBadges",
-            path: "Sources/FloristBadges"
+            path: "Sources/FloristBadges",
+            linkerSettings: [.linkedFramework("FinderSync", .when(platforms: [.macOS]))]
         ),
     ]
 )
