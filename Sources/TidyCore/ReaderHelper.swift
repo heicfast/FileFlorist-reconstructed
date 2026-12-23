@@ -5,7 +5,7 @@ import Foundation
 public final class ReaderHelper: @unchecked Sendable {
     public var executable: String
     public var lock: NSLock
-    public var process: So6NSTaskCSg
+    public var process: Task<Void, Never>?
     public var input: String
     public var buffer: String
     public var pending: String
@@ -14,7 +14,7 @@ public final class ReaderHelper: @unchecked Sendable {
     public var ready: String
     public var isReady: Bool
     public var folder: URL
-    public init(executable: String, lock: NSLock, process: So6NSTaskCSg, input: So12NSFileHandleCSg, buffer: String, pending: String, nextID: Int, restartCount: Int, ready: String, isReady: Bool, folder: URL) {
+    public init(executable: String, lock: NSLock, process: Task<Void, Never>?, input: FileHandle?, buffer: String, pending: String, nextID: Int, restartCount: Int, ready: String, isReady: Bool, folder: URL) {
         self.executable = executable
         self.lock = lock
         self.process = process
@@ -32,7 +32,7 @@ public final class ReaderHelper: @unchecked Sendable {
 public final class ReaderHelper: @unchecked Sendable {
     public var executable: String
     public var lock: NSLock
-    public var process: So6NSTaskCSg
+    public var process: Task<Void, Never>?
     public var input: String
     public var buffer: String
     public var pending: String
@@ -41,7 +41,7 @@ public final class ReaderHelper: @unchecked Sendable {
     public var ready: String
     public var isReady: Bool
     public var folder: URL
-    public init(executable: String, lock: NSLock, process: So6NSTaskCSg, input: So12NSFileHandleCSg, buffer: String, pending: String, nextID: Int, restartCount: Int, ready: String, isReady: Bool, folder: URL) {
+    public init(executable: String, lock: NSLock, process: Task<Void, Never>?, input: FileHandle?, buffer: String, pending: String, nextID: Int, restartCount: Int, ready: String, isReady: Bool, folder: URL) {
         self.executable = executable
         self.lock = lock
         self.process = process

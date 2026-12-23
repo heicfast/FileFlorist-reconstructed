@@ -218,3 +218,129 @@ public struct Payment: Codable, Identifiable, Sendable, Hashable {
         self.url = url
     }
 }
+
+// TidySettings: fields from field metadata
+public struct TidySettings: Codable, Equatable, Sendable {
+    public var renameFiles: Bool
+    public var tagsFiles: Bool
+    public var notesForSpotlight: Bool
+    public var folderNames: String
+    public var unsortedFolders: Set<String>
+    public var rules: String
+    public var gathersEvents: Bool
+    public var coversEvents: Bool
+    public var namesFromCalendar: Bool
+    public var dateStyle: DateStyle
+    public var datePosition: DatePosition
+    public var separator: Separator
+    public var includeAmount: Bool
+    public var sortIntoFolders: Bool
+    public var onlyUnclearNames: Bool
+    public var useAppleIntelligence: Bool
+    public var automatic: Bool
+    public var timing: Timing
+    public var sortByTheme: Bool
+    public var gatherDuplicates: Bool
+}
+
+// SearchItem: fields from field metadata
+public struct SearchItem: Codable, Equatable, Sendable {
+    public var id: URL
+    public var summary: String
+    public var category: String
+    public var date: Date
+    public var folder: String
+    public var labels: String
+    public var faces: Int
+    public var largestFace: Double
+    public var text: String
+    public var tags: String
+    public var modified: Date
+    public var size: X9b
+    public var vector: SaySfGSg
+    public var spoken: String
+    public var upcoming: String
+}
+
+// SimilarPhotos: fields from field metadata
+public struct SimilarPhotos: Codable, Equatable, Sendable {
+    public var best: URL
+    public var others: String
+}
+
+// SortedFile: fields from field metadata
+public struct SortedFile: Codable, Equatable, Sendable {
+    public var id: String
+    public var original: String
+    public var group: String
+}
+
+// CalendarEvent: fields from field metadata
+public struct CalendarEvent: Codable, Equatable, Sendable {
+    public var title: String
+    public var start: Date
+    public var end: Date
+    public var allDay: Bool
+}
+
+// HistoryStore: fields from field metadata
+public struct HistoryStore: Codable, Equatable, Sendable {
+    public var fileURL: URL
+    public var database: String
+}
+
+// InsightKind: fields from field metadata
+public struct InsightKind: Codable, Equatable, Sendable {
+    public var bills: String
+    public var expiring: String
+    public var spending: String
+    public var trips: String
+    public var tax: String
+    public var studies: String
+    public var memories: String
+    public var screenshots: String
+    public var videos: String
+    public var storage: String
+}
+
+// MonthUnit: fields from field metadata
+public struct MonthUnit: Codable, Equatable, Sendable {
+    public var money: String
+    public var count: String
+    public var bytes: String
+}
+
+// OccasionKind: fields from field metadata
+public struct OccasionKind: Codable, Equatable, Sendable {
+    public var wedding: String
+    public var birthday: String
+    public var graduation: String
+    public var christmas: String
+    public var diwali: String
+    public var halloween: String
+    public var newYear: String
+    public var concert: String
+    public var festival: String
+    public var sports: String
+    public var party: String
+    public var trip: String
+}
+
+// FileCommand: fields from field metadata
+public struct FileCommand: Codable, Equatable, Sendable {
+    public var files: String
+    public var folder: String
+}
+
+// Moment: fields from field metadata
+public struct Moment: Codable, Equatable, Sendable {
+    public var taken: Foundation.Date?
+    public var latitude: Double?
+    public var longitude: Double?
+    public var labels: String
+    public var faces: Int
+    public var text: String
+}
+
+/// SpeechTranscriber: referenced by demangled symbols; field layout not recovered.
+public struct SpeechTranscriber: Codable, Equatable, Sendable { }

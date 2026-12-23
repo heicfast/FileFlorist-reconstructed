@@ -3,9 +3,9 @@
 import Foundation
 
 public struct Part {
-    public let pages: SNySiG
+    public let pages: Set<Int>
     public let title: String
-    public init(pages: SNySiG, title: String) {
+    public init(pages: Set<Int>, title: String) {
         self.pages = pages
         self.title = title
     }

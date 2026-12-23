@@ -349,8 +349,8 @@ public final class Trace: Codable, Equatable, Sendable {
     public let lock: NSLock
     public let noted: [String]
     public let answered: String
-    public let kept: SDySSSdGSg
-    public init(lock: NSLock, noted: [String], answered: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, kept: SDySSSdGSg) {
+    public let kept: [String: Double]?
+    public init(lock: NSLock, noted: [String], answered: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, kept: [String: Double]?) {
         self.lock = lock
         self.noted = noted
         self.answered = answered

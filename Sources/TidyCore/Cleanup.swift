@@ -7,8 +7,8 @@ public enum Cleanup { /* members from spec */ }
 public struct CleanupItem: Codable, Equatable, Sendable {
     public let url: URL
     public let reason: Reason
-    public let size: X9b
-    public init(url: URL, reason: Reason, size: X9b) {
+    public let size: Int
+    public init(url: URL, reason: Reason, size: Int) {
         self.url = url
         self.reason = reason
         self.size = size

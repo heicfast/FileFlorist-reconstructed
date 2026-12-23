@@ -18,7 +18,7 @@ public final class ContentCache: @unchecked Sendable {
 
 
 public struct Entry: Codable, Equatable, Sendable {
-    public let size: X9b
+    public let size: Int
     public let modified: String
     public let content: String
     public let taken: String

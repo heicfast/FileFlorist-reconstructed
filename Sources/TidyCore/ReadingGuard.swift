@@ -8,7 +8,7 @@ public final class ReadingGuard: @unchecked Sendable {
     public var open: [String: Int]
     public var handle: String
     public var suspects: Set<String>
-    public init(log: String, lock: NSLock, open: [String: Int], handle: So12NSFileHandleCSg, suspects: Set<String>) {
+    public init(log: String, lock: NSLock, open: [String: Int], handle: FileHandle?, suspects: Set<String>) {
         self.log = log
         self.lock = lock
         self.open = open
@@ -23,7 +23,7 @@ public final class ReadingGuard: @unchecked Sendable {
     public var open: [String: Int]
     public var handle: String
     public var suspects: Set<String>
-    public init(log: String, lock: NSLock, open: [String: Int], handle: So12NSFileHandleCSg, suspects: Set<String>) {
+    public init(log: String, lock: NSLock, open: [String: Int], handle: FileHandle?, suspects: Set<String>) {
         self.log = log
         self.lock = lock
         self.open = open

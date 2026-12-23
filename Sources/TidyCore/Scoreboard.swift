@@ -10,11 +10,11 @@ public struct Golden {
     public let kind: String?
     public let sure: Bool
     public let summary: String
-    public let why: SaySSGSg
+    public let why: [String]?
     public let model: String
     public let seconds: Double?
     public let signals: String
-    public init(file: String, name: String, folder: String, category: String, kind: String?, sure: Bool, summary: String, why: SaySSGSg, model: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, seconds: Double?, signals: SDySSSdGSg) {
+    public init(file: String, name: String, folder: String, category: String, kind: String?, sure: Bool, summary: String, why: [String]?, model: eV16FoundationModels9GenerableAA18PartiallyGeneratedAdEP_AD015ConvertibleFromH7ContentPWT, seconds: Double?, signals: [String: Double]?) {
         self.file = file
         self.name = name
         self.folder = folder
@@ -39,14 +39,14 @@ public struct Truth {
     public let category: String?
     public let videoKind: String?
     public let theme: String?
-    public let nameHas: SaySSGSg
-    public let nameAlsoHas: SaySSGSg
-    public let nameAvoids: SaySSGSg
+    public let nameHas: [String]?
+    public let nameAlsoHas: [String]?
+    public let nameAvoids: [String]?
     public let amount: String?
     public let copyOf: String?
-    public let datesInPaper: SaySSGSg
-    public let sumsInPaper: SaySSGSg
-    public init(file: String, group: String, category: String?, videoKind: String?, theme: String?, nameHas: SaySSGSg, nameAlsoHas: SaySSGSg, nameAvoids: SaySSGSg, amount: String?, copyOf: String?, datesInPaper: SaySSGSg, sumsInPaper: SaySSGSg) {
+    public let datesInPaper: [String]?
+    public let sumsInPaper: [String]?
+    public init(file: String, group: String, category: String?, videoKind: String?, theme: String?, nameHas: [String]?, nameAlsoHas: [String]?, nameAvoids: [String]?, amount: String?, copyOf: String?, datesInPaper: [String]?, sumsInPaper: [String]?) {
         self.file = file
         self.group = group
         self.category = category

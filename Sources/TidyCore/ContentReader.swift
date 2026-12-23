@@ -141,7 +141,7 @@ public enum ContentReader {
     }
 
     /// The reading that comes out of one image, Vision labels and EXIF included.
-    static func readImage(_ shot: CGImageRef, url: URL, image: CGImageSource) async throws -> FileContent {
+    static func readImage(_ shot: CGImage, url: URL, image: CGImageSource) async throws -> FileContent {
         var content = FileContent()
         content.pictureSize = CGSize(width: shot.width, height: shot.height)
         if let look = await bestReading(of: shot, starting: nil) {
@@ -184,7 +184,7 @@ public enum ContentReader {
     }
 
     /// Words on one page of a scanned document, as far as Vision can read them.
-    static func bestReading(of image: CGImageRef, starting: Eyes.Reading?) async -> Eyes.Reading? {
+    static func bestReading(of image: CGImage, starting: Eyes.Reading?) async -> Eyes.Reading? {
         await Eyes.reading(in: image, quick: false, orientation: .up, languages: nil, extra: false, seconds: nil)
     }
 

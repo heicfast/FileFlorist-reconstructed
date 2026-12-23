@@ -64,7 +64,7 @@ public enum VideoReader {
     }
 
     /// What one frame shows: its labels, faces, and printed lines.
-    static func lookClosely(at image: CGImageRef, close: Bool) async -> FrameLook {
+    static func lookClosely(at image: CGImage, close: Bool) async -> FrameLook {
         let labels = await Vision.labels(in: image, close: close) ?? []
         let faces = await Vision.faces(in: image) ?? []
         let lines = close ? await Vision.lines(in: image) : nil
@@ -72,7 +72,7 @@ public enum VideoReader {
     }
 
     /// One frame at a moment of an asset, decoded through AVAssetReader.
-    static func frame(at seconds: Double, from asset: AVURLAsset) async -> CGImageRef? {
+    static func frame(at seconds: Double, from asset: AVURLAsset) async -> CGImage? {
         guard let track = try? await asset.loadTracks(withMediaType: .video).first else { return nil }
         guard let size = try? await track.load(.naturalSize) else { return nil }
         guard let reader = try? AVAssetReader(asset: asset) else { return nil }
@@ -88,7 +88,7 @@ public enum VideoReader {
     }
 
     /// A CGImage from one sample buffer, flipped the way video frames come.
-    static func imageFrom(_ sample: CMSampleBuffer) -> CGImageRef? {
+    static func imageFrom(_ sample: CMSampleBuffer) -> CGImage? {
         guard let pixels = CMSampleBufferGetImageBuffer(sample) as? CVPixelBuffer else { return nil }
         return CGImage(pixel: pixels)
     }
@@ -157,7 +157,7 @@ extension CGImage {
 
 extension Vision {
     /// What a frame shows, as classified labels with their confidences.
-    static func labels(in image: CGImageRef, close: Bool) async -> [(name: String, confidence: Float)]? {
+    static func labels(in image: CGImage, close: Bool) async -> [(name: String, confidence: Float)]? {
         let request = VNClassifyImageRequest()
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         do { try handler.perform([request]) } catch { return nil }
@@ -167,7 +167,7 @@ extension Vision {
     }
 
     /// The sizes of faces in a frame, as fractions of the image.
-    static func faces(in image: CGImageRef) async -> [Double]? {
+    static func faces(in image: CGImage) async -> [Double]? {
         let request = VNDetectFaceRectanglesRequest()
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         do { try handler.perform([request]) } catch { return nil }
@@ -176,7 +176,7 @@ extension Vision {
     }
 
     /// Lines of text visible in a frame, read when looked at closely.
-    static func lines(in image: CGImageRef) async -> [String]? {
+    static func lines(in image: CGImage) async -> [String]? {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         let handler = VNImageRequestHandler(cgImage: image, options: [:])

@@ -13,11 +13,11 @@ public struct Answer: Codable, Equatable, Sendable {
     public let text: String
     public let sources: [Foundation.URL]
     public let id: Int
-    public let lines: SaySSGSg
-    public let heights: SaySdGSg
-    public let tops: SaySdGSg
-    public let lefts: SaySdGSg
-    public let rights: SaySdGSg
+    public let lines: [String]?
+    public let heights: [Double]?
+    public let tops: [Double]?
+    public let lefts: [Double]?
+    public let rights: [Double]?
     public let confidence: Double?
     public let error: String?
     public init() { }
@@ -34,11 +34,11 @@ public struct Answer: Codable, Equatable, Sendable {
     public let text: String
     public let sources: [Foundation.URL]
     public let id: Int
-    public let lines: SaySSGSg
-    public let heights: SaySdGSg
-    public let tops: SaySdGSg
-    public let lefts: SaySdGSg
-    public let rights: SaySdGSg
+    public let lines: [String]?
+    public let heights: [Double]?
+    public let tops: [Double]?
+    public let lefts: [Double]?
+    public let rights: [Double]?
     public let confidence: Double?
     public let error: String?
     public init() { }
