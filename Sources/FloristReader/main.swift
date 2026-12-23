@@ -43,8 +43,9 @@ struct FloristReader {
     }
 
     static func main() throws {
-        for line in String(data: FileHandle.standardInput.readDataToEndOfFile(),
-                          encoding: .utf8) ?? "" .split(separator: "\n") {
+        let input = String(data: FileHandle.standardInput.readDataToEndOfFile(),
+                          encoding: .utf8) ?? ""
+        for line in input.split(separator: "\n") {
             guard let data = line.data(using: .utf8),
                   let request = try? JSONDecoder().decode(Request.self, from: data) else { continue }
             send(ready(request))
