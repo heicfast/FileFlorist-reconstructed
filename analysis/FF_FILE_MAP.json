@@ -1,0 +1,569 @@
+{
+ "Tidy": {
+  "AppModel": [
+   "Tidy.AppModel",
+   "Tidy.SidebarItem",
+   "Tidy.AppModel.Batch",
+   "Tidy.AppModel.Explanation",
+   "Tidy.AppModel.ExtraPlace",
+   "Tidy.SortedFile",
+   "Tidy.SplitOffer",
+   "Tidy.AppModel.TextSize",
+   "Tidy.FolderState",
+   "Tidy.AppModel.Keepsake",
+   "Tidy.AirbornePetal",
+   "Tidy.PetalShower",
+   "Tidy.PetalShower.Style"
+  ],
+  "Browser": [
+   "Tidy.Browser",
+   "Tidy.BrowserItem",
+   "Tidy.Browser.Style",
+   "Tidy.Browser.Order",
+   "Tidy.BrowserView",
+   "Tidy.?.BrowserList",
+   "Tidy.\ufffd\ufffd\ufffd\ufffd\u0003\ufffd\ufffd\ufffdB\ufffd\ufffd\ufffdx\t.BrowserGrid",
+   "Tidy.AAyAAy\u0002\ufffd\u0014\u0012.BrowserIcon",
+   "Tidy.GG\u0002\ufffd\u0001\u0012.BrowserMenu",
+   "Tidy.ol_SS5titleSS6detailt7elementtGSiADyAAyAMyADyAAyAAyAAy\u0002\ufffd\u0014\u0012.Pickable",
+   "Tidy.ImportOffer",
+   "Tidy.ImportSheet"
+  ],
+  "CleanupView": [
+   "Tidy.CleanupView",
+   "Tidy.\u0012.CleanupRow",
+   "Tidy.y\u0002\ufffd\u0014\u0012.SimilarRow"
+  ],
+  "CommandBar": [
+   "Tidy.CommandBar",
+   "Tidy.CommandBar.Command",
+   "Tidy.CommandCard",
+   "Tidy.SuggestedRules",
+   "Tidy.ColumnChart.Column",
+   "Tidy.MiniFigure",
+   "Tidy.ColumnChart",
+   "Tidy.Monogram",
+   "Tidy.RankBar",
+   "Tidy.HoverRow",
+   "Tidy.DashColumns",
+   "Tidy.RowRule",
+   "Tidy.CardTitle",
+   "Tidy.MiniFigures",
+   "Tidy.HeroFigure",
+   "Tidy.PlaceholderBar",
+   "Tidy.PlaceholderCard",
+   "Tidy.DashHeader",
+   "Tidy.HeroFigure.Change",
+   "Tidy.RowButtonStyle",
+   "Tidy.FileMapRow",
+   "Tidy.?.FolderPick"
+  ],
+  "FileMapView": [
+   "Tidy.FileMapView",
+   "Tidy.\u0002:\t\u0012.FolderCard",
+   "Tidy.28_A3_\u0002\u001c\u000b\u0012.TilePeek",
+   "Tidy.ACyALyACyAF_AFSg\u0002\u0016\f\u0012.SortedBar",
+   "Tidy.CheckSheet"
+  ],
+  "FolderView": [
+   "Tidy.FolderView",
+   "Tidy.GG_AQySay\u0002\ufffd\ufffd\u0011.GroupPanel",
+   "Tidy.ilt7elementtGSiACyAAyALyACyAAyAAyAAy\u0002\ufffd\b\u0012.KeepsakeButton",
+   "Tidy.tGGtGGAJG_AAy\u0002U\u000b\u0012.ProposalRow",
+   "Tidy.\u007f\ufffd\ufffd\ufffdA41_GGtGGA41_GGtGGAJGAJG.TopBar",
+   "Tidy.\ufffd\u0001\u0012.SortedRow",
+   "Tidy.\ufffd\u0011.SphereStage",
+   "Tidy.aySSAT_SS6accentSay\u0002\ufffd\ufffd\u0011.BoardView",
+   "Tidy.CardModel",
+   "Tidy.Board",
+   "Tidy.WhyLines",
+   "Tidy.ReviewSheet",
+   "Tidy.\ufffd\ufffd\u0011.Stillness",
+   "Tidy.\ufffd\ufffd\ufffd\n(\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdht\t.Notice",
+   "Tidy.\ufffd\ufffd\ufffdQ.TileButton",
+   "Tidy.A\ufffd\ufffd\u0010\ufffd\ufffd\ufffdv\t.StageLabel",
+   "Tidy.].StatusLine",
+   "Tidy.w\t.SectionLabel",
+   "Tidy.BeforeAfter",
+   "Tidy.\u007f\ufffd\ufffd\ufffdA41_GGtGGA41_GGtGGAJGAJG.TopBar.Phase",
+   "Tidy.GGtGGA41_GSgAQySaySSAT_SS6accentSay\u00027\ufffd\u0011.LatelyRow",
+   "Tidy.\u0011.HistoryRow"
+  ],
+  "HistoryView": [
+   "Tidy.HistoryView",
+   "Tidy.y\u0002\ufffd\u0002\u0012.BatchCard",
+   "Tidy.InsightDetailView"
+  ],
+  "InsightsView": [
+   "Tidy.InsightsView",
+   "Tidy.InsightChart",
+   "Tidy.BackPill",
+   "Tidy.FindFilesIntent",
+   "Tidy.SortFolderIntent"
+  ],
+  "Island": [
+   "Tidy.Island",
+   "Tidy.\ufffd\ufffd\ufffd\ufffd[\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd0t\t.NotchGlow.GlowView",
+   "Tidy.IslandItem",
+   "Tidy.Island.Stage",
+   "Tidy.Island.Geometry",
+   "Tidy.NotchShape",
+   "Tidy.\ufffd\ufffd\ufffd\ufffd[\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd0t\t.NotchGlow",
+   "Tidy.IslandView",
+   "Tidy.nttGSiACyAAyADyACyAAyAAyAAy\u0002\ufffd\ufffd\u0011.IslandContent",
+   "Tidy.\u001f\ufffd\u0011.WorkingEars",
+   "Tidy.?.ThumbnailStack",
+   "Tidy.BranchView",
+   "Tidy.FallView",
+   "Tidy.AmbientFall",
+   "Tidy.BranchLayers",
+   "Tidy.LayerClock",
+   "Tidy.DriftingPetals",
+   "Tidy.?.WhySheet",
+   "Tidy.AI\u0002\u0010\ufffd\u0011.PageSwitch"
+  ],
+  "MainView": [
+   "Tidy.MainView",
+   "Tidy.Sidebar",
+   "Tidy.o\ufffd\ufffd\\'\ufffd\ufffd\ufffdt\t.AutoSortSwitch",
+   "Tidy.PageArrival",
+   "Tidy.?.SidebarIcon",
+   "Tidy.o\ufffd\ufffd\ufffd9\ufffd\ufffd\ufffdt\t.StatusPill",
+   "Tidy.\ufffd\ufffd\ufffd\u0001.CountPill",
+   "Tidy.Bloom",
+   "Tidy.PlumPetal"
+  ],
+  "OverviewView": [
+   "Tidy.OverviewView",
+   "Tidy.Nudge.Kind",
+   "Tidy.gAPySaySSAS_SS6accentSay\u0002\u0002\ufffd\u0011.NudgeRow",
+   "Tidy.Nudge",
+   "Tidy.Reminders.Problem",
+   "Tidy.DetailsCard",
+   "Tidy.MacPermissions",
+   "Tidy.MacPermissions.Answer",
+   "Tidy.PermissionsPage",
+   "Tidy.?.PermissionRow",
+   "Tidy.NumberedSteps"
+  ],
+  "PersonalContext": [
+   "Tidy.PersonalContext.Snapshot",
+   "Tidy.PondView",
+   "Tidy.PondTile",
+   "Tidy.FileSphere",
+   "Tidy.StoreLicence",
+   "Tidy.StoreLicence.?.CodingKeys",
+   "Tidy.LicenceServer.?.Activation.Customer",
+   "Tidy.LicenceServer.?.Activation.Customer.CodingKeys",
+   "Tidy.LicenceServer.?.Activation.Product",
+   "Tidy.LicenceServer.?.Activation.Product.CodingKeys",
+   "Tidy.ProOffer",
+   "Tidy.LicenceServer.?.u\t.Answer",
+   "Tidy.LicenceServer.?.u\t.Answer.CodingKeys",
+   "Tidy.ProSheet",
+   "Tidy.DemoPill",
+   "Tidy.KeyPage",
+   "Tidy.LicenceField",
+   "Tidy.ProPane",
+   "Tidy.LicenceProblem",
+   "Tidy.Access",
+   "Tidy.LicenceServer.?.Activation",
+   "Tidy.LicenceServer.?.Activation.CodingKeys"
+  ],
+  "Profile": [
+   "Tidy.Profile"
+  ],
+  "RenameNow": [
+   "Tidy.RenameNow",
+   "Tidy.SpotlightSearch.?.Once",
+   "Tidy.SearchStyle",
+   "Tidy.SplitSheet",
+   "Tidy.?.AnswerCard"
+  ],
+  "SearchView": [
+   "Tidy.SearchView",
+   "Tidy.\ufffd\u0011.SearchRow",
+   "Tidy.FileMenu",
+   "Tidy.Season",
+   "Tidy.SeasonVignette"
+  ],
+  "SettingsView": [
+   "Tidy.SettingsView.Pane",
+   "Tidy.SettingsView",
+   "Tidy.\u0002\ufffd\ufffd\u0011.RulesPane",
+   "Tidy.?.FoldersPane",
+   "Tidy.?.NamingPane",
+   "Tidy.G.LearnedSection",
+   "Tidy.\ufffd\ufffd\ufffd0c\ufffd\ufffd\ufffdt\t.PrivacyPane",
+   "Tidy.\ufffd\ufffd\ufffdQ.SearchPane",
+   "Tidy.\ufffd\ufffd\ufffdQ.SortingPane",
+   "Tidy.\ufffd\ufffd\ufffdp\ufffd\ufffd\ufffd\ufffdq\ufffd\ufffd8t\t.GeneralPane",
+   "Tidy.\ufffd\ufffd\ufffd\ufffda\ufffd\ufffd\ufffdt\t.NotificationsPane",
+   "Tidy.\u0011.BrowserPane",
+   "Tidy.SettingsView.?.Parts",
+   "Tidy.G\ufffd\u0011.SettingsForm",
+   "Tidy.'\ufffd\u0011.UpdatesToggle",
+   "Tidy.\ufffd\ufffd\ufffd\ufffd{\ufffd\ufffd8t\t.AppearanceTile",
+   "Tidy.\ufffd\ufffd\ufffdQ.NamePreview",
+   "Tidy.\u0011.HearingSection",
+   "Tidy.\u007f\ufffd\u0011.CommandRow",
+   "Tidy.\u0011.FinderBadgesRow",
+   "Tidy.\u0002\ufffd\ufffd\u0011.RuleRow",
+   "Tidy.?.FolderRow",
+   "Tidy.?.MiniWindow",
+   "Tidy.RenameSession"
+  ],
+  "SmartRename": [
+   "Tidy.SmartRename",
+   "Tidy.RenameWindow",
+   "Tidy.RenameItem",
+   "Tidy.AAyAAy\u0002 \ufffd\u0011.RenameRow",
+   "Tidy.SoundVoice"
+  ],
+  "Sounds": [
+   "Tidy.Sounds.Cue",
+   "Tidy.Payment"
+  ],
+  "SpendingView": [
+   "Tidy.SpendingView",
+   "Tidy.Thumbnails",
+   "Tidy.DottedRing",
+   "Tidy.FileTile",
+   "Tidy.StudioCanvas",
+   "Tidy.PillButtonStyle",
+   "Tidy.MixedTitle",
+   "Tidy.CapsLabel",
+   "Tidy.PillButtonStyle.FtGG\u0002\u0012\ufffd\u0011.Pill",
+   "Tidy.StudioCard",
+   "Tidy.RollingNumber",
+   "Tidy.Appearance",
+   "Tidy.Motion",
+   "Tidy.FolderChip",
+   "Tidy.RevealText",
+   "Tidy.GlyphReveal",
+   "Tidy.AppDelegate"
+  ],
+  "TidyApp": [
+   "Tidy.TidyApp",
+   "Tidy.MenuBarLabel",
+   "Tidy.MenuBarPond",
+   "Tidy.DockFace",
+   "Tidy.gtGGANtGG\u0002\ufffd\ufffd\u0011.MenuRow",
+   "Tidy._Qo_tGG\u0002g\ufffd\u0011.MiniPond",
+   "Tidy.TourStop",
+   "Tidy.TourOverlay",
+   "Tidy.GGG_Qo__Qo__\u0002n\ufffd\u0011.TourMark",
+   "Tidy.TourCard",
+   "Tidy.KoiMark"
+  ],
+  "Updates": [
+   "Tidy.Updates",
+   "Tidy.RehearsalFeed",
+   "Tidy.CheckForUpdatesButton",
+   "Tidy.\u0002v\ufffd\u0011.RecordingCard",
+   "Tidy.?.InsightPanel",
+   "Tidy.FileView",
+   "Tidy.G_Qo__SSQo_G_AMSgtGGAMtGG\u0002\ufffd\ufffd\u0011.PlayerView",
+   "Tidy.PDFPages",
+   "Tidy.PhotoView",
+   "Tidy.Previewing",
+   "Tidy.QuickLookView",
+   "Tidy.ViewerOverlay",
+   "Tidy.FlightDeck",
+   "Tidy.FlightView",
+   "Tidy.CardTally",
+   "Tidy.FlightDeck.Flight",
+   "Tidy.FlightDeck.CardKind",
+   "Tidy.FlightLayer",
+   "Tidy.\ufffd\ufffd\ufffdHo\t.FlightSky",
+   "Tidy.SakuraBranch",
+   "Tidy.Seigaiha",
+   "Tidy.WashiGrain",
+   "Tidy.Hanko",
+   "Tidy.InkReveal",
+   "Tidy.WelcomeView",
+   "Tidy.\ufffd\ufffd\ufffd\u0001.SortChoice",
+   "Tidy.A0_GA2_G_AAy\u0002\ufffd\ufffd\u0011.FolderChoice"
+  ]
+ },
+ "TidyCore": {
+  "AppleIntelligence": [
+   "TidyCore.AppleIntelligence.Status",
+   "TidyCore.Lane",
+   "TidyCore.ModelHealth",
+   "TidyCore.AIRuleAction",
+   "TidyCore.AIOccasionName.PartiallyGenerated",
+   "TidyCore.AIRule.PartiallyGenerated",
+   "TidyCore.AIRule",
+   "TidyCore.AIOccasionName",
+   "TidyCore.AIOutline",
+   "TidyCore.RecordingOutline",
+   "TidyCore.RecordingOutline.Chapter",
+   "TidyCore.AIAnswer.PartiallyGenerated",
+   "TidyCore.AIOutline.PartiallyGenerated",
+   "TidyCore.AISummary.PartiallyGenerated",
+   "TidyCore.AISummary",
+   "TidyCore.AIAnswer",
+   "TidyCore.AIKind",
+   "TidyCore.AIDocument.PartiallyGenerated",
+   "TidyCore.AIPictureDetail.PartiallyGenerated",
+   "TidyCore.AIVerdict.PartiallyGenerated",
+   "TidyCore.AIDocument",
+   "TidyCore.AIVerdict",
+   "TidyCore.AIPictureKind",
+   "TidyCore.AITheme",
+   "TidyCore.AIPictureDetail",
+   "TidyCore.AIVideoKind"
+  ],
+  "PhotoLooks": [
+   "TidyCore.SimilarPhotos",
+   "TidyCore.PhotoLook",
+   "TidyCore.PhotoLooks",
+   "TidyCore.PhotoLooks.Entry",
+   "TidyCore.PhotoLooks.Entry.\t.CodingKeys",
+   "TidyCore.PhotoLooks.Saved",
+   "TidyCore.PhotoLooks.Saved.?.CodingKeys"
+  ],
+  "Classifier": [
+   "TidyCore.Classifier.Certainty",
+   "TidyCore.Classifier.Signs"
+  ],
+  "Cleanup": [
+   "TidyCore.CleanupItem",
+   "TidyCore.CleanupItem.Reason"
+  ],
+  "Paperwork": [
+   "TidyCore.TaxPack.Period",
+   "TidyCore.PrintedCode",
+   "TidyCore.PrintedCode.?.CodingKeys",
+   "TidyCore.PrintedCode.Kind"
+  ],
+  "Commands": [
+   "TidyCore.FileCommand"
+  ],
+  "Rules": [
+   "TidyCore.RuleSuggestion",
+   "TidyCore.Rule",
+   "TidyCore.Rule.?.CodingKeys",
+   "TidyCore.Rule.Action"
+  ],
+  "Confidence": [
+   "TidyCore.Confidence.Inputs"
+  ],
+  "ContentCache": [
+   "TidyCore.ContentCache",
+   "TidyCore.ContentCache.Entry",
+   "TidyCore.ContentCache.Entry.\t.CodingKeys",
+   "TidyCore.ContentCache.Saved",
+   "TidyCore.ContentCache.Saved.?.CodingKeys"
+  ],
+  "EventCover": [
+   "TidyCore.Moment",
+   "TidyCore.Moment.?.CodingKeys"
+  ],
+  "Events": [
+   "TidyCore.Occasion",
+   "TidyCore.OccasionKind",
+   "TidyCore.Turns",
+   "TidyCore.Vigil"
+  ],
+  "Eyes": [
+   "TidyCore.Eyes.?.Label",
+   "TidyCore.Eyes.Reading",
+   "TidyCore.Eyes.Shown"
+  ],
+  "FileInspector": [
+   "TidyCore.FileInspector.Listing"
+  ],
+  "FileQuestions": [
+   "TidyCore.FileQuestions.Source",
+   "TidyCore.FileQuestions.Answer",
+   "TidyCore.Streamed.Progress"
+  ],
+  "FloristLink": [
+   "TidyCore.FloristLink.Action"
+  ],
+  "FolderWatcher": [
+   "TidyCore.FolderWatcher",
+   "TidyCore.FolderWatcher.Handler"
+  ],
+  "Formats": [
+   "TidyCore.Formats.?.?.Picture"
+  ],
+  "HistoryDatabase": [
+   "TidyCore.HistoryDatabase",
+   "TidyCore.HistoryEntry",
+   "TidyCore.HistoryEntry.?.CodingKeys",
+   "TidyCore.HistoryStore"
+  ],
+  "IndexStore": [
+   "TidyCore.IndexStore"
+  ],
+  "Insights": [
+   "TidyCore.InsightFile",
+   "TidyCore.InsightKind",
+   "TidyCore.Insight",
+   "TidyCore.Insights.Context",
+   "TidyCore.Insight.Month",
+   "TidyCore.Insight.Mini",
+   "TidyCore.Insight.Row",
+   "TidyCore.Insight.Section",
+   "TidyCore.Insight.MonthUnit",
+   "TidyCore.Still"
+  ],
+  "KeyDetails": [
+   "TidyCore.KeyDetails",
+   "TidyCore.KeyDetails.?.CodingKeys"
+  ],
+  "KnownDocuments": [
+   "TidyCore.KnownDocuments.Known"
+  ],
+  "Lessons": [
+   "TidyCore.Lessons",
+   "TidyCore.Lessons.CodingKeys",
+   "TidyCore.Lessons.Renamed",
+   "TidyCore.Lessons.Renamed.\ufffd\ufffd(r\t.CodingKeys",
+   "TidyCore.Lessons.Placed",
+   "TidyCore.Lessons.Placed.\ufffd\ufffdD\ufffd\ufffd\ufffd\\q\t.CodingKeys",
+   "TidyCore.Lessons.Taught",
+   "TidyCore.Lessons.Taught.\t.CodingKeys"
+  ],
+  "Licence": [
+   "TidyCore.Licence",
+   "TidyCore.Licence.\ufffd\ufffd\u001cs\t.CodingKeys",
+   "TidyCore.Licence.Edition",
+   "TidyCore.Pro.Feature"
+  ],
+  "MeaningSearch": [
+   "TidyCore.SearchItem",
+   "TidyCore.SearchItem.CodingKeys",
+   "TidyCore.SearchHit",
+   "TidyCore.MeaningSearch",
+   "TidyCore.MeaningSearch.Prepared",
+   "TidyCore.MeaningSearch.Field"
+  ],
+  "ModelJudge": [
+   "TidyCore.Judgement",
+   "TidyCore.Judgement.\t.CodingKeys",
+   "TidyCore.AIPicture",
+   "TidyCore.AIRecording",
+   "TidyCore.AIVideo",
+   "TidyCore.AIWrittenPicture",
+   "TidyCore.PictureAnswer",
+   "TidyCore.AnswerBook",
+   "TidyCore.AnswerBook.Saved",
+   "TidyCore.AnswerBook.Saved.?.CodingKeys",
+   "TidyCore.AIPicture.PartiallyGenerated",
+   "TidyCore.AIRecording.PartiallyGenerated",
+   "TidyCore.AIVideo.PartiallyGenerated",
+   "TidyCore.AIWrittenPicture.PartiallyGenerated"
+  ],
+  "Codes": [
+   "TidyCore.FileCategory"
+  ],
+  "Models": [
+   "TidyCore.FileFacts",
+   "TidyCore.FileContent",
+   "TidyCore.FileContent.\ufffd\ufffd\f.CodingKeys",
+   "TidyCore.Reason.Kind",
+   "TidyCore.Soundscape",
+   "TidyCore.Soundscape.\t.CodingKeys",
+   "TidyCore.Reason",
+   "TidyCore.Reason.\ufffd\ufffdhO\ufffd\ufffd\ufffd|\t.CodingKeys",
+   "TidyCore.FileDescription",
+   "TidyCore.Proposal",
+   "TidyCore.Proposal.Source",
+   "TidyCore.TidySettings",
+   "TidyCore.TidySettings.CodingKeys",
+   "TidyCore.TidySettings.DateStyle",
+   "TidyCore.TidySettings.DatePosition",
+   "TidyCore.TidySettings.Separator",
+   "TidyCore.TidySettings.Timing",
+   "TidyCore.TidyError"
+  ],
+  "MoveJournal": [
+   "TidyCore.MoveJournal",
+   "TidyCore.MoveJournal.GG\u0002\f\ufffd\u0011.Line",
+   "TidyCore.MoveJournal.GG\u0002\f\ufffd\u0011.Line.CodingKeys",
+   "TidyCore.CalendarEvent",
+   "TidyCore.Birthday"
+  ],
+  "PDFSplitter": [
+   "TidyCore.PDFSplitter.Part"
+  ],
+  "PaperFields": [
+   "TidyCore.PaperFields"
+  ],
+  "PaperKinds": [
+   "TidyCore.PaperKinds.?.Held"
+  ],
+  "PaperPictures": [
+   "TidyCore.PaperPictures.?.Held",
+   "TidyCore.PaperPictures.\ufffd\t.Guess"
+  ],
+  "ReaderHelper": [
+   "TidyCore.ReaderHelper",
+   "TidyCore.ReaderHelper.Answer",
+   "TidyCore.ReaderHelper.Answer.\ufffd\ufffd\u000f.CodingKeys"
+  ],
+  "ReadingGuard": [
+   "TidyCore.ReadingGuard"
+  ],
+  "Scoreboard": [
+   "TidyCore.Scoreboard.Golden",
+   "TidyCore.Scoreboard.Golden.\ufffd\ufffd\ufffdx\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd|\ufffd\t.CodingKeys",
+   "TidyCore.Scoreboard.Truth",
+   "TidyCore.Scoreboard.Truth.\t.CodingKeys",
+   "TidyCore.Scoreboard.Past",
+   "TidyCore.Scoreboard.Past.?.CodingKeys"
+  ],
+  "ScreenTop": [
+   "TidyCore.ScreenTop",
+   "TidyCore.ScreenTop.Kind"
+  ],
+  "SearchIndex": [
+   "TidyCore.SearchIndex",
+   "TidyCore.SearchIndex.Listed"
+  ],
+  "SearchQuery": [
+   "TidyCore.SearchQuery"
+  ],
+  "SpokenPiece": [
+   "TidyCore.SpokenPiece",
+   "TidyCore.SpokenPiece.?.CodingKeys",
+   "TidyCore.SpeechLanguages.Language"
+  ],
+  "Stopwatch": [
+   "TidyCore.Stopwatch"
+  ],
+  "Themes": [
+   "TidyCore.Theme",
+   "TidyCore.VideoKind",
+   "TidyCore.Duplicates.\u0002\u06b0\u0011.VideoLength"
+  ],
+  "Tidier": [
+   "TidyCore.Tidier",
+   "TidyCore.FirstAnswer",
+   "TidyCore.Tidier.Trace",
+   "TidyCore.Tidier.ModelAnswer",
+   "TidyCore.Tidier.ModelAnswer.?.CodingKeys",
+   "TidyCore.Tidier.Replay"
+  ],
+  "Translator": [
+   "TidyCore.Translator.Outcome",
+   "TidyCore.SoundReader.?.Hearing",
+   "TidyCore.FramePicker.Sample"
+  ],
+  "VideoReader": [
+   "TidyCore.VideoReader.FrameLook",
+   "TidyCore.VideoReader.?.Frame"
+  ],
+  "WorldWords": [
+   "TidyCore.WorldWords.Words"
+  ],
+  "ZipReader": [
+   "TidyCore.ZipReader.Entry",
+   "TidyCore.ZipReader"
+  ]
+ }
+}
