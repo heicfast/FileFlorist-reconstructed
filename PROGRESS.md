@@ -365,3 +365,63 @@ Field-name runs map 1:1 to source files. KEY FINDINGS:
 1. Get CI green on macos-26 (error inventory from run 39+)
 2. Use FF_FIELDS.json + FF_TYPE_ORDER.json to re-place types into original files
 3. Symbol-parity harness (CI dumps per-module .o symbols vs analysis/ffmain_demangled.txt)
+
+---
+
+## Session 7 (continued) — Structure parity achieved + evidence-driven file reconstruction
+
+### The string-pool file map (the session's key structural discovery)
+`__swift5_reflstr` is emitted per-.o in LINK ORDER, and SwiftPM links .o files in
+alphabetical source order per target. By parsing field-descriptor -> first-field-name
+addresses (scripts/reflstr_groups.py -> FF_TYPE_ORDER.json), every type's original
+file is derivable. KEY CORRECTIONS made from this evidence:
+- ModelJudge.swift holds Judgement + AnswerBook + the AI answer-shapes (AIPicture,
+  AIRecording, AIVideo, AIWrittenPicture, PictureAnswer) — NOT Models.swift
+- Models.swift is a mega-file: AIKind..AIVideoKind, FileCategory, FileFacts,
+  FileContent, Reason(+Kind), Soundscape, FileDescription, Proposal(+Source),
+  TidySettings (20 fields, +nested Timing/DateStyle/DatePosition/Separator), TidyError
+- Codes.swift = PrintedCode(+Kind) + TaxPack(+Period) + the Codes utility enum
+  (real: Codes.gstInvoice/upi/boardingPass/payloads(in: CGImageRef)/embeddedXML)
+- PhotoLook struct lives in BestShot.swift; the PhotoLooks CACHE class in PhotoLooks.swift
+- Tidy module: Vortex.swift holds FlightDeck/FlightView/CardTally/FlightLayer (not
+  "FlightDeck.swift"); Permissions.swift holds class MacPermissions; Pond.swift holds
+  class PondView; Paperwork.swift (Tidy) = DetailsCard + Reminders service;
+  SpendingView.swift holds Tidy.Payment; FolderView.swift holds Tidy.WhyLines;
+  AppModel.swift holds Tidy.SortedFile; HistoryEntry/HistoryStore live in Organizer.swift (!)
+- Case-less utility enums (Codes, Habits, Insights, Truth...) have no field
+  descriptors, so they ride along with their file's other types
+
+### Restructure executed (commit 792f358 + follow-ups)
+- Tree now matches the original exactly: 46 Tidy files + 75 TidyCore files (same names
+  as the .o lists) + 4 plugin/helper files = 125 .swift files
+- scripts/restructure.py re-filed every declaration; scripts/cleanup_pass.py handled
+  cross-module moves + import hygiene; within-file dedupe after appends
+- No declarations lost (verified by git-diff decl census: 440 -> 410 with all 30
+  accounted for as intentional moves/nesting/duplicate removal)
+
+### Four parallel reconstruction agents (Tasks E-a..E-d) filled the stub files
+- E-a naming chain: NamePicker/NameBuilder/NameQuality/NameDetails/NamePatterns/BasicNamer
+  (all evidence signatures honored; 22/22 behavioral checks pass per agent report)
+- E-b reading chain: Formats/Letterhead/TextClues/TitleBlock/PictureTitle/PictureWords/
+  CommandReader (regexes runtime-tested; flagged duplicate stubs which were removed)
+- E-c core misc: Truth/Versions/Fuzz/Part/Past/Habits(new)/Paperwork + Scoreboard
+  nesting fix (Golden/Truth/Past nested as evidenced; Fuzz makes byte-valid ZIP/PDFs)
+- E-d Tidy UI: Commands/Deadlines/FocusWatch/Mark/Notifier/Paperwork/PersonalContext/
+  PracticeFiles/WidgetFeed (exact statics: PracticeFiles.make/arrival, PersonalContext.
+  load(around:), WidgetFeed = AppModel.updateWidgets writing widget.json)
+- Their cross-file flags were fixed: duplicate CommandReader/PictureWords stubs removed,
+  Birthday -> OccasionContext.swift, withTimeout -> Tidier.swift, TidyError -> Models.swift
+
+### TidyApp/AppDelegate/WidgetFace/TidySettings corrected to field-level evidence
+- TidyApp = @main App with NSApplicationDelegateAdaptor + LazyState model + WindowGroup
+  (minWidth) + Settings + Commands; WidgetFace.swift = ground-truth WidgetSnapshot
+  {waiting, sortedToday, sortedThisWeek, comingUp:[Due{title,amount,date}]} + DueList/
+  PondFace/WidgetBloom/plumPetals; widgets' entry views now use the shared faces
+
+### CI saga
+- macos-26 runners exist (Xcode 26.6, MacOSX26.5 SDK!) but capacity is scarce: runs
+  39/40 got NO runner for 15 min and were auto-cancelled; run 41 DID get one
+- Run 41 failed only on Package.swift: `.defaultIsolation(.MainActor())` — the real
+  API is `.defaultIsolation(MainActor.self)` (parameter is MainActor.Type?) — fixed,
+  pushed (run 42 queued)
+- Probe workflow added to record available Xcodes per image
