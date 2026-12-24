@@ -114,6 +114,24 @@ jobs:
         open -a "File Florist" || true
         sleep 3
         screencapture -x screenshots/rebuilt-app-ui-3.png || true
+        # window-list diagnostics WHILE the app is alive
+        cat > /tmp/winlist.swift <<'SWIFT'
+        import CoreGraphics
+        import Foundation
+        let opts = CGWindowListOption(arrayLiteral: .optionOnScreenOnly, .excludeDesktopElements)
+        guard let list = CGWindowListCopyWindowInfo(opts, kCGNullWindowID) as? [[String: Any]] else { exit(0) }
+        for w in list {
+            let owner = w[kCGWindowOwnerName as String] as? String ?? "?"
+            if owner.contains("File Florist") || owner.contains("Tidy") || owner.contains("Florist") {
+                let bounds = w[kCGWindowBounds as String] as? [String: Any] ?? [:]
+                let title = w[kCGWindowName as String] as? String ?? "-"
+                let layer = w[kCGWindowLayer as String] ?? "?"
+                print("WIN owner=\(owner) bounds=\(bounds) layer=\(layer) title=\(title)")
+            }
+        }
+        print("total on-screen windows: \(list.count)")
+        SWIFT
+        swift /tmp/winlist.swift 2>&1 | tee screenshots/window-list.txt || true
         # smoke-test: process still alive after 20s = app is stable
         sleep 4
         if pgrep -f "/Applications/File Florist.app/Contents/MacOS/File Florist" >/dev/null; then
@@ -135,7 +153,6 @@ jobs:
           done
         done
         ls -la screenshots/crashes/ || true
-        # also theIPS crash log if present
         cp screenshots/rebuilt-stdout.txt screenshots/crashes/ 2>/dev/null || true
         ls screenshots/crashes/ | head -5 || true
 

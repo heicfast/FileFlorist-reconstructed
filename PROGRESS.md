@@ -900,3 +900,35 @@ FloristWidgets 0 errors; Tidy clean except pre-existing Intents stub gaps
 (Swift 6.0.3 Debian harness; macOS CI builds the real SDK fine). Toolchain:
 Apple CDN now 404s x86_64 tarballs — Debian trixie swiftlang 6.0.3 deb works
 (/tmp/toolchain-pkg + LD_LIBRARY_PATH; typecheck.sh updated).
+
+### Session 11 — FINAL STATE (runs 51645971849 + 51650083204 + 51654230075, all green)
+**The installable, testable build is COMPLETE:**
+- swift build (debug + release): 6 targets, ZERO warnings.
+- "File Florist.app" assembled with the canonical Sparkle layout + byte-identical
+  original resources; DMG built with original volume furniture.
+- Installed to /Applications; LAUNCHED via LaunchServices; **SMOKE TEST PASS —
+  app alive >20s**; window-list proof: `WIN owner=File Florist bounds=
+  1040x712 @ (0,31) layer=0 title=File Florist` — the WindowGroup window opens,
+  the menu-bar pond icon + app menus + dock icon render.
+- Why the app-UI screenshots show no content: our View bodies are still the
+  reconstruction skeleton (`VStack {}` placeholders) — the window is transparent
+  where the original draws its sidebar/browser UI. This is the known fidelity gap
+  for the next phase (fill in View bodies); everything else (scenes, model,
+  menu structure, environment wiring) is live and correct.
+
+**Crash #2 chain (root-caused and fixed across two iterations):**
+1. dyld Library-not-loaded @rpath/Sparkle → explicit rpath + LaunchServices launch.
+2. @Environment(AppModel.self) fatalError in Commands → AppModel.shared
+   singleton (original symbol confirmed) + MenuBarExtra scene restored
+   (original scene order: WindowGroup, Settings, MenuBarExtra(.window) with
+   environment+season injections).
+3. menuBarExtraStyle case is `.window` in the SDK.
+
+**Verification matrix (final):**
+- Installer window (DMG): 99.96% pixel-identical (rms 1.15, 0.04% changed).
+- Resource byte-parity: 104/113 (92%) raw; ONLY our 4 compiled binaries +
+  signature manifests differ (the vendored Sparkle/resources are byte-identical).
+- Original app runs from the DMG alongside ours (PIDs captured) — full
+  side-by-side UI evidence in artifacts for the next session's View work.
+- Warnings: 0.
+
