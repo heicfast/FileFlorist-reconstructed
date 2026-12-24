@@ -518,3 +518,79 @@ REMAINING ERROR CLASSES (for next session, in size order):
 Commit d2fbe83 pushed; CI run 51596382446 queued. Next session: check it, fix the next
 real-SDK gap (Tidy views are the big remaining compile surface), then release-build parity
 (swift build -c release) and symbol-dump diff vs original.
+
+## Session 10 (continued, Z.ai) — 2026-12-24 afternoon: disassembly-grade fixes + resource byte-parity
+
+### New tool: scripts/resolve_stubs.py (GOT-aware stub resolver)
+`bl` targets inside the original binary land in a stub region; each stub is
+`adrp x16, page; ldr x16, [x16, #off]; br x16`. The resolver maps the GOT slot
+to the imported symbol via analysis/FF_FIXUPS.json (`got` map). This turns
+call-site disassembly into *named API calls* — e.g. FinderMarks.removeComment
+→ `URL.path.getter` → `String.utf8CString` → `_removexattr` → `swift_release`.
+
+### FinderMarks: the ORIGINAL's exact xattr mechanics (from disasm)
+- `removeComment(from:)` = `removexattr(url.path, "com.apple.metadata:kMDItemFinderComment", 0)`
+  — the key constant sits in __cstring (adrp x1, #0x1006d1000+0x430 → verified byte-exact).
+- `tagEntries/comment` each do their OWN two-pass getxattr dance with **url.path**
+  (String→C conversion via String.utf8CString; NOT withUnsafeFileSystemRepresentation).
+  Size probe (`getxattr(path, key, nil, 0, 0, 0)`), `Data(count:)`, second getxattr into
+  the buffer (inline-vs-allocated Data representation branches), `read == size` else nil;
+  then PropertyListSerialization + `as? [String]` / `as? String` (swift_dynamicCast).
+- `setTagEntries(_:on:)`: entries empty → `removexattr(url.path, tagsKey, 0) == 0`;
+  else `PropertyListSerialization.data(fromPropertyList:entries, format:.binary, options:0)`
+  (objc_msgSend dataWithPropertyList:format:options:error: with format 0xc8) then
+  `setxattr(url.path, tagsKey, buf, count, 0, 0) == 0` via Data storage accessors.
+- `addComment(_:to:)` FIRST calls `comment(of:)` and short-circuits with `false` when
+  a (non-empty) comment exists; else binary-plist-encodes the text and setxattrs it.
+- KEY ARCHITECTURE FINDING: FinderMarks does NOT route through
+  `FileInspector.extendedAttribute` — that helper (with closure
+  `(UnsafePointer<Int8>?) -> Data?` = `URL.withUnsafeFileSystemRepresentation`) is a
+  SEPARATE code path (used by FileInspector.origins for kMDItemWhereFroms-style reads).
+  Evidence: tagEntries's specialized body materializes url.path + utf8CString inline;
+  a FileInspector call would show the fsRepresentation pattern instead.
+  → our FinderMarks keeps its own getxattr/setxattr/removexattr calls (merge kept ours).
+
+### SpeechReader confidence read — scope-accurate
+The original binary carries `protocol conformance descriptor for
+(extension in Speech):Foundation.AttributeScopes.SpeechAttributes.ConfidenceAttribute :
+Foundation.AttributedStringKey` → the source reads
+`run[AttributeScopes.SpeechAttributes.ConfidenceAttribute.self]` (SDK-real path;
+merged tree now uses this instead of the earlier module-level alias).
+
+### CI state
+- Runs 51596382446+ were cancelled (runner scarcity); merged tree (062f98f) queued as
+  run 51598652381 on macos-26/Xcode 26.6. Local typecheck: ALL 6 modules 0 errors.
+- Merged the parallel session's: @Generable enum AIRuleAction, non-throwing
+  SpeechTranscriber inits, Package.swift executableTarget for the two appex modules.
+
+### Resources — full byte-parity furniture committed (was a known gap)
+- `Resources/`: Info.plist (all keys: FFBuyURL, FFLicenceServer, SU* Sparkle keys,
+  file-florist:// scheme, NSServices sortWithTidy/smartRenameWithFlorist, 5 localizations,
+  permission strings incl. MSEDCL bill reminder example), AppIcon.icns, Assets.car (2.2 MB),
+  Confidence.mlmodelc + ConfidenceRules.mlmodelc + PaperKinds.mlmodelc (1.4 MB) +
+  PaperWorld.mlmodelc (= the site's "our own trained model… 14 kinds of paper"),
+  Metadata.appintents (extract.actionsdata + version.json), Localizable.strings for
+  en/ja/hi/es/de. All byte-identical to the original bundle.
+- `DmgFurniture/`: .DS_Store, .VolumeIcon.icns, .background/background.tiff (from the
+  decompiler.com zip's volume-04 tree — hdiutil can rebuild the DMG layout around them).
+- `Bundled/`: Sparkle.framework byte-identical + the two appex Info.plists
+  (FloristWidgets: widgetkit-extension, "The pond and what's coming up";
+  FloristBadges: FinderSync, "Blossoms on sorted files, and Smart Rename in the
+  right-click menu").
+- `scripts/bundle_app.sh` assembles "File Florist.app" from SwiftPM products +
+  vendored resources (renames the Tidy executable to "File Florist");
+  `scripts/bundle_dmg.sh` packs the DMG with furniture + Applications symlink.
+- DMG raw-image re-extraction tooling (scripts/extract_dmg.py fixed paths, new
+  scripts/hfs_walk.py pure-Python HFS+ catalog walker; volume furniture instead taken
+  from the decompiler.com zip because the catalog fork decodes oddly — documented).
+
+### Website context (fileflorist.com) mapped to source modules
+Feature list cross-links: MeaningSearch (search by meaning / "ask your files"),
+BestShot (best shots), Cleanup (installers/screenshots/untouched/large), PDFSplitter +
+ZipReader (receipts bundles, tax papers), CameraImport, HistoryDatabase (history/undo),
+Vortex/Island (the notch gold-glow "sorted" notice), Sounds (water-drop chimes),
+Seasons/LivingBranch (the living branch), Pond/WidgetFace (pond widgets),
+Pro/Licence (Dodo Payments, $9.99/1-Mac…), TidySettings date placement/separators
+("your naming style"), InsightsView/SpendingView (paper kinds + amounts seen),
+FloristBadges (gold plum blossom Finder badges), six languages read
+(en/ja/hi/mr/es/de — mr likely rides the hi classifier).

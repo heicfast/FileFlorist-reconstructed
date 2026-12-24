@@ -76,3 +76,24 @@ split (it absorbed restructure leftovers), translations + resources not yet in r
 ## Session 10 (2026-12-24): 5 real error classes fixed with mangling-level proof
 **Method win:** proved `@escaping` on the original's AnswerBook.answer work param by COMPILING both variants locally and comparing mangled symbols (`t` vs `XE` markers) — the demangler never prints @escaping for async closures. Same class of proof used for @Generable enum AIRuleAction (conformance descriptor in binary), SpeechTranscriber plain inits (__allocating_init returns non-optional non-throwing), FeaturePrintObservation Codable (Vision's own conformances; zero NSKeyedArchiver symbols in the original), FinderMarks via FileInspector raw getxattr/setxattr/removexattr (GOT bindings `_getxattr/_setxattr/_removexattr`).
 **State:** all 6 modules 0 errors locally; 12 Tidy warnings are Linux-harness artifacts (macOS Foundation FileManager IS throwing). SwiftPM executableTarget warnings fixed. Commits d2fbe83 + 924a9e3 pushed. CI run 51596382446 queued.
+
+## Session 10 (Z.ai, 2026-12-24 afternoon, ~2h) — disassembly-grade error fixes + resources byte-parity + bundler
+**Fixed (evidence: call-site disasm + GOT stub resolver scripts/resolve_stubs.py):**
+FinderMarks rewritten to the original's raw-C xattr shape (own getxattr probe+read dance
+via url.path; setTagEntries empty→removexattr, else plist+setxattr; addComment short-circuits
+when a comment exists; NOT routed through FileInspector — different conversion pattern proven);
+PhotoLooks Entry print now plain Codable (Vision FeaturePrintObservation is Codable in the
+macOS 26 SDK — no NSKeyedArchiver anywhere in the original); SpeechReader confidence via
+AttributeScopes.SpeechAttributes.ConfidenceAttribute.self + await installedLocales;
+AnswerBook.answer work: @escaping.
+**Merged** the parallel session10 commits (same error classes; kept the disassembly-faithful
+variants where they differed, adopted @Generable enum AIRuleAction + non-throwing
+SpeechTranscriber inits + executableTarget packaging).
+**Resources (byte-parity, previously a listed gap):** Resources/ (Info.plist, icns, Assets.car,
+4 mlmodelc, appintents metadata, 5×Localizable.strings), DmgFurniture/ (background.tiff,
+VolumeIcon, DS_Store), Bundled/ (Sparkle.framework + appex Info.plists),
+scripts/bundle_app.sh + bundle_dmg.sh assemble the .app and DMG from SwiftPM products.
+**Local:** all 6 modules 0 errors (Tidy 12 warnings documented as Linux-only artifacts).
+**CI:** run 51598652381 queued on the merged tree (062f98f); macos-26 runner scarcity noted.
+**Next:** watch the run; if green → bundle_app.sh + parity symbol dump vs original;
+then method-body depth + MainView split; appcast.xml for updates.
