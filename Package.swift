@@ -20,9 +20,13 @@ let package = Package(
             path: "Sources/TidyCore",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        .binaryTarget(
+            name: "Sparkle",
+            path: "Bundled/Sparkle.framework"
+        ),
         .target(
             name: "Tidy",
-            dependencies: ["TidyCore", "FloristWidgetFace"],
+            dependencies: ["TidyCore", "FloristWidgetFace", "Sparkle"],
             path: "Sources/Tidy",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
