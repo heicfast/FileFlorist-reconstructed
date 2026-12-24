@@ -689,3 +689,34 @@ remaining local WMO noise is stub-gap only (NSPanel etc. exist on real macOS).
   original bundle.
 - Local final: TidyCore 0/0, Tidy 0e/15w, FloristWidgetFace 0/0, FloristWidgets 0/0,
   FloristBadges 0/0, FloristReader 0/0.
+
+### Session 11 (Z.ai) — CI → installable, testable, screenshot-verified build
+- Closed the LAST real build error: SwiftPM 6.2 rejects a bare `.framework` directory
+  as binaryTarget ("valid extensions: artifactbundle, xcframework, zip"). Built a proper
+  `Bundled/Sparkle.xcframework/` (XFWK Info.plist + macos-arm64/ + the byte-identical
+  original framework moved inside) and pointed Package.swift at it. No symlinks needed
+  (flat framework layout inside the xcframework works for SwiftPM + the Clang importer).
+- Per admin instruction, reworked CI governance: `mac-build.yml` is now
+  **workflow_dispatch ONLY** (push auto-trigger removed — no more queue pile-up);
+  scripts/ci_monitor.sh implements the 5-minute queue cap locally: dispatch → poll →
+  if queued > 300s: cancel + re-dispatch (up to 4 attempts).
+- New CI pipeline steps (installable + testable build, per admin request):
+  1. Install "File Florist.app" into /Applications.
+  2. Launch it; 12s settle; `screencapture -x` UI shots (2 + desktop jpg); 20s
+     process-alive smoke test → screenshots/smoke-test.txt.
+  3. Mount ORIGINAL DMG, open volume in Finder, screencapture the installer window;
+     extract the original app to /tmp/origapp for comparison.
+  4. Mount REBUILT DMG, open volume, screencapture.
+  5. Launch ORIGINAL app (`open -n`), screencapture its UI.
+  6. compare_screens.py (.github/scripts/): original-vs-rebuilt pixel metrics
+     (RMS diff, changed-pixel %, diff bbox) + side-by-side composites + amplified
+     diff heatmaps → verification/ artifact.
+  7. resource_audit.sh: SHA-256 tree audit original-vs-rebuilt app bundles — every
+     vendored resource must be byte-identical; only our compiled binaries differ.
+  8. Artifacts: ui-screenshots, verification-evidence, build-log+warnings,
+     parity-symbols, app-bundle (.app + DMG, 14-day retention).
+  9. Warnings inventory step (zero-warning goal) — grep of build.log.
+- bundle_app.sh fixed: Frameworks/ mkdir was missing (cp would fail) + updated to the
+  xcframework path.
+- Committed a0f24ce. Push no longer triggers runs (verified: no run created for a0f24ce).
+  Dispatched run 51620757653 with the queue monitor running.
