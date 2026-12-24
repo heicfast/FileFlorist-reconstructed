@@ -11,7 +11,7 @@ extension AppModel {
     /// what's coming up — write it where the extension reads it, and reload the
     /// timelines. The snapshot lands in ~/Library/Application Support/Tidy/widget.json.
     func updateWidgets() {
-        let recent = profile.history.newest(500)
+        let recent = profile.history.database?.newest(500) ?? []
         let snapshot = WidgetSnapshot(
             waiting: decks.values.reduce(0) { count, deck in count + deck.waiting.count },
             sortedToday: recent.filter { Calendar.current.isDateInToday($0.date) }.count,

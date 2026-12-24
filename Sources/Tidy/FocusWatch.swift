@@ -12,7 +12,7 @@ enum FocusWatch {
     /// Is a Focus (or Do Not Disturb) on right now? Only true if we're allowed to know.
     static var isOn: Bool {
         INFocusStatusCenter.default.authorizationStatus == .authorized
-            && (INFocusStatusCenter.default.focusStatus?.isFocused == true)
+            && INFocusStatusCenter.default.focusStatus.isFocused == true
     }
 
     /// Should the app keep quiet — pop-ups, sounds — for now?
@@ -25,7 +25,7 @@ enum FocusWatch {
     /// INFocusStatusAuthorizationStatus callback; `isOn` reads it live from then on.
     static func ask() {
         INFocusStatusCenter.default.requestAuthorization { (_ status: INFocusStatusAuthorizationStatus) in
-            focused = status == .authorized && (INFocusStatusCenter.default.focusStatus?.isFocused == true)
+            focused = status == .authorized && INFocusStatusCenter.default.focusStatus.isFocused == true
         }
     }
 }

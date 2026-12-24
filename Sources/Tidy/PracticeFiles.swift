@@ -1,5 +1,7 @@
 import SwiftUI
+import AppKit
 import CoreGraphics
+import CoreText
 import ImageIO
 import TidyCore
 
@@ -118,7 +120,7 @@ enum PracticeFiles {
         var page = CGRect(x: 0, y: 0, width: 595, height: 842)
         guard let context = CGContext(url as CFURL, mediaBox: &page, nil) else { return }
         context.beginPDFPage(nil)
-        draw(lines, size: page.size, font: 11, in: context)
+        try draw(lines, size: page.size, font: 11, in: context)
         context.endPDFPage()
         context.closePDF()
     }
@@ -131,16 +133,19 @@ enum PracticeFiles {
                                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.setFillColor(CGColor(gray: 0.96, alpha: 1))
         context.fill(CGRect(origin: .zero, size: size))
-        draw(lines, size: size, font: 14, in: context)
+        try? draw(lines, size: size, font: 14, in: context)
         return context.makeImage()!
     }
 
-    /// Write the lines onto the page, top down.
-    private static func draw(_ lines: [String], size: CGSize, font: CGFloat, in context: CGContext) {
+    /// Write the lines onto the page, top down. (CoreText, per the original's
+    /// imports: _CTLineCreateWithAttributedString + _CTLineDraw + _CTLineGetTypographicBounds.)
+    private static func draw(_ lines: [String], size: CGSize, font: CGFloat, in context: CGContext) throws {
         context.textPosition = CGPoint(x: 40, y: size.height - 40)
         for line in lines {
-            let bytes = line.utf8.count
-            line.withCString { context.showText(string: $0, length: bytes) }
+            let attributed = NSAttributedString(string: line, attributes: [
+                .font: NSFont.systemFont(ofSize: font)
+            ])
+            CTLineDraw(CTLineCreateWithAttributedString(attributed), context)
             context.textPosition = CGPoint(x: 40, y: context.textPosition.y - font * 1.7)
         }
     }
@@ -158,9 +163,18 @@ enum PracticeFiles {
         try Data(notes.utf8).write(to: url, options: .atomic)
     }
 
-    /// Set a bit of metadata on a file, the way downloads and screenshots carry theirs.
+    /// Set a bit of metadata on a file, the way downloads and screenshots carry
+    /// theirs — as extended attributes (the binary imports _setxattr; kMDItem
+    /// where-froms / screen-capture markers are xattrs, plist-encoded).
     private static func attribute(_ name: String, _ value: Any, on url: URL) {
-        try? url.setResourceValue(value, forKey: URLResourceKey(name))
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: value, format: .binary) else { return }
+        _ = url.path.withCString { path in
+            name.withCString { key in
+                data.withUnsafeBytes { bytes in
+                    setxattr(path, key, bytes.baseAddress, data.count, 0, 0)
+                }
+            }
+        }
     }
 
     /// Save a picture of the lines as an image file.

@@ -36,7 +36,7 @@ enum PersonalContext {
 
     /// Load the events and birthdays around the given occasions.
     static func load(around occasions: [Occasion]) async -> Snapshot {
-        await Task.detached(priority: .utility) { () -> Snapshot in
+        await Task.detached(priority: .utility) { () async -> Snapshot in
             var snapshot = Snapshot()
             guard !occasions.isEmpty else { return snapshot }
 

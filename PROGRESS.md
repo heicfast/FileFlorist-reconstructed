@@ -720,3 +720,44 @@ remaining local WMO noise is stub-gap only (NSPanel etc. exist on real macOS).
   xcframework path.
 - Committed a0f24ce. Push no longer triggers runs (verified: no run created for a0f24ce).
   Dispatched run 51620757653 with the queue monitor running.
+
+### Session 11 — evidence log (2): the final 15 compile errors, closed with disassembly
+Run 51621924256 (a269451) FAILED with 15 unique errors in Tidy — all reconstruction
+API-shape errors masked until now by the Linux harness stubs. All closed with evidence:
+
+**Commands.swift placements — locked by a NEW tool (scripts/stub_calls.py):**
+resolved the original binary's `__stubs` entries to GOT slots for the imported
+`SwiftUI.CommandGroupPlacement.{appInfo,help,undoRedo}` getters and both
+`CommandGroup.init(after:)` / `init(replacing:)` inits, then scanned `__text` for
+their `bl` call sites. Call order inside the CommandsBuilder closure (~0x1002f0000):
+  0x1002f0018 PLACEMENT.appInfo    → 0x1002f0060 init(after:)     [group 1]
+  0x1002f0068 PLACEMENT.help       → 0x1002f00cc init(replacing:)  [group 2]
+  0x1002f00d4 PLACEMENT.undoRedo   → 0x1002f0168 init(after:)     [group 3]
+→ original source: `CommandGroup(after: .appInfo){CheckForUpdatesButton()}`,
+  `CommandGroup(replacing: .help){Open File Florist / Divider / Website / Email}`,
+  `CommandGroup(after: .undoRedo){Put Back Where It Was}`. (replacing .help means the
+  app menu's Help slot IS the website/support links group — a real design decision.)
+  Cross-link: closure #2's TupleView is plain (Button, Divider, Button, Button) →
+  the "Open File Florist" button has NO keyboardShortcut (removed ours).
+  NOTE for parity: the original CommandMenu content (closure #4 tuple) shows ALL 7
+  buttons keyboardShortcut-modified + 3 dividers — our menu has only 1 shortcut so
+  far; key bindings still to recover from rodata (follow-up item).
+
+**Other fixes:**
+- SmartRename: `So7NSPanelCSg` was the mangled `Optional<NSPanel>` leaked verbatim
+  into source → `NSPanel?`.
+- FocusWatch: `INFocusStatusCenter.default.focusStatus` is Optional in this SDK →
+  `focusStatus?.isFocused == true` (2 sites).
+- Intents: `@AppShortcutsBuilder` attribute missing on `appShortcuts` (single
+  AppShortcut without array literal).
+- Island: `NSWorkspace.shared.activate` → `NSApp.activate(ignoringOtherApps: true)`.
+- Tour: KoiMark.width was String → CGFloat (TidyApp passes Int 14).
+- WidgetFeed: `history.newest(500)` → `profile.history.newest(500)` (newest is on
+  HistoryStore; AppModel.history is the [HistoryEntry] array).
+- PersonalContext:39 "failed to produce diagnostic" compiler crash — root cause:
+  `guard let month = birthday.month` on non-optional Int (NSDateComponents.month
+  is Int on real Foundation; Linux harness stubs had it optional). Fixed with
+  `guard let birthday = contact.birthday, birthday.month > 0, birthday.day > 0`.
+- PracticeFiles: `context.showText(line)` → `showText(string:length:)` via
+  withCString + utf8.count; `setResourceValue(value, forKey: URLResourceKey(name))`;
+  `CGImageDestinationCreateWithURL(..., nil)` 4th arg.
