@@ -96,12 +96,6 @@ extension URL {
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
 }
-@_silgen_name("getxattr_shim") func _getxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int
-@_silgen_name("setxattr_shim") func _setxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32
-@_silgen_name("removexattr_shim") func _removexattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ o: UInt32) -> Int32
-func getxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int { _getxattr(p, n, v, l, u, o) }
-func setxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32 { _setxattr(p, n, v, l, u, o) }
-func removexattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ o: UInt32) -> Int32 { _removexattr(p, n, o) }
 SHIM
 
 # 4. build in-repo dependency modules first (same transforms)
@@ -162,12 +156,6 @@ extension URL {
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
 }
-@_silgen_name("getxattr_shim") func _getxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int
-@_silgen_name("setxattr_shim") func _setxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32
-@_silgen_name("removexattr_shim") func _removexattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ o: UInt32) -> Int32
-func getxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int { _getxattr(p, n, v, l, u, o) }
-func setxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32 { _setxattr(p, n, v, l, u, o) }
-func removexattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ o: UInt32) -> Int32 { _removexattr(p, n, o) }
 SHIM
     fi
     "$SWIFT/swiftc" -emit-module -module-name "$dep" -swift-version 5 \
