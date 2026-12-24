@@ -86,7 +86,7 @@ public enum SpeechReader {
             let collecting = Task {
                 for try await result in transcriber.results {
                     for run in result.text.runs {
-                        if let confidence = run[\.speech.confidence] {
+                        if let confidence = run[AttributeScopes.SpeechAttributes.ConfidenceAttribute.self] {
                             confidences.append(confidence)
                         }
                     }
@@ -139,7 +139,7 @@ public enum SpeechReader {
     /// Bring a transcriber up in a locale, waiting for its assets to be ready.
     static func prepare(_ locale: Locale, _ transcriber: SpeechTranscriber) async -> Bool {
         guard await SpeechTranscriber.supportedLocale(equivalentTo: locale) != nil else { return false }
-        while SpeechTranscriber.installedLocales.contains(where: { $0.identifier == locale.identifier }) == false {
+        while await SpeechTranscriber.installedLocales.contains(where: { $0.identifier == locale.identifier }) == false {
             guard let request = try? await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else { return false }
             do { try await request.downloadAndInstall() } catch { return false }
         }

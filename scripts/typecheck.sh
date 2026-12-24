@@ -12,10 +12,11 @@
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
 export LD_LIBRARY_PATH=/tmp/lib
-SWIFT=/tmp/toolchain/usr/bin
-STUBS=/home/z/my-project/stubs
+SWIFT=${SWIFTBIN:-/tmp/toolchain/usr/bin}
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+STUBS="$REPO/stubs"
 BUILD=/tmp/stubbuild
-PROJ=/home/z/my-project
+PROJ="$REPO"
 MOD=${1:-TidyCore}
 mkdir -p "$BUILD"
 
@@ -48,7 +49,6 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'[ \t]*@Guide\([^)]*\)[ \t]*\n', '', text)
     text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
-    text = text.replace('run[\\.speech.confidence]', 'run[SpeechConfidenceAttribute.self]')
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
     text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+', r'var \1: \2{ get { fatalError() } set { } }', text)
     # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
@@ -86,13 +86,16 @@ final class FFMemoryPressureWatch {}
 extension URL {
     public func setResourceValue(_ value: Any?, forKey key: String) throws {}
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
-    public func extendedAttribute(forName name: String) throws -> Data { Data() }
-    public func setExtendedAttribute(data: Data, forName name: String) throws {}
-    public func removeExtendedAttribute(forName name: String) throws {}
 }
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
 }
+@_silgen_name("getxattr_shim") func _getxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int
+@_silgen_name("setxattr_shim") func _setxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32
+@_silgen_name("removexattr_shim") func _removexattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ o: UInt32) -> Int32
+func getxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int { _getxattr(p, n, v, l, u, o) }
+func setxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32 { _setxattr(p, n, v, l, u, o) }
+func removexattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ o: UInt32) -> Int32 { _removexattr(p, n, o) }
 SHIM
 
 # 4. build in-repo dependency modules first (same transforms)
@@ -115,7 +118,6 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'[ 	]*@Guide\([^)]*\)[ 	]*\n', '', text)
     text = re.sub(r'([ 	]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
-    text = text.replace('run[\\.speech.confidence]', 'run[SpeechConfidenceAttribute.self]')
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
     text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+', r'var \1: \2{ get { fatalError() } set { } }', text)
     # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
@@ -144,13 +146,16 @@ final class FFMemoryPressureWatch {}
 extension URL {
     public func setResourceValue(_ value: Any?, forKey key: String) throws {}
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
-    public func extendedAttribute(forName name: String) throws -> Data { Data() }
-    public func setExtendedAttribute(data: Data, forName name: String) throws {}
-    public func removeExtendedAttribute(forName name: String) throws {}
 }
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
 }
+@_silgen_name("getxattr_shim") func _getxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int
+@_silgen_name("setxattr_shim") func _setxattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32
+@_silgen_name("removexattr_shim") func _removexattr(_ p: UnsafePointer<CChar>?, _ n: UnsafePointer<CChar>?, _ o: UInt32) -> Int32
+func getxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeMutableRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int { _getxattr(p, n, v, l, u, o) }
+func setxattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ v: UnsafeRawPointer?, _ l: Int, _ u: UInt32, _ o: UInt32) -> Int32 { _setxattr(p, n, v, l, u, o) }
+func removexattr(_ p: UnsafePointer<CChar>, _ n: UnsafePointer<CChar>, _ o: UInt32) -> Int32 { _removexattr(p, n, o) }
 SHIM
     fi
     "$SWIFT/swiftc" -emit-module -module-name "$dep" -swift-version 5 \

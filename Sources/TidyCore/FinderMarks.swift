@@ -1,9 +1,17 @@
 import Foundation
-import UniformTypeIdentifiers
 
 // TidyCore/FinderMarks.swift — Finder tags (OpenMeta-style extended attributes),
 // the way the badges extension reads them.
-// Evidence: demangled symbols — addTag(_:to:)->Bool, removeTag(_:from:)->(),
+// Evidence (disassembly of the original, session 10):
+//   tagEntries/comment: getxattr(url.path, key, nil, 0, 0, 0) probe ->
+//   Data(count:) -> second getxattr into the buffer -> binary-plist decode;
+//   setTagEntries: empty -> removexattr(url.path, tagsKey, 0) == 0, else
+//   PropertyListSerialization.data(fromPropertyList:entries, format:.binary,
+//   options:0) -> setxattr(url.path, tagsKey, buf, count, 0, 0) == 0;
+//   removeComment: removexattr(url.path, commentKey, 0);
+//   addComment: reads existing comment first (short-circuits when present),
+//   then binary-plist encodes the text and setxattrs it.
+// Public API from demangled symbols — addTag(_:to:)->Bool, removeTag(_:from:)->(),
 // addComment(_:to:)->Bool, removeComment(from:)->(), comment(of:)->String?,
 // tags(of:)->[String], private tagEntries(of:)/setTagEntries(_:on:)->Bool.
 
@@ -20,8 +28,9 @@ public enum FinderMarks {
 
     /// The Finder comment on a file, if any.
     public static func comment(of url: URL) -> String? {
-        guard let data = try? url.extendedAttribute(forName: commentKey) else { return nil }
-        return decodeBinaryplist(data)
+        guard let data = readAttribute(commentKey, of: url),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) else { return nil }
+        return plist as? String
     }
 
     /// Give a file a tag. Returns false if the file couldn't be written.
@@ -41,48 +50,47 @@ public enum FinderMarks {
 
     /// Set the Finder comment on a file.
     public static func addComment(_ text: String, to url: URL) -> Bool {
-        let data = encodeBinaryPlist(text)
-        do {
-            try url.setExtendedAttribute(data: data, forName: commentKey)
-            return true
-        } catch {
-            return false
+        if let existing = comment(of: url), !existing.isEmpty { return false }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: text,
+                                                             format: .binary, options: 0) else { return false }
+        return data.withUnsafeBytes { buffer in
+            setxattr(url.path, commentKey, buffer.baseAddress, buffer.count, 0, 0) == 0
         }
     }
 
     /// Take the Finder comment off a file.
     public static func removeComment(from url: URL) {
-        try? url.removeExtendedAttribute(forName: commentKey)
+        _ = removexattr(url.path, commentKey, 0)
     }
 
     // MARK: - The raw entries, in Finder's own binary-plist shape.
 
     static func tagEntries(of url: URL) -> [String] {
-        guard let data = try? url.extendedAttribute(forName: tagsKey),
+        guard let data = readAttribute(tagsKey, of: url),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil),
               let names = plist as? [String] else { return [] }
         return names
     }
 
     static func setTagEntries(_ entries: [String], on url: URL) -> Bool {
-        let data = (try? PropertyListSerialization.data(fromPropertyList: entries,
-                                                        format: .binary, options: 0)) ?? Data()
-        do {
-            try url.setExtendedAttribute(data: data, forName: tagsKey)
-            return true
-        } catch {
-            return false
+        if entries.isEmpty { return removexattr(url.path, tagsKey, 0) == 0 }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: entries,
+                                                             format: .binary, options: 0) else { return false }
+        return data.withUnsafeBytes { buffer in
+            setxattr(url.path, tagsKey, buffer.baseAddress, buffer.count, 0, 0) == 0
         }
     }
 
-    static func decodeBinaryplist(_ data: Data) -> String? {
-        guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) else {
-            return nil
+    /// Reads one extended attribute off a file, in two passes the way the
+    /// original does: a size probe, then the read itself.
+    static func readAttribute(_ key: String, of url: URL) -> Data? {
+        let size = getxattr(url.path, key, nil, 0, 0, 0)
+        guard size > 0 else { return nil }
+        var data = Data(count: size)
+        let read = data.withUnsafeMutableBytes { buffer in
+            getxattr(url.path, key, buffer.baseAddress, size, 0, 0)
         }
-        return plist as? String
-    }
-
-    static func encodeBinaryPlist(_ text: String) -> Data {
-        (try? PropertyListSerialization.data(fromPropertyList: text, format: .binary, options: 0)) ?? Data()
+        guard read == size else { return nil }
+        return data
     }
 }

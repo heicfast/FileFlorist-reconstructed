@@ -32,8 +32,8 @@ public struct SpeechTranscriber: SpeechModule {
     }
     public var results: ResultsSequence { fatalError() }
     public static var isAvailable: Bool { fatalError() }
-    public static var installedLocales: [Locale] { fatalError() }
-    public static var supportedLocales: [Locale] { fatalError() }
+    public static var installedLocales: [Locale] { get async { fatalError() } }  // async getter on macOS 26
+    public static var supportedLocales: [Locale] { get async { fatalError() } }
     public static func supportedLocale(equivalentTo locale: Locale) async -> Locale? { fatalError() }
 }
 
@@ -70,14 +70,14 @@ public struct AssetInventory {
 }
 
 // The confidence attribute on transcribed runs (AttributeScopes.SpeechAttributes).
+// Real SDK name: AttributeScopes.SpeechAttributes.ConfidenceAttribute.
 extension AttributeScopes {
     public struct SpeechAttributes: AttributeScope {
-        public let confidence: SpeechConfidenceAttribute
+        public let confidence: ConfidenceAttribute
+        public struct ConfidenceAttribute: AttributedStringKey {
+            public typealias Value = Double
+            public static var name: String { "confidence" }
+        }
     }
     public var speech: SpeechAttributes.Type { SpeechAttributes.self }
-}
-
-public struct SpeechConfidenceAttribute: AttributedStringKey {
-    public typealias Value = Double
-    public static var name: String { "confidence" }
 }
