@@ -1,68 +1,57 @@
 import Foundation
-import AVFoundation
-import CoreImage
-import CoreLocation
-import FoundationModels
-import ImageIO
-import UniformTypeIdentifiers
-import Vision
 
-// TidyCore/AppleIntelligence.swift — the on-device model: is it there, and what it's asked
-// TidyCore/FileQuestions.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// TidyCore/VideoReader.swift — what a video shows, says, and where it was taken
+// TidyCore/FileQuestions.swift — asking a question, answered from the files themselves.
+// Evidence: __swift5_fieldmd (FileQuestions.Source{url,text}, FileQuestions.Answer{text,
+// sources:[URL]}; Streamed enum + Streamed.Progress class) + demangled symbols:
+//   static FileQuestions.ask(_: String, in: [URL]) async -> Answer
+//   static FileQuestions.ask(_: String, among: [SearchItem], meaning: MeaningSearch) async -> Answer
 
-public struct Answer: Codable, Equatable, Sendable {
-    public let unasked: String
-    public let asking: String
-    public let allowed: String
-    public let some: String
-    public let refused: String
-    public let unavailable: String
-    public let valid: Bool
-    public let text: String
-    public let sources: [Foundation.URL]
-    public let id: Int
-    public let lines: [String]?
-    public let heights: [Double]?
-    public let tops: [Double]?
-    public let lefts: [Double]?
-    public let rights: [Double]?
-    public let confidence: Double?
-    public let error: String?
-    public init() { }
+public enum FileQuestions {
+
+    /// One place an answer can come from: a file, or text that was read out of one.
+    public struct Source: Equatable, Sendable {
+        public let url: URL?
+        public let text: String
+
+        public init(url: URL? = nil, text: String) {
+            self.url = url
+            self.text = text
+        }
+    }
+
+    /// The answer to one question, with the files it came from.
+    public struct Answer: Equatable, Sendable {
+        public var text: String
+        public var sources: [URL]
+
+        public init(text: String, sources: [URL] = []) {
+            self.text = text
+            self.sources = sources
+        }
+    }
+
+    /// Ask a plain-language question about the given files.
+    public static func ask(_ question: String, in files: [URL]) async -> Answer {
+        Answer(text: "", sources: [])
+    }
+
+    /// Ask using the search index, where the words were already found.
+    public static func ask(_ question: String, among items: [SearchItem],
+                           meaning: MeaningSearch) async -> Answer {
+        Answer(text: "", sources: [])
+    }
 }
 
-public enum Source: String, Codable, CaseIterable, Sendable {
-    case url
-    case text
-    case appleIntelligence
-    case basicRules
-    case unchanged
-}
+/// An answer that arrives in pieces.
+public enum Streamed {
 
-struct AIOutline {
-    @Guide(description: "A title for the whole set of points")
-    let title: String
-    @Guide(description: "The points, each one line, in order")
-    let parts: [String]
-}
+    /// One piece in flight, and the lock that keeps it whole.
+    public final class Progress: @unchecked Sendable {
+        let lock = NSLock()
+        var value: String?
+        var updated = ContinuousClock.now
+        var done = false
 
-struct AISummary {
-    @Guide(description: "The points worth saying, each one line")
-    let points: [String]
-}
-
-struct AIAnswer {
-    @Guide(description: "The answer, in plain words, a sentence or two")
-    let answer: String
-    @Guide(description: "The numbers of the files, in the order they were listed, that the answer comes from")
-    let files: [Int]
-}
-
-public enum FileQuestions { /* members from spec */ }
-
-public struct Streamed {
-    public var start: Double
-    public var text: String
+        public init() {}
+    }
 }

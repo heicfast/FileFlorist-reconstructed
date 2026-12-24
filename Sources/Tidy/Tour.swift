@@ -26,8 +26,8 @@ struct TourCard: View {
     let stop: TourStop
     let done: Bool
     init(stop: TourStop, done: Bool) {
-        stop = stop
-        done = done
+        self.stop = stop
+        self.done = done
     }
     var body: some View {
         VStack { }
@@ -38,8 +38,8 @@ struct KoiMark: View {
     let width: String
     let swims: Bool
     init(width: String, swims: Bool) {
-        width = width
-        swims = swims
+        self.width = width
+        self.swims = swims
     }
     var body: some View {
         VStack { }

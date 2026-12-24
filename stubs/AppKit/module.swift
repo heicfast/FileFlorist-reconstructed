@@ -45,6 +45,8 @@ public class NSView {
 public class NSImage {
     public init?(contentsOf url: URL) { nil }
     public init?(cgImage: CGImage, size: CGSize) { nil }
+    public convenience init(size: NSSize) { self.init() }
+    public convenience init(cgImage: CGImage, size: NSSize) { self.init() }
     public var size: CGSize { get { fatalError() } set { fatalError() } }
     public func cgImage(forProposedRect: UnsafeMutablePointer<CGRect>?, context: UnsafeMutableRawPointer?, hints: [NSImageRep.Hint: Any]?) -> CGImage? { nil }
     public func lockFocus() {}
@@ -70,6 +72,7 @@ public class NSPasteboard {
     }
 }
 public class NSWorkspace {
+    public func activate(ignoringOtherApps: Bool) {}
     public static let shared = NSWorkspace()
     public func open(_ url: URL) {}
     public func activateFileViewerSelecting(_ urls: [URL]) {}
@@ -85,3 +88,53 @@ public class NSLayoutConstraint {
 }
 public class NSClickGestureRecognizer {}
 public let NSApp = NSApplication.shared
+
+public class NSWindow {
+    public struct StyleMask: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
+        public static let borderless = StyleMask(rawValue: 1)
+        public static let titled = StyleMask(rawValue: 2)
+        public static let nonactivatingPanel = StyleMask(rawValue: 64) }
+    public struct BackingStoreType { public static let buffered = BackingStoreType() }
+    public init() {}
+    public var isOpaque: Bool { get { false } set { } }
+    public var backgroundColor: Any? { get { nil } set { } }
+    public var ignoresMouseEvents: Bool { get { false } set { } }
+    public var hasShadow: Bool { get { false } set { } }
+    public var contentView: Any? { get { nil } set { } }
+    public func makeKeyAndOrderFront(_ sender: Any?) {}
+    public func orderFrontRegardless() {}
+    public func orderOut(_ sender: Any?) {}
+    public func close() {}
+}
+public class NSPanel: NSWindow {
+    public init(contentRect: CGRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) { super.init() }
+    public var isFloatingPanel: Bool { get { false } set { } }
+    public var level: Int { get { 0 } set { } }
+    public var collectionBehavior: Int { get { 0 } set { } }
+    public override func orderFrontRegardless() {}
+}
+
+public class NSColor {
+    public static let systemPink = NSColor()
+    public static let systemYellow = NSColor()
+    public static let systemRed = NSColor()
+    public static let systemGreen = NSColor()
+    public static let systemBlue = NSColor()
+    public static let controlAccentColor = NSColor()
+    public init() {}
+    public func setFill() {}
+    public func setStroke() {}
+}
+public struct NSSize { public var width: CGFloat, height: CGFloat; public init(width: CGFloat, height: CGFloat) { self.width = width; self.height = height } }
+public struct NSRect { public var origin: CGPoint, size: NSSize; public init(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) { origin = CGPoint(x: x, y: y); size = NSSize(width: width, height: height) } }
+public class NSBezierPath {
+    public init() {}
+    public init(ovalIn rect: NSRect) {}
+    public func appendOval(in rect: NSRect) {}
+    public func transform(using transform: AffineTransform) {}
+    public func fill() {}
+    public func stroke() {}
+    public func move(to point: CGPoint) {}
+    public func line(to point: CGPoint) {}
+    public func close() {}
+}

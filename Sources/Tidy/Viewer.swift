@@ -11,8 +11,8 @@ struct FileView: View {
     let url: URL
     let at: Double?
     init(url: URL, at: Double?) {
-        url = url
-        at = at
+        self.url = url
+        self.at = at
     }
     var body: some View {
         VStack { }
@@ -22,14 +22,14 @@ struct FileView: View {
 struct PDFPages: Equatable {
     let url: URL
     init(url: URL) {
-        url = url
+        self.url = url
     }
 }
 
 struct PhotoView: View {
     let url: URL
     init(url: URL) {
-        url = url
+        self.url = url
     }
     var body: some View {
         VStack { }
@@ -38,19 +38,19 @@ struct PhotoView: View {
 
 struct Previewing: Equatable {
     let url: URL
-    let among: String
+    let among: [URL]
     let at: Double?
-    init(url: URL, among: String, at: Double?) {
-        url = url
-        among = among
-        at = at
+    init(url: URL, among: [URL], at: Double?) {
+        self.url = url
+        self.among = among
+        self.at = at
     }
 }
 
 struct QuickLookView: View {
     let url: URL
     init(url: URL) {
-        url = url
+        self.url = url
     }
     var body: some View {
         VStack { }
@@ -60,7 +60,7 @@ struct QuickLookView: View {
 struct ViewerOverlay: View {
     let shown: Previewing
     init(shown: Previewing) {
-        shown = shown
+        self.shown = shown
     }
     var body: some View {
         VStack { }

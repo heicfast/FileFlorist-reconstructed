@@ -14,62 +14,48 @@ struct Batch: Equatable {
     let date: Date
     let entries: String
     init(id: UUID, date: Date, entries: String) {
-        id = id
-        date = date
-        entries = entries
+        self.id = id
+        self.date = date
+        self.entries = entries
     }
 }
 
 struct Column: Equatable {
     let date: Date
     let value: Double
-    init(date: Date, value: Double) {
-        date = date
-        value = value
-    }
 }
 
 struct MiniFigure: Equatable {
     let value: String
     let label: String
-    init(value: String, label: String) {
-        value = value
-        label = label
-    }
 }
 
-struct ColumnChart: Equatable {
-    let columns: String
-    let unit: String
-    let emphasised: String
-    let describe: SSSdc
-    let height: String
-    let level: Sd5value_SS5labeltSg
-    let axisFormat: String
-    init(columns: String, unit: String, emphasised: String, describe: SSSdc, height: String, level: Sd5value_SS5labeltSg, axisFormat: String) {
-        columns = columns
-        unit = unit
-        emphasised = emphasised
-        describe = describe
-        height = height
-        level = level
-        axisFormat = axisFormat
-    }
+struct ColumnChart: View {
+    let columns: [Column]
+    let unit: Calendar.Component
+    let emphasised: Date?
+    let describe: (Double) -> String
+    let height: CGFloat
+    var level: (value: Double, label: String)?
+    var axisFormat: Date.FormatStyle
+    @State private var pointed: String?
+
+    var body: some View { EmptyView() }
 }
 
 struct Monogram: Equatable {
     let name: String
     let size: String
     init(name: String, size: String) {
-        name = name
-        size = size
+        self.name = name
+        self.size = size
     }
 }
 
 struct RankBar: View {
     let fraction: Double
     init(fraction: Double) {
-        fraction = fraction
+        self.fraction = fraction
     }
     var body: some View {
         VStack { }
@@ -79,7 +65,7 @@ struct RankBar: View {
 struct RowRule: View {
     let inset: String
     init(inset: String) {
-        inset = inset
+        self.inset = inset
     }
     var body: some View {
         VStack { }
@@ -91,9 +77,9 @@ struct CardTitle: View {
     let note: String?
     let trailing: String
     init(title: String, note: String?, trailing: String) {
-        title = title
-        note = note
-        trailing = trailing
+        self.title = title
+        self.note = note
+        self.trailing = trailing
     }
     var body: some View {
         VStack { }
@@ -101,29 +87,32 @@ struct CardTitle: View {
 }
 
 struct MiniFigures: Equatable {
-    let figures: SaySS5value_SS5labeltG
-    init(figures: SaySS5value_SS5labeltG) {
-        figures = figures
+    let figures: [(value: String, label: String)]
+
+    static func == (l: MiniFigures, r: MiniFigures) -> Bool {
+        l.figures.count == r.figures.count
+            && zip(l.figures, r.figures).allSatisfy { $0.value == $1.value && $0.label == $1.label }
     }
 }
 
 struct HeroFigure: Equatable {
+    struct Change: Equatable {
+        let text: String
+        let direction: Int
+        let upIsGood: Bool?
+    }
+
     let label: String
     let value: String
-    let change: Change
-    init(label: String, value: String, change: Change) {
-        label = label
-        value = value
-        change = change
-    }
+    let change: Change?
 }
 
 struct PlaceholderBar: View {
     let width: String
     let height: String
     init(width: String, height: String) {
-        width = width
-        height = height
+        self.width = width
+        self.height = height
     }
     var body: some View {
         VStack { }
@@ -135,9 +124,9 @@ struct PlaceholderCard: View {
     let figure: Bool
     let lines: Int
     init(saying: String, figure: Bool, lines: Int) {
-        saying = saying
-        figure = figure
-        lines = lines
+        self.saying = saying
+        self.figure = figure
+        self.lines = lines
     }
     var body: some View {
         VStack { }
@@ -147,7 +136,7 @@ struct PlaceholderCard: View {
 struct RowButtonStyle: View {
     let lit: Bool
     init(lit: Bool) {
-        lit = lit
+        self.lit = lit
     }
     var body: some View {
         VStack { }

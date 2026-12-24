@@ -45,3 +45,44 @@ public enum Edition: String, Codable, CaseIterable, Sendable {
 }
 
 public enum LicenceServer { /* members from spec */ }
+
+/// What paying unlocks, and what it costs.
+public enum Pro {
+
+    public enum Feature: String, CaseIterable {
+        case autoSort
+        case askFiles
+        case sumUp
+        case spending
+        case reminders
+        case commands
+
+        public var title: String {
+            switch self {
+            case .autoSort: "Automatic sorting"
+            case .askFiles: "Ask your files"
+            case .sumUp: "Sum up paperwork"
+            case .spending: "Spending view"
+            case .reminders: "Reminders"
+            case .commands: "Command bar"
+            }
+        }
+
+        public var detail: String {
+            switch self {
+            case .autoSort: "File Florist sorts new arrivals on its own."
+            case .askFiles: "Ask questions about any document, answered from the file itself."
+            case .sumUp: "Totals and counts, read straight out of your paperwork."
+            case .spending: "Where money went, month by month."
+            case .reminders: "Renewals and dues, surfaced before they pass."
+            case .commands: "Type what you want done; File Florist does it."
+            }
+        }
+    }
+
+    public static var price: String { "$29" }
+    public static var launchPrice: String { "$19" }
+    public static var familyPrice: String { "$49" }
+    public static var indiaPrice: String { "₹1,499" }
+    public static var indiaLaunchPrice: String { "₹999" }
+}

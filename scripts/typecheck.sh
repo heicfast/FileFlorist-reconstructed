@@ -49,6 +49,14 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('run[\\.speech.confidence]', 'run[SpeechConfidenceAttribute.self]')
+    text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+', r'var \1: \2{ get { fatalError() } set { } }', text)
+    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
+    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
+                  r'var \1: \2{ get { fatalError() } set { } }', text)
+    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
+    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
+                  r'var \1: \2{ get { fatalError() } set { } }', text)
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace("NSTextCheckingResult.CheckingType.date.rawValue", "NSTextCheckingResult.CheckingType.ffDateChecking.rawValue")
@@ -74,6 +82,14 @@ extension NSTextCheckingResult {
 extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
+final class FFMemoryPressureWatch {}
+extension URL {
+    public func setResourceValue(_ value: Any?, forKey key: String) throws {}
+    public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
+}
+extension FileManager {
+    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
+}
 SHIM
 
 # 4. build in-repo dependency modules first (same transforms)
@@ -97,6 +113,11 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'([ 	]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('run[\\.speech.confidence]', 'run[SpeechConfidenceAttribute.self]')
+    text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+', r'var \1: \2{ get { fatalError() } set { } }', text)
+    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
+    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
+                  r'var \1: \2{ get { fatalError() } set { } }', text)
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace('NSTextCheckingResult.CheckingType.date.rawValue', 'NSTextCheckingResult.CheckingType.ffDateChecking.rawValue')
@@ -115,6 +136,14 @@ extension NSTextCheckingResult {
 }
 extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
+}
+final class FFMemoryPressureWatch {}
+extension URL {
+    public func setResourceValue(_ value: Any?, forKey key: String) throws {}
+    public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
+}
+extension FileManager {
+    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
 }
 SHIM
     fi

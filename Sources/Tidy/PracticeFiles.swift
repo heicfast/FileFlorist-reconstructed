@@ -11,7 +11,7 @@ struct DemoPill: View {
 
     var body: some View {
         Button {
-            _model.make("practiceFiles")
+            _model.make(.card, from: URL(fileURLWithPath: "/"), title: "Practice")
         } label: {
             Label("Practice Files", systemImage: "leaf.fill")
         }
@@ -159,13 +159,13 @@ enum PracticeFiles {
 
     /// Set a bit of metadata on a file, the way downloads and screenshots carry theirs.
     private static func attribute(_ name: String, _ value: Any, on url: URL) {
-        try? url.setResourceValue(value, forKey: URLResourceKey(name))
+        try? url.setResourceValue(value, forKey: name)
     }
 
     /// Save a picture of the lines as an image file.
     private static func png(_ url: URL, _ lines: [String]) throws {
         let picture = image(lines, size: CGSize(width: 900, height: 600))
-        guard let out = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return }
+        guard let out = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1) else { return }
         CGImageDestinationAddImage(out, picture, nil)
         CGImageDestinationFinalize(out)
     }

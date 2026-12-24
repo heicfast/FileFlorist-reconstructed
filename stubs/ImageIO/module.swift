@@ -1,40 +1,22 @@
-// ImageIO stub (local typecheck harness only — never shipped).
-import Foundation
+// stub module ImageIO (local typecheck harness only — never shipped)
 @_exported import CoreGraphics
 
-public enum CGImagePropertyOrientation: UInt32, Sendable {
-    case up = 1, upMirrored, down, downMirrored, leftMirrored, right, upDown, left
+public typealias CGImageDestination = ImageDestination
+public class ImageDestination {
+    public static func createWithURL(_ url: CFURL, type: String, count: Int) -> ImageDestination? { nil }
+    public func addImage(_ image: CGImage) {}
+    public func finalize_() {}
 }
-
-public class CGImageSource {}
-
-public typealias CFData = Data
-public func CGImageSourceCreateWithURL(_ url: CFURL, _ options: CFDictionary?) -> CGImageSource? { nil }
-public func CGImageSourceCreateWithData(_ data: CFData, _ options: CFDictionary?) -> CGImageSource? { nil }
-public func CGImageSourceCreateImageAtIndex(_ source: CGImageSource, _ index: Int, _ options: CFDictionary?) -> CGImage? { nil }
-public func CGImageSourceCopyPropertiesAtIndex(_ source: CGImageSource, _ index: Int, _ options: CFDictionary?) -> CFDictionary? { nil }
-public func CGImageSourceGetCount(_ source: CGImageSource) -> Int { 0 }
-public func CGImageSourceCreateThumbnailAtIndex(_ source: CGImageSource, _ index: Int, _ options: CFDictionary?) -> CGImage? { nil }
-public func CGImageSourceCopyMetadataAtIndex(_ source: CGImageSource, _ index: Int, _ options: CFDictionary?) -> CFDictionary? { nil }
-
-public let kCGImagePropertyExifDictionary: CFString = "{Exif}"
-public let kCGImagePropertyExifDateTimeOriginal: CFString = "DateTimeOriginal"
-public let kCGImagePropertyExifUserComment: CFString = "UserComment"
-public let kCGImagePropertyGPSDictionary: CFString = "{GPS}"
-public let kCGImagePropertyGPSLatitude: CFString = "Latitude"
-public let kCGImagePropertyGPSLatitudeRef: CFString = "LatitudeRef"
-public let kCGImagePropertyGPSLongitude: CFString = "Longitude"
-public let kCGImagePropertyGPSLongitudeRef: CFString = "LongitudeRef"
-public let kCGImagePropertyTIFFDictionary: CFString = "{TIFF}"
-public let kCGImagePropertyTIFFDateTime: CFString = "DateTime"
-public let kCGImagePropertyTIFFModel: CFString = "Model"
-public let kCGImagePropertyTIFFSoftware: CFString = "Software"
-public let kCGImagePropertyPixelWidth: CFString = "PixelWidth"
-public let kCGImagePropertyPixelHeight: CFString = "PixelHeight"
-public let kCGImagePropertyOrientation: CFString = "Orientation"
-public let kCGImagePropertyIsIndexed: CFString = "IsIndexed"
-public let kCGImagePropertyDPIWidth: CFString = "DPIWidth"
-public let kCGImagePropertyProfileName: CFString = "ProfileName"
-public let kCGImageSourceThumbnailMaxPixelSize: CFString = "ThumbnailMaxPixelSize"
-public let kCGImageSourceCreateThumbnailFromImageIfAbsent: CFString = "CreateThumbnailFromImageIfAbsent"
-public let kCGImageSourceCreateThumbnailWithTransform: CFString = "CreateThumbnailWithTransform"
+public func CGImageDestinationCreateWithURL(_ url: CFURL, _ type: CFString, _ count: Int, _ options: CFDictionary? = nil) -> ImageDestination? { nil }
+public func CGImageDestinationAddImage(_ dest: ImageDestination, _ image: CGImage, _ props: CFDictionary?) {}
+public func CGImageDestinationFinalize(_ dest: ImageDestination) {}
+public typealias CGImageSource = ImageSource
+public class ImageSource {
+    public static func createWithURL(_ url: CFURL, options: CFDictionary?) -> ImageSource? { nil }
+    public func image(at index: Int) -> CGImage? { nil }
+    public var count: Int { 0 }
+}
+public func CGImageSourceCreateWithURL(_ url: CFURL, _ options: CFDictionary?) -> ImageSource? { nil }
+public func CGImageSourceCreateImageAtIndex(_ src: ImageSource, _ index: Int, _ options: CFDictionary?) -> CGImage? { nil }
+public func CGImageSourceGetCount(_ src: ImageSource) -> Int { 0 }
+public func CGImageSourceCopyTypeIdentifiers() -> [String] { [] }

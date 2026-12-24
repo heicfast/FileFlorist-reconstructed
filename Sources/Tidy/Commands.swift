@@ -26,23 +26,23 @@ struct FloristCommands: Commands {
             }
         }
         CommandGroup(after: .newItem) {
-            Button("Put Back Where It Was") { _model.record("undoLastSort") }
+            Button("Put Back Where It Was") { _model.undoLastSort(in: _model.folders.first ?? URL(fileURLWithPath: "/")) }
                 .keyboardShortcut("z", modifiers: [.command])
         }
         CommandMenu("File Florist") {
-            Button(_model.automaticSince.isEmpty ? "Turn On Auto-sort" : "Turn Off Auto-sort") {
-                _model.automaticSince = _model.automaticSince.isEmpty ? Date.now.description : ""
+            Button(_model.automaticSince == nil ? "Turn On Auto-sort" : "Turn Off Auto-sort") {
+                _model.automaticSince = _model.automaticSince == nil ? Date.now : nil
             }
             .keyboardShortcut("a", modifiers: [.command, .shift])
             .task { FocusWatch.ask() }   // ask once, so quiet-during-Focus can work later
             Divider()
-            Button("Make Practice Files") { _model.make("practiceFiles") }
-            Button("Write a Rule in Your Own Words…") { _model.receive("writeRule") }
+            Button("Make Practice Files") { _model.make(.card, from: URL(fileURLWithPath: "/"), title: "Practice") }
+            Button("Write a Rule in Your Own Words…") { _model.receive([]) }
             Divider()
-            Button("Browse any folder") { _model.receive("browse") }
+            Button("Browse any folder") { _model.showWindow(.browse) }
             Button("Go to Every File Sorted") { _model.windowRequest += 1 }
-            Button("Take the Tour") { _model.moveTour("start") }
-            Button("Clean Up…") { _model.findCleanup("") }
+            Button("Take the Tour") { _model.startTour() }
+            Button("Clean Up…") { _model.findCleanup() }
             Button("Quit File Florist") { NSApp.terminate(nil) }
         }
     }

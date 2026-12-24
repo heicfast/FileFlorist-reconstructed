@@ -1,35 +1,74 @@
 import SwiftUI
+import AppKit
 import TidyCore
+import FloristWidgetFace
 
-// Tidy/FolderView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/Pond.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/PondView.swift — reconstructed from demangled symbol evidence
-// Evidence: func spot(of:) -> (point, size, tilt)?, update(files:departed:unread:looseness:epoch:dark:moving:running:), stop()
+// Tidy/Pond.swift — the pond: files drift as lily pads over layered CALayers.
+// Evidence: __swift5_fieldmd — PondView class (world/water/shimmer/glints/koi/tiles
+// CALayers, layers: [URL: PondTile], order: [URL], epoch, dark, moving, running,
+// built/builtDark, tileTasks, shownUnread/shownDeparted/shownSpread, arriving,
+// koiPace, isRunning); PondTile class (picture: CALayer, baseSize, tilt, gone);
+// FileSphere struct (deck: FlightDeck, files, departed, unread, looseness, epoch,
+// running + colorScheme/reduceMotion/animationsOff environments).
 
-/// The pond: files drift as lily pads. Canvas drawing per frame.
-struct PondView: NSViewRepresentable {
-    var files: [URL]
-    var departed: Set<URL>
-    var unread: Set<URL>
-    var looseness: Double
-    var epoch: Date
-    var dark: Bool
-    var moving: Bool
-    var running: Bool
+/// One file on the pond: a thumbnail layer with a size and a tilt.
+final class PondTile {
+    let picture = CALayer()
+    var baseSize: CGFloat
+    var tilt: Double
+    var gone = false
 
-    func makeNSView(context: Context) -> QLPreviewView {
-        QLPreviewView(frame: .zero, style: .normal)
+    init(baseSize: CGFloat, tilt: Double) {
+        self.baseSize = baseSize
+        self.tilt = tilt
+    }
+}
+
+/// The pond itself: layered water, shimmer, glints, koi and file tiles.
+final class PondView {
+    let world = CALayer()
+    let water = CALayer()
+    let shimmer = CALayer()
+    var glints: [CALayer] = []
+    var koi: [CALayer] = []
+    let tiles = CALayer()
+    var layers: [URL: PondTile] = [:]
+    var order: [URL] = []
+    var epoch = Date.distantPast
+    var dark = false
+    var moving = false
+    var running = false
+    var built = CGSize.zero
+    var builtDark: Bool?
+    var tileTasks: [URL: Task<(), Never>] = [:]
+    var shownUnread: Set<URL> = []
+    var shownDeparted: Set<URL> = []
+    var shownSpread: CGFloat = 0
+    var arriving: [URL] = []
+    var koiPace: Float = 1
+    var isRunning = false
+
+    init() {
+        world.addSublayer(water)
+        world.addSublayer(shimmer)
+        world.addSublayer(tiles)
     }
 
-    func updateNSView(_ nsView: QLPreviewView, context: Context) {
-        // Pond updates arrive through update(files:...)
+    /// New state from the model: which files, which unread, how loose.
+    func update(files: [URL], departed: Set<URL>, unread: Set<URL>,
+                looseness: Double, epoch: Date, dark: Bool, moving: Bool, running: Bool) {
+        self.order = files
+        self.epoch = epoch
+        self.dark = dark
+        self.moving = moving
+        self.running = running
+        shownDeparted = departed
+        shownUnread = unread
     }
 
     /// Where a file sits on the pond: point, size, tilt.
     func spot(of url: URL) -> (point: CGPoint, size: CGFloat, tilt: Double)? {
-        guard let index = files.firstIndex(of: url) else { return nil }
+        guard let index = order.firstIndex(of: url) else { return nil }
         let angle = Double(index) * 2.399 // golden-angle scatter
         let radius = 60.0 + 90.0 * sqrt(Double(index % 9 + 1))
         let point = CGPoint(x: 200 + radius * cos(angle), y: 160 + radius * sin(angle))
@@ -39,94 +78,22 @@ struct PondView: NSViewRepresentable {
     func stop() {
         running = false
     }
-
-    mutating func update(files newFiles: [URL], departed: Set<URL>, unread: Set<URL>, looseness: Double, epoch: Date, dark: Bool, moving: Bool, running: Bool) {
-        files = newFiles
-        self.departed = departed
-        self.unread = unread
-        self.looseness = looseness
-        self.epoch = epoch
-        self.dark = dark
-        self.moving = moving
-        self.running = running
-    }
 }
 
-struct PondTile: View {
-    var picture: CALayer
-    var baseSize: String
-    var tilt: Double
-    var gone: Bool
-    init(picture: CALayer, baseSize: String, tilt: Double, gone: Bool) {
-        picture = picture
-        baseSize = baseSize
-        tilt = tilt
-        gone = gone
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
+/// The pond as a view: files as lily pads, koi underneath, drifting with the season.
 struct FileSphere: View {
-    let deck: ntationAD0G0VvgTW
-    let files: String
-    let departed: String
-    let unread: String
+    let deck: FlightDeck
+    let files: [URL]
+    let departed: Set<URL>
+    let unread: Set<URL>
     let looseness: Double
-    let epoch: String
+    let epoch: Date
     let running: Bool
-    init(deck: ntationAD0G0VvgTW, files: String, departed: String, unread: String, looseness: Double, epoch: String, running: Bool) {
-        deck = deck
-        files = files
-        departed = departed
-        unread = unread
-        looseness = looseness
-        epoch = epoch
-        running = running
-    }
-    var body: some View {
-        VStack { }
-    }
-}
 
-struct Flight: View {
-    let id: UUID
-    let url: URL
-    let group: String
-    let start: String
-    let from: CGPoint
-    let to: CGPoint
-    let fromSize: String
-    let toSize: String
-    let fromTilt: Double
-    let duration: Double
-    let returning: Bool
-    init(id: UUID, url: URL, group: String, start: String, from: CGPoint, to: CGPoint, fromSize: String, toSize: String, fromTilt: Double, duration: Double, returning: Bool) {
-        id = id
-        url = url
-        group = group
-        start = start
-        from = from
-        to = to
-        fromSize = fromSize
-        toSize = toSize
-        fromTilt = fromTilt
-        duration = duration
-        returning = returning
-    }
-    var body: some View {
-        VStack { }
-    }
-}
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var animationsOff
 
-struct PondFace: View {
-    let snapshot: WidgetSnapshot
-    let wide: Bool
-    init(snapshot: WidgetSnapshot, wide: Bool) {
-        snapshot = snapshot
-        wide = wide
-    }
     var body: some View {
         VStack { }
     }

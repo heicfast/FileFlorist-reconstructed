@@ -46,10 +46,12 @@ struct SortDownloadsIntent: AppIntent {
 /// Siri phrases: "Sort my Downloads with ${applicationName}" / "Arrange my Downloads…"
 struct TidyShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        [
         AppShortcut(intent: SortDownloadsIntent(),
                     phrases: ["Sort my Downloads with \(.applicationName)",
                               "Arrange my Downloads with \(.applicationName)"],
                     shortTitle: "Sort Downloads",
                     systemImageName: "arrow.down.circle")
+        ]
     }
 }

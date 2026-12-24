@@ -10,6 +10,13 @@ public struct CalendarEvent: Codable, Equatable, Sendable {
     public var start: Date
     public var end: Date
     public var allDay: Bool
+
+    public init(title: String, start: Date, end: Date, allDay: Bool) {
+        self.title = title
+        self.start = start
+        self.end = end
+        self.allDay = allDay
+    }
 }
 
 /// One person's birthday, for naming files around it.

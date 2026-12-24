@@ -72,7 +72,7 @@ struct DetailsCard: View {
         }
         .task(id: url) {
             guard __details == nil else { return }
-            __details = await _model.keyDetails(of: url)
+            __details = await _model.details(for: url)
         }
     }
 

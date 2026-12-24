@@ -11,16 +11,16 @@ struct SmartRename: Equatable {
     var reading: String
     var session: RenameSession
     init(panel: So7NSPanelCSg, reading: String, session: RenameSession) {
-        panel = panel
-        reading = reading
-        session = session
+        self.panel = panel
+        self.reading = reading
+        self.session = session
     }
 }
 
 struct RenameWindow: Equatable {
     let session: RenameSession
     init(session: RenameSession) {
-        session = session
+        self.session = session
     }
 }
 
@@ -30,16 +30,16 @@ struct RenameItem: Equatable {
     let name: String
     let proposal: String
     init(original: String, suggestion: String?, name: String, proposal: String) {
-        original = original
-        suggestion = suggestion
-        name = name
-        proposal = proposal
+        self.original = original
+        self.suggestion = suggestion
+        self.name = name
+        self.proposal = proposal
     }
 }
 
 struct AIOccasionName: Equatable {
     let name: String
     init(name: String) {
-        name = name
+        self.name = name
     }
 }

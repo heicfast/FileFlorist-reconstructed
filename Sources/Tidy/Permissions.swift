@@ -12,7 +12,7 @@ import TidyCore
 
 /// Requests and refreshes the permissions the florist needs.
 struct MacPermissions: View {
-    @ObservedObject var model: AppModel
+    @Environment(AppModel.self) private var model
     @State private var foldersGranted = false
     @State private var notificationsGranted = false
     @State private var calendarGranted = false
@@ -79,19 +79,12 @@ struct MacPermissions: View {
     }
 }
 
-struct PermissionsPage: Equatable {
-    let access: MacPermissions
-    let folders: String
-    init(access: MacPermissions, folders: String) {
-        access = access
-        folders = folders
-    }
-}
+struct PermissionsPage { }
 
 struct NumberedSteps: Equatable {
     let steps: String
     init(steps: String) {
-        steps = steps
+        self.steps = steps
     }
 }
 

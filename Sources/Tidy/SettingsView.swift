@@ -23,25 +23,3 @@ struct SettingsView: View {
     }
 }
 
-struct TidySettings: Equatable {
-    let renameFiles: Bool
-    let tagsFiles: Bool
-    let notesForSpotlight: Bool
-    let folderNames: String
-    let unsortedFolders: Set<String>
-    let rules: String
-    let gathersEvents: Bool
-    let coversEvents: Bool
-    let namesFromCalendar: Bool
-    let dateStyle: DateStyle
-    let datePosition: DatePosition
-    let separator: Separator
-    let includeAmount: Bool
-    let sortIntoFolders: Bool
-    let onlyUnclearNames: Bool
-    let useAppleIntelligence: Bool
-    let automatic: Bool
-    let timing: Timing
-    let sortByTheme: Bool
-    let gatherDuplicates: Bool
-}

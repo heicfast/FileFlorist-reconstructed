@@ -174,8 +174,6 @@ public struct Image: View {
 }
 public struct Label<Title: View, Icon: View>: View {
     public init(@ViewBuilder title: () -> Title, @ViewBuilder icon: () -> Icon) {}
-    public init(_ titleKey: LocalizedStringKey, systemImage: String) {}
-    public init<S: StringProtocol>(_ title: S, systemImage: String) {}
     public var body: EmptyView { EmptyView() }
 }
 
@@ -348,8 +346,12 @@ public struct Binding<Value> {
     public func animation(_ animation: Animation? = .default) -> Binding<Value> { self }
 }
 @propertyWrapper
+@dynamicMemberLookup
 public struct Environment<Value>: DynamicProperty {
     public init(_ keyPath: KeyPath<EnvironmentValues, Value>) { fatalError() }
+    public init(_ objectType: Value.Type) { fatalError() }
+    public init(wrappedValue: Value) { fatalError() }
+    public subscript<T>(dynamicMember keyPath: KeyPath<Value, T>) -> T { fatalError() }
     public var wrappedValue: Value { fatalError() }
 }
 @propertyWrapper
@@ -470,12 +472,30 @@ public struct HierarchicalShapeStyle: ShapeStyle {
     public static let tertiary = HierarchicalShapeStyle()
     public static let quaternary = HierarchicalShapeStyle()
 }
+extension ShapeStyle where Self == Color {
+    public static var green: Color { Color() }
+    public static var orange: Color { Color() }
+    public static var yellow: Color { Color() }
+    public static var mint: Color { Color() }
+    public static var teal: Color { Color() }
+    public static var indigo: Color { Color() }
+    public static var brown: Color { Color() }
+    public static var purple: Color { Color() }
+}
 extension ShapeStyle where Self == HierarchicalShapeStyle {
     public static var primary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
     public static var secondary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
     public static var tertiary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
     public static var quaternary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
 }
+extension ShapeStyle where Self == Material {
+    public static var regularMaterial: Material { Material() }
+    public static var thinMaterial: Material { Material() }
+    public static var thickMaterial: Material { Material() }
+    public static var ultraThinMaterial: Material { Material() }
+    public static var barMaterial: Material { Material() }
+}
+public struct Material: ShapeStyle { public init() {} }
 extension ShapeStyle where Self == Color {
     public static var pink: Color { Color() }
     public static var red: Color { Color() }
@@ -965,6 +985,7 @@ extension View {
     public func onSubmit(of triggers: SubmitTriggersAlias = .text, _ action: @escaping (() -> Void)) -> some View { self }
     public func onSubmit(_ action: @escaping () -> Void) -> some View { self }
     public func keyboardShortcut(_ shortcut: KeyEquivalent, modifiers: EventModifiers = .command) -> some View { self }
+    public func textSelection(_ select: TextSelection) -> some View { self }
     public func keyboardType(_ type: Int) -> some View { self }
     public func defaultFocus<_F>(_ focus: _F, priority: Int = 0) -> some View { self }
 
@@ -1187,6 +1208,11 @@ public struct KeyEquivalent: Hashable, Sendable {
     public init(_ character: Character) { self.character = character }
     public init(_ key: LocalizedStringKey) { character = "a" }
 }
+extension KeyEquivalent: ExpressibleByUnicodeScalarLiteral, ExpressibleByExtendedGraphemeClusterLiteral, ExpressibleByStringLiteral {
+    public init(unicodeScalarLiteral value: Character) { character = value }
+    public init(extendedGraphemeClusterLiteral value: Character) { character = value }
+    public init(stringLiteral value: String) { character = Character(value) }
+}
 public struct EventModifiers: OptionSet, Sendable {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -1211,6 +1237,11 @@ public struct AccessibilityTraits: OptionSet, Sendable {
 }
 public protocol ButtonStyle {}
 public protocol PrimitiveButtonStyle: ButtonStyle {}
+extension Label where Title == Text, Icon == Image {
+    public init(_ titleKey: LocalizedStringKey, systemImage: String) {}
+    public init<S: StringProtocol>(_ title: S, systemImage: String) {}
+
+}
 public struct BorderedButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct BorderlessButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct PlainButtonStyle: PrimitiveButtonStyle { public init() {} }
@@ -1308,4 +1339,96 @@ public enum WidgetFamily: Hashable, Sendable {
     case accessoryCircular
     case accessoryInline
     case accessoryRectangular
+}
+
+// MARK: - Commands (menu bar)
+
+public protocol Commands {
+    associatedtype Body: Commands
+    @CommandsBuilder var body: Body { get }
+}
+
+@resultBuilder
+public struct CommandsBuilder {
+    public static func buildBlock() -> EmptyCommands { EmptyCommands() }
+    public static func buildBlock<C0: Commands>(_ c0: C0) -> C0 { c0 }
+    public static func buildBlock<C0: Commands, C1: Commands>(_ c0: C0, _ c1: C1) -> TupleCommands<C0, C1> { TupleCommands() }
+    public static func buildBlock<C0: Commands, C1: Commands, C2: Commands>(_ c0: C0, _ c1: C1, _ c2: C2) -> TupleCommands<C0, TupleCommands<C1, C2>> { TupleCommands() }
+    public static func buildBlock<C0: Commands, C1: Commands, C2: Commands, C3: Commands>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3) -> TupleCommands<C0, TupleCommands<C1, TupleCommands<C2, C3>>> { TupleCommands() }
+}
+public struct TupleCommands<A: Commands, B: Commands>: Commands {
+    public var body: EmptyCommands { EmptyCommands() }
+}
+
+public struct EmptyCommands: Commands {
+    public init() {}
+    public var body: EmptyCommands { EmptyCommands() }
+}
+
+public struct CommandGroupPlacement: Sendable, Hashable {
+    public static let checkForUpdates = CommandGroupPlacement()
+    public static let appInfo = CommandGroupPlacement()
+    public static let newItem = CommandGroupPlacement()
+    public static let toolbar = CommandGroupPlacement()
+    public static let pasteboard = CommandGroupPlacement()
+    public static let textEditing = CommandGroupPlacement()
+    public static let textFormatting = CommandGroupPlacement()
+    public static let toolbarAddRemove = CommandGroupPlacement()
+    public static let sidebar = CommandGroupPlacement()
+    public static let share = CommandGroupPlacement()
+    public static let services = CommandGroupPlacement()
+    public static let windowArrangement = CommandGroupPlacement()
+    public static let singleWindowList = CommandGroupPlacement()
+    public static let help = CommandGroupPlacement()
+    public static let saveItem = CommandGroupPlacement()
+    public static let importExport = CommandGroupPlacement()
+    public static let print = CommandGroupPlacement()
+    public static let undoRedo = CommandGroupPlacement()
+    public static let toolbarTextEditing = CommandGroupPlacement()
+    public static let view = CommandGroupPlacement()
+    public static let windowSize = CommandGroupPlacement()
+    public static let attribute = CommandGroupPlacement()
+}
+
+public struct CommandMenu<Content: View>: Commands {
+    public init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {}
+    public var body: EmptyCommands { EmptyCommands() }
+}
+
+public struct CommandGroup<Content: View>: Commands {
+    public init(after placement: CommandGroupPlacement, @ViewBuilder content: () -> Content) {}
+    public init(before placement: CommandGroupPlacement, @ViewBuilder content: () -> Content) {}
+    public init(replacing placement: CommandGroupPlacement, @ViewBuilder content: () -> Content) {}
+    public var body: EmptyCommands { EmptyCommands() }
+}
+
+public enum TextSelection: Sendable, Hashable {
+    case enabled
+    case disabled
+}
+
+// MARK: - AppKit interop
+public protocol NSViewRepresentable: View {
+    associatedtype NSViewType: AnyObject
+    func makeNSView(context: Context) -> NSViewType
+    func updateNSView(_ nsView: NSViewType, context: Context)
+}
+extension NSViewRepresentable {
+    public func makeNSView(context: Context) -> NSViewType { fatalError() }
+    public func updateNSView(_ nsView: NSViewType, context: Context) {}
+}
+public struct Context {}
+
+extension PrimitiveButtonStyle where Self == BorderlessButtonStyle {
+    public static var borderless: BorderlessButtonStyle { BorderlessButtonStyle() }
+}
+extension PrimitiveButtonStyle where Self == BorderedButtonStyle {
+    public static var bordered: BorderedButtonStyle { BorderedButtonStyle() }
+    public static var borderedProminent: BorderedButtonStyle { BorderedButtonStyle() }
+}
+extension PrimitiveButtonStyle where Self == PlainButtonStyle {
+    public static var plain: PlainButtonStyle { PlainButtonStyle() }
+}
+extension PrimitiveButtonStyle where Self == LinkButtonStyle {
+    public static var link: LinkButtonStyle { LinkButtonStyle() }
 }

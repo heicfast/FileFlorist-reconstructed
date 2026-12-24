@@ -20,12 +20,12 @@ struct Nudge: Equatable {
     let action: String
     let urgent: Bool
     init(id: String, kind: Kind, symbol: String, title: String, detail: String, action: String, urgent: Bool) {
-        id = id
-        kind = kind
-        symbol = symbol
-        title = title
-        detail = detail
-        action = action
-        urgent = urgent
+        self.id = id
+        self.kind = kind
+        self.symbol = symbol
+        self.title = title
+        self.detail = detail
+        self.action = action
+        self.urgent = urgent
     }
 }

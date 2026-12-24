@@ -19,12 +19,12 @@ struct Command: Equatable {
     let keys: String
     let run: String
     init(id: String, title: String, detail: String, symbol: String, keys: String, run: String) {
-        id = id
-        title = title
-        detail = detail
-        symbol = symbol
-        keys = keys
-        run = run
+        self.id = id
+        self.title = title
+        self.detail = detail
+        self.symbol = symbol
+        self.keys = keys
+        self.run = run
     }
 }
 
@@ -32,8 +32,8 @@ struct CommandCard: View {
     let command: String
     let hits: String
     init(command: String, hits: String) {
-        command = command
-        hits = hits
+        self.command = command
+        self.hits = hits
     }
     var body: some View {
         VStack { }

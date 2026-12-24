@@ -1,168 +1,173 @@
 import SwiftUI
+import AppKit
+import Observation
 import TidyCore
+import FloristWidgetFace
 
-// Tidy/AppModel.swift — the app's central model object
-// Evidence: 107 stored properties (ff_fieldmd) + demangled method signatures
-// Tidy/Cleanup.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/FloristLink.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/FolderView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/Licence.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/MainView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/ProView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/AppModel.swift — the app's central model object.
+// Evidence: __swift5_fieldmd of the original binary (107 stored properties —
+// the `_`-prefixed ones are @Observable macro storage) plus the demangled
+// method signatures from the symbol table (see analysis/FF_FILE_SYMBOLS.json).
+// Nested types (from fieldmd): Batch, Explanation, ExtraPlace, Keepsake, TextSize.
 
+@Observable
 final class AppModel {
-    var settings: String
-    var folders: [URL]
-    var chosenSettings: Set<String>
-    var appearance: Theme
-    var aiNoticeDismissed: Bool
-    var showsIsland: Bool
-    var sendsNotifications: Bool
-    var motion: String
-    var sortsStarted: Int
-    var sortsFinished: Int
-    var playsSounds: Bool
-    var soundVolume: Double
-    var textSize: TextSize
-    var soundVoice: String
-    var islandShowsNames: Bool
-    var quietDuringFocus: Bool
-    var islandGlowsUntilSeen: Bool
-    var trackpadTaps: Bool
-    var offersCameraImport: Bool
-    var importFolder: String
-    var importedFromCards: Set<String>
-    var importOffer: String
-    var importing: Si4done_Si5totaltSg
-    var season: String
-    var weeklyNote: Bool
-    var selection: SidebarItem
-    var states: String
-    var history: HistoryStore
-    var batchCache: String
-    var fileMapCache: String
-    var previewing: String
-    var licence: String
-    var storeLicence: String
-    var welcomePage: Int
-    var chooseFoldersAfterLesson: Bool
-    var earlyFriend: Bool
-    var tour: String
-    var tourStops: String
-    var tourBusy: Bool
-    var proOffer: String
-    var nudgeCache: String
-    var detailCache: String
-    var kindCache: String
-    var aiStatus: String
-    var opensAtLogin: Bool
-    var loginItemNeedsApproval: Bool
-    var automaticSince: String
-    var windowRequest: Int
-    var settingsRequest: Int
-    var searchText: String
-    var searchResults: String
-    var searchUnderstood: String
-    var searching: Bool
-    var answer: String
-    var answering: Bool
-    var command: String
-    var meaning: String
-    var searchStyle: String
-    var searchReadsInsides: Bool
-    var welcomed: Bool
-    var indexing: Si4done_Si5totaltSg
-    var indexedFiles: Int
-    var indexTask: String
-    var searchTask: String
-    var reviewing: String
-    var checking: String
-    var commandBarShown: Bool
-    var draggingInside: String
-    var insightsChanged: Int
+
+    // MARK: - Nested types (exact fieldmd shapes)
+
+    struct Batch: Equatable, Identifiable {
+        let id: UUID
+        let date: Date
+        var entries: [HistoryEntry]
+        init(id: UUID = UUID(), date: Date = .init(), entries: [HistoryEntry] = []) {
+            self.id = id; self.date = date; self.entries = entries
+        }
+    }
+
+    struct Explanation: Identifiable {
+        let id: UUID
+        let url: URL
+        var entry: HistoryEntry?
+        var proposal: Proposal?
+    }
+
+    struct ExtraPlace: Identifiable {
+        let id: String
+        let title: String
+        let detail: String
+        let url: URL
+    }
+
+    enum Keepsake {
+        case card, page
+    }
+
+    enum TextSize: String, CaseIterable {
+        case small, regular, large
+    }
+
+    // MARK: - Observable state (fieldmd `_`-prefixed storage)
+
+    var settings = TidySettings()
+    var folders: [URL] = []
+    var appearance: Appearance = .system
+    var aiNoticeDismissed = false
+    var showsIsland = true
+    var sendsNotifications = true
+    var motion: Motion = .full
+    var sortsStarted = 0
+    var sortsFinished = 0
+    var playsSounds = true
+    var soundVolume = 0.6
+    var textSize: TextSize = .regular
+    var soundVoice: SoundVoice = .mallet
+    var islandShowsNames = true
+    var quietDuringFocus = true
+    var islandGlowsUntilSeen = false
+    var trackpadTaps = false
+    var offersCameraImport = true
+    var importFolder: URL?
+    var importedFromCards: Set<String> = []
+    var importOffer: ImportOffer?
+    var importing: (done: Int, total: Int)?
+    var season: Season = .automatic
+    var weeklyNote = false
+    var selection: SidebarItem = .folder
+    var states: [URL: FolderState] = [:]
+    var history: [HistoryEntry] = []
+    var previewing: Previewing?
+    var licence: Licence?
+    var storeLicence: StoreLicence?
+    var welcomePage = 0
+    var chooseFoldersAfterLesson = false
+    var earlyFriend = false
+    var tour: TourStop?
+    var tourStops: [TourStop] = []
+    var tourBusy = false
+    var proOffer: ProOffer?
+    var aiStatus: AppleIntelligence.Status = .ready
+    var opensAtLogin = false
+    var loginItemNeedsApproval = false
+    var automaticSince: Date?
+    var windowRequest = 0
+    var settingsRequest = 0
+    var searchText = ""
+    var searchResults: [SearchHit] = []
+    var searchUnderstood: [String] = []
+    var searching = false
+    var answer: FileQuestions.Answer?
+    var answering = false
+    var command: FileCommand?
+    var searchStyle: SearchStyle = .smart
+    var searchReadsInsides = true
+    var welcomed = false
+    var indexing: (done: Int, total: Int)?
+    var indexedFiles = 0
+    var reviewing: URL?
+    var checking: URL?
+    var commandBarShown = false
+    var draggingInside: Date?
+    var insightsChanged = 0
     var openGroup: String?
-    var hoveredFile: String
     var focusedCard: String?
     var milestone: Int?
-    var explaining: Explanation
-    var decks: String
+    var explaining: Explanation?
     var message: String?
-    var undoing: String
-    var lessons: String
-    var closerLooks: String
-    var lookingNow: Int
-    var closerDone: String
-    var closerFlush: String
-    var profile: String
-    var ignored: Set<String>
-    var scans: String
-    var lookAgain: String
-    var pendingChanges: String
-    var changedFiles: String
-    var changedEverything: String
-    var arrivalRuns: String
-    var arrivalsAgain: String
-    var handledArrivals: String
-    var watcher: String
-    var memoryWatch: String
-    var indexWaitsForPower: Bool
+    var undoing: Set<UUID> = []
+    var lessons = Lessons()
+    var cleanup: [CleanupItem] = []
+    var lookingForCleanup = false
+    var similar: [SimilarPhotos] = []
+    var lookingForSimilar = false
+    var splitOffer: SplitOffer?
+    var lookingInside: URL?
     var requestedSettingsPane: String?
-    var makingKeepsake: String
-    var cleanup: String
-    var lookingForCleanup: Bool
-    var similar: String
-    var lookingForSimilar: Bool
-    var keptTogether: String
-    var splitOffer: SplitOffer
-    var lookingInside: String
+    var makingKeepsake: URL?
 
-    init() { }
-    // MARK: - Actions (from demangled symbol table)
-    func addBillingName(_ addbillingname: String) { }
-    func addFolder(_ addfolder: String) { }
-    func adopt(_ adopt: String) { }
-    func clearHistory(_ clearhistory: String) { }
-    func countTowardMilestones(_ counttowardmilestones: String) { }
-    func deck(_ deck: deck) -> FlightDeck
-    func dismiss(_ dismiss: String) { }
-    func endPractice(_ endpractice: String) { }
-    func endTour(_ endtour: String) { }
-    func entry(_ entry: entry) -> HistoryEntry?
-    func explain(_ explain: String) { }
-    func findCleanup(_ findcleanup: String) { }
-    func findSimilarPhotos(_ findsimilarphotos: String) { }
-    func finishWelcome(_ finishwelcome: String) { }
-    func importOffered(_ importoffered: String) { }
-    func isWaiting(_ iswaiting: isWaiting) -> Bool
-    func keepBest(_ keepbest: String) { }
-    func keyArrived(_ keyarrived: String) { }
-    func learnFromYourChanges(_ learnfromyourchanges: String) { }
-    func lookCloser(_ lookcloser: String) { }
-    func lookForDocuments(_ lookfordocuments: String) { }
-    func make(_ make: String) { }
-    func move(_ move: move) -> Bool
-    func moveTour(_ movetour: String) { }
-    func needsPro(_ needspro: needsPro) -> Bool
-    func noteKeptName(_ notekeptname: String) { }
-    func offerImport(_ offerimport: String) { }
-    func practiseInTour(_ practiseintour: String) { }
-    func preview(_ preview: String) { }
-    func readRecentPaperwork(_ x: String) { }
-    func receive(_ receive: String) { }
-    func recheckLicence(_ x: String) { }
-    func record(_ record: String) { }
-    func refreshAIStatus(_ refreshaistatus: String) { }
-    func refreshSearchIndex(_ refreshsearchindex: String) { }
-    func removeFolder(_ removefolder: String) { }
-    func removeLicence(_ x: String) { }
-    func rename(_ rename: String) { }
+    // MARK: - Plain stored properties (no `_` storage in fieldmd)
+
+    @ObservationIgnored private(set) var chosenSettings: Set<String> = []
+    @ObservationIgnored private var batchCache: [Batch]?
+    @ObservationIgnored private(set) var fileMapCache: [FileMapRow]?
+    @ObservationIgnored private var nudgeCache: (key: [Int], count: Int, made: Date)?
+    @ObservationIgnored private(set) var detailCache: [URL: KeyDetails] = [:]
+    @ObservationIgnored private(set) var kindCache: [URL: FileCategory?] = [:]
+    @ObservationIgnored let meaning = MeaningSearch()
+    @ObservationIgnored var indexTask: Task<(), Never>?
+    @ObservationIgnored private(set) var searchTask: Task<(), Never>?
+    @ObservationIgnored var hoveredFile: URL?
+    @ObservationIgnored private(set) var decks: [URL: FlightDeck] = [:]
+    @ObservationIgnored private(set) var closerLooks: [URL: [URL]] = [:]
+    @ObservationIgnored private(set) var lookingNow = 0
+    @ObservationIgnored private(set) var closerDone: [URL: [Proposal]] = [:]
+    @ObservationIgnored private(set) var closerFlush: Task<(), Never>?
+    @ObservationIgnored let profile: Profile
+    @ObservationIgnored private var ignored: Set<String> = []
+    @ObservationIgnored private var scans: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var lookAgain: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var pendingChanges: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private(set) var changedFiles: [URL: Set<URL>] = [:]
+    @ObservationIgnored private(set) var changedEverything: Set<URL> = []
+    @ObservationIgnored private var arrivalRuns: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var arrivalsAgain: Set<URL> = []
+    @ObservationIgnored private var handledArrivals: Set<URL> = []
+    let watcher = FolderWatcher()
+    @ObservationIgnored private var memoryWatch: DispatchSourceMemoryPressure?
+    @ObservationIgnored var indexWaitsForPower = false
+    @ObservationIgnored private(set) var keptTogether: Set<URL> = []
+
+    @ObservationIgnored lazy var browser: Browser? = nil
+    @ObservationIgnored private lazy var searchIndex: SearchIndex? = nil
+
+    init() {
+        profile = Profile(defaults: .standard,
+                          history: HistoryStore(fileURL: Profile.supportURL().appendingPathComponent("History.tidy")),
+                          searchIndex: Profile.searchIndexURL(),
+                          isTest: false)
+    }
 }
+
+// MARK: - Top-level types that live in AppModel.swift (per the original .o map)
 
 enum SidebarItem: String, CaseIterable {
     case folder
@@ -174,64 +179,223 @@ enum SidebarItem: String, CaseIterable {
     case cleanup
 }
 
-struct SortedFile: Equatable {
+struct SortedFile: Equatable, Identifiable {
     let id: UUID
     let original: String
     let group: String
-    init(id: UUID, original: String, group: String) {
-        id = id
-        original = original
-        group = group
+    init(id: UUID = UUID(), original: String, group: String) {
+        self.id = id
+        self.original = original
+        self.group = group
     }
 }
 
-struct SplitOffer: Equatable {
+struct SplitOffer: Equatable, Identifiable {
     let id: UUID
     let url: URL
-    let parts: String
-    init(id: UUID, url: URL, parts: String) {
-        id = id
-        url = url
-        parts = parts
+    var parts: [PDFSplitter.Part]
+}
+
+struct FolderState {
+    var proposals: [Proposal] = []
+    var scanning = false
+    var done = 0
+    var total = 0
+    var alreadyTidy = 0
+    var pending: [URL] = []
+    var sphere: [URL] = []
+    var waitingBeyond = 0
+}
+
+// MARK: - Actions (exact signatures from the demangled symbol table)
+
+extension AppModel {
+
+    // Computed
+    var access: Access { licence == nil ? .unlicensed : .licensed }
+    var batches: [Batch] { batchCache ?? [] }
+    var pendingCount: Int { states.values.reduce(0) { $0 + $1.pending.count } }
+    var waitingCount: Int { states.values.reduce(0) { $0 + $1.waitingBeyond } }
+    var nudgeCount: Int { nudgeCache?.count ?? 0 }
+    var easyGoing: Bool { settings.timing == .arrival }
+    static var buyURL: URL { URL(string: "https://fileflorist.app/buy")! }
+    static var extraPlaces: [ExtraPlace] { [] }
+
+    // Folders
+    func addFolder() { }
+    func removeFolder(_ url: URL) {
+        folders.removeAll { $0 == url }
+        states[url] = nil
+        watcher.stop(url)
+    }
+    func watch(_ url: URL) { }
+    func scan(_ url: URL, onlyNew: Bool, changed: Set<URL>?) { }
+    func stopScanning(_ url: URL) { }
+    func state(for url: URL) -> FolderState { states[url] ?? FolderState() }
+    func tidyArrivals(in url: URL, changed: Set<URL>?) { }
+    func receive(_ urls: [URL]) { }
+    func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
+
+    // Sorting
+    func sort(_ proposals: [Proposal], in url: URL) { }
+    func sortNow(_ url: URL) async -> Int { 0 }
+    func sortNow(files: [URL]) async -> Int { 0 }
+    func skip(_ proposal: Proposal, in url: URL) {
+        states[url]?.proposals.removeAll { $0.id == proposal.id }
+    }
+    func rename(_ proposal: Proposal, to name: String, in url: URL) { }
+    func teach(_ proposal: Proposal, is category: FileCategory, in url: URL) { }
+    func move(_ urls: [URL], toCard card: String, in url: URL) -> Bool { false }
+    func tag(_ urls: [URL], as tag: String) { }
+    func untag(_ urls: [URL], tag: String) { }
+    func reveal(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        NSWorkspace.shared.activateFileViewerSelecting(urls)
+    }
+    func entry(sortedTo url: URL) -> HistoryEntry? {
+        history.last { $0.to == url }
+    }
+    func undo(_ batch: Batch, then completion: @MainActor @Sendable () -> ()) { }
+    func undoLastSort(in url: URL) { }
+    func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }
+    func clearHistory() { history.removeAll() }
+    func countTowardMilestones(_ count: Int) { sortsFinished += count }
+
+    // Cards & decks
+    func deck(for url: URL) -> FlightDeck { decks[url] ?? FlightDeck() }
+    func isWaiting(_ url: URL) -> Bool {
+        if let state = states[url] { return state.pending.contains(url) }
+        return false
+    }
+    func preview(_ url: URL, among urls: [URL], at time: Double?) {
+        previewing = Previewing(url: url, among: urls, at: time)
+    }
+    func stepPreview(by step: Int) {
+        guard let current = previewing, !current.among.isEmpty else { return }
+        let idx = current.among.firstIndex(of: current.url) ?? 0
+        let next = (idx + step + current.among.count) % current.among.count
+        previewing = Previewing(url: current.among[next], among: current.among, at: current.at)
+    }
+
+    // Search
+    func refreshSearchIndex(after delay: Double) { }
+    func rebuildSearchIndex() { }
+    func details(for url: URL) async -> KeyDetails {
+        KeyDetails(vendor: nil, number: nil, amount: nil, value: nil, currency: nil, date: nil, due: nil, expires: nil)
+    }
+    func currentKind(for url: URL) async -> FileCategory? { kindCache[url] ?? nil }
+    func searchableItems() async -> [SearchItem] { [] }
+    func ruleSuggestions() async -> [RuleSuggestion] { [] }
+    func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
+    func adopt(_ suggestion: RuleSuggestion) { }
+    func dismiss(_ suggestion: RuleSuggestion) { }
+
+    // Answers & commands
+    func explain(_ url: URL) { explaining = Explanation(id: UUID(), url: url, entry: nil, proposal: nil) }
+    func lookCloser(in url: URL) { }
+    func lookForDocuments(in url: URL) { }
+    func readRecentPaperwork() async { }
+    func learnFromYourChanges() { }
+
+    // Cleanup
+    func findCleanup() { }
+    func setAside(_ items: [CleanupItem], toTrash: Bool) { }
+    func findSimilarPhotos() { }
+    func keepBest(_ photos: SimilarPhotos) { }
+    func split(_ offer: SplitOffer) { }
+
+    // Licence & store
+    func enterLicence(_ key: String) async -> LicenceProblem? { nil }
+    func recheckLicence() async { }
+    func removeLicence() async { licence = nil; storeLicence = nil }
+    func saveStoreLicence() { }
+    static func loadStoreLicence(from defaults: UserDefaults) -> StoreLicence? { nil }
+    func needsPro(_ feature: Pro.Feature?) -> Bool { licence == nil }
+    func keyArrived() { }
+    func act(on nudge: Nudge) { }
+
+    // Import
+    func offerImport(from url: URL) { }
+    func importOffered(into url: URL) { }
+    func setNamesFromCalendar(_ on: Bool) { settings.namesFromCalendar = on }
+
+    // Windows & UI
+    func showWindow(_ item: SidebarItem?) {
+        if let item { selection = item }
+        windowRequest += 1
+    }
+    func showSettings(at pane: String?) {
+        requestedSettingsPane = pane
+        settingsRequest += 1
+    }
+    func setOpensAtLogin(_ on: Bool) { opensAtLogin = on }
+    func message(_ text: String) { message = text }
+
+    // Tour
+    func startTour() { tour = .start; tourStops = TourStop.allCases }
+    func resumeTour() { if tour == nil { tour = .start } }
+    func endTour() { tour = nil }
+    func moveTour(by step: Int) {
+        guard let current = tour, let idx = tourStops.firstIndex(of: current) else { return }
+        let next = min(max(idx + step, 0), tourStops.count - 1)
+        tour = next == tourStops.count - 1 ? nil : tourStops[next]
+    }
+    func practiseInTour() { }
+    func startPractice() async { }
+    func endPractice() { }
+
+    // Welcome & nudges
+    func finishWelcome(folders: [URL], automatic: Bool) {
+        self.folders = folders
+        settings.automatic = automatic
+        welcomed = true
+    }
+    func nudges(rules: [RuleSuggestion]) -> [Nudge] { [] }
+    func showWeeklyNoteIfDue(now: Date, force: Bool) { }
+    func addBillingName(_ name: String) { }
+    func noteKeptName(_ category: FileCategory) { }
+    func make(_ keepsake: Keepsake, from url: URL, title: String) { }
+}
+
+// MARK: - Petals (AirbornePetal + PetalShower live in this file per the .o map)
+
+/// One petal in the air: where it is, how it moves, and how it looks.
+struct AirbornePetal: Equatable {
+    var x: Double
+    var y: Double
+    var size: Double
+    var speed: Double
+    var push: CGVector
+    var sway: Double
+    var swaySpeed: Double
+    var phase: Double
+    var spin: Double
+    var flip: Double
+    var delay: Double
+    var tint: Int
+}
+
+/// Petals falling (or bursting) across a view.
+struct PetalShower: View {
+    let trigger: Int
+    let style: Style
+    let count: Int
+
+    enum Style: String, CaseIterable {
+        case shower
+        case burst
+        case spill
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var animationsOff
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.season) private var season
+    @State private var petals: [AirbornePetal] = []
+    @State private var started = Date.distantPast
+    @State private var length = 0.0
+
+    var body: some View {
+        VStack { }
     }
 }
-
-struct CleanupItem: Equatable {
-    let url: URL
-    let reason: Reason
-    let size: X9b
-    init(url: URL, reason: Reason, size: X9b) {
-        url = url
-        reason = reason
-        size = size
-    }
-}
-
-enum Action: String, CaseIterable {
-    case rename
-    case renameNow
-    case sort
-    case why
-    case move
-    case leaveAlone
-    case keepName
-}
-
-struct Licence: Equatable {
-    let name: String
-    let email: String
-    let edition: Edition
-    let issued: Date
-    init(name: String, email: String, edition: Edition, issued: Date) {
-        name = name
-        email = email
-        edition = edition
-        issued = issued
-    }
-}
-
-enum Edition: String, CaseIterable {
-    case pro
-    case family
-}
-

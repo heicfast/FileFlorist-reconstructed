@@ -12,20 +12,20 @@ struct Payment: Equatable {
     let currency: String
     let date: Date
     init(file: URL, name: String, vendor: String, amount: String, value: Double, currency: String, date: Date) {
-        file = file
-        name = name
-        vendor = vendor
-        amount = amount
-        value = value
-        currency = currency
-        date = date
+        self.file = file
+        self.name = name
+        self.vendor = vendor
+        self.amount = amount
+        self.value = value
+        self.currency = currency
+        self.date = date
     }
 }
 
 struct SpendingView: View {
     let onBack: (() -> ())?
     init(onBack: (() -> ())?) {
-        onBack = onBack
+        self.onBack = onBack
     }
     var body: some View {
         VStack { }

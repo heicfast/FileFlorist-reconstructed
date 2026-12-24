@@ -10,7 +10,7 @@ import SwiftUI
 struct SakuraBranch: View {
     let sway: Int
     init(sway: Int) {
-        sway = sway
+        self.sway = sway
     }
     var body: some View {
         VStack { }
@@ -28,9 +28,9 @@ struct Hanko: View {
     let size: String
     let stamps: Bool
     init(text: String, size: String, stamps: Bool) {
-        text = text
-        size = size
-        stamps = stamps
+        self.text = text
+        self.size = size
+        self.stamps = stamps
     }
     var body: some View {
         VStack { }

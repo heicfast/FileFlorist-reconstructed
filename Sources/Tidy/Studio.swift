@@ -21,14 +21,14 @@ struct Thumbnails: Equatable {
     var plain: String
     var baking: DispatchQueue
     init(lock: NSLock, images: String, waiting: String, failed: String, movedFrom: String, baked: String, plain: String, baking: DispatchQueue) {
-        lock = lock
-        images = images
-        waiting = waiting
-        failed = failed
-        movedFrom = movedFrom
-        baked = baked
-        plain = plain
-        baking = baking
+        self.lock = lock
+        self.images = images
+        self.waiting = waiting
+        self.failed = failed
+        self.movedFrom = movedFrom
+        self.baked = baked
+        self.plain = plain
+        self.baking = baking
     }
 }
 
@@ -37,9 +37,9 @@ struct DottedRing: View {
     let size: String
     let spinning: Bool
     init(dots: Int, size: String, spinning: Bool) {
-        dots = dots
-        size = size
-        spinning = spinning
+        self.dots = dots
+        self.size = size
+        self.spinning = spinning
     }
     var body: some View {
         VStack { }
@@ -50,8 +50,8 @@ struct FileTile: View {
     let url: URL
     let size: String
     init(url: URL, size: String) {
-        url = url
-        size = size
+        self.url = url
+        self.size = size
     }
     var body: some View {
         VStack { }
@@ -65,8 +65,8 @@ struct PillButtonStyle: View {
     let prominent: Bool
     let large: Bool
     init(prominent: Bool, large: Bool) {
-        prominent = prominent
-        large = large
+        self.prominent = prominent
+        self.large = large
     }
     var body: some View {
         VStack { }
@@ -81,12 +81,12 @@ struct MixedTitle: Equatable {
     let localizesAccent: Bool
     let translated: Bool
     init(before: String, accent: String, after: String, size: String, localizesAccent: Bool, translated: Bool) {
-        before = before
-        accent = accent
-        after = after
-        size = size
-        localizesAccent = localizesAccent
-        translated = translated
+        self.before = before
+        self.accent = accent
+        self.after = after
+        self.size = size
+        self.localizesAccent = localizesAccent
+        self.translated = translated
     }
 }
 
@@ -94,8 +94,8 @@ struct CapsLabel: View {
     let text: String
     let color: String
     init(text: String, color: String) {
-        text = text
-        color = color
+        self.text = text
+        self.color = color
     }
     var body: some View {
         VStack { }
@@ -106,8 +106,8 @@ struct StudioCard: View {
     let radius: String
     let highlighted: Bool
     init(radius: String, highlighted: Bool) {
-        radius = radius
-        highlighted = highlighted
+        self.radius = radius
+        self.highlighted = highlighted
     }
     var body: some View {
         VStack { }
@@ -118,8 +118,8 @@ struct RollingNumber: Equatable {
     let value: Int
     let quiet: Bool
     init(value: Int, quiet: Bool) {
-        value = value
-        quiet = quiet
+        self.value = value
+        self.quiet = quiet
     }
 }
 
@@ -139,8 +139,8 @@ struct FolderChip: Equatable {
     let name: String
     let category: String
     init(name: String, category: String) {
-        name = name
-        category = category
+        self.name = name
+        self.category = category
     }
 }
 
@@ -148,15 +148,15 @@ struct RevealText: Equatable {
     let text: String
     let delay: Double
     init(text: String, delay: Double) {
-        text = text
-        delay = delay
+        self.text = text
+        self.delay = delay
     }
 }
 
 struct GlyphReveal: View {
     let progress: Double
     init(progress: Double) {
-        progress = progress
+        self.progress = progress
     }
     var body: some View {
         VStack { }

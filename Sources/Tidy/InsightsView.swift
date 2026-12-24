@@ -10,9 +10,9 @@ struct InsightDetailView: View {
     let wide: Bool
     let onBack: (() -> ())?
     init(insight: String, wide: Bool, onBack: (() -> ())?) {
-        insight = insight
-        wide = wide
-        onBack = onBack
+        self.insight = insight
+        self.wide = wide
+        self.onBack = onBack
     }
     var body: some View {
         VStack { }
@@ -29,8 +29,8 @@ struct InsightChart: Equatable {
     let insight: String
     let height: String
     init(insight: String, height: String) {
-        insight = insight
-        height = height
+        self.insight = insight
+        self.height = height
     }
 }
 
@@ -38,8 +38,8 @@ struct BackPill: View {
     let title: String
     let action: String
     init(title: String, action: String) {
-        title = title
-        action = action
+        self.title = title
+        self.action = action
     }
     var body: some View {
         VStack { }

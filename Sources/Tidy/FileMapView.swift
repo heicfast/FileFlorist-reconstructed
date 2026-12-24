@@ -10,11 +10,11 @@ struct FileMapRow: View {
     let from: String
     let nowIn: String
     init(entry: String, name: String, was: String, from: String, nowIn: String) {
-        entry = entry
-        name = name
-        was = was
-        from = from
-        nowIn = nowIn
+        self.entry = entry
+        self.name = name
+        self.was = was
+        self.from = from
+        self.nowIn = nowIn
     }
     var body: some View {
         VStack { }

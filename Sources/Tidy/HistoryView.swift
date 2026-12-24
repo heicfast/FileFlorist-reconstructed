@@ -8,9 +8,9 @@ struct Change: Equatable {
     let direction: Int
     let upIsGood: Bool?
     init(text: String, direction: Int, upIsGood: Bool?) {
-        text = text
-        direction = direction
-        upIsGood = upIsGood
+        self.text = text
+        self.direction = direction
+        self.upIsGood = upIsGood
     }
 }
 
@@ -20,10 +20,10 @@ struct BeforeAfter: Equatable {
     let stage: Int
     let reveal: Double
     init(proposal: String, editing: String, stage: Int, reveal: Double) {
-        proposal = proposal
-        editing = editing
-        stage = stage
-        reveal = reveal
+        self.proposal = proposal
+        self.editing = editing
+        self.stage = stage
+        self.reveal = reveal
     }
 }
 
@@ -48,19 +48,19 @@ struct HistoryEntry: Equatable {
     let fileID: String
     let device: String
     init(id: UUID, batch: UUID, date: Date, from: URL, to: URL, undone: Bool, tag: String?, noted: Bool?, summary: String?, category: String, amount: String?, fileID: String, device: String) {
-        id = id
-        batch = batch
-        date = date
-        from = from
-        to = to
-        undone = undone
-        tag = tag
-        noted = noted
-        summary = summary
-        category = category
-        amount = amount
-        fileID = fileID
-        device = device
+        self.id = id
+        self.batch = batch
+        self.date = date
+        self.from = from
+        self.to = to
+        self.undone = undone
+        self.tag = tag
+        self.noted = noted
+        self.summary = summary
+        self.category = category
+        self.amount = amount
+        self.fileID = fileID
+        self.device = device
     }
 }
 

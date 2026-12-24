@@ -14,10 +14,15 @@ enum Season: String, CaseIterable {
 struct SeasonVignette: Equatable {
     let width: String
     init(width: String) {
-        width = width
+        self.width = width
     }
 }
 
 struct PlumStamens: View {
     var body: some View { VStack { } }
+}
+
+/// The season the interface is dressed for, flowing through the environment.
+extension EnvironmentValues {
+    @Entry var season: Season = .automatic
 }

@@ -36,9 +36,9 @@ struct ScreenTop: Equatable {
     let height: CoreGraphics.CGFloat
     let top: CoreGraphics.CGFloat
     init(kind: Kind, width: CoreGraphics.CGFloat, height: CoreGraphics.CGFloat, top: CoreGraphics.CGFloat) {
-        kind = kind
-        width = width
-        height = height
-        top = top
+        self.kind = kind
+        self.width = width
+        self.height = height
+        self.top = top
     }
 }

@@ -95,22 +95,22 @@ public enum AppleIntelligence {
 
     /// What shape Apple Intelligence is in on this Mac, for the Settings pane.
     public enum Status: Hashable {
-        case on
-        case off
-        case downloading
+        case ready
+        case notEnabled
+        case notSupported
+        case preparing
         case unavailable
-        case unsupported
 
-        /// Only "off" is something the user can change; the rest is up to the Mac.
-        public var canBeFixedInSettings: Bool { self == .off }
+        /// Only "notEnabled" is something the user can change; the rest is up to the Mac.
+        public var canBeFixedInSettings: Bool { self == .notEnabled }
 
         public var explanation: String {
             switch self {
-            case .on: "Turned on"
-            case .off: "Apple Intelligence is off. Turn it on in System Settings › Apple Intelligence & Siri."
-            case .downloading: "Its model is downloading: that takes a while, and needs several gigabytes free."
+            case .ready: "Turned on"
+            case .notEnabled: "Apple Intelligence is off. Turn it on in System Settings › Apple Intelligence & Siri."
+            case .preparing: "Its model is downloading: that takes a while, and needs several gigabytes free."
             case .unavailable: "Apple Intelligence isn't available right now. File Florist uses its own rules until it is."
-            case .unsupported: "This Mac can't run Apple Intelligence. File Florist names your files with its own rules instead."
+            case .notSupported: "This Mac can't run Apple Intelligence. File Florist names your files with its own rules instead."
             }
         }
     }
@@ -120,10 +120,10 @@ public enum AppleIntelligence {
 
     public static var status: Status {
         switch SystemLanguageModel.default.availability {
-        case .available: .on
-        case .unavailable(.appleIntelligenceNotEnabled): .off
-        case .unavailable(.modelNotReady): .downloading
-        case .unavailable(.deviceNotEligible): .unsupported
+        case .available: .ready
+        case .unavailable(.appleIntelligenceNotEnabled): .notEnabled
+        case .unavailable(.modelNotReady): .preparing
+        case .unavailable(.deviceNotEligible): .notSupported
         default: .unavailable
         }
     }

@@ -55,3 +55,59 @@ enum PersonalContext {
         }.value
     }
 }
+
+
+// MARK: - Licence and Pro (moved from the original PersonalContext.o home)
+
+
+struct StoreLicence: Equatable {
+    let key: String
+    let instance: String
+    let product: String?
+    let name: String?
+    let email: String?
+    let activated: Date
+    let checked: Date
+}
+
+struct ProOffer: Equatable {
+    let feature: Pro.Feature?
+}
+
+struct ProSheet: View {
+    let offer: ProOffer
+    init(offer: ProOffer) {
+        self.offer = offer
+    }
+    var body: some View {
+        VStack { }
+    }
+}
+
+struct KeyPage: Equatable {
+}
+
+struct LicenceField: View {
+    var body: some View {
+        VStack { }
+    }
+}
+
+struct ProPane: View {
+    var body: some View {
+        VStack { }
+    }
+}
+
+enum LicenceProblem: String, CaseIterable {
+    case notFound
+    case turnedOff
+    case tooManyMacs
+    case offline
+    case server
+}
+
+enum Access: String, CaseIterable {
+    case licensed
+    case unlicensed
+}
