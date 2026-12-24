@@ -9,8 +9,8 @@ Outputs:
 import sys, os, subprocess
 import lief
 
-SWIFT_DEMANGLE = "/tmp/swift-6.0.3-RELEASE-ubuntu24.04/usr/bin/swift-demangle"
-LD_LIB = "/tmp/swift-6.0.3-RELEASE-ubuntu24.04/usr/lib/swift/linux"
+SWIFT_DEMANGLE = "/tmp/toolchain/swift-6.2-RELEASE-debian12/usr/bin/swift-demangle"
+LD_LIB = "/tmp/toolchain/swift-6.2-RELEASE-debian12/usr/lib/swift/linux"
 
 
 def main():

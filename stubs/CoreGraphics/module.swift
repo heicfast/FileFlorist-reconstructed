@@ -48,7 +48,9 @@ public func CGColorSpaceCreateDeviceRGB() -> Int { 0 }
 public enum CGImageAlphaInfo: UInt32 { case none, premultipliedLast, premultipliedFirst, last, first }
 public func CGContextCreate(_ rect: CGRect, _ space: Int?, _ dict: Int?) -> CGContext? { nil }
 
+public typealias CGPathRef = CGPath
 public class CGPath {
+    public init() {}
     public init(ellipseIn rect: CGRect, transform: CGAffineTransform? = nil) {}
     public init(rect rect: CGRect, transform: CGAffineTransform? = nil) {}
     public init(roundedRect rect: CGRect, cornerWidth: CGFloat, cornerHeight: CGFloat, transform: CGAffineTransform? = nil) {}

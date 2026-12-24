@@ -1,13 +1,22 @@
+// FloristWidgets/main.swift — reconstructed from the original appex binary.
+// Symbol evidence:
+//   Entry: TimelineEntry {date, snapshot} (relevance default)
+//   Provider: TimelineProvider — placeholder/getSnapshot/getTimeline
+//     (context arg dead; reads Library/Application Support/Tidy/widget.json)
+//   PondEntryView / ComingUpEntryView: @Environment(\.widgetFamily) family,
+//     @Environment(\.colorScheme) scheme; body =
+//     <face>.containerBackground(for: .widget){ WidgetPalette.paper(scheme) }
+//          .widgetURL(URL(string: "file-florist://open"))
+//   PondWidget/ComingUpWidget: StaticConfiguration(kind:provider:)
+//     .configurationDisplayName(...).description(...).supportedFamilies([...])
+//   FloristWidgets: @main WidgetBundle { PondWidget(); ComingUpWidget() }
+//   descriptions (from __cstring):
+//     PondWidget: "Files waiting to be sorted, and how many File Florist
+//                  sorted this week."
+//     ComingUpWidget: "Bills to pay and papers to renew, read from your files."
 import WidgetKit
 import SwiftUI
 import FloristWidgetFace
-
-// FloristWidgets/main.swift — reconstructed from the original appex binary
-// Symbol evidence:
-//   PondWidget: Widget + PondEntryView(body: LinearGradient)
-//   ComingUpWidget: Widget + ComingUpEntryView(body: LinearGradient)
-//   Entry: TimelineEntry (date, relevance?) — with WidgetKit conformance witnesses
-//   FloristWidgetFace: WidgetSnapshot(items: [Due], title: String) / (snapshot, wide)
 
 struct Entry: TimelineEntry {
     let date: Date
@@ -16,35 +25,46 @@ struct Entry: TimelineEntry {
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> Entry {
-        Entry(date: .init(), snapshot: .init())
+        Entry(date: .init(), snapshot: .sample)
     }
+
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> ()) {
-        completion(Entry(date: .init(), snapshot: .init()))
+        let snapshot = WidgetSnapshot.load(from: WidgetSnapshot.file) ?? .sample
+        completion(Entry(date: .init(), snapshot: snapshot))
     }
+
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
-        completion(Timeline(entries: [], policy: .atEnd))
+        let snapshot = WidgetSnapshot.load(from: WidgetSnapshot.file) ?? .sample
+        completion(Timeline(entries: [Entry(date: .init(), snapshot: snapshot)],
+                            policy: .atEnd))
     }
 }
 
 struct PondEntryView: View {
     let entry: Entry
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
-        PondFace(snapshot: entry.snapshot, wide: false)
+        PondFace(snapshot: entry.snapshot, wide: family != .systemSmall)
             .containerBackground(for: .widget) {
-                LinearGradient(colors: [.white, .pink.opacity(0.15)],
-                               startPoint: .top, endPoint: .bottom)
+                WidgetPalette.paper(scheme)
             }
+            .widgetURL(URL(string: "file-florist://open"))
     }
 }
 
 struct ComingUpEntryView: View {
     let entry: Entry
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
-        DueList(items: entry.snapshot.comingUp, title: "Coming up")
+        DueList(items: Array(entry.snapshot.comingUp.prefix(3)), title: "Coming up")
             .containerBackground(for: .widget) {
-                LinearGradient(colors: [.white, .pink.opacity(0.15)],
-                               startPoint: .top, endPoint: .bottom)
+                WidgetPalette.paper(scheme)
             }
+            .widgetURL(URL(string: "file-florist://open"))
     }
 }
 
@@ -53,6 +73,9 @@ struct PondWidget: Widget {
         StaticConfiguration(kind: "PondWidget", provider: Provider()) { entry in
             PondEntryView(entry: entry)
         }
+        .configurationDisplayName("PondWidget")
+        .description("Files waiting to be sorted, and how many File Florist sorted this week.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -61,6 +84,9 @@ struct ComingUpWidget: Widget {
         StaticConfiguration(kind: "ComingUpWidget", provider: Provider()) { entry in
             ComingUpEntryView(entry: entry)
         }
+        .configurationDisplayName("ComingUpWidget")
+        .description("Bills to pay and papers to renew, read from your files.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -70,8 +96,4 @@ struct FloristWidgets: WidgetBundle {
         PondWidget()
         ComingUpWidget()
     }
-}
-
-private extension Color {
-    static let paper = Color(red: 245/255, green: 239/255, blue: 220/255)
 }

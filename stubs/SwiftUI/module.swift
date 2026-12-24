@@ -42,6 +42,7 @@ extension Never: View { public var body: EmptyView { EmptyView() } }
 
 public struct TupleView<T>: View { public var body: EmptyView { EmptyView() } }
 public struct _ConditionalContent<A: View, B: View>: View { public var body: EmptyView { EmptyView() } }
+extension Optional: View where Wrapped: View { public var body: some View { fatalError() } }
 public struct ModifiedContent<Content: View, Modifier>: View {
     public var body: EmptyView { EmptyView() }
 }
@@ -421,6 +422,7 @@ public struct EnvironmentValues {
     public var font: Font? { get { fatalError() } set { fatalError() } }
     public var foregroundColor: Color? { get { fatalError() } set { fatalError() } }
     public var colorScheme: ColorScheme { get { fatalError() } set { fatalError() } }
+    public var widgetFamily: WidgetFamily { get { fatalError() } set { fatalError() } }
     public var isEnabled: Bool { get { fatalError() } set { fatalError() } }
     public var lineLimit: Int? { get { fatalError() } set { fatalError() } }
     public var truncationMode: Text.TruncationMode { get { fatalError() } set { fatalError() } }
@@ -495,8 +497,13 @@ public struct AngularGradient: ShapeStyle {
 }
 public struct RadialGradient: ShapeStyle {
     public init(colors: [Color], center: UnitPoint, startRadius: CGFloat, endRadius: CGFloat) {}
+    public init(gradient: Gradient, center: UnitPoint, startRadius: CGFloat, endRadius: CGFloat) {}
 }
 public struct AnyShapeStyle: ShapeStyle { public init(_ style: any ShapeStyle) {} }
+extension LinearGradient: View { public var body: some View { fatalError() } }
+extension RadialGradient: View { public var body: some View { fatalError() } }
+extension AngularGradient: View { public var body: some View { fatalError() } }
+extension Color: View { public var body: some View { fatalError() } }
 public struct Gradient: Sendable {
     public init(colors: [Color]) {}
     public struct Stop: Sendable { public init(color: Color, location: CGFloat) {} }
@@ -533,6 +540,8 @@ public struct Path: Shape, Sendable {
     public init(roundedRect rect: CGRect, cornerSize: CGSize) {}
     public init(ellipseIn rect: CGRect) {}
     public init(_ callback: (inout Path) -> Void) {}
+    public init(_ path: CGPath) {}
+    public mutating func addPath(_ path: Path) {}
     public static func ellipse(in rect: CGRect) -> Path { Path() }
     public static func circle(radius: CGFloat, center: CGPoint) -> Path { Path() }
     public var isEmpty: Bool { fatalError() }
@@ -909,8 +918,7 @@ extension View {
     public func blendedEffect() -> some View { self }
     public func tint(_ color: Color?) -> some View { self }
     public func tint<S: ShapeStyle>(_ style: S) -> some View { self }
-    public func containerBackground<S: ShapeStyle>(for container: ContainerBackgroundPlacement, _ style: S) -> some View { self }
-    public func containerBackground<V: View>(for container: ContainerBackgroundPlacement, alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
+    public func containerBackground(for container: ContainerBackgroundPlacement, alignment: Alignment = .center, @ViewBuilder content: () -> some View) -> some View { self }
     public func containerShape<S: Shape>(_ shape: S) -> some View { self }
 
     // text
@@ -1289,4 +1297,15 @@ public struct ToolbarContentBuilder {
 @resultBuilder
 public struct SceneContentBuilder {
     public static func buildBlock() -> EmptyScene { EmptyScene() }
+}
+
+public enum WidgetFamily: Hashable, Sendable {
+    case systemSmall
+    case systemMedium
+    case systemLarge
+    case systemExtraLarge
+    case accessoryCorner
+    case accessoryCircular
+    case accessoryInline
+    case accessoryRectangular
 }

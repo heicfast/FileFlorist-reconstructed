@@ -17,9 +17,9 @@ open class FIFinderSyncController {
     public class func `default`() -> FIFinderSyncController { FIFinderSyncController() }
     public class func start() {}
     public var directoryURLs: Set<URL> { get { fatalError() } set { fatalError() } }
-    public func setBadgeIdentifier(_ identifier: String, for url: URL)
-    public func setBadgeImage(_ image: CGImage, label: String?, forBadgeIdentifier identifier: String)
-    public func setBadgeToolbarIcon(_ image: CGImage?, forBadgeIdentifier identifier: String)
+    public func setBadgeIdentifier(_ identifier: String, for url: URL) {}
+    public func setBadgeImage(_ image: CGImage, label: String?, forBadgeIdentifier identifier: String) {}
+    public func setBadgeToolbarIcon(_ image: CGImage?, forBadgeIdentifier identifier: String) {}
     public var toolbarItem: AnyObject? { fatalError() }
 }
 

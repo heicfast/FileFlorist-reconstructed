@@ -1,0 +1,22 @@
+struct FloristWidgets.ComingUpEntryView
+    let entry: FloristWidgets.Entry
+    let _family: $s<sym?>y<sym?>G
+    let _scheme: $s<sym?>y<sym?>G
+
+struct FloristWidgets.ComingUpWidget
+
+struct FloristWidgets.Entry
+    let date: $s<sym?>
+    let snapshot: FloristWidgetFace.WidgetSnapshot
+
+struct FloristWidgets.FloristWidgets
+
+struct FloristWidgets.PondEntryView
+    let entry: FloristWidgets.Entry
+    let _family: $s<sym?>y<sym?>G
+    let _scheme: $s<sym?>y<sym?>G
+
+struct FloristWidgets.PondWidget
+
+struct FloristWidgets.Provider
+

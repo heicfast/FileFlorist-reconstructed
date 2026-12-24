@@ -9,6 +9,7 @@ public class NSMenu {
     public func addItem(withTitle title: String, action: Selector?, keyEquivalent: String) -> NSMenuItem { NSMenuItem() }
 }
 public class NSMenuItem {
+    public init() {}
     public init(title: String, action: Selector?, keyEquivalent: String) {}
     public var target: AnyObject? { get { fatalError() } set { fatalError() } }
     public var representedObject: Any? { get { fatalError() } set { fatalError() } }

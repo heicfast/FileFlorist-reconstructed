@@ -25,8 +25,8 @@ Layout (Swift ABI, validated against Swift 6.0.3 sources):
 import sys, os, json, struct, subprocess
 import lief
 
-SWIFT_DEMANGLE = "/tmp/swift-6.0.3-RELEASE-ubuntu24.04/usr/bin/swift-demangle"
-LD_LIB = "/tmp/swift-6.0.3-RELEASE-ubuntu24.04/usr/lib/swift/linux"
+SWIFT_DEMANGLE = "/tmp/toolchain/swift-6.2-RELEASE-debian12/usr/bin/swift-demangle"
+LD_LIB = "/tmp/toolchain/swift-6.2-RELEASE-debian12/usr/lib/swift/linux"
 KIND = {0: "module", 1: "extension", 2: "anonymous", 3: "protocol", 4: "opaque",
         16: "class", 17: "struct", 18: "enum"}
 
@@ -76,11 +76,12 @@ def u16(data, off):
 
 
 class Parser:
-    def __init__(self, path):
+    def __init__(self, path, fixups_path=None):
         self.m = Bin(path)
         self.types = {}       # addr -> dict
         self.name_by_addr = {}
         self.demangle_cache = {}
+        self.fixups_path = fixups_path
 
     def sec(self, name):
         return self.m.sections.get(name)
@@ -262,12 +263,14 @@ class Parser:
         return self._tbase
 
     def got_symbol(self, va):
-        """Resolve a GOT slot to its bound symbol name via FF_FIXUPS.json."""
+        """Resolve a GOT slot to its bound symbol name. Uses self.fixups_path
+        if given (per-binary chained-fixups dump), else the main FF_FIXUPS.json."""
         if not hasattr(self, "_got"):
             import json as _json
+            path = self.fixups_path or os.path.join(
+                os.path.dirname(__file__), "..", "analysis", "FF_FIXUPS.json")
             try:
-                fx = _json.load(open(os.path.join(os.path.dirname(__file__),
-                                                   "..", "analysis", "FF_FIXUPS.json")))
+                fx = _json.load(open(path))
                 self._got = {int(k): v for k, v in fx["got"].items()}
             except Exception:
                 self._got = {}
@@ -355,7 +358,8 @@ def main():
     binpath = sys.argv[1]
     out_prefix = sys.argv[2]
     modules = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
-    p = Parser(binpath)
+    fixups = sys.argv[4] if len(sys.argv) > 4 else None
+    p = Parser(binpath, fixups_path=fixups)
     result = p.run(modules)
 
     # demangle all mangled field types in batch
