@@ -27,18 +27,18 @@ public final class ContentCache: @unchecked Sendable {
 }
 
 public struct Entry: Codable, Equatable, Sendable {
-    public let size: Int
-    public let modified: String
-    public let content: String
-    public let taken: String
-    public let print: String
-    public let score: Float
-    public let utility: Bool
-    public let bytes: Int
-    public let name: String
-    public let method: String
-    public let compressedSize: Int
-    public let localOffset: Int
+    public var size: Int = 0
+    public var modified: String = ""
+    public var content: String = ""
+    public var taken: String = ""
+    public var print: String = ""
+    public var score: Float = 0
+    public var utility: Bool = false
+    public var bytes: Int = 0
+    public var name: String = ""
+    public var method: String = ""
+    public var compressedSize: Int = 0
+    public var localOffset: Int = 0
     public init() { }
 }
 
