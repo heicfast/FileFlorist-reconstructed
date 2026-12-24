@@ -9,15 +9,15 @@ import Foundation
 /// PrintedCode: reconstructed from field metadata.
 public struct PrintedCode: Equatable, Sendable {
     public var kind: Kind = .boardingPass
-    public var payee: String?
-    public var amount: Double?
-    public var currency: String?
-    public var reference: String?
-    public var from: String?
-    public var to: String?
-    public var flight: String?
-    public var dayOfYear: Int?
-    public var date: String?
+    public var payee: String? = nil
+    public var amount: Double? = nil
+    public var currency: String? = nil
+    public var reference: String? = nil
+    public var from: String? = nil
+    public var to: String? = nil
+    public var flight: String? = nil
+    public var dayOfYear: Int? = nil
+    public var date: String? = nil
     public init() { }
 }
 
