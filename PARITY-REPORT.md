@@ -27,3 +27,7 @@
 - MainView.swift holds restructure leftovers that belong in sibling files (944 lines)
 - Localizable.strings (en/ja/hi/es/de), Assets.car, .mlmodelc, Info.plist not yet in repo
 - FloristBadges/FloristReader need the same field-level pass
+
+## Session 9 delta
+- Local typecheck: ALL 6 targets 0 errors (Tidy 12 warnings pending review).
+- The single real CI blocker (CGPathRef) fixed; expected next run outcome: TidyCore+plugins green, Tidy surfaces any remaining SDK gaps.

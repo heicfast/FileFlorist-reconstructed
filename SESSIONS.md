@@ -66,3 +66,9 @@ a runner within 15 min; others cancel) — retry by pushing.
 (338/338); field-level types now exact from fieldmd; ~60% of method bodies carry real
 logic; remaining: CI green loop (runs 45+ logs), method-body fidelity, MainView.swift
 split (it absorbed restructure leftovers), translations + resources not yet in repo.
+
+## Session 9 (2026-12-24, ~1h): real CI blocker fixed + all-6-module local clean
+**Key discovery:** stale run48_errors.json (30 errors) predates fixes e1288c3/96f748d; the LAST REAL CI run failed on exactly ONE error (CGPathRef in WidgetFace.swift:207, obsoleted by macOS 26.5 SDK). FloristBadges/FloristReader already linked clean.
+**Fixes:** CGPathRef→CGPath; canSee == .ready (no .on case in Status evidence); bare-closure statements → `let _: Void = {}()` (ReaderHelper/ReadingGuard, preserving original closure shapes); WidgetKit stub `typealias Context` → `associatedtype Context = ...` (cross-module conformance); stub gaps (EXIF constants, CFData, CGImagePropertyOrientation, NSImage init, NSPredicate(value:)); URL xattr shim; Swift 6.4.4 toolchain (6.2 tarballs now 404).
+**Result:** Tidy 0e/12w, TidyCore 0/0, FloristWidgetFace 0/0, FloristWidgets 0/0, FloristBadges 0/0, FloristReader 0/0 — locally. Commits 88b7801 + f1fa00b pushed; CI run 51572710893 queued (runner scarce).
+**Next:** check run 51572710893; fix next real SDK gap from its log; resources (strings/assets/plist) + Tidy warnings next.
