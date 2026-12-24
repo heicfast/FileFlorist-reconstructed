@@ -919,6 +919,7 @@ extension View {
     public func foregroundColor(_ color: Color?) -> some View { self }
     public func background<S: ShapeStyle>(_ style: S, ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
     public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
+    public func background<V: View>(_ view: V) -> some View { self }
     public func background(ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
     public func overlay<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
     public func overlay<S: Shape>(_ shape: S, fillStyle: FillStyle = FillStyle()) -> some View { self }
@@ -1260,6 +1261,9 @@ public struct RadioGroupPickerStyle: PickerStyle { public init() {} }
 public protocol TextFieldStyle {}
 public struct PlainTextFieldStyle: TextFieldStyle { public init() {} }
 public struct RoundedBorderTextFieldStyle: TextFieldStyle { public init() {} }
+extension TextFieldStyle where Self == RoundedBorderTextFieldStyle {
+    public static var roundedBorder: RoundedBorderTextFieldStyle { RoundedBorderTextFieldStyle() }
+}
 public protocol Gesture { associatedtype Value = Void }
 public struct GestureMask: OptionSet, Sendable {
     public let rawValue: Int

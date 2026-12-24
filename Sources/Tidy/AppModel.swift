@@ -304,12 +304,54 @@ extension AppModel {
     func keepBest(_ photos: SimilarPhotos) { }
     func split(_ offer: SplitOffer) { }
 
-    // Licence & store
-    func enterLicence(_ key: String) async -> LicenceProblem? { nil }
-    func recheckLicence() async { }
-    func removeLicence() async { licence = nil; storeLicence = nil }
-    func saveStoreLicence() { }
-    static func loadStoreLicence(from defaults: UserDefaults) -> StoreLicence? { nil }
+    // Licence
+    func enterLicence(_ key: String) async -> LicenceProblem? {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        let result = await LicenceServer.activate(trimmed)
+        switch result {
+        case .success(let store):
+            storeLicence = store
+            licence = store.held
+            saveStoreLicence()
+            return nil
+        case .failure(let problem):
+            return problem
+        }
+    }
+
+    func recheckLicence() async {
+        guard let store = storeLicence else { return }
+        guard let valid = await LicenceServer.validate(store) else { return }
+        if valid {
+            storeLicence = store
+            storeLicence?.checked = .now
+            saveStoreLicence()
+        } else {
+            licence = nil
+            storeLicence = nil
+            saveStoreLicence()
+        }
+    }
+
+    func removeLicence() async {
+        if let store = storeLicence {
+            _ = await LicenceServer.deactivate(store)
+        }
+        licence = nil
+        storeLicence = nil
+        saveStoreLicence()
+    }
+
+    func saveStoreLicence() {
+        guard let data = try? JSONEncoder().encode(storeLicence) else { return }
+        profile.defaults.set(data, forKey: "StoreLicence")
+    }
+
+    static func loadStoreLicence(from defaults: UserDefaults) -> StoreLicence? {
+        guard let data = defaults.data(forKey: "StoreLicence") else { return nil }
+        return try? JSONDecoder().decode(StoreLicence.self, from: data)
+    }
+
     func needsPro(_ feature: Pro.Feature?) -> Bool { licence == nil }
     func keyArrived() { }
     func act(on nudge: Nudge) { }

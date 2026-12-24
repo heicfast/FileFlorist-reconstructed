@@ -1,7 +1,10 @@
 import Foundation
+import CryptoKit
 
 // TidyCore/Licence.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// (Session 10: Edition.name/seats decoded from disassembly —
+//  name returns "Pro"/"Family" (inline small strings), seats returns 2/5.)
 
 public struct LicenceField: Codable, Equatable, Sendable {
     public let _model: String
@@ -37,14 +40,35 @@ public struct Licence: Codable, Equatable, Sendable {
         self.edition = edition
         self.issued = issued
     }
-}
 
-public enum Edition: String, Codable, CaseIterable, Sendable {
-    case pro
-    case family
-}
+    /// The licence key this licence signs, for the store to hold.
+    public func key(signedWith privateKey: Curve25519.Signing.PrivateKey) throws -> String {
+        let data = try JSONEncoder().encode(self)
+        let signature = try privateKey.signature(for: data)
+        return "FF1-" + [data, signature].map { $0.base64EncodedString() }.joined(separator: "-")
+    }
 
-public enum LicenceServer { /* members from spec */ }
+    public enum Edition: String, Codable, CaseIterable, Sendable {
+        case pro
+        case family
+
+        /// What the edition is called: "Pro" or "Family".
+        public var name: String {
+            switch self {
+            case .pro: "Pro"
+            case .family: "Family"
+            }
+        }
+
+        /// How many Macs the edition may run on at once.
+        public var seats: Int {
+            switch self {
+            case .pro: 2
+            case .family: 5
+            }
+        }
+    }
+}
 
 /// What paying unlocks, and what it costs.
 public enum Pro {
@@ -80,9 +104,9 @@ public enum Pro {
         }
     }
 
-    public static var price: String { "$29" }
-    public static var launchPrice: String { "$19" }
-    public static var familyPrice: String { "$49" }
+    public static var price: String { "$19.99" }
+    public static var launchPrice: String { "$9.99" }
+    public static var familyPrice: String { "$54.99" }
     public static var indiaPrice: String { "₹1,499" }
     public static var indiaLaunchPrice: String { "₹999" }
 }

@@ -8,7 +8,7 @@ import Foundation
 
 /// PrintedCode: reconstructed from field metadata.
 public struct PrintedCode: Equatable, Sendable {
-    public var kind: Kind
+    public var kind: Kind = .boardingPass
     public var payee: String?
     public var amount: Double?
     public var currency: String?

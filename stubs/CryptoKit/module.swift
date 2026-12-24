@@ -40,3 +40,23 @@ public struct AES {
         public static func open(_ box: SealedBox, using key: SymmetricKey) throws -> Data { Data() }
     }
 }
+
+// Curve25519 signing (evidence: original binds PrivateKey.signature(for:),
+// PublicKey.isValidSignature(_:for:), PublicKey(rawRepresentation:)).
+public enum Curve25519 {
+    public enum Signing {
+        public struct PrivateKey {
+            public init() {}
+            public init(rawRepresentation: some DataProtocol) throws {}
+            public var rawRepresentation: Data { Data() }
+            public var publicKey: PublicKey { PublicKey() }
+            public func signature(for data: some DataProtocol) throws -> Data { Data() }
+        }
+        public struct PublicKey {
+            public init() {}
+            public init(rawRepresentation: some DataProtocol) throws {}
+            public var rawRepresentation: Data { Data() }
+            public func isValidSignature<S: DataProtocol, D: DataProtocol>(_ signature: S, for data: D) -> Bool { false }
+        }
+    }
+}

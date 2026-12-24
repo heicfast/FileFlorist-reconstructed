@@ -58,6 +58,9 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
                   r'var \1: \2{ get { fatalError() } set { } }', text)
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
+    if 'URLSession' in text and 'FoundationNetworking' not in text:
+        text = 'import FoundationNetworking\n' + text
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace("NSTextCheckingResult.CheckingType.date.rawValue", "NSTextCheckingResult.CheckingType.ffDateChecking.rawValue")
     open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
@@ -83,6 +86,7 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {}
+@_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int
@@ -124,6 +128,9 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
                   r'var \1: \2{ get { fatalError() } set { } }', text)
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
+    if 'URLSession' in text and 'FoundationNetworking' not in text:
+        text = 'import FoundationNetworking\n' + text
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace('NSTextCheckingResult.CheckingType.date.rawValue', 'NSTextCheckingResult.CheckingType.ffDateChecking.rawValue')
     open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
@@ -143,6 +150,7 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {}
+@_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int

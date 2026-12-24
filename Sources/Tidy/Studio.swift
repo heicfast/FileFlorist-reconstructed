@@ -61,19 +61,19 @@ struct FileTile: View {
 struct StudioCanvas: Equatable {
 }
 
-struct PillButtonStyle: View {
+struct PillButtonStyle: PrimitiveButtonStyle {
     let prominent: Bool
     let large: Bool
     init(prominent: Bool, large: Bool) {
         self.prominent = prominent
         self.large = large
     }
-    var body: some View {
+    func makeBody(configuration: Configuration) -> some View {
         VStack { }
     }
 }
 
-struct MixedTitle: Equatable {
+struct MixedTitle: View, Equatable {
     let before: String
     let accent: String
     let after: String
@@ -87,6 +87,9 @@ struct MixedTitle: Equatable {
         self.size = size
         self.localizesAccent = localizesAccent
         self.translated = translated
+    }
+    var body: some View {
+        Text(before + accent + after)
     }
 }
 
