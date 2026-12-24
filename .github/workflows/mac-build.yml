@@ -87,7 +87,7 @@ jobs:
 
     - name: Build the DMG (original volume furniture)
       if: success()
-      run: ./scripts/bundle_dmg.sh dist dist
+      run: ./scripts/bundle_dmg.sh dist dist/FileFlorist-1.0.0.dmg
 
     # ============================================================
     # INSTALLABLE-BUILD VERIFICATION: install, launch, screenshots

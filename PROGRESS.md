@@ -761,3 +761,29 @@ their `bl` call sites. Call order inside the CommandsBuilder closure (~0x1002f00
 - PracticeFiles: `context.showText(line)` → `showText(string:length:)` via
   withCString + utf8.count; `setResourceValue(value, forKey: URLResourceKey(name))`;
   `CGImageDestinationCreateWithURL(..., nil)` 4th arg.
+
+### Session 11 — MILESTONE: all 6 targets COMPILE (run 51630753257, a699d74)
+First green compile of the whole package in the benchmark's history:
+TidyCore, Sparkle (xcframework binaryTarget), Tidy, FloristWidgetFace,
+FloristReader, FloristWidgets, FloristBadges — `swift build` + `swift build -c
+release` both SUCCESS on macOS 26 runner.
+
+Remaining chain (one step at a time):
+1. bundle_app.sh failed: `cp: .build/release/Tidy: No such file` — Tidy was a
+   LIBRARY target; the app needs an executable (@main TidyApp lives there).
+   Fixed: Tidy → .executableTarget (afa5667).
+2. Warnings inventory from the green compile (8 unique):
+   - PracticeFiles 41/106: `try await` on sync-throwing detached tasks
+     (no async ops / no throwing calls) — the closures are `() throws -> ()`
+     with no try inside... next pass: drop try/await or rethrow properly.
+   - Vortex 164: captured var 'self' in concurrently-executing code (Swift-5
+     warning; error in Swift 6) — flight animation closure.
+   - SpeechReader 84/111 (try with no throwing calls) + 95 (unused
+     analyzeSequence result).
+3. Evidence learned this round: NSDateComponents.month/day are `Int?` in the
+   macOS 26 SDK (guard-let is the correct original shape — restored);
+   CNContactFetchRequest(keysToFetch:) needs NSString casts ([String] doesn't
+   convert to [CNKeyDescriptor]); PropertyListSerialization WriteOptions is
+   Int (options: 0, not []); CGContext.showText is REMOVED from modern macOS —
+   the original draws with CoreText (_CTLineCreateWithAttributedString +
+   _CTLineDraw + _CTLineGetTypographicBounds imports prove it).

@@ -7,6 +7,8 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 APPDIR=${1:-$REPO/dist}
 OUT=${2:-$REPO/dist/FileFlorist-1.0.0.dmg}
+# tolerate being passed an output directory instead of a file path
+if [ -d "$OUT" ]; then OUT="$OUT/FileFlorist-1.0.0.dmg"; fi
 VOL="File Florist"
 STAGE=$(mktemp -d)
 
