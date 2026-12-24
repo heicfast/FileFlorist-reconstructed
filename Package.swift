@@ -20,9 +20,13 @@ let package = Package(
             path: "Sources/TidyCore",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        .binaryTarget(
+            name: "Sparkle",
+            path: "Bundled/Sparkle.xcframework"
+        ),
         .target(
             name: "Tidy",
-            dependencies: ["TidyCore", "FloristWidgetFace"],
+            dependencies: ["TidyCore", "FloristWidgetFace", "Sparkle"],
             path: "Sources/Tidy",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
@@ -49,3 +53,7 @@ let package = Package(
         ),
     ]
 )
+
+// Sparkle updater (byte-identical framework from the original app bundle)
+// swiftlint:disable:next line_length
+
