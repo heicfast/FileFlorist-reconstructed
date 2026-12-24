@@ -103,16 +103,17 @@ jobs:
       if: success()
       run: |
         mkdir -p screenshots
-        # LaunchServices launch (the way a user starts the app) + a parallel
-        # direct-exec probe for stdio capture
-        ("/Applications/File Florist.app/Contents/MacOS/File Florist" > screenshots/rebuilt-stdout.txt 2>&1 &) || true
-        open "/Applications/File Florist.app" || true
+        open "/Applications/File Florist.app"
         sleep 12   # first launch: asset catalog + CoreML load
         pgrep -fl "File Florist" | tee screenshots/rebuilt-process.txt || true
         screencapture -x screenshots/rebuilt-app-ui-1.png || echo "screencapture failed"
         sleep 4
         screencapture -x screenshots/rebuilt-app-ui-2.png || true
         screencapture -x -t jpg screenshots/rebuilt-desktop.jpg || true
+        # a second activation nudge: some first-launch windows need it
+        open -a "File Florist" || true
+        sleep 3
+        screencapture -x screenshots/rebuilt-app-ui-3.png || true
         # smoke-test: process still alive after 20s = app is stable
         sleep 4
         if pgrep -f "/Applications/File Florist.app/Contents/MacOS/File Florist" >/dev/null; then
