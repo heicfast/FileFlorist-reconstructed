@@ -94,7 +94,7 @@ final class Island {
     /// Reveal the sorted files in Finder.
     func showInFinder() {
         guard let item, let first = item.entries.first else { return }
-        NSWorkspace.shared.activate(ignoringOtherApps: true)
+        NSApp.activate(ignoringOtherApps: true)
         _ = NSWorkspace.shared.selectFile(first.to.path,
                                       inFileViewerRootedAtPath: first.to.deletingLastPathComponent().path)
     }

@@ -58,9 +58,9 @@ enum PersonalContext {
                                                                CNContactBirthdayKey])
             try? contacts.enumerateContacts(with: request) { contact, stop in
                 guard let birthday = contact.birthday,
-                      let month = birthday.month, let day = birthday.day else { return }
+                      birthday.month > 0, birthday.day > 0 else { return }
                 let name = [contact.givenName, contact.familyName].filter { !$0.isEmpty }.joined(separator: " ")
-                snapshot.birthdays.append(TidyCore.Birthday(name: name, month: month, day: day))
+                snapshot.birthdays.append(TidyCore.Birthday(name: name, month: birthday.month, day: birthday.day))
             }
             return snapshot
         }.value

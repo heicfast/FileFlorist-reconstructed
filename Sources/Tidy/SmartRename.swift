@@ -7,10 +7,10 @@ struct RenameSession: Equatable {
 }
 
 struct SmartRename: Equatable {
-    var panel: So7NSPanelCSg
+    var panel: NSPanel?
     var reading: String
     var session: RenameSession
-    init(panel: So7NSPanelCSg, reading: String, session: RenameSession) {
+    init(panel: NSPanel?, reading: String, session: RenameSession) {
         self.panel = panel
         self.reading = reading
         self.session = session

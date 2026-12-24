@@ -11,12 +11,15 @@ struct FloristCommands: Commands {
     @Environment(AppModel.self) private var _model
 
     var body: some Commands {
-        CommandGroup(replacing: .checkForUpdates) {
+        // Placements locked by disassembly of the original's CommandsBuilder
+        // closure (~0x1002f0000): appInfo -> init(after:) for the updates group;
+        // help -> init(replacing:) for the links group; undoRedo -> init(after:)
+        // for the put-back group. (The SDK has no .checkForUpdates placement.)
+        CommandGroup(after: .appInfo) {
             CheckForUpdatesButton()
         }
-        CommandGroup(after: .appInfo) {
+        CommandGroup(replacing: .help) {
             Button("Open File Florist") { _model.windowRequest += 1 }
-                .keyboardShortcut("o", modifiers: [.command, .shift])
             Divider()
             Button("File Florist Website") {
                 NSWorkspace.shared.open(URL(string: "https://fileflorist.com")!)
@@ -25,7 +28,7 @@ struct FloristCommands: Commands {
                 NSWorkspace.shared.open(URL(string: "mailto:hello@fileflorist.com")!)
             }
         }
-        CommandGroup(after: .newItem) {
+        CommandGroup(after: .undoRedo) {
             Button("Put Back Where It Was") { _model.undoLastSort(in: _model.folders.first ?? URL(fileURLWithPath: "/")) }
                 .keyboardShortcut("z", modifiers: [.command])
         }

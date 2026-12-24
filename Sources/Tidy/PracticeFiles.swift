@@ -139,7 +139,8 @@ enum PracticeFiles {
     private static func draw(_ lines: [String], size: CGSize, font: CGFloat, in context: CGContext) {
         context.textPosition = CGPoint(x: 40, y: size.height - 40)
         for line in lines {
-            context.showText(line)
+            let bytes = line.utf8.count
+            line.withCString { context.showText(string: $0, length: bytes) }
             context.textPosition = CGPoint(x: 40, y: context.textPosition.y - font * 1.7)
         }
     }
@@ -159,13 +160,13 @@ enum PracticeFiles {
 
     /// Set a bit of metadata on a file, the way downloads and screenshots carry theirs.
     private static func attribute(_ name: String, _ value: Any, on url: URL) {
-        try? url.setResourceValue(value, forKey: name)
+        try? url.setResourceValue(value, forKey: URLResourceKey(name))
     }
 
     /// Save a picture of the lines as an image file.
     private static func png(_ url: URL, _ lines: [String]) throws {
         let picture = image(lines, size: CGSize(width: 900, height: 600))
-        guard let out = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1) else { return }
+        guard let out = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return }
         CGImageDestinationAddImage(out, picture, nil)
         CGImageDestinationFinalize(out)
     }

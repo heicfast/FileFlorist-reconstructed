@@ -35,9 +35,9 @@ struct TourCard: View {
 }
 
 struct KoiMark: View {
-    let width: String
+    let width: CGFloat
     let swims: Bool
-    init(width: String, swims: Bool) {
+    init(width: CGFloat, swims: Bool) {
         self.width = width
         self.swims = swims
     }
