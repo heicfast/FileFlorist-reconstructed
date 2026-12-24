@@ -117,7 +117,7 @@ public enum VideoReader {
         let labels = await labels(in: image, close: close) ?? []
         let faces = await faces(in: image) ?? []
         let lines = close ? await lines(in: image) : nil
-        return FrameLook(close: close, lines: lines, labels: labels.map { $0 }, faces: faces)
+        return FrameLook(close: close, lines: lines, labels: labels.map { $0.name }, faces: faces)
     }
 
     /// One frame at a moment of an asset, decoded through AVAssetReader.
@@ -125,10 +125,11 @@ public enum VideoReader {
         guard let track = try? await asset.loadTracks(withMediaType: .video).first else { return nil }
         guard let reader = try? AVAssetReader(asset: asset) else { return nil }
         reader.timeRange = CMTimeRange(start: CMTime(seconds: seconds, preferredTimescale: 600), duration: CMTime(seconds: 0.01, preferredTimescale: 600))
-        guard let output = AVAssetReaderVideoCompositionOutput(videoTracks: [track], videoSettings: [
+        let videoOutput = AVAssetReaderVideoCompositionOutput(videoTracks: [track], videoSettings: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
-        ]) as? AVAssetReaderOutput else { return nil }
-        reader.add(output)
+        ])
+        reader.add(videoOutput)
+        let output: AVAssetReaderOutput = videoOutput
         guard reader.startReading() else { return nil }
         defer { reader.cancelReading() }
         guard let buffer = output.copyNextSampleBuffer() else { return nil }
@@ -146,23 +147,32 @@ public enum VideoReader {
     /// Where and when a video was taken, from its metadata items.
     static func whereTaken(_ asset: AVURLAsset) async throws -> (taken: Date?, latitude: Double?, longitude: Double?) {
         let items = (try? await asset.load(.metadata)) ?? []
-        guard let text = items.first?.stringValue ?? items.first?.dataValue.flatMap({ String(data: $0, encoding: .ascii) }) else {
-            return (nil, nil, nil)
+        var text: String?
+        for item in items {
+            if let s = try? await item.load(.stringValue) { text = s; break }
+            if let d = try? await item.load(.dataValue), let s = String(data: d, encoding: .ascii) { text = s; break }
         }
+        guard let text else { return (nil, nil, nil) }
         return (nil, parse(latitudeFrom: text), parse(longitudeFrom: text))
     }
 
     /// Which camera made a video, from its maker metadata.
     static func camera(of asset: AVURLAsset) async throws -> String? {
         let items = (try? await asset.load(.metadata)) ?? []
-        let maker = items.compactMap(\.stringValue).first
-        return maker?.range(of: cameraNamePattern, options: .regularExpression) != nil ? maker : nil
+        for item in items {
+            if let maker = try? await item.load(.stringValue),
+               maker.range(of: cameraNamePattern, options: .regularExpression) != nil { return maker }
+        }
+        return nil
     }
 
     /// Which software produced a video, from its tools metadata.
     static func software(of asset: AVURLAsset) async throws -> String? {
         let items = (try? await asset.load(.metadata)) ?? []
-        return items.compactMap(\.stringValue).first
+        for item in items {
+            if let s = try? await item.load(.stringValue) { return s }
+        }
+        return nil
     }
 
     /// Latitude out of an ISO-6709 location string like "+52.3740-004.8833/".

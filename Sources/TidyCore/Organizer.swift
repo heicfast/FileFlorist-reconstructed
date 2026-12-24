@@ -72,7 +72,7 @@ public enum Organizer {
     public static func identity(of url: URL) -> (UInt64?, Int32?) {
         var status = stat()
         guard stat(url.path, &status) == 0 else { return (nil, nil) }
-        return (UInt64(status.st_ino), status.st_dev)
+        return (UInt64(status.st_ino), Int32(status.st_dev))
     }
 
     /// What would stop this proposal going through, or nil if nothing would.

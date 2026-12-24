@@ -1,8 +1,14 @@
 // swift-tools-version:6.2
 // File Florist — reconstructed Package.swift
 // Original build: SwiftPM Release, arm64, macOS 26.0 SDK, Xcode 26 linker 27037.1.0
-// Evidence: every TidyCore class carries a $defaultActor field -> module-wide
-// default MainActor isolation (Swift 6.2 defaultIsolation).
+// Evidence: AnswerBook/ContentCache/Lane/ModelHealth/PhotoLooks/SearchIndex/
+// Turns/Vigil carry $defaultActor (Builtin.DefaultActorStorage) + unownedExecutor
+// -> those 8 are `actor` decls; the module has NO default isolation (the
+// $defaultActor fields are actor storage, not defaultIsolation markers).
+// Language mode: Swift 5 — the original has 39 nonisolated mutable statics
+// (unsafeMutableAddressor symbols: Stopwatch.on, SpeechReader.forNaming,
+// Confidence.isOn, ...) with no @MainActor/isolation evidence, and the
+// original's warnings are Swift-5-style (non-Sendable conversions warn, not error).
 import PackageDescription
 
 let package = Package(
@@ -12,13 +18,13 @@ let package = Package(
         .target(
             name: "TidyCore",
             path: "Sources/TidyCore",
-            swiftSettings: [.defaultIsolation(MainActor.self)]
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(
             name: "Tidy",
             dependencies: ["TidyCore", "FloristWidgetFace"],
             path: "Sources/Tidy",
-            swiftSettings: [.defaultIsolation(MainActor.self)]
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(
             name: "FloristWidgetFace",
@@ -32,7 +38,7 @@ let package = Package(
             name: "FloristWidgets",
             dependencies: ["FloristWidgetFace"],
             path: "Sources/FloristWidgets",
-            swiftSettings: [.defaultIsolation(MainActor.self)],
+            swiftSettings: [.swiftLanguageMode(.v5)],
             linkerSettings: [.linkedFramework("WidgetKit", .when(platforms: [.macOS])),
                               .linkedFramework("SwiftUI", .when(platforms: [.macOS]))]
         ),

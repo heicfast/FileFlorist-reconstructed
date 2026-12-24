@@ -119,8 +119,7 @@ public enum AppleIntelligence {
     public static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.Siri-Settings")!
 
     public static var status: Status {
-        let model = SystemLanguageModel.default
-        switch model.availability {
+        switch SystemLanguageModel.default.availability {
         case .available: .on
         case .unavailable(.appleIntelligenceNotEnabled): .off
         case .unavailable(.modelNotReady): .downloading
@@ -139,7 +138,7 @@ public enum AppleIntelligence {
     static let lane = Lane(width: 1)
 
     public static func prewarm() {
-        Task.detached(priority: .utility) { _ = try? LanguageModelSession(model: SystemLanguageModel.default) }
+        Task.detached(priority: .utility) { _ = LanguageModelSession(model: SystemLanguageModel.default) }
     }
 
     static func timeouts() async -> Int {

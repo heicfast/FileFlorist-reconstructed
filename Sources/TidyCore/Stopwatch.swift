@@ -18,7 +18,7 @@ public final class Stopwatch: @unchecked Sendable {
 
     /// Note a span of time under a name.
     public func add(_ name: String, _ duration: Duration) {
-        let seconds = duration.components.seconds
+        let seconds = Double(duration.components.seconds)
         lock.lock()
         if totals[name] == nil { order.append(name) }
         let held = totals[name] ?? (seconds: 0, count: 0)

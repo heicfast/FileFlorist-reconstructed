@@ -61,14 +61,14 @@ public enum FramePicker {
     /// The words visible in one frame of a video.
     static func words(of url: URL, at seconds: Double) async -> Set<String> {
         let asset = AVURLAsset(url: url)
-        guard let track = try? await asset.loadTracks(withMediaType: .video).first else { return [] }
+        guard (try? await asset.loadTracks(withMediaType: .video).first) != nil else { return [] }
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
-        guard let shot = try? generator.copyCGImage(at: CMTime(seconds: seconds, preferredTimescale: 600), actualTime: nil) else { return [] }
+        guard let (shot, _) = try? await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)) else { return [] }
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .quick
+        request.recognitionLevel = .fast
         let handler = VNImageRequestHandler(cgImage: shot, options: [:])
         try? handler.perform([request])
         let words = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }

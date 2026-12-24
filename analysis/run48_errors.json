@@ -1,0 +1,182 @@
+[
+ {
+  "file": "Sources/TidyCore/KnownDocuments.swift",
+  "line": 77,
+  "col": 31,
+  "msg": "failed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)"
+ },
+ {
+  "file": "Sources/TidyCore/MeaningSearch.swift",
+  "line": 52,
+  "col": 15,
+  "msg": "type 'SearchHit' does not conform to protocol 'Hashable'"
+ },
+ {
+  "file": "Sources/TidyCore/MeaningSearch.swift",
+  "line": 115,
+  "col": 17,
+  "msg": "method cannot be declared public because its result uses an internal type"
+ },
+ {
+  "file": "Sources/TidyCore/MeaningSearch.swift",
+  "line": 124,
+  "col": 41,
+  "msg": "cannot convert value of type 'Int64' to expected argument type 'Int'"
+ },
+ {
+  "file": "Sources/TidyCore/Confidence.swift",
+  "line": 19,
+  "col": 76,
+  "msg": "'Certainty' is not a member type of enum 'TidyCore.Classifier'"
+ },
+ {
+  "file": "Sources/TidyCore/Confidence.swift",
+  "line": 31,
+  "col": 77,
+  "msg": "'Certainty' is not a member type of enum 'TidyCore.Classifier'"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 124,
+  "col": 27,
+  "msg": "reference to member 'on' cannot be resolved without a contextual type"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 125,
+  "col": 59,
+  "msg": "reference to member 'off' cannot be resolved without a contextual type"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 126,
+  "col": 45,
+  "msg": "reference to member 'downloading' cannot be resolved without a contextual type"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 127,
+  "col": 49,
+  "msg": "reference to member 'unsupported' cannot be resolved without a contextual type"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 128,
+  "col": 19,
+  "msg": "reference to member 'unavailable' cannot be resolved without a contextual type"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 156,
+  "col": 45,
+  "msg": "value of optional type 'UUID?' must be unwrapped to a value of type 'UUID'"
+ },
+ {
+  "file": "Sources/TidyCore/PhotoLooks.swift",
+  "line": 62,
+  "col": 16,
+  "msg": "call to main actor-isolated initializer 'init(url:taken:print:score:utility:bytes:)' in a synchronous actor-isolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/ReaderHelper.swift",
+  "line": 96,
+  "col": 14,
+  "msg": "instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReaderHelper.swift",
+  "line": 98,
+  "col": 18,
+  "msg": "instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReaderHelper.swift",
+  "line": 102,
+  "col": 18,
+  "msg": "instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReaderHelper.swift",
+  "line": 124,
+  "col": 18,
+  "msg": "instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReaderHelper.swift",
+  "line": 132,
+  "col": 14,
+  "msg": "instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReaderHelper.swift",
+  "line": 113,
+  "col": 19,
+  "msg": "call to main actor-isolated instance method 'received' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/ReaderHelper.swift",
+  "line": 119,
+  "col": 19,
+  "msg": "call to main actor-isolated instance method 'ended' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/ReadingGuard.swift",
+  "line": 44,
+  "col": 14,
+  "msg": "instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReadingGuard.swift",
+  "line": 46,
+  "col": 14,
+  "msg": "instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReadingGuard.swift",
+  "line": 49,
+  "col": 18,
+  "msg": "instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/ReadingGuard.swift",
+  "line": 52,
+  "col": 18,
+  "msg": "instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead"
+ },
+ {
+  "file": "Sources/TidyCore/SpeechReader.swift",
+  "line": 114,
+  "col": 87,
+  "msg": "type 'SpeechTranscriber.Preset' has no member 'default'"
+ },
+ {
+  "file": "Sources/TidyCore/SpeechReader.swift",
+  "line": 127,
+  "col": 87,
+  "msg": "type 'SpeechTranscriber.Preset' has no member 'default'"
+ },
+ {
+  "file": "Sources/TidyCore/Stopwatch.swift",
+  "line": 25,
+  "col": 49,
+  "msg": "cannot convert value of type 'Int64' to expected argument type 'Double'"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 154,
+  "col": 39,
+  "msg": "cannot convert value of type '[String]' to expected argument type 'String'"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 71,
+  "col": 37,
+  "msg": "type 'VNRequestTextRecognitionLevel' has no member 'quick'"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 120,
+  "col": 75,
+  "msg": "cannot convert value of type '(name: String, confidence: Float)' to closure result type 'String'"
+ }
+]

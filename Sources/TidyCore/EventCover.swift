@@ -9,7 +9,7 @@ public struct Moment: Codable, Equatable, Sendable {
     public var taken: Foundation.Date?
     public var latitude: Double?
     public var longitude: Double?
-    public var labels: String
+    public var labels: [String]
     public var faces: Int
     public var text: String
 }

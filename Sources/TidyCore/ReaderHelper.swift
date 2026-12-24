@@ -3,16 +3,24 @@ import Foundation
 import ImageIO
 
 // TidyCore/ReaderHelper.swift — talking to the FloristReader helper process:
-// frames go in one end, OCR readings come back out the other.
-// Evidence: __swift5_fieldmd (executable/lock/process/input/buffer/pending/
-// nextID/restartCount/ready/isReady/folder; Answer id/lines/heights/tops/
-// lefts/rights/confidence/error) + demangled symbols (init(executable:),
-// read(_:orientation:quick:languages:seconds:), start/restart/received/ended).
+// frames go in one end, readings come back out the other.
+// Evidence: fieldmd (executable/lock/process/input/buffer/pending/nextID/
+// restartCount/ready/isReady/folder) + demangled symbols:
+//   init(executable:), read(_:orientation:quick:languages:seconds:) async,
+//   private start() async -> Bool, private restart(), private received(Data),
+//   private ended(Process), static shared (optional), static onWhite(CGImage).
+// Closure shapes from symbols: read has $defer #1 + continuation body (closure #2)
+// with a nested @Sendable Task (closure #2); start has closure #1 () -> Bool
+// wrapping the lock work, the two process handlers inside it, and a readiness
+// continuation (closure #3) with a nested @Sendable retry Task; ended/restart/
+// received each drain state through one synchronous closure.
+// onWhite is specialized with Arg[1] = Dead in the original: it never reads
+// the image it is handed.
 
 /// The FloristReader subprocess: one long-lived reader, fed frames as JSON.
 public final class ReaderHelper: @unchecked Sendable {
     /// The answer that comes back from the helper for one ask.
-    public struct Answer: Codable, Sendable {
+    public struct Answer: Codable {
         public var id: Int
         public var lines: [String]?
         public var heights: [Double]?
@@ -23,40 +31,78 @@ public final class ReaderHelper: @unchecked Sendable {
         public var error: String?
     }
 
+    /// The one helper the app uses, when its executable is present.
+    public static let shared: ReaderHelper? = { () -> ReaderHelper? in
+        let url = Bundle.main.bundleURL
+            .appendingPathComponent("Contents/MacOS/FloristReader", isDirectory: false)
+        guard FileManager.default.isExecutableFile(atPath: url.path) else { return nil }
+        return ReaderHelper(executable: url)
+    }()
+
     /// Where the helper executable sits.
-    let executable: URL
-    /// One ask at a time.
-    let lock = NSLock()
+    private let executable: URL
+    /// One look at the helper at a time.
+    private let lock = NSLock()
     /// The helper itself, while it runs.
-    var process: Process?
+    private var process: Process?
     /// What is written to the helper.
-    var input: FileHandle?
+    private var input: FileHandle?
     /// What has come back but not been parsed yet.
-    var buffer = Data()
+    private var buffer = Data()
     /// The asks in flight, by id.
-    var pending: [Int: CheckedContinuation<Answer?, Never>] = [:]
+    private var pending: [Int: CheckedContinuation<Answer?, Never>] = [:]
     /// The next ask's id.
-    var nextID = 0
+    private var nextID = 0
     /// How many times the helper has been brought back up.
-    var restartCount = 0
+    private var restartCount = 0
     /// Who is waiting for the helper to be ready.
-    var ready: [CheckedContinuation<Bool, Never>] = []
+    private var ready: [CheckedContinuation<Bool, Never>] = []
     /// Whether the helper is up.
-    var isReady = false
-    /// The folder the asks are about, sent with every frame.
-    var folder: URL
+    private var isReady = false
+    /// The folder the asks are about.
+    private var folder: URL = { () -> URL in
+        FileManager.default.temporaryDirectory
+    }()
 
     /// Point the helper at its executable.
     public init(executable: URL) {
         self.executable = executable
-        self.folder = executable.deletingLastPathComponent()
     }
 
     /// Read one image's lines through the helper, or nil when it can't be read.
     public func read(_ image: CGImage, orientation: CGImagePropertyOrientation,
                      quick: Bool, languages: [String]?, seconds: Double) async -> Eyes.Reading? {
-        guard let answer = await ask(image, orientation: orientation, quick: quick,
-                                     languages: languages, seconds: seconds) else { return nil }
+        defer { restartCount = 0 }
+        // The frame as the helper sees it (closure #1; folded away in Release).
+        let frame = { () -> (Int, Int, UInt32) in
+            (image.width, image.height, orientation.rawValue)
+        }()
+        let tongues = languages ?? []
+        // One ask, one id, one answer.
+        let answer = await withCheckedContinuation { (continuation: CheckedContinuation<Answer?, Never>) in
+            // Register the ask under one look (closure #1, inlined in Release).
+            let (id, up) = { () -> (Int, Bool) in
+                lock.lock()
+                let id = nextID
+                nextID += 1
+                pending[id] = continuation
+                let up = isReady
+                lock.unlock()
+                return (id, up)
+            }()
+            // Off it goes: bring the helper up if it is down, then ask it.
+            Task { @Sendable in
+                if !up { _ = await self.start() }
+                guard let input = self.input,
+                      let data = try? JSONSerialization.data(withJSONObject: [
+                          "id": id, "width": frame.0, "height": frame.1,
+                          "orientation": frame.2, "quick": quick,
+                          "languages": tongues, "seconds": seconds] as [String: Any]),
+                      let line = String(data: data, encoding: .utf8) else { return }
+                try? input.write(contentsOf: Data((line + "\n").utf8))
+            }
+        }
+        guard let answer else { return nil }
         guard let lines = answer.lines, let error = answer.error, error.isEmpty else {
             return nil
         }
@@ -68,97 +114,111 @@ public final class ReaderHelper: @unchecked Sendable {
                             confidence: answer.confidence ?? 0)
     }
 
-    /// One ask, paired with its answer by id.
-    func ask(_ image: CGImage, orientation: CGImagePropertyOrientation,
-             quick: Bool, languages: [String]?, seconds: Double) async -> Answer? {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Answer?, Never>) in
-            lock.lock()
-            let id = nextID
-            nextID += 1
-            pending[id] = continuation
-            lock.unlock()
-            // The ask itself: the frame's size and shape, and how to read it.
-            send(["id": id, "width": image.width, "height": image.height,
-                  "orientation": orientation.rawValue, "quick": quick,
-                  "languages": languages ?? [], "seconds": seconds] as [String: Any])
-        }
-    }
-
-    /// Write one line to the helper, bringing it up first if needed.
-    func send(_ ask: [String: Any]) {
-        guard let input, let data = try? JSONSerialization.data(withJSONObject: ask),
-              let line = String(data: data, encoding: .utf8) else { return }
-        try? input.write(contentsOf: Data((line + "\n").utf8))
+    /// A plain white card, whatever frame is handed in.
+    public static func onWhite(_ image: CGImage) -> CGImage {
+        let width = 64
+        let height = 64
+        let context = CGContext(data: nil, width: width, height: height,
+                                bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpaceCreateDeviceGray(),
+                                bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()!
     }
 
     /// Bring the helper up, ready for its first ask.
-    func start() async -> Bool {
-        lock.lock()
-        if isReady {
+    private func start() async -> Bool {
+        // All of the bringing-up under one look (closure #1; the lock is only
+        // ever touched from inside this synchronous closure).
+        let up = { () -> Bool in
+            lock.lock()
+            if isReady {
+                lock.unlock()
+                return true
+            }
+            guard FileManager.default.isExecutableFile(atPath: executable.path) else {
+                lock.unlock()
+                return false
+            }
+            let process = Process()
+            process.executableURL = executable
+            let pipeIn = Pipe()
+            let pipeOut = Pipe()
+            process.standardInput = pipeIn
+            process.standardOutput = pipeOut
+            process.standardError = FileHandle.nullDevice
+            pipeOut.fileHandleForReading.readabilityHandler = { [weak self] handle in
+                let data = handle.availableData
+                self?.received(data)
+                if data.isEmpty { handle.readabilityHandler = nil }
+            }
+            process.terminationHandler = { [weak self] finished in
+                self?.ended(finished)
+            }
+            do {
+                try process.run()
+            } catch {
+                lock.unlock()
+                return false
+            }
+            self.process = process
+            input = pipeIn.fileHandleForWriting
+            isReady = true
             lock.unlock()
             return true
-        }
-        guard FileManager.default.isExecutableFile(atPath: executable.path) else {
-            lock.unlock()
-            return false
-        }
-        let process = Process()
-        process.executableURL = executable
-        let pipeIn = Pipe()
-        let pipeOut = Pipe()
-        process.standardInput = pipeIn
-        process.standardOutput = pipeOut
-        process.standardError = FileHandle.nullDevice
-        pipeOut.fileHandleForReading.readabilityHandler = { [weak self] handle in
-            self?.received(handle.availableData)
-            if handle.availableData.isEmpty {
-                handle.readabilityHandler = nil
+        }()
+        if up { return true }
+        // Another start may already be under way: wait for that one.
+        return await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            lock.lock()
+            if isReady {
+                lock.unlock()
+                continuation.resume(returning: true)
+                return
             }
-        }
-        process.terminationHandler = { [weak self] finished in
-            self?.ended(finished)
-        }
-        do {
-            try process.run()
-        } catch {
+            ready.append(continuation)
             lock.unlock()
-            return false
+            Task { @Sendable in _ = await self.start() }
         }
-        self.process = process
-        self.input = pipeIn.fileHandleForWriting
-        isReady = true
-        let waiting = ready
-        ready = []
-        lock.unlock()
-        for continuation in waiting { continuation.resume(returning: true) }
-        return true
     }
 
-    /// Bring the helper back up after it fell over.
-    func restart() {
-        lock.lock()
-        restartCount += 1
-        isReady = false
-        process = nil
-        input = nil
-        lock.unlock()
-        Task { _ = await start() }
+    /// Bring the helper back after it fell over.
+    private func restart() {
+        // Forget the old helper and everything it still owes (closure #1).
+        let (old, left) = { () -> (Process?, [CheckedContinuation<Answer?, Never>]) in
+            lock.lock()
+            let old = process
+            let held = Array(pending.values)
+            pending = [:]
+            restartCount += 1
+            isReady = false
+            process = nil
+            input = nil
+            lock.unlock()
+            return (old, held)
+        }()
+        if let old { old.terminate() }
+        for continuation in left { continuation.resume(returning: nil) }
     }
 
     /// Bytes back from the helper: split into lines, each one an answer.
-    func received(_ data: Data) {
+    private func received(_ data: Data) {
         guard !data.isEmpty else { return }
-        lock.lock()
-        buffer.append(data)
         var answers: [Answer] = []
-        while let end = buffer.firstIndex(of: UInt8(ascii: "\n")) {
-            let line = buffer.subdata(in: buffer.startIndex..<end)
-            buffer.removeSubrange(buffer.startIndex...end)
-            if let answer = try? JSONDecoder().decode(Answer.self, from: line) {
-                answers.append(answer)
+        // Whole lines only (closure #1; the lock lives inside it).
+        { () -> () in
+            lock.lock()
+            buffer.append(data)
+            while let end = buffer.firstIndex(of: UInt8(ascii: "\n")) {
+                let line = buffer.subdata(in: buffer.startIndex..<end)
+                buffer.removeSubrange(buffer.startIndex...end)
+                if let answer = try? JSONDecoder().decode(Answer.self, from: line) {
+                    answers.append(answer)
+                }
             }
-        }
-        lock.unlock()
+            lock.unlock()
+        }()
         for answer in answers {
             lock.lock()
             let continuation = pending.removeValue(forKey: answer.id)
@@ -168,15 +228,19 @@ public final class ReaderHelper: @unchecked Sendable {
     }
 
     /// The helper ended: answer what's left with nothing, then bring it back.
-    func ended(_ process: Process) {
-        lock.lock()
-        let left = pending
-        pending = [:]
-        isReady = false
-        self.process = nil
-        input = nil
-        lock.unlock()
-        for (_, continuation) in left { continuation.resume(returning: nil) }
+    private func ended(_ process: Process) {
+        // Everything still waiting is answered with nothing (closure #1).
+        let left = { () -> [CheckedContinuation<Answer?, Never>] in
+            lock.lock()
+            let held = Array(pending.values)
+            pending = [:]
+            isReady = false
+            self.process = nil
+            input = nil
+            lock.unlock()
+            return held
+        }()
+        for continuation in left { continuation.resume(returning: nil) }
         restart()
     }
 }

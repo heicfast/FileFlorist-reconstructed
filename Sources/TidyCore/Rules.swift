@@ -3,10 +3,10 @@ import Foundation
 // TidyCore/Rules.swift — your own filing rules, in your own words
 
 /// One rule you wrote: what it matches, and what to do with what it matches.
-public struct Rule: Codable, Identifiable, Hashable {
+public struct Rule: Codable, Identifiable, Hashable, Sendable {
 
     /// What the rule does with a file that fits.
-    public enum Action: String, Codable, CaseIterable, Hashable {
+    public enum Action: String, Codable, CaseIterable, Hashable, Sendable {
         case moveTo = "move"
         case leaveAlone = "leave-alone"
         case keepName = "keep-name"

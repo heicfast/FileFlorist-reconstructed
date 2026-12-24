@@ -1,0 +1,1820 @@
+[
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/AppleIntelligence.swift",
+  "line": 142,
+  "col": 49,
+  "msg": "no calls to throwing functions occur within 'try' expression"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 86,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 87,
+  "col": 44,
+  "msg": "call to main actor-isolated static method 'iWorkPreview' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/Formats.swift",
+  "line": 89,
+  "col": 56,
+  "msg": "call to main actor-isolated initializer 'init(_:)' in a synchronous nonisolated context [#ActorIsolatedCall]"
+ },
+ {
+  "file": "Sources/TidyCore/HistoryDatabase.swift",
+  "line": 279,
+  "col": 34,
+  "msg": "converting non-Sendable function value to '@Sendable @convention(block) () -> Void' may introduce data races"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/Tidier.swift",
+  "line": 235,
+  "col": 13,
+  "msg": "initialization of immutable value 'facts' was never used; consider replacing with assignment to '_' or removing it [#no-usage]"
+ },
+ {
+  "file": "Sources/TidyCore/Translator.swift",
+  "line": 69,
+  "col": 41,
+  "msg": "'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 130,
+  "col": 12,
+  "msg": "conditional cast from 'AVAssetReaderVideoCompositionOutput' to 'AVAssetReaderOutput' always succeeds"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 39,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 149,
+  "col": 67,
+  "msg": "'dataValue' was deprecated in macOS 13.0: Use load(.dataValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 158,
+  "col": 40,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ },
+ {
+  "file": "Sources/TidyCore/VideoReader.swift",
+  "line": 165,
+  "col": 35,
+  "msg": "'stringValue' was deprecated in macOS 13.0: Use load(.stringValue) instead [#DeprecatedDeclaration]"
+ }
+]

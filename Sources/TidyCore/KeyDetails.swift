@@ -3,7 +3,7 @@ import Foundation
 // TidyCore/KeyDetails.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
-public struct KeyDetails {
+public struct KeyDetails: Sendable {
     public let vendor: String?
     public let number: String?
     public let amount: String?

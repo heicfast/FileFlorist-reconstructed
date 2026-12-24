@@ -73,8 +73,10 @@ public enum KnownDocuments {
 
     /// The first money amount in the text, as written.
     static func sum(in text: String) -> String? {
-        let matches = text.matches(of: #/(?:₹|€|£|\$|Rs\.?|INR|USD|EUR)\s?\d[\d,]*\.?\d*/#)
-        return matches.first?.0
+        let money = #/(?:₹|€|£|\$|Rs\.?|INR|USD|EUR)\s?\d[\d,]*\.?\d*/#
+        let matches = text.matches(of: money)
+        guard let first = matches.first else { return nil }
+        return String(first.0)
     }
 
     /// The company in the text, from a "from X" or "X pvt ltd" line.

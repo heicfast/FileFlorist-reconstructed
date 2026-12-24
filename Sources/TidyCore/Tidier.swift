@@ -232,7 +232,6 @@ public struct Tidier {
 
     /// A copy of another file: mark it as the duplicate it is.
     public func duplicate(_ url: URL, of other: URL, in folder: URL) -> Proposal {
-        let facts = FileInspector.facts(for: url)
         let name = "Copy of " + other.deletingPathExtension().lastPathComponent + "." + url.pathExtension
         let destination = folder.appendingPathComponent("Duplicates", isDirectory: true)
         return Proposal(original: url, newName: name, destinationFolder: destination,

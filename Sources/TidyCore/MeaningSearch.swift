@@ -9,7 +9,7 @@ import NaturalLanguage
 // classic/meaning/prepare/prepared/rank/related/vector API).
 
 /// One file, flattened into everything search needs to know about it.
-public struct SearchItem: Codable, Equatable, Sendable {
+public struct SearchItem: Codable, Equatable, Hashable, Sendable {
     public var id: URL
     public var summary: String
     public var category: FileCategory?
@@ -112,7 +112,7 @@ public final class MeaningSearch: @unchecked Sendable {
     }
 
     /// One item's gathered parts.
-    public func prepared(_ item: SearchItem) -> Prepared {
+    func prepared(_ item: SearchItem) -> Prepared {
         let fields = [
             Field(name: "name", weight: 3, words: Set(item.summary.lowercased().split(separator: " ").map(String.init)),
                   ordered: item.summary.lowercased().split(separator: " ").map(String.init)),
@@ -121,7 +121,7 @@ public final class MeaningSearch: @unchecked Sendable {
             Field(name: "labels", weight: 2, words: Set(item.labels.map { $0.lowercased() }),
                   ordered: item.labels.map { $0.lowercased() })
         ]
-        return Prepared(signature: item.size &+ item.text.count, fields: fields, unit: meaning(of: item))
+        return Prepared(signature: Int(item.size) &+ item.text.count, fields: fields, unit: meaning(of: item))
     }
 
     /// The classic pass: word matches only, no vectors.

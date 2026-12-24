@@ -39,6 +39,47 @@ public actor PhotoLooks {
         var score: Float
         var utility: Bool
         var bytes: Int
+
+        enum CodingKeys: String, CodingKey {
+            case size, modified, taken, print, score, utility, bytes
+        }
+
+        init(size: Int64, modified: Date, taken: Date?, print: FeaturePrintObservation,
+             score: Float, utility: Bool, bytes: Int) {
+            self.size = size
+            self.modified = modified
+            self.taken = taken
+            self.print = print
+            self.score = score
+            self.utility = utility
+            self.bytes = bytes
+        }
+
+        init(from decoder: Decoder) throws {
+            let held = try decoder.container(keyedBy: CodingKeys.self)
+            size = try held.decode(Int64.self, forKey: .size)
+            modified = try held.decode(Date.self, forKey: .modified)
+            taken = try held.decodeIfPresent(Date.self, forKey: .taken)
+            let archived = try held.decode(Data.self, forKey: .print)
+            guard let print = try? NSKeyedUnarchiver.unarchivedObject(ofClass: FeaturePrintObservation.self, from: archived) else {
+                throw DecodingError.dataCorruptedError(forKey: .print, in: held, debugDescription: "unreadable print")
+            }
+            self.print = print
+            score = try held.decode(Float.self, forKey: .score)
+            utility = try held.decode(Bool.self, forKey: .utility)
+            bytes = try held.decode(Int.self, forKey: .bytes)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var held = encoder.container(keyedBy: CodingKeys.self)
+            try held.encode(size, forKey: .size)
+            try held.encode(modified, forKey: .modified)
+            try held.encodeIfPresent(taken, forKey: .taken)
+            try held.encode(try NSKeyedArchiver.archivedData(withRootObject: print, requiringSecureCoding: true), forKey: .print)
+            try held.encode(score, forKey: .score)
+            try held.encode(utility, forKey: .utility)
+            try held.encode(bytes, forKey: .bytes)
+        }
     }
 
     /// How many looks are held.

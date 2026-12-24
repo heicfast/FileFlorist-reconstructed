@@ -79,7 +79,7 @@ public struct HistoryStore: Sendable {
 }
 
 /// Every change File Florist made, kept in SQLite so History and Undo survive restarts.
-public final class HistoryDatabase {
+public final class HistoryDatabase: @unchecked Sendable {
 
     let database: OpaquePointer?
     let queue = DispatchQueue(label: "com.fileflorist.app.history")
@@ -140,8 +140,8 @@ public final class HistoryDatabase {
         bind(statement)
         var entries: [HistoryEntry] = []
         while sqlite3_step(statement) == SQLITE_ROW {
-            let id = sqlite3_column_text(statement, 0).map { UUID(uuidString: String(cString: $0)) } ?? UUID()
-            let batch = sqlite3_column_text(statement, 1).map { UUID(uuidString: String(cString: $0)) } ?? UUID()
+            let id = sqlite3_column_text(statement, 0).flatMap { UUID(uuidString: String(cString: $0)) } ?? UUID()
+            let batch = sqlite3_column_text(statement, 1).flatMap { UUID(uuidString: String(cString: $0)) } ?? UUID()
             let date = Date(timeIntervalSince1970: sqlite3_column_double(statement, 2))
             let from = URL(fileURLWithPath: sqlite3_column_text(statement, 3).map { String(cString: $0) } ?? "")
             let to = URL(fileURLWithPath: sqlite3_column_text(statement, 4).map { String(cString: $0) } ?? "")
@@ -267,7 +267,7 @@ public final class HistoryDatabase {
 
     /// Write a batch's entries, and maybe wait for the disk.
     public func write(_ entries: [HistoryEntry], alsoTo mirror: URL?, wait: Bool) {
-        let work = {
+        let work: @Sendable () -> Void = {
             self.store(entries)
             if let mirror {
                 _ = mirror

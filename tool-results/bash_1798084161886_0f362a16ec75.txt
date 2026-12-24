@@ -1,0 +1,403 @@
+=== SWIFT FRAMEWORK SYMBOLS ===
+[AVFoundation] nominal type descriptor for AVFoundation.AVAsyncProperty
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVAssetTrack>.naturalSize.getter : AVFoundation.AVAsyncProperty<A, __C.CGSize>
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVAssetTrack>.preferredTransform.getter : AVFoundation.AVAsyncProperty<A, __C.CGAffi
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVMetadataItem>.stringValue.getter : AVFoundation.AVAsyncProperty<A, Swift.String?>
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVMetadataItem>.dateValue.getter : AVFoundation.AVAsyncProperty<A, Foundation.Date?>
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVAsset>.creationDate.getter : AVFoundation.AVAsyncProperty<A, __C.AVMetadataItem?>
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVAsset>.commonMetadata.getter : AVFoundation.AVAsyncProperty<A, [__C.AVMetadataItem
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVAsset>.availableChapterLocales.getter : AVFoundation.AVAsyncProperty<A, [Foundatio
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVAsset>.duration.getter : AVFoundation.AVAsyncProperty<A, __C.CMTime>
+[AVFoundation] static (extension in AVFoundation):AVFoundation.AVPartialAsyncProperty<A where A: __C.AVAsset>.metadata.getter : AVFoundation.AVAsyncProperty<A, [__C.AVMetadataItem]>
+[Charts] Charts.AxisGridLine.init(centered: Swift.Bool?, stroke: SwiftUI.StrokeStyle?) -> Charts.AxisGridLine
+[Charts] protocol witness table for Charts.AxisGridLine : Charts.AxisMark in Charts
+[Charts] type metadata accessor for Charts.AxisGridLine
+[Charts] nominal type descriptor for Charts.AxisGridLine
+[Charts] nominal type descriptor for Charts.BuilderTuple
+[Charts] protocol conformance descriptor for <each A where A: Charts.ChartContent> Charts.BuilderTuple<Pack{repeat A}> : Charts.ChartContent in Charts
+[Charts] protocol conformance descriptor for <each A where A: Charts.AxisMark> Charts.BuilderTuple<Pack{repeat A}> : Charts.AxisMark in Charts
+[Charts] (extension in Charts):Charts.ChartContent.annotation<A where A1: SwiftUI.View>(position: Charts.AnnotationPosition, alignment: SwiftUI.Alignment, spacing: CoreGraphics.CG
+[Charts] opaque type descriptor for <<opaque return type of (extension in Charts):Charts.ChartContent.annotation<A where A1: SwiftUI.View>(position: Charts.AnnotationPosition, ali
+[Charts] (extension in Charts):Charts.ChartContent.annotation<A where A1: SwiftUI.View>(position: Charts.AnnotationPosition, alignment: SwiftUI.Alignment, spacing: CoreGraphics.CG
+[Charts] opaque type descriptor for <<opaque return type of (extension in Charts):Charts.ChartContent.annotation<A where A1: SwiftUI.View>(position: Charts.AnnotationPosition, ali
+[Charts] (extension in Charts):Charts.ChartContent.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some
+[Charts] opaque type descriptor for <<opaque return type of (extension in Charts):Charts.ChartContent.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>
+[Charts] (extension in Charts):Charts.ChartContent.clipShape<A where A1: SwiftUI.Shape>(_: A1, style: SwiftUI.FillStyle) -> some
+[Charts] opaque type descriptor for <<opaque return type of (extension in Charts):Charts.ChartContent.clipShape<A where A1: SwiftUI.Shape>(_: A1, style: SwiftUI.FillStyle) -> some
+[Charts] (extension in Charts):Charts.ChartContent.lineStyle(SwiftUI.StrokeStyle) -> some
+[Charts] opaque type descriptor for <<opaque return type of (extension in Charts):Charts.ChartContent.lineStyle(SwiftUI.StrokeStyle) -> some>>
+[Charts] static Charts.AxisMarkPreset.automatic.getter : Charts.AxisMarkPreset
+[Charts] type metadata accessor for Charts.AxisMarkPreset
+[Charts] static Charts.AxisMarkValues.automatic(desiredCount: Swift.Int?, roundLowerBound: Swift.Bool?, roundUpperBound: Swift.Bool?) -> Charts.AxisMarkValues
+[Charts] static Charts.AxisMarkValues.automatic.getter : Charts.AxisMarkValues
+[Charts] type metadata accessor for Charts.AxisMarkValues
+[Charts] Charts.AxisValueLabel.init(centered: Swift.Bool?, anchor: SwiftUI.UnitPoint?, multiLabelAlignment: SwiftUI.Alignment?, collisionResolution: Charts.AxisValueLabelCollision
+[Charts] nominal type descriptor for Charts.AxisValueLabel
+[Charts] protocol conformance descriptor for Charts.AxisValueLabel<A> : Charts.AxisMark in Charts
+[Charts] static Charts.PlottableValue.value(SwiftUI.LocalizedStringKey, A) -> Charts.PlottableValue<A>
+[Charts] nominal type descriptor for Charts.PlottableValue
+[Charts] protocol witness table for Charts.AnyChartContent : Charts.ChartContent in Charts
+[Charts] nominal type descriptor for Charts.AnyChartContent
+[Charts] type metadata for Charts.AnyChartContent
+[Charts] static Charts.AxisMarkPosition.trailing.getter : Charts.AxisMarkPosition
+[Charts] static Charts.AxisMarkPosition.automatic.getter : Charts.AxisMarkPosition
+[Charts] type metadata accessor for Charts.AxisMarkPosition
+[Charts] static Charts.AnnotationPosition.top.getter : Charts.AnnotationPosition
+[Charts] type metadata accessor for Charts.AnnotationPosition
+[Charts] static Charts.AxisValueLabelOrientation.automatic.getter : Charts.AxisValueLabelOrientation
+[Charts] type metadata accessor for Charts.AxisValueLabelOrientation
+[Charts] Charts.AnnotationOverflowResolution.init(x: Charts.AnnotationOverflowResolution.Strategy, y: Charts.AnnotationOverflowResolution.Strategy) -> Charts.AnnotationOverflowRes
+[Charts] static Charts.AnnotationOverflowResolution.Boundary.chart.getter : Charts.AnnotationOverflowResolution.Boundary
+[Charts] type metadata accessor for Charts.AnnotationOverflowResolution.Boundary
+[Charts] static Charts.AnnotationOverflowResolution.Strategy.fit(to: Charts.AnnotationOverflowResolution.Boundary) -> Charts.AnnotationOverflowResolution.Strategy
+[Charts] type metadata accessor for Charts.AnnotationOverflowResolution.Strategy
+[Charts] type metadata accessor for Charts.AnnotationOverflowResolution
+[Charts] static Charts.AxisValueLabelCollisionResolution.automatic.getter : Charts.AxisValueLabelCollisionResolution
+[Charts] type metadata accessor for Charts.AxisValueLabelCollisionResolution
+[Charts] Charts.Chart.init(content: () -> A) -> Charts.Chart<A>
+[Charts] nominal type descriptor for Charts.Chart
+[Charts] protocol conformance descriptor for Charts.Chart<A> : SwiftUI.View in Charts
+[Charts] Charts.BarMark.init<A, B where A: Charts.Plottable, B: Charts.Plottable>(x: Charts.PlottableValue<A>, y: Charts.PlottableValue<B>, width: Charts.MarkDimension, height: Ch
+[Charts] protocol witness table for Charts.BarMark : Charts.ChartContent in Charts
+[Charts] type metadata accessor for Charts.BarMark
+[Charts] nominal type descriptor for Charts.BarMark
+[Charts] (extension in Charts):Charts.AxisMark.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some
+[Charts] opaque type descriptor for <<opaque return type of (extension in Charts):Charts.AxisMark.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>
+[Charts] Charts.RuleMark.init<A where A: Charts.Plottable>(xStart: CoreGraphics.CGFloat?, xEnd: CoreGraphics.CGFloat?, y: Charts.PlottableValue<A>) -> Charts.RuleMark
+[Charts] protocol witness table for Charts.RuleMark : Charts.ChartContent in Charts
+[Charts] type metadata accessor for Charts.RuleMark
+[Charts] nominal type descriptor for Charts.RuleMark
+[Charts] Charts.AxisMarks.init(preset: Charts.AxisMarkPreset, position: Charts.AxisMarkPosition, values: Charts.AxisMarkValues, content: (Charts.AxisValue) -> A) -> Charts.AxisMar
+[Charts] nominal type descriptor for Charts.AxisMarks
+[Charts] protocol conformance descriptor for Charts.AxisMarks<A> : Charts.AxisContent in Charts
+[Charts] Charts.AxisValue.as<A where A: Charts.Plottable>(A.Type) -> A?
+[CoreGraphics] enum case for CoreGraphics.CGPathFillRule.winding(CoreGraphics.CGPathFillRule.Type) -> CoreGraphics.CGPathFillRule
+[CoreGraphics] type metadata accessor for CoreGraphics.CGPathFillRule
+[CoreGraphics] nominal type descriptor for CoreGraphics.CGFloat
+[CoreGraphics] type metadata for CoreGraphics.CGFloat
+[CoreGraphics] protocol conformance descriptor for CoreGraphics.CGFloat : Swift.Equatable in CoreGraphics
+[CoreGraphics] protocol conformance descriptor for CoreGraphics.CGFloat : Swift.CVarArg in CoreGraphics
+[CryptoKit] CryptoKit.Curve25519.Signing.PrivateKey.signature<A where A: Foundation.DataProtocol>(for: A) throws -> Foundation.Data
+[CryptoKit] CryptoKit.Curve25519.Signing.PublicKey.isValidSignature<A, B where A: Foundation.DataProtocol, B: Foundation.DataProtocol>(_: A, for: B) -> Swift.Bool
+[CryptoKit] CryptoKit.Curve25519.Signing.PublicKey.init<A where A: Foundation.ContiguousBytes>(rawRepresentation: A) throws -> CryptoKit.Curve25519.Signing.PublicKey
+[CryptoKit] type metadata accessor for CryptoKit.Curve25519.Signing.PublicKey
+[CryptoKit] dispatch thunk of CryptoKit.HashFunction.update(bufferPointer: Swift.UnsafeRawBufferPointer) -> ()
+[CryptoKit] dispatch thunk of CryptoKit.HashFunction.finalize() -> A.Digest
+[CryptoKit] dispatch thunk of CryptoKit.HashFunction.init() -> A
+[CryptoKit] type metadata accessor for CryptoKit.SHA256Digest
+[CryptoKit] nominal type descriptor for CryptoKit.SHA256Digest
+[CryptoKit] protocol conformance descriptor for CryptoKit.SHA256Digest : Swift.Sequence in CryptoKit
+[CryptoKit] CryptoKit.SHA256.finalize() -> CryptoKit.SHA256Digest
+[CryptoKit] protocol conformance descriptor for CryptoKit.SHA256 : CryptoKit.HashFunction in CryptoKit
+[CryptoKit] CryptoKit.SHA256.init() -> CryptoKit.SHA256
+[CryptoKit] type metadata accessor for CryptoKit.SHA256
+[FoundationModels] (extension in FoundationModels):FoundationModels.Attachment<A where A == FoundationModels.ImageAttachmentContent>.init(_: __C.CGImageRef, orientation: __C.CGImageProperty
+[FoundationModels] nominal type descriptor for FoundationModels.Attachment
+[FoundationModels] protocol conformance descriptor for FoundationModels.Attachment<A> : FoundationModels.PromptRepresentable in FoundationModels
+[FoundationModels] FoundationModels.GenerationID.init() -> FoundationModels.GenerationID
+[FoundationModels] type metadata accessor for FoundationModels.GenerationID
+[FoundationModels] nominal type descriptor for FoundationModels.GenerationID
+[FoundationModels] protocol conformance descriptor for FoundationModels.GenerationID : Swift.Hashable in FoundationModels
+[FoundationModels] static FoundationModels.GenerationGuide.count<A where A == [A1]>(Swift.Int) -> FoundationModels.GenerationGuide<[A1]>
+[FoundationModels] nominal type descriptor for FoundationModels.GenerationGuide
+[FoundationModels] FoundationModels.GeneratedContent.jsonString.getter : Swift.String
+[FoundationModels] FoundationModels.GeneratedContent.init<A, B where A: Swift.Sequence, B: FoundationModels.ConvertibleToGeneratedContent, A.Element == (Swift.String, FoundationModels.Conve
+[FoundationModels] FoundationModels.GeneratedContent.ParsingError.init(rawContent: Swift.String, underlyingError: Swift.Error?, debugDescription: Swift.String) -> FoundationModels.Generated
+[FoundationModels] type metadata accessor for FoundationModels.GeneratedContent.ParsingError
+[FoundationModels] protocol conformance descriptor for FoundationModels.GeneratedContent.ParsingError : Swift.Error in FoundationModels
+[FoundationModels] FoundationModels.GeneratedContent.id.getter : FoundationModels.GenerationID?
+[FoundationModels] FoundationModels.GeneratedContent.value<A where A: FoundationModels.ConvertibleFromGeneratedContent>(_: A?.Type, forProperty: Swift.String) throws -> A?
+[FoundationModels] FoundationModels.GeneratedContent.value<A where A: FoundationModels.ConvertibleFromGeneratedContent>(_: A.Type, forProperty: Swift.String) throws -> A
+[FoundationModels] FoundationModels.GeneratedContent.value<A where A: FoundationModels.ConvertibleFromGeneratedContent>(A.Type) throws -> A
+[FoundationModels] protocol witness table for FoundationModels.GeneratedContent : FoundationModels.ConvertibleToGeneratedContent in FoundationModels
+[FoundationModels] type metadata accessor for FoundationModels.GeneratedContent
+[FoundationModels] FoundationModels.GenerationSchema.init(type: FoundationModels.Generable.Type, description: Swift.String?, properties: [FoundationModels.GenerationSchema.Property]) -> Fou
+[FoundationModels] FoundationModels.GenerationSchema.init(type: FoundationModels.Generable.Type, description: Swift.String?, anyOf: [Swift.String]) -> FoundationModels.GenerationSchema
+[FoundationModels] FoundationModels.GenerationSchema.Property.init<A where A: FoundationModels.Generable>(name: Swift.String, description: Swift.String?, type: A.Type, guides: [FoundationMo
+[FoundationModels] type metadata accessor for FoundationModels.GenerationSchema.Property
+[FoundationModels] nominal type descriptor for FoundationModels.GenerationSchema.Property
+[FoundationModels] static FoundationModels.GenerationOptions.SamplingMode.greedy.getter : FoundationModels.GenerationOptions.SamplingMode
+[FoundationModels] static FoundationModels.GenerationOptions.SamplingMode.random(top: Swift.Int, seed: Swift.UInt64?) -> FoundationModels.GenerationOptions.SamplingMode
+[FoundationModels] type metadata accessor for FoundationModels.GenerationOptions.SamplingMode
+[FoundationModels] nominal type descriptor for FoundationModels.GenerationOptions.SamplingMode
+[FoundationModels] FoundationModels.GenerationOptions.init(samplingMode: FoundationModels.GenerationOptions.SamplingMode?, temperature: Swift.Double?, maximumResponseTokens: Swift.Int?) -> 
+[FoundationModels] FoundationModels.GenerationOptions.init(sampling: FoundationModels.GenerationOptions.SamplingMode?, temperature: Swift.Double?, maximumResponseTokens: Swift.Int?) -> Foun
+[FoundationModels] type metadata accessor for FoundationModels.GenerationOptions
+[FoundationModels] protocol descriptor for FoundationModels.PromptRepresentable
+[FoundationModels] method descriptor for FoundationModels.PromptRepresentable.promptRepresentation.getter : FoundationModels.Prompt
+[FoundationModels] static FoundationModels.SystemLanguageModel.Guardrails.permissiveContentTransformations.getter : FoundationModels.SystemLanguageModel.Guardrails
+[FoundationModels] type metadata accessor for FoundationModels.SystemLanguageModel.Guardrails
+[FoundationModels] enum case for FoundationModels.SystemLanguageModel.Availability.UnavailableReason.modelNotReady(FoundationModels.SystemLanguageModel.Availability.UnavailableReason.Type) 
+[FoundationModels] enum case for FoundationModels.SystemLanguageModel.Availability.UnavailableReason.deviceNotEligible(FoundationModels.SystemLanguageModel.Availability.UnavailableReason.Ty
+[FoundationModels] enum case for FoundationModels.SystemLanguageModel.Availability.UnavailableReason.appleIntelligenceNotEnabled(FoundationModels.SystemLanguageModel.Availability.Unavailabl
+[FoundationModels] type metadata accessor for FoundationModels.SystemLanguageModel.Availability.UnavailableReason
+[FoundationModels] type metadata accessor for FoundationModels.SystemLanguageModel.Availability
+[FoundationModels] FoundationModels.SystemLanguageModel.availability.getter : FoundationModels.SystemLanguageModel.Availability
+[FoundationModels] FoundationModels.SystemLanguageModel.capabilities.getter : FoundationModels.LanguageModelCapabilities
+[FoundationModels] static FoundationModels.SystemLanguageModel.UseCase.general.getter : FoundationModels.SystemLanguageModel.UseCase
+[FoundationModels] type metadata accessor for FoundationModels.SystemLanguageModel.UseCase
+[FoundationModels] static FoundationModels.SystemLanguageModel.default.getter : FoundationModels.SystemLanguageModel
+[FoundationModels] FoundationModels.SystemLanguageModel.__allocating_init(useCase: FoundationModels.SystemLanguageModel.UseCase, guardrails: FoundationModels.SystemLanguageModel.Guardrails)
+[FoundationModels] type metadata accessor for FoundationModels.SystemLanguageModel
+[FoundationModels] FoundationModels.LanguageModelSession.ResponseStream.AsyncIterator.next(isolation: isolated Swift.Actor?) async throws -> FoundationModels.LanguageModelSession.ResponseSt
+[FoundationModels] async function pointer to FoundationModels.LanguageModelSession.ResponseStream.AsyncIterator.next(isolation: isolated Swift.Actor?) async throws -> FoundationModels.Langu
+[FoundationModels] nominal type descriptor for FoundationModels.LanguageModelSession.ResponseStream.AsyncIterator
+[FoundationModels] FoundationModels.LanguageModelSession.ResponseStream.makeAsyncIterator() -> FoundationModels.LanguageModelSession.ResponseStream<A>.AsyncIterator
+[FoundationModels] FoundationModels.LanguageModelSession.ResponseStream.Snapshot.content.getter : A.PartiallyGenerated
+[FoundationModels] nominal type descriptor for FoundationModels.LanguageModelSession.ResponseStream.Snapshot
+[FoundationModels] nominal type descriptor for FoundationModels.LanguageModelSession.ResponseStream
+[FoundationModels] FoundationModels.LanguageModelSession.streamResponse<A where A: FoundationModels.Generable>(to: Swift.String, generating: A.Type, includeSchemaInPrompt: Swift.Bool, optio
+[FoundationModels] enum case for FoundationModels.LanguageModelSession.GenerationError.unsupportedLanguageOrLocale(FoundationModels.LanguageModelSession.GenerationError.Type) -> (Foundation
+[FoundationModels] enum case for FoundationModels.LanguageModelSession.GenerationError.decodingFailure(FoundationModels.LanguageModelSession.GenerationError.Type) -> (FoundationModels.Langu
+[FoundationModels] enum case for FoundationModels.LanguageModelSession.GenerationError.unsupportedGuide(FoundationModels.LanguageModelSession.GenerationError.Type) -> (FoundationModels.Lang
+[FoundationModels] enum case for FoundationModels.LanguageModelSession.GenerationError.guardrailViolation(FoundationModels.LanguageModelSession.GenerationError.Type) -> (FoundationModels.La
+[FoundationModels] enum case for FoundationModels.LanguageModelSession.GenerationError.exceededContextWindowSize(FoundationModels.LanguageModelSession.GenerationError.Type) -> (FoundationMo
+[FoundationModels] FoundationModels.LanguageModelSession.GenerationError.Context.init(debugDescription: Swift.String) -> FoundationModels.LanguageModelSession.GenerationError.Context
+[FoundationModels] type metadata accessor for FoundationModels.LanguageModelSession.GenerationError.Context
+[FoundationModels] nominal type descriptor for FoundationModels.LanguageModelSession.GenerationError.Context
+[FoundationModels] type metadata accessor for FoundationModels.LanguageModelSession.GenerationError.Refusal
+[FoundationModels] nominal type descriptor for FoundationModels.LanguageModelSession.GenerationError.Refusal
+[FoundationModels] enum case for FoundationModels.LanguageModelSession.GenerationError.refusal(FoundationModels.LanguageModelSession.GenerationError.Type) -> (FoundationModels.LanguageModel
+[FoundationModels] type metadata accessor for FoundationModels.LanguageModelSession.GenerationError
+[FoundationModels] protocol conformance descriptor for FoundationModels.LanguageModelSession.GenerationError : Swift.Error in FoundationModels
+[FoundationModels] FoundationModels.LanguageModelSession.__allocating_init(model: FoundationModels.SystemLanguageModel, tools: [FoundationModels.Tool], instructions: Swift.String?) -> Found
+[FoundationModels] FoundationModels.LanguageModelSession.prewarm(promptPrefix: FoundationModels.Prompt?) -> ()
+[FoundationModels] FoundationModels.LanguageModelSession.respond<A where A: FoundationModels.Generable>(generating: A.Type, includeSchemaInPrompt: Swift.Bool, options: FoundationModels.Gene
+[FoundationModels] async function pointer to FoundationModels.LanguageModelSession.respond<A where A: FoundationModels.Generable>(generating: A.Type, includeSchemaInPrompt: Swift.Bool, opti
+[FoundationModels] FoundationModels.LanguageModelSession.respond<A where A: FoundationModels.Generable>(to: Swift.String, generating: A.Type, includeSchemaInPrompt: Swift.Bool, options: Fou
+[FoundationModels] async function pointer to FoundationModels.LanguageModelSession.respond<A where A: FoundationModels.Generable>(to: Swift.String, generating: A.Type, includeSchemaInPrompt
+[FoundationModels] FoundationModels.LanguageModelSession.Response.content.getter : A
+[FoundationModels] nominal type descriptor for FoundationModels.LanguageModelSession.Response
+[FoundationModels] type metadata accessor for FoundationModels.LanguageModelSession
+[FoundationModels] nominal type descriptor for FoundationModels.LanguageModelSession
+[FoundationModels] nominal type descriptor for FoundationModels.ImageAttachmentContent
+[FoundationModels] protocol descriptor for FoundationModels.InstructionsRepresentable
+[FoundationModels] method descriptor for FoundationModels.InstructionsRepresentable.instructionsRepresentation.getter : FoundationModels.Instructions
+[FoundationModels] static FoundationModels.LanguageModelCapabilities.Capability.vision.getter : FoundationModels.LanguageModelCapabilities.Capability
+[FoundationModels] type metadata accessor for FoundationModels.LanguageModelCapabilities.Capability
+[FoundationModels] FoundationModels.LanguageModelCapabilities.contains(FoundationModels.LanguageModelCapabilities.Capability) -> Swift.Bool
+[FoundationModels] type metadata accessor for FoundationModels.LanguageModelCapabilities
+[FoundationModels] protocol descriptor for FoundationModels.ConvertibleToGeneratedContent
+[FoundationModels] method descriptor for FoundationModels.ConvertibleToGeneratedContent.generatedContent.getter : FoundationModels.GeneratedContent
+[FoundationModels] base conformance descriptor for FoundationModels.ConvertibleToGeneratedContent: FoundationModels.PromptRepresentable
+[FoundationModels] base conformance descriptor for FoundationModels.ConvertibleToGeneratedContent: FoundationModels.InstructionsRepresentable
+[FoundationModels] (extension in FoundationModels):FoundationModels.ConvertibleToGeneratedContent.promptRepresentation.getter : FoundationModels.Prompt
+[FoundationModels] (extension in FoundationModels):FoundationModels.ConvertibleToGeneratedContent.instructionsRepresentation.getter : FoundationModels.Instructions
+[FoundationModels] protocol descriptor for FoundationModels.ConvertibleFromGeneratedContent
+[FoundationModels] method descriptor for FoundationModels.ConvertibleFromGeneratedContent.init(FoundationModels.GeneratedContent) throws -> A
+[FoundationModels] type metadata accessor for FoundationModels.Prompt
+[FoundationModels] nominal type descriptor for FoundationModels.Prompt
+[FoundationModels] FoundationModels.Prompt.init<each A where A: FoundationModels.PromptRepresentable>(repeat A) -> FoundationModels.Prompt
+[FoundationModels] protocol descriptor for FoundationModels.Generable
+[FoundationModels] method descriptor for static FoundationModels.Generable.generationSchema.getter : FoundationModels.GenerationSchema
+[FoundationModels] associated conformance descriptor for FoundationModels.Generable.FoundationModels.Generable.PartiallyGenerated: FoundationModels.ConvertibleFromGeneratedContent
+[FoundationModels] base conformance descriptor for FoundationModels.Generable: FoundationModels.ConvertibleToGeneratedContent
+[FoundationModels] base conformance descriptor for FoundationModels.Generable: FoundationModels.ConvertibleFromGeneratedContent
+[Speech] static Speech.SpeechTranscriber.isAvailable.getter : Swift.Bool
+[Speech] static Speech.SpeechTranscriber.supportedLocale(equivalentTo: Foundation.Locale) async -> Foundation.Locale?
+[Speech] async function pointer to static Speech.SpeechTranscriber.supportedLocale(equivalentTo: Foundation.Locale) async -> Foundation.Locale?
+[Speech] static Speech.SpeechTranscriber.installedLocales.getter : [Foundation.Locale]
+[Speech] async function pointer to static Speech.SpeechTranscriber.installedLocales.getter : [Foundation.Locale]
+[Speech] static Speech.SpeechTranscriber.supportedLocales.getter : [Foundation.Locale]
+[Speech] async function pointer to static Speech.SpeechTranscriber.supportedLocales.getter : [Foundation.Locale]
+[Speech] enum case for Speech.SpeechTranscriber.ResultAttributeOption.transcriptionConfidence(Speech.SpeechTranscriber.ResultAttributeOption.Type) -> Speech.SpeechTranscriber.Resu
+[Speech] type metadata accessor for Speech.SpeechTranscriber.ResultAttributeOption
+[Speech] nominal type descriptor for Speech.SpeechTranscriber.ResultAttributeOption
+[Speech] protocol conformance descriptor for Speech.SpeechTranscriber.ResultAttributeOption : Swift.Hashable in Speech
+[Speech] protocol conformance descriptor for Speech.SpeechTranscriber.ResultAttributeOption : Swift.Equatable in Speech
+[Speech] static Speech.SpeechTranscriber.Preset.transcription.getter : Speech.SpeechTranscriber.Preset
+[Speech] type metadata accessor for Speech.SpeechTranscriber.Preset
+[Speech] Speech.SpeechTranscriber.Result.text.getter : Foundation.AttributedString
+[Speech] Speech.SpeechTranscriber.Result.range.getter : __C.CMTimeRange
+[Speech] type metadata accessor for Speech.SpeechTranscriber.Result
+[Speech] nominal type descriptor for Speech.SpeechTranscriber.Result
+[Speech] Speech.SpeechTranscriber.__allocating_init(locale: Foundation.Locale, transcriptionOptions: Swift.Set<Speech.SpeechTranscriber.TranscriptionOption>, reportingOptions: Swi
+[Speech] Speech.SpeechTranscriber.__allocating_init(locale: Foundation.Locale, preset: Speech.SpeechTranscriber.Preset) -> Speech.SpeechTranscriber
+[Speech] Speech.SpeechTranscriber.results.getter : some
+[Speech] opaque type descriptor for <<opaque return type of Speech.SpeechTranscriber.results : some>>
+[Speech] protocol conformance descriptor for Speech.SpeechTranscriber : Speech.SpeechModule in Speech
+[Speech] type metadata accessor for Speech.SpeechTranscriber
+[Speech] nominal type descriptor for Speech.SpeechTranscriber
+[Speech] protocol descriptor for Speech.SpeechModule
+[Speech] Speech.SpeechAnalyzer.analyzeSequence(from: __C.AVAudioFile) async throws -> __C.CMTime?
+[Speech] async function pointer to Speech.SpeechAnalyzer.analyzeSequence(from: __C.AVAudioFile) async throws -> __C.CMTime?
+[Speech] Speech.SpeechAnalyzer.finalizeAndFinish(through: __C.CMTime) async throws -> ()
+[Speech] async function pointer to Speech.SpeechAnalyzer.finalizeAndFinish(through: __C.CMTime) async throws -> ()
+[Speech] Speech.SpeechAnalyzer.cancelAndFinishNow() async -> ()
+[Speech] async function pointer to Speech.SpeechAnalyzer.cancelAndFinishNow() async -> ()
+[Speech] static Speech.SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [Speech.SpeechModule]) async -> __C.AVAudioFormat?
+[Speech] async function pointer to static Speech.SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [Speech.SpeechModule]) async -> __C.AVAudioFormat?
+[Speech] Speech.SpeechAnalyzer.finalizeAndFinishThroughEndOfInput() async throws -> ()
+[Speech] async function pointer to Speech.SpeechAnalyzer.finalizeAndFinishThroughEndOfInput() async throws -> ()
+[Speech] Speech.SpeechAnalyzer.start<A where A: Swift.Sendable, A: Swift.AsyncSequence, A.Element == Speech.AnalyzerInput>(inputSequence: A) async throws -> ()
+[Speech] async function pointer to Speech.SpeechAnalyzer.start<A where A: Swift.Sendable, A: Swift.AsyncSequence, A.Element == Speech.AnalyzerInput>(inputSequence: A) async throws
+[Speech] type metadata accessor for Speech.SpeechAnalyzer.Options
+[Speech] nominal type descriptor for Speech.SpeechAnalyzer.Options
+[Speech] Speech.SpeechAnalyzer.__allocating_init(modules: [Speech.SpeechModule], options: Speech.SpeechAnalyzer.Options?) -> Speech.SpeechAnalyzer
+[Speech] type metadata accessor for Speech.SpeechAnalyzer
+[Speech] Speech.AnalyzerInput.init(buffer: __C.AVAudioPCMBuffer, bufferStartTime: __C.CMTime?) -> Speech.AnalyzerInput
+[Speech] type metadata accessor for Speech.AnalyzerInput
+[Speech] nominal type descriptor for Speech.AnalyzerInput
+[Speech] static Speech.AssetInventory.assetInstallationRequest(supporting: [Speech.SpeechModule]) async throws -> Speech.AssetInstallationRequest?
+[Speech] async function pointer to static Speech.AssetInventory.assetInstallationRequest(supporting: [Speech.SpeechModule]) async throws -> Speech.AssetInstallationRequest?
+[Speech] static Speech.AssetInventory.Status.== infix(Speech.AssetInventory.Status, Speech.AssetInventory.Status) -> Swift.Bool
+[Speech] enum case for Speech.AssetInventory.Status.installed(Speech.AssetInventory.Status.Type) -> Speech.AssetInventory.Status
+[Speech] type metadata accessor for Speech.AssetInventory.Status
+[Speech] static Speech.AssetInventory.status(forModules: [Speech.SpeechModule]) async -> Speech.AssetInventory.Status
+[Speech] async function pointer to static Speech.AssetInventory.status(forModules: [Speech.SpeechModule]) async -> Speech.AssetInventory.Status
+[Speech] static Speech.AssetInventory.reserve(locale: Foundation.Locale) async throws -> Swift.Bool
+[Speech] async function pointer to static Speech.AssetInventory.reserve(locale: Foundation.Locale) async throws -> Swift.Bool
+[Speech] type metadata accessor for Speech.AssetInventory
+[Speech] Speech.AssetInstallationRequest.downloadAndInstall() async throws -> ()
+[Speech] async function pointer to Speech.AssetInstallationRequest.downloadAndInstall() async throws -> ()
+[Speech] Speech.AssetInstallationRequest.progress.getter : __C.NSProgress
+[Symbols] dispatch thunk of Symbols.SymbolEffect.configuration.getter : Symbols.SymbolEffectConfiguration
+[Symbols] protocol conformance descriptor for Symbols.PulseSymbolEffect : Symbols.SymbolEffect in Symbols
+[Symbols] Symbols.PulseSymbolEffect.init() -> Symbols.PulseSymbolEffect
+[Symbols] type metadata accessor for Symbols.PulseSymbolEffect
+[Symbols] Symbols.BounceSymbolEffect.down.getter : Symbols.BounceSymbolEffect
+[Symbols] Symbols.BounceSymbolEffect.byLayer.getter : Symbols.BounceSymbolEffect
+[Symbols] protocol conformance descriptor for Symbols.BounceSymbolEffect : Symbols.SymbolEffect in Symbols
+[Symbols] Symbols.BounceSymbolEffect.init() -> Symbols.BounceSymbolEffect
+[Symbols] type metadata accessor for Symbols.BounceSymbolEffect
+[Symbols] protocol conformance descriptor for Symbols.ReplaceSymbolEffect : Symbols.SymbolEffect in Symbols
+[Symbols] Symbols.ReplaceSymbolEffect.init() -> Symbols.ReplaceSymbolEffect
+[Symbols] type metadata accessor for Symbols.ReplaceSymbolEffect
+[Symbols] static Symbols.SymbolEffectOptions.nonRepeating.getter : Symbols.SymbolEffectOptions
+[Symbols] static Symbols.SymbolEffectOptions.default.getter : Symbols.SymbolEffectOptions
+[Symbols] static Symbols.SymbolEffectOptions.repeating.getter : Symbols.SymbolEffectOptions
+[Symbols] type metadata accessor for Symbols.SymbolEffectOptions
+[Translation] Translation.TranslationSession.__allocating_init(installedSource: Foundation.Locale.Language, target: Foundation.Locale.Language?) -> Translation.TranslationSession
+[Translation] Translation.TranslationSession.Response.targetText.getter : Swift.String
+[Translation] type metadata accessor for Translation.TranslationSession.Response
+[Translation] async function pointer to dispatch thunk of Translation.TranslationSession.translate(Swift.String) async throws -> Translation.TranslationSession.Response
+[Translation] type metadata accessor for Translation.TranslationSession
+[Translation] enum case for Translation.LanguageAvailability.Status.installed(Translation.LanguageAvailability.Status.Type) -> Translation.LanguageAvailability.Status
+[Translation] enum case for Translation.LanguageAvailability.Status.supported(Translation.LanguageAvailability.Status.Type) -> Translation.LanguageAvailability.Status
+[Translation] type metadata accessor for Translation.LanguageAvailability.Status
+[Translation] async function pointer to dispatch thunk of Translation.LanguageAvailability.status(from: Foundation.Locale.Language, to: Foundation.Locale.Language?) async -> Translatio
+[Translation] Translation.LanguageAvailability.init() -> Translation.LanguageAvailability
+[Translation] type metadata accessor for Translation.LanguageAvailability
+[UniformTypeIdentifiers] UniformTypeIdentifiers.UTType.identifier.getter : Swift.String
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.sourceCode.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.shellScript.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.spreadsheet.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.presentation.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] UniformTypeIdentifiers.UTType.init(filenameExtension: Swift.String, conformingTo: UniformTypeIdentifiers.UTType) -> UniformTypeIdentifiers.UTType?
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.audiovisualContent.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.commaSeparatedText.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] UniformTypeIdentifiers.UTType._bridgeToObjectiveC() -> __C.UTType
+[UniformTypeIdentifiers] UniformTypeIdentifiers.UTType.localizedDescription.getter : Swift.String?
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.pdf.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.png.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.rtf.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.xml.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.zip.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.data.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.heic.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.html.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.jpeg.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.json.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.rtfd.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.text.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.tiff.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.webP.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.audio.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.image.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.movie.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.video.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.bundle.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.folder.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.package.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] UniformTypeIdentifiers.UTType.conforms(to: UniformTypeIdentifiers.UTType) -> Swift.Bool
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.rawImage.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] static UniformTypeIdentifiers.UTType.plainText.getter : UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] type metadata accessor for UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] nominal type descriptor for UniformTypeIdentifiers.UTType
+[UniformTypeIdentifiers] protocol conformance descriptor for UniformTypeIdentifiers.UTType : Swift.Hashable in UniformTypeIdentifiers
+[UniformTypeIdentifiers] protocol conformance descriptor for UniformTypeIdentifiers.UTType : Swift.Equatable in UniformTypeIdentifiers
+[Vision] (extension in Vision):Vision.ImageProcessingRequest.perform(on: Foundation.URL, orientation: __C.CGImagePropertyOrientation?) async throws -> A.Result
+[Vision] async function pointer to (extension in Vision):Vision.ImageProcessingRequest.perform(on: Foundation.URL, orientation: __C.CGImagePropertyOrientation?) async throws -> A.
+[Vision] Vision.FeaturePrintObservation.distance(to: Vision.FeaturePrintObservation) throws -> Swift.Double
+[Vision] type metadata accessor for Vision.FeaturePrintObservation
+[Vision] nominal type descriptor for Vision.FeaturePrintObservation
+[Vision] protocol conformance descriptor for Vision.FeaturePrintObservation : Swift.Encodable in Vision
+[Vision] protocol conformance descriptor for Vision.FeaturePrintObservation : Swift.Equatable in Vision
+[Vision] protocol conformance descriptor for Vision.FeaturePrintObservation : Swift.Decodable in Vision
+[Vision] type metadata accessor for Vision.GenerateImageFeaturePrintRequest.Revision
+[Vision] nominal type descriptor for Vision.GenerateImageFeaturePrintRequest.Revision
+[Vision] protocol conformance descriptor for Vision.GenerateImageFeaturePrintRequest : Vision.ImageProcessingRequest in Vision
+[Vision] type metadata accessor for Vision.GenerateImageFeaturePrintRequest
+[Vision] Vision.GenerateImageFeaturePrintRequest.init(Vision.GenerateImageFeaturePrintRequest.Revision?) -> Vision.GenerateImageFeaturePrintRequest
+[Vision] Vision.ImageAestheticsScoresObservation.overallScore.getter : Swift.Float
+[Vision] Vision.ImageAestheticsScoresObservation.isUtility.getter : Swift.Bool
+[Vision] type metadata accessor for Vision.ImageAestheticsScoresObservation
+[Vision] nominal type descriptor for Vision.ImageAestheticsScoresObservation
+[Vision] type metadata accessor for Vision.CalculateImageAestheticsScoresRequest.Revision
+[Vision] nominal type descriptor for Vision.CalculateImageAestheticsScoresRequest.Revision
+[Vision] protocol conformance descriptor for Vision.CalculateImageAestheticsScoresRequest : Vision.ImageProcessingRequest in Vision
+[Vision] type metadata accessor for Vision.CalculateImageAestheticsScoresRequest
+[Vision] Vision.CalculateImageAestheticsScoresRequest.init(Vision.CalculateImageAestheticsScoresRequest.Revision?) -> Vision.CalculateImageAestheticsScoresRequest
+
+=== OBJC (61) ===
+static (extension in CoreGraphics):__C.CGColorRef.black.getter : __C.CGColorRef
+(extension in CoreGraphics):__C.CGContextRef.addQuadCurve(to: __C.CGPoint, control: __C.CGPoint) -> ()
+(extension in CoreGraphics):__C.CGContextRef.textPosition.setter : __C.CGPoint
+(extension in CoreGraphics):__C.CGContextRef.clip(using: CoreGraphics.CGPathFillRule) -> ()
+(extension in CoreGraphics):__C.CGContextRef.draw(_: __C.CGImageRef, in: __C.CGRect, byTiling: Swift.Bool) -> ()
+(extension in CoreGraphics):__C.CGContextRef.move(to: __C.CGPoint) -> ()
+(extension in CoreGraphics):__C.CGContextRef.addArc(center: __C.CGPoint, radius: CoreGraphics.CGFloat, startAngle: CoreGraphics.CGFloat, endAngle: CoreGraphics.CGFloat, c
+(extension in CoreGraphics):__C.CGContextRef.addLine(to: __C.CGPoint) -> ()
+(extension in CoreGraphics):__C.CGContextRef.addLines(between: [__C.CGPoint]) -> ()
+(extension in CoreGraphics):__C.CGContextRef.fillPath(using: CoreGraphics.CGPathFillRule) -> ()
+(extension in CoreGraphics):__C.CGMutablePathRef.addEllipse(in: __C.CGRect, transform: __C.CGAffineTransform) -> ()
+(extension in CoreGraphics):__C.CGMutablePathRef.addQuadCurve(to: __C.CGPoint, control: __C.CGPoint, transform: __C.CGAffineTransform) -> ()
+(extension in CoreGraphics):__C.CGMutablePathRef.move(to: __C.CGPoint, transform: __C.CGAffineTransform) -> ()
+(extension in CoreGraphics):__C.CGMutablePathRef.addArc(center: __C.CGPoint, radius: CoreGraphics.CGFloat, startAngle: CoreGraphics.CGFloat, endAngle: CoreGraphics.CGFloa
+(extension in CoreGraphics):__C.CGMutablePathRef.addLine(to: __C.CGPoint, transform: __C.CGAffineTransform) -> ()
+(extension in NaturalLanguage):__C.NLLanguageRecognizer.languageHypotheses(withMaximum: Swift.Int) -> [__C.NLLanguage : Swift.Double]
+(extension in AVFoundation):__C.AVAssetImageGenerator.image(at: __C.CMTime) async throws -> (image: __C.CGImageRef, actualTime: __C.CMTime)
+async function pointer to (extension in AVFoundation):__C.AVAssetImageGenerator.image(at: __C.CMTime) async throws -> (image: __C.CGImageRef, actualTime: __C.CMTime)
+(extension in AVFoundation):__C.AVAssetImageGenerator.Images.makeAsyncIterator() -> (extension in AVFoundation):__C.AVAssetImageGenerator.Images
+(extension in AVFoundation):__C.AVAssetImageGenerator.Images.Element.actualTime.getter : __C.CMTime
+(extension in AVFoundation):__C.AVAssetImageGenerator.Images.Element.image.getter : __C.CGImageRef
+nominal type descriptor for (extension in AVFoundation):__C.AVAssetImageGenerator.Images.Element
+type metadata accessor for (extension in AVFoundation):__C.AVAssetImageGenerator.Images
+protocol conformance descriptor for (extension in AVFoundation):__C.AVAssetImageGenerator.Images : Swift.AsyncIteratorProtocol in AVFoundation
+(extension in AVFoundation):__C.AVAssetImageGenerator.images(for: [__C.CMTime]) -> (extension in AVFoundation):__C.AVAssetImageGenerator.Images
+(extension in AppKit):__C.CGRect.fill(using: __C.NSCompositingOperation) -> ()
+protocol conformance descriptor for __C.CGSize : Swift.Encodable in CoreGraphics
+protocol conformance descriptor for __C.CGSize : Swift.Decodable in CoreGraphics
+(extension in AVFoundation):__C.AVAsset.loadChapterMetadataGroups(withTitleLocale: Foundation.Locale, containingItemsWithCommonKeys: [__C.AVMetadataKey]) async throws -> 
+async function pointer to (extension in AVFoundation):__C.AVAsset.loadChapterMetadataGroups(withTitleLocale: Foundation.Locale, containingItemsWithCommonKeys: [__C.AVMeta
+(extension in AppKit):__C.NSScreen.auxiliaryTopLeftArea.getter : __C.CGRect?
+(extension in AppKit):__C.NSScreen.auxiliaryTopRightArea.getter : __C.CGRect?
+_OBJC_CLASS_$_AVAssetImageGenerator
+_OBJC_CLASS_$_AVAssetReader
+_OBJC_CLASS_$_AVAssetReaderTrackOutput
+_OBJC_CLASS_$_AVAssetTrack
+_OBJC_CLASS_$_AVAssetWriter
+_OBJC_CLASS_$_AVAssetWriterInput
+_OBJC_CLASS_$_AVAssetWriterInputPixelBufferAdaptor
+_OBJC_CLASS_$_AVAudioConverter
+_OBJC_CLASS_$_AVAudioFile
+_OBJC_CLASS_$_AVAudioPCMBuffer
+_OBJC_CLASS_$_AVMetadataItem
+_OBJC_CLASS_$_AVPlayer
+_OBJC_CLASS_$_AVPlayerView
+_OBJC_CLASS_$_AVURLAsset
+_OBJC_CLASS_$_CIFilter
+_OBJC_CLASS_$_CIImage
+_OBJC_CLASS_$_MLModel
+_OBJC_CLASS_$_MLModelConfiguration
+_OBJC_CLASS_$_NLLanguageRecognizer
+_OBJC_CLASS_$_PDFDocument
+_OBJC_CLASS_$_PDFPage
+_OBJC_CLASS_$_PDFView
+_OBJC_CLASS_$_VNCoreMLModel
+_OBJC_CLASS_$_VNImageRequestHandler
+_OBJC_CLASS_$_VNRecognizeTextRequest
+_OBJC_CLASS_$_VNRecognizedText
+_OBJC_CLASS_$_VNRecognizedTextObservation
+_OBJC_CLASS_$_VNRectangleObservation
+_OBJC_CLASS_$_VNRequest

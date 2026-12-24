@@ -1,0 +1,86 @@
+// AppKit stub (local typecheck harness only — never shipped) — just the surface Tidy uses.
+import Foundation
+@_exported import CoreGraphics
+@_exported import SwiftUI
+
+public class NSMenu {
+    public init(title: String) {}
+    public func addItem(_ item: NSMenuItem) {}
+    public func addItem(withTitle title: String, action: Selector?, keyEquivalent: String) -> NSMenuItem { NSMenuItem() }
+}
+public class NSMenuItem {
+    public init(title: String, action: Selector?, keyEquivalent: String) {}
+    public var target: AnyObject? { get { fatalError() } set { fatalError() } }
+    public var representedObject: Any? { get { fatalError() } set { fatalError() } }
+    public var isEnabled: Bool { get { fatalError() } set { fatalError() } }
+    public static func separator() -> NSMenuItem { NSMenuItem() }
+}
+public class NSApplication {
+    public static let shared = NSApplication()
+    public func terminate(_ sender: Any?) {}
+    public func orderFrontStandardAboutPanel(_ sender: Any?) {}
+}
+public class NSStatusItem {
+    public var button: NSStatusBarButton? { fatalError() }
+    public var menu: NSMenu? { get { fatalError() } set { fatalError() } }
+    public var isVisible: Bool { get { fatalError() } set { fatalError() } }
+    public var length: CGFloat { get { fatalError() } set { fatalError() } }
+    public func showMenu(_ menu: NSMenu) {}
+}
+public class NSStatusBarButton: NSView {}
+public class NSStatusBar {
+    public static let systemStatusBar = NSStatusBar()
+    public func statusItem(withLength length: CGFloat) -> NSStatusItem { NSStatusItem() }
+}
+public class NSView {
+    public var frame: CGRect { get { fatalError() } set { fatalError() } }
+    public var wantsLayer: Bool { get { fatalError() } set { fatalError() } }
+    public func addSubview(_ view: NSView) {}
+    public func removeFromSuperview() {}
+    public func setNeedsDisplay(_ invalid: Bool) {}
+    public func lockFocus() {}
+    public func unlockFocus() {}
+}
+public class NSImage {
+    public init?(contentsOf url: URL) { nil }
+    public init?(cgImage: CGImage, size: CGSize) { nil }
+    public var size: CGSize { get { fatalError() } set { fatalError() } }
+    public func cgImage(forProposedRect: UnsafeMutablePointer<CGRect>?, context: UnsafeMutableRawPointer?, hints: [NSImageRep.Hint: Any]?) -> CGImage? { nil }
+    public func lockFocus() {}
+    public func unlockFocus() {}
+    public func draw(in rect: CGRect) {}
+    public class NSImageRep {
+        public enum Hint: Hashable {}
+    }
+}
+public class NSPasteboard {
+    public static let general = NSPasteboard()
+    public func clearContents() {}
+    public func writeObjects(_ objects: [Any]) -> Bool { false }
+    public func declareTypes(_ types: [NSPasteboard.PasteboardType], owner: Any?) -> Int { 0 }
+    public func setString(_ string: String, forType type: NSPasteboard.PasteboardType) -> Bool { false }
+    public func readObjects(forClasses classes: [AnyObject], options: [AnyHashable: Any] = [:]) -> [Any]? { nil }
+    public struct PasteboardType: Hashable, Sendable, RawRepresentable {
+        public var rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+        public static let fileURL = PasteboardType(rawValue: "fileURL")
+        public static let string = PasteboardType(rawValue: "string")
+        public static let URL = PasteboardType(rawValue: "URL")
+    }
+}
+public class NSWorkspace {
+    public static let shared = NSWorkspace()
+    public func open(_ url: URL) {}
+    public func activateFileViewerSelecting(_ urls: [URL]) {}
+    public func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootPath: String) -> Bool { false }
+    public var notificationCenter: NotificationCenter { fatalError() }
+}
+public protocol NSApplicationDelegate: AnyObject {}
+public class NSApplicationDelegateAdaptorAlias {}
+public typealias NSViewController = NSView
+public class NSLayoutConstraint {
+    public class func activate(_ constraints: [NSLayoutConstraint]) {}
+    public class func constraints(withVisualFormat format: String, options: Int = 0, metrics: [String: Any]? = nil, views: [String: Any]) -> [NSLayoutConstraint] { [] }
+}
+public class NSClickGestureRecognizer {}
+public let NSApp = NSApplication.shared

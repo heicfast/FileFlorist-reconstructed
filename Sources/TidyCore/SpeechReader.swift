@@ -2,19 +2,31 @@ import Foundation
 import AVFoundation
 import Speech
 
-// TidyCore/SpeechReader.swift — hearing what an audio file says, through the Speech transcriber
+// TidyCore/SpeechReader.swift — hearing what an audio file says, through the
+// SpeechAnalyzer that streams results while the sound plays.
+// Evidence (demangled): bestLocale(for:), candidates() (private),
+// transcribe(_:locale:seconds:stretches:) (private) -> ([SpokenPiece], Double?)?
+// with closure #1 () async throws -> ([SpokenPiece], Double?),
+// feed(_:to:seconds:stretches:) (private) -> Bool, prepare(_:_:) (private) -> Bool,
+// unclear(_:firstSeconds:), segments(of:longest:firstSeconds:),
+// sureness(of:locale:seconds:) with closure #1 () async throws -> [Double],
+// stretches(of:hearing:), statics forNaming + leastSureness.
+// Speech API used (from the binary's imports): SpeechTranscriber(locale:preset:)
+// with Preset.transcription, SpeechTranscriber(locale:transcriptionOptions:
+// reportingOptions:attributeOptions:) with .transcriptionConfidence,
+// SpeechAnalyzer(modules:options:), analyzer.start(inputSequence:)/
+// analyzeSequence(from:), finalizeAndFinish(through:)/
+// finalizeAndFinishThroughEndOfInput()/cancelAndFinishNow(), transcriber.results
+// (Result.text / Result.range), AssetInventory.assetInstallationRequest.
 
-public enum SpeechLanguages {
-    public static let supported: [String] = ["en-US", "ja-JP", "hi-IN", "es-ES", "de-DE"]
-}
-
+/// Reading the spoken words out of sound files.
 public enum SpeechReader {
 
     /// How much audio the quick pass reads to pick a name: the first ten seconds.
-    public static let forNaming: Double = 10
+    public static var forNaming: Double = 10
 
     /// Below this average transcription confidence, the recording counts as unclear.
-    public static let leastSureness: Double = 0.35
+    public static var leastSureness: Double = 0.35
 
     /// The locales worth trying, strongest first: the ones you type in.
     static func candidates() async -> [Locale] {
@@ -44,17 +56,11 @@ public enum SpeechReader {
         let head = min(firstSeconds ?? longest, length, longest)
         guard head > 0 else { return nil }
         guard let locale = await bestLocale(for: url) else { return nil }
-        guard let heard = await hear(file, locale: locale, seconds: head), !heard.isEmpty else { return nil }
-        let pieces = heard.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard let heard = await transcribe(file, locale: locale, seconds: head, stretches: nil),
+              !heard.pieces.isEmpty else { return nil }
+        let pieces = heard.pieces.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         guard !pieces.isEmpty else { return nil }
         return (pieces, length, head >= length)
-    }
-
-    /// How confident the transcriber is about this file in this locale, or nil when it fails.
-    public static func sureness(of file: AVAudioFile, locale: Locale, seconds: Double) async -> Double? {
-        guard let confidences = try? await confidences(of: file, locale: locale, seconds: seconds) else { return nil }
-        guard !confidences.isEmpty else { return 0 }
-        return confidences.reduce(0, +) / Double(confidences.count)
     }
 
     /// Whether a recording's speech couldn't be made out well enough to use.
@@ -64,6 +70,89 @@ public enum SpeechReader {
             if let sure = await sureness(of: file, locale: locale, seconds: firstSeconds) {
                 return sure < leastSureness
             }
+        }
+        return true
+    }
+
+    /// How confident the transcriber is about this file in this locale, or nil when it fails.
+    public static func sureness(of file: AVAudioFile, locale: Locale, seconds: Double) async -> Double? {
+        guard let transcriber = try? await SpeechTranscriber(
+            locale: locale, transcriptionOptions: [], reportingOptions: [],
+            attributeOptions: [.transcriptionConfidence]) else { return nil }
+        guard await prepare(locale, transcriber) else { return nil }
+        let sures = try? await { () async throws -> [Double] in
+            let analyzer = try SpeechAnalyzer(modules: [transcriber], options: nil)
+            var confidences: [Double] = []
+            let collecting = Task {
+                for try await result in transcriber.results {
+                    for run in result.text.runs {
+                        if let confidence = run[\.speech.confidence] {
+                            confidences.append(confidence)
+                        }
+                    }
+                }
+            }
+            try await analyzer.analyzeSequence(from: file)
+            _ = try? await collecting.value
+            return confidences
+        }()
+        guard let sures, !sures.isEmpty else { return nil }
+        return sures.reduce(0, +) / Double(sures.count)
+    }
+
+    /// One pass of hearing: the pieces said, and how far the sound was followed.
+    static func transcribe(_ file: AVAudioFile, locale: Locale, seconds: Double?,
+                           stretches: [(start: Double, length: Double)]?) async -> (pieces: [SpokenPiece], reached: Double?)? {
+        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .transcription) else { return nil }
+        guard await prepare(locale, transcriber) else { return nil }
+        guard await feed(file, to: transcriber, seconds: seconds, stretches: stretches) else { return nil }
+        let spans = stretches ?? Self.stretches(of: duration(of: file), hearing: seconds ?? duration(of: file)) ?? []
+        guard let heard = try? await { () async throws -> ([SpokenPiece], Double?) in
+            let analyzer = try SpeechAnalyzer(modules: [transcriber], options: nil)
+            var pieces: [SpokenPiece] = []
+            var reached: Double?
+            let collecting = Task {
+                for try await result in transcriber.results {
+                    pieces.append(SpokenPiece(start: result.range.start.seconds,
+                                              text: String(result.text.characters)))
+                    reached = result.range.end.seconds
+                }
+            }
+            var buffers: [AVAudioPCMBuffer] = []
+            for span in spans {
+                buffers += converted(from: file, starting: span.start, length: span.length)
+            }
+            let stream = AsyncStream<AnalyzerInput> { continuation in
+                for buffer in buffers {
+                    continuation.yield(AnalyzerInput(buffer: buffer, bufferStartTime: nil))
+                }
+                continuation.finish()
+            }
+            try await analyzer.start(inputSequence: stream)
+            try await analyzer.finalizeAndFinishThroughEndOfInput()
+            _ = try? await collecting.value
+            return (pieces, reached)
+        }() else { return nil }
+        return heard
+    }
+
+    /// Bring a transcriber up in a locale, waiting for its assets to be ready.
+    static func prepare(_ locale: Locale, _ transcriber: SpeechTranscriber) async -> Bool {
+        guard await SpeechTranscriber.supportedLocale(equivalentTo: locale) != nil else { return false }
+        while SpeechTranscriber.installedLocales.contains(where: { $0.identifier == locale.identifier }) == false {
+            guard let request = try? await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else { return false }
+            do { try await request.downloadAndInstall() } catch { return false }
+        }
+        return true
+    }
+
+    /// Whether an audio file's stretches can be fed to a transcriber at all.
+    static func feed(_ file: AVAudioFile, to transcriber: SpeechTranscriber, seconds: Double?,
+                     stretches: [(start: Double, length: Double)]?) async -> Bool {
+        let length = duration(of: file)
+        guard let spans = stretches ?? Self.stretches(of: length, hearing: seconds ?? length) else { return false }
+        for span in spans {
+            guard !converted(from: file, starting: span.start, length: span.length).isEmpty else { return false }
         }
         return true
     }
@@ -88,49 +177,7 @@ public enum SpeechReader {
         return Double(file.length) / file.processingFormat.sampleRate
     }
 
-    /// Bring a transcriber up in a locale, waiting for its assets to be ready.
-    static func prepare(_ locale: Locale, _ transcriber: SpeechTranscriber) async -> Bool {
-        guard await SpeechTranscriber.supportedLocale(equivalentTo: locale) != nil else { return false }
-        while await SpeechTranscriber.installedLocales.contains(where: { $0.identifier == locale.identifier }) == false {
-            guard let request = try? await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else { return false }
-            do { try await request.downloadAndInstall() } catch { return false }
-        }
-        return true
-    }
-
-    /// Feed an audio file's first seconds (or named stretches) to a transcriber.
-    static func feed(_ file: AVAudioFile, to transcriber: SpeechTranscriber, seconds: Double?, stretches: [(start: Double, length: Double)]?) async -> Bool {
-        let length = duration(of: file)
-        guard let spans = stretches ?? Self.stretches(of: length, hearing: seconds ?? length) else { return false }
-        for span in spans {
-            let buffers = converted(from: file, starting: span.start, length: min(span.length, seconds ?? span.length))
-            guard !buffers.isEmpty else { return false }
-        }
-        return true
-    }
-
-    /// The pieces heard in one file's head, in the locale that understood it.
-    static func hear(_ file: AVAudioFile, locale: Locale, seconds: Double) async -> [SpokenPiece]? {
-        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .default) else { return nil }
-        guard await prepare(locale, transcriber) else { return nil }
-        guard await feed(file, to: transcriber, seconds: seconds, stretches: nil) else { return nil }
-        do {
-            let transcription = try await transcriber.transcribe(audioFileURL: file.url)
-            return transcription.segments.map { SpokenPiece(start: $0.start, text: $0.text) }
-        } catch {
-            return nil
-        }
-    }
-
-    /// Per-segment confidences for the head of a file, transcribed in a locale.
-    static func confidences(of file: AVAudioFile, locale: Locale, seconds: Double) async throws -> [Double] {
-        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .default) else { return [] }
-        guard await prepare(locale, transcriber) else { return [] }
-        let transcription = try await transcriber.transcribe(audioFileURL: file.url)
-        return transcription.segments.map { $0.confidence }
-    }
-
-    /// PCM buffers covering one span of a file, converted to the format Speech wants.
+    /// PCM buffers covering one span of a file, in the format Speech wants.
     static func converted(from file: AVAudioFile, starting start: Double, length: Double) -> [AVAudioPCMBuffer] {
         let head = AVAudioFramePosition(start * file.processingFormat.sampleRate)
         let frames = AVAudioFrameCount(length * file.processingFormat.sampleRate)
