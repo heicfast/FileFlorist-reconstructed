@@ -97,3 +97,20 @@ scripts/bundle_app.sh + bundle_dmg.sh assemble the .app and DMG from SwiftPM pro
 **CI:** run 51598652381 queued on the merged tree (062f98f); macos-26 runner scarcity noted.
 **Next:** watch the run; if green → bundle_app.sh + parity symbol dump vs original;
 then method-body depth + MainView split; appcast.xml for updates.
+
+## Session 10 (Z.ai, continued 2 — licence + animation + WMO gate)
+**Licence flow fully reconstructed from disasm**: LicenceServer (Dodo licenses/activate|
+validate|deactivate, post ["license_key", "name": macName] with macName=sysctlbyname
+"hw.model", status→problem mapping 400/404/403/422, JSONDecoder Activation DTO),
+Edition seats 2/5 + names Pro/Family, prices from __const ($19.99/$9.99/$54.99/₹1,499/
+₹999), LicenceProblem:Error (conformance-descriptor evidence), Licence.key(signedWith:)
+Curve25519, AppModel licence bodies, LicenceField/BuyChoices/ProPane/KeyPage views.
+**Flight animation**: FlightView custom NSView + FlightDeck observable deck (launch/
+flyHome/reset/scheduleLandings) + FlightLayer representable; duplicate FlightDeck stub
+removed from Updates.swift.
+**WMO gate** (scripts/wmo_check.sh): mirrors CI's whole-module compile locally; caught
+withTimeout @escaping + init-not-initializing classes before CI (PrintedCode kind,
+ContentCache.Entry via parallel session, Licence.Edition nesting).
+**Parity adds**: prices, seats, licence server protocol, FF1- key format, trial strings,
+animation architecture. Local: all 6 modules 0 errors; TidyCore+FloristWidgetFace+new
+code WMO-clean. CI run 51604831697 queued on 64e07d7.
