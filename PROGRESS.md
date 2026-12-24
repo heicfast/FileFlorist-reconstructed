@@ -449,3 +449,26 @@ REMAINING ERROR CLASSES (for next session, in size order):
 5. AIRule Generable conformance (38) — @Generable attribute re-added; verify macro expansion
    on Xcode 26.6 next run.
 6. SpeechTranscriber API details — verify preset names against macOS 26 SDK headers on runner.
+
+## Session 9 — 2026-12-24: all 6 modules typecheck-clean locally; real CI blocker fixed
+
+### What the last real CI run (51515687025, commit 0416716) actually showed
+- The stale `analysis/run48_errors.json` (30 errors) PREDATES surgical fixes e1288c3/96f748d — those errors were already fixed.
+- The REAL failure was exactly ONE error: `WidgetFace.swift:207 'CGPathRef' has been renamed to 'CGPath'` (macOS 26.5 SDK obsoletes CGPathRef). FloristBadges + FloristReader already compiled AND linked (367/396 symbols dumped).
+- Fixed: `[CGPathRef]` → `[CGPath]` in `plumPetals(size:origin:)`. (The original binary demangles to `[__C.CGPathRef]` — an artifact of older SDK mangling; the source must have said `CGPath` to compile.)
+
+### Fixes this session (all evidence-driven)
+1. `AppleIntelligence.canSee`: `status == .on` → `status == .ready` (Status cases are ready/notEnabled/notSupported/preparing/unavailable — no `on` exists; fieldmd evidence).
+2. Bare-closure statements `{ () -> () in … }()` → `let _: Void = { () -> () in … }()` in ReaderHelper.received + ReadingGuard (reading/note) — Swift 6.4 rejects the bare form ("use of local variable before declaration"); `let _ =` keeps the exact closure shapes the original's mangled symbols prove.
+3. Harness/stub fixes (never shipped, local typecheck only): ImageIO EXIF constants (kCGImageProperty*), CGImageSourceCopyPropertiesAtIndex/CreateWithData, CFData typealias, CGImagePropertyOrientation enum, AppKit NSImage init(size:), EventKit NSPredicate(value:), UserNotifications request factory, WidgetKit `typealias Context` → `associatedtype Context = TimelineProviderContext` (cross-module conformance bug — bare `Context` params in conformers now infer), URL extendedAttribute trio shim.
+4. Toolchain: Swift 6.4.4 (Ubuntu 24.04) installed at /tmp/toolchain (6.2 tarball 404s now); typecheck.sh path updated.
+
+### Verification
+- Local typecheck (Swift 6.4.4, -swift-version 5, Apple-framework stubs):
+  Tidy 0 err / 12 warn; TidyCore 0/0; FloristWidgetFace 0/0; FloristWidgets 0/0; FloristBadges 0/0; FloristReader 0/0.
+- Commit 88b7801 pushed; CI run triggered on macos-26 (Xcode 26.6).
+
+### Next session
+1. Check CI result for 88b7801 (queued run 51567443665 was for 67cbbf6; new push supersedes it).
+2. If WidgetFace still errors, it'll surface the next real SDK gap; fix from the run log (download logs → parse `error:` lines).
+3. Remaining fidelity work: Tidy module's 12 warnings (unused vars — likely real differences from the original, worth reviewing), method-body depth in Tidy views, resources (Localizable.strings 5 languages, Assets.car, .mlmodelc, Info.plist) not yet committed, DMG background/DS_Store furniture, sparkle appcast.
