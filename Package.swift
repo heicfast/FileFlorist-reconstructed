@@ -24,7 +24,7 @@ let package = Package(
             name: "Sparkle",
             path: "Bundled/Sparkle.xcframework"
         ),
-        .target(
+        .executableTarget(
             name: "Tidy",
             dependencies: ["TidyCore", "FloristWidgetFace", "Sparkle"],
             path: "Sources/Tidy",
