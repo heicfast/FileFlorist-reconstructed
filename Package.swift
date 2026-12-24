@@ -34,7 +34,7 @@ let package = Package(
             name: "FloristReader",
             path: "Sources/FloristReader"
         ),
-        .target(
+        .executableTarget(
             name: "FloristWidgets",
             dependencies: ["FloristWidgetFace"],
             path: "Sources/FloristWidgets",
@@ -42,7 +42,7 @@ let package = Package(
             linkerSettings: [.linkedFramework("WidgetKit", .when(platforms: [.macOS])),
                               .linkedFramework("SwiftUI", .when(platforms: [.macOS]))]
         ),
-        .target(
+        .executableTarget(
             name: "FloristBadges",
             path: "Sources/FloristBadges",
             linkerSettings: [.linkedFramework("FinderSync", .when(platforms: [.macOS]))]

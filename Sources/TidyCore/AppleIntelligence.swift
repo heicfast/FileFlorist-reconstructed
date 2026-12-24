@@ -64,6 +64,7 @@ public actor ModelHealth {
     }
 }
 
+@Generable
 enum AIRuleAction {
     case move
     case leaveAlone

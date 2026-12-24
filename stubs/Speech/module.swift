@@ -6,10 +6,10 @@ import AVFoundation
 public protocol SpeechModule: Sendable {}
 
 public struct SpeechTranscriber: SpeechModule {
-    public init(locale: Locale, preset: Preset) async throws { fatalError() }
+    public init(locale: Locale, preset: Preset) { fatalError() }
     public init(locale: Locale, transcriptionOptions: Set<TranscriptionOption>,
                 reportingOptions: Set<ReportingOption>,
-                attributeOptions: Set<ResultAttributeOption>) async throws { fatalError() }
+                attributeOptions: Set<ResultAttributeOption>) { fatalError() }
     public struct Preset: Sendable {
         public init() {}
         public static let transcription = Preset()
@@ -32,8 +32,8 @@ public struct SpeechTranscriber: SpeechModule {
     }
     public var results: ResultsSequence { fatalError() }
     public static var isAvailable: Bool { fatalError() }
-    public static var installedLocales: [Locale] { get async { fatalError() } }  // async getter on macOS 26
-    public static var supportedLocales: [Locale] { get async { fatalError() } }
+    public static var installedLocales: [Locale] { get async { fatalError() } }  // async getter on macOS 26 (symbol evidence)
+    public static var supportedLocales: [Locale] { get async { fatalError() } }  // async getter on macOS 26 (symbol evidence)
     public static func supportedLocale(equivalentTo locale: Locale) async -> Locale? { fatalError() }
 }
 

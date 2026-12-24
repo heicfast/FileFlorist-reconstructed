@@ -472,3 +472,49 @@ REMAINING ERROR CLASSES (for next session, in size order):
 1. Check CI result for 88b7801 (queued run 51567443665 was for 67cbbf6; new push supersedes it).
 2. If WidgetFace still errors, it'll surface the next real SDK gap; fix from the run log (download logs → parse `error:` lines).
 3. Remaining fidelity work: Tidy module's 12 warnings (unused vars — likely real differences from the original, worth reviewing), method-body depth in Tidy views, resources (Localizable.strings 5 languages, Assets.car, .mlmodelc, Info.plist) not yet committed, DMG background/DS_Store furniture, sparkle appcast.
+
+## Session 10 — 2026-12-24: all 5 real CI error classes fixed with binary-evidence proof
+
+### Real CI log analysis (run 51572675464 on 88b7801 — the only run that actually compiled TidyCore)
+5 distinct error classes (the log repeats them per whole-module retry):
+1. **@Generable macro expansion** — `AIRuleAction` not Generable. Evidence: original binary has
+   `protocol conformance descriptor for TidyCore.AIRuleAction : FoundationModels.Generable` →
+   original source: `@Generable enum AIRuleAction`. Fixed.
+2. **ModelJudge.swift:135** — `escaping closure captures non-escaping parameter 'work'`.
+   PROOF via mangling: escaping params encode `t`, non-escaping `XE` (verified by compiling
+   both variants locally and comparing symbols). Original symbol
+   `...answer...IyYaYbctYaF` has `t` → original had `@escaping @Sendable` (swift-demangle
+   just never prints @escaping for async closures). Added `@escaping`.
+3. **SpeechReader.swift:89** — `run[\.speech.confidence]` keypath attribute subscript rejected
+   on both Linux Foundation AND Xcode 26.6 (same K.Type error) → original used the
+   type-based subscript: `run[SpeechConfidenceAttribute.self]` (the bound scope type from
+   the binary: AttributeScopes.SpeechAttributes.ConfidenceAttribute). Fixed.
+4. **SpeechReader.swift:142** — `installedLocales` is an async property on macOS 26 Speech
+   (original symbol: `async function pointer to static installedLocales.getter`) → `while await ...`. Fixed.
+   Also: original `SpeechTranscriber.__allocating_init(locale:preset:)` returns a plain
+   non-throwing non-optional transcriber → dropped the invented `try? await`.
+5. **PhotoLooks.swift:64** — NSKeyedUnarchiver.unarchivedObject(ofClass: FeaturePrintObservation.self)
+   fails (FeaturePrintObservation: NSObject+NSCoding not NSKeyedArchiver-compatible in Swift generics).
+   Evidence: NO NSKeyedArchiver/NSKeyedUnarchiver symbol in the original at all; Vision's
+   FeaturePrintObservation has its own Encodable/Decodable conformances in the original's
+   bound symbols → Entry Codable now encodes `print` directly (decode/encode of
+   FeaturePrintObservation). Fixed.
+6. **FinderMarks.swift (×5)** — URL extendedAttribute members don't exist on macOS 26 Foundation.
+   Evidence: original bound the raw C functions `_getxattr/_setxattr/_removexattr` (GOT entries)
+   and `FileInspector.extendedAttribute(_:of:) -> Data?` with a getxattr closure
+   `(UnsafePointer<Int8>?) -> Data?`. Rewrote: FileInspector.extendedAttribute/setExtendedAttribute/
+   removeExtendedAttribute over raw getxattr/setxattr/removexattr; FinderMarks routes through them.
+
+### Also
+- Package.swift: FloristWidgets/FloristBadges → `.executableTarget` (kills the SwiftPM
+  'identified as an executable target' warning; both are @main appex binaries in the original).
+- Harness: @Generable transform now covers enum/class; getxattr/setxattr/removexattr C decls in
+  the Linux shim; Speech stub inits synced to non-throwing.
+- Local typecheck: Tidy 0e (12 warnings are Linux-only Task.detached/FileManager artifacts,
+  macOS real Foundation makes them throwing → they won't appear on CI), TidyCore 0/0,
+  FloristWidgetFace/FloristWidgets/FloristBadges/FloristReader all 0/0.
+
+### Status
+Commit d2fbe83 pushed; CI run 51596382446 queued. Next session: check it, fix the next
+real-SDK gap (Tidy views are the big remaining compile surface), then release-build parity
+(swift build -c release) and symbol-dump diff vs original.
