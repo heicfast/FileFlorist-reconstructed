@@ -114,3 +114,26 @@ ContentCache.Entry via parallel session, Licence.Edition nesting).
 **Parity adds**: prices, seats, licence server protocol, FF1- key format, trial strings,
 animation architecture. Local: all 6 modules 0 errors; TidyCore+FloristWidgetFace+new
 code WMO-clean. CI run 51604831697 queued on 64e07d7.
+
+## Session 12 (Z.ai, 2026-12-24 evening): blank screen root-caused + evidence-exact scene/palette
+**THE fix:** rebuilt app showed NO window (app-ui == desktop, 0.3% diff). Original
+scene = `Window("File Florist", id: "main")` + .windowToolbarStyle(.unified) +
+.defaultSize(1320×840), content frame(minWidth: 860, minHeight: 560) — ours had
+WindowGroup with minWidth 1040 (> 1024px CI screen). All values from
+movz/movk bit patterns in TidyApp.body.getter (0x1002eec40) + FlexFrameLayout
+init + GOT stub resolution.
+**Decoded this session:** Motion{full,quick,off}/Appearance{system,light,dark}
+env logic; Studio palette 17/17 colors (thunk table 0x1002d4344 + specialization
+constants); Color(light:dark:) NSColor dynamicProvider init; 7 Studio spring
+animations + textScale 1.0; Season.resolved month mapping + 22 southern codes;
+env key defaults (false×3, season=.spring); AppModel full field map;
+MainView = dropDestination+task+sheet+ZStack canvas (NOT NavigationSplitView).
+**Toolchain:** Apple CDN 404s x86_64 tarballs now — Debian trixie swiftlang
+6.0.3 debs (extracted to /tmp/toolchain-pkg; typecheck.sh paths updated).
+**Local:** 5/6 modules 0 errors; Tidy clean except Intents stub gaps (Linux-only).
+**CI:** dispatched on edeed5a after merging parallel session11 diagnostics.
+**Next (priority order):** (1) MainView body deep reconstruction (69 body symbols
+mapped, ZStack layers + toolbar + sheets); (2) check dispatched CI run for the
+window appearing with correct size; (3) ~70 unmapped original files (113 .o vs
+our 43 — see ffmain_symbols list); (4) licence simulation wrapper for local
+original testing; (5) website research for feature context.
