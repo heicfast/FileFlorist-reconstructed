@@ -31,3 +31,7 @@
 ## Session 9 delta
 - Local typecheck: ALL 6 targets 0 errors (Tidy 12 warnings pending review).
 - The single real CI blocker (CGPathRef) fixed; expected next run outcome: TidyCore+plugins green, Tidy surfaces any remaining SDK gaps.
+
+## Session 10 delta
+- 5 real CI error classes closed with binary-evidence proofs (mangling markers, conformance descriptors, GOT bindings).
+- Expected next-run surface: Tidy views compile on real SDK for the first time.
