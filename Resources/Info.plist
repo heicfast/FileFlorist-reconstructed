@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>File Florist</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Files and folders to sort</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>None</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.item</string>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleExecutable</key>
+	<string>File Florist</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.fileflorist.app</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ja</string>
+		<string>hi</string>
+		<string>es</string>
+		<string>de</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>File Florist</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.fileflorist.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>file-florist</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>202611251040</string>
+	<key>FFBuyURL</key>
+	<string>https://checkout.dodopayments.com/buy/pdt_0NrsZ6BsZKMaFW6f7Nb0L?quantity=1</string>
+	<key>FFLicenceServer</key>
+	<string>https://live.dodopayments.com</string>
+	<key>FFStoreURL</key>
+	<string></string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>NSAccentColorName</key>
+	<string>AccentColor</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>File Florist names your photo occasions from your calendar, like “Sam &amp; Aisha’s wedding”. Read on this Mac only while sorting, never kept or sent anywhere.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>File Florist names birthday photos from your contacts’ birthdays, like “Riya’s birthday”. Read on this Mac only while sorting, never kept or sent anywhere.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>File Florist reads, renames and sorts the files on your Desktop. Nothing leaves your Mac.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>File Florist reads, renames and sorts files in folders you choose. Nothing leaves your Mac.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>File Florist reads, renames and sorts the files in your Downloads folder. Nothing leaves your Mac.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>File Florist keeps quiet while a Focus is on: no pop-ups at the notch and no sounds. It only learns whether a Focus is on, never which one.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>File Florist adds a reminder when you ask it to, like “Pay the MSEDCL bill, ₹2,846.00” on its due date, with a link to the file. It never reads your other reminders.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>File Florist offers to import photos from camera cards you plug in. Photos are copied, never removed from the card.</string>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Sort with File Florist</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>sortWithTidy</string>
+			<key>NSPortName</key>
+			<string>File Florist</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Smart Rename with File Florist</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>smartRenameWithFlorist</string>
+			<key>NSPortName</key>
+			<string>File Florist</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+	</array>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableSystemProfiling</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>https://fileflorist.com/updates/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>uAWzNfON6QxvFRCxkpmUnKBkTbZdzuDtCBDnE9PsZsM=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+</dict>
+</plist>
