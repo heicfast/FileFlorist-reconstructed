@@ -45,8 +45,8 @@ public class NSView {
 public class NSImage {
     public init?(contentsOf url: URL) { nil }
     public init?(cgImage: CGImage, size: CGSize) { nil }
-    public convenience init(size: NSSize) { self.init() }
-    public convenience init(cgImage: CGImage, size: NSSize) { self.init() }
+    public init(size: NSSize) {}
+    public convenience init(cgImage: CGImage, size: NSSize) { self.init(size: size) }
     public var size: CGSize { get { fatalError() } set { fatalError() } }
     public func cgImage(forProposedRect: UnsafeMutablePointer<CGRect>?, context: UnsafeMutableRawPointer?, hints: [NSImageRep.Hint: Any]?) -> CGImage? { nil }
     public func lockFocus() {}

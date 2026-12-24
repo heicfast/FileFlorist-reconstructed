@@ -26,7 +26,7 @@ public struct TimelineProviderContext {
 
 public protocol TimelineProvider {
     associatedtype Entry: TimelineEntry
-    typealias Context = TimelineProviderContext
+    associatedtype Context = TimelineProviderContext
     func placeholder(in context: Context) -> Entry
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> ())
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ())

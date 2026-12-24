@@ -204,7 +204,7 @@ public struct WidgetBlossomShape: Shape {
 }
 
 /// The five petal paths of a plum blossom, arranged around the center.
-public func plumPetals(size: CGFloat, origin: CGPoint) -> [CGPathRef] {
+public func plumPetals(size: CGFloat, origin: CGPoint) -> [CGPath] {
     (0..<5).map { i in
         let angle = CGFloat(i) / 5 * 2 * .pi - .pi / 2
         let cx = origin.x + size / 2 + cos(angle) * size * 0.26

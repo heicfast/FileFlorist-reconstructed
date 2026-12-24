@@ -12,7 +12,7 @@
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
 export LD_LIBRARY_PATH=/tmp/lib
-SWIFT=/tmp/toolchain/swift-6.2-RELEASE-debian12/usr/bin
+SWIFT=/tmp/toolchain/usr/bin
 STUBS=/home/z/my-project/stubs
 BUILD=/tmp/stubbuild
 PROJ=/home/z/my-project
@@ -86,6 +86,9 @@ final class FFMemoryPressureWatch {}
 extension URL {
     public func setResourceValue(_ value: Any?, forKey key: String) throws {}
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
+    public func extendedAttribute(forName name: String) throws -> Data { Data() }
+    public func setExtendedAttribute(data: Data, forName name: String) throws {}
+    public func removeExtendedAttribute(forName name: String) throws {}
 }
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
@@ -141,6 +144,9 @@ final class FFMemoryPressureWatch {}
 extension URL {
     public func setResourceValue(_ value: Any?, forKey key: String) throws {}
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
+    public func extendedAttribute(forName name: String) throws -> Data { Data() }
+    public func setExtendedAttribute(data: Data, forName name: String) throws {}
+    public func removeExtendedAttribute(forName name: String) throws {}
 }
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}

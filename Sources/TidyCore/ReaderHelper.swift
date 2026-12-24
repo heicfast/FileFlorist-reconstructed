@@ -207,7 +207,7 @@ public final class ReaderHelper: @unchecked Sendable {
         guard !data.isEmpty else { return }
         var answers: [Answer] = []
         // Whole lines only (closure #1; the lock lives inside it).
-        { () -> () in
+        let _: Void = { () -> () in
             lock.lock()
             buffer.append(data)
             while let end = buffer.firstIndex(of: UInt8(ascii: "\n")) {

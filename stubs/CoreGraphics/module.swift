@@ -2,6 +2,7 @@
 import Foundation
 
 public typealias CFString = String
+public typealias CFData = Foundation.Data
 public typealias CFURL = URL
 public typealias CFIndex = Int
 public typealias CFBoolean = Bool
@@ -74,6 +75,10 @@ public enum CGImageAlphaInfo: UInt32 {
 public func CGContextCreate(_ rect: CGRect, _ space: CGColorSpace?, _ dict: Int?) -> CGContext? { nil }
 
 public typealias CGPathRef = CGPath
+public enum CGImagePropertyOrientation: UInt32 {
+    case up = 1, upMirrored = 2, down = 3, downMirrored = 4
+    case left = 5, leftMirrored = 6, right = 7, rightMirrored = 8
+}
 public class CGPath {
     public init() {}
     public init(ellipseIn rect: CGRect, transform: CGAffineTransform? = nil) {}

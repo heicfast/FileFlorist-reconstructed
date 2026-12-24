@@ -48,7 +48,7 @@ public struct UNNotificationSound {
 public class UNNotificationRequest {
     public class func request(identifier: String, content: UNNotificationContent,
                               trigger: UNNotificationTrigger?) -> UNNotificationRequest {
-        UNNotificationRequest()
+        UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
     }
     public init(identifier: String, content: UNNotificationContent, trigger: UNNotificationTrigger?) {}
 }

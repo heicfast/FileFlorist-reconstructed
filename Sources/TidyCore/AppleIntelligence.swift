@@ -129,7 +129,7 @@ public enum AppleIntelligence {
     }
 
     /// Whether files can be shown to the model right now.
-    public static var canSee: Bool { status == .on }
+    public static var canSee: Bool { status == .ready }
 
     /// How the model has been doing — timeouts, rests between asks.
     static let health = ModelHealth()

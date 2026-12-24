@@ -20,3 +20,17 @@ public func CGImageSourceCreateWithURL(_ url: CFURL, _ options: CFDictionary?) -
 public func CGImageSourceCreateImageAtIndex(_ src: ImageSource, _ index: Int, _ options: CFDictionary?) -> CGImage? { nil }
 public func CGImageSourceGetCount(_ src: ImageSource) -> Int { 0 }
 public func CGImageSourceCopyTypeIdentifiers() -> [String] { [] }
+public func CGImageSourceCopyPropertiesAtIndex(_ src: ImageSource, _ index: Int, _ options: CFDictionary?) -> CFDictionary? { nil }
+public let kCGImagePropertyExifDictionary: CFString = "{Exif}"
+public let kCGImagePropertyTIFFDictionary: CFString = "{TIFF}"
+public let kCGImagePropertyGPSDictionary: CFString = "{GPS}"
+public let kCGImagePropertyTIFFDateTime: CFString = "DateTime"
+public let kCGImagePropertyExifDateTimeOriginal: CFString = "DateTimeOriginal"
+public let kCGImagePropertyExifUserComment: CFString = "UserComment"
+public let kCGImagePropertyTIFFModel: CFString = "Model"
+public let kCGImagePropertyTIFFSoftware: CFString = "Software"
+public let kCGImagePropertyGPSLatitude: CFString = "Latitude"
+public let kCGImagePropertyGPSLatitudeRef: CFString = "LatitudeRef"
+public let kCGImagePropertyGPSLongitude: CFString = "Longitude"
+public let kCGImagePropertyGPSLongitudeRef: CFString = "LongitudeRef"
+public func CGImageSourceCreateWithData(_ data: CFData, _ options: CFDictionary?) -> ImageSource? { nil }

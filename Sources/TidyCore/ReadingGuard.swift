@@ -69,7 +69,7 @@ public final class ReadingGuard: @unchecked Sendable {
     /// Read a file under the guard: counted open, then counted closed.
     public func reading<A>(_ url: URL, _ work: () async throws -> A) async throws -> A {
         // Counted open (the lock is only touched from this synchronous closure).
-        { () -> () in
+        let _: Void = { () -> () in
             lock.lock()
             open[url.path, default: 0] += 1
             lock.unlock()
@@ -77,7 +77,7 @@ public final class ReadingGuard: @unchecked Sendable {
         note("open", url.path)
         defer {
             // Counted closed again, and off the list once nothing is reading it.
-            { () -> () in
+            let _: Void = { () -> () in
                 lock.lock()
                 open[url.path, default: 0] -= 1
                 if open[url.path] ?? 0 <= 0 { open[url.path] = nil }
@@ -104,7 +104,7 @@ public final class ReadingGuard: @unchecked Sendable {
 
     /// One line in the log, so a crash can be told from a clean run.
     private func note(_ what: String, _ path: String) {
-        { () -> () in
+        let _: Void = { () -> () in
             guard let handle else { return }
             try? handle.write(contentsOf: Data("\(what) \(path)\n".utf8))
             try? handle.synchronize()

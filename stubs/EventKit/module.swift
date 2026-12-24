@@ -10,7 +10,7 @@ public class EKEventStore {
     public func requestAccessToEvents() async throws -> Bool { false }
     public func defaultCalendarForNewReminders() -> EKCalendar? { nil }
     public var defaultCalendarForNewEvents: EKCalendar? { nil }
-    public func predicateForEvents(withStart start: Date, end: Date, calendars: [EKCalendar]?) -> NSPredicate { NSPredicate() }
+    public func predicateForEvents(withStart start: Date, end: Date, calendars: [EKCalendar]?) -> NSPredicate { NSPredicate(value: true) }
     public func events(matching predicate: NSPredicate) -> [EKEvent] { [] }
     public func save(_ event: EKEvent, span: EKSpan) throws {}
     public func save(_ reminder: EKReminder, commit: Bool) throws {}
