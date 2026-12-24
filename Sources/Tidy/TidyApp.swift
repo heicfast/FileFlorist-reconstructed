@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct TidyApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var _appDelegate
-    @State private var __model = AppModel()
+    @State private var __model = AppModel.shared
 
     var body: some Scene {
         WindowGroup {
@@ -32,6 +32,17 @@ struct TidyApp: App {
             SettingsView()
                 .environment(__model)
         }
+        // The pond in the menu bar (original scene order: window, settings,
+        // menuBarExtra — per the demangled TupleScene type).
+        MenuBarExtra {
+            MenuBarPond()
+                .environment(__model)
+                .environment(\.season, __model.season)
+        } label: {
+            MenuBarLabel()
+                .environment(__model)
+        }
+        .menuBarExtraStyle(.windowed)
     }
 }
 

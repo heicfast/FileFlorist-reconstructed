@@ -13,6 +13,10 @@ import FloristWidgetFace
 @Observable
 final class AppModel {
 
+    /// The one model the menu-bar face and the commands read — the original
+    /// exports exactly this symbol (static Tidy.AppModel.shared : Tidy.AppModel).
+    static var shared = AppModel()
+
     // MARK: - Nested types (exact fieldmd shapes)
 
     struct Batch: Equatable, Identifiable {

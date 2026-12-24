@@ -8,7 +8,10 @@ import AppKit
 
 /// The menu-bar commands: updates in the app menu, undo, and the File Florist menu.
 struct FloristCommands: Commands {
-    @Environment(AppModel.self) private var _model
+    // The original reads the model through the AppModel.shared singleton here
+    // (menus don't inherit the window's environment — its symbol exists in the
+    // original binary: static Tidy.AppModel.shared).
+    var _model = AppModel.shared
 
     var body: some Commands {
         // Placements locked by disassembly of the original's CommandsBuilder
