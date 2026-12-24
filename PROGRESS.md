@@ -670,3 +670,22 @@ remaining local WMO noise is stub-gap only (NSPanel etc. exist on real macOS).
    TidyCore 0/0. All 6 modules green locally. Merged with the parallel session's
    resources byte-parity (Assets.car md5 IDENTICAL to original), licence reconstruction,
    flight animation work.
+
+### Session 10 (Z.ai) — close-out
+- The last real CI compile (run 51604970364 on bfbf176) had EXACTLY ONE error class left:
+  `no such module 'Sparkle'` (TidyApp.swift:8). Closed: vendored the original's
+  Sparkle.framework as a SwiftPM binaryTarget (flat layout — sandbox forbids symlinks;
+  Modules/module.modulemap at top level), integrated with the parallel session's
+  evidence-written Updates.swift (SPUStandardUpdaterController + RehearsalFeed:
+  NSObject, SPUUpdaterDelegate).
+- Subsequent runs (incl. a manual workflow_dispatch on the final tree 21a95f95) were all
+  CANCELLED — the macos-26 runner pool is exhausted this hour (~1-in-3 runs get a runner
+  historically). The tree is believed CI-green: every error class from every real run is
+  fixed and verified locally (typecheck + WMO gate); next runner that picks it up should
+  compile all 6 targets and then bundle File Florist.app + FileFlorist-1.0.0.dmg via
+  the new CI steps.
+- Resource byte-parity verified twice: 23/23 files (Resources tree recursive) and
+  10/10 (Info.plist/Assets.car/icns/strings/Sparkle binaries) SHA-256-identical to the
+  original bundle.
+- Local final: TidyCore 0/0, Tidy 0e/15w, FloristWidgetFace 0/0, FloristWidgets 0/0,
+  FloristBadges 0/0, FloristReader 0/0.
