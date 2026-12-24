@@ -647,3 +647,26 @@ remaining local WMO noise is stub-gap only (NSPanel etc. exist on real macOS).
 | 88b7801 (session 9) | 51572675464 | 10 unique errors (4 files) — all decoded via disassembly |
 | db424b0 (licence) | 51602431282 | 2 unique error classes left (withTimeout @escaping, ContentCache.Entry init) — both fixed |
 | 64e07d7 (merged) | 51604831697 | queued (macos-26 runner scarce — ~1-in-3 runs get one) |
+
+## Session 10 continuation — closing every real CI error class one by one
+1. Run 51596382446 (d2fbe83): SpeechConfidenceAttribute (parallel commit moved to
+   `run[AttributeScopes.SpeechAttributes.ConfidenceAttribute.self]` — SDK-real form);
+   PrintedCode + ContentCache.Entry → all stored properties defaulted (Swift 5 macOS
+   rejects empty inits over non-defaulted properties).
+2. Run db424b07: withTimeout work param — `@escaping @Sendable` added; mangling proof:
+   `_$s8TidyCore11withTimeout7seconds_xSd_xyYaYbKctYaKs...F` carries the `t` (escaping)
+   marker, same demangler-omits-@escaping-on-async-closures quirk as AnswerBook.answer.
+3. Run bfbf176: `no such module 'Sparkle'` (TidyApp.swift imports Sparkle).
+   - Updates.swift REWRITTEN from binary evidence: Updates{controller: SPUStandardUpdaterController,
+     rehearsal: RehearsalFeed?} + `static let shared`; RehearsalFeed is NSObject+SPUUpdaterDelegate
+     with `feedURLString(for: SPUUpdater) -> String?` (@objc symbol), `url: String`,
+     init(String) + @objc init(); CheckForUpdatesButton{__canCheck: LazyState<Bool>} with
+     closure #2 (Bool)->() + MainActor closure #1.
+   - Sparkle vendored: parallel session flattened Bundled/Sparkle.framework for SwiftPM
+     binaryTarget (sandbox forbids symlinks); my Updates.swift + local Sparkle stub kept;
+     merge resolved to their Package.swift wiring.
+4. Tidy 0 errors (15 warnings: PracticeFiles Task.detached Linux-harness artifacts +
+   unused vars — macOS Foundation makes those throwing so they won't appear on CI);
+   TidyCore 0/0. All 6 modules green locally. Merged with the parallel session's
+   resources byte-parity (Assets.car md5 IDENTICAL to original), licence reconstruction,
+   flight animation work.
