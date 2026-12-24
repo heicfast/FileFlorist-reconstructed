@@ -10,7 +10,12 @@
 | Byte-parity resources | **100%** — Info.plist, AppIcon.icns, Assets.car, 4 mlmodelc, Metadata.appintents, Localizable.strings ×5, Sparkle.framework, DMG furniture (.DS_Store/.VolumeIcon/background.tiff) committed byte-identical |
 | Behavioural parity clusters | Licence flow (Dodo licenses/activate\|validate\|deactivate + hw.model mac identification + status mapping), FinderMarks xattr protocol (getxattr probe/read, setxattr/removexattr), SpeechReader confidence reading, PhotoLooks Codable print, flight-card animation architecture — all from disassembly |
 | Exact values recovered from binary | Pro prices ($19.99/$9.99/$54.99/₹1,499/₹999), Edition seats (2/5), xattr keys, licence API paths, error-status mapping, widget palette hexes, HiraMinProN-W3 font stack |
-| Build status | CI on macos-26/Xcode 26.6: last real run left 2 error classes (both fixed locally: withTimeout @escaping, ContentCache.Entry defaults); merged tree queued. Local: 6/6 modules 0 errors; WMO gate clean for TidyCore + FloristWidgetFace + all session-10 code |
+| Build status | **GREEN end-to-end (session 11)**: 6/6 targets compile with ZERO warnings on macos-26/Xcode 26; File Florist.app assembled (canonical Sparkle Versions/B layout), DMG built with original furniture, installed, launched — SMOKE TEST PASS (app alive >20s), WindowGroup window live (CGWindowList: 1040x712 @ (0,31)), menu-bar pond + app menus + dock icon render |
+| Installer window parity | **99.96% pixel-identical** (rms 1.15, 0.04% changed) rebuilt-DMG vs original-DMG window |
+| Resource byte-parity (final app) | 104/113 — the ONLY differences are our 4 compiled binaries + code-signature manifests; every vendored resource byte-identical |
+| Commands placement parity | locked by stub-call-order disassembly: after:.appInfo (updates), replacing:.help (links), after:.undoRedo (put-back) |
+| AppModel.shared | singleton present (original symbol confirmed), used by Commands; MenuBarExtra scene restored in original TupleScene order |
+| Remaining fidelity gap | View bodies (MainView/sidebar/browser/…) are still skeleton placeholders — the window renders transparent; next phase: fill in the UI from the original's View field metadata + screenshots |
 | Byte-level binary parity | Not achievable on Linux x86_64 host; symbol-level parity is the proxy (CI dumps per-module .o symbols) |
 
 ## Method
