@@ -37,33 +37,39 @@ enum PersonalContext {
     /// Load the events and birthdays around the given occasions.
     static func load(around occasions: [Occasion]) async -> Snapshot {
         await Task.detached(priority: .utility) { () async -> Snapshot in
-            var snapshot = Snapshot()
-            guard !occasions.isEmpty else { return snapshot }
-
-            // The events that overlap any of the occasions, from their first start to their last end.
-            let start = occasions.map(\.start).min() ?? .now
-            let end = occasions.map(\.end).max() ?? start
-            let store = EKEventStore()
-            let span = store.predicateForEvents(withStart: start, end: end, calendars: nil)
-            snapshot.events = store.events(matching: span).map { event in
-                CalendarEvent(title: event.title ?? "", start: event.startDate,
-                              end: event.endDate, allDay: event.isAllDay)
-            }
-
-            // The birthdays Contacts knows, so occasion names can mention whose they are.
-            let contacts = CNContactStore()
-            guard (try? await contacts.requestAccess(for: .contacts)) ?? false else { return snapshot }
-            let request = CNContactFetchRequest(keysToFetch: [CNContactGivenNameKey,
-                                                               CNContactFamilyNameKey,
-                                                               CNContactBirthdayKey])
-            try? contacts.enumerateContacts(with: request) { contact, stop in
-                guard let birthday = contact.birthday,
-                      birthday.month > 0, birthday.day > 0 else { return }
-                let name = [contact.givenName, contact.familyName].filter { !$0.isEmpty }.joined(separator: " ")
-                snapshot.birthdays.append(TidyCore.Birthday(name: name, month: birthday.month, day: birthday.day))
-            }
-            return snapshot
+            await gather(around: occasions)
         }.value
+    }
+
+    /// The events and birthdays themselves — kept apart from the detached hop
+    /// so each line type-checks on its own.
+    private static func gather(around occasions: [Occasion]) async -> Snapshot {
+        var snapshot = Snapshot()
+        guard !occasions.isEmpty else { return snapshot }
+
+        // The events that overlap any of the occasions, from their first start to their last end.
+        let start = occasions.map(\.start).min() ?? .now
+        let end = occasions.map(\.end).max() ?? start
+        let store = EKEventStore()
+        let span = store.predicateForEvents(withStart: start, end: end, calendars: nil)
+        snapshot.events = store.events(matching: span).map { event in
+            CalendarEvent(title: event.title ?? "", start: event.startDate,
+                          end: event.endDate, allDay: event.isAllDay)
+        }
+
+        // The birthdays Contacts knows, so occasion names can mention whose they are.
+        let contacts = CNContactStore()
+        guard (try? await contacts.requestAccess(for: .contacts)) ?? false else { return snapshot }
+        let request = CNContactFetchRequest(keysToFetch: [CNContactGivenNameKey,
+                                                           CNContactFamilyNameKey,
+                                                           CNContactBirthdayKey])
+        try? contacts.enumerateContacts(with: request) { contact, stop in
+            guard let birthday = contact.birthday,
+                  birthday.month > 0, birthday.day > 0 else { return }
+            let name = [contact.givenName, contact.familyName].filter { !$0.isEmpty }.joined(separator: " ")
+            snapshot.birthdays.append(TidyCore.Birthday(name: name, month: birthday.month, day: birthday.day))
+        }
+        return snapshot
     }
 }
 

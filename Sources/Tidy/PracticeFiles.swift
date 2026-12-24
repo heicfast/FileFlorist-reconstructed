@@ -167,7 +167,7 @@ enum PracticeFiles {
     /// theirs — as extended attributes (the binary imports _setxattr; kMDItem
     /// where-froms / screen-capture markers are xattrs, plist-encoded).
     private static func attribute(_ name: String, _ value: Any, on url: URL) {
-        guard let data = try? PropertyListSerialization.data(fromPropertyList: value, format: .binary) else { return }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: value, format: .binary, options: []) else { return }
         _ = url.path.withCString { path in
             name.withCString { key in
                 data.withUnsafeBytes { bytes in
