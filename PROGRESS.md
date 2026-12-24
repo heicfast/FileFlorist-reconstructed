@@ -594,3 +594,56 @@ Pro/Licence (Dodo Payments, $9.99/1-Mac…), TidySettings date placement/separat
 ("your naming style"), InsightsView/SpendingView (paper kinds + amounts seen),
 FloristBadges (gold plum blossom Finder badges), six languages read
 (en/ja/hi/mr/es/de — mr likely rides the hi classifier).
+
+## Session 10 (Z.ai, continued 2) — 2026-12-24 late afternoon: licence flow + flight animation + WMO gate
+
+### Licence flow (the full Dodo Payments pipeline, reconstructed from disassembly + strings)
+- **LicenceServer** (Tidy/PersonalContext.swift per the .o map): `post(_:_:)` private helper
+  → URLSession to https://live.dodopayments.com with JSON [String:String] body;
+  `activate(key)` posts `["license_key": key, "name": macName]` to `licenses/activate`
+  (dictionary literal decoded from inline small-strings at 0x10023bce8-0x10023bd20),
+  checks `(200...299).contains(status)`, JSONDecoder().decode(Activation.self);
+  **macName = sysctlbyname("hw.model")** two-pass (size probe + read into [CChar]).
+  Status→problem mapping from the disasm compare chain: 400/404→notFound,
+  403→turnedOff, 422→tooManyMacs, default→server; network catch→offline.
+- **Activation DTO**: {id ("license_key_instance_id" CodingKey), product{name}?,
+  customer{name?, email?}}; **Answer** {valid: Bool} for licenses/validate.
+- **StoreLicence** {key, instance, product?, name?, email?, activated, checked} (Codable,
+  fieldmd) + `held` → Licence; **Edition** (nested in Licence — mangling) name="Pro"/
+  "Family" (inline small-strings) **seats 2/5** (csel w9/w8 — disasm proof);
+  LicenceProblem has an Error conformance descriptor in the binary.
+- **Prices decoded from __const small-string slots**: Pro.price="$19.99",
+  launchPrice="$9.99" ("Founder price · first 50 licences"), familyPrice="$54.99",
+  indiaPrice="₹1,499", indiaLaunchPrice="₹999" (the old $29/$19/$49 guesses were wrong).
+- AppModel: enterLicence/recheckLicence/removeLicence/saveStoreLicence/loadStoreLicence
+  real bodies; views LicenceField (SecureField + problem line), BuyChoices (2 editions,
+  FFBuyURL checkout), ProPane (move-to-another-Mac), KeyPage, ProSheet.
+- Key format "FF1-…", free trial strings, beta-era grants — all UI text now comes from
+  the committed 5-language Localizable.strings.
+
+### Flight animation (the notch's flying cards — Vortex.swift)
+Fieldmd: Flight{id,url,group,start,from,to,fromSize,toSize,fromTilt,duration,returning},
+CardKind{row,grid}, CardTally(@Observable, airborne/landings), FlightDeck 17 fields
+(flights/tallies/sphereFiles/departed/unread/sphereEpoch/cardFrames/cardKinds/
+sphereFrame/locate/flightTime/reserved/waiting/publishing/landingClock + registrar).
+Symbols: launch(_:to:), flyHome([(url,group,slot)]), reset(files:sortedSoFar:),
+private publish()/scheduleLandings(). FlightView is a **custom NSView** (@objc hitTest/
+isFlipped/layout/init(frame:)/init(coder:)) — click-through (hitTest→nil), draws cards
+interpolating from→to with cubic ease-out, tilt decaying, size fromSize→toSize;
+FlightLayer is the NSViewRepresentable wrapper. Duplicate stub FlightDeck removed from
+Updates.swift (file-map: Vortex.swift owns it).
+
+### Whole-module gate (new: scripts/wmo_check.sh)
+CI compiles WMO (`swift build`), which catches error classes that per-file -typecheck
+hides ("return from initializer without initializing all stored properties",
+escaping-closure captures). Built the local WMO gate; found+fixed: PrintedCode kind
+default, ContentCache.Entry defaults (parallel session), withTimeout @escaping,
+Licence.Edition nesting. TidyCore + FloristWidgetFace + all-new-code WMO-clean;
+remaining local WMO noise is stub-gap only (NSPanel etc. exist on real macOS).
+
+### CI trajectory this session
+| Commit | Run | Result |
+|---|---|---|
+| 88b7801 (session 9) | 51572675464 | 10 unique errors (4 files) — all decoded via disassembly |
+| db424b0 (licence) | 51602431282 | 2 unique error classes left (withTimeout @escaping, ContentCache.Entry init) — both fixed |
+| 64e07d7 (merged) | 51604831697 | queued (macos-26 runner scarce — ~1-in-3 runs get one) |
