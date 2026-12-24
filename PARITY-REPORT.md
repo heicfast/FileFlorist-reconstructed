@@ -40,3 +40,19 @@
 - Flying-card animation (Vortex) reconstructed as AppKit NSView + observable flight deck
 - Resources + DMG furniture committed byte-identical; app/DMG bundlers added
 - Local typecheck: 6/6 modules 0 errors; WMO gate introduced and clean for all new code
+
+## Session 10 close
+- Every real CI error class from runs 51596382446 → db424b07 → bfbf176 closed:
+  @Generable enum AIRuleAction; AnswerBook.answer + withTimeout work params @escaping
+  (mangling 't' marker proof); SpeechReader: AttributeScopes.SpeechAttributes.ConfidenceAttribute.self
+  subscript, await installedLocales, plain SpeechTranscriber inits; PhotoLooks Entry Codable
+  via Vision's own FeaturePrintObservation Codable; FinderMarks over raw getxattr/setxattr/
+  removexattr; PrintedCode/ContentCache.Entry property defaults; Sparkle vendored (binaryTarget
+  from the original's own framework) + evidence-written Updates.swift.
+- Resources byte-parity (parallel merge): Assets.car md5 identical; Info.plist, icns, 4 mlmodelc,
+  5-language Localizable.strings, DmgFurniture, Sparkle.framework byte-identical.
+- Local typecheck: Tidy 0e/15w (warnings are Linux-harness artifacts), TidyCore 0/0,
+  FloristWidgetFace/FloristWidgets/FloristBadges/FloristReader 0/0.
+- Repo state: e4cc3cd on main, all work pushed. Next session: watch the CI run on e4cc3cd
+  (Tidy UI views compile on the real macOS SDK — the final large surface), then release-build
+  + symbol-diff parity vs the original's 83,105 symbols.
