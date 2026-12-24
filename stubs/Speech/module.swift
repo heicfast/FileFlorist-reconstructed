@@ -39,7 +39,7 @@ public struct SpeechTranscriber: SpeechModule {
 
 public struct SpeechAnalyzer: Sendable {
     public struct Options: Sendable { public init() {} }
-    public init(modules: [SpeechModule], options: Options?) throws { fatalError() }
+    public init(modules: [SpeechModule], options: Options?) { fatalError() }
     public func start<Inputs>(inputSequence: Inputs) async throws
         where Inputs: Sendable, Inputs: AsyncSequence, Inputs.Element == AnalyzerInput { fatalError() }
     @discardableResult

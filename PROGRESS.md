@@ -842,3 +842,61 @@ our appexes + outer app (no --deep), leaving Sparkle byte-identical.
 **Installer window parity: 99.6% pixels identical (rms 5.55, 0.38% changed)**
 — the rebuilt DMG reproduces the original install window (background, icon
 positions via the original .DS_Store furniture).
+
+### Session 12 — BLANK SCREEN ROOT-CAUSED + scene/palette evidence-exact rewrite
+**Root cause of the blank UI (run 51650083204):** rebuilt app screenshot == bare
+desktop (0.3% pixel diff = JPEG noise) — the main window NEVER APPEARED. The
+original's scene is NOT WindowGroup: disassembly of TidyApp.body.getter
+(0x1002eec40) proves `Window.init(_:id:content:)` —
+`_$s7SwiftUI6WindowV_2id7contentACyxGAA18LocalizedStringKeyV_SSxyXEtcfC` —
+with **title "File Florist"** (4-register small-string) and **id "main"**,
+plus `.windowToolbarStyle(.unified)` (UnifiedWindowToolbarStyle.init + Scene.
+windowToolbarStyle GOT binds) and `.defaultSize(width: 1320, height: 840)`
+(doubles from movz/movk bits 0x4094A…/0x408A4…). Our WindowGroup had
+frame(minWidth: 1040) from an old guess — the real FlexFrameLayout constants
+are **minWidth 860, minHeight 560** (movz #0xE000 lsl32/movk #0x408A; movz
+#0x8000 lsl32/movk #0x4081 → 860.0/560.0). 1040 > 1024px CI screen.
+**Full original Window content chain (evidence-complete):**
+MainView().environment(model) .environment(\.animationsOff, model.motion == .off)
+.environment(\.quickAnimations, model.motion == .quick) .environment(\.season,
+Season.resolved(on: .now, region: Locale.current.region)) .tint(Studio.accent)
+.preferredColorScheme(appearance==.light ? .light : appearance==.dark ? .dark :
+nil) .frame(minWidth: 860, minHeight: 560).
+- Settings + MenuBarExtra content: .environment(model) + animationsOff + season
+  (stored model.season) + tint(Studio.accent) + colorScheme (fU1/fU2 chains).
+- `model` = @State private var model = AppModel.shared (LazyState init closure
+  reads AppModel.shared; property name "model" per mangling, was "__model").
+- Env keys in TidyApp.swift (file hash 7284AA88…): animationsOff, quickAnimations,
+  quietNumbers — all default false (defaultValue witnesses `strb wzr`).
+  _Key_season default = .spring (witness `mov w9, #1`)!
+**Studio palette fully decoded (17/17)** from the lazy-accessor thunk table
+0x1002d4344 (each thunk: spec-fn + block-descriptor + slot; constants live in
+the specialized Color(light:dark:) closure NAMES): accent D6A15E/A9692E,
+accentText D6A15E/8E561F, shadow 000000/3A2A16, cardBorder 393530/E4DCCB,
+card 26231F/FBF9F4, muted B5AC9C/6E675A, ink EEE8DC/2A2723, onInk 1C1A17/FBF9F4,
+serif E2B47A/94602A, canvasBottom 191714/F1EBDF, canvasTop 1C1A17/F6F2EA,
+slot 2D2924/EDE6D7, glow 2B261E/EFE2CC, vermilion E35D4E/C8332A,
+petalTip E9C27A/EED39A, petalBase 8A5A22/B27A2C, done 6BCF95/186A45.
+`Color(light: UInt32, dark: UInt32)` init via NSColor(name:dynamicProvider:)
+with bestMatch(from: [.aqua, .darkAqua]) == .darkAqua selection +
+NSColor(srgbRed:green:blue:alpha:1) (hex>>16, >>8, &0xFF)/255. Animations:
+snap spring(.32,.78) bloom(.62,.74) float(.48,.86) bounce(.36,1.2)
+gentle(.45,.92) pageIn(.46,.92) settle(.55,.84). textScale = 1.0.
+**Season.resolved(on:region:) decoded** (0x100266320): Calendar(identifier:
+.gregorian).component(.month) — 3–5 spring, 6–8 summer, 9–11 autumn, else
+winter; nil region → .spring; southern set (22 codes AU NZ ZA AR CL UY PY BO PE
+BR NA BW LS SZ MZ ZW ZM MG MU FJ NC PG) flips spring↔autumn, summer↔winter.
+**AppModel field map completed** (FF_FIELDS): full 100+ field list with
+_motion: Tidy.Motion{full,quick,off}, _appearance: Tidy.Appearance{system,
+light,dark}, _season, etc. — MainView has private @State `dropping` (6164D24B)
++ `_Key_pageF0` env key in MainView.swift.
+**Original .o inventory: 113 files vs our 43** — Themes.o, Theme.o, Studio.o
+etc. exist separately; ~70 files still to map (see full list in ffmain_symbols).
+**MainView body evidence so far:** dropDestination(for:action:isTargeted:) +
+.task ×2 + .sheet(SplitOffer) + ZStack×16 + toolbar + transitions — the canvas
+UI; NOT NavigationSplitView (0 hits). Deep reconstruction = next session.
+**Local typecheck:** TidyCore/FloristWidgetFace/FloristReader/FloristBadges/
+FloristWidgets 0 errors; Tidy clean except pre-existing Intents stub gaps
+(Swift 6.0.3 Debian harness; macOS CI builds the real SDK fine). Toolchain:
+Apple CDN now 404s x86_64 tarballs — Debian trixie swiftlang 6.0.3 deb works
+(/tmp/toolchain-pkg + LD_LIBRARY_PATH; typecheck.sh updated).

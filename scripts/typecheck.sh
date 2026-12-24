@@ -11,8 +11,8 @@
 # plus a __linux_shim.swift companion file.
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
-export LD_LIBRARY_PATH=/tmp/lib
-SWIFT=${SWIFTBIN:-/tmp/toolchain/usr/bin}
+export LD_LIBRARY_PATH=/tmp/toolchain-pkg/usr/libexec/swift/lib/swift/linux:/tmp/lib
+SWIFT=${SWIFTBIN:-/tmp/toolchain-pkg/usr/libexec/swift/bin}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 STUBS="$REPO/stubs"
 BUILD=/tmp/stubbuild
@@ -22,7 +22,7 @@ mkdir -p "$BUILD"
 
 # 1. build stub modules (two passes so stub-stub deps resolve)
 cd "$STUBS"
-for pass in 1 2; do
+for pass in 1 2 3; do
 for d in */; do
   M="${d%/}"
   if ! "$SWIFT/swiftc" -emit-module -module-name "$M" -swift-version 5 \
