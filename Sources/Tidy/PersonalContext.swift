@@ -60,14 +60,15 @@ enum PersonalContext {
         // The birthdays Contacts knows, so occasion names can mention whose they are.
         let contacts = CNContactStore()
         guard (try? await contacts.requestAccess(for: .contacts)) ?? false else { return snapshot }
-        let request = CNContactFetchRequest(keysToFetch: [CNContactGivenNameKey,
-                                                           CNContactFamilyNameKey,
-                                                           CNContactBirthdayKey])
+        let request = CNContactFetchRequest(keysToFetch: [CNContactGivenNameKey as NSString,
+                                                           CNContactFamilyNameKey as NSString,
+                                                           CNContactBirthdayKey as NSString])
         try? contacts.enumerateContacts(with: request) { contact, stop in
             guard let birthday = contact.birthday,
-                  birthday.month > 0, birthday.day > 0 else { return }
+                  let month = birthday.month, let day = birthday.day,
+                  month > 0, day > 0 else { return }
             let name = [contact.givenName, contact.familyName].filter { !$0.isEmpty }.joined(separator: " ")
-            snapshot.birthdays.append(TidyCore.Birthday(name: name, month: birthday.month, day: birthday.day))
+            snapshot.birthdays.append(TidyCore.Birthday(name: name, month: month, day: day))
         }
         return snapshot
     }
