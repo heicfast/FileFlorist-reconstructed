@@ -1,8 +1,8 @@
 name: macOS Build & Test
 
+# Manual dispatch ONLY — pushes never auto-trigger (avoids the macos-26 queue
+# pile-up + auto-cancel churn). Start runs via workflow_dispatch and monitor.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -12,6 +12,7 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
+    timeout-minutes: 45
     steps:
     - uses: actions/checkout@v4
 
@@ -47,6 +48,13 @@ jobs:
       if: success()
       run: swift build -c release 2>&1 | tee -a build.log
 
+    - name: Warnings inventory (zero-warning goal)
+      if: always()
+      run: |
+        echo "== warnings in build.log ==" | tee warnings.txt
+        grep -c "warning:" build.log || echo "0" | tee -a warnings.txt
+        grep "warning:" build.log | sort -u | tee -a warnings.txt || true
+
     - name: Dump built-module symbols (parity evidence)
       if: always()
       run: |
@@ -81,13 +89,123 @@ jobs:
       if: success()
       run: ./scripts/bundle_dmg.sh dist dist
 
-    - name: Upload build log
+    # ============================================================
+    # INSTALLABLE-BUILD VERIFICATION: install, launch, screenshots
+    # ============================================================
+    - name: Install the rebuilt app
+      if: success()
+      run: |
+        rm -rf "/Applications/File Florist.app"
+        cp -R "dist/File Florist.app" "/Applications/"
+        echo "installed:"; ls -la "/Applications/File Florist.app/Contents/" | head
+
+    - name: Launch rebuilt app + capture UI screenshots
+      if: success()
+      run: |
+        mkdir -p screenshots
+        open "/Applications/File Florist.app"
+        sleep 12   # first launch: asset catalog + CoreML load
+        pgrep -fl "File Florist" | tee screenshots/rebuilt-process.txt || true
+        screencapture -x screenshots/rebuilt-app-ui-1.png || echo "screencapture failed"
+        sleep 4
+        screencapture -x screenshots/rebuilt-app-ui-2.png || true
+        screencapture -x -t jpg screenshots/rebuilt-desktop.jpg || true
+        # smoke-test: process still alive after 20s = app is stable
+        sleep 4
+        if pgrep -f "/Applications/File Florist.app/Contents/MacOS/File Florist" >/dev/null; then
+          echo "SMOKE TEST PASS: rebuilt app running after 20s" | tee screenshots/smoke-test.txt
+        else
+          echo "SMOKE TEST FAIL: rebuilt app crashed within 20s" | tee screenshots/smoke-test.txt
+          ps aux | grep -i "File Florist" | grep -v grep || true
+        fi
+        osascript -e 'tell application "File Florist" to quit' 2>/dev/null || pkill -f "File Florist" || true
+        sleep 2
+
+    - name: Mount ORIGINAL DMG + capture installer window
+      if: success()
+      run: |
+        hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify | tee /tmp/attach-orig.txt
+        sleep 3
+        open "/Volumes/File Florist" 2>/dev/null || open $(tail -1 /tmp/attach-orig.txt | awk '{print $NF}')
+        sleep 5
+        screencapture -x screenshots/original-dmg-window.png || echo "screencapture failed"
+        sleep 2
+        # extract the original app for the UI comparison + resource audit
+        mkdir -p /tmp/origapp
+        cp -R "/Volumes/File Florist/File Florist.app" /tmp/origapp/ 2>/dev/null || true
+        ls /tmp/origapp || true
+        osascript -e 'tell application "Finder" to close window "File Florist"' 2>/dev/null || true
+        hdiutil detach "/Volumes/File Florist" -force || true
+
+    - name: Mount REBUILT DMG + capture installer window
+      if: success()
+      run: |
+        hdiutil attach dist/FileFlorist-1.0.0.dmg -noverify | tee /tmp/attach-rebuilt.txt
+        sleep 3
+        open "/Volumes/File Florist" 2>/dev/null || open $(tail -1 /tmp/attach-rebuilt.txt | awk '{print $NF}')
+        sleep 5
+        screencapture -x screenshots/rebuilt-dmg-window.png || true
+        sleep 2
+        osascript -e 'tell application "Finder" to close window "File Florist"' 2>/dev/null || true
+        hdiutil detach "/Volumes/File Florist" -force || true
+
+    - name: Launch ORIGINAL app + capture UI screenshots
+      if: success()
+      run: |
+        if [ -d "/tmp/origapp/File Florist.app" ]; then
+          open -n "/tmp/origapp/File Florist.app" || "/tmp/origapp/File Florist.app/Contents/MacOS/File Florist" &
+          sleep 12
+          pgrep -fl "File Florist" | tee screenshots/original-process.txt || true
+          screencapture -x screenshots/original-app-ui-1.png || true
+          sleep 4
+          screencapture -x screenshots/original-app-ui-2.png || true
+          osascript -e 'tell application "File Florist" to quit' 2>/dev/null || pkill -f "File Florist" || true
+          sleep 2
+        else
+          echo "original app not extracted — skipping" | tee screenshots/original-skip.txt
+        fi
+
+    - name: Compare original vs rebuilt screenshots (pixel metrics)
+      if: always()
+      run: |
+        mkdir -p verification
+        python3 -m pip install --quiet pillow 2>/dev/null || pip3 install --quiet pillow 2>/dev/null || true
+        python3 .github/scripts/compare_screens.py screenshots verification || \
+          echo "comparison script failed" | tee verification/compare-error.txt
+
+    - name: Resource byte-parity audit (original app vs rebuilt app)
+      if: success()
+      run: |
+        bash .github/scripts/resource_audit.sh /tmp/origapp/File\ Florist.app "dist/File Florist.app" 2>&1 | tee verification/resource-parity.txt || true
+
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ui-screenshots
+        path: screenshots/
+        retention-days: 14
+        if-no-files-found: warn
+
+    - name: Upload verification evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: verification-evidence
+        path: verification/
+        retention-days: 14
+        if-no-files-found: warn
+
+    - name: Upload build log + warnings
       if: always()
       uses: actions/upload-artifact@v4
       with:
         name: build-log
-        path: build.log
+        path: |
+          build.log
+          warnings.txt
         retention-days: 7
+        if-no-files-found: warn
 
     - name: Upload parity symbol dumps
       if: always()
@@ -96,17 +214,9 @@ jobs:
         name: parity-symbols
         path: parity/
         retention-days: 7
+        if-no-files-found: warn
 
-    - name: Upload rebuilt binaries
-      if: success()
-      uses: actions/upload-artifact@v4
-      with:
-        name: rebuilt-binaries
-        path: dist/
-        retention-days: 7
-        if-no-files-found: ignore
-
-    - name: Upload assembled app bundle + DMG
+    - name: Upload assembled app bundle + DMG (installable build)
       if: success()
       uses: actions/upload-artifact@v4
       with:

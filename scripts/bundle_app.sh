@@ -25,7 +25,8 @@ for ex in FloristWidgets FloristBadges; do
 done
 
 # --- Sparkle (vendored, byte-identical to the original's copy) ---
-cp -R "$REPO/Bundled/Sparkle.framework" "$CONT/Frameworks/Sparkle.framework"
+mkdir -p "$CONT/Frameworks"
+cp -R "$REPO/Bundled/Sparkle.xcframework/macos-arm64/Sparkle.framework" "$CONT/Frameworks/Sparkle.framework"
 
 # --- resources (byte-identical to the original's) ---
 cp "$REPO/Resources/Info.plist" "$CONT/Info.plist"

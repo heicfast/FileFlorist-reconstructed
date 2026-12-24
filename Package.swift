@@ -22,7 +22,7 @@ let package = Package(
         ),
         .binaryTarget(
             name: "Sparkle",
-            path: "Bundled/Sparkle.framework"
+            path: "Bundled/Sparkle.xcframework"
         ),
         .target(
             name: "Tidy",
