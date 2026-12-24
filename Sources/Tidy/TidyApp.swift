@@ -42,7 +42,7 @@ struct TidyApp: App {
             MenuBarLabel()
                 .environment(__model)
         }
-        .menuBarExtraStyle(.windowed)
+        .menuBarExtraStyle(.window)
     }
 }
 
