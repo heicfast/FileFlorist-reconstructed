@@ -44,11 +44,13 @@ public class VNGenerateFaceLandmarksRequest: VNRequest {}
 public class VNDetectFaceRectanglesRequest: VNRequest {
     public var results: [VNRectangleObservation]? { fatalError() }
 }
-public class FeaturePrintObservation: NSObject, NSSecureCoding {
+public class FeaturePrintObservation: NSObject, NSSecureCoding, Codable {
     public func distance(to other: FeaturePrintObservation) throws -> Float { fatalError() }
     public static var supportsSecureCoding: Bool { true }
     public func encode(with coder: NSCoder) {}
     public required init?(coder: NSCoder) { nil }
+    public required init(from decoder: Decoder) throws {}
+    public func encode(to encoder: Encoder) throws {}
 }
 public struct AestheticsScoresObservation {
     public var overallScore: Float

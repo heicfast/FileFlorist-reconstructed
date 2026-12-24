@@ -124,7 +124,7 @@ public final class AnswerBook {
     }
 
     /// Answer for a key, running the work only when no answer is held.
-    public func answer(for key: String, work: @Sendable () async -> Judgement?) async -> Judgement? {
+    public func answer(for key: String, work: @escaping @Sendable () async -> Judgement?) async -> Judgement? {
         if let held = answers[key] {
             reused += 1
             return held

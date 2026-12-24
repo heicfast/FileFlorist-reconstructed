@@ -20,7 +20,7 @@ public enum FinderMarks {
 
     /// The Finder comment on a file, if any.
     public static func comment(of url: URL) -> String? {
-        guard let data = try? url.extendedAttribute(forName: commentKey) else { return nil }
+        guard let data = FileInspector.extendedAttribute(commentKey, of: url) else { return nil }
         return decodeBinaryplist(data)
     }
 
@@ -41,24 +41,18 @@ public enum FinderMarks {
 
     /// Set the Finder comment on a file.
     public static func addComment(_ text: String, to url: URL) -> Bool {
-        let data = encodeBinaryPlist(text)
-        do {
-            try url.setExtendedAttribute(data: data, forName: commentKey)
-            return true
-        } catch {
-            return false
-        }
+        FileInspector.setExtendedAttribute(encodeBinaryPlist(text), of: url, forName: commentKey)
     }
 
     /// Take the Finder comment off a file.
     public static func removeComment(from url: URL) {
-        try? url.removeExtendedAttribute(forName: commentKey)
+        FileInspector.removeExtendedAttribute(of: url, forName: commentKey)
     }
 
     // MARK: - The raw entries, in Finder's own binary-plist shape.
 
     static func tagEntries(of url: URL) -> [String] {
-        guard let data = try? url.extendedAttribute(forName: tagsKey),
+        guard let data = FileInspector.extendedAttribute(tagsKey, of: url),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil),
               let names = plist as? [String] else { return [] }
         return names
@@ -67,12 +61,7 @@ public enum FinderMarks {
     static func setTagEntries(_ entries: [String], on url: URL) -> Bool {
         let data = (try? PropertyListSerialization.data(fromPropertyList: entries,
                                                         format: .binary, options: 0)) ?? Data()
-        do {
-            try url.setExtendedAttribute(data: data, forName: tagsKey)
-            return true
-        } catch {
-            return false
-        }
+        return FileInspector.setExtendedAttribute(data, of: url, forName: tagsKey)
     }
 
     static func decodeBinaryplist(_ data: Data) -> String? {

@@ -41,4 +41,36 @@ public enum FileInspector {
                          fileExtension: url.pathExtension, type: "", size: 0,
                          created: .init(), modified: .init(), origins: [], isScreenshot: false)
     }
+
+    /// One extended attribute of a file, as raw bytes.
+    static func extendedAttribute(_ name: String, of url: URL) -> Data? {
+        url.path.withCString { path in
+            name.withCString { key in
+                let size = getxattr(path, key, nil, 0, 0, 0)
+                guard size > 0 else { return nil }
+                var data = Data(count: size)
+                let read = data.withUnsafeMutableBytes { buffer -> Int in
+                    getxattr(path, key, buffer.baseAddress, size, 0, 0)
+                }
+                guard read == size else { return nil }
+                return data
+            }
+        }
+    }
+
+    /// Write one extended attribute of a file, as raw bytes.
+    static func setExtendedAttribute(_ data: Data, of url: URL, forName name: String) -> Bool {
+        url.path.withCString { path in
+            name.withCString { key in
+                data.withUnsafeBytes { bytes in
+                    setxattr(path, key, bytes.baseAddress, data.count, 0, 0)
+                }
+            }
+        } == 0
+    }
+
+    /// Remove one extended attribute of a file.
+    static func removeExtendedAttribute(of url: URL, forName name: String) {
+        _ = removexattr(url.path, name, 0)
+    }
 }

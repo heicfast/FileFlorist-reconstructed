@@ -60,11 +60,7 @@ public actor PhotoLooks {
             size = try held.decode(Int64.self, forKey: .size)
             modified = try held.decode(Date.self, forKey: .modified)
             taken = try held.decodeIfPresent(Date.self, forKey: .taken)
-            let archived = try held.decode(Data.self, forKey: .print)
-            guard let print = try? NSKeyedUnarchiver.unarchivedObject(ofClass: FeaturePrintObservation.self, from: archived) else {
-                throw DecodingError.dataCorruptedError(forKey: .print, in: held, debugDescription: "unreadable print")
-            }
-            self.print = print
+            print = try held.decode(FeaturePrintObservation.self, forKey: .print)
             score = try held.decode(Float.self, forKey: .score)
             utility = try held.decode(Bool.self, forKey: .utility)
             bytes = try held.decode(Int.self, forKey: .bytes)
@@ -75,7 +71,7 @@ public actor PhotoLooks {
             try held.encode(size, forKey: .size)
             try held.encode(modified, forKey: .modified)
             try held.encodeIfPresent(taken, forKey: .taken)
-            try held.encode(try NSKeyedArchiver.archivedData(withRootObject: print, requiringSecureCoding: true), forKey: .print)
+            try held.encode(print, forKey: .print)
             try held.encode(score, forKey: .score)
             try held.encode(utility, forKey: .utility)
             try held.encode(bytes, forKey: .bytes)

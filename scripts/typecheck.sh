@@ -41,9 +41,9 @@ src, dst = sys.argv[1], sys.argv[2]
 for f in sorted(os.listdir(src)):
     if not f.endswith('.swift'): continue
     text = open(os.path.join(src, f), encoding='utf-8').read()
-    text = re.sub(r'@Generable[ \t]*\n([ \t]*)((?:public |final |)*struct [A-Za-z0-9_]+)([ \t]*\{)',
+    text = re.sub(r'@Generable[ \t]*\n([ \t]*)((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1\2: Generable\3', text)
-    text = re.sub(r'@Generable +((?:public |final |)*struct [A-Za-z0-9_]+)([ \t]*\{)',
+    text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1: Generable\2', text)
     text = re.sub(r'[ \t]*@Guide\([^)]*\)[ \t]*\n', '', text)
     text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
@@ -83,6 +83,12 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {}
+@_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int
+func getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_getxattr(path, name, value, size, position, options) }
+func setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_setxattr(path, name, value, size, position, options) }
+func removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int { ff_removexattr(path, name, options) }
 extension URL {
     public func setResourceValue(_ value: Any?, forKey key: String) throws {}
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
@@ -108,9 +114,9 @@ src, dst = sys.argv[1], sys.argv[2]
 for f in sorted(os.listdir(src)):
     if not f.endswith('.swift'): continue
     text = open(os.path.join(src, f), encoding='utf-8').read()
-    text = re.sub(r'@Generable[ 	]*\n([ 	]*)((?:public |final |)*struct [A-Za-z0-9_]+)([ 	]*\{)',
+    text = re.sub(r'@Generable[ \t]*\n([ \t]*)((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1\2: Generable\3', text)
-    text = re.sub(r'@Generable +((?:public |final |)*struct [A-Za-z0-9_]+)([ 	]*\{)',
+    text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1: Generable\2', text)
     text = re.sub(r'[ 	]*@Guide\([^)]*\)[ 	]*\n', '', text)
     text = re.sub(r'([ 	]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
@@ -141,6 +147,12 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {}
+@_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int
+func getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_getxattr(path, name, value, size, position, options) }
+func setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_setxattr(path, name, value, size, position, options) }
+func removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int { ff_removexattr(path, name, options) }
 extension URL {
     public func setResourceValue(_ value: Any?, forKey key: String) throws {}
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
