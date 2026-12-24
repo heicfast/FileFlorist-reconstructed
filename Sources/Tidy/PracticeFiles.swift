@@ -98,7 +98,7 @@ enum PracticeFiles {
             try write(into: folder.appendingPathComponent("Team sync notes.txt"))
             try Data((0..<4096).map { _ in UInt8.random(in: 0...255) })
                 .write(to: folder.appendingPathComponent("a8f3e2b1c4d5e6f7a9b0.zip"), options: .atomic)
-        }
+        }.value
     }
 
     /// A new receipt lands in the practice folder — what auto-sort then picks up, a moment later.
@@ -110,7 +110,7 @@ enum PracticeFiles {
                 "",
                 "Order total $89.00",
             ])
-        }
+        }.value
     }
 
     // MARK: - The hands that make the mess

@@ -103,7 +103,8 @@ jobs:
       if: success()
       run: |
         mkdir -p screenshots
-        open "/Applications/File Florist.app"
+        # direct exec with stdio capture (crash evidence) — UI still shows via WindowServer
+        ("/Applications/File Florist.app/Contents/MacOS/File Florist" > screenshots/rebuilt-stdout.txt 2>&1 &) || true
         sleep 12   # first launch: asset catalog + CoreML load
         pgrep -fl "File Florist" | tee screenshots/rebuilt-process.txt || true
         screencapture -x screenshots/rebuilt-app-ui-1.png || echo "screencapture failed"
@@ -120,6 +121,20 @@ jobs:
         fi
         osascript -e 'tell application "File Florist" to quit' 2>/dev/null || pkill -f "File Florist" || true
         sleep 2
+
+    - name: Collect macOS crash reports (if any)
+      if: always()
+      run: |
+        mkdir -p screenshots/crashes
+        for u in "$HOME" /Users/runner; do
+          ls "$u/Library/Logs/DiagnosticReports/" 2>/dev/null | grep -i "File.*Florist\|Tidy" | while read r; do
+            cp "$u/Library/Logs/DiagnosticReports/$r" screenshots/crashes/ 2>/dev/null || true
+          done
+        done
+        ls -la screenshots/crashes/ || true
+        # also theIPS crash log if present
+        cp screenshots/rebuilt-stdout.txt screenshots/crashes/ 2>/dev/null || true
+        ls screenshots/crashes/ | head -5 || true
 
     - name: Mount ORIGINAL DMG + capture installer window
       if: success()
@@ -169,9 +184,13 @@ jobs:
       if: always()
       run: |
         mkdir -p verification
-        python3 -m pip install --quiet pillow 2>/dev/null || pip3 install --quiet pillow 2>/dev/null || true
-        python3 .github/scripts/compare_screens.py screenshots verification || \
-          echo "comparison script failed" | tee verification/compare-error.txt
+        ( python3 -m pip install --break-system-packages --quiet pillow 2>/dev/null || \
+          python3 -m pip install --user --quiet pillow 2>/dev/null || \
+          /opt/homebrew/bin/python3 -m pip install --quiet pillow 2>/dev/null || true )
+        PYOK=python3
+        python3 -c 'import PIL' 2>/dev/null || PYOK=/opt/homebrew/bin/python3
+        $PYOK .github/scripts/compare_screens.py screenshots verification || \
+          echo "comparison script failed (no PIL on runner)" | tee verification/compare-error.txt
 
     - name: Resource byte-parity audit (original app vs rebuilt app)
       if: success()

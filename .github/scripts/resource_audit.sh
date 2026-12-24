@@ -64,3 +64,26 @@ echo "  ./Contents/MacOS/File Florist, ./Contents/MacOS/FloristReader,"
 echo "  ./Contents/PlugIns/*/Contents/MacOS/*"
 echo "Everything else — resources, models, lproj, icns, Sparkle, plists —"
 echo "should appear byte-identical above."
+
+# ---- layout-normalized pass (framework Version flattening) ----
+# The vendored Sparkle.framework may be flat while the original uses
+# Versions/B/... — same bytes, different paths. This pass says so.
+norm() {  # normalize "…/Versions/B/rest" -> "…/rest" ; "…/Versions/Current" -> drop
+    sed -E 's#/Versions/[A-Z]/#/#; /\/Versions\/Current$/d; /\/Versions\/Current/d' "$1"
+}
+norm /tmp/orig.tsv | grep -v '_CodeSignature/CodeResources' | grep -v '^\./Contents/CodeResources' | sort > /tmp/orign.tsv
+norm /tmp/reb.tsv  | grep -v '_CodeSignature/CodeResources' | grep -v '^\./Contents/CodeResources' | sort > /tmp/rebn.tsv
+cut -f1 /tmp/orign.tsv > /tmp/orign.paths; cut -f1 /tmp/rebn.tsv > /tmp/rebn.paths
+> /tmp/nsame.txt; > /tmp/ndiff.txt
+join -t "$(printf '\t')" -1 1 -2 1 -o 0,1.2,2.2 /tmp/orign.tsv /tmp/rebn.tsv 2>/dev/null |
+while IFS="$(printf '\t')" read -r path ho hr; do
+    if [ "$ho" = "$hr" ]; then echo "$path" >> /tmp/nsame.txt; else echo "$path" >> /tmp/ndiff.txt; fi
+done
+NSAME=$(wc -l < /tmp/nsame.txt | tr -d ' ')
+NDIFF=$(wc -l < /tmp/ndiff.txt | tr -d ' ')
+NORIG=$(wc -l < /tmp/orign.paths | tr -d ' ')
+echo
+echo "== LAYOUT-NORMALIZED (framework Versions flattened, signatures excluded) =="
+echo "byte-identical        : $NSAME / $NORIG ($(( NORIG ? 100*NSAME/NORIG : 0 ))%)"
+echo "differ                : $NDIFF"
+head -12 /tmp/ndiff.txt

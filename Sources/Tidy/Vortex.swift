@@ -160,8 +160,9 @@ extension FlightDeck {
         landingClock = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(50))
+                guard let self else { return }   // the view is gone; stop the clock
                 await MainActor.run {
-                    self?.land()
+                    self.land()
                 }
             }
         }

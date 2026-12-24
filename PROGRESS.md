@@ -787,3 +787,34 @@ Remaining chain (one step at a time):
    Int (options: 0, not []); CGContext.showText is REMOVED from modern macOS —
    the original draws with CoreText (_CTLineCreateWithAttributedString +
    _CTLineDraw + _CTLineGetTypographicBounds imports prove it).
+
+### Session 11 — FULL GREEN PIPELINE (run 51634125057, 0976b3f)
+Every CI step green: build (6 targets) + release + .app assembly + DMG + INSTALL to
+/Applications + launch + screenshots (rebuilt & original app + both DMG windows) +
+comparison + resource audit + all artifact uploads. FIRST fully-successful run in
+the benchmark's history.
+
+**Verification results:**
+- Installer window parity: rebuilt DMG vs original DMG — 99.2% pixels identical
+  (rms diff 18.08, 0.77% changed, diff only in a small title-bar region) — the
+  .DS_Store/.background furniture reproduces the original install experience.
+- Rebuilt app: menu-bar pond icon DID draw (top-right 21×13 px region detected vs
+  desktop) but SMOKE TEST FAIL — crashed within 20s, before opening the main
+  window. The ORIGINAL app runs (PID 6570 + FloristReader 6578) and fills the
+  screen. Crash-report collection added to CI for the next run (direct-exec
+  stdio capture + ~/Library/Logs/DiagnosticReports harvest).
+- Resource byte-parity (raw): 28/113 — but 80 "original-only" are Sparkle's
+  Versions/B layout vs our flat vendored copy; content parity ~91% after layout
+  normalization (Autoupdate/Sparkle entries = the symlink files themselves).
+  bundle_app.sh now RESTORES the canonical framework layout on the runner
+  (real symlinks: Sparkle→Versions/Current/Sparkle etc., Current→B) — next run
+  should show ~100% resource parity.
+
+**Warnings fixed this pass (zero-warning goal):**
+- PracticeFiles make/arrival: Task.detached closures were MISSING .value —
+  `try await Task.detached{...}` awaited nothing (semantic bug: files were never
+  awaited) — also the source of the 4 spurious try/await warnings.
+- SpeechReader: SpeechAnalyzer init is non-throwing in this SDK (try removed ×2),
+  analyzeSequence result unused (`_ =` discard).
+- Vortex scheduleLandings: weak-self var capture in @Sendable closure →
+  per-iteration `guard let self` (also stops the clock when the view is gone).

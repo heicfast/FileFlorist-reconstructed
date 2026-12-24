@@ -81,7 +81,7 @@ public enum SpeechReader {
             attributeOptions: [.transcriptionConfidence])
         guard await prepare(locale, transcriber) else { return nil }
         let sures = try? await { () async throws -> [Double] in
-            let analyzer = try SpeechAnalyzer(modules: [transcriber], options: nil)
+            let analyzer = SpeechAnalyzer(modules: [transcriber], options: nil)
             var confidences: [Double] = []
             let collecting = Task {
                 for try await result in transcriber.results {
@@ -92,7 +92,7 @@ public enum SpeechReader {
                     }
                 }
             }
-            try await analyzer.analyzeSequence(from: file)
+            _ = try await analyzer.analyzeSequence(from: file)
             _ = try? await collecting.value
             return confidences
         }()
@@ -108,7 +108,7 @@ public enum SpeechReader {
         guard await feed(file, to: transcriber, seconds: seconds, stretches: stretches) else { return nil }
         let spans = stretches ?? Self.stretches(of: duration(of: file), hearing: seconds ?? duration(of: file)) ?? []
         guard let heard = try? await { () async throws -> ([SpokenPiece], Double?) in
-            let analyzer = try SpeechAnalyzer(modules: [transcriber], options: nil)
+            let analyzer = SpeechAnalyzer(modules: [transcriber], options: nil)
             var pieces: [SpokenPiece] = []
             var reached: Double?
             let collecting = Task {

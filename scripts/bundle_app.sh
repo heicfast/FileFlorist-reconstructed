@@ -28,6 +28,23 @@ done
 mkdir -p "$CONT/Frameworks"
 cp -R "$REPO/Bundled/Sparkle.xcframework/macos-arm64/Sparkle.framework" "$CONT/Frameworks/Sparkle.framework"
 
+# Restore the ORIGINAL canonical framework layout (the vendored copy is flat
+# because the sandbox forbids symlinks; the runner is real macOS and can make
+# them). Original evidence: Sparkle->Versions/Current/Sparkle, Headers, Modules,
+# PrivateHeaders, Resources, Autoupdate, Updater.app + Versions/Current->B.
+FRAMEWORK="$CONT/Frameworks/Sparkle.framework"
+if [ ! -d "$FRAMEWORK/Versions" ]; then
+    mkdir -p "$FRAMEWORK/Versions/B"
+    for item in Sparkle Headers Modules PrivateHeaders Resources Autoupdate Updater.app; do
+        [ -e "$FRAMEWORK/$item" ] && mv "$FRAMEWORK/$item" "$FRAMEWORK/Versions/B/$item"
+    done
+    ln -s B "$FRAMEWORK/Versions/Current"
+    for item in Sparkle Headers Modules PrivateHeaders Resources Autoupdate Updater.app; do
+        ln -s "Versions/Current/$item" "$FRAMEWORK/$item"
+    done
+    echo "Sparkle: canonical Versions/B layout restored"
+fi
+
 # --- resources (byte-identical to the original's) ---
 cp "$REPO/Resources/Info.plist" "$CONT/Info.plist"
 for item in AppIcon.icns Assets.car Confidence.mlmodelc ConfidenceRules.mlmodelc \
