@@ -22,7 +22,7 @@ let package = Package(
         ),
         .binaryTarget(
             name: "Sparkle",
-            path: "Bundled/Sparkle.xcframework"
+            path: "Bundled/Sparkle.framework"
         ),
         .target(
             name: "Tidy",
@@ -53,7 +53,3 @@ let package = Package(
         ),
     ]
 )
-
-// Sparkle updater (byte-identical framework from the original app bundle)
-// swiftlint:disable:next line_length
-
