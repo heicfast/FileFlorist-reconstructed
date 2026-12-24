@@ -818,3 +818,27 @@ the benchmark's history.
   analyzeSequence result unused (`_ =` discard).
 - Vortex scheduleLandings: weak-self var capture in @Sendable closure →
   per-iteration `guard let self` (also stops the clock when the view is gone).
+
+### Session 11 — crash root-caused + parity gains (run 51637414814, d24a6c4)
+Second full green pipeline. ZERO compiler warnings achieved.
+
+**Crash root cause (from crash-report + stdout capture):**
+`dyld: Library not loaded: @rpath/Sparkle.framework/Versions/B/Sparkle` — our
+SwiftPM-built binary strong-links Sparkle via @rpath but had NO LC_RPATH, and
+dyld did not apply the app-bundle frameworks fallback under direct exec.
+Fascinating parity finding: the ORIGINAL binary ALSO has NO LC_RPATH and
+strong-links the same `@rpath/Sparkle.framework/Versions/B/Sparkle` — it runs
+via LaunchServices relying on dyld's bundle handling. Fix: install_name_tool
+adds `@executable_path/../Frameworks` to our binary at bundle time + relaunch
+via `open` (LaunchServices, like the original) with the direct-exec kept as a
+stdio probe.
+
+**Resource byte-parity after canonical Sparkle layout: 101/113 (89%), and the
+only remaining differences are: our 4 compiled binaries + code-signature
+manifests.** The earlier `--deep` ad-hoc codesign was REWRITING Sparkle's
+vendor-signed binaries (Autoupdate/Sparkle/Updater) — fixed by signing only
+our appexes + outer app (no --deep), leaving Sparkle byte-identical.
+
+**Installer window parity: 99.6% pixels identical (rms 5.55, 0.38% changed)**
+— the rebuilt DMG reproduces the original install window (background, icon
+positions via the original .DS_Store furniture).

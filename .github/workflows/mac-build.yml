@@ -103,8 +103,10 @@ jobs:
       if: success()
       run: |
         mkdir -p screenshots
-        # direct exec with stdio capture (crash evidence) — UI still shows via WindowServer
+        # LaunchServices launch (the way a user starts the app) + a parallel
+        # direct-exec probe for stdio capture
         ("/Applications/File Florist.app/Contents/MacOS/File Florist" > screenshots/rebuilt-stdout.txt 2>&1 &) || true
+        open "/Applications/File Florist.app" || true
         sleep 12   # first launch: asset catalog + CoreML load
         pgrep -fl "File Florist" | tee screenshots/rebuilt-process.txt || true
         screencapture -x screenshots/rebuilt-app-ui-1.png || echo "screencapture failed"

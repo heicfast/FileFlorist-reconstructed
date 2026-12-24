@@ -17,6 +17,15 @@ mkdir -p "$CONT/MacOS" "$CONT/PlugIns" "$CONT/Resources" "$OUT"
 cp "$BUILD/Tidy" "$CONT/MacOS/File Florist"
 cp "$BUILD/FloristReader" "$CONT/MacOS/FloristReader"
 
+# Sparkle resolution: the original binary links @rpath/Sparkle.framework/…
+# and relies on dyld's app-bundle frameworks fallback (it has no LC_RPATH).
+# Our SwiftPM-built binary gets the rpath explicitly so it resolves Sparkle
+# under every launch mode (open, direct exec, Finder).
+if command -v install_name_tool >/dev/null; then
+    install_name_tool -add_rpath @executable_path/../Frameworks "$CONT/MacOS/File Florist" 2>/dev/null || true
+    echo "rpath: @executable_path/../Frameworks added to File Florist"
+fi
+
 # --- app extensions ---
 for ex in FloristWidgets FloristBadges; do
     mkdir -p "$CONT/PlugIns/$ex.appex/Contents/MacOS"
@@ -57,8 +66,13 @@ echo "Assembled: $APP"
 du -sh "$APP"
 
 # --- codesign (ad-hoc; the real release signature belongs to the vendor) ---
+# Sign ONLY our own code: the appex bundles + the outer app WITHOUT --deep,
+# so Sparkle's original vendor signature (inside the vendored framework)
+# stays byte-identical. A --deep re-sign would rewrite Sparkle/Updater/Autoupdate.
 if command -v codesign >/dev/null; then
-    codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
-    echo "codesign: ad-hoc"
+    codesign --force --sign - "$CONT/PlugIns/FloristWidgets.appex" >/dev/null 2>&1 || true
+    codesign --force --sign - "$CONT/PlugIns/FloristBadges.appex" >/dev/null 2>&1 || true
+    codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+    echo "codesign: ad-hoc (appexes + app; Sparkle vendor signature preserved)"
 fi
 echo "Next: create the DMG with scripts/bundle_dmg.sh"
