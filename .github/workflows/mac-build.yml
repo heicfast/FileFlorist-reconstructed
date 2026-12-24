@@ -71,6 +71,16 @@ jobs:
         done
         ls -la dist/ || true
 
+    - name: Assemble File Florist.app (original bundle layout)
+      if: success()
+      run: |
+        ./scripts/bundle_app.sh .build/release dist
+        codesign -dv dist/"File Florist.app" 2>&1 | head -5 || true
+
+    - name: Build the DMG (original volume furniture)
+      if: success()
+      run: ./scripts/bundle_dmg.sh dist dist
+
     - name: Upload build log
       if: always()
       uses: actions/upload-artifact@v4
@@ -94,3 +104,15 @@ jobs:
         name: rebuilt-binaries
         path: dist/
         retention-days: 7
+        if-no-files-found: ignore
+
+    - name: Upload assembled app bundle + DMG
+      if: success()
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-bundle
+        path: |
+          dist/File Florist.app
+          dist/FileFlorist-1.0.0.dmg
+        retention-days: 14
+        if-no-files-found: ignore
