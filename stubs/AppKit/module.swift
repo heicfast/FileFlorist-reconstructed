@@ -33,14 +33,33 @@ public class NSStatusBar {
     public static let systemStatusBar = NSStatusBar()
     public func statusItem(withLength length: CGFloat) -> NSStatusItem { NSStatusItem() }
 }
-public class NSView {
-    public var frame: CGRect { get { fatalError() } set { fatalError() } }
-    public var wantsLayer: Bool { get { fatalError() } set { fatalError() } }
-    public func addSubview(_ view: NSView) {}
-    public func removeFromSuperview() {}
-    public func setNeedsDisplay(_ invalid: Bool) {}
-    public func lockFocus() {}
-    public func unlockFocus() {}
+open class NSView {
+    open var frame: CGRect { get { fatalError() } set { fatalError() } }
+    open var wantsLayer: Bool { get { fatalError() } set { fatalError() } }
+    open var needsDisplay: Bool { get { fatalError() } set { fatalError() } }
+    open var needsLayout: Bool { get { fatalError() } set { fatalError() } }
+    open var isFlipped: Bool { false }
+    public init(frame: CGRect) {}
+    public required init?(coder: NSCoder) { nil }
+    open func addSubview(_ view: NSView) {}
+    open func removeFromSuperview() {}
+    open func setNeedsDisplay(_ invalid: Bool) {}
+    open func lockFocus() {}
+    open func unlockFocus() {}
+    open func layout() {}
+    open func hitTest(_ point: CGPoint) -> NSView? { nil }
+    open func draw(_ dirtyRect: CGRect) {}
+}
+public class NSAffineTransform {
+    public init() {}
+    public func translateX(by delta: CGFloat, yBy delta2: CGFloat) {}
+    public func rotate(byDegrees angle: CGFloat) {}
+    public func concat() {}
+}
+public class NSGraphicsContext {
+    public static var current: NSGraphicsContext? { nil }
+    public func saveGraphicsState() {}
+    public func restoreGraphicsState() {}
 }
 public class NSImage {
     public init?(contentsOf url: URL) { nil }
@@ -130,6 +149,8 @@ public struct NSRect { public var origin: CGPoint, size: NSSize; public init(x: 
 public class NSBezierPath {
     public init() {}
     public init(ovalIn rect: NSRect) {}
+    public init(roundedRect rect: NSRect, xRadius: CGFloat, yRadius: CGFloat) {}
+    public var lineWidth: CGFloat { get { fatalError() } set { fatalError() } }
     public func appendOval(in rect: NSRect) {}
     public func transform(using transform: AffineTransform) {}
     public func fill() {}

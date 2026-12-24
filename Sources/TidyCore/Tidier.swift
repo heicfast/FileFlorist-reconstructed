@@ -369,7 +369,7 @@ public final class FirstAnswer: @unchecked Sendable {
 
 
 /// Run work under a deadline, throwing if it runs past.
-func withTimeout<T: Sendable>(seconds: Double, _ work: @Sendable () async throws -> T) async throws -> T {
+func withTimeout<T: Sendable>(seconds: Double, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
     try await withThrowingTaskGroup(of: T.self) { group in
         group.addTask { try await work() }
         group.addTask {

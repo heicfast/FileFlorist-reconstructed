@@ -68,7 +68,7 @@ struct PillButtonStyle: PrimitiveButtonStyle {
         self.prominent = prominent
         self.large = large
     }
-    func makeBody(configuration: Configuration) -> some View {
+    func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> some View {
         VStack { }
     }
 }

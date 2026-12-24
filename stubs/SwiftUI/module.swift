@@ -1237,7 +1237,14 @@ public struct AccessibilityTraits: OptionSet, Sendable {
     public static let isHeader = AccessibilityTraits(rawValue: 4)
 }
 public protocol ButtonStyle {}
-public protocol PrimitiveButtonStyle: ButtonStyle {}
+public struct PrimitiveButtonStyleConfiguration { public init() {} }
+public protocol PrimitiveButtonStyle: ButtonStyle {
+    associatedtype Body : View
+    func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> Self.Body
+}
+extension PrimitiveButtonStyle where Self.Body == EmptyView {
+    public func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> EmptyView { EmptyView() }
+}
 extension Label where Title == Text, Icon == Image {
     public init(_ titleKey: LocalizedStringKey, systemImage: String) {}
     public init<S: StringProtocol>(_ title: S, systemImage: String) {}
@@ -1420,6 +1427,9 @@ public protocol NSViewRepresentable: View {
 extension NSViewRepresentable {
     public func makeNSView(context: Context) -> NSViewType { fatalError() }
     public func updateNSView(_ nsView: NSViewType, context: Context) {}
+}
+extension NSViewRepresentable where Body == EmptyView {
+    public var body: EmptyView { EmptyView() }
 }
 public struct Context {}
 

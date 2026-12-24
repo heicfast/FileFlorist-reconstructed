@@ -1,4 +1,6 @@
 import SwiftUI
+import AppKit
+import Observation
 import TidyCore
 
 // Tidy/Vortex.swift — the flying-card animation: cards that leave the folder's
@@ -194,7 +196,7 @@ final class FlightView: NSView {
 
     override var isFlipped: Bool { true }
 
-    override init(frame frameRect: NSRect) {
+    override init(frame frameRect: CGRect) {
         super.init(frame: frameRect)
         wantsLayer = true
     }
@@ -212,7 +214,7 @@ final class FlightView: NSView {
         needsDisplay = true
     }
 
-    override func draw(_ dirtyRect: NSRect) {
+    override func draw(_ dirtyRect: CGRect) {
         guard let deck, !deck.flights.isEmpty else { return }
         let rect = NSBezierPath(roundedRect: bounds, xRadius: 8, yRadius: 8)
         _ = rect
