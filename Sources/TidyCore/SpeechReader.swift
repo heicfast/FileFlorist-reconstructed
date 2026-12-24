@@ -76,9 +76,9 @@ public enum SpeechReader {
 
     /// How confident the transcriber is about this file in this locale, or nil when it fails.
     public static func sureness(of file: AVAudioFile, locale: Locale, seconds: Double) async -> Double? {
-        guard let transcriber = try? await SpeechTranscriber(
+        let transcriber = SpeechTranscriber(
             locale: locale, transcriptionOptions: [], reportingOptions: [],
-            attributeOptions: [.transcriptionConfidence]) else { return nil }
+            attributeOptions: [.transcriptionConfidence])
         guard await prepare(locale, transcriber) else { return nil }
         let sures = try? await { () async throws -> [Double] in
             let analyzer = try SpeechAnalyzer(modules: [transcriber], options: nil)
@@ -103,7 +103,7 @@ public enum SpeechReader {
     /// One pass of hearing: the pieces said, and how far the sound was followed.
     static func transcribe(_ file: AVAudioFile, locale: Locale, seconds: Double?,
                            stretches: [(start: Double, length: Double)]?) async -> (pieces: [SpokenPiece], reached: Double?)? {
-        guard let transcriber = try? await SpeechTranscriber(locale: locale, preset: .transcription) else { return nil }
+        let transcriber = SpeechTranscriber(locale: locale, preset: .transcription)
         guard await prepare(locale, transcriber) else { return nil }
         guard await feed(file, to: transcriber, seconds: seconds, stretches: stretches) else { return nil }
         let spans = stretches ?? Self.stretches(of: duration(of: file), hearing: seconds ?? duration(of: file)) ?? []
