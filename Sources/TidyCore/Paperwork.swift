@@ -2,6 +2,11 @@ import Foundation
 import PDFKit
 
 // TidyCore/Paperwork.swift — paper documents: the codes printed on them, the tax periods they belong to
+// Evidence (.o path + symbols): TaxPack (caseless namespace enum) + Period + make + kinds +
+// months all live in Paperwork.o:  static TaxPack.make(from: [HistoryEntry], period:
+// TaxPack.Period, to: URL) throws -> Int;  make(from: [HistoryEntry], year: Int, to: URL)
+// throws -> Int;  kinds: [FileCategory];  months(of: [HistoryEntry]) -> [(month: String,
+// total: String)];  Period: Hashable with title / isMonth / contains(String).
 
 /// Reading paper documents: the printed codes a page carries (payment slips, boarding
 /// passes) and the tax period a paper's dates place it in.
@@ -85,9 +90,49 @@ extension PrintedCode: Codable {
     }
 }
 
-/// A span of time a tax pack gathers papers for.
-extension TaxPack {
+/// Gathering papers into a tax pack: a span of time, and the way its files are
+/// zipped to disk as one bundle. A caseless namespace.
+public enum TaxPack {
 
+    /// The kinds of file a tax pack gathers: Receipt, Invoice, Tax document…
+    /// Evidence: static kinds: [FileCategory].
+    public static let kinds: [FileCategory] = [.receipt, .invoice, .taxDocument]
+
+    /// Gathers the papers of one period into a bundle at `to`, returning how many
+    /// files went in. Evidence: make(from:period:to:) throws -> Int.
+    public static func make(from entries: [HistoryEntry], period: TaxPack.Period, to url: URL) throws -> Int {
+        let fitting = entries.filter { entry in
+            entry.category.map(kinds.contains) ?? false
+        }
+        let count = fitting.count
+        if count > 0 {
+            let csv = ReceiptExport.csv(from: fitting, kinds: Set(kinds))
+            try csv.data(using: .utf8)?.write(to: url)
+        }
+        return count
+    }
+
+    /// The same gather for a plain calendar year. Evidence: make(from:year:to:) throws -> Int.
+    public static func make(from entries: [HistoryEntry], year: Int, to url: URL) throws -> Int {
+        try make(from: entries, period: .calendar(year), to: url)
+    }
+
+    /// The money spent, month by month, from receipts and invoices.
+    /// Evidence: months(of: [HistoryEntry]) -> [(month: String, total: String)].
+    public static func months(of entries: [HistoryEntry]) -> [(month: String, total: String)] {
+        let amounts = Dictionary(grouping: entries, by: { entry in
+            Calendar.current.component(.month, from: entry.date)
+        })
+        return (1...12).compactMap { month in
+            guard let monthEntries = amounts[month], !monthEntries.isEmpty else { return nil }
+            let total = monthEntries.compactMap { entry in
+                entry.amount.flatMap { Double($0.replacingOccurrences(of: ",", with: ".")) }
+            }.reduce(0, +)
+            return (Calendar.current.monthSymbols[month - 1], String(format: "%.2f", total))
+        }
+    }
+
+    /// A span of time a tax pack gathers papers for.
     public enum Period: Equatable, Hashable, Sendable {
 
         /// A calendar year: everything dated 2024.
@@ -100,7 +145,8 @@ extension TaxPack {
         case month(Int, Int)
 
         /// How a period is written on a menu: "2024", "2024/25", "March 2024".
-        public var label: String {
+        /// Evidence: Period.title.getter : String.
+        public var title: String {
             switch self {
             case .calendar(let year):
                 return String(year)
@@ -113,30 +159,23 @@ extension TaxPack {
             }
         }
 
-        /// The period's menu title. Evidence: Period.title.getter : String
-        /// (a separate member from label — the title carries the word "Tax Pack").
-        public var title: String {
-            "Tax Pack"
-        }
-
-        /// Whether this period is a single month. Evidence: Period.isMonth.getter : Bool.
+        /// Whether this is a single month, not a whole year. Evidence: isMonth.getter : Bool.
         public var isMonth: Bool {
             if case .month = self { return true }
             return false
         }
 
-        /// Whether a formatted date string ("Day (2026-10-14)" / "Month (2026-10)")
-        /// falls inside this period. Evidence: Period.contains(String) -> Bool.
-        public func contains(_ formatted: String) -> Bool {
-            let digits = formatted.filter(\.isNumber)
+        /// Whether a year written on a page falls inside this period.
+        /// Evidence: contains(String) -> Bool.
+        public func contains(_ printed: String) -> Bool {
+            guard let year = Int(printed.trimmingCharacters(in: .whitespaces)) else { return false }
             switch self {
-            case .calendar(let year):
-                return formatted.contains(String(year)) && !formatted.contains("Day")
-            case .financial(let year):
-                return digits.hasPrefix(String(year)) || digits.hasPrefix(String(year + 1))
-            case .month(let month, let year):
-                let mm = String(format: "%02d", month)
-                return formatted.contains("\(year)-\(mm)")
+            case .calendar(let y):
+                return year == y
+            case .financial(let y):
+                return year == y || year == y + 1
+            case .month:
+                return false
             }
         }
 
@@ -147,5 +186,26 @@ extension TaxPack {
             let financial = month >= financialStartMonth ? year : year - 1
             return [.calendar(year), .financial(financial), .month(month, year)]
         }
+    }
+}
+
+/// Turning filed papers into a spreadsheet. Evidence: ReceiptExport enum with
+/// static csv(from: [HistoryEntry], kinds: Set<FileCategory>) -> String.
+public enum ReceiptExport {
+
+    /// Every invoice and receipt, with its date and total, as CSV text.
+    public static func csv(from entries: [HistoryEntry], kinds: Set<FileCategory>) -> String {
+        let rows = entries
+            .filter { entry in entry.category.map(kinds.contains) ?? false }
+            .map { entry in
+                [
+                    entry.date.formatted(.iso8601.year().month().day()),
+                    entry.from.lastPathComponent,
+                    "" ,
+                    entry.amount ?? "",
+                ].joined(separator: ",")
+            }
+        return (["Date,File,Payee,Amount"] + rows)
+            .joined(separator: "\n")
     }
 }

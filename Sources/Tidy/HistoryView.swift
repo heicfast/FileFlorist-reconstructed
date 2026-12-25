@@ -107,7 +107,7 @@ struct HistoryView: View {
             let desk = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
                 ?? URL(fileURLWithPath: NSHomeDirectory() + "/Desktop")
             let count = try TaxPack.make(from: _model.history, period: period,
-                                          to: desk.appendingPathComponent("Tax Pack \(period.label)"))
+                                          to: desk.appendingPathComponent("Tax Pack \(period.title)"))
             _ = count
         }
     }
@@ -136,7 +136,7 @@ struct HistoryView: View {
 private struct BatchCard: View {
     @Environment(AppModel.self) private var _model
     let batch: AppModel.Batch
-    @State private var _expanded = false
+    @State private var __expanded = false
 
     /// "Today" / "Yesterday" / weekday — evidence: relativeDate.getter : String.
     var relativeDate: String {
@@ -195,7 +195,7 @@ private struct BatchCard: View {
             }
         }
         .background(StudioCard(radius: 14, highlighted: false) { EmptyView() })
-        .onTapGesture { withAnimation(Studio.snap) { _expanded.toggle() } }
+        .onTapGesture { withAnimation(Studio.snap) { __expanded.toggle() } }
     }
 }
 
@@ -222,7 +222,25 @@ private struct BatchCard: View {
 private struct HistoryRow: View {
     @Environment(AppModel.self) private var _model
     let entry: HistoryEntry
-    @State private var _hovering = false
+    @State private var __hovering = false
+
+    /// The line that shows what a file was called and what it became.
+    /// Evidence: static changed(from: String, to: String, undone: Bool)
+    /// -> Foundation.AttributedString (the struck-through old name, an arrow,
+    /// the new one — the "Undone" state dims both).
+    static func changed(from: String, to: String, undone: Bool) -> AttributedString {
+        var old = AttributedString(from)
+        var arrow = AttributedString(" → ")
+        var new = AttributedString(to)
+        if undone {
+            old.strikethroughStyle = .single
+            old.foregroundColor = .secondary
+            new.strikethroughStyle = .single
+            new.foregroundColor = .secondary
+        }
+        arrow.foregroundColor = .secondary
+        return old + arrow + new
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -231,15 +249,9 @@ private struct HistoryRow: View {
                     .font(.system(size: 10))
                     .foregroundStyle(Studio.accent)
                     .contentTransition(.numericText())
-                Text(entry.from.lastPathComponent)
-                    .foregroundStyle(entry.undone ? Studio.muted : Studio.ink)
-                    .strikethrough(entry.undone)
-                Text("→")
-                    .foregroundStyle(Studio.muted)
-                Text(entry.to.lastPathComponent)
-                    .foregroundStyle(entry.undone ? Studio.muted : Studio.ink)
-                    .strikethrough(entry.undone)
-                    .contentTransition(.numericText())
+                Text(Self.changed(from: entry.from.lastPathComponent,
+                                   to: entry.to.lastPathComponent,
+                                   undone: entry.undone))
                 Spacer()
                 if entry.undone {
                     Text("Undone")
@@ -247,7 +259,7 @@ private struct HistoryRow: View {
                         .foregroundStyle(Studio.muted)
                 } else if let folder = entry.tag {
                     HStack(spacing: 4) {
-                        DottedRing()
+                        DottedRing(dots: 6, size: 9, spinning: false)
                         Text(folder)
                             .font(.custom("HiraginoSans-W5", fixedSize: 9.5 * Studio.textScale))
                             .foregroundStyle(Studio.muted)
