@@ -376,3 +376,22 @@ KeyPress handlers ×5, toolbar keyboardShortcut + contentTransition.
 -quiet mount race; added mount-retry loop to the workflow; re-dispatched.
 **Next:** verify cream canvas in the new run's stage-01; then FolderView
 (ScrollPosition type fix + pond cards) and LicenceField focus order.
+
+## Session 15 (2026-12-25)
+- **First-screen record corrected**: the original's fresh-install window is the
+  WELCOME overlay hello page (Bloom + "Your files, arranged" + 4-feature card +
+  embedded licence card + dots + See-It-Work/Begin), NOT KeyPage — VLM-proven
+  from the green run's stills; KeyPage is the locked branch after onboarding.
+- Welcome/Viewer/CommandBar overlays restored to MainView from closures
+  fU18_/fU19_/fU15_ (!welcomed@0x888 zIndex 20 / previewing zIndex 10 /
+  commandBarShown@0x8c8).
+- Palette: all 17 pairs re-fixed at the CALL SITES (standard `? dark : light`
+  init; constants embed (dark, light) in capture order; csel 0x1002d49e8
+  proof). PillButtonStyle prominent = ink fill. Pixel-verified vs screenshots.
+- Welcome.swift hello + footer + point(_:_:_:small:) rebuilt from getter trees
+  (0x100347130 / 0x10034e0bc / 0x10034fc80) + exact de.lproj strings; licence
+  card = the Optional 4th child of the hello tuple.
+- drive_app.sh: dialog-first redesign (dismiss TCC panels explicitly, then
+  key→unlock→tour pages→main window→sidebar), hardened AX dumper.
+- Merged the parallel session's appearance default (.light) + DMG staging
+  workflow fixes; dispatched CI on d89205e.

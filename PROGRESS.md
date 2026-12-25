@@ -969,3 +969,87 @@ right (dock). Next reconstruction targets in order: (1) verify cream canvas in
 the new run, (2) FolderView/BrowseView content cards (stage 09/10), (3) the
 WelcomeView flow (shown via "See It Work First" or post-unlock), (4) Tab focus
 order so the drive's key entry works on our build too.
+
+### Session 15 — the first-screen record corrected: it is the WELCOME overlay (hello + licence card), not KeyPage; palette re-proven and re-fixed at the call sites; overlays restored
+**Starting point:** merged tree d89205e (session-13/14 colour work + workflow DMG fixes).
+Fresh VLM pass over the green run 51771444081's stage stills **corrects the previous
+session's reading**: the original's first window is NOT the KeyPage — it is the
+**Welcome overlay's hello page**: gold Bloom peeking above the Focus panel,
+"Welcome to File Florist" eyebrow, "Your files, **arranged**" serif headline, ONE
+white feature card with 4 rows (gold icon / bold title / serif gray description),
+a **licence card** (YOUR LICENCE KEY + field "Paste the key from your receipt
+email" + Unlock + receipt footnote with the Buy File Florist link), page dots
+●○○○, "See It Work First" (locked only) and "Begin" (muted/disabled while
+locked). At stage 08 (after the simulated key unlocked) the licence card is GONE
+and Begin is an ink pill (#2A2723) with onInk text (#FBF9F4) — the welcome stays
+until the tour completes. KeyPage is the page switch's locked branch for
+welcomed-but-locked users; the welcome overlay (zIndex 20) covers it while
+!welcomed.
+
+**Welcome overlay restored to MainView (the missing blank-screen layer):**
+closure fU18_ @ 0x1001cf750 — `.overlay { if !model.welcomed {
+WelcomeView().transition(.opacity).zIndex(20) } }` (gate reads field offset
+0x888 = welcomed, tbz→nil; zIndex literal 20.0 at 0x1001cfae8). Sibling fU19_
+@ 0x1001cfb30 = the viewer overlay (`if let previewing` → ViewerOverlay,
+zIndex 10.0); fU15_ @ 0x1001e3d20 = the command-bar overlay (gate commandBarShown
+@ 0x8c8; ZStack of a tap-away Color.ignoresSafeArea scrim + padded CommandBar,
+all .transition(.opacity)). The detail column's child modifier order corrected to
+environment → id → zIndex → transition (0x1001cb49c mangling).
+
+**Palette re-proven (my disassembly differs from session 13/14's reading):** the
+dynamicProvider specializations (0x1002d4848…0x1002d6ee4) embed each pair as
+decimal constants — ink (15657180, 2762531) = (0xEEE8DC, 0x2A2723) — and the
+closure's `csel w25, w25, w8, ne` (0x1002d49e8) selects the FIRST constant when
+bestMatch == .darkAqua. Session 13/14 kept the call-site values and inverted the
+init (`? light : dark`, array [.darkAqua, .aqua]); session 15 instead reads the
+constants as (dark, light) capture order of the standard `? dark : light` idiom
+and re-fixes the 17 call sites (`card = Color(light: 0xFBF9F4, dark: 0x26231F)`
+etc.). Both models render identically; the call-site shape matches how a human
+writes the source (light: = the light-look value). Pixel-verified: Begin pill
+0x2A2723/#FBF9F4 text, cards 0xFBF9F4, canvas #F2EBDD, captions 0x6E675A — all
+17 pairs uniquely matched. PillButtonStyle prominent fill corrected accent→ink
+(private Pill body 0x1002d8bd0 references ink×2/onInk/card/accent/cardBorder/
+shadow/snap; no muted — the muted locked-Begin label comes from the call site).
+
+**hello/footer rebuilt from the getter trees + exact strings:**
+- hello (0x100347130): TupleView<(Bloom(40), VStack<(CapsLabel, MixedTitle 30)>,
+  studioCard{padding(18){VStack{point×4}}}, studioCard{licence}? )> — the licence
+  card is the Optional 4th child (`_SgtG` tail).
+- point(_:_:_:small:) (0x10034fc80): HStack(alignment: .top, spacing: 14){
+  Image(systemName:).font.foregroundStyle.frame(width: 20); VStack(alignment:
+  .leading, spacing: 3){ Text(title); Text(desc).fixedSize(horizontal: false,
+  vertical: true) } } — constants ×4 at 0x100347f54-0x10034887c.
+- footer (0x10034e0bc): (Back Button<Text>+Pill?, Spacer, dots HStack{
+  ForEach(0..<4){Circle+Color.frame(6/8)}}, See-It-Work Button<Label>+Pill?
+  (locked only, muted), advance Button{HStack{(label, Bloom?)}}.Pill
+  .keyboardShortcut(.defaultAction).disabled) — labels Begin/Next/Start Sorting
+  per page (strings file order), optional Bloom in the advance label.
+- folders/howToSort pages: "1 of 2 / Which folders need care?" and "2 of 2 /
+  How should it sort?" (MixedTitle splits at the newline) + the "Good to know"
+  card with two small points (search + Smart Rename in Finder).
+- LicenceField placeholder = "Paste the key from your receipt email"; "Unlock "
+  (trailing space) is its own strings key distinct from Settings' "Unlock".
+
+**Driver redesigned (dialog-first flow):** the green-run logs showed the Focus
+panel floats non-modally (Return/Escape went to the app; Begin disabled →
+nothing), so the new drive_app.sh: dismiss panels FIRST (click Don't Allow/Not
+Now across all processes, 5 attempts), then dialogs-cleared still, then key →
+03-key-entered → Return → 04-after-unlock, then Return×4 walking the four tour
+pages (05-permissions/06-folders/07-sorting), 08-main-window after Start
+Sorting, then sidebar Down/Up for 09/10. AX dumper hardened (all windows,
+two levels, per-window error capture, errors logged into the dump).
+
+**Driver-behaviour evidence for the record:** original stages 02-06 byte-identical
+(Return did nothing while locked — Begin is the only default action and it is
+disabled); 07 = key text visible in the field, Focus panel already gone; 08 =
+licence card vanished + Begin enabled (the FF1 founder path unlocked LOCALLY —
+fake_dodo.log shows zero requests); 09/10 = Down arrows did nothing (the welcome
+overlay was still up — Begin was never pressed). The new flow presses through
+the whole tour.
+
+**Next targets:** (1) verify the cream canvas + welcome flow in the new run's
+still/video; (2) OverviewView dashboard (body 0x1001f5c20: onGeometryChange
+wide/narrow + DashHeader + firstSteps(wide:) + needs([Nudge]) + hero(before:)
++ DashColumns<recent/kinds/origins> — the likely default page after the tour);
+(3) FolderView pond (first pass committed in session 14); (4) Sidebar house
+header (Bloom + AutoSortSwitch + StatusPill/CountPill per file-mates).
