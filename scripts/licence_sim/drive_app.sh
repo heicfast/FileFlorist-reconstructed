@@ -243,9 +243,45 @@ press 36 1; sleep 1.5; capture "06-page-folders";     dump_tree "06-page-folders
 press 36 1; sleep 1.5; capture "07-page-sorting";    dump_tree "07-page-sorting"
 press 36 1; sleep 4;   capture "08-main-window";     dump_tree "08-main-window"
 
-# 5. a taste of real use: move around the sidebar
+# 5. a taste of real use: move around the sidebar (AX-click rows by title —
+#    arrows don't focus the List reliably)
+click_sidebar_row() {  # click_sidebar_row <title>
+  cat > /tmp/click_row.applescript <<AS
+tell application "System Events"
+  tell process "$PROC"
+    repeat with w in (every window)
+      try
+        repeat with g in (every UI element of w)
+          try
+            repeat with r in (every UI element of g)
+              try
+                repeat with c in (every UI element of r)
+                  try
+                    set t to (title of c) as text
+                    if t is "$1" then
+                      click c
+                      return "clicked $1"
+                    end if
+                  end try
+                end repeat
+              end try
+            end repeat
+          end try
+        end repeat
+      end try
+    end repeat
+  end tell
+end tell
+return "not found: $1"
+AS
+  local r
+  r=$(osascript /tmp/click_row.applescript 2>&1 | tr -d '\r' | head -1)
+  log "sidebar click: $r"
+}
+
 press 125 1; sleep 2; capture "09-browse-down"; dump_tree "09-browse-down"
-press 125 1; sleep 2; capture "10-browse-more"; dump_tree "10-browse-more"
+click_sidebar_row "History"; sleep 2; capture "10-history"; dump_tree "10-history"
+click_sidebar_row "File Map"; sleep 2; capture "11-file-map"; dump_tree "11-file-map"
 press 126 2; sleep 1
 
 # 6. quit cleanly
