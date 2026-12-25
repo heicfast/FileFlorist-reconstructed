@@ -579,3 +579,69 @@ notes); (3) FileMapView stage 11 target; (4) TourStop modifier; (5) the
 - NEXT: watch run on 84761c1; FolderView (ScrollPosition/pond/before-after) +
   FileMapView (stage 11) deep-dives; the 21-file restructure (move the
   misplaced types); remaining ~50 target list from session-15 notes.
+
+## Session 17 (Z.ai, 2026-12-25 evening, ~2h in): CI fix + HistoryView cluster + defaults-key inventory + 28+ evidence decodes
+**Environment:** fresh sandbox — repo re-cloned, capstone 5.0.7 pip, Debian swiftlang
+6.0.3 debs → /tmp/toolchain-pkg (+/tmp/lib/libncurses), original binary staged at
+/tmp/ffwork/orig-bin from analysis/original-bundle.
+**CI fix (run 51826835032, the only 2 errors):** OverviewView:193/194 — the
+fabricated Tidy-local HistoryEntry duplicate (category: String) shadowed
+TidyCore's (category: FileCategory?); removed with the other fabrications
+(Change→HeroFigure.Change already in Dashboard.swift; UndoReport is a
+TidyCore enum — kept the parallel session's localized version; BeforeAfter
+relocated to FolderView.swift with proposal: TidyCore.Proposal /
+editing: Binding<String>? per fieldmd).
+**HistoryView cluster (merged with the parallel session-16's decode, keeping
+the richer tree + my corrections):** body = Group{empty
+(SeasonVignette+MixedTitle+Text).frame | ScrollView>LazyVStack>HStack{title+
+count+Menu}>ForEach(BatchCard.transition).animation(value:)} + toolbar;
+BatchCard (relativeDate + 3-way undo control); **HistoryRow.changed
+(from:to:undone:) disassembled fully (0x100181ad8, 1268B)**: Array(from)+
+Array(to), forward+backward common-prefix/suffix compare loops
+(_stringCompareWithSmolCheck, ArraySlice metadata), THREE
+AttributedString(_:attributes:) parts joined by TWO +=, foregroundColor
+(SwiftUI ForegroundColorAttribute) set from Studio cache 0x100775ce0 =
+**accentText** (addressor→slot map decoded) only when !undone.
+**TaxPack/ReceiptExport (Paperwork.o placement per .o path):** caseless enum
+TaxPack with make(from:period:to:) throws→Int + make(from:year:to:) +
+kinds + months(of:); Period title/isMonth/contains(_:); ReceiptExport.csv
+(from:kinds:); Codes.swift's struct TaxPack deleted (twice, merge resurrects).
+**FileInspector.origins(of:) decoded:** reads the 36-char literal
+"com.apple.metadata:kMDItemWhereFroms" (immortal String, adrp 0x1006ca000+0xf0,
+count 0x24) via extendedAttribute + PropertyListSerialization.propertyList
+WithData (0x10040bde8) → [String]; OverviewView.origins(of:) now
+static+async per the mangled signature (tYaFZ) with URL-host Sets,
+Dictionary(grouping:)+sorted, loaded via .task into @State.
+**Defaults-key inventory (scripts/defaults_keys.py — all NSUserDefaults
+selector stubs + small-string key decode):** WRITES chosenSettings/
+automaticSince/appearance/showsIsland/playsSounds/soundVolume/soundVoice/
+trackpadTaps/importFolder/weeklyNote/searchStyle/sortedEver/carriedOverFrom/
+dismissedRules/browserOrder/licenceKey; READS licenceKey/storeLicence/
+proIntroduced/lessons.lesson/weeklyNoteShown/browserOrder; files
+answers.plist/lessons.json; 'FFBuy'/'FFLicenceServer'/'Content-Type'.
+**trialStart was FABRICATED** (no such key; no 'trial'/'Free trial' anywhere
+in the binary — the strings exist only in Localizable.strings); trialDaysLeft
+now counts from the earliest history record, else storeLicence.activated.
+StoreLicence defaults key case fixed to storeLicence (0x10023c370).
+**More decodes:** readRecentPaperwork (async continuation: entry loop +
+URL-dict dedup + updateWidgets at the end); PageSwitch (fields
+first/second: (title: LocalizedStringKey, item: SidebarItem); two-tag Picker
+with @Sendable Int selection closures — get = _model.sidebar == item ? 1:0);
+tourStop(_:arrow:when:) modifier + TourMark; BuyChoices body tree
+(VStack/(Text,HStack<(Text,Text)>,Text)/Spacer/button) + FFBuyURL is
+Info.plist-driven (like FFLicenceServer) with fileflorist.com/#pricing
+fallback; **PillButtonStyle is ButtonStyle NOT PrimitiveButtonStyle**
+(conformance descriptor; makeBody witness reads ButtonStyleConfiguration →
+isPressed) — private Pill gains isPressed + @State hovering (LazyState
+accessor 0x1002d8b48, onHover closure 0x1002d965c writing wrappedValue);
+**Tidy.Digest decoded:** init(history:days:now:) 0x10020bef4 + sentence.getter
+0x10020d56c + kinds tuples (same (kind,count) shape as DashColumns);
+**String.localized extension + LocalizedCache (NSLock + [String:String])**
+added to Studio.swift per 0x1002d3858; updateWidgets' Due sort confirmed;
+WidgetSnapshot fields verified exact; Thumbnails/FileTile verified present.
+**Tooling added:** scripts/defaults_keys.py, scripts/smallstr_scan.py.
+**Local:** TidyCore 0e, Tidy 0e (the old CommandBar pair cleared by the
+parallel merge), FloristWidgetFace 0e. Merges: 3 (session-16 HistoryView
+cluster, InsightsView cluster, session-16 state docs).
+**CI:** runs 51832445463/51831940379 pending/queued on the macos-26 pool
+(the recurring environmental wildcard); all pushes merged-then-pushed clean.
