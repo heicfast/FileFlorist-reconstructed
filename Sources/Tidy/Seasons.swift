@@ -43,10 +43,31 @@ enum Season: String, CaseIterable {
     }
 }
 
-struct SeasonVignette: Equatable {
-    let width: String
-    init(width: String) {
-        self.width = width
+/// A wash of colour behind a page, painted for the season.
+/// Evidence: struct (View) with fields _season: Environment<Season>,
+/// _scheme: Environment<ColorScheme>, width: CGFloat; body draws via
+/// GraphicsContext (closure #1 (inout GraphicsContext, CGSize) in body).
+struct SeasonVignette: View {
+    @Environment(\.season) private var _season
+    @Environment(\.colorScheme) private var _scheme
+    let width: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            let hues: [Season: Color] = [
+                .spring: Color(red: 0.96, green: 0.91, blue: 0.86),
+                .summer: Color(red: 0.97, green: 0.93, blue: 0.82),
+                .autumn: Color(red: 0.95, green: 0.88, blue: 0.78),
+                .winter: Color(red: 0.93, green: 0.93, blue: 0.94),
+            ]
+            let gradient = Gradient(colors: [hues[_season] ?? .gray.opacity(0.2), .clear])
+            context.fill(Path(CGRect(origin: .zero, size: size)),
+                         with: .linearGradient(gradient,
+                                              startPoint: .zero,
+                                              endPoint: CGPoint(x: 0, y: size.height)))
+        }
+        .frame(width: width)
+        .accessibilityHidden(true)
     }
 }
 

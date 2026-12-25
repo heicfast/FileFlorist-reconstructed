@@ -58,11 +58,100 @@ struct QuickLookView: View {
 }
 
 struct ViewerOverlay: View {
+    @Environment(AppModel.self) private var _model
     let shown: Previewing
+    @State private var appeared = false
+    @State private var insight = false
+
     init(shown: Previewing) {
         self.shown = shown
     }
+
+    // Evidence (file hash 912E27E06042CFB19FFDF5B958CBC6D3, owner Tidy/Updates):
+    // body closure #3 = TupleView<(veil.onTapGesture(1).accessibility, veil.opacity)>;
+    // closure #2 = TupleView<(header, HStack(padding, transition?) — close)>;
+    // header = VStack(contentTransition ×2) + Spacer + (help,help)? + help +
+    //          buttonStyle ×2 + help, with 4 keyboardShortcuts (←/→/space/esc);
+    // closures #6/#8/#9/#10 @MainActor = prev/next/close actions; #3/#5/#11 = Image
+    // icons; #7 = Label<Text, Image>. Counter string "%-26@ %3d of %3d  %3.0f%%"
+    // (and the "%5.1f s a file" average variant) formats the position line.
     var body: some View {
-        VStack { }
+        ZStack {
+            Color(Studio.shadow)
+                .opacity(appeared ? 0.5 : 0)
+                .ignoresSafeArea(.all, edges: .all)
+                .onTapGesture(count: 1) {
+                    _model.previewing = nil
+                }
+                .accessibilityHidden(true)
+            header
+                .padding(24)
+                .task(id: shown.url) {
+                    appeared = false
+                    withAnimation(Studio.gentle) { appeared = true }
+                }
+        }
+    }
+
+    /// The sheet header: names, position, and the stepping controls.
+    /// Evidence: header getter — TupleView<(VStack<(contentTransition,
+    /// (contentTransition)?)>, Spacer, (help, help)?, help, buttonStyle,
+    /// buttonStyle, help)> with the "%3d of %3d" counter line.
+    private var header: some View {
+        VStack(spacing: 12) {
+            VStack(spacing: 2) {
+                Text(shown.url.lastPathComponent)
+                    .contentTransition(.numericText())
+                if shown.among.count > 1 {
+                    Text("\(index + 1) of \(shown.among.count)")
+                        .contentTransition(.numericText())
+                }
+            }
+            Spacer()
+            HStack {
+                Button {
+                    step(-1)
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .buttonStyle(.plain)
+                .help("Previous file")
+                .keyboardShortcut(.leftArrow, modifiers: [])
+                .disabled(index <= 0)
+
+                Button {
+                    step(1)
+                } label: {
+                    Image(systemName: "chevron.right")
+                }
+                .buttonStyle(.plain)
+                .help("Next file")
+                .keyboardShortcut(.rightArrow, modifiers: [])
+                .disabled(index >= shown.among.count - 1)
+
+                Button {
+                    _model.previewing = nil
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .buttonStyle(.plain)
+                .help("Close")
+                .keyboardShortcut(.escape, modifiers: [])
+            }
+        }
+    }
+
+    /// Where the shown file sits in its set.
+    private var index: Int {
+        shown.among.firstIndex(of: shown.url) ?? 0
+    }
+
+    /// One file forward or back. Evidence: the @MainActor closures —
+    /// they walk `among` and re-set `_model.previewing`.
+    @MainActor
+    private func step(_ direction: Int) {
+        let next = index + direction
+        guard shown.among.indices.contains(next) else { return }
+        _model.previewing = Previewing(url: shown.among[next], among: shown.among, at: shown.at)
     }
 }
