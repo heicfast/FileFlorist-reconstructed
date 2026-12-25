@@ -932,3 +932,40 @@ Apple CDN now 404s x86_64 tarballs — Debian trixie swiftlang 6.0.3 deb works
   side-by-side UI evidence in artifacts for the next session's View work.
 - Warnings: 0.
 
+
+### Session 13 — colour-direction bug found from screenshots + licence-sim harness analysis
+**Starting point:** run 51771444081 GREEN on 4bbaf67 (parallel session's MainView
+structure + ToolbarSpacer/SettingsLink/PageSwitch/busy-pill fixes + 10-stage UI
+drive harness + fake Dodo licence simulator with real Curve25519-signed FF1- key).
+All 10 REBUILT stage screenshots byte-identical (one md5) vs original's 4 distinct
+states: 01–06 KeyPage (static — Return does nothing on the original either: the
+first window on a fresh install is the LOCKED KeyPage, NOT the welcome onboarding),
+07 key typed (Tab×3 lands in the key field), 08 Return→unlocked, 09/10 browse.
+**Root cause of the dark rebuilt canvas (disasm 0x1002d5584-0x1002d55fc):** the
+Color(light:dark:) selection was INVERTED in our reconstruction. The original
+keeps w25 = the FIRST (light:) hex when bestMatch == .darkAqua (array order
+[.darkAqua, .aqua], x21 = _NSAppearanceNameDarkAqua) and falls through to the
+dark: hex for .aqua. So in LIGHT appearance the SECOND param paints. With
+aqua: canvasTop→0xF6F2EA, card→0xFBF9F4 — exactly the original screenshot's
+dominant colours (#FBF9F4, #F6F1E8, #F5F0E7). Our inverted ternary painted the
+dark values (canvasTop→0x1C1A17) — the dark regions in the rebuilt screenshots.
+**Second fix:** AppModel.appearance default = .light (case 1), per `csinc w8, w0,
+wzr, ne` after the Appearance(rawValue:) nil-tag check in the private init
+(0x1000138e8): fresh installs run ColorScheme.light → aqua → cream paper.
+(Supersedes the .system guess; Appearance case order [system, light, dark] from
+fieldmd — the nil fallback picks index 1.)
+**Licence-sim status:** patch_licence.py swaps the embedded Ed25519 public key
+byte-literal + FFLicenceServer Info.plist URL for BOTH apps and re-signs; the
+fake Dodo server answers 127.0.0.1:8765. Original unlocked at stage 08 → the
+simulator works end-to-end on the original. Our rebuilt stayed static through
+07 (typed key didn't land / unlock didn't fire) — with the corrected colours the
+next run's stage-07/08 screenshots will show whether our LicenceField focus or
+enterLicence wiring diverges (LicenceField = SecureField + onSubmit + Unlock
+button; enterLicence → LicenceServer.activate per prior session's decode).
+**Original unlocked-window layout (stage 08, 20×12 map):** menu bar; light-gray
+content region upper-left/right-of-sidebar around x=264-552 with cream canvas
+edges; cream left sidebar region growing down rows 4-5; dark spots bottom
+right (dock). Next reconstruction targets in order: (1) verify cream canvas in
+the new run, (2) FolderView/BrowseView content cards (stage 09/10), (3) the
+WelcomeView flow (shown via "See It Work First" or post-unlock), (4) Tab focus
+order so the drive's key entry works on our build too.
