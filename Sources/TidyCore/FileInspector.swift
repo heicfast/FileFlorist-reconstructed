@@ -42,6 +42,21 @@ public enum FileInspector {
                          created: .init(), modified: .init(), origins: [], isScreenshot: false)
     }
 
+    /// The sites a file came from — the where-froms macOS writes when
+    /// something downloads it. Evidence: FileInspector.origins(of:) 0x100409e08
+    /// reads the 36-char literal "com.apple.metadata:kMDItemWhereFroms"
+    /// (immortal String at __cstring 0x1006ca0f0: adrp 0x1006ca000 + 0xf0,
+    /// count 0x24, 0xD large-string discriminator) through the same
+    /// extendedAttribute(_:of:) probe-then-read dance, then decodes the
+    /// bytes with PropertyListSerialization.propertyListWithData:options:
+    /// format:error: (_objc_msgSend at 0x10040bde8) into [String].
+    static func origins(of url: URL) -> [String] {
+        guard let data = extendedAttribute("com.apple.metadata:kMDItemWhereFroms", of: url),
+              let list = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String]
+        else { return [] }
+        return list
+    }
+
     /// One extended attribute of a file, as raw bytes.
     static func extendedAttribute(_ name: String, of url: URL) -> Data? {
         url.path.withCString { path in

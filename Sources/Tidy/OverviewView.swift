@@ -49,6 +49,9 @@ struct OverviewView: View {
         } action: { newValue in
             wide = newValue
         }
+        .task {
+            await loadOrigins()
+        }
     }
 
     /// The desk's body below the header (extracted so the body type-checks in time).
@@ -60,8 +63,16 @@ struct OverviewView: View {
             needsView(nudges)
         } else {
             heroView(digest, before: 7, wide: wide)
-            DashColumns(recent: recent, kinds: kinds(of: digest), origins: origins(of: digest))
+            DashColumns(recent: recent, kinds: kinds(of: digest), origins: whereFrom)
         }
+    }
+
+    /// The where-froms panel loads in the view's task (the disk reads are
+    /// async — see origins(of:)).
+    @State private var whereFrom: [(site: String, hosts: Set<String>, count: Int)] = []
+
+    private func loadOrigins() async {
+        whereFrom = await Self.origins(of: _model.history)
     }
 
     // MARK: the empty desk (first run)
@@ -201,15 +212,27 @@ struct OverviewView: View {
             .sorted { $0.count > $1.count }
     }
 
-    /// Evidence: origins(of:) — grouped by site hosts with counts.
-    private func origins(of digest: Digest) -> [(site: String, hosts: Set<String>, count: Int)] {
-        var counts: [String: Int] = [:]
-        for entry in _model.history {
-            let site = entry.from.deletingLastPathComponent().lastPathComponent
-            counts[site, default: 0] += 1
+    /// Where files came from, by site, each with every host seen and a count.
+    /// Evidence: static Tidy.OverviewView.origins(of: [TidyCore.HistoryEntry])
+    /// async -> [(site: Swift.String, hosts: Swift.Set<Swift.String>, count:
+    /// Swift.Int)] — async because each entry's where-froms are read from disk
+    /// via TidyCore.FileInspector.origins(of:) (xattr kMDItemWhereFroms →
+    /// PropertyListSerialization), grouped with Dictionary(grouping:by:),
+    /// then .sorted(by:) on the (key, hosts, count) tuples (stableSortImpl
+    /// specializations 0x100208f60/0x100209250).
+    static func origins(of entries: [TidyCore.HistoryEntry]) async -> [(site: String, hosts: Set<String>, count: Int)] {
+        var groups: [String: (hosts: Set<String>, count: Int)] = [:]
+        for entry in entries {
+            let whereFroms = FileInspector.origins(of: entry.from)
+            guard !whereFroms.isEmpty else { continue }
+            let hosts = Set(whereFroms.compactMap { URL(string: $0)?.host ?? $0 })
+            let site = hosts.first ?? whereFroms.first ?? ""
+            if site.isEmpty { continue }
+            groups[site, default: ([], 0)].hosts.formUnion(hosts)
+            groups[site]!.count += 1
         }
-        return counts
-            .map { (site: $0.key, hosts: Set([$0.key]), count: $0.value) }
+        return groups
+            .map { (site: $0.key, hosts: $0.value.hosts, count: $0.value.count) }
             .sorted { $0.count > $1.count }
     }
 }
