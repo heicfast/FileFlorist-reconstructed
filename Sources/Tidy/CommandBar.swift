@@ -80,11 +80,11 @@ struct CommandBar: View {
                         run([commands[chosen]])
                     }
                 }
-                .onKeyPress(.downArrow) { (_: KeyPress) in
+                .onKeyPress(.downArrow) {
                     chosen = min(chosen + 1, commands.count - 1)
                     return .handled
                 }
-                .onKeyPress(.upArrow) { (_: KeyPress) in
+                .onKeyPress(.upArrow) {
                     chosen = max(chosen - 1, 0)
                     return .handled
                 }

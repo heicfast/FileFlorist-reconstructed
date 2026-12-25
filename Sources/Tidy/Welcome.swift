@@ -53,11 +53,13 @@ struct WelcomeView: View {
         ZStack {
             StudioCanvas()
             VStack(spacing: 0) {
-                switch page {
-                case 0: hello
-                case 1: PermissionsPage(access: $access)
-                case 2: folders
-                default: howToSort
+                Group {
+                    switch page {
+                    case 0: hello
+                    case 1: PermissionsPage(access: $access)
+                    case 2: folders
+                    default: howToSort
+                    }
                 }
                 .frame(minWidth: 680, idealWidth: 720, maxWidth: 760,
                        minHeight: 460, idealHeight: 500, maxHeight: 540,

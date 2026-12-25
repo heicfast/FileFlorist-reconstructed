@@ -187,7 +187,9 @@ struct PillButtonStyle: PrimitiveButtonStyle {
         // @State hovering and references ink×2, onInk, card, accent, cardBorder,
         // shadow + the snap spring. Pixel ground truth (light runner): the
         // prominent Begin pill is 0x2A2723 (ink) with 0xFBF9F4 (onInk) text;
-        // normal pills are card fill with cardBorder rim.
+        // normal pills are card fill with cardBorder rim. (PrimitiveButtonStyle's
+        // configuration exposes no isPressed — the original's pressed feedback
+        // lives in the private Pill view's own state; open parity item.)
         configuration.label
             .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14 : 12) * Studio.textScale))
             .foregroundStyle(prominent ? Studio.onInk : Studio.ink)
@@ -195,7 +197,6 @@ struct PillButtonStyle: PrimitiveButtonStyle {
             .padding(.vertical, large ? 10 : 7)
             .background(Capsule().fill(prominent ? Studio.ink : Studio.card))
             .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-            .animation(Studio.snap, value: configuration.isPressed)
     }
 }
 
