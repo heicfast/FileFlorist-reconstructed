@@ -418,6 +418,43 @@ extension AppModel {
     func startPractice() async { }
     func endPractice() { }
 
+    // Sidebar foot + folder rows (session 15; per the Sidebar closures)
+    /// Stops watching/sorting one folder (the sidebar row's context menu).
+    func stopSorting(_ folder: URL) {
+        folders.removeAll { $0 == folder }
+    }
+    /// Turns auto-sort on/off (AutoSortSwitch; automaticSince is the mark).
+    func setAutoSort(_ on: Bool) {
+        automaticSince = on ? Date() : nil
+    }
+    /// The one-line state pill in the sidebar foot (nil hides it).
+    var statusPill: String? {
+        if let folder = lookingInside {
+            return "Looking inside “\(folder.lastPathComponent)”"
+        }
+        if importing != nil { return "Sorting what was imported…" }
+        return nil
+    }
+    /// The free-trial label for the DemoPill.
+    /// Strings: "Free trial · 1 day left" / "Free trial · %lld days left" /
+    /// "Free trial ended" (de 101–103) — the week starts at first launch.
+    var trialLabel: String {
+        let days = trialDaysLeft
+        if days <= 0 { return "Free trial ended" }
+        if days == 1 { return "Free trial · 1 day left" }
+        return "Free trial · \(days) days left"
+    }
+    /// Days left in the free week (7 from first launch; the exact storage of
+    /// the trial-start mark is still open — defaults key assumed).
+    private var trialDaysLeft: Int {
+        let defaults = UserDefaults.standard
+        let start = defaults.object(forKey: "trialStart") as? Date ?? {
+            let now = Date(); defaults.set(now, forKey: "trialStart"); return now
+        }()
+        let elapsed = Calendar.current.dateComponents([.day], from: start, to: Date()).day ?? 0
+        return max(7 - elapsed, 0)
+    }
+
     // Welcome & nudges
     func finishWelcome(folders: [URL], automatic: Bool) {
         self.folders = folders

@@ -309,27 +309,177 @@ struct PageSwitch: View {
 // SidebarIcon, StatusPill, CountPill, Bloom, PlumPetal)
 
 /// The folders and pages column.
-/// Evidence (FF_FILE_MAP file-mates: AutoSortSwitch, SidebarIcon, StatusPill,
-/// CountPill, Bloom): the sidebar leads with a bloom-titled house header.
+/// Evidence (session 15): body closure 0x1001d9a40 — the List content is a
+/// TupleView of a Section(Text("Folders")) over ForEach(folders) whose rows
+/// are HStack<(Label<Text, SidebarIcon>, Spacer, _ConditionalContent<
+/// transition{DottedRing}, CountPill>)> with .contextMenu and
+/// .tag(item, includeOptional: true); then the pages. The bottom inset
+/// (0x1001dd928) is frame(9-param){ padding{ VStack<( Button<Label>.
+/// buttonStyle(.borderless), tourStop(...){ AutoSortSwitch },
+/// _ConditionalContent<DemoPill, help(String){ StatusPill
+/// .buttonStyle(.plain) }?> )> } }. Strings: "Folders" (de 315), "Browse"
+/// (317, "All Files"), "Auto-sort" (323), "Sort new files as they arrive"
+/// (324), "Stop Sorting This Folder" (context menu), "Free trial · %lld days
+/// left" (DemoPill).
 struct Sidebar: View {
     @Environment(AppModel.self) private var _model
 
     var body: some View {
         List(selection: Binding(get: { _model.sidebar }, set: { _model.sidebar = $0 })) {
-            Section {
+            Section("Folders") {
                 ForEach(_model.folders, id: \.self) { folder in
-                    Label(folder.lastPathComponent, systemImage: "folder")
-                        .tag(SidebarItem.folder(folder))
+                    HStack {
+                        Label(folder.lastPathComponent, icon: SidebarIcon(folder: folder))
+                        Spacer()
+                        if _model.state(for: folder).scanning {
+                            DottedRing(dots: 8, size: 10, spinning: true)
+                                .transition(.opacity)
+                        } else {
+                            CountPill(count: _model.state(for: folder).pending.count)
+                        }
+                    }
+                    .contextMenu {
+                        Button("Stop Sorting This Folder") {
+                            _model.stopSorting(folder)
+                        }
+                    }
+                    .tag(SidebarItem.folder(folder), includeOptional: true)
                 }
             }
             Section {
                 Label("Overview", systemImage: "square.grid.2x2").tag(SidebarItem.overview)
+                Label("Browse", systemImage: "folder").tag(SidebarItem.browse)
                 Label("Insights", systemImage: "chart.bar").tag(SidebarItem.insights)
                 Label("History", systemImage: "clock").tag(SidebarItem.history)
                 Label("File Map", systemImage: "map").tag(SidebarItem.fileMap)
                 Label("Cleanup", systemImage: "trash").tag(SidebarItem.cleanup)
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            sidebarFoot
+        }
+    }
+
+    /// The sidebar's foot: the auto-sort switch and the state pill.
+    /// Evidence: 0x1001dd928 — frame(minWidth:idealWidth:maxWidth:…) {
+    /// padding { VStack<(Button<Label>.borderless, tourStop{AutoSortSwitch},
+    /// DemoPill | help{StatusPill .plain}?)> } }.
+    private var sidebarFoot: some View {
+        VStack(spacing: 8) {
+            AutoSortSwitch()
+            if _model.access == .unlicensed {
+                DemoPill()
+            } else if let status = _model.statusPill {
+                Button {
+                    _model.sidebar = .overview
+                } label: {
+                    StatusPill(text: status)
+                }
+                .buttonStyle(.plain)
+                .help(status)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+    }
+}
+
+/// One folder's icon in the sidebar.
+/// Evidence: SidebarIcon body 0x1001d45bc — Image(systemName: String) with
+/// BounceSymbolEffect(.down, byLayer) options .nonRepeating (Symbols
+/// framework), activated when the folder's state changes.
+struct SidebarIcon: View {
+    let folder: URL
+    @Environment(AppModel.self) private var _model
+
+    var body: some View {
+        Image(systemName: iconName)
+            .symbolEffect(.bounce(down: true, byLayer: .wholeSymbol), options: .nonRepeating,
+                           value: _model.state(for: folder).pending.count)
+    }
+
+    private var iconName: String {
+        _model.state(for: folder).scanning ? "folder.fill.badge.gearshape" : "folder.fill"
+    }
+}
+
+/// The count of files waiting in a folder, as a small pill.
+/// Evidence: CountPill body 0x1001d3d48 — Text with a string interpolation
+/// (localized), Font.system(size:…, weight: .semibold, design: …).
+struct CountPill: View {
+    let count: Int
+
+    var body: some View {
+        if count > 0 {
+            Text("\(count)")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Studio.muted)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(Studio.slot))
+        }
+    }
+}
+
+/// The florist's current one-line state, as a pill in the sidebar foot.
+/// Evidence: StatusPill (file-mate of Sidebar) — plain-button pill with a
+/// help tooltip (0x1001dd928 tail).
+struct StatusPill: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
+            .foregroundStyle(Studio.muted)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Studio.slot))
+            .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+    }
+}
+
+/// The free-trial pill shown while unlicensed.
+/// Evidence: DemoPill (0x1001dd928 conditional branch 1) — strings
+/// "Free trial · 1 day left" / "Free trial · %lld days left" / "Free trial ended".
+struct DemoPill: View {
+    @Environment(AppModel.self) private var _model
+
+    var body: some View {
+        Text(_model.trialLabel)
+            .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
+            .foregroundStyle(Studio.accentText)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Studio.card))
+            .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+    }
+}
+
+/// The auto-sort toggle in the sidebar foot.
+/// Evidence: AutoSortSwitch (file-mate; 0x1001dd928 wraps it in
+/// tourStop(_:arrow:when:)) — strings "Auto-sort" + "Sort new files as they
+/// arrive" / "New files, as they arrive".
+struct AutoSortSwitch: View {
+    @Environment(AppModel.self) private var _model
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { _model.automaticSince != nil },
+                             set: { _model.setAutoSort($0) })) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Auto-sort")
+                    .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Text(_model.automaticSince != nil
+                     ? "Sort new files as they arrive"
+                     : "New files, as they arrive")
+                    .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            }
+        }
+        .toggleStyle(.switch)
+        .controlSize(.mini)
     }
 }
 

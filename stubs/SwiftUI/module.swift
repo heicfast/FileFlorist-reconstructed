@@ -68,7 +68,7 @@ public struct ZStack<Content: View>: View {
 }
 public struct ScrollViewReader<Content: View>: View {
     public init(@ViewBuilder content: (ScrollViewProxy) -> Content) { fatalError() }
-    public var body: Content { fatalError() }
+    public var body: EmptyView { EmptyView() }
 }
 public struct ScrollViewProxy {
     public func scrollTo(_ id: some Hashable, anchor: UnitPoint? = nil) { fatalError() }
@@ -107,8 +107,8 @@ public struct GroupBox<Content: View>: View {
 public struct Section<Parent: View, Content: View, Footer: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
     public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) {}
-    public init(header: Parent, @ViewBuilder content: () -> Content) {}
-    public init(header: Parent, footer: Footer, @ViewBuilder content: () -> Content) {}
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent) where Footer == EmptyView {}
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent, @ViewBuilder footer: () -> Footer) {}
     public var body: EmptyView { EmptyView() }
 }
 public struct Form<Content: View>: View {
@@ -1067,7 +1067,7 @@ extension View {
     public func onReceive<P: Publisher>(_ publisher: P, perform action: @escaping (P.Output) -> Void) -> some View { self }
     public func onKeyPress(characters: CharacterSet, phases: KeyPress.Phases = .all, action: (KeyPress) -> KeyPress.Result) -> some View { self }
     public func onKeyPress(keys: Set<KeyEquivalent>, phases: KeyPress.Phases = .all, action: (KeyPress) -> KeyPress.Result) -> some View { self }
-    public func onKeyPress(_ key: KeyEquivalent, action: @escaping () -> KeyPress.Result) -> some View { self }
+    public func onKeyPress(_ key: KeyEquivalent, action: @escaping (KeyPress) -> KeyPress.Result) -> some View { self }
     public func onExitCommand(perform action: (() -> Void)?) -> some View { self }
     public func onMoveCommand(perform action: ((Edge) -> Void)?) -> some View { self }
     public func onPlayPauseCommand(perform action: (() -> Void)?) -> some View { self }
