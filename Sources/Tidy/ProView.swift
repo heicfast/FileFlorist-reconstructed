@@ -179,23 +179,52 @@ struct ProOffer: Equatable {
 }
 
 /// The sheet that offers Pro: the prices, and the key field.
+/// Evidence: _symbolic 0x100240038 + 0x10571d7 — TupleView(
+/// HStack{Bloom, VStack{CapsLabel, MixedTitle|Text.fixedSize}},
+/// Text.fixedSize(horizontal:vertical:), BuyChoices?, LicenceField,
+/// HStack{Spacer, Button(Label).keyboardShortcut(...).buttonStyle(Pill)}),
+/// wrapped in .onChange(of: <Access>, initial:).
 struct ProSheet: View {
     let offer: ProOffer
     @Environment(AppModel.self) private var _model
+    @Environment(\.dismiss) private var _dismiss
 
     var body: some View {
-        VStack(spacing: 24) {
-            VStack(spacing: 12) {
-                CapsLabel(text: "File Florist Pro", color: Color(Studio.serif))
-                MixedTitle(before: "What Pro adds", accent: "Pro", after: "",
-                           size: 24, localizesAccent: true, translated: false)
+        VStack {
+            HStack {
+                Bloom(size: 36, open: true)
+                VStack {
+                    CapsLabel(text: "File Florist Pro", color: Color(Studio.serif))
+                    if offer.feature == nil {
+                        MixedTitle(before: "What Pro adds", accent: "Pro", after: "",
+                                   size: 24, localizesAccent: true, translated: false)
+                    } else if let feature = offer.feature {
+                        Text(feature.title)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            BuyChoices()
-            Divider()
+            Text("Buy File Florist, or enter your licence key.")
+                .fixedSize(horizontal: false, vertical: true)
+            if offer.feature == nil {
+                BuyChoices()
+            }
             LicenceField()
+            Spacer()
+            HStack {
+                Spacer()
+                Button {
+                    _dismiss()
+                } label: {
+                    Label("Demo", systemImage: "play.circle")
+                }
+                .keyboardShortcut(.cancelAction)
+                .buttonStyle(PillButtonStyle())
+            }
         }
         .padding(24)
-        .frame(maxWidth: 420)
+        .frame(maxWidth: 460)
+        .onChange(of: _model.access, initial: true) { }
     }
 }
 
@@ -311,38 +340,51 @@ struct BuyChoices: View {
 }
 
 /// The field the licence key is pasted into, and what happens when it is.
+/// Evidence (closure mangling 0x10024… + _symbolic): body = TupleView(
+/// HStack{ SecureField.onSubmit(of: .text).font(Font?).textFieldStyle(
+/// .roundedBorder).disabled(...), Button<ConditionalContent<ProgressView<
+/// EmptyView>.controlSize(...), label>>.disabled(...) }, optional
+/// fixedSize(horizontal:vertical:) text). State: key/checking/moving
+/// (fieldmd 91C41578 group). Strings from Localizable: "Your licence key",
+/// "It's in your receipt email. Not bought yet?", "Unlock ".
 struct LicenceField: View {
     @Environment(AppModel.self) private var _model
-    @State private var __key = ""
-    @State private var __problem: LicenceProblem?
-    @State private var __checking = false
-    @State private var __moving = false
+    @State private var key = ""
+    @State private var problem: LicenceProblem?
+    @State private var checking = false
+    @State private var moving = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Enter your licence key, or buy File Florist.").font(.headline)
-            HStack {
-                SecureField("Paste the key from your receipt email", text: $__key)
-                    .textFieldStyle(.roundedBorder)
-                Button(__checking ? "Checking…" : "Unlock") {
-                    Task { await check() }
+        HStack {
+            SecureField("Your licence key", text: $key)
+                .onSubmit(of: .text) {
+                    Task { await unlock() }
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(__key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || __checking)
+                .textFieldStyle(.roundedBorder)
+                .disabled(checking)
+            Button {
+                Task { await unlock() }
+            } label: {
+                if checking {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Text("Unlock ")
+                }
             }
-            if let problem = __problem {
-                Text(problem.explanation).font(.callout).foregroundStyle(.red)
-            }
-            Text("(all sales are final, so try the demo first).")
-                .font(.caption).foregroundStyle(.secondary)
+            .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || checking)
+        }
+        if let problem {
+            Text(problem.explanation)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func check() async {
-        __checking = true
-        __problem = nil
-        __problem = await _model.enterLicence(__key)
-        __checking = false
+    private func unlock() async {
+        checking = true
+        problem = nil
+        problem = await _model.enterLicence(key)
+        checking = false
     }
 }
 
