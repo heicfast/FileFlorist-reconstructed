@@ -645,3 +645,25 @@ parallel merge), FloristWidgetFace 0e. Merges: 3 (session-16 HistoryView
 cluster, InsightsView cluster, session-16 state docs).
 **CI:** runs 51832445463/51831940379 pending/queued on the macos-26 pool
 (the recurring environmental wildcard); all pushes merged-then-pushed clean.
+
+## Session 17 addendum (same evening, continued): occasion cluster + field audits + 8 more targets
+- **FloristLink.make/read decoded** (0x100422ad4): URLComponents with
+  scheme "file-florist" (12-char small-string 0x100422b80-9c), host =
+  action.rawValue (enum raw-value table 0x10061bba8/bc8), ONE
+  URLQueryItem(name: "path", value: url.path) per file (name small-string
+  0x6874_6170 count 0xE4; URL.path getter); read parses the same shape.
+- **OccasionKind fixed struct→enum** (12 cases: wedding, birthday,
+  graduation, christmas, diwali, halloween, newYear, concert, festival,
+  sports, party, trip per fieldmd); **OccasionContext** written with the
+  exact mangled signatures (name(for:moments:events:birthdays:calendar:),
+  bestEvent(for:moments:among:calendar:), kindWords: [OccasionKind:
+  [String]]); **AIOccasionName** (+nested PartiallyGenerated: GenerationID,
+  String?); **EventFinder.occasions(in:calendar:)** (moment clustering) +
+  **named(_:moments:) async**.
+- **AppModel field audit: 106/107 = 100% field parity** (only the macro-
+  synthesized $observationRegistrar "missing").
+- **StatusPill** gained its evidence fields (symbol/text/tint: Color?) +
+  .plain style; **AnswerBook → actor** ($defaultActor + unownedExecutor
+  evidence); BestShot/PhotoLooks/Thumbnails/WidgetSnapshot verified exact.
+- CI: 51834259456 pending on 176afd1 + 51832445463 queued (pool churn);
+  all modules 0 errors locally throughout.
