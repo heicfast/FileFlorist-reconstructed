@@ -26,31 +26,3 @@ public enum Codes {
     public static func find(in text: String) -> [PrintedCode]? { nil }
 }
 
-/// A tax pack: the papers of one period gathered into one folder.
-/// Evidence: enum in the original (fieldmd kind: enum, no cases stored) with
-/// static kinds : [FileCategory] (unsafeMutableAddressor) and
-/// static make(from: [HistoryEntry], period: TaxPack.Period, to: URL) throws -> Int
-/// (returns the count of papers filed; $defer #1 closes the pack afterwards).
-public enum TaxPack {
-
-    /// The kinds of paper that belong in a pack.
-    public static var kinds: [FileCategory] {
-        [.receipt, .invoice, .taxDocument, .bankStatement]
-    }
-
-    /// Gather one period's papers from history into a folder; returns how many.
-    public static func make(from history: [HistoryEntry], period: Period, to folder: URL) throws -> Int {
-        let filed = history.filter { entry in
-            guard let category = entry.category else { return false }
-            return kinds.contains(category) && period.contains(entry.date.formatted())
-        }
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for entry in filed {
-            let to = folder.appendingPathComponent(entry.to.lastPathComponent)
-            if FileManager.default.fileExists(atPath: to.path) == false {
-                try FileManager.default.copyItem(at: entry.to, to: to)
-            }
-        }
-        return filed.count
-    }
-}

@@ -96,7 +96,7 @@ public enum TaxPack {
 
     /// The kinds of file a tax pack gathers: Receipt, Invoice, Tax document…
     /// Evidence: static kinds: [FileCategory].
-    public static let kinds: [FileCategory] = [.receipt, .invoice, .taxDocument]
+    public static let kinds: [FileCategory] = [.receipt, .invoice, .taxDocument, .bankStatement]
 
     /// Gathers the papers of one period into a bundle at `to`, returning how many
     /// files went in. Evidence: make(from:period:to:) throws -> Int.
