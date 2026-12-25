@@ -188,17 +188,24 @@ struct OverviewView: View {
 
     /// Evidence: kinds(of:) — grouped by FileCategory.
     private func kinds(of digest: Digest) -> [(key: FileCategory, value: [HistoryEntry])] {
-        Dictionary(grouping: _model.history.compactMap { entry in
-            entry.category.map { (entry: entry, kind: $0) }
-        }, by: { $0.kind })
-            .map { (key: $0.key, value: $0.value.map { $0.entry }) }
-            .sorted { $0.value.count > $1.value.count }
+        var groups: [FileCategory: [HistoryEntry]] = [:]
+        for entry in _model.history {
+            if let kind = entry.category {
+                groups[kind, default: []].append(entry)
+            }
+        }
+        return groups.sorted { $0.value.count > $1.value.count }
     }
 
     /// Evidence: origins(of:) — grouped by site hosts with counts.
     private func origins(of digest: Digest) -> [(site: String, hosts: Set<String>, count: Int)] {
-        Dictionary(grouping: _model.history, by: { $0.from.deletingLastPathComponent().lastPathComponent })
-            .map { (site: $0.key, hosts: Set([$0.key]), count: $0.value.count) }
+        var counts: [String: Int] = [:]
+        for entry in _model.history {
+            let site = entry.from.deletingLastPathComponent().lastPathComponent
+            counts[site, default: 0] += 1
+        }
+        return counts
+            .map { (site: $0.key, hosts: Set([$0.key]), count: $0.value) }
             .sorted { $0.count > $1.count }
     }
 }
