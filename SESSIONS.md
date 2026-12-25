@@ -423,3 +423,98 @@ KeyPress handlers ×5, toolbar keyboardShortcut + contentTransition.
   pricing cards vs the hello card, PillButtonStyle private Pill pressed
   feedback, the drag-hint's overlay-vs-background parity note, origins' host
   grouping, and the trial-start storage key.
+
+## Session 12 (parallel with session-16/17 clusters) — 2026-12-25
+1. Run 51826835032 (dispatched on ee481e6) failed with exactly 2 unique errors, both from
+   a leftover `Tidy.HistoryEntry` stub in HistoryView.swift shadowing the real
+   `TidyCore.HistoryEntry` (category: FileCategory? per fieldmd 2128-2138):
+   "conditional binding must have Optional type, not 'String'" +
+   "cannot convert String to FileCategory" at OverviewView.swift:193/194.
+   Fixed by deleting the shadow (merged with session-16's identical fix, commit 1104e88 +
+   my 9305fb8 → e114e24 → 6a4b5ab).
+2. ViewerOverlay full body (file hash 912E27E06042CFB19FFDF5B958CBC6D3, owner Tidy/Updates):
+   fields @Environment _model, shown: Previewing, @State appeared, @State insight;
+   body = veil (Color.shadow.opacity(appeared ? 0.5 : 0).onTapGesture(1).accessibility) +
+   header (VStack contentTransition ×2 — filename + "N of M" counter; Spacer; prev/next/close
+   buttons chevron.left/chevron.right/xmark with 4 keyboardShortcuts ←/→/esc + step() walks
+   `among`). Counter format strings: "%-26@ %3d of %3d  %3.0f%%" (+ "%5.1f s a file" variant).
+3. PermissionsPage real structure (hash D10FBF4EC236157AA3E43F557267C36B):
+   VStack<(VStack<(CapsLabel, MixedTitle, fixedSize)>, VStack<(PermissionRow ×4)>,
+   VStack<(CapsLabel, PermissionRow)>)> — rows: Your folders (%@ detail), A short note
+   (notifications), Rename in Finder (cursorarrow.click.2 + steps), Calendar and Contacts;
+   second group: Apple Intelligence. PermissionRow real 9-field shape: symbol, title, detail,
+   answer: Answer, note: String?, steps: [String]?, busy, allowed, ask, onAsk.
+   All strings from __cstring decode ("macOS keeps these private until you say so. Allow
+   what you'd like; any of it can be changed later in System Settings." etc.).
+   MacPermissions class real fields (fieldmd 919): _folders, _refusedFolders: [String],
+   _notifications, _finder, _finderOpened: Bool, _calendar, _intelligence, model,
+   pretend: Bool, _faked: Bool.
+4. MainView .task warning killed: `_ = await _model.searchableItems()` (the 32× warnings
+   were all this one line).
+5. Practice-file sample strings found for WelcomeView context: .file-florist-practice dir,
+   AWS invoice/lease/receipt/rideshare/team-notes/screenshot samples with
+   kMDItemWhereFroms + kMDItemIsScreenCapture attrs.
+## Session 16 (2026-12-25 evening) — HistoryView + InsightsView clusters, two merges, CI to green path
+**Setup**: fresh sandbox — repo re-cloned, Swift 6.4.4 toolchain re-downloaded
+to /tmp/toolchain-pkg (link /tmp/lib/libncurses.so.6 -> libncursesw.so.6 +
+libcurl/libxml2/libedit/libsqlite3 symlinks; SWIFTBIN=/tmp/toolchain-pkg/usr/bin).
+**CI 51826835032 (on ee481e6)**: only real errors were OverviewView.swift:193-194
+(entry.category typed String by a Tidy-local HistoryEntry stub shadowing
+TidyCore's). Root-caused at fieldmd level: Tidy.AppModel.history :
+[TidyCore.HistoryEntry]; FF_FILE_MAP 'HistoryView' pool = {HistoryView, BatchCard,
+InsightDetailView} — NO Tidy.HistoryEntry exists in the original.
+**HistoryView cluster (commit 067e1e8 + merge e114e24/6a4b5ab)**:
+- Tidy-local HistoryEntry/Change/UndoReport-stub REMOVED from HistoryView.swift.
+- TaxPack struct→ENUM (fieldmd kind:enum) in Codes.swift with static kinds
+  [FileCategory] + make(from:period:to:) throws->Int; Period gained
+  title/isMonth/contains(String) (all from demangled symbols).
+- UndoReport moved to TidyCore/Models.swift as enum with the real statics
+  list([String])/summary(missing:failed:)/notSorted(...) (TidyCore/Models.o
+  evidence) + the localized "%lld files couldn't be put back: %@..." formats.
+- SeasonVignette: Equatable{width:String}→View with fieldmd shape
+  (_season/_scheme Environment + width: CGFloat) and Canvas GraphicsContext body.
+- HistoryView body fully rebuilt: empty state (SeasonVignette+MixedTitle
+  'Nothing here yet'+Text) vs ScrollView+LazyVStack(ForEach batches→BatchCard
+  .transition), animation(value:batches), toolbar Export Receipts…/Tax Pack
+  Menu (ForEach Period Button? + Divider + ForEach Int ×2 per the closure
+  manglings); BatchCard (relativeDate getter, LazyVStack header +
+  Menu(PillButtonStyle).fixedSize + ForEach entries HistoryRow.transition);
+  HistoryRow (Image.contentTransition + Text pair + Undone/tag branches +
+  optional Pill Put Back); InsightDetailView (hero/section/heading
+  [InsightKind:(String,String)] statics).
+**InsightsView cluster (commit 55715a5 + merge 6a4b5ab)**:
+- Misfiled types REMOVED from InsightsView.swift: CardKind (→ belongs to
+  Tidy.FlightDeck, Updates.swift), Tidy-local InsightKind (→ TidyCore),
+  DueList stub (→ FloristWidgetFace real View), InsightDetailView duplicate.
+- InsightsView full body: overview(wide:) 3 states (loading=PlaceholderCard+
+  HStack(ForEach dashCard) / empty=dashCard / board=lead+LazyVGrid cards),
+  onGeometryChange width, .task gather, show/close, pausedCard studioCard
+  callout ('Insights are paused after the free week' + Bloom + Buy pill).
+  Private members per hash _86CF2238...: overview/lead/card/show/close.
+- InsightChart real fields (insight:Insight, height:CGFloat) + describe(Double);
+  BackPill real fields (title:LocalizedStringKey, action:()->()).
+- Intents.swift corrected vs Resources/Metadata.appintents: title 'Find Files
+  by What They Are', param 'Looking for', openAppWhenRun=true; SortFolderIntent
+  full description + folder: IntentFile (fieldmd IntentParameter<IntentFile>)
+  + ReturnsValue; provider = AppShortcuts (4Tidy0A9ShortcutsV); perform
+  bodies use AppModel.searchText / sortNow(_:).
+- TidyCore/Insights.swift: ALL 17 original static builders with exact
+  signatures — bills/expiring/memories/screenshots/spending/storage/studies/
+  tax/trips/videos (Context)->Insight?, found(in:mine:now:calendar:)->[Insight],
+  day/money/plural/payee/subject(of:) — reading KeyDetails' real fields
+  (vendor/due/expires/value/number).
+- Studio.swift: the two shared card modifiers added as View extensions per
+  every call-site mangling: studioCard(radius:highlighted:) (used in 7 .o
+  files) and dashCard(padding:) (6 .o files).
+**Local gates**: TidyCore 0e/0w; Tidy 4e = two known Linux-stub
+run-isolation artifacts in CommandBar (macOS compiles fine) ×2 dupes;
+FloristWidgetFace/Widgets/Badges/Reader 0e/0w.
+**Merges**: session-17 (parallel) pushed the same HistoryEntry fix +
+ViewerOverlay full body + PermissionsPage structure; merged twice keeping the
+deeper evidence side in each conflict (HistoryView.swift, InsightsView.swift).
+CI dispatched on e114e24 (queued: 51828807181) and again on 6a4b5ab.
+**Next**: (1) read the green-path run on 6a4b5ab — expect the build to reach
+drive/compare stages for the first time with the tour overlay + sidebar;
+(2) FolderView pond refinement (PondView/PondTile/PondArt per session-15
+notes); (3) FileMapView stage 11 target; (4) TourStop modifier; (5) the
+~70 unmapped-file backlog (113 .o vs our 43+75).
