@@ -391,13 +391,13 @@ struct Digest: Equatable {
     var sentence: String {
         let sorted = window.count
         if sorted == 0 {
-            return "Nothing sorted this week yet. New files will show up here as File Florist sorts them."
+            return "Nothing sorted this week yet. New files will show up here as File Florist sorts them.".localized
         }
-        let last = window.filter { $0.date <= Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now }.count
-        // hmm — the previous week's count needs the full history; keep the simple shape
-        var line = "\(sorted) files sorted this week"
+        var line = "\(sorted) files sorted this week".localized
         if let top = kinds.first {
-            line += ". Busiest: \(top.kind.label), \(top.count) files"
+            line += ". " + ("Busiest: %@, %lld files".localized
+                             .replacingOccurrences(of: "%@", with: top.kind.label)
+                             .replacingOccurrences(of: "%lld", with: "\(top.count)"))
         }
         return line
     }

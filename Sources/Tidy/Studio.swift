@@ -434,3 +434,30 @@ extension View {
                 .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
     }
 }
+
+
+// MARK: - localized strings (the Tidy String extension + its cache)
+// Evidence: (extension in Tidy).String.localized.getter (0x1002d3858) —
+// locks an NSLock (_objc_msgSend$lock 0x1005fd180), probes a
+// [String: String] (_RawDictionaryStorage.find 0x1000698e8) and fills it
+// from the bundle. The cache is Tidy.LocalizedCache (same file-private
+// EDF41DD3 pool): static lock: NSLock, static found: [String: String].
+
+/// A memo of the strings the bundle has already resolved.
+private enum LocalizedCache {
+    static let lock = NSLock()
+    static var found: [String: String] = [:]
+}
+
+extension String {
+    /// The string as this app's language says it — the English text itself
+    /// is the key, exactly as the strings files are written.
+    var localized: String {
+        LocalizedCache.lock.lock()
+        defer { LocalizedCache.lock.unlock() }
+        if let cached = LocalizedCache.found[self] { return cached }
+        let result = Bundle.main.localizedString(forKey: self, value: self)
+        LocalizedCache.found[self] = result
+        return result
+    }
+}
