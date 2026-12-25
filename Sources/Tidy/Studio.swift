@@ -3,11 +3,16 @@
 // canvasBottom, canvasTop, card, cardBorder, done, float, gentle, glow, ink,
 // muted, onInk, pageIn, petalBase, petalTip, serif, settle, shadow, slot,
 // snap, textScale: CGFloat=1.0, vermilion}; Color(light: UInt32, dark: UInt32)
-// init via NSColor(name:dynamicProvider:) with bestMatch(from: [.aqua,
-// .darkAqua]) == .darkAqua selection and NSColor(srgbRed:green:blue:alpha:1)
-// components (hex >> 16, >> 8, & 0xFF over 255) — per the specialized closure
-// names (light/dark hex pairs) and the shared lazy-accessor thunk table at
-// 0x1002d4344. Spring(response:dampingFraction:) constants from the outlined
+// init via NSColor(name:dynamicProvider:) with bestMatch(from: [.darkAqua,
+// .aqua]) == .darkAqua selecting the FIRST (light:) parameter and
+// NSColor(srgbRed:green:blue:alpha:1) components (hex >> 16, >> 8, & 0xFF over
+// 255) — per the specialized closure names (light/dark hex pairs) and the
+// shared lazy-accessor thunk table at 0x1002d4344. NOTE (disasm 0x1002d5584-
+// 0x1002d55fc): darkAqua keeps w25 = the light: hex; aqua falls through to the
+// dark: hex — so light: is the dark-look value and dark: the light-look one;
+// with the default appearance (.light → ColorScheme.light → aqua) the canvas
+// resolves to the cream paper tones seen in the original's screenshots.
+// Spring(response:dampingFraction:) constants from the outlined
 // _WZ initializers: snap .32/.78, bloom .62/.74, float .48/.86, bounce .36/1.2,
 // gentle .45/.92, pageIn .46/.92, settle .55/.84.
 import SwiftUI
@@ -17,7 +22,7 @@ import TidyCore
 extension Color {
     init(light: UInt32, dark: UInt32) {
         self.init(NSColor(name: nil, dynamicProvider: { look in
-            let hex = look.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+            let hex = look.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? light : dark
             return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
                            green: CGFloat((hex >> 8) & 0xFF) / 255,
                            blue: CGFloat(hex & 0xFF) / 255,
