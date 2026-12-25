@@ -423,3 +423,68 @@ KeyPress handlers ×5, toolbar keyboardShortcut + contentTransition.
   pricing cards vs the hello card, PillButtonStyle private Pill pressed
   feedback, the drag-hint's overlay-vs-background parity note, origins' host
   grouping, and the trial-start storage key.
+
+## Session 16 (2026-12-25 evening) — HistoryView + InsightsView clusters, two merges, CI to green path
+**Setup**: fresh sandbox — repo re-cloned, Swift 6.4.4 toolchain re-downloaded
+to /tmp/toolchain-pkg (link /tmp/lib/libncurses.so.6 -> libncursesw.so.6 +
+libcurl/libxml2/libedit/libsqlite3 symlinks; SWIFTBIN=/tmp/toolchain-pkg/usr/bin).
+**CI 51826835032 (on ee481e6)**: only real errors were OverviewView.swift:193-194
+(entry.category typed String by a Tidy-local HistoryEntry stub shadowing
+TidyCore's). Root-caused at fieldmd level: Tidy.AppModel.history :
+[TidyCore.HistoryEntry]; FF_FILE_MAP 'HistoryView' pool = {HistoryView, BatchCard,
+InsightDetailView} — NO Tidy.HistoryEntry exists in the original.
+**HistoryView cluster (commit 067e1e8 + merge e114e24/6a4b5ab)**:
+- Tidy-local HistoryEntry/Change/UndoReport-stub REMOVED from HistoryView.swift.
+- TaxPack struct→ENUM (fieldmd kind:enum) in Codes.swift with static kinds
+  [FileCategory] + make(from:period:to:) throws->Int; Period gained
+  title/isMonth/contains(String) (all from demangled symbols).
+- UndoReport moved to TidyCore/Models.swift as enum with the real statics
+  list([String])/summary(missing:failed:)/notSorted(...) (TidyCore/Models.o
+  evidence) + the localized "%lld files couldn't be put back: %@..." formats.
+- SeasonVignette: Equatable{width:String}→View with fieldmd shape
+  (_season/_scheme Environment + width: CGFloat) and Canvas GraphicsContext body.
+- HistoryView body fully rebuilt: empty state (SeasonVignette+MixedTitle
+  'Nothing here yet'+Text) vs ScrollView+LazyVStack(ForEach batches→BatchCard
+  .transition), animation(value:batches), toolbar Export Receipts…/Tax Pack
+  Menu (ForEach Period Button? + Divider + ForEach Int ×2 per the closure
+  manglings); BatchCard (relativeDate getter, LazyVStack header +
+  Menu(PillButtonStyle).fixedSize + ForEach entries HistoryRow.transition);
+  HistoryRow (Image.contentTransition + Text pair + Undone/tag branches +
+  optional Pill Put Back); InsightDetailView (hero/section/heading
+  [InsightKind:(String,String)] statics).
+**InsightsView cluster (commit 55715a5 + merge 6a4b5ab)**:
+- Misfiled types REMOVED from InsightsView.swift: CardKind (→ belongs to
+  Tidy.FlightDeck, Updates.swift), Tidy-local InsightKind (→ TidyCore),
+  DueList stub (→ FloristWidgetFace real View), InsightDetailView duplicate.
+- InsightsView full body: overview(wide:) 3 states (loading=PlaceholderCard+
+  HStack(ForEach dashCard) / empty=dashCard / board=lead+LazyVGrid cards),
+  onGeometryChange width, .task gather, show/close, pausedCard studioCard
+  callout ('Insights are paused after the free week' + Bloom + Buy pill).
+  Private members per hash _86CF2238...: overview/lead/card/show/close.
+- InsightChart real fields (insight:Insight, height:CGFloat) + describe(Double);
+  BackPill real fields (title:LocalizedStringKey, action:()->()).
+- Intents.swift corrected vs Resources/Metadata.appintents: title 'Find Files
+  by What They Are', param 'Looking for', openAppWhenRun=true; SortFolderIntent
+  full description + folder: IntentFile (fieldmd IntentParameter<IntentFile>)
+  + ReturnsValue; provider = AppShortcuts (4Tidy0A9ShortcutsV); perform
+  bodies use AppModel.searchText / sortNow(_:).
+- TidyCore/Insights.swift: ALL 17 original static builders with exact
+  signatures — bills/expiring/memories/screenshots/spending/storage/studies/
+  tax/trips/videos (Context)->Insight?, found(in:mine:now:calendar:)->[Insight],
+  day/money/plural/payee/subject(of:) — reading KeyDetails' real fields
+  (vendor/due/expires/value/number).
+- Studio.swift: the two shared card modifiers added as View extensions per
+  every call-site mangling: studioCard(radius:highlighted:) (used in 7 .o
+  files) and dashCard(padding:) (6 .o files).
+**Local gates**: TidyCore 0e/0w; Tidy 4e = two known Linux-stub
+run-isolation artifacts in CommandBar (macOS compiles fine) ×2 dupes;
+FloristWidgetFace/Widgets/Badges/Reader 0e/0w.
+**Merges**: session-17 (parallel) pushed the same HistoryEntry fix +
+ViewerOverlay full body + PermissionsPage structure; merged twice keeping the
+deeper evidence side in each conflict (HistoryView.swift, InsightsView.swift).
+CI dispatched on e114e24 (queued: 51828807181) and again on 6a4b5ab.
+**Next**: (1) read the green-path run on 6a4b5ab — expect the build to reach
+drive/compare stages for the first time with the tour overlay + sidebar;
+(2) FolderView pond refinement (PondView/PondTile/PondArt per session-15
+notes); (3) FileMapView stage 11 target; (4) TourStop modifier; (5) the
+~70 unmapped-file backlog (113 .o vs our 43+75).
