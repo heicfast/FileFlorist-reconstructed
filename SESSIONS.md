@@ -137,3 +137,67 @@ mapped, ZStack layers + toolbar + sheets); (2) check dispatched CI run for the
 window appearing with correct size; (3) ~70 unmapped original files (113 .o vs
 our 43 — see ffmain_symbols list); (4) licence simulation wrapper for local
 original testing; (5) website research for feature context.
+
+## Session 13 (Z.ai, 2026-12-25): blank screen actually fixed — MainView/Welcome/StudioCanvas rendered
+**Environment restored:** fresh sandbox again — repo re-cloned, capstone pip,
+libncurses.so.6 deb-extracted to /tmp/lib, Debian swiftlang 6.0.3 debs to
+/tmp/toolchain-pkg (6.4.3 needs GLIBC 2.43; 6.0.3 works). Original app
+extracted from upload DMG zip to /tmp/ff/. **Fix for typecheck.sh: cp
+libncurses to /tmp/lib root (script's own LD_LIBRARY_PATH).**
+**New tooling:** scripts/fn_strings.py + fn_annot.py (GOT-stub resolution +
+Swift small-string decode + movn/movk 64-bit float reconstruction + adrp/add
+cstrings + #line markers) and sym_range.py (fixed nlist_64 IBBHQ parse bug).
+**MainView decoded from the 3160-char _symbolic + closures U0-U25 + witness
+tables:** NavigationSplitView{Sidebar.navigationSplitViewColumnWidth} detail:
+ZStack{StudioCanvas, page.environment(\\.textSize).id(pageKey).zIndex(1)
+.transition(.opacity)}.animation.onChange(initial:true).toolbar{SettingsLink
+.help, conditional PageSwitch/TextSize ToolbarItem, conditional DottedRing
+glass-effect pill (busy texts: 'Looking inside “X”'/'Sorting what was
+imported…'/'Copying from the card, …')}; .searchable(prompt 'Find a file by
+what it is'); 4 sheets (SplitOffer/ImportOffer/ProOffer/Explanation→WhySheet
+file-private); .task; .dropDestination{draggingInside=.now (Date setter
+symbol!), filter isFileURL, receive(urls), return true} isTargeted→dropping
+@State; .overlay{if dropping: drag hint decoded EXACTLY — RoundedRectangle
+(cornerRadius 18, .continuous).strokeBorder(accent.opacity(0.8),
+StrokeStyle(lineWidth 2.5)).background(fill accent.opacity(0.06)).padding(10)
++ HStack{Bloom(size:22?,open:true), VStack(alignment:.leading, spacing:1){
+Text("Drop to sort").font(.custom("HiraginoSans-W6", fixedSize:14*ts))
+.foregroundStyle(ink); Text("Files are named and filed where they are. A
+folder is added to your folders.").font(.system(size:11.5*ts, design:.serif))
+.foregroundStyle(muted)}}.padding(18).frame(height:60).background(Capsule
+fill card).overlay(Capsule strokeBorder cardBorder lineWidth 1).shadow
+(shadow.opacity(2), radius 20, x 0, y 8)}.allowsHitTesting(false)
+.transition(.scale.combined(.opacity))}. Studio color caches mapped 17/17 at
+0x100775ca8-d48 (shadow=0x100775cb0 by gap elimination).
+**MainView privates (hash 6164D24B…):** page (switch SidebarItem + searching
++ locked), locked getter 0x1001d36c0 = access == .unlicensed (Tidy.Access
+enum {licensed, unlicensed} confirmed in reflection), searching, PageSwitch,
+WhySheet, dropping @State. AppModel gains sidebar/draggingInside.
+**WelcomeView (file hash 322300D2…, mates SortChoice+Folder*):** fields
+page/chosen/extra/automatic/loose/access(State<MacPermissions>); pages hello
+(Bloom+CapsLabel+MixedTitle(before:'Your files, ', accent:'arranged')+
+StudioCards with point rows icons doc.text.magnifyingglass,
+character.cursor.ibeam, lock, sparkle)/PermissionsPage/folders(FolderPicker)/
+howToSort(SortChoice); footer Back+dots+'See It Work First'(play.circle)+
+Begin(PillButtonStyle prominent, keyboardShortcut).
+**StudioCanvas (in Studio.swift per its own 'Tidy/Studio.swift' file string
+— FF_FILE_MAP's SpendingView attribution wrong):** paper =
+LinearGradient(canvasTop→canvasBottom) + RadialGradient(glow .82, 10→520) +
+WashiGrain + Seigaiha; .drawingGroup(opaque,colorMode).ignoresSafeArea(.all)
+.accessibilityHidden. WashiGrain/Seigaiha given Canvas-based bodies
+(flecks/wave arcs, colorScheme env).
+**Other decodes:** MixedTitle fields (before/accent/after/size/
+localizesAccent/translated; HiraMinProN-W6), CapsLabel(text,color;
+HiraginoSans-W5 9.5), PillButtonStyle(prominent,large), DottedRing(dots,size,
+spinning,reduceMotion), TourOverlay fields(_model,done:TourStop?,opened)+
+body(Color.onTapGesture.ignoresSafeArea + CommandBar.padding, .opacity),
+TourCard(stop,done), MacPermissions value type+Answer{none,some,all},
+PermissionsPage/PermissionRow, SidebarItem list, AppModel.Explanation sheet.
+**Local:** all 6 modules WMO OK; per-file Tidy 0 errors except the known
+Linux-only Intents @AppShortcutsBuilder stub gaps. **CI:** pushed 6c49e18 —
+awaiting macos-26 runner for the screenshot comparison.
+**Next:** (1) CI screenshots → pixel-diff vs original onboarding; (2) fill
+MainView's page switch (9 pages) + PageSwitch real body; (3) StudioCanvas
+glow unit point + opacity(1.7) tail; (4) move Bloom/PlumPetal to MainView
+file (done), reorganize per file map (Payment→Sounds.swift etc.); (5)
+WelcomeView hello texts against ja.lproj/Localizable.strings keys.
