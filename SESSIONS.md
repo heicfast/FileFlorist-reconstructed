@@ -232,3 +232,126 @@ AppModel.importOffer2 sheet source). Run 51727743950 cancelled in queue
 (runner pool churn — retry dispatch). **Loop to continue next session:
 dispatch mac-build.yml on 117848a until a runner picks it up; then download
 artifacts, pixel-compare onboarding vs original, fix diffs.**
+
+## Session 14 (Z.ai, 2026-12-25): licence crypto fully decoded + simulation wrapper + CI verification redesign
+
+**Environment restored (fresh sandbox again):** repo re-cloned, capstone 5.0.7 pip,
+Debian trixie swiftlang 6.0.3 debs → /tmp/toolchain-pkg (+ /tmp/lib/libncurses.so.6
+copied to the /tmp/lib root — typecheck.sh's own LD_LIBRARY_PATH; also
+/tmp/toolchain symlink for the older scripts that expect
+/tmp/toolchain/swift-6.2-RELEASE-debian12/usr/bin/swift-demangle).
+Original app extracted to /tmp/ff (binary staged at /tmp/ffwork/orig-bin).
+
+**New tooling (sandbox scripts/):** find_calls.py (scan ALL bl sites whose
+target stub resolves to a chosen import — needs capstone skipdata=True or it
+halts at the first data-in-text byte; found 0 hits without it, 1 with it),
+find_direct_calls.py (internal call sites to an address range).
+
+### The licence crypto chain — every link now disassembly-proven
+- **TidyCore.Licence.read(_:publicKey:) -> Licence?** at 0x1004b3704: strip ALL
+  whitespace (char iterator + isWhitespace), hasPrefix("FF1-") (small-string
+  0x2d314646 + 0xE4 discriminator), dropFirst(4), split(separator: ".",
+  omittingEmptySubsequences: false), [0]→Data.base64URL(payload), [1]→
+  Data(base64URL: signature), publicKey string → Data(base64URL:) →
+  Curve25519.Signing.PublicKey(rawRepresentation:), isValidSignature(sig,
+  for: payload), then JSONDecoder(.iso8601).decode(Licence.self, from: payload).
+- **Data(base64URL:)** (TidyCore ext, 0x1004b3c60): "-"→"+", "_"→"/", pad "="
+  to multiple of 4, Data(base64Encoded:).
+- **Licence.key(signedWith:)** (0x1004b3dc4): JSONEncoder(.iso8601 +
+  .sortedKeys), signature = privateKey.signature(for: data), key = "FF1-" +
+  b64url(payload) + "." + b64url(sig) where b64url = base64EncodedString with
+  "+"→"-", "/"→"_", "="→"" (three replacingOccurrences, 0x1004b3fec-0x1004b40a4;
+  separator is "." (0x2e), NOT "-").
+- **Licence.publicKey** = "XcpPpkfmE9WXAexi5_fkFkb8-6VsdudNn-iV7EkEZJ8" —
+  immortal literal at file offset 0x6d3c30 (getter 0x1004b36e8; the sub #0x20
+  before orr #0x8000… is Swift's _StringObject.nativeBias, not an offset).
+- **AppModel.enterLicence** (0x10023b704): trim → hasPrefix("FF1-") → read()
+  gate; verified keys activate OFFLINE: stripped key saved to defaults under
+  **"licenceKey"** (setObject:forKey: at 0x10023b9d8, key string decoded from
+  movk immediates = "licenceKey"), licence=…, keyArrived(); non-FF1 keys go
+  straight to the server. read() also called from AppModel.init (startup
+  restore, 0x100014f20).
+- **LicenceServer.base** (0x10023d9fc): Bundle.main.object(forInfoDictionaryKey:
+  "FFLicenceServer") as? String flatMap(URL.init) ?? URL(string:
+  "https://live.dodopayments.com")! — the server is INFO.PLIST-DRIVEN.
+- **LicenceProblem lives in Tidy** (Error conformance witness at 0x10023a968),
+  Access = exactly {licensed, unlicensed} (fieldmd — no trial case).
+
+### KeyPage — the licence activation screen the blank screen was hiding
+- MainView.page (0x1001cbe9c) checks **locked BEFORE searching**; tree =
+  ConditionalContent<KeyPage | SearchView | switch(folder, history, fileMap,
+  browse, insights, overview, cleanup)> in IDView(String), then environment,
+  zIndex, transition modifiers (.id is INNERMOST).
+- **KeyPage** lives in **Tidy/ProView.swift** (#file strings at 0x10023b8dc,
+  0x10023db68, 0x1002451d4 — the earlier .o-order map that said
+  PersonalContext.swift was wrong; the whole licence group moved to ProView.swift).
+- KeyPage.body (0x100244948) = ScrollView{content}.scrollBounceBehavior(
+  .basedOnSize-ish, axes:) (also references GeometryReader + toolbar(removing:
+  .title) — refinement open).
+- content tree (0x100245004): Spacer, Bloom, VStack{CapsLabel("Your licence
+  key"), MixedTitle.MultilineTextAlignment}.frame(7-arg), VStack{LicenceField,
+  BuyChoices}.frame(7-arg), HStack{demo Button, optional Open History Button},
+  Text("Enter the licence key from your receipt email to sort your own
+  folders. Not bought yet? Watch it work on practice files first."), Spacer.
+- Demo button (0x100246800 region): Label("See It Work First" /
+  "Run the Demo Again" — flips when PracticeFiles.folder(for: profile) ==
+  folders URL compare at 0x100246878, systemImage "play.circle"); action:
+  **welcomed = true + practiseInTour()** (0x100246628/0x100246664). Optional
+  button: Label("Open History", systemImage: "arrow.uturn.backward") →
+  selection = .history (0x100246a14).
+
+### The simulation wrapper (the "patch the original to simulate licence" ask)
+- **scripts/licence_sim/make_keys.py**: pure-Python RFC-8032 Ed25519 (validated
+  against ALL 4 official test vectors + cross-checked with the cryptography
+  lib), emits the pubkey in the app's 43-char base64URL form + one FF1- key
+  (payload JSONEncoder-exact: sortedKeys, compact, iso8601 date).
+- **patch_licence.py**: byte-exact search-and-replace of the pubkey constant
+  (verified on the real original binary: exactly 43 bytes at 0x6d3c30 change,
+  nothing else) + FFLicenceServer → http://127.0.0.1:8765 in Info.plist;
+  caller re-codesigns adhoc.
+- **fake_dodo.py**: stdlib HTTP server answering licenses/activate|
+  validate|deactivate (activation JSON: license_key_instance_id + product.name
+  + customer — the DTO from the disasm).
+- Chain proven locally: sim key verifies against OUR pubkey (patched apps
+  accept), and FAILS against the ORIGINAL pubkey (unpatched apps reject) —
+  exactly the desired simulation semantics.
+
+### CI verification redesign (user asks: rename, accuracy, screens, video)
+- Rebuilt test copy renamed to **"File Florist Rebuilt.app"**
+  (CFBundleName/CFBundleDisplayName via PlistBuddy + adhoc re-sign) so
+  screenshots/tests can tell the two apps apart; the parity artifact stays
+  "File Florist.app".
+- **drive_app.sh**: staged walkthrough per app — launch, capture each
+  onboarding page (Return advances; Begin carries keyboardShortcut), dismiss
+  system alerts, reach KeyPage, enter the licence key via System Events
+  (AXSecureTextField focus + set value, keystroke fallback), capture unlock +
+  post-activation screens, plus **session video** (screencapture -v, SIGINT to
+  finalize) and **AX element dumps** at every stage (role|title|description|
+  value tree = machine-readable screen understanding).
+- compare_stages.py: pairs original-*/rebuilt-* by stage, RMS + changed% +
+  mean-abs metrics, side-by-side composites, stage-metrics.json.
+- TCC grants for ScreenCapture + Accessibility to /bin/bash and osascript
+  (best-effort sqlite3 into the system TCC.db; prior runs captured stills fine
+  without it, keystrokes may need it).
+- Deterministic sim key (seed 6606…66) so every run tests the same licence.
+
+### Parity fixes landed this session (beyond the licence group)
+- MainView.page locked-first + KeyPage/SearchView branches, switch order
+  corrected to the mangled tree order, .id(pageKey) innermost (was after
+  .environment).
+- enterLicence FF1 gate + offline founder-key path; LicenceServer.server →
+  base (name parity), Info.plist-driven.
+- TidyCore: Licence.publicKey + read + key(signedWith:) exact encoding +
+  Data(base64URL:)/base64URLString extensions.
+
+**Local gates:** TidyCore 0 errors; Tidy clean except the known Linux-only
+Intents/AppKit stub gaps. Commits: d438cec (licence decode), 8c649e7 (harness).
+**CI:** two dispatches (d438cec old workflow, 8c649e7 new harness); runner pool
+cancellations remain the environmental wildcard.
+
+**Next:** (1) read the run's stage screenshots + element dumps — pixel-compare
+original vs rebuilt per stage; (2) confirm the rebuilt binary contains the
+pubkey literal and the patcher finds it; (3) KeyPage.body GeometryReader +
+toolbar(removing:.title) refinement; (4) ProSheet tree (BuyChoices? optional
+branch — same 91C41578 file-private hash); (5) continue the ~70 unmapped-file
+backlog (113 .o vs our 43).
