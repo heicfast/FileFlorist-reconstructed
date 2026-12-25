@@ -108,6 +108,25 @@ struct MainView: View {
             }
         }
         .overlay {
+            // Evidence (full body mangle, overlay tail): the overlay is a
+            // TupleView of four independent conditional branches, in order:
+            //   1. tour veil  — Color.shadow.ignoresSafeArea + CommandBar
+            //      (.padding), gated on a Bool (the tour state);
+            //   2. WelcomeView — .padding(24) when not yet welcomed;
+            //   3. ViewerOverlay — Quick Look veil, Optional-gated;
+            //   4. the drag pill — glassEffect HStack(DottedRing, Text)
+            //      plus the drop-hint ZStack, gated on `dropping` (the
+            //      _EnvironmentKeyWritingModifier<Bool> wrappers).
+            if _model.tour != nil {
+                TourOverlay()
+            }
+            if !_model.welcomed {
+                WelcomeView()
+                    .padding(24)
+            }
+            if let preview = _model.previewing {
+                ViewerOverlay(shown: preview)
+            }
             if dropping {
                 ZStack {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)

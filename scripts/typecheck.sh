@@ -11,7 +11,7 @@
 # plus a __linux_shim.swift companion file.
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
-export LD_LIBRARY_PATH=/tmp/toolchain-pkg/usr/libexec/swift/lib/swift/linux:/tmp/lib
+export LD_LIBRARY_PATH=/tmp/toolchain-pkg/usr/lib/swift/linux:/tmp/lib
 SWIFT=${SWIFTBIN:-/tmp/toolchain-pkg/usr/libexec/swift/bin}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 STUBS="$REPO/stubs"
@@ -57,6 +57,9 @@ for f in sorted(os.listdir(src)):
     # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
     text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
                   r'var \1: \2{ get { fatalError() } set { } }', text)
+    # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
+    text = re.sub(r'@FocusState', '@FocusStateAlias', text)
+    text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
@@ -127,6 +130,9 @@ for f in sorted(os.listdir(src)):
     # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
     text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
                   r'var \1: \2{ get { fatalError() } set { } }', text)
+    # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
+    text = re.sub(r'@FocusState', '@FocusStateAlias', text)
+    text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:

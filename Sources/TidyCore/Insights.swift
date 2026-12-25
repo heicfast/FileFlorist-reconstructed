@@ -139,3 +139,52 @@ public enum Insights {
         []
     }
 }
+
+/// Places on the disk everyone shares, with the names users know them by.
+/// Evidence: statics in TidyCore/Insights — displayName(_:) at 0x1000b41b0
+/// (specialized with Arg[1] dead), freeSpace(at:), statics home/desktop/
+/// pictures/documents/downloads, cached `names: [URL: String]` and
+/// `free: [URL: (bytes: Int64?, at: Date)]` maps
+/// (module-cache discriminators _7A7FCEE484EA5A8C6DAF27FC2EBE4E70).
+public enum DiskFacts {
+    /// The names users know the standard places by, cached after first ask.
+    private static var names: [URL: String] = [:]
+    /// Free-space samples, so the number settles instead of flickering.
+    private static var free: [URL: (bytes: Int64?, at: Date)] = [:]
+
+    /// The home folder of whoever is running the app.
+    public static var home: URL { FileManager.default.homeDirectoryForCurrentUser }
+
+    /// The Desktop.
+    public static var desktop: URL { home.appendingPathComponent("Desktop") }
+
+    /// The Documents folder.
+    public static var documents: URL { home.appendingPathComponent("Documents") }
+
+    /// The Pictures folder.
+    public static var pictures: URL { home.appendingPathComponent("Pictures") }
+
+    /// The Downloads folder.
+    public static var downloads: URL { home.appendingPathComponent("Downloads") }
+
+    /// The name a folder shows in the Finder, localized when the Mac is.
+    public static func displayName(_ url: URL) -> String {
+        if let cached = names[url] { return cached }
+        let name = FileManager.default.displayName(atPath: url.path)
+        names[url] = name
+        return name
+    }
+
+    /// Bytes free on the volume that holds the URL, or nil when unknown.
+    /// Cached for a minute at a time so the figure settles.
+    public static func freeSpace(at url: URL) -> Int64? {
+        let now = Date()
+        if let sample = free[url], now.timeIntervalSince(sample.at) < 60 {
+            return sample.bytes
+        }
+        let values = (try? url.resourceValues(forKeys: [.volumeAvailableCapacityKey]))?.volumeAvailableCapacity
+        let bytes = values.map(Int64.init)
+        free[url] = (bytes, now)
+        return bytes
+    }
+}

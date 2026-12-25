@@ -66,6 +66,13 @@ public struct ZStack<Content: View>: View {
     public init(alignment: Alignment = .center, @ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
+public struct ScrollViewReader<Content: View>: View {
+    public init(@ViewBuilder content: (ScrollViewProxy) -> Content) { fatalError() }
+    public var body: Content { fatalError() }
+}
+public struct ScrollViewProxy {
+    public func scrollTo(_ id: some Hashable, anchor: UnitPoint? = nil) { fatalError() }
+}
 public struct ScrollView<Content: View>: View {
     public init(_ axes: Axis.Set = .vertical, showsIndicators: Bool = true, @ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
@@ -340,6 +347,7 @@ public struct State<Value> {
 }
 @propertyWrapper
 public struct Binding<Value> {
+    public static func constant(_ value: Value) -> Binding<Value> { fatalError() }
     public init(get: @escaping () -> Value, set: @escaping (Value) -> Void) { fatalError() }
     public var wrappedValue: Value { get { fatalError() } set { fatalError() } }
     public var projectedValue: Binding<Value> { self }
@@ -723,6 +731,7 @@ public struct TextField<Label: View>: View {
     public init<S: StringProtocol>(_ title: S, text: Binding<String>, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Label == Text {}
     public init(_ titleKey: LocalizedStringKey, text: Binding<String>) where Label == Text {}
     public init<S: StringProtocol>(_ title: S, text: Binding<String>, axis: Axis.Set = .vertical) where Label == Text {}
+    public init(_ titleKey: LocalizedStringKey, text: Binding<String>, prompt: Text?) where Label == Text {}
     public var body: EmptyView { EmptyView() }
 }
 public struct SecureField<Label: View>: View {
@@ -1206,6 +1215,8 @@ public struct KeyPress: Sendable {
     public var modifiers: EventModifiers { fatalError() }
 }
 public struct KeyEquivalent: Hashable, Sendable {
+    public static var downArrow: KeyEquivalent { fatalError() }
+    public static var upArrow: KeyEquivalent { fatalError() }
     public var character: Character
     public init(_ character: Character) { self.character = character }
     public init(_ key: LocalizedStringKey) { character = "a" }
@@ -1312,8 +1323,10 @@ public struct GestureStateAlias<Value>: GestureStateAliasProtocol {
 public struct SpatialTapGesture: Gesture {}
 public struct ExclusiveGesture: Gesture {}
 public struct SequenceGesture: Gesture {}
+@propertyWrapper
 public struct FocusStateAlias<Value> {
-    public struct BindingAlias {}
+    public struct BindingAlias { public init() { fatalError() } }
+    public init() { fatalError() }
     public var wrappedValue: Value { get { fatalError() } nonmutating set { fatalError() } }
     public var projectedValue: FocusStateAlias<Value>.BindingAlias { fatalError() }
 }
