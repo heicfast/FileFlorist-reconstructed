@@ -1053,3 +1053,45 @@ wide/narrow + DashHeader + firstSteps(wide:) + needs([Nudge]) + hero(before:)
 + DashColumns<recent/kinds/origins> — the likely default page after the tour);
 (3) FolderView pond (first pass committed in session 14); (4) Sidebar house
 header (Bloom + AutoSortSwitch + StatusPill/CountPill per file-mates).
+
+### Session 15 (continued) — Sidebar + OverviewView dashboards, four SDK-error iterations, runner-pool churn
+**CI loop this session** (real macOS SDK errors found and fixed, one batch per
+run): 51797757301 → Welcome needed the original's Group wrapper before the
+page-switch modifier chain (chaining .frame on a `switch` statement is not
+Swift), PillButtonStyle's PrimitiveButtonStyleConfiguration has no isPressed,
+CommandBar's onKeyPress(_:action:) single-key variant takes a ZERO-arg action;
+51804969277 → Label needs trailing-closure form (Label{Text} icon:{Icon}),
+symbolEffect(.bounce.down.byLayer) is a property chain, DemoPill already
+existed in PracticeFiles.swift (duplicate removed), OverviewView hero
+type-check timeout; 51806951157 → the kinds(of:) Dictionary(grouping:
+compactMap:) chain timed out the checker — explicit loops now. Local harness
+gaps also fixed: stub Section init order (content, header, footer — with a
+where-Footer==EmptyView overload), onKeyPress single-key zero-arg (matching
+the real API), ScrollViewReader.body. Remaining local-only gap: the parallel
+CommandBar's @MainActor run-in-closure (the Linux stub has no @MainActor View
+protocol; macOS compiles it — marking View @MainActor in the stub trips nine
+default-arg isolation errors, not worth it).
+**Sidebar (0x1001d9a40 + foot 0x1001dd928):** Section("Folders") rows =
+Label{Text} icon:{SidebarIcon} + Spacer + scanning ? DottedRing.transition :
+CountPill, .contextMenu(Stop Sorting This Folder), .tag(item,
+includeOptional: true); pages section adds the Browse row; safeAreaInset foot
+= AutoSortSwitch + DemoPill(unlicensed) | StatusPill(.plain, .help).
+SidebarIcon = Image(systemName:) with .bounce.down.byLayer nonRepeating
+symbolEffect (0x1001d45bc). AppModel gained stopSorting/setAutoSort/
+statusPill/trialLabel (+trial-start defaults key — storage open).
+**OverviewView (0x1001f5c20):** onGeometryChange wide/narrow → DashHeader
+("Overview" caps + "Your week, at a glance") + firstSteps(wide:) fresh-install
+branch (Bloom + "Choose a folder to watch…" + Add Folder…/See-It-Work pills +
+step card) | needs([Nudge]) ("Needs you" / "Nothing needs you.") | hero (the
+four counters Sorted/Renamed/Copies/Waiting with captions) + DashColumns
+(Lately / What came in / Where they came from, with their empty-state
+strings). Full strings inventory captured from de.lproj 519-559 (deadlines,
+"Busiest: %@, %lld files", "1 file waiting in %@", Review, auto-sort nudge,
+cleanup nudge).
+**Runner pool:** 4 of 6 dispatches cancelled without a runner (51803114868,
+51809276706 among them); 3 real builds ran and each drove one fix batch.
+Current HEAD f81d797 awaits a runner — it carries: palette + Welcome overlay +
+hello ground truth + dialog-first driver + Sidebar + OverviewView + all SDK
+fixes. The next green run's stills/video will show, for the first time: the
+cream welcome hello page with licence card, the unlock transition, all four
+tour pages, and the main window (Overview firstSteps + the new Sidebar).
