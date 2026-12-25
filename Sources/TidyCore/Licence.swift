@@ -41,11 +41,41 @@ public struct Licence: Codable, Equatable, Sendable {
         self.issued = issued
     }
 
+    /// The public half of the founder key, checked against every FF1- key.
+    /// Evidence: static getter 0x1004b36e8 — immortal literal at 0x1006d3c30.
+    public static let publicKey = "XcpPpkfmE9WXAexi5_fkFkb8-6VsdudNn-iV7EkEZJ8"
+
     /// The licence key this licence signs, for the store to hold.
+    /// Evidence: 0x1004b3dc4 — "FF1-" + b64url(payload) + "." + b64url(signature),
+    /// each component +""→- , /"→_ , ="→" (replacingOccurrences ×3 at 0x1004b3fec-0x1004b40a4).
     public func key(signedWith privateKey: Curve25519.Signing.PrivateKey) throws -> String {
-        let data = try JSONEncoder().encode(self)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = .sortedKeys
+        let data = try encoder.encode(self)
         let signature = try privateKey.signature(for: data)
-        return "FF1-" + [data, signature].map { $0.base64EncodedString() }.joined(separator: "-")
+        return "FF1-" + data.base64URLString + "." + signature.base64URLString
+    }
+
+    /// Reads a key back into the licence it signs, checking it with the given
+    /// public key. Nil when the key isn't one File Florist signed.
+    /// Evidence: 0x1004b3704 — strip whitespace, hasPrefix("FF1-"), dropFirst(4),
+    /// split(separator: ".", omittingEmptySubsequences: false), [0]→payload,
+    /// [1]→signature, publicKey→rawRepresentation, isValidSignature(signature,
+    /// for: payload), then JSONDecoder(.iso8601).decode(Licence.self, from: payload).
+    public static func read(_ key: String, publicKey: String) -> Licence? {
+        let stripped = String(key.filter { !$0.isWhitespace })
+        guard stripped.hasPrefix("FF1-") else { return nil }
+        let parts = stripped.dropFirst(4).split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 2,
+              let payload = Data(base64URL: String(parts[0])),
+              let signature = Data(base64URL: String(parts[1])),
+              let keyData = Data(base64URL: publicKey) else { return nil }
+        guard let public_key = try? Curve25519.Signing.PublicKey(rawRepresentation: keyData),
+              public_key.isValidSignature(signature, for: payload) else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(Licence.self, from: payload)
     }
 
     public enum Edition: String, Codable, CaseIterable, Sendable {
@@ -109,4 +139,30 @@ public enum Pro {
     public static var familyPrice: String { "$54.99" }
     public static var indiaPrice: String { "₹1,499" }
     public static var indiaLaunchPrice: String { "₹999" }
+}
+
+/// URL-safe base64, the way licence keys travel: no padding, - and _ in place
+/// of + and /.
+/// Evidence: Data extension in TidyCore (mangled 10Foundation4DataV8TidyCoreE9base64URL)
+/// at 0x1004b3c60 — "-"→"+", "_"→"/", pad "=" to a multiple of four, then
+/// Data(base64Encoded:).
+extension Data {
+    public init?(base64URL string: String) {
+        let padded = string
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        var full = padded
+        while full.count % 4 != 0 { full += "=" }
+        self.init(base64Encoded: full)
+    }
+}
+
+extension Data {
+    /// The same conversion the other way round.
+    public var base64URLString: String {
+        base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
 }

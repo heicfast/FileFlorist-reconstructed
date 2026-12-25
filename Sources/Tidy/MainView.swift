@@ -127,8 +127,8 @@ struct MainView: View {
         ZStack {
             StudioCanvas()
             page
-                .environment(\.textSize, _model.textSize)
                 .id(pageKey)
+                .environment(\.textSize, _model.textSize)
                 .zIndex(1)
                 .transition(.opacity)
         }
@@ -137,22 +137,32 @@ struct MainView: View {
     }
 
     /// The current page (private computed view, mangled AC4page33_6164D24B…).
+    /// Evidence: getter 0x1001cbe9c — `locked` checked BEFORE `searching`
+    /// (0x1001cc1c0 / 0x1001cc210); branch order from the _symbolic tree:
+    /// KeyPage, SearchView, FolderView, HistoryView, FileMapView, BrowserView,
+    /// InsightsView, OverviewView, CleanupView.
     private var page: some View {
-        switch _model.sidebar {
-        case .folder: FolderView()
-        case .browse: BrowserView()
-        case .insights: InsightsView()
-        case .overview: OverviewView()
-        case .history: HistoryView()
-        case .fileMap: FileMapView()
-        case .cleanup: CleanupView()
+        if locked {
+            KeyPage()
+        } else if searching {
+            SearchView()
+        } else {
+            switch _model.sidebar {
+            case .folder: FolderView()
+            case .history: HistoryView()
+            case .fileMap: FileMapView()
+            case .browse: BrowserView()
+            case .insights: InsightsView()
+            case .overview: OverviewView()
+            case .cleanup: CleanupView()
+            }
         }
     }
 
     /// The key the detail area swaps on.
     private var pageKey: String {
-        if searching { return "search" }
         if locked { return "key" }
+        if searching { return "search" }
         return _model.sidebar.rawValue
     }
 

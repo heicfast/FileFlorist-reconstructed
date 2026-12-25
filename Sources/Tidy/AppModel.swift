@@ -311,14 +311,31 @@ extension AppModel {
     func split(_ offer: SplitOffer) { }
 
     // Licence
+    /// Evidence: 0x10023b704 — trim, hasPrefix("FF1-"); a key with the prefix
+    /// must verify locally against Licence.publicKey before anything else:
+    /// success saves the stripped key to defaults under "licenceKey"
+    /// (setObject:forKey: at 0x10023b9d8), sets `licence` and calls
+    /// keyArrived(), all offline. Keys without the prefix go straight to the
+    /// server (branch at 0x10023b798).
     func enterLicence(_ key: String) async -> LicenceProblem? {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.hasPrefix("FF1-") {
+            guard let held = Licence.read(trimmed, publicKey: Licence.publicKey) else {
+                return .notFound
+            }
+            let stripped = String(trimmed.filter { !$0.isWhitespace })
+            profile.defaults.set(stripped, forKey: "licenceKey")
+            licence = held
+            keyArrived()
+            return nil
+        }
         let result = await LicenceServer.activate(trimmed)
         switch result {
         case .success(let store):
             storeLicence = store
             licence = store.held
             saveStoreLicence()
+            keyArrived()
             return nil
         case .failure(let problem):
             return problem

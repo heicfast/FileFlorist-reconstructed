@@ -1,10 +1,379 @@
 import SwiftUI
 import TidyCore
 
-// Tidy/ProView.swift — the Pro upsell view.
-// (StoreLicence, ProOffer, LicenceProblem, Access, ProSheet, ProPane and KeyPage
-//  live in PersonalContext.swift per the original .o symbol map.)
+// Tidy/ProView.swift — the licence machinery and the Pro upsell.
+// Evidence: #file strings "Tidy/ProView.swift" compiled into LicenceServer.base
+// (0x10023db68), AppModel.enterLicence (0x10023b8dc) and KeyPage.content
+// (0x1002451d4) — the whole licence group lives in this file, not
+// PersonalContext.swift as the earlier .o-order map guessed.
+// MARK: - Licence
 
+/// The licence as the store keeps it: what came back from the server, and when.
+struct StoreLicence: Codable, Equatable {
+    var key: String
+    var instance: String
+    var product: String?
+    var name: String?
+    var email: String?
+    var activated: Date
+    var checked: Date
+
+    /// The licence the app runs on, made from what the store holds.
+    var held: Licence? {
+        guard let product else { return nil }
+        let edition: Licence.Edition = product.localizedCaseInsensitiveContains("Family") ? .family : .pro
+        return Licence(name: name ?? "", email: email ?? "", edition: edition, issued: activated)
+    }
+}
+
+/// The one place File Florist talks to the internet: the licence server.
+enum LicenceServer {
+
+    /// Where licences live. The Info.plist key FFLicenceServer points somewhere
+    /// else for testing; the Dodo Payments address is the home it falls back to.
+    /// Evidence: base getter 0x10023d9fc — Bundle.main.object(forInfoDictionaryKey:
+    /// "FFLicenceServer") as? String, flatMap(URL.init), fallback cstring
+    /// "https://live.dodopayments.com" at 0x10023dbc4.
+    static var base: URL {
+        (Bundle.main.object(forInfoDictionaryKey: "FFLicenceServer") as? String)
+            .flatMap(URL.init)
+            ?? URL(string: "https://live.dodopayments.com")!
+    }
+
+    /// This Mac's hardware model, the way the server knows it by.
+    static var macName: String {
+        var size = 0
+        sysctlbyname("hw.model", nil, &size, nil, 0)
+        var model = [CChar](repeating: 0, count: max(size, 1))
+        sysctlbyname("hw.model", &model, &size, nil, 0)
+        return String(cString: model)
+    }
+
+    /// What the server says about an activation.
+    private struct Activation: Codable {
+        struct Product: Codable {
+            var name: String?
+        }
+        struct Customer: Codable {
+            var name: String?
+            var email: String?
+        }
+        var id: String
+        var product: Product?
+        var customer: Customer?
+        enum CodingKeys: String, CodingKey {
+            case id = "license_key_instance_id"
+            case product
+            case customer
+        }
+    }
+
+    /// What the server says when asked whether a licence still holds.
+    private struct Answer: Codable {
+        var valid: Bool
+    }
+
+    /// Send one POST to the licence server, with a JSON body of strings.
+    private static func post(_ path: String, _ body: [String: String]) async throws -> (Int, Data) {
+        var request = URLRequest(url: base.appendingPathComponent(path))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        return (status, data)
+    }
+
+    /// Put a key to work on this Mac, or say why it wouldn't.
+    static func activate(_ key: String) async -> Result<StoreLicence, LicenceProblem> {
+        do {
+            let (status, data) = try await post("licenses/activate",
+                                                 ["license_key": key, "name": macName])
+            guard (200...299).contains(status) else {
+                return .failure(problem(for: status))
+            }
+            let activation = try JSONDecoder().decode(Activation.self, from: data)
+            let licence = StoreLicence(key: key,
+                                       instance: activation.id,
+                                       product: activation.product?.name,
+                                       name: activation.customer?.name,
+                                       email: activation.customer?.email,
+                                       activated: .now,
+                                       checked: .now)
+            return .success(licence)
+        } catch {
+            return .failure(.offline)
+        }
+    }
+
+    /// Ask the server whether the licence still holds. Nil when it couldn't be asked.
+    static func validate(_ licence: StoreLicence) async -> Bool? {
+        do {
+            let (status, data) = try await post("licenses/validate",
+                                                ["license_key_instance_id": licence.instance])
+            guard (200...299).contains(status) else { return false }
+            return try JSONDecoder().decode(Answer.self, from: data).valid
+        } catch {
+            return nil
+        }
+    }
+
+    /// Free this Mac's seat, so the key can move to another Mac.
+    static func deactivate(_ licence: StoreLicence) async -> Bool {
+        do {
+            let (status, _) = try await post("licenses/deactivate",
+                                             ["license_key_instance_id": licence.instance])
+            return (200...299).contains(status)
+        } catch {
+            return false
+        }
+    }
+
+    /// Which problem a refused status means.
+    private static func problem(for status: Int) -> LicenceProblem {
+        switch status {
+        case 400, 404: .notFound
+        case 403: .turnedOff
+        case 422: .tooManyMacs
+        default: .server
+        }
+    }
+}
+
+/// Why a key wouldn't open File Florist.
+enum LicenceProblem: String, CaseIterable, Error {
+    case notFound
+    case turnedOff
+    case tooManyMacs
+    case offline
+    case server
+
+    /// What to tell the person who tried the key.
+    var explanation: String {
+        switch self {
+        case .notFound:
+            "That key isn't one File Florist knows. Check it's the whole key from your receipt email."
+        case .turnedOff:
+            "That key has been turned off. Write to support if that's a mistake."
+        case .tooManyMacs:
+            "That key is already on as many Macs as it allows. On a Mac you no longer use, choose Move to Another Mac in Settings › Licence."
+        case .offline:
+            "File Florist couldn't reach the licence server. It needs the internet once, to check a new key."
+        case .server:
+            "The licence server had a problem. Try again in a minute."
+        }
+    }
+}
+
+/// What the app runs as: a licence held, or not yet.
+enum Access: String, CaseIterable {
+    case licensed
+    case unlicensed
+}
+
+// MARK: - Pro and the licence sheet
+
+/// What Pro is being offered for, if anything in particular.
+struct ProOffer: Equatable {
+    let feature: Pro.Feature?
+}
+
+/// The sheet that offers Pro: the prices, and the key field.
+struct ProSheet: View {
+    let offer: ProOffer
+    @Environment(AppModel.self) private var _model
+
+    var body: some View {
+        VStack(spacing: 24) {
+            VStack(spacing: 12) {
+                CapsLabel(text: "File Florist Pro", color: Color(Studio.serif))
+                MixedTitle(before: "What Pro adds", accent: "Pro", after: "",
+                           size: 24, localizesAccent: true, translated: false)
+            }
+            BuyChoices()
+            Divider()
+            LicenceField()
+        }
+        .padding(24)
+        .frame(maxWidth: 420)
+    }
+}
+
+/// The page the shop shows while it's locked: the licence key field, front
+/// and centre, with a way to watch the demo instead.
+/// Evidence: MainView.page's first branch (0x1001cbe9c checks `locked` before
+/// `searching`); content tree = TupleView<(Spacer, Bloom,
+/// VStack{CapsLabel, MixedTitle.multilineTextAlignment}.frame(...),
+/// VStack{LicenceField, BuyChoices}.frame(...), HStack{Button(Label).buttonStyle(
+/// PillButtonStyle), optional Button}, Text, Spacer)> — _symbolic 0x100245004.
+struct KeyPage: View {
+    @Environment(AppModel.self) private var _model
+
+    /// Evidence: body 0x100244948 wraps content in a ScrollView with
+    /// .scrollBounceBehavior(_:axes:) (closure #1 0x100244b74).
+    var body: some View {
+        ScrollView {
+            content
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+    }
+
+    /// The page itself, from the decoded tree. The demo button's label flips
+    /// to "Run the Demo Again" when the practice folder is already chosen
+    /// (PracticeFiles.folder(for:) URL == compare at 0x100246878); its action
+    /// sets welcomed and calls practiseInTour() (0x100246628/0x100246664).
+    /// The optional second button is "Open History" (arrow.uturn.backward)
+    /// setting the sidebar selection (0x100246a14).
+    private var content: some View {
+        Spacer()
+        Bloom(size: 64, open: true)
+        VStack {
+            CapsLabel(text: "Your licence key", color: Color(Studio.serif))
+            MixedTitle(before: "File Florist", accent: "Pro", after: "",
+                       size: 28, localizesAccent: true, translated: false)
+                .multilineTextAlignment(.center)
+        }
+        .frame(minWidth: 220, idealWidth: 320, maxWidth: 360,
+               minHeight: 60, idealHeight: 90, maxHeight: 120,
+               alignment: .center)
+        VStack {
+            LicenceField()
+            BuyChoices()
+        }
+        .frame(minWidth: 300, idealWidth: 440, maxWidth: 520,
+               minHeight: 120, idealHeight: 220, maxHeight: 320,
+               alignment: .center)
+        HStack {
+            Button {
+                _model.welcomed = true
+                _model.practiseInTour()
+            } label: {
+                Label(_model.folders.first == PracticeFiles.folder(for: _model.profile)
+                      ? "Run the Demo Again" : "See It Work First",
+                      systemImage: "play.circle")
+            }
+            .buttonStyle(PillButtonStyle())
+            if !_model.history.isEmpty {
+                Button {
+                    _model.selection = .history
+                } label: {
+                    Label("Open History", systemImage: "arrow.uturn.backward")
+                }
+                .buttonStyle(PillButtonStyle())
+            }
+        }
+        Text("Enter the licence key from your receipt email to sort your own folders. Not bought yet? Watch it work on practice files first.")
+        Spacer()
+    }
+}
+
+/// The two ways to pay, at their prices.
+struct BuyChoices: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            buy(price: Pro.launchPrice, regular: Pro.price,
+                title: "File Florist", forWhom: "For you, on up to 2 Macs")
+            buy(price: Pro.familyPrice, regular: nil,
+                title: "File Florist Family", forWhom: "For a household, on up to 5 Macs")
+        }
+    }
+
+    private func buy(price: String, regular: String?, title: String, forWhom: String) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline)
+                Text(forWhom).font(.subheadline).foregroundStyle(.secondary)
+                Text("Once, for 1 Mac. No subscription.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(price).font(.title2).fontWeight(.semibold)
+                if let regular {
+                    Text(regular).font(.caption).strikethrough().foregroundStyle(.secondary)
+                }
+            }
+            Button("Buy") { NSWorkspace.shared.open(URL(string: "https://checkout.dodopayments.com/buy/pdt_0NrsZ6BsZKMaFW6f7Nb0L?quantity=1")!) }
+                .buttonStyle(PillButtonStyle(prominent: true, large: false))
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.gray.opacity(0.15)))
+    }
+}
+
+/// The field the licence key is pasted into, and what happens when it is.
+struct LicenceField: View {
+    @Environment(AppModel.self) private var _model
+    @State private var __key = ""
+    @State private var __problem: LicenceProblem?
+    @State private var __checking = false
+    @State private var __moving = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Enter your licence key, or buy File Florist.").font(.headline)
+            HStack {
+                SecureField("Paste the key from your receipt email", text: $__key)
+                    .textFieldStyle(.roundedBorder)
+                Button(__checking ? "Checking…" : "Unlock") {
+                    Task { await check() }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(__key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || __checking)
+            }
+            if let problem = __problem {
+                Text(problem.explanation).font(.callout).foregroundStyle(.red)
+            }
+            Text("(all sales are final, so try the demo first).")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func check() async {
+        __checking = true
+        __problem = nil
+        __problem = await _model.enterLicence(__key)
+        __checking = false
+    }
+}
+
+/// The pane in Settings that shows the licence state, and lets it move.
+struct ProPane: View {
+    @Environment(AppModel.self) private var _model
+    @State private var __moving = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let licence = _model.licence {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("File Florist Pro is on").font(.headline)
+                        Text("\(licence.name) · \(licence.edition.name)").foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(__moving ? "Moving…" : "Move to Another Mac…") {
+                        Task { await move() }
+                    }
+                    .disabled(__moving)
+                }
+            } else {
+                Text("Not unlocked yet").font(.headline)
+                Text("Without a key, File Florist runs as a demo on its practice folder. History and Undo always work.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(20)
+    }
+
+    private func move() async {
+        __moving = true
+        await _model.removeLicence()
+        __moving = false
+    }
+}
+
+
+/// The Pro upsell view, shown as a sheet when a Pro feature is touched.
 struct ProView: View {
     let offer: ProOffer
 
