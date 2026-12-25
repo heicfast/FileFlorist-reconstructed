@@ -118,7 +118,18 @@ jobs:
 
     - name: Stage the ORIGINAL app (licence-simulated)
       run: |
-        hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify -quiet
+        # mount with retry — hdiutil -quiet can return before the volume node
+        # exists, making the immediate cp race (run 51793167676 failed here)
+        for i in 1 2 3 4 5; do
+          hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify -quiet || true
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            [ -d "/Volumes/File Florist/File Florist.app" ] && break
+            sleep 1
+          done
+          [ -d "/Volumes/File Florist/File Florist.app" ] && break
+          sleep 2
+        done
+        [ -d "/Volumes/File Florist/File Florist.app" ] || { echo "DMG did not mount"; exit 1; }
         mkdir -p /tmp/origsim /tmp/origapp
         cp -R "/Volumes/File Florist/File Florist.app" /tmp/origsim/
         cp -R "/Volumes/File Florist/File Florist.app" /tmp/origapp/
