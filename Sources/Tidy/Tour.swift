@@ -97,3 +97,57 @@ struct KoiMark: View {
         VStack { }
     }
 }
+
+// MARK: - tourStop (the View extension that marks a tour stop)
+// Evidence: (extension in Tidy):SwiftUI.View.tourStop(_: Tidy.TourStop,
+// arrow: SwiftUI.Edge, when: Swift.Bool) -> some — used by the Sidebar foot
+// (AutoSortSwitch carries it), and TourMark/KoiMark (TidyApp.o pool).
+
+/// The little mark that flags a spot on the tour.
+/// Evidence: Tidy.TourMark (TidyApp.o pool, file-private) — the callout dot.
+struct TourMark: View {
+    let arrow: Edge
+
+    var body: some View {
+        Circle()
+            .fill(Studio.accent)
+            .frame(width: 8, height: 8)
+            .overlay(Circle().strokeBorder(Studio.card, lineWidth: 2))
+    }
+}
+
+extension View {
+    /// Flags this view as a stop on the first-run tour: while the tour is at
+    /// `stop` (and `when` holds), the view wears the mark with its arrow.
+    /// Evidence: tourStop(_:arrow:when:) -> some.
+    func tourStop(_ stop: TourStop, arrow: Edge, when: Bool = true) -> some View {
+        modifier(TourStopModifier(stop: stop, arrow: arrow, visible: when))
+    }
+}
+
+private struct TourStopModifier: ViewModifier {
+    @Environment(AppModel.self) private var _model
+    let stop: TourStop
+    let arrow: Edge
+    let visible: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: alignment) {
+                if _model.tour == stop && visible {
+                    TourMark(arrow: arrow)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .animation(Studio.bloom, value: _model.tour)
+    }
+
+    private var alignment: Alignment {
+        switch arrow {
+        case .top: .top
+        case .bottom: .bottom
+        case .leading: .leading
+        case .trailing: .trailing
+        }
+    }
+}

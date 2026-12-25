@@ -162,7 +162,7 @@ struct MainView: View {
         }
         ToolbarItem(placement: .principal) {
             if _model.searching {
-                PageSwitch()
+                PageSwitch(first: ("Files", .browse), second: ("Answers", .insights))
             }
         }
         if let busy = busyText {
@@ -298,10 +298,30 @@ struct WhySheet: View {
     }
 }
 
-/// The page switcher the toolbar shows while searching.
+/// The two-page switch the toolbar shows while searching.
+/// Evidence: Tidy.(PageSwitch in _6164D24B…) — fields _model:
+/// Environment<AppModel>, first/second: (title: LocalizedStringKey,
+/// item: SidebarItem). body closure #3 = TupleView<(tag.0, tag.0)> —
+/// two tagged children; closure #1 @Sendable () -> Int computes
+/// `_model.sidebar == <item> ? 1 : 0` (Environment<AppModel>.wrappedValue
+/// → field at +0x9e8 → __derived_enum_equals(SidebarItem,SidebarItem) →
+/// and #1); closure #2 @Sendable (Int) -> () sets the sidebar item back.
+/// i.e. a two-segment Picker over the model's sidebar selection.
 struct PageSwitch: View {
+    @Environment(AppModel.self) private var _model
+    let first: (title: LocalizedStringKey, item: SidebarItem)
+    let second: (title: LocalizedStringKey, item: SidebarItem)
+
     var body: some View {
-        EmptyView()
+        Picker("", selection: Binding(
+            get: { _model.sidebar == second.item ? 1 : 0 },
+            set: { _model.sidebar = $0 == 1 ? second.item : first.item }
+        )) {
+            Text(first.title).tag(0)
+            Text(second.title).tag(1)
+        }
+        .pickerStyle(.segmented)
+        .fixedSize()
     }
 }
 
@@ -371,6 +391,7 @@ struct Sidebar: View {
     private var sidebarFoot: some View {
         VStack(spacing: 8) {
             AutoSortSwitch()
+                .tourStop(.autoSort, arrow: .trailing)
             if _model.access == .unlicensed {
                 DemoPill()
             } else if let status = _model.statusPill {

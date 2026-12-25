@@ -310,7 +310,21 @@ extension AppModel {
     func explain(_ url: URL) { explaining = Explanation(id: UUID(), url: url, entry: nil, proposal: nil) }
     func lookCloser(in url: URL) { }
     func lookForDocuments(in url: URL) { }
-    func readRecentPaperwork() async { }
+    /// Re-read the paperwork of the files sorted most recently.
+    /// Evidence: AppModel.readRecentPaperwork() async (0x100357dbc; async
+    /// continuation TY0 0x100357f0c): iterates HistoryEntry arrays
+    /// (HistoryEntry copy/release witnesses, a URL-keyed dictionary via
+    /// _RawDictionaryStorage.find to deduplicate files), reads KeyDetails
+    /// for each, then calls AppModel.updateWidgets() (0x100356954) — the
+    /// widget timeline refresh after paperwork lands.
+    func readRecentPaperwork() async {
+        let recent = history.suffix(100)
+        var seen: Set<URL> = []
+        for entry in recent where seen.insert(entry.from).inserted {
+            _ = await details(for: entry.from)
+        }
+        updateWidgets()
+    }
     func learnFromYourChanges() { }
 
     // Cleanup
