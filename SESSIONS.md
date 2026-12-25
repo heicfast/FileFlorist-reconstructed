@@ -518,3 +518,64 @@ drive/compare stages for the first time with the tour overlay + sidebar;
 (2) FolderView pond refinement (PondView/PondTile/PondArt per session-15
 notes); (3) FileMapView stage 11 target; (4) TourStop modifier; (5) the
 ~70 unmapped-file backlog (113 .o vs our 43+75).
+
+## Session 16 (2026-12-25 night) — HistoryView deep-dive, toolchain + CI fixes
+- **CI fix 51826835032** (HEAD 1104e88): deleted the Tidy-local `HistoryEntry`
+  duplicate in HistoryView.swift (original has ONLY TidyCore.HistoryEntry, 201
+  refs; the stub shadowed it and fed OverviewView `String` instead of
+  `FileCategory`); `_ = await searchableItems()` in MainView.task.
+- **Toolchain rebuilt**: Swift 6.4.4 Ubuntu tar → /tmp/tcdl/toolchain-pkg,
+  swiftc at usr/bin (typecheck.sh + wmo_check.sh updated); libncurses6 deb
+  extracted to /tmp/lib for LD_LIBRARY_PATH.
+- **New tools**: deep_disas.py (disasm + GOT-stub resolution + cstring
+  annotation — fixed the `ldr x16, [x16, #imm]` split-on-comma bug),
+  range_disas.py (function-mapped range dump), file_evidence.py (demangled
+  symbol pool per regex), swiftui_tree.py.
+- **HistoryView.swift (file hash 7154C0AB) fully reconstructed from evidence**:
+  - InsightDetailView does NOT belong here (hash 86CF2238 = InsightsView.swift
+    — added there); the file owns HistoryView + BatchCard + HistoryRow only.
+  - Body trees from _symbolic witnesses (Group/empty VStack SeasonVignette +
+    MixedTitle + Text .frame .background(StudioCanvas) | ScrollView > LazyVStack
+    > HStack{title, Spacer, export Menu} + ForEach(BatchCard.transition)),
+    navigationTitle/Subtitle ('Every change File Florist made. Undo puts files
+    back where they were.'), toolbar Clear History/clear + Animation.default.
+  - Export menu: ForEach(periods){Button(period.title).help(...)}, Divider,
+    Label("Export Receipts…", "tablecells") — small-string decodes 'ta','bl',
+    'ec','el','ls' + "Clear History"/"clear" + "checkmark.circle.fill"/
+    "arrow.uturn.backward.circle.fill"/.font(.title2) state icon.
+  - relativeDate (0x1001805dc): formatted(.relative(presentation:.named,
+    units:.wide)) → prefix(1).uppercased() + dropFirst() — capitalize idiom.
+  - BatchCard: padding(EdgeInsets(all:16)) header, 3-way undo control
+    (Text.blurReplace | DottedRing+Text "Putting back…" | Button(Label
+    arrow.uturn.backward), all PillButtonStyle), ForEach(Divider.padding,
+    HistoryRow), optional expanded footer.
+  - HistoryRow: HStack{FileTile, undone? Text.lineLimit(hovering?100:12)
+    .truncationMode : 3-part, Spacer, optional pill.help("Put this file back
+    where it was, as …")}.onHover + parallel session's disassembly-exact
+    changed(from:to:undone:) smart-diff grafted in.
+  - **Strings verified against en/de.lproj** ("keys are the text" policy —
+    en.lproj is empty; de.lproj keys = source literals).
+- **TaxPack corrected**: namespace ENUM in TidyCore/Paperwork.swift (was a
+  struct in Codes.swift); `kinds: [FileCategory]` decoded from the
+  __DATA_CONST array at 0x100730b20 = [.invoice, .receipt, .bankStatement,
+  .taxDocument]; Period.title (Date.FormatStyle year/month symbols),
+  isMonth (cmp tag==2), contains(String).
+- **Thumbnails** → class (lock/images/waiting/failed/movedFrom/baked/plain/
+  baking + tile(for:dark:)); **FileTile** view added (url, size, @State
+  thumbnail, @State plain); AppModel.undo(HistoryEntry) added (orig symbol).
+- **File-map corrections for restructure**: DottedRing/FileTile/StudioCanvas/
+  PillButtonStyle/StudioCard/RollingNumber/MixedTitle/CapsLabel/FolderChip/
+  RevealText/GlyphReveal/Thumbnails/Appearance/Motion → SpendingView.swift;
+  WhySheet/PageSwitch → Island.swift; Season/SeasonVignette → SearchView.swift;
+  TourStop/TourOverlay/TourMark/TourCard/KoiMark → TidyApp.swift; ViewerOverlay
+  family → Updates.swift; BeforeAfter/StageLabel → FolderView.swift (BeforeAfter
+  body has GridRow+StageLabel+textField+GlyphReveal). Original Tidy = 21 files;
+  our Studio.swift/Pond.swift/Vortex.swift/Blossom.swift/Tour.swift/Viewer.swift/
+  Seasons.swift/Mark.swift/Dashboard.swift don't exist there.
+- Local: TidyCore 0/0; Tidy 4 Linux-only ActorIsolatedCall stub artifacts
+  (CommandBar onTapGesture — real SDK compiles). Pushed as 84761c1 (rebased on
+  parallel 5eb0c48: their AppModel/Codes/Paperwork kept, our HistoryView kept);
+  CI dispatched.
+- NEXT: watch run on 84761c1; FolderView (ScrollPosition/pond/before-after) +
+  FileMapView (stage 11) deep-dives; the 21-file restructure (move the
+  misplaced types); remaining ~50 target list from session-15 notes.
