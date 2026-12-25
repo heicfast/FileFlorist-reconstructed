@@ -12,7 +12,7 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
     - uses: actions/checkout@v4
 
@@ -59,25 +59,12 @@ jobs:
       if: always()
       run: |
         mkdir -p parity
-        # Per-object demangled symbol dumps for every app module
         for mod in Tidy TidyCore FloristWidgetFace FloristWidgets FloristBadges FloristReader; do
           find .build -path "*$mod.build*" -name '*.o' 2>/dev/null | while read o; do
-            nm -g "$o" 2>/dev/null | awk '{print $3}' | c++filt > /dev/null 2>&1
             nm "$o" 2>/dev/null | grep ' T \| t \| S \| s \| D \| d \| B \| b ' | awk '{print $NF}' | xcrun swift-demangle 2>/dev/null
           done | sort -u > "parity/$mod.symbols.txt"
           wc -l "parity/$mod.symbols.txt" || true
         done
-
-    - name: Package rebuilt binaries
-      if: success()
-      run: |
-        mkdir -p dist
-        for p in .build/debug .build/release; do
-          for prod in Tidy TidyCore.o FloristWidgetFace.o FloristWidgets.o FloristBadges.o FloristReader; do
-            [ -e "$p/$prod" ] && cp -R "$p/$prod" dist/ 2>/dev/null || true
-          done
-        done
-        ls -la dist/ || true
 
     - name: Assemble File Florist.app (original bundle layout)
       if: success()
@@ -90,60 +77,93 @@ jobs:
       run: ./scripts/bundle_dmg.sh dist dist/FileFlorist-1.0.0.dmg
 
     # ============================================================
-    # INSTALLABLE-BUILD VERIFICATION: install, launch, screenshots
+    # LICENCE SIMULATION HARNESS (redesigned)
+    #  - the rebuilt app is renamed for screenshot differentiation
+    #  - BOTH apps are patched to a local Ed25519 keypair + local server
+    #  - each app is walked through its screens with stills + video +
+    #    accessibility element dumps ("screen understanding")
     # ============================================================
-    - name: Install the rebuilt app
-      if: success()
-      run: |
-        rm -rf "/Applications/File Florist.app"
-        cp -R "dist/File Florist.app" "/Applications/"
-        echo "installed:"; ls -la "/Applications/File Florist.app/Contents/" | head
 
-    - name: Launch rebuilt app + capture UI screenshots
+    - name: Grant screen-recording + accessibility to the shell (best effort)
+      run: |
+        for svc in kTCCServiceScreenCapture kTCCServiceAccessibility; do
+          for client in /bin/bash /usr/bin/osascript; do
+            sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
+              "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier_type, indirect_object_identifier, flags, last_modified)
+               VALUES ('$svc','$client',1,2,0,1,0,'UNUSED',0,CAST(strftime('%s','now') AS INTEGER));" \
+              || echo "TCC grant failed for $svc/$client (continuing)"
+          done
+        done || true
+
+    - name: Start the local licence server (fake Dodo)
+      run: |
+        nohup python3 scripts/licence_sim/fake_dodo.py 8765 > /tmp/fake_dodo.log 2>&1 &
+        sleep 1
+        curl -s http://127.0.0.1:8765/health || echo "server not answering yet"
+
+    - name: Generate the simulation licence key (deterministic)
+      run: |
+        python3 scripts/licence_sim/make_keys.py --seed 6606666666666666666666666666666666666666666666666666666666666666 \
+          --name "Sim Tester" --email sim@test.local --edition pro \
+          --issued 2026-01-01T09:00:00Z > /tmp/licence_sim.json
+        python3 - << 'EOF'
+        import json
+        d = json.load(open('/tmp/licence_sim.json'))
+        open('/tmp/SIM_KEY', 'w').write(d['licence_key'])
+        open('/tmp/SIM_PUB', 'w').write(d['public_key_b64url'])
+        print('pubkey :', d['public_key_b64url'])
+        print('key    :', d['licence_key'][:64] + '…')
+        assert len(d['public_key_b64url']) == 43
+        EOF
+
+    - name: Stage the ORIGINAL app (licence-simulated)
+      run: |
+        hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify -quiet
+        mkdir -p /tmp/origsim /tmp/origapp
+        cp -R "/Volumes/File Florist/File Florist.app" /tmp/origsim/
+        cp -R "/Volumes/File Florist/File Florist.app" /tmp/origapp/
+        hdiutil detach "/Volumes/File Florist" -force -quiet || true
+        python3 scripts/licence_sim/patch_licence.py \
+          "/tmp/origsim/File Florist.app" "$(cat /tmp/SIM_PUB)" "http://127.0.0.1:8765"
+        codesign -f -s - --deep "/tmp/origsim/File Florist.app" 2>&1 | tail -2
+
+    - name: Stage the REBUILT app (renamed + licence-simulated)
+      run: |
+        mkdir -p /tmp/rebuiltsim
+        cp -R "dist/File Florist.app" "/tmp/rebuiltsim/File Florist Rebuilt.app"
+        PB=/usr/libexec/PlistBuddy; PL="/tmp/rebuiltsim/File Florist Rebuilt.app/Contents/Info.plist"
+        $PB -c "Set :CFBundleName File Florist Rebuilt" "$PL" 2>/dev/null || $PB -c "Add :CFBundleName string File Florist Rebuilt" "$PL"
+        $PB -c "Set :CFBundleDisplayName File Florist Rebuilt" "$PL" 2>/dev/null || $PB -c "Add :CFBundleDisplayName string File Florist Rebuilt" "$PL"
+        python3 scripts/licence_sim/patch_licence.py \
+          "/tmp/rebuiltsim/File Florist Rebuilt.app" "$(cat /tmp/SIM_PUB)" "http://127.0.0.1:8765"
+        codesign -f -s - --deep "/tmp/rebuiltsim/File Florist Rebuilt.app" 2>&1 | tail -2
+        ls /tmp/rebuiltsim/
+
+    - name: Install DMG windows (both installers, still compared)
       if: success()
       run: |
         mkdir -p screenshots
-        open "/Applications/File Florist.app"
-        sleep 12   # first launch: asset catalog + CoreML load
-        pgrep -fl "File Florist" | tee screenshots/rebuilt-process.txt || true
-        screencapture -x screenshots/rebuilt-app-ui-1.png || echo "screencapture failed"
-        sleep 4
-        screencapture -x screenshots/rebuilt-app-ui-2.png || true
-        screencapture -x -t jpg screenshots/rebuilt-desktop.jpg || true
-        # a second activation nudge: some first-launch windows need it
-        open -a "File Florist" || true
-        sleep 3
-        screencapture -x screenshots/rebuilt-app-ui-3.png || true
-        # window-list diagnostics WHILE the app is alive
-        cat > /tmp/winlist.swift <<'SWIFT'
-        import CoreGraphics
-        import Foundation
-        let opts = CGWindowListOption(arrayLiteral: .optionOnScreenOnly, .excludeDesktopElements)
-        guard let list = CGWindowListCopyWindowInfo(opts, kCGNullWindowID) as? [[String: Any]] else { exit(0) }
-        for w in list {
-            let owner = w[kCGWindowOwnerName as String] as? String ?? "?"
-            if owner.contains("File Florist") || owner.contains("Tidy") || owner.contains("Florist") {
-                let bounds = w[kCGWindowBounds as String] as? [String: Any] ?? [:]
-                let title = w[kCGWindowName as String] as? String ?? "-"
-                let layer = w[kCGWindowLayer as String] ?? "?"
-                print("WIN owner=\(owner) bounds=\(bounds) layer=\(layer) title=\(title)")
-            }
-        }
-        print("total on-screen windows: \(list.count)")
-        SWIFT
-        swift /tmp/winlist.swift 2>&1 | tee screenshots/window-list.txt || true
-        # smoke-test: process still alive after 20s = app is stable
-        sleep 4
-        if pgrep -f "/Applications/File Florist.app/Contents/MacOS/File Florist" >/dev/null; then
-          echo "SMOKE TEST PASS: rebuilt app running after 20s" | tee screenshots/smoke-test.txt
-        else
-          echo "SMOKE TEST FAIL: rebuilt app crashed within 20s" | tee screenshots/smoke-test.txt
-          ps aux | grep -i "File Florist" | grep -v grep || true
-        fi
-        osascript -e 'tell application "File Florist" to quit' 2>/dev/null || pkill -f "File Florist" || true
+        hdiutil attach dist/FileFlorist-1.0.0.dmg -noverify -quiet
         sleep 2
+        open "/Volumes/File Florist" 2>/dev/null || true
+        sleep 4
+        screencapture -x screenshots/rebuilt-dmg-window.png || true
+        hdiutil detach "/Volumes/File Florist" -force -quiet || true
 
-    - name: Collect macOS crash reports (if any)
+    - name: Drive the ORIGINAL app through its screens
+      run: |
+        chmod +x scripts/licence_sim/drive_app.sh
+        bash scripts/licence_sim/drive_app.sh \
+          "/tmp/origsim/File Florist.app" "File Florist" \
+          "screenshots/stages/original" "$(cat /tmp/SIM_KEY)" 40 || true
+
+    - name: Drive the REBUILT app through its screens
+      run: |
+        bash scripts/licence_sim/drive_app.sh \
+          "/tmp/rebuiltsim/File Florist Rebuilt.app" "File Florist Rebuilt" \
+          "screenshots/stages/rebuilt" "$(cat /tmp/SIM_KEY)" 40 || true
+
+    - name: Collect crash reports (if any)
       if: always()
       run: |
         mkdir -p screenshots/crashes
@@ -152,72 +172,24 @@ jobs:
             cp "$u/Library/Logs/DiagnosticReports/$r" screenshots/crashes/ 2>/dev/null || true
           done
         done
-        ls -la screenshots/crashes/ || true
-        cp screenshots/rebuilt-stdout.txt screenshots/crashes/ 2>/dev/null || true
+        cp /tmp/fake_dodo.log screenshots/ 2>/dev/null || true
+        cp /tmp/licence_sim.json screenshots/ 2>/dev/null || true
         ls screenshots/crashes/ | head -5 || true
 
-    - name: Mount ORIGINAL DMG + capture installer window
-      if: success()
-      run: |
-        hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify | tee /tmp/attach-orig.txt
-        sleep 3
-        open "/Volumes/File Florist" 2>/dev/null || open $(tail -1 /tmp/attach-orig.txt | awk '{print $NF}')
-        sleep 5
-        screencapture -x screenshots/original-dmg-window.png || echo "screencapture failed"
-        sleep 2
-        # extract the original app for the UI comparison + resource audit
-        mkdir -p /tmp/origapp
-        cp -R "/Volumes/File Florist/File Florist.app" /tmp/origapp/ 2>/dev/null || true
-        ls /tmp/origapp || true
-        osascript -e 'tell application "Finder" to close window "File Florist"' 2>/dev/null || true
-        hdiutil detach "/Volumes/File Florist" -force || true
-
-    - name: Mount REBUILT DMG + capture installer window
-      if: success()
-      run: |
-        hdiutil attach dist/FileFlorist-1.0.0.dmg -noverify | tee /tmp/attach-rebuilt.txt
-        sleep 3
-        open "/Volumes/File Florist" 2>/dev/null || open $(tail -1 /tmp/attach-rebuilt.txt | awk '{print $NF}')
-        sleep 5
-        screencapture -x screenshots/rebuilt-dmg-window.png || true
-        sleep 2
-        osascript -e 'tell application "Finder" to close window "File Florist"' 2>/dev/null || true
-        hdiutil detach "/Volumes/File Florist" -force || true
-
-    - name: Launch ORIGINAL app + capture UI screenshots
-      if: success()
-      run: |
-        if [ -d "/tmp/origapp/File Florist.app" ]; then
-          open -n "/tmp/origapp/File Florist.app" || "/tmp/origapp/File Florist.app/Contents/MacOS/File Florist" &
-          sleep 12
-          pgrep -fl "File Florist" | tee screenshots/original-process.txt || true
-          screencapture -x screenshots/original-app-ui-1.png || true
-          sleep 4
-          screencapture -x screenshots/original-app-ui-2.png || true
-          osascript -e 'tell application "File Florist" to quit' 2>/dev/null || pkill -f "File Florist" || true
-          sleep 2
-        else
-          echo "original app not extracted — skipping" | tee screenshots/original-skip.txt
-        fi
-
-    - name: Compare original vs rebuilt screenshots (pixel metrics)
+    - name: Compare stage screenshots (original vs rebuilt)
       if: always()
       run: |
-        mkdir -p verification
         ( python3 -m pip install --break-system-packages --quiet pillow 2>/dev/null || \
-          python3 -m pip install --user --quiet pillow 2>/dev/null || \
-          /opt/homebrew/bin/python3 -m pip install --quiet pillow 2>/dev/null || true )
-        PYOK=python3
-        python3 -c 'import PIL' 2>/dev/null || PYOK=/opt/homebrew/bin/python3
-        $PYOK .github/scripts/compare_screens.py screenshots verification || \
-          echo "comparison script failed (no PIL on runner)" | tee verification/compare-error.txt
+          python3 -m pip install --user --quiet pillow 2>/dev/null || true )
+        python3 .github/scripts/compare_stages.py screenshots/stages verification || \
+          echo "stage comparison failed" | tee verification/stage-compare-error.txt
 
     - name: Resource byte-parity audit (original app vs rebuilt app)
       if: success()
       run: |
-        bash .github/scripts/resource_audit.sh /tmp/origapp/File\ Florist.app "dist/File Florist.app" 2>&1 | tee verification/resource-parity.txt || true
+        bash .github/scripts/resource_audit.sh "/tmp/origapp/File Florist.app" "dist/File Florist.app" 2>&1 | tee verification/resource-parity.txt || true
 
-    - name: Upload screenshots
+    - name: Upload stage screenshots + videos + element dumps
       if: always()
       uses: actions/upload-artifact@v4
       with:
