@@ -257,6 +257,8 @@ struct PageSwitch: View {
 // SidebarIcon, StatusPill, CountPill, Bloom, PlumPetal)
 
 /// The folders and pages column.
+/// Evidence (FF_FILE_MAP file-mates: AutoSortSwitch, SidebarIcon, StatusPill,
+/// CountPill, Bloom): the sidebar leads with a bloom-titled house header.
 struct Sidebar: View {
     @Environment(AppModel.self) private var _model
 
@@ -265,7 +267,7 @@ struct Sidebar: View {
             Section {
                 ForEach(_model.folders, id: \.self) { folder in
                     Label(folder.lastPathComponent, systemImage: "folder")
-                        .tag(SidebarItem.folder)
+                        .tag(SidebarItem.folder(folder))
                 }
             }
             Section {
