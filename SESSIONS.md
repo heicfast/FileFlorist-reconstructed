@@ -201,3 +201,24 @@ MainView's page switch (9 pages) + PageSwitch real body; (3) StudioCanvas
 glow unit point + opacity(1.7) tail; (4) move Bloom/PlumPetal to MainView
 file (done), reorganize per file map (Payment→Sounds.swift etc.); (5)
 WelcomeView hello texts against ja.lproj/Localizable.strings keys.
+
+## Session 13 addendum: macOS-SDK error round + CI queue exhaustion
+Run 51719328288 (on 43e3ef9) gave REAL macOS-SDK errors (Linux stubs were more
+lenient). All fixed in 72ca94e: \\.reduceMotion→\\.accessibilityReduceMotion
+(key name only — field stays Environment<Bool>); MainView private var renamed
+to `page` (mangled AC4page33_6164D24B…); detail ZStack extracted (type-check
+time); ImportOffer(volume:files:) derived; PermissionsPage($access);
+@MainActor ask-functions; nudges(rules:); Locale.region?.identifier;
+CapsLabel color + MixedTitle size arg types. Local: 6/6 WMO OK again.
+Runs 51720640270 + 51723027931 (on 72ca94e) both CANCELLED by GitHub —
+macos-26 runner pool exhausted (recurring environmental issue). **Next
+session FIRST ACTION: dispatch mac-build.yml until a runner picks it up,
+download the build+screenshots artifact, and pixel-compare the onboarding
+against the original DMG's screenshot (focus: cream canvas gradient, Bloom
+plum petals, 'Drop to sort' pill, hello cards, footer dots).** Remaining
+known gaps: MainView.page 9-branch switch body (only skeleton: needs
+KeyPage/SearchView/FolderView/HistoryView/FileMapView/BrowserView/
+InsightsView/OverviewView/CleanupView branches), PageSwitch/WhySheet real
+bodies, StudioCanvas glow exact unit point + the opacity(1.7) tail call,
+file reorganization per FF_FILE_MAP (Payment→Sounds.swift, ViewerOverlay→
+Updates.swift etc.), WelcomeView hello texts vs ja.lproj keys.
