@@ -36,16 +36,7 @@ struct MainView: View {
             Sidebar()
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 280)
         } detail: {
-            ZStack {
-                StudioCanvas()
-                page
-                    .environment(\.textSize, _model.textSize)
-                    .id(pageKey)
-                    .zIndex(1)
-                    .transition(.opacity)
-            }
-            .animation(Studio.gentle, value: pageKey)
-            .onChange(of: pageKey, initial: true) { }
+            detail
             .toolbar {
                 ToolbarSpacer(.fixed) {
                     ToolbarItem {
@@ -131,8 +122,22 @@ struct MainView: View {
 
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
+    /// The detail column: canvas plus the current page.
+    private var detail: some View {
+        ZStack {
+            StudioCanvas()
+            page
+                .environment(\.textSize, _model.textSize)
+                .id(page)
+                .zIndex(1)
+                .transition(.opacity)
+        }
+        .animation(Studio.gentle, value: page)
+        .onChange(of: page, initial: true) { }
+    }
+
     /// The key the detail area swaps on.
-    private var pageKey: String {
+    private var page: String {
         if searching { return "search" }
         if locked { return "key" }
         return _model.sidebar.rawValue
@@ -149,7 +154,8 @@ struct MainView: View {
     }
 
     private var importOffer: ImportOffer? {
-        _model.importing != nil ? ImportOffer() : nil
+        guard let volume = _model.folders.first else { return nil }
+        return _model.importing != nil ? ImportOffer(volume: volume, files: []) : nil
     }
 
     /// What the glass pill in the toolbar says while work happens.
@@ -211,7 +217,7 @@ struct Sidebar: View {
 /// When a card lands, a little marker floats up (kept from reflection).
 struct PageArrival: View {
     let shown: Double
-    @Environment(\.reduceMotion) private var _reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
     @Environment(\.animationsOff) private var _animationsOff
 
     var body: some View {
@@ -230,7 +236,7 @@ struct PageArrival: View {
 struct Bloom: View {
     let size: CGFloat
     let open: Bool
-    @Environment(\.reduceMotion) private var _reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
     @Environment(\.animationsOff) private var _animationsOff
     @Environment(\.colorScheme) private var _colorScheme
 

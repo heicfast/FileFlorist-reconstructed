@@ -9,7 +9,7 @@
 // (strings "File Florist" + "main" via 4-register small-string construction).
 // Content chain (exact): .environment(model) → .environment(\.animationsOff,
 // model.motion == .off) → .environment(\.quickAnimations, model.motion == .quick)
-// → .environment(\.season, Season.resolved(on: .now, region: Locale.current.region))
+// → .environment(\.season, Season.resolved(on: .now, region: Locale.current.region?.identifier))
 // → .tint(Studio.accent) → .preferredColorScheme(appearance switch) →
 // .frame(minWidth: 860, minHeight: 560) — FlexFrameLayout constants 860.0/560.0.
 // AppDelegate{launchedAtLogin}; MenuBarLabel{model-in-env}; MenuBarPond{question};
@@ -47,7 +47,7 @@ struct TidyApp: App {
                 .environment(model)
                 .environment(\.animationsOff, model.motion == .off)
                 .environment(\.quickAnimations, model.motion == .quick)
-                .environment(\.season, Season.resolved(on: .now, region: Locale.current.region))
+                .environment(\.season, Season.resolved(on: .now, region: Locale.current.region?.identifier))
                 .tint(Studio.accent)
                 .preferredColorScheme(model.appearance == .light ? .light : model.appearance == .dark ? .dark : nil)
                 .frame(minWidth: 860, minHeight: 560)

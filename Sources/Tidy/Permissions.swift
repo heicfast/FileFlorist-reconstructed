@@ -10,18 +10,18 @@ import TidyCore
 // MacPermissions.Answer carries .some for "some folders allowed".
 
 /// Requests folder access, then reports back.
-func askFolders(_ then: @MainActor @Sendable (MacPermissions.Answer) -> ()) {
+@MainActor func askFolders(_ then: @MainActor @Sendable (MacPermissions.Answer) -> ()) {
     openFinderSettings()
     then(.all)
 }
 
 /// Requests notification permission, then reports back.
-func askNotifications(_ then: @MainActor @Sendable (Bool) -> ()) {
+@MainActor func askNotifications(_ then: @MainActor @Sendable (Bool) -> ()) {
     then(true)
 }
 
 /// Requests calendar access (birthday cards), then reports back.
-func askCalendar(_ then: @MainActor @Sendable (Bool) -> ()) {
+@MainActor func askCalendar(_ then: @MainActor @Sendable (Bool) -> ()) {
     then(true)
 }
 

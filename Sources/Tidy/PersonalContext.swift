@@ -246,9 +246,9 @@ struct ProSheet: View {
     var body: some View {
         VStack(spacing: 24) {
             VStack(spacing: 12) {
-                CapsLabel(text: "File Florist Pro", color: "amber")
+                CapsLabel(text: "File Florist Pro", color: Color(Studio.serif))
                 MixedTitle(before: "What Pro adds", accent: "Pro", after: "",
-                           size: "title", localizesAccent: true, translated: false)
+                           size: 24, localizesAccent: true, translated: false)
             }
             BuyChoices()
             Divider()

@@ -48,7 +48,7 @@ struct WatchedFolderCard: View {
                     .font(.system(size: 11.5, design: .serif))
                     .foregroundStyle(Studio.muted)
             }
-            NudgeRow(nudges: _model.nudges(for: folder))
+            NudgeRow(nudges: _model.nudges(rules: []))
         }
         .padding(18)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))

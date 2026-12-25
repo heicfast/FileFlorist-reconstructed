@@ -51,7 +51,7 @@ struct DetailsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            CapsLabel(text: "Details", color: "pink")
+            CapsLabel(text: "Details", color: Color(Studio.serif))
             if let details = __details {
                 row("Vendor", details.vendor)
                 row("Number", details.number)

@@ -181,12 +181,12 @@ struct PillButtonStyle: PrimitiveButtonStyle {
 
 /// A ring of dots that spins while work happens.
 /// Evidence: fields dots: Int, size: CGFloat, spinning: Bool,
-/// @Environment(\.reduceMotion).
+/// @Environment(\.accessibilityReduceMotion).
 struct DottedRing: View {
     let dots: Int
     let size: CGFloat
     let spinning: Bool
-    @Environment(\.reduceMotion) private var _reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
 
     var body: some View {
         ZStack {

@@ -29,7 +29,7 @@ struct WelcomeView: View {
                 Spacer()
                 switch page {
                 case 0: hello
-                case 1: PermissionsPage(access: access)
+                case 1: PermissionsPage(access: $access)
                 case 2: folders
                 default: howToSort
                 }
