@@ -317,11 +317,11 @@ struct KeyPage: View {
 ///   Spacer,
 ///   buttonStyle.0)                                 // the buy button
 /// >, plus a padding closure TupleView<(Bloom, Text)> — the launch-offer inset.
-/// The buy button opens the site's pricing page — the binary's only shop URLs
-/// are https://fileflorist.com and https://fileflorist.com/#pricing
-/// (__cstring 0x1006ca5a0/0x1006ca780); 'FFBuy' (small-string 0x10023d850)
-/// tags the action. NO checkout.dodopayments.com/buy URL exists — that was a
-/// fabrication; purchases route through the site.
+/// The buy button opens the FFBuyURL from Info.plist (the same plist-driven
+/// pattern as FFLicenceServer — plist: checkout.dodopayments.com/buy/
+/// pdt_0NrsZ6BsZKMaFW6f7Nb0L?quantity=1); the binary's own literals hold
+/// fileflorist.com and fileflorist.com/#pricing (0x1006ca5a0/0x1006ca780)
+/// as the fallback. 'FFBuy' (small-string 0x10023d850) tags the action.
 struct BuyChoices: View {
     var body: some View {
         (
@@ -345,7 +345,13 @@ struct BuyChoices: View {
         ,
         Spacer(),
         Button {
-            NSWorkspace.shared.open(URL(string: "https://fileflorist.com/#pricing")!)
+            /// The buy URL is Info.plist-driven, exactly like the licence
+            /// server (FFLicenceServer) — plist key FFBuyURL =
+            /// checkout.dodopayments.com/buy/pdt_…?quantity=1; the site's
+            /// pricing page is the fallback.
+            let buy = (Bundle.main.object(forInfoDictionaryKey: "FFBuyURL") as? String)
+                .flatMap(URL.init(string:)) ?? URL(string: "https://fileflorist.com/#pricing")!
+            NSWorkspace.shared.open(buy)
         } label: {
             Label("Buy", systemImage: "creditcard")
         }
