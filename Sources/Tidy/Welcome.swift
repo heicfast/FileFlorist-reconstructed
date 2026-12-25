@@ -161,17 +161,17 @@ struct WelcomeView: View {
 
 /// The choice of how to arrange files (welcome's last page).
 /// Evidence: type SortChoice shares WelcomeView's file discriminator.
+/// (The exact rows await the staged screenshots; SidebarItem cases were the
+/// wrong source — the original's SidebarItem has payloads, no allCases.)
 struct SortChoice: View {
     @Environment(AppModel.self) private var _model
 
     var body: some View {
         VStack(spacing: 12) {
-            ForEach(SidebarItem.allCases, id: \.self) { item in
-                Label(item.rawValue, systemImage: "tray.full")
-                    .padding(12)
-                    .frame(maxWidth: 360)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
-            }
+            Label(Pro.Feature.autoSort.title, systemImage: "wand.and.stars")
+                .padding(12)
+                .frame(maxWidth: 360)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
         }
     }
 }
