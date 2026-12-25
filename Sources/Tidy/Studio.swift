@@ -271,26 +271,85 @@ enum Motion: String, CaseIterable {
     case off
 }
 
-struct Thumbnails: Equatable {
-    var lock: NSLock
-    var images: String
-    var waiting: String
-    var failed: String
-    var movedFrom: String
-    var baked: String
-    var plain: String
-    var baking: DispatchQueue
-    init(lock: NSLock, images: String, waiting: String, failed: String, movedFrom: String, baked: String, plain: String, baking: DispatchQueue) {
-        self.lock = lock
-        self.images = images
-        self.waiting = waiting
-        self.failed = failed
-        self.movedFrom = movedFrom
-        self.baked = baked
-        self.plain = plain
-        self.baking = baking
+/// The shop's shared thumbnail cache.
+/// Evidence (field metadata): Thumbnails is a CLASS with lock: NSLock,
+/// images: [URL: NSImage], waiting: [URL: [CheckedContinuation<NSImage?,
+/// Never>]], failed: Set<URL>, movedFrom: [URL: URL], baked: [String: CGImage],
+/// plain: Set<URL>, baking: DispatchQueue; API: tile(for:dark:) async ->
+/// CGImage? and thumbnail(for:) async -> NSImage? (Tidy/SpendingView.swift).
+final class Thumbnails: Equatable {
+    private let lock = NSLock()
+    private var images: [URL: NSImage] = [:]
+    private var waiting: [URL: [CheckedContinuation<NSImage?, Never>]] = [:]
+    private var failed: Set<URL> = []
+    private var movedFrom: [URL: URL] = [:]
+    private var baked: [String: CGImage] = [:]
+    private var plain: Set<URL> = []
+    private let baking = DispatchQueue(label: "tidy.thumbnails")
+
+    static let shared = Thumbnails()
+    static func == (l: Thumbnails, r: Thumbnails) -> Bool { l === r }
+
+    /// The icon for a file, whatever the system says it looks like.
+    func thumbnail(for url: URL) async -> NSImage? {
+        lock.lock()
+        if let image = images[url] { lock.unlock(); return image }
+        if failed.contains(url) { lock.unlock(); return nil }
+        lock.unlock()
+        guard let image = await NSImage(byReferencing: url).tiffRepresentation.flatMap(NSBitmapImageRep(data:)) else {
+            lock.lock()
+            failed.insert(url)
+            lock.unlock()
+            return nil
+        }
+        lock.lock()
+        images[url] = image
+        lock.unlock()
+        return image
     }
-    static func == (l: Thumbnails, r: Thumbnails) -> Bool { true }
+
+    /// The rounded tile art a file's card shows.
+    func tile(for url: URL, dark: Bool) async -> CGImage? {
+        let key = "\(url.absoluteString)-\(dark)"
+        lock.lock()
+        if let image = baked[key] { lock.unlock(); return image }
+        lock.unlock()
+        guard let thumbnail = await thumbnail(for: url),
+              let tile = thumbnail.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        lock.lock()
+        baked[key] = tile
+        lock.unlock()
+        return tile
+    }
+}
+
+/// A file's rounded icon tile.
+/// Evidence: FileTile fields — url: URL, size: CGFloat, @State thumbnail:
+/// NSImage? (lazy), @State plain: Bool (Tidy/SpendingView.swift).
+struct FileTile: View {
+    let url: URL
+    let size: CGFloat
+    @State private var thumbnail: NSImage?
+    @State private var plain = false
+
+    var body: some View {
+        ZStack {
+            if let thumbnail {
+                Image(nsImage: thumbnail)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "doc")
+                    .font(.system(size: size * 0.5))
+                    .foregroundStyle(Studio.muted)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size / 4.6, style: .continuous))
+        .task {
+            thumbnail = await Thumbnails.shared.thumbnail(for: url)
+        }
+    }
 }
 
 
