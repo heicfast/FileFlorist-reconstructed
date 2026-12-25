@@ -381,41 +381,103 @@ struct MacPermissions: Equatable {
 }
 
 /// The welcome's permissions page.
+/// Evidence (closure #1 of PermissionsPage.body.getter, hash D10FBF4EC236157AA3E43F557267C36B):
+/// VStack<(VStack<(CapsLabel, MixedTitle, fixedSize)>,
+///         VStack<(PermissionRow ×4)>,
+///         VStack<(CapsLabel, PermissionRow)>)>
+/// — four rows in the first group (folders, notifications, Finder rename,
+/// calendar/contacts), then a second headed group (Apple Intelligence).
+/// PermissionRow fields (reflection): symbol, title, detail, answer: Answer,
+/// note: String?, steps: [String]?, busy: String, allowed: String, ask: String,
+/// onAsk: () -> () — a richer row than the old stub (states beyond allowed).
+/// Strings: "macOS keeps these private until you say so. Allow what you'd
+/// like; any of it can be changed later in System Settings."; folders detail
+/// "%@, so File Florist can read the loose files there and sort them. macOS
+/// asks once for each."; calendar "Not allowed. You can change that in System
+/// Settings." (opens x-apple.systempreferences:com.apple.preference.security?
+/// Privacy_Calendars); Finder "Right-click files in Finder and choose Rename
+/// with File Florist. Files it sorted wear a small blossom."
+/// (cursorarrow.click.2, "Under Extensions, click ⓘ beside File Florist.");
+/// notifications "A short note when new files are sorted as they arrive, with
+/// what each one became."; Apple Intelligence rows: on "Press Turn On…, and
+/// System Settings opens Apple Intelligence & Siri." / "Switch on Apple
+/// Intelligence. Its model then downloads: that takes a while, and needs
+/// several gigabytes free." / "No switch? Set your Mac and Siri to the same
+/// language, one Apple Intelligence supports." / "Its model is downloading.
+/// The tick appears once it's ready." / "Apple Intelligence isn't available
+/// right now. File Florist uses its own rules until it is." / "This Mac can't
+/// run Apple Intelligence. File Florist names your files with its own rules
+/// instead."
 struct PermissionsPage: View {
     @Binding var access: MacPermissions
     @Environment(AppModel.self) private var _model
 
     var body: some View {
         VStack(spacing: 18) {
-            MixedTitle(before: "A few keys, ", accent: "first", after: "", size: 24,
-                       localizesAccent: true, translated: true)
-            Text("File Florist needs to see the folders it arranges.")
-                .font(.system(size: 12.5, design: .serif))
-                .foregroundStyle(Studio.muted)
             VStack(spacing: 10) {
-                PermissionRow(icon: "folder",
-                              title: "Folders",
-                              detail: "Watch the folders you choose.",
-                              granted: access.folders != .none) {
+                CapsLabel(text: "A FEW KEYS, FIRST", color: Color(Studio.muted))
+                MixedTitle(before: "A few keys, ", accent: "first", after: "", size: 24,
+                           localizesAccent: true, translated: true)
+                Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
+                    .font(.system(size: 12.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 420)
+            }
+            VStack(spacing: 10) {
+                PermissionRow(symbol: "folder",
+                              title: "Your folders",
+                              detail: "%@, so File Florist can read the loose files there and sort them. macOS asks once for each.",
+                              answer: access.folders,
+                              note: nil, steps: nil,
+                              busy: "Asking…",
+                              allowed: "Allowed", ask: "Ask") {
                     askFolders { answer in
                         access.folders = answer
                     }
                 }
-                PermissionRow(icon: "bell",
-                              title: "Notifications",
-                              detail: "Tell you when a bundle is tied.",
-                              granted: access.notifications) {
+                PermissionRow(symbol: "bell",
+                              title: "A short note",
+                              detail: "A short note when new files are sorted as they arrive, with what each one became.",
+                              answer: access.notifications ? .all : .none,
+                              note: nil, steps: nil,
+                              busy: "Asking…",
+                              allowed: "Allowed", ask: "Ask") {
                     askNotifications { granted in
                         access.notifications = granted
                     }
                 }
-                PermissionRow(icon: "calendar",
-                              title: "Birthdays",
-                              detail: "Remember cards for people you know.",
-                              granted: access.calendar) {
+                PermissionRow(symbol: "cursorarrow.click.2",
+                              title: "Rename in Finder",
+                              detail: "Right-click files in Finder and choose Rename with File Florist. Files it sorted wear a small blossom.",
+                              answer: .none,
+                              note: "Under Extensions, click ⓘ beside File Florist.",
+                              steps: ["Switch on its Finder extension, then open a new Finder window."],
+                              busy: "Opening…",
+                              allowed: "On", ask: "Open Settings…") {
+                }
+                PermissionRow(symbol: "calendar",
+                              title: "Calendar and Contacts",
+                              detail: "Names photos after the day, like “Sam & Aisha’s wedding” or a birthday. Read on this Mac while sorting, never kept.",
+                              answer: access.calendar ? .all : .none,
+                              note: nil, steps: nil,
+                              busy: "Asking…",
+                              allowed: "Allowed", ask: "Ask") {
                     askCalendar { granted in
                         access.calendar = granted
                     }
+                }
+            }
+            VStack(spacing: 10) {
+                CapsLabel(text: "APPLE INTELLIGENCE", color: Color(Studio.muted))
+                PermissionRow(symbol: "apple.intelligence",
+                              title: "Apple Intelligence",
+                              detail: "Switch on Apple Intelligence. Its model then downloads: that takes a while, and needs several gigabytes free.",
+                              answer: .none,
+                              note: "No switch? Set your Mac and Siri to the same language, one Apple Intelligence supports.",
+                              steps: nil,
+                              busy: "Opening…",
+                              allowed: "On", ask: "Press Turn On…") {
                 }
             }
         }
@@ -423,16 +485,23 @@ struct PermissionsPage: View {
 }
 
 /// One permission's row on the page.
+/// Evidence fields: symbol, title, detail, answer, note: String?, steps:
+/// [String]?, busy: String, allowed: String, ask: String, onAsk: () -> ().
 struct PermissionRow: View {
-    let icon: String
+    let symbol: String
     let title: String
     let detail: String
-    let granted: Bool
-    let action: () -> Void
+    let answer: MacPermissions.Answer
+    let note: String?
+    let steps: [String]?
+    let busy: String
+    let allowed: String
+    let ask: String
+    let onAsk: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
+            Image(systemName: symbol)
                 .font(.system(size: 15))
                 .foregroundStyle(Studio.serif)
                 .frame(width: 22)
@@ -443,13 +512,27 @@ struct PermissionRow: View {
                 Text(detail)
                     .font(.system(size: 11, design: .serif))
                     .foregroundStyle(Studio.muted)
+                if let note {
+                    Text(note)
+                        .font(.system(size: 11, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                }
+                ForEach(steps ?? [], id: \.self) { step in
+                    Text(step)
+                        .font(.system(size: 11, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                }
             }
             Spacer()
-            if granted {
+            switch answer {
+            case .all:
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(Studio.done)
-            } else {
-                Button("Allow", action: action)
+            case .some:
+                Image(systemName: "checkmark.circle")
+                    .foregroundStyle(Studio.done)
+            case .none:
+                Button(ask, action: onAsk)
                     .buttonStyle(PillButtonStyle())
             }
         }
