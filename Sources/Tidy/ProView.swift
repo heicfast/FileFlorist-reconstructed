@@ -360,8 +360,11 @@ struct LicenceField: View {
     @State private var moving = false
 
     var body: some View {
+        // Evidence: placeholder string "Paste the key from your receipt email"
+        // (de.lproj key, line 95); the trailing-space "Unlock " button label is
+        // a distinct strings key (line 57) from the Settings "Unlock" (507).
         HStack {
-            SecureField("Your licence key", text: $key)
+            SecureField("Paste the key from your receipt email", text: $key)
                 .onSubmit(of: .text) {
                     Task { await unlock() }
                 }

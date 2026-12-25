@@ -3,6 +3,18 @@
 # video, and accessibility element dumps (screen "understanding"), best-effort
 # at every step: nothing here may fail the build.
 #
+# Session-15 redesign. The green-run 51771444081 evidence showed:
+#   • the Focus/TCC permission panel floats ABOVE the app but keystrokes go to
+#     the app anyway (Return/Escape did not dismiss it; it only cleared around
+#     the first AX interaction) — so we now dismiss dialogs FIRST, explicitly,
+#     by clicking "Don't Allow"/"Not Now" on every process that has one;
+#   • the key entry via `set value of AXTextField` + Return works (the original
+#     unlocked locally — the FF1 founder path never calls the server);
+#   • while LOCKED, Return does nothing on the hello page (Begin is disabled),
+#     so the order must be: dismiss dialogs → enter key → unlock → THEN walk
+#     the four onboarding pages with Return → Start Sorting lands on the main
+#     window → exercise the sidebar.
+#
 # Usage: drive_app.sh <app-bundle-path> <process-name> <stage-prefix> <licence-key> [video-secs]
 set -u
 APP="${1:?app path}"
@@ -32,50 +44,119 @@ type_text() {  # type_text <string>
   osascript -e "tell application \"System Events\" to keystroke \"$1\"" 2>/dev/null || true
 }
 
+# Dismiss any system permission panel (Focus sharing, notifications, folders…)
+# by clicking its negative button wherever it lives. Best-effort, retried:
+# these panels can appear a few seconds after launch.
+dismiss_panels() {
+  cat > /tmp/dismiss_panels.applescript <<AS
+on dismissFor(procName)
+  tell application "System Events"
+    try
+      tell process procName
+        repeat with w in (every window)
+          try
+            repeat with b in {(every button of w), (every button of every UI element of w)}
+              repeat with candidate in b
+                try
+                  set t to (title of candidate) as text
+                  if t is "Don’t Allow" or t is "Don't Allow" or t is "Not Now" or t is "Deny" or t is "Cancel" then
+                    click candidate
+                    return "clicked " & t & " in " & procName
+                  end if
+                end try
+              end repeat
+            end repeat
+          end try
+        end repeat
+      end tell
+    end try
+  end tell
+  return ""
+end dismissFor
+
+set hits to {}
+repeat with p in {"$PROC", "File Florist", "File Florist Rebuilt", "UserNotificationCenter", "CoreNotificationsUI", "Notification Center", "SystemUIServer", "Dock"}
+  set h to my dismissFor(p)
+  if h is not "" then set end of hits to h
+end repeat
+return (count of hits) & " dismissed"
+AS
+  for attempt in 1 2 3 4 5; do
+    local r
+    r=$(osascript /tmp/dismiss_panels.applescript 2>&1 | tr -d '\r' | head -2 | tr '\n' ' ')
+    log "dismiss attempt $attempt: $r"
+    case "$r" in
+      *"dismissed"*) ;;
+    esac
+    sleep 2
+  done
+}
+
+# Dump the AX tree of the app's windows (screen understanding). Errors are
+# logged into the dump itself so failures are diagnosable in the artifacts.
 dump_tree() {  # dump_tree <stage-name>
   cat > /tmp/dump_tree.applescript <<AS
-on dumpEl(el, depth)
+with timeout of 25 seconds
   tell application "System Events"
     set out to ""
-    repeat with e in el
-      try
-        set r to (role of e) as text
-        set tt to ""
-        try
-          set tt to (title of e) as text
-        end try
-        set d to ""
-        try
-          set d to (description of e) as text
-        end try
-        set v to ""
-        try
-          set v to (value of e) as text
-        end try
-        set pad to ""
-        repeat depth times
-          set pad to pad & "  "
+    try
+      tell process "$PROC"
+        set wc to count of every window
+        set out to "process $PROC: " & wc & " window(s)" & linefeed
+        repeat with w in (every window)
+          try
+            set out to out & "-- window: " & ((name of w) as text) & linefeed
+          on error errMsg
+            set out to out & "-- window (unnamed)" & linefeed
+          end try
+          try
+            repeat with e in (UI elements of w)
+              try
+                set r to (role of e) as text
+                set tt to ""
+                try
+                  set tt to (title of e) as text
+                end try
+                set d to ""
+                try
+                  set d to (description of e) as text
+                end try
+                set v to ""
+                try
+                  set v to (value of e) as text
+                end try
+                set out to out & "  " & r & " | " & tt & " | " & d & " | " & v & linefeed
+                try
+                  repeat with c in (UI elements of e)
+                    try
+                      set r2 to (role of c) as text
+                      set t2 to ""
+                      try
+                        set t2 to (title of c) as text
+                      end try
+                      set v2 to ""
+                      try
+                        set v2 to (value of c) as text
+                      end try
+                      set out to out & "    " & r2 & " | " & t2 & " | " & v2 & linefeed
+                    end try
+                  end repeat
+                end try
+              end try
+            end repeat
+          on error errMsg
+            set out to out & "  (elements error: " & errMsg & ")" & linefeed
+          end try
         end repeat
-        set out to out & pad & r & " | " & tt & " | " & d & " | " & v & linefeed
-        try
-          set out to out & dumpEl(UI elements of e, depth + 1)
-        end try
-      end try
-    end repeat
-    return out
+      end tell
+    on error outerErr
+      set out to "(dump error for $PROC: " & outerErr & ")"
+    end try
   end tell
-end dumpEl
-
-tell application "System Events"
-  try
-    tell process "$PROC"
-      return dumpEl(UI elements of window 1, 0)
-    end tell
-  end try
-end tell
-return "(no window found for $PROC)"
+  return out
+end timeout
 AS
-  osascript /tmp/dump_tree.applescript 2>/dev/null | head -250 > "$PREFIX-$1-elements.txt" || true
+  { osascript /tmp/dump_tree.applescript 2>&1 || true; } | head -400 > "$PREFIX-$1-elements.txt"
   log "dumped elements $1 ($(wc -l < "$PREFIX-$1-elements.txt" | tr -d ' ') lines)"
 }
 
@@ -91,89 +172,83 @@ sleep 9
 capture "01-first-window"
 dump_tree "01-first-window"
 
-# 2. walk the onboarding pages (Begin/Continue carry keyboard shortcuts;
-#    Return advances; Escape dismisses any system permission dialog)
-for i in 2 3 4 5; do
-  press 36 1              # Return
-  capture "0${i}-onboarding"
-  dump_tree "0${i}-onboarding"
-done
-# a system Focus/permissions alert may be frontmost — dismiss, then look again
-press 53 1                # Escape
+# 2. clear the permission panels, then look again
+dismiss_panels
 sleep 1
-capture "06-after-alerts"
-dump_tree "06-after-alerts"
+capture "02-dialogs-cleared"
+dump_tree "02-dialogs-cleared"
 
-# 3. the licence page: focus the key field and enter the key
+# 3. the licence page: focus the key field, enter the key, unlock
 if [ -n "$KEY" ]; then
-  # SwiftUI SecureField via System Events: focus + set value, then keystroke
   cat > /tmp/fill_key.applescript <<AS
 tell application "System Events"
   tell process "$PROC"
-    set w to window 1
     set did to false
-    repeat with f in (every UI element of w)
-      try
-        set r to (role of f) as text
-        if r is "AXTextField" or r is "AXSecureTextField" then
+    repeat with w in (every window)
+      if not did then
+        repeat with f in (every UI element of w)
           try
-            set focused of f to true
+            set r to (role of f) as text
+            if r is "AXTextField" or r is "AXSecureTextField" then
+              try
+                set focused of f to true
+              end try
+              try
+                set value of f to "$KEY"
+                set did to true
+              end try
+            end if
           end try
-          try
-            set value of f to "$KEY"
-            set did to true
-          end try
-        end if
-      end try
-    end repeat
-    -- search one level deeper too (groups)
-    if not did then
-      repeat with g in (every UI element of w)
-        try
-          repeat with f in (every UI element of g)
+        end repeat
+        if not did then
+          repeat with g in (every UI element of w)
             try
-              set r to (role of f) as text
-              if r is "AXTextField" or r is "AXSecureTextField" then
+              repeat with f in (every UI element of g)
                 try
-                  set focused of f to true
+                  set r to (role of f) as text
+                  if r is "AXTextField" or r is "AXSecureTextField" then
+                    try
+                      set focused of f to true
+                    end try
+                    try
+                      set value of f to "$KEY"
+                      set did to true
+                    end try
+                  end if
                 end try
-                try
-                  set value of f to "$KEY"
-                  set did to true
-                end try
-              end if
+              end repeat
             end try
           end repeat
-        end try
-      end repeat
-    end if
+        end if
+      end if
+    end repeat
   end tell
 end tell
 AS
-  osascript /tmp/fill_key.applescript 2>/dev/null || true
+  osascript /tmp/fill_key.applescript 2>&1 | head -1 | sed 's/^/fill: /' | tee -a "$OUT/drive.log" >/dev/null
   sleep 1
-  # fallback: tab into the field, then type the key by hand
-  press 48 3              # Tab x3
-  type_text "$KEY"
-  sleep 1
-  capture "07-key-entered"
-  press 36 1              # Return = Unlock
+  capture "03-key-entered"
+  dump_tree "03-key-entered"
+  press 36 1              # Return = Unlock (the field's onSubmit)
   sleep 5
-  capture "08-after-unlock"
-  dump_tree "08-after-unlock"
-  sleep 4
-  capture "09-unlocked-later"
-  dump_tree "09-unlocked-later"
+  capture "04-after-unlock"
+  dump_tree "04-after-unlock"
 fi
 
-# 4. a taste of real use: move around the sidebar
-press 125 2               # Down arrow x2
-sleep 2
-capture "10-browse"
-press 126 2               # back up
-sleep 1
+# 4. walk the onboarding pages (Return = Begin/Next/Start Sorting; the key
+#    page's Begin is enabled once unlocked) — pages: hello → permissions →
+#    folders → how to sort → main window
+press 36 1; sleep 1.5; capture "05-page-permissions"; dump_tree "05-page-permissions"
+press 36 1; sleep 1.5; capture "06-page-folders";     dump_tree "06-page-folders"
+press 36 1; sleep 1.5; capture "07-page-sorting";    dump_tree "07-page-sorting"
+press 36 1; sleep 4;   capture "08-main-window";     dump_tree "08-main-window"
 
-# 5. quit cleanly
+# 5. a taste of real use: move around the sidebar
+press 125 1; sleep 2; capture "09-browse-down"; dump_tree "09-browse-down"
+press 125 1; sleep 2; capture "10-browse-more"; dump_tree "10-browse-more"
+press 126 2; sleep 1
+
+# 6. quit cleanly
 osascript -e "tell application \"$PROC\" to quit" 2>/dev/null || pkill -f "File Florist" 2>/dev/null || true
 sleep 2
 

@@ -66,6 +66,47 @@ struct MainView: View {
         } isTargeted: { entering in
             dropping = entering
         }
+        // Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
+        // an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
+        // content wrapped .transition(.opacity).zIndex(20):
+        //   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
+        .overlay {
+            if !_model.welcomed {
+                WelcomeView()
+                    .transition(.opacity)
+                    .zIndex(20)
+            }
+        }
+        // Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
+        // on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
+        // .transition(.opacity).zIndex(10).
+        .overlay {
+            if let previewing = _model.previewing {
+                ViewerOverlay(shown: previewing)
+                    .transition(.opacity)
+                    .zIndex(10)
+            }
+        }
+        // Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
+        // commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
+        // (Color.ignoresSafeArea.onTapGesture) and the padded bar:
+        //   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
+        //     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
+        .overlay {
+            if _model.commandBarShown {
+                ZStack {
+                    Color.clear
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            _model.commandBarShown = false
+                        }
+                    CommandBar()
+                        .padding(.vertical, 8)
+                        .transition(.opacity)
+                }
+                .transition(.opacity)
+            }
+        }
         .overlay {
             if dropping {
                 ZStack {
@@ -133,12 +174,15 @@ struct MainView: View {
     }
 
     /// The detail column: canvas plus the current page.
+    /// Evidence: the ZStack's second child chains (outermost first, from the
+    /// 0x1001cb49c mangling) transition → zIndex → id → environment → page,
+    /// so the source order is environment, id, zIndex, transition.
     private var detail: some View {
         ZStack {
             StudioCanvas()
             page
-                .id(pageKey)
                 .environment(\.textSize, _model.textSize)
+                .id(pageKey)
                 .zIndex(1)
                 .transition(.opacity)
         }

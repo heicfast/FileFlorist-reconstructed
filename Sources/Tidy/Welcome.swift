@@ -2,15 +2,42 @@ import SwiftUI
 import TidyCore
 
 // Tidy/Welcome.swift — the first visit: hello, permissions, folders, sorting.
-// Evidence: WelcomeView fields (reflection) = @Environment(AppModel) _model,
-// @State page: Int, chosen: [URL: Bool], extra: [URL], automatic: Bool,
-// loose: [URL: Int], access: MacPermissions. File-mates (discriminator
-// 322300D2B320A9128071EE61F9C1CD00): SortChoice, Folder… .
-// hello page (prior decode): Bloom + VStack(CapsLabel, MixedTitle) +
-// studioCard rows with point icons doc.text.magnifyingglass,
-// character.cursor.ibeam, lock, sparkle; MixedTitle "Your files, " +
-// "arranged"; footer = Back + page dots + "See It Work First" (play.circle)
-// + Begin (PillButtonStyle + keyboardShortcut).
+// Evidence (session 15, getters + closures decoded from the original):
+//   • body (0x100345e38): ZStack { StudioCanvas; VStack { page.id(…)
+//     .transition(.opacity).frame(minWidth:idealWidth:maxWidth:minHeight:
+//     idealHeight:maxHeight:alignment:){ Group{ switch page } }; Spacer();
+//     footer }.padding(…).padding(…) } — the page Group wears BOTH an .id and
+//     a .frame with all nine parameters.
+//   • hello (0x100347130): TupleView<(Bloom, VStack<(CapsLabel, MixedTitle)>,
+//     studioCard{ padding(18){ VStack{ point ×4 } } },
+//     studioCard{ frame(9-param){ padding{ HStack/(VStack){(LicenceField,
+//     footnote Text + plain Button “Buy File Florist”) } } } }?)> — the LAST
+//     child is Optional: the licence card only exists while locked (VLM ground
+//     truth: it disappears the moment the key unlocks).
+//   • point(_:_:_:small:) (0x10034fc80): HStack(alignment: .top, spacing: 14)
+//     { Image(systemName:).font(…).foregroundStyle(Color).frame(width: 20);
+//     VStack(alignment: .leading, spacing: 3) { Text(title); Text(desc)
+//     .fixedSize(horizontal: false, vertical: true) } } — per-point constants
+//     (spacing 14 / frame 20 / spacing 3) ×4 at 0x100347f54–0x10034887c.
+//   • footer (0x10034e0bc): TupleView<( Back Button<Text>+Pill?, Spacer,
+//     HStack{ForEach(0..<N){Circle+Color.frame}}, See-It-Work Button<Label>+Pill?,
+//     advance Button{HStack{(label, Bloom?)}}.buttonStyle(Pill)
+//     .keyboardShortcut(.defaultAction).disabled(…) )> — dots 6/8pt (0x10034f1e8),
+//     the advance button carries an OPTIONAL Bloom and the small-pill vertical
+//     padding is 7 (0x10034e3d8).
+//   • Strings (de.lproj keys, in file order): “Welcome to File Florist”,
+//     “Your files, ” + “arranged”, the four feature titles/descriptions,
+//     “1 of 2”, “Which folders \nneed care?”, “2 of 2”, “How should it \nsort?”,
+//     “Ask me first”, “Sort as files arrive”, “Good to know”,
+//     “Find any file by what it is”, “Smart Rename in Finder”, “Begin”, “Next”,
+//     “Start Sorting”, “See It Work First”, “Your licence key”, “It's in your
+//     receipt email. Not bought yet?”, “Buy File Florist”, “(all sales are
+//     final, so try the demo first).”, “Paste the key from your receipt email”.
+// VLM pixel ground truth (green run 51771444081): cream canvas, gold Bloom,
+// eyebrow + big serif headline, ONE white card with the 4 feature rows
+// (gold icon left, bold title + serif gray description right), the licence
+// card below it while locked, footer = dots(1 of 4 active) + “See It Work
+// First” (locked only) + Begin (muted while locked, ink pill once unlocked).
 struct WelcomeView: View {
     @Environment(AppModel.self) private var _model
     @State private var page = 0
@@ -26,67 +53,108 @@ struct WelcomeView: View {
         ZStack {
             StudioCanvas()
             VStack(spacing: 0) {
-                Spacer()
                 switch page {
                 case 0: hello
                 case 1: PermissionsPage(access: $access)
                 case 2: folders
                 default: howToSort
                 }
+                .frame(minWidth: 680, idealWidth: 720, maxWidth: 760,
+                       minHeight: 460, idealHeight: 500, maxHeight: 540,
+                       alignment: .center)
+                .transition(.opacity)
+                .id(page)
                 Spacer()
                 footer
             }
-            .padding(24)
+            .padding(.horizontal, 48)
+            .padding(56)
         }
-        .frame(minWidth: 680, minHeight: 520)
     }
 
     // MARK: page one — the hello
 
+    /// Evidence: TupleView<(Bloom, VStack<(CapsLabel, MixedTitle)>,
+    /// feature card, licence card?)>; Bloom sized 40 (0x100347980),
+    /// MixedTitle 30pt (0x1003512b4), card paddings 18 (0x100346764/85c).
     private var hello: some View {
-        VStack(spacing: 28) {
-            Bloom(size: 56, open: true)
+        VStack(spacing: 22) {
+            Bloom(size: 40, open: true)
             VStack(spacing: 10) {
-                CapsLabel(text: "FILE FLORIST", color: .init(Studio.muted))
+                CapsLabel(text: "Welcome to File Florist", color: Studio.muted)
                 MixedTitle(before: "Your files, ", accent: "arranged", after: "", size: 30,
                            localizesAccent: true, translated: true)
             }
-            VStack(spacing: 14) {
-                StudioCard(radius: 14, highlighted: false) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        point("doc.text.magnifyingglass", small: false)
-                        point("character.cursor.ibeam", small: false)
-                    }
-                }
-                StudioCard(radius: 14, highlighted: false) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        point("lock", small: false)
-                        point("sparkle", small: false)
-                    }
+            StudioCard(radius: 14, highlighted: false) {
+                VStack(spacing: 14) {
+                    point("doc.text.magnifyingglass",
+                          "It reads what's inside",
+                          "The words in a PDF, what a photo shows, what's said in a recording.",
+                          small: false)
+                    point("character.cursor.ibeam",
+                          "It names and sorts",
+                          "“IMG_4410.HEIC” becomes “Birthday dinner 2026-03-14”, filed with the rest of that day.",
+                          small: false)
+                    point("lock",
+                          "It all happens on this Mac",
+                          "Nothing is uploaded, ever. Every change can be undone, file by file.",
+                          small: false)
+                    point("sparkle",
+                          "It tells you softly",
+                          "A drop of sound when a sort is done, and a gold glow at the notch for anything sorted while you were away.",
+                          small: false)
                 }
             }
+            if locked {
+                licenceCard
+            }
+        }
+    }
+
+    /// The licence card on the hello page (the Optional child of the hello
+    /// tuple). Ground truth: CapsLabel, the key field with its Unlock button,
+    /// then the receipt footnote with the Buy link.
+    private var licenceCard: some View {
+        StudioCard(radius: 14, highlighted: false) {
+            VStack(alignment: .leading, spacing: 8) {
+                CapsLabel(text: "Your licence key", color: Studio.muted)
+                LicenceField()
+                HStack(spacing: 0) {
+                    Text("It's in your receipt email. Not bought yet? ")
+                    Button("Buy File Florist") {
+                        NSWorkspace.shared.open(URL(string: "https://fileflorist.com/#pricing")!)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Studio.accentText)
+                    Text("(all sales are final, so try the demo first).")
+                }
+                .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: 520, alignment: .leading)
         }
     }
 
     /// One feature row of the hello card.
-    private func point(_ icon: String, small: Bool) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+    /// Evidence: point(_:_:_:small:) — HStack(alignment: .top, spacing: 14)
+    /// { icon (font + foregroundStyle + frame(width: 20));
+    /// VStack(alignment: .leading, spacing: 3) { title; description } }.
+    private func point(_ icon: String, _ title: String, _ description: String, small: Bool) -> some View {
+        HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 13))
+                .font(.system(size: (small ? 11 : 16) * Studio.textScale))
                 .foregroundStyle(Studio.serif)
-                .frame(width: 18)
-            Text(pointText(icon))
-                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
-                .foregroundStyle(Studio.muted)
-        }
-    }
-
-    private func pointText(_ icon: String) -> String {
-        switch icon {
-        case "doc.text.magnifyingglass": return "Every file is read, named, and placed by what it is."
-        case "character.cursor.ibeam": return "Names you would have typed yourself."
-        case "lock": return "Everything happens on this Mac."
-        default: return "Apple Intelligence lends a hand when it can."
+                .frame(width: small ? 14 : 20)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.custom("HiraginoSans-W6", fixedSize: (small ? 11 : 14) * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Text(description)
+                    .font(.system(size: (small ? 10 : 12.5) * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -94,39 +162,66 @@ struct WelcomeView: View {
 
     // MARK: page three — folders
 
+    /// Evidence (strings cluster + folders tree): “1 of 2” caps, MixedTitle
+    /// “Which folders ” + “need care?”, the explainer line, “Add Another
+    /// Folder…” button, FolderPicker.
     private var folders: some View {
         VStack(spacing: 18) {
-            MixedTitle(before: "Where should I tidy?", accent: "", after: "", size: 24,
+            CapsLabel(text: "1 of 2", color: Studio.muted)
+            MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 24,
                        localizesAccent: true, translated: true)
-            Text("Pick the folders you want arranged. New files are sorted as they land.")
-                .font(.system(size: 12.5, design: .serif))
+            Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
+                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
                 .foregroundStyle(Studio.muted)
+                .multilineTextAlignment(.center)
             FolderPicker(chosen: $chosen, extra: $extra, automatic: $automatic)
         }
     }
 
     // MARK: page four — how to sort
 
+    /// Evidence (howToSort tree 0x10034c594 + strings): TupleView<(
+    /// VStack<(CapsLabel “2 of 2”, MixedTitle)>, fixedSize{HStack{SortChoice…}},
+    /// studioCard{frame{padding{VStack{point(small: true) ×2}}}})> — the
+    /// “Good to know” card holds the two small points (search + Finder).
     private var howToSort: some View {
         VStack(spacing: 18) {
-            MixedTitle(before: "How should I sort?", accent: "", after: "", size: 24,
+            CapsLabel(text: "2 of 2", color: Studio.muted)
+            MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 24,
                        localizesAccent: true, translated: true)
-            Text("Choose a way to arrange what the florist finds.")
-                .font(.system(size: 12.5, design: .serif))
-                .foregroundStyle(Studio.muted)
-            SortChoice()
+            HStack {
+                SortChoice()
+            }
+            .fixedSize()
+            StudioCard(radius: 14, highlighted: false) {
+                VStack(alignment: .leading, spacing: 14) {
+                    point("magnifyingglass",
+                          "Find any file by what it is",
+                          "Type in the search field: “the lease I signed in March”, “selfies from the beach”.",
+                          small: true)
+                    point("rectangle.and.pencil.and.ellipsis",
+                          "Smart Rename in Finder",
+                          "Right-click files in Finder for “Smart Rename with File Florist”, once its Finder extension is on.",
+                          small: true)
+                }
+            }
         }
     }
 
     // MARK: the footer
 
+    /// Evidence: TupleView<(Back?, Spacer, dots, See-It-Work?, advance)> with
+    /// the advance button carrying an optional Bloom and keyboardShortcut
+    /// (.defaultAction); the dots ForEach(0..<4){ Circle+Color.frame(6/8) }.
+    /// Pixel ground truth: active dot gold; See-It-Work only while locked
+    /// (muted label); Begin muted/disabled while locked, ink pill after.
     private var footer: some View {
         HStack {
             if page > 0 {
                 Button {
                     withAnimation(Studio.pageIn) { page -= 1 }
                 } label: {
-                    Label("Back", systemImage: "chevron.left")
+                    Text("Back")
                 }
                 .buttonStyle(PillButtonStyle())
                 .padding(.trailing, 12)
@@ -135,44 +230,93 @@ struct WelcomeView: View {
                 ForEach(0..<pageCount, id: \.self) { index in
                     Circle()
                         .fill(index == page ? Studio.accent : Studio.muted.opacity(0.4))
-                        .frame(width: 6, height: 6)
+                        .frame(width: index == page ? 8 : 6,
+                               height: index == page ? 8 : 6)
                 }
             }
             Spacer()
-            if page < pageCount - 1 {
-                Button {
-                    withAnimation(Studio.pageIn) { page += 1 }
-                } label: {
-                    Label("See It Work First", systemImage: "play.circle")
-                }
-                .buttonStyle(PillButtonStyle())
-            } else {
+            if locked {
                 Button {
                     _model.welcomed = true
+                    _model.practiseInTour()
                 } label: {
-                    Text("Begin")
+                    Label("See It Work First", systemImage: "play.circle")
+                        .foregroundStyle(Studio.muted)
                 }
-                .buttonStyle(PillButtonStyle(prominent: true, large: true))
-                .keyboardShortcut(.defaultAction)
+                .buttonStyle(PillButtonStyle())
+                .padding(.trailing, 12)
+            }
+            Button {
+                advance()
+            } label: {
+                HStack(spacing: 6) {
+                    Text(page == 0 ? "Begin" : page == pageCount - 1 ? "Start Sorting" : "Next")
+                    if !locked && page == 0 {
+                        Bloom(size: 12, open: true)
+                    }
+                }
+            }
+            .buttonStyle(PillButtonStyle(prominent: !locked, large: true))
+            .keyboardShortcut(.defaultAction)
+            .disabled(page == 0 && locked)
+        }
+    }
+
+    /// What the advance button does: walk the pages, then finish the tour.
+    private func advance() {
+        if page < pageCount - 1 {
+            withAnimation(Studio.pageIn) { page += 1 }
+        } else {
+            withAnimation(Studio.pageIn) {
+                _model.welcomed = true
             }
         }
+    }
+
+    /// Whether the florist still needs a key (mirrors MainView.locked).
+    private var locked: Bool {
+        _model.access == .unlicensed
     }
 }
 
 /// The choice of how to arrange files (welcome's last page).
-/// Evidence: type SortChoice shares WelcomeView's file discriminator.
-/// (The exact rows await the staged screenshots; SidebarItem cases were the
-/// wrong source — the original's SidebarItem has payloads, no allCases.)
+/// Evidence: type SortChoice shares WelcomeView's file discriminator; the
+/// tree is HStack{(SortChoice…)} wrapped in fixedSize; strings “Ask me first”
+/// / “Sort as files arrive” with their descriptions.
 struct SortChoice: View {
     @Environment(AppModel.self) private var _model
+    @State private var asking = true
 
     var body: some View {
-        VStack(spacing: 12) {
-            Label(Pro.Feature.autoSort.title, systemImage: "wand.and.stars")
-                .padding(12)
-                .frame(maxWidth: 360)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
+        HStack(spacing: 14) {
+            choice(true, icon: "hand.draw", title: "Ask me first",
+                   text: "File Florist suggests a name and a folder for each file. You look them over and sort them when you like.")
+            choice(false, icon: "wand.and.stars", title: "Sort as files arrive",
+                   text: "New downloads and screenshots are named and filed a moment after they land. Undo is always in History.")
         }
+    }
+
+    private func choice(_ isAsk: Bool, icon: String, title: String, text: String) -> some View {
+        Button {
+            asking = isAsk
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(title, systemImage: icon)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Text(text)
+                    .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(18)
+            .frame(maxWidth: 260, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(asking == isAsk ? Studio.accent : Studio.cardBorder,
+                              style: StrokeStyle(lineWidth: 1)))
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -187,23 +331,32 @@ struct FolderPicker: View {
         VStack(spacing: 12) {
             ForEach(_model.folders, id: \.self) { folder in
                 Button {
-                    chosen[folder]?.toggle()
+                    chosen[folder] = !(chosen[folder] ?? false)
                 } label: {
                     HStack {
                         Image(systemName: "folder")
+                            .foregroundStyle(Studio.serif)
                         Text(folder.lastPathComponent)
+                            .foregroundStyle(Studio.ink)
                         Spacer()
                         Image(systemName: (chosen[folder] ?? false) ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle((chosen[folder] ?? false) ? Studio.accent : Studio.muted)
                     }
+                    .font(.custom("HiraginoSans-W6", fixedSize: 13 * Studio.textScale))
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
                 }
                 .buttonStyle(.plain)
             }
-            Toggle("Sort automatically", isOn: $automatic)
-                .padding(12)
-                .frame(maxWidth: 360)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
+            Button {
+                // The original opens the folder-choosing sheet here.
+                _model.addFolder()
+            } label: {
+                Label("Add Another Folder…", systemImage: "plus")
+            }
+            .buttonStyle(PillButtonStyle())
         }
     }
 }

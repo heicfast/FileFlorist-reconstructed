@@ -5,9 +5,23 @@
 // snap, textScale: CGFloat=1.0, vermilion}; Color(light: UInt32, dark: UInt32)
 // init via NSColor(name:dynamicProvider:) with bestMatch(from: [.aqua,
 // .darkAqua]) == .darkAqua selection and NSColor(srgbRed:green:blue:alpha:1)
-// components (hex >> 16, >> 8, & 0xFF over 255) — per the specialized closure
-// names (light/dark hex pairs) and the shared lazy-accessor thunk table at
-// 0x1002d4344. Spring(response:dampingFraction:) constants from the outlined
+// components (hex >> 16, >> 8, & 0xFF over 255).
+//
+// Light/dark assignment PROVEN by disassembly (session 15): the dynamicProvider
+// specializations at 0x1002d4848… embed the hex pair as decimal constants in
+// capture order (dark, light) — the closure compares bestMatch == .darkAqua and
+// selects the FIRST constant for darkAqua (csel at 0x1002d49e8: ink → EEE8DC in
+// dark look, 2A2723 otherwise). The 17 pairs in specialization order:
+//   ink(EEE8DC,2A2723) muted(B5AC9C,6E675A) card(26231F,FBF9F4)
+//   cardBorder(393530,E4DCCB) onInk(1C1A17,FBF9F4) accent(D6A15E,A9692E)
+//   glow(2B261E,EFE2CC) slot(2D2924,EDE6D7) petalTip(E9C27A,EED39A)
+//   accentText(D6A15E,8E561F) serif(E2B47A,94602A) canvasTop(1C1A17,F6F2EA)
+//   done(6BCF95,186A45) vermilion(E35D4E,C8332A) shadow(000000,3A2A16)
+//   canvasBottom(191714,F1EBDF) petalBase(8A5A22,B27A2C)
+// Pixel-verified against the CI screenshots (light runner): Begin pill =
+// 0x2A2723 ink fill + 0xFBF9F4 onInk text; cards 0xFBF9F4; canvas #F2EBDD;
+// muted captions 0x6E675A — all match.
+// Spring(response:dampingFraction:) constants from the outlined
 // _WZ initializers: snap .32/.78, bloom .62/.74, float .48/.86, bounce .36/1.2,
 // gentle .45/.92, pageIn .46/.92, settle .55/.84.
 import SwiftUI
@@ -29,39 +43,39 @@ extension Color {
 /// The studio the paper shop paints from.
 enum Studio {
     /// The gold of a pressed flower.
-    static let accent = Color(light: 0xD6A15E, dark: 0xA9692E)
+    static let accent = Color(light: 0xA9692E, dark: 0xD6A15E)
     /// The same gold, tuned to sit on ink.
-    static let accentText = Color(light: 0xD6A15E, dark: 0x8E561F)
+    static let accentText = Color(light: 0x8E561F, dark: 0xD6A15E)
     /// Under everything, the back of the drawer.
-    static let shadow = Color(light: 0x000000, dark: 0x3A2A16)
+    static let shadow = Color(light: 0x3A2A16, dark: 0x000000)
     /// The rim a card makes against the canvas.
-    static let cardBorder = Color(light: 0x393530, dark: 0xE4DCCB)
+    static let cardBorder = Color(light: 0xE4DCCB, dark: 0x393530)
     /// A card's paper.
-    static let card = Color(light: 0x26231F, dark: 0xFBF9F4)
+    static let card = Color(light: 0xFBF9F4, dark: 0x26231F)
     /// Ink that has faded a little.
-    static let muted = Color(light: 0xB5AC9C, dark: 0x6E675A)
+    static let muted = Color(light: 0x6E675A, dark: 0xB5AC9C)
     /// The ink the shop writes with.
-    static let ink = Color(light: 0xEEE8DC, dark: 0x2A2723)
+    static let ink = Color(light: 0x2A2723, dark: 0xEEE8DC)
     /// Ink's own highlight, for text on ink.
-    static let onInk = Color(light: 0x1C1A17, dark: 0xFBF9F4)
+    static let onInk = Color(light: 0xFBF9F4, dark: 0x1C1A17)
     /// The shop's serif accent, warm on both looks.
-    static let serif = Color(light: 0xE2B47A, dark: 0x94602A)
+    static let serif = Color(light: 0x94602A, dark: 0xE2B47A)
     /// The very bottom of the canvas.
-    static let canvasBottom = Color(light: 0x191714, dark: 0xF1EBDF)
+    static let canvasBottom = Color(light: 0xF1EBDF, dark: 0x191714)
     /// The top of the canvas, a step lighter.
-    static let canvasTop = Color(light: 0x1C1A17, dark: 0xF6F2EA)
+    static let canvasTop = Color(light: 0xF6F2EA, dark: 0x1C1A17)
     /// A slot a card has just left.
-    static let slot = Color(light: 0x2D2924, dark: 0xEDE6D7)
+    static let slot = Color(light: 0xEDE6D7, dark: 0x2D2924)
     /// Where the pond light lands.
-    static let glow = Color(light: 0x2B261E, dark: 0xEFE2CC)
+    static let glow = Color(light: 0xEFE2CC, dark: 0x2B261E)
     /// The red stamp on a finished bundle.
-    static let vermilion = Color(light: 0xE35D4E, dark: 0xC8332A)
+    static let vermilion = Color(light: 0xC8332A, dark: 0xE35D4E)
     /// The pale edge of a petal.
-    static let petalTip = Color(light: 0xE9C27A, dark: 0xEED39A)
+    static let petalTip = Color(light: 0xEED39A, dark: 0xE9C27A)
     /// The body of a petal.
-    static let petalBase = Color(light: 0x8A5A22, dark: 0xB27A2C)
+    static let petalBase = Color(light: 0xB27A2C, dark: 0x8A5A22)
     /// A job the florist has tied off.
-    static let done = Color(light: 0x6BCF95, dark: 0x186A45)
+    static let done = Color(light: 0x186A45, dark: 0x6BCF95)
 
     /// Text scales against this mark.
     static let textScale: CGFloat = 1.0
@@ -169,13 +183,19 @@ struct PillButtonStyle: PrimitiveButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
+        // Evidence: the private Pill body (0x1002d8bd0) reads isPressed +
+        // @State hovering and references ink×2, onInk, card, accent, cardBorder,
+        // shadow + the snap spring. Pixel ground truth (light runner): the
+        // prominent Begin pill is 0x2A2723 (ink) with 0xFBF9F4 (onInk) text;
+        // normal pills are card fill with cardBorder rim.
         configuration.label
             .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14 : 12) * Studio.textScale))
             .foregroundStyle(prominent ? Studio.onInk : Studio.ink)
             .padding(.horizontal, large ? 18 : 12)
             .padding(.vertical, large ? 10 : 7)
-            .background(Capsule().fill(prominent ? Studio.accent : Studio.card))
+            .background(Capsule().fill(prominent ? Studio.ink : Studio.card))
             .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+            .animation(Studio.snap, value: configuration.isPressed)
     }
 }
 
