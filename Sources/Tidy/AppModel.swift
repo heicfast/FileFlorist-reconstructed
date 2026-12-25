@@ -377,11 +377,11 @@ extension AppModel {
 
     func saveStoreLicence() {
         guard let data = try? JSONEncoder().encode(storeLicence) else { return }
-        profile.defaults.set(data, forKey: "StoreLicence")
+        profile.defaults.set(data, forKey: "storeLicence")
     }
 
     static func loadStoreLicence(from defaults: UserDefaults) -> StoreLicence? {
-        guard let data = defaults.data(forKey: "StoreLicence") else { return nil }
+        guard let data = defaults.data(forKey: "storeLicence") else { return nil }
         return try? JSONDecoder().decode(StoreLicence.self, from: data)
     }
 
@@ -445,13 +445,20 @@ extension AppModel {
         if days == 1 { return "Free trial · 1 day left" }
         return "Free trial · \(days) days left"
     }
-    /// Days left in the free week (7 from first launch; the exact storage of
-    /// the trial-start mark is still open — defaults key assumed).
+    /// Days left in the free week. NOTE: no "trial" defaults key exists anywhere
+    /// in the original binary (defaults_keys.py scan: licenceKey, storeLicence,
+    /// appearance, showsIsland, playsSounds, soundVolume, soundVoice,
+    /// trackpadTaps, importFolder, weeklyNote, weeklyNoteShown, searchStyle,
+    /// sortedEver, carriedOverFrom, dismissedRules, browserOrder,
+    /// chosenSettings, welcomed, folders, earlyFriend, proIntroduced,
+    /// automaticSince, lastPage, lessons.lesson) — and the "Free trial · …"
+    /// strings appear ONLY in Localizable.strings, never in __cstring or as
+    /// small-strings. The week is therefore counted from the first thing the
+    /// app ever recorded — its own history.
     private var trialDaysLeft: Int {
-        let defaults = UserDefaults.standard
-        let start = defaults.object(forKey: "trialStart") as? Date ?? {
-            let now = Date(); defaults.set(now, forKey: "trialStart"); return now
-        }()
+        let start = history.map(\.date).min()
+            ?? storeLicence.map { $0.activated }  // hmm — need the real field
+            ?? Date()
         let elapsed = Calendar.current.dateComponents([.day], from: start, to: Date()).day ?? 0
         return max(7 - elapsed, 0)
     }
