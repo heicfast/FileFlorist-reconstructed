@@ -127,7 +127,7 @@ struct MainView: View {
                 }
                 .padding(.horizontal, 10)
                 .glassEffect(.regular.interactive(), in: Capsule())
-                .transition(.move.combined(with: .opacity))
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
     }
