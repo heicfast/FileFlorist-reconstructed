@@ -128,16 +128,29 @@ struct MainView: View {
             StudioCanvas()
             page
                 .environment(\.textSize, _model.textSize)
-                .id(page)
+                .id(pageKey)
                 .zIndex(1)
                 .transition(.opacity)
         }
-        .animation(Studio.gentle, value: page)
-        .onChange(of: page, initial: true) { }
+        .animation(Studio.gentle, value: pageKey)
+        .onChange(of: pageKey, initial: true) { }
+    }
+
+    /// The current page (private computed view, mangled AC4page33_6164D24B…).
+    private var page: some View {
+        switch _model.sidebar {
+        case .folder: FolderView()
+        case .browse: BrowserView()
+        case .insights: InsightsView()
+        case .overview: OverviewView()
+        case .history: HistoryView()
+        case .fileMap: FileMapView()
+        case .cleanup: CleanupView()
+        }
     }
 
     /// The key the detail area swaps on.
-    private var page: String {
+    private var pageKey: String {
         if searching { return "search" }
         if locked { return "key" }
         return _model.sidebar.rawValue
@@ -171,6 +184,30 @@ struct MainView: View {
 }
 
 // MARK: - the shop front's own sheets and switches (private to this file)
+
+/// The search field and the four sheets hanging off the shop window.
+private struct ShopChrome: ViewModifier {
+    @Environment(AppModel.self) private var _model
+
+    func body(content: Content) -> some View {
+        content
+            .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
+                        placement: .toolbar,
+                        prompt: "Find a file by what it is")
+            .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
+                SplitSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
+                ImportSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
+                ProSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
+                WhySheet(why: why)
+            }
+    }
+}
 
 /// The question sheet shown when a file could go two ways.
 struct WhySheet: View {

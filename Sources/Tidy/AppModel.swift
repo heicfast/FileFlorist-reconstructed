@@ -112,6 +112,7 @@ final class AppModel {
     var checking: URL?
     var commandBarShown = false
     var draggingInside: Date?
+    var importOffer2: ImportOffer?
     var insightsChanged = 0
     var openGroup: String?
     var focusedCard: String?
