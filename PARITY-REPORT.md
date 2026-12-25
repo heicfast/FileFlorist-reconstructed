@@ -8,7 +8,7 @@
 | Field-level parity (names + types) | exact for all types decoded from __swift5_fieldmd (FF_FIELDS.json) |
 | Public API parity | method signatures follow demangled symbols (ffmain_demangled.txt, 50k symbols) |
 | Byte-parity resources | **100%** — Info.plist, AppIcon.icns, Assets.car, 4 mlmodelc, Metadata.appintents, Localizable.strings ×5, Sparkle.framework, DMG furniture (.DS_Store/.VolumeIcon/background.tiff) committed byte-identical |
-| Behavioural parity clusters | Licence flow (Dodo licenses/activate\|validate\|deactivate + hw.model mac identification + status mapping), FinderMarks xattr protocol (getxattr probe/read, setxattr/removexattr), SpeechReader confidence reading, PhotoLooks Codable print, flight-card animation architecture — all from disassembly |
+| Behavioural parity clusters | Licence flow **end-to-end crypto**: FF1- key format ("FF1-" + b64url(payload) + "." + b64url(Ed25519 signature)), embedded pubkey constant, Licence.read(_:publicKey:) gate, offline founder-key activation path (defaults key "licenceKey"), Info.plist-driven server (FFLicenceServer), Dodo licenses/activate\|validate\|deactivate + hw.model mac identification + status mapping; FinderMarks xattr protocol; SpeechReader confidence reading; PhotoLooks Codable print; flight-card animation architecture — all from disassembly |
 | Exact values recovered from binary | Pro prices ($19.99/$9.99/$54.99/₹1,499/₹999), Edition seats (2/5), xattr keys, licence API paths, error-status mapping, widget palette hexes, HiraMinProN-W3 font stack |
 | Build status | **GREEN end-to-end (session 11)**: 6/6 targets compile with ZERO warnings on macos-26/Xcode 26; File Florist.app assembled (canonical Sparkle Versions/B layout), DMG built with original furniture, installed, launched — SMOKE TEST PASS (app alive >20s), WindowGroup window live (CGWindowList: 1040x712 @ (0,31)), menu-bar pond + app menus + dock icon render |
 | Installer window parity | **99.96% pixel-identical** (rms 1.15, 0.04% changed) rebuilt-DMG vs original-DMG window |
@@ -34,9 +34,10 @@
    bundle_app.sh/bundle_dmg.sh assemble the .app and DMG from SwiftPM products
 
 ## Known residual gaps
-- Build not yet green on CI (last real run: 2 error classes, both now fixed; awaiting runner)
+- CI: macos-26 runner-pool evictions are the current blocker (3 dispatches claimed-then-cancelled with zero steps run; keep dispatching). Last REAL build failures were fixed in 72ca94e + 117848a; session-14 licence changes validated locally (TidyCore 0 errors, Tidy clean modulo known Linux stub gaps)
 - Method bodies: ~65% real logic (licence, xattr, speech, photo cache, flight deck now evidence-driven); the rest are declaration-level stubs
 - MainView.swift still holds restructure leftovers that belong in sibling files
+- Session 14: the licence group (StoreLicence/LicenceServer/LicenceProblem/Access/ProOffer/ProSheet/KeyPage/BuyChoices/LicenceField/ProPane) moved to ProView.swift per #file-string evidence; KeyPage (the licence activation screen) fully reconstructed; MainView.page locked-first branch restored
 - Remaining local WMO noise is stub-gap only (NSPanel etc. exist on real macOS)
 
 ## Session 10 delta (Z.ai)
