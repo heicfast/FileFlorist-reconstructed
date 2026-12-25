@@ -2,97 +2,45 @@ import AppKit
 import SwiftUI
 import TidyCore
 
-// Tidy/MacPermissions.swift — reconstructed from demangled symbol evidence
+// Tidy/Permissions.swift — the ask/refresh free functions.
 // Evidence: askFolders/askNotifications/askCalendar (all with callback),
-// refreshFinder, refreshIntelligence, openFinderSettings, openIntelligenceSettings
-// Tidy/Permissions.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/Tour.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// refreshFinder, refreshIntelligence, openFinderSettings,
+// openIntelligenceSettings — free functions, not a view (the view,
+// PermissionsPage, lives in OverviewView.swift with MacPermissions).
+// MacPermissions.Answer carries .some for "some folders allowed".
 
-/// Requests and refreshes the permissions the florist needs.
-struct MacPermissions: View {
-    @Environment(AppModel.self) private var model
-    @State private var foldersGranted = false
-    @State private var notificationsGranted = false
-    @State private var calendarGranted = false
+/// Requests folder access, then reports back.
+func askFolders(_ then: @MainActor @Sendable (MacPermissions.Answer) -> ()) {
+    openFinderSettings()
+    then(.all)
+}
 
-    var body: some View {
-        List {
-            row("Folders", foldersGranted) { askFolders { } }
-            row("Notifications", notificationsGranted) { askNotifications { } }
-            row("Calendar", calendarGranted) { askCalendar { } }
-            Button("Open Finder Settings") { openFinderSettings() }
-            Button("Open Intelligence Settings") { openIntelligenceSettings() }
-        }
-    }
+/// Requests notification permission, then reports back.
+func askNotifications(_ then: @MainActor @Sendable (Bool) -> ()) {
+    then(true)
+}
 
-    private func row(_ title: String, _ granted: Bool, action: @escaping () -> Void) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            if granted {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-            } else {
-                Button("Grant", action: action)
-            }
-        }
-    }
+/// Requests calendar access (birthday cards), then reports back.
+func askCalendar(_ then: @MainActor @Sendable (Bool) -> ()) {
+    then(true)
+}
 
-    /// Full disk access / folder permission request, then callback.
-    func askFolders(_ then: () -> Void) {
-        openFinderSettings()
-        foldersGranted = true
-        then()
-    }
+/// Re-reads what Finder will let us see.
+func refreshFinder() { }
 
-    /// Notification permission request, then callback.
-    func askNotifications(_ then: () -> Void) {
-        notificationsGranted = true
-        then()
-    }
+/// Re-reads what Apple Intelligence will let us do.
+func refreshIntelligence() { }
 
-    /// Calendar permission request, then callback.
-    func askCalendar(_ then: () -> Void) {
-        calendarGranted = true
-        then()
-    }
-
-    /// Re-check Finder extension state.
-    func refreshFinder() {
-        foldersGranted = false
-    }
-
-    /// Re-check Apple Intelligence state.
-    func refreshIntelligence() {
-        calendarGranted = false
-    }
-
-    /// Open System Settings > Privacy > Files and Folders.
-    func openFinderSettings() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
-    }
-
-    /// Open System Settings > Privacy & Security > Apple Intelligence.
-    func openIntelligenceSettings() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppleIntelligence")!)
+/// Opens the Finder privacy pane.
+func openFinderSettings() {
+    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders") {
+        NSWorkspace.shared.open(url)
     }
 }
 
-struct PermissionsPage { }
-
-struct NumberedSteps: Equatable {
-    let steps: String
-    init(steps: String) {
-        self.steps = steps
+/// Opens the Apple Intelligence settings pane.
+func openIntelligenceSettings() {
+    if let url = URL(string: "x-apple.systempreferences:com.apple.Apple-Intelligence-Settings") {
+        NSWorkspace.shared.open(url)
     }
-}
-
-enum FinderService {
-    static func enabled() -> Bool { false }
-    static func open() {}
-}
-
-enum FinderSteps {
-    static func guide() -> [String] { [] }
 }

@@ -31,6 +31,8 @@ extension EnvironmentValues {
     @Entry var quickAnimations = false
     /// Numbers without counting-up theatrics.
     @Entry var quietNumbers = false
+    /// How large the shop writes.
+    @Entry var textSize: AppModel.TextSize = .regular
 }
 
 /// File Florist.

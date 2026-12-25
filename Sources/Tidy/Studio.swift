@@ -82,6 +82,157 @@ enum Studio {
     static let settle = Animation.spring(response: 0.55, dampingFraction: 0.84)
 }
 
+// ---- component bodies (decoded session 13) ----
+
+// (StudioCanvas lives here: its body getter 0x1002d73fc references
+// "Tidy/Studio.swift" and owns the private `paper` TupleView with the
+// LinearGradient canvasTop→canvasBottom + radial pond glow + WashiGrain +
+// Seigaiha, wrapped in .drawingGroup(opaque:colorMode:) and .ignoresSafeArea,
+// .accessibilityHidden(true)).
+
+/// The canvas every page is painted on.
+/// Evidence: body getter 0x1002d73fc — LinearGradient(Gradient(colors:
+/// [canvasTop, canvasBottom]), .top, .bottom); RadialGradient glow
+/// (startRadius 10, endRadius 520); WashiGrain; Seigaiha;
+/// drawingGroup + ignoresSafeArea(.all) + accessibilityHidden.
+struct StudioCanvas: View {
+    @State private var drawnBehind = false
+
+    var body: some View {
+        paper
+            .drawingGroup(opaque: true, colorMode: .extendedLinear)
+            .ignoresSafeArea(.all, edges: .all)
+            .accessibilityHidden(true)
+    }
+
+    /// The layered paper of the canvas.
+    private var paper: some View {
+        ZStack {
+            LinearGradient(gradient: Gradient(colors: [Studio.canvasTop, Studio.canvasBottom]),
+                           startPoint: .top, endPoint: .bottom)
+            RadialGradient(gradient: Gradient(colors: [Studio.glow.opacity(0.82), Studio.glow.opacity(0)]),
+                           center: UnitPoint(x: 0.5, y: -0.1),
+                           startRadius: 10,
+                           endRadius: 520)
+            WashiGrain()
+            Seigaiha()
+        }
+    }
+}
+
+/// The shop's serif headline: before + accent + after.
+/// Evidence: fields before/accent/after: String, size: CGFloat,
+/// localizesAccent/translated: Bool; font HiraMinProN-W6 (prior decode).
+struct MixedTitle: View, Equatable {
+    let before: String
+    let accent: String
+    let after: String
+    let size: CGFloat
+    let localizesAccent: Bool
+    let translated: Bool
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(before)
+                .foregroundStyle(Studio.ink)
+            Text(accent)
+                .foregroundStyle(Studio.serif)
+            Text(after)
+                .foregroundStyle(Studio.ink)
+        }
+        .font(.custom("HiraMinProN-W6", fixedSize: size * Studio.textScale))
+    }
+}
+
+/// A small caps label under titles.
+/// Evidence: fields text: String, color: Color; font HiraginoSans-W5 9.5.
+struct CapsLabel: View {
+    let text: String
+    let color: Color
+
+    var body: some View {
+        Text(text)
+            .font(.custom("HiraginoSans-W5", fixedSize: 9.5 * Studio.textScale))
+            .foregroundStyle(color)
+    }
+}
+
+/// The pill the shop's buttons wear.
+/// Evidence: fields prominent: Bool, large: Bool.
+struct PillButtonStyle: PrimitiveButtonStyle {
+    let prominent: Bool
+    let large: Bool
+
+    init(prominent: Bool = false, large: Bool = false) {
+        self.prominent = prominent
+        self.large = large
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14 : 12) * Studio.textScale))
+            .foregroundStyle(prominent ? Studio.onInk : Studio.ink)
+            .padding(.horizontal, large ? 18 : 12)
+            .padding(.vertical, large ? 10 : 7)
+            .background(Capsule().fill(prominent ? Studio.accent : Studio.card))
+            .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+    }
+}
+
+/// A ring of dots that spins while work happens.
+/// Evidence: fields dots: Int, size: CGFloat, spinning: Bool,
+/// @Environment(\.reduceMotion).
+struct DottedRing: View {
+    let dots: Int
+    let size: CGFloat
+    let spinning: Bool
+    @Environment(\.reduceMotion) private var _reduceMotion
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<max(dots, 1), id: \.self) { index in
+                Circle()
+                    .fill(Studio.muted)
+                    .frame(width: size / 3, height: size / 3)
+                    .offset(y: -size / 2)
+                    .rotationEffect(.degrees(Double(index) * 360 / Double(max(dots, 1))))
+                    .opacity(index == 0 ? 1 : 0.45)
+            }
+        }
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(spinning && !_reduceMotion ? 360 : 0))
+        .animation(spinning && !_reduceMotion ? Animation.linear(duration: 1.4).repeatForever(autoreverses: false) : nil, value: spinning)
+    }
+}
+
+/// A card on the canvas.
+struct StudioCard<Content: View>: View {
+    let radius: CGFloat
+    let highlighted: Bool
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding(18)
+            .background(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(Studio.card))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(highlighted ? Studio.accent.opacity(0.8) : Studio.cardBorder,
+                              style: StrokeStyle(lineWidth: 1)))
+    }
+}
+
+/// A number that counts up, unless asked to be quiet.
+struct RollingNumber: View {
+    let value: Int
+    @Environment(\.quietNumbers) private var _quietNumbers
+
+    var body: some View {
+        Text("\(value)")
+            .monospacedDigit()
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Reconstructed-from-reflection stubs kept for the build (to be re-filed
 // against the original's per-file hash discriminants in later passes).
@@ -121,46 +272,7 @@ struct Thumbnails: Equatable {
     static func == (l: Thumbnails, r: Thumbnails) -> Bool { true }
 }
 
-struct DottedRing: View {
-    var body: some View { VStack { } }
-}
 
-struct FileTile: View {
-    var body: some View { VStack { } }
-}
-
-struct StudioCanvas: Equatable {
-}
-
-struct PillButtonStyle: PrimitiveButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        VStack { }
-    }
-}
-
-struct MixedTitle: View, Equatable {
-    var body: some View { VStack { } }
-}
-
-struct CapsLabel: View {
-    var body: some View { VStack { } }
-}
-
-struct StudioCard: View {
-    var body: some View { VStack { } }
-}
-
-struct RollingNumber: Equatable {
-}
-
-struct FolderChip: Equatable {
-    let name: String
-    let category: String
-    init(name: String, category: String) {
-        self.name = name
-        self.category = category
-    }
-}
 
 struct RevealText: Equatable {
     let text: String

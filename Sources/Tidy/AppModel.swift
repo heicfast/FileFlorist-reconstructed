@@ -95,6 +95,7 @@ final class AppModel {
     var automaticSince: Date?
     var windowRequest = 0
     var settingsRequest = 0
+    var sidebar: SidebarItem = .overview
     var searchText = ""
     var searchResults: [SearchHit] = []
     var searchUnderstood: [String] = []
