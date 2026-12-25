@@ -38,30 +38,7 @@ struct MainView: View {
         } detail: {
             detail
             .toolbar {
-                ToolbarSpacer(.fixed) {
-                    ToolbarItem {
-                        if _model.searching {
-                            PageSwitch()
-                        }
-                    }
-                }
-                ToolbarItem {
-                    SettingsLink {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                    .help("Settings")
-                }
-                if let busy = busyText {
-                    ToolbarItem {
-                        HStack {
-                            DottedRing(dots: 8, size: 12, spinning: true)
-                            Text(busy)
-                        }
-                        .padding(.horizontal, 10)
-                        .glassEffect(.regular.interactive(), in: Capsule())
-                        .transition(.move.combined(with: .opacity))
-                    }
-                }
+                chrome
             }
         }
         .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
@@ -122,6 +99,37 @@ struct MainView: View {
 
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
+    /// The toolbar's items, extracted so the body type-checks in time.
+    /// Evidence: toolbar content from the body tree (ToolbarSpacer.fixed with
+    /// PageSwitch when searching, SettingsLink with help, busy glass pill).
+    @ToolbarContentBuilder
+    private var chrome: some ToolbarContent {
+        ToolbarSpacer(.fixed) {
+            ToolbarItem {
+                if _model.searching {
+                    PageSwitch()
+                }
+            }
+        }
+        ToolbarItem {
+            SettingsLink {
+                Label("Settings", systemImage: "gearshape")
+            }
+            .help("Settings")
+        }
+        if let busy = busyText {
+            ToolbarItem {
+                HStack {
+                    DottedRing(dots: 8, size: 12, spinning: true)
+                    Text(busy)
+                }
+                .padding(.horizontal, 10)
+                .glassEffect(.regular.interactive(), in: Capsule())
+                .transition(.move.combined(with: .opacity))
+            }
+        }
+    }
+
     /// The detail column: canvas plus the current page.
     private var detail: some View {
         ZStack {
@@ -148,7 +156,7 @@ struct MainView: View {
             SearchView()
         } else {
             switch _model.sidebar {
-            case .folder: FolderView()
+            case .folder(let folder): FolderView(folder: folder)
             case .history: HistoryView()
             case .fileMap: FileMapView()
             case .browse: BrowserView()
@@ -159,11 +167,21 @@ struct MainView: View {
         }
     }
 
-    /// The key the detail area swaps on.
+    /// The key the detail area swaps on. Evidence: the .id(String) on the
+    /// page; "key"/"search" from the small-string decode, the sidebar cases
+    /// spelled out (the original SidebarItem has payloads, so no rawValue).
     private var pageKey: String {
         if locked { return "key" }
         if searching { return "search" }
-        return _model.sidebar.rawValue
+        switch _model.sidebar {
+        case .folder(let url): return "folder-\(url.absoluteString)"
+        case .browse: return "browse"
+        case .insights: return "insights"
+        case .overview: return "overview"
+        case .history: return "history"
+        case .fileMap: return "fileMap"
+        case .cleanup: return "cleanup"
+        }
     }
 
     /// Whether the florist still needs a licence (Access.unlicensed == case 1

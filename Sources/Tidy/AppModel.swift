@@ -76,7 +76,6 @@ final class AppModel {
     var importing: (done: Int, total: Int)?
     var season: Season = .automatic
     var weeklyNote = false
-    var selection: SidebarItem = .folder
     var states: [URL: FolderState] = [:]
     var history: [HistoryEntry] = []
     var previewing: Previewing?
@@ -96,6 +95,7 @@ final class AppModel {
     var windowRequest = 0
     var settingsRequest = 0
     var sidebar: SidebarItem = .overview
+    var selection: SidebarItem = .overview
     var searchText = ""
     var searchResults: [SearchHit] = []
     var searchUnderstood: [String] = []
@@ -175,14 +175,23 @@ final class AppModel {
 
 // MARK: - Top-level types that live in AppModel.swift (per the original .o map)
 
-enum SidebarItem: String, CaseIterable {
-    case folder
+enum SidebarItem {
+    case folder(URL)
     case browse
     case insights
     case overview
     case history
     case fileMap
     case cleanup
+
+    /// Evidence: init?(saved:f…) failable initializer symbol
+    /// SidebarItemO5saved7foldersACSgSSSg_Say10Foundation3URLVGtcfC — the
+    /// welcome flow hands over chosen folders; nil when they don't parse.
+    init?(saved name: String?, folders: [URL]) {
+        if let name { self = .folder(URL(fileURLWithPath: name)) }
+        else if let first = folders.first { self = .folder(first) }
+        else { return nil }
+    }
 }
 
 struct SortedFile: Equatable, Identifiable {

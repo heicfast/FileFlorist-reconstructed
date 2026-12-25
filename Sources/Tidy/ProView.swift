@@ -195,11 +195,13 @@ struct ProSheet: View {
                 Bloom(size: 36, open: true)
                 VStack {
                     CapsLabel(text: "File Florist Pro", color: Color(Studio.serif))
-                    if offer.feature == nil {
-                        MixedTitle(before: "What Pro adds", accent: "Pro", after: "",
-                                   size: 24, localizesAccent: true, translated: false)
-                    } else if let feature = offer.feature {
-                        Text(feature.title)
+                    Group {
+                        if offer.feature == nil {
+                            MixedTitle(before: "What Pro adds", accent: "Pro", after: "",
+                                       size: 24, localizesAccent: true, translated: false)
+                        } else if let feature = offer.feature {
+                            Text(feature.title)
+                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
