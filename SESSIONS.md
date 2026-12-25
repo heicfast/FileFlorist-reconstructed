@@ -355,3 +355,24 @@ pubkey literal and the patcher finds it; (3) KeyPage.body GeometryReader +
 toolbar(removing:.title) refinement; (4) ProSheet tree (BuyChoices? optional
 branch — same 91C41578 file-private hash); (5) continue the ~70 unmapped-file
 backlog (113 .o vs our 43).
+
+## Session 13 (Z.ai, 2026-12-25): colour-direction root cause + CI-stage analysis
+**Analysis:** green run 51771444081's 10-stage drive: REBUILT all-identical vs
+original 4 states (01-06 KeyPage static, 07 key typed, 08 unlock, 09/10 same
+browse screen; 09≡10 at 0.0% diff). First window on fresh install = LOCKED
+KeyPage (welcome onboarding is NOT first — Return presses did nothing on the
+original either). Licence sim works end-to-end on the original (unlocked at 08).
+**Fixes:** (1) Color(light:dark:) ternary was INVERTED — disasm 0x1002d5584-
+55fc keeps the light: hex for .darkAqua (array [.darkAqua, .aqua]); aqua now
+resolves the dark: hex → cream canvas (matches original dominants #FBF9F4/
+#F6F1E8). (2) AppModel.appearance default .system → .light (csinc at
+0x1000138e8-0x1000138f4; Appearance case order [system, light, dark]).
+**Unlocked-window map (stage 08/10):** sidebar cream gradient #F5F2E8→#ECDFCE,
+detail gold bloom #BD8C46 upper, card #FBF9F4 center. FolderView evidence
+extended: _scrollPosition is State<ScrollPosition>? (not Int?), private
+`reviewingThisFolder`, pond family = PondView/PondTile/PondArt/FlightLayer/Hanko,
+KeyPress handlers ×5, toolbar keyboardShortcut + contentTransition.
+**CI:** 51793167676 (colour fix) failed at ORIGINAL-DMG staging — hdiutil
+-quiet mount race; added mount-retry loop to the workflow; re-dispatched.
+**Next:** verify cream canvas in the new run's stage-01; then FolderView
+(ScrollPosition type fix + pond cards) and LicenceField focus order.
