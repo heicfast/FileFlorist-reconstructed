@@ -118,11 +118,19 @@ jobs:
 
     - name: Stage the ORIGINAL app (licence-simulated)
       run: |
-        hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify -quiet
+        # deterministic mount point + visible errors (run 51793708436: the
+        # volume never appeared; -quiet was hiding hdiutil's message)
+        mkdir -p /tmp/fforigmnt
+        for i in 1 2 3 4 5; do
+          echo "--- attach attempt $i"
+          hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify -readonly -nobrowse -mountpoint /tmp/fforigmnt && break
+          sleep 3
+        done
+        [ -d "/tmp/fforigmnt/File Florist.app" ] || { echo "DMG did not mount"; exit 1; }
         mkdir -p /tmp/origsim /tmp/origapp
-        cp -R "/Volumes/File Florist/File Florist.app" /tmp/origsim/
-        cp -R "/Volumes/File Florist/File Florist.app" /tmp/origapp/
-        hdiutil detach "/Volumes/File Florist" -force -quiet || true
+        cp -R "/tmp/fforigmnt/File Florist.app" /tmp/origsim/
+        cp -R "/tmp/fforigmnt/File Florist.app" /tmp/origapp/
+        hdiutil detach /tmp/fforigmnt -force -quiet || true
         python3 scripts/licence_sim/patch_licence.py \
           "/tmp/origsim/File Florist.app" "$(cat /tmp/SIM_PUB)" "http://127.0.0.1:8765"
         codesign -f -s - --deep "/tmp/origsim/File Florist.app" 2>&1 | tail -2

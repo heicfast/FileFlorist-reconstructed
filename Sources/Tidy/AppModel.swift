@@ -54,7 +54,7 @@ final class AppModel {
 
     var settings = TidySettings()
     var folders: [URL] = []
-    var appearance: Appearance = .system
+    var appearance: Appearance = .light
     var aiNoticeDismissed = false
     var showsIsland = true
     var sendsNotifications = true
