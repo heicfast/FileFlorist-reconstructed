@@ -398,7 +398,7 @@ struct Sidebar: View {
                 Button {
                     _model.sidebar = .overview
                 } label: {
-                    StatusPill(text: status)
+                    StatusPill(symbol: "eye", text: status, tint: nil)
                 }
                 .buttonStyle(.plain)
                 .help(status)
@@ -449,18 +449,28 @@ struct CountPill: View {
 /// The florist's current one-line state, as a pill in the sidebar foot.
 /// Evidence: StatusPill (file-mate of Sidebar) — plain-button pill with a
 /// help tooltip (0x1001dd928 tail).
+/// Evidence: StatusPill (MainView.swift's file-private hash) — fields
+/// symbol: String, text: String, tint: Color?; rendered as a
+/// .buttonStyle(.plain) pill with .help(String) in the sidebar foot.
 struct StatusPill: View {
+    let symbol: String
     let text: String
+    let tint: Color?
 
     var body: some View {
-        Text(text)
-            .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
-            .foregroundStyle(Studio.muted)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(Studio.slot))
-            .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+        HStack(spacing: 5) {
+            Image(systemName: symbol)
+                .font(.system(size: 9 * Studio.textScale))
+            Text(text)
+                .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
+                .lineLimit(1)
+        }
+        .foregroundStyle(tint ?? Studio.muted)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(Studio.slot))
+        .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+        .buttonStyle(.plain)
     }
 }
 
