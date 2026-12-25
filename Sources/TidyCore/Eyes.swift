@@ -10,6 +10,9 @@ import Vision
 // letters/summary/devanagari/rowLines/looksMisread getters, static readsIndianScripts
 
 /// Vision wrapper: what the reader's eyes see in images.
+/// The reading queue runs on 'file-florist.eyes.clock' (literal at
+/// 0x1006d1650, next to the module's other identifiers) — the clock the
+/// eyes share.
 public enum Eyes {
 
     /// One OCR pass: text lines and their boxes.
