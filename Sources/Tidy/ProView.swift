@@ -209,13 +209,19 @@ struct ProSheet: View {
 struct KeyPage: View {
     @Environment(AppModel.self) private var _model
 
-    /// Evidence: body 0x100244948 wraps content in a ScrollView with
-    /// .scrollBounceBehavior(_:axes:) (closure #1 0x100244b74).
+    /// Evidence: full body tree (_symbolic 461/483-char variants):
+    /// GeometryReader { ScrollView { VStack{…}.padding }.scrollBounceBehavior(
+    /// _:axes:) }.toolbar(removing: .title).navigationTitle("File Florist")
+    /// — title string decoded from movk pair at 0x100244ac8 = "File Florist".
     var body: some View {
-        ScrollView {
-            content
+        GeometryReader { _ in
+            ScrollView {
+                content
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
         }
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+        .toolbar(removing: .title)
+        .navigationTitle("File Florist")
     }
 
     /// The page itself, from the decoded tree. The demo button's label flips
@@ -225,45 +231,48 @@ struct KeyPage: View {
     /// The optional second button is "Open History" (arrow.uturn.backward)
     /// setting the sidebar selection (0x100246a14).
     private var content: some View {
-        Spacer()
-        Bloom(size: 64, open: true)
         VStack {
-            CapsLabel(text: "Your licence key", color: Color(Studio.serif))
-            MixedTitle(before: "File Florist", accent: "Pro", after: "",
-                       size: 28, localizesAccent: true, translated: false)
-                .multilineTextAlignment(.center)
-        }
-        .frame(minWidth: 220, idealWidth: 320, maxWidth: 360,
-               minHeight: 60, idealHeight: 90, maxHeight: 120,
-               alignment: .center)
-        VStack {
-            LicenceField()
-            BuyChoices()
-        }
-        .frame(minWidth: 300, idealWidth: 440, maxWidth: 520,
-               minHeight: 120, idealHeight: 220, maxHeight: 320,
-               alignment: .center)
-        HStack {
-            Button {
-                _model.welcomed = true
-                _model.practiseInTour()
-            } label: {
-                Label(_model.folders.first == PracticeFiles.folder(for: _model.profile)
-                      ? "Run the Demo Again" : "See It Work First",
-                      systemImage: "play.circle")
+            Spacer()
+            Bloom(size: 64, open: true)
+            VStack {
+                CapsLabel(text: "Your licence key", color: Color(Studio.serif))
+                MixedTitle(before: "File Florist", accent: "Pro", after: "",
+                           size: 28, localizesAccent: true, translated: false)
+                    .multilineTextAlignment(.center)
             }
-            .buttonStyle(PillButtonStyle())
-            if !_model.history.isEmpty {
+            .frame(minWidth: 220, idealWidth: 320, maxWidth: 360,
+                   minHeight: 60, idealHeight: 90, maxHeight: 120,
+                   alignment: .center)
+            VStack {
+                LicenceField()
+                BuyChoices()
+            }
+            .frame(minWidth: 300, idealWidth: 440, maxWidth: 520,
+                   minHeight: 120, idealHeight: 220, maxHeight: 320,
+                   alignment: .center)
+            HStack {
                 Button {
-                    _model.selection = .history
+                    _model.welcomed = true
+                    _model.practiseInTour()
                 } label: {
-                    Label("Open History", systemImage: "arrow.uturn.backward")
+                    Label(_model.folders.first == PracticeFiles.folder(for: _model.profile)
+                          ? "Run the Demo Again" : "See It Work First",
+                          systemImage: "play.circle")
                 }
                 .buttonStyle(PillButtonStyle())
+                if !_model.history.isEmpty {
+                    Button {
+                        _model.selection = .history
+                    } label: {
+                        Label("Open History", systemImage: "arrow.uturn.backward")
+                    }
+                    .buttonStyle(PillButtonStyle())
+                }
             }
+            Text("Enter the licence key from your receipt email to sort your own folders. Not bought yet? Watch it work on practice files first.")
+            Spacer()
         }
-        Text("Enter the licence key from your receipt email to sort your own folders. Not bought yet? Watch it work on practice files first.")
-        Spacer()
+        .padding()
     }
 }
 
