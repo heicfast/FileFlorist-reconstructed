@@ -26,11 +26,3 @@ public enum Codes {
     public static func find(in text: String) -> [PrintedCode]? { nil }
 }
 
-public struct TaxPack: Codable, Equatable {
-    public var year: String
-    public var files: [String]
-    public init(year: String, files: [String]) {
-        self.year = year
-        self.files = files
-    }
-}

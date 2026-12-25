@@ -271,9 +271,30 @@ extension AppModel {
         history.last { $0.to == url }
     }
     func undo(_ batch: Batch, then completion: @MainActor @Sendable () -> ()) { }
+    /// Evidence: Tidy.AppModel.undo(TidyCore.HistoryEntry) -> () — one file back.
+    func undo(_ entry: TidyCore.HistoryEntry) {
+        history.removeAll { $0.id == entry.id }
+    }
     func undoLastSort(in url: URL) { }
     func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }
     func clearHistory() { history.removeAll() }
+
+    /// Evidence: HistoryView.makeTaxPack(TidyCore.TaxPack.Period) -> (), whose inner
+    /// closure is `async throws -> Int` — TaxPack.make(from:period:to:) rethrows through.
+    func makeTaxPack(_ period: TaxPack.Period) {
+        let folder = PracticeFiles.folder(for: profile)
+        let to = folder.appendingPathComponent("Tax Pack \(period.title).csv")
+        do {
+            _ = try TaxPack.make(from: history, period: period, to: to)
+        } catch { }
+    }
+
+    /// Evidence: HistoryView.exportReceipts() -> () — "Receipts for %@…".
+    func exportReceipts() {
+        let csv = ReceiptExport.csv(from: history, kinds: Set(TaxPack.kinds))
+        let to = PracticeFiles.folder(for: profile).appendingPathComponent("Receipts.csv")
+        try? csv.data(using: .utf8)?.write(to: to)
+    }
     func countTowardMilestones(_ count: Int) { sortsFinished += count }
 
     // Cards & decks

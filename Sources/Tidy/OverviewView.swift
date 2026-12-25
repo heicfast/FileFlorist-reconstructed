@@ -186,15 +186,19 @@ struct OverviewView: View {
             .sorted { $0.key > $1.key }
     }
 
-    /// Evidence: kinds(of:) — grouped by FileCategory.
-    private func kinds(of digest: Digest) -> [(key: FileCategory, value: [HistoryEntry])] {
-        var groups: [FileCategory: [HistoryEntry]] = [:]
+    /// Evidence: kinds(of:) — grouped by FileCategory as (kind, count) pairs.
+    /// DashColumns' ForEach evidence: ForEach<[(kind: TidyCore.FileCategory,
+    /// count: Swift.Int)], TidyCore.FileCategory, …> — the ID type is FileCategory.
+    private func kinds(of digest: Digest) -> [(kind: FileCategory, count: Int)] {
+        var counts: [FileCategory: Int] = [:]
         for entry in _model.history {
             if let kind = entry.category {
-                groups[kind, default: []].append(entry)
+                counts[kind, default: 0] += 1
             }
         }
-        return groups.sorted { $0.value.count > $1.value.count }
+        return counts
+            .map { (kind: $0.key, count: $0.value) }
+            .sorted { $0.count > $1.count }
     }
 
     /// Evidence: origins(of:) — grouped by site hosts with counts.
@@ -233,7 +237,7 @@ struct DashHeader<Leading: View>: View {
 /// each column optional (empty states have their own strings).
 struct DashColumns: View {
     let recent: [(key: Date, value: [HistoryEntry])]
-    let kinds: [(key: FileCategory, value: [HistoryEntry])]
+    let kinds: [(kind: FileCategory, count: Int)]
     let origins: [(site: String, hosts: Set<String>, count: Int)]
 
     var body: some View {
@@ -262,13 +266,13 @@ struct DashColumns: View {
                     .font(.system(size: 11.5, design: .serif))
                     .foregroundStyle(Studio.muted)
             } else {
-                ForEach(kinds.prefix(6), id: \.key) { kind in
+                ForEach(kinds.prefix(6), id: \.kind) { entry in
                     HStack {
-                        Text(kind.key.label)
+                        Text(entry.kind.label)
                             .font(.system(size: 11.5, design: .serif))
                             .foregroundStyle(Studio.muted)
                         Spacer()
-                        Text("\(kind.value.count)")
+                        Text("\(entry.count)")
                             .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
                             .foregroundStyle(Studio.ink)
                     }

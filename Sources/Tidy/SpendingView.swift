@@ -32,7 +32,4 @@ struct SpendingView: View {
     }
 }
 
-struct ReceiptExport {
-    var rows: [String]
-}
 

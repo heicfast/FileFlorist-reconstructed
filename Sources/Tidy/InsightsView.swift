@@ -5,20 +5,6 @@ import SwiftUI
 // Tidy/SearchView.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
-struct InsightDetailView: View {
-    let insight: String
-    let wide: Bool
-    let onBack: (() -> ())?
-    init(insight: String, wide: Bool, onBack: (() -> ())?) {
-        self.insight = insight
-        self.wide = wide
-        self.onBack = onBack
-    }
-    var body: some View {
-        VStack { }
-    }
-}
-
 struct InsightsView: View {
     var body: some View {
         VStack { }

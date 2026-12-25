@@ -191,3 +191,80 @@ struct ReviewSheet: View {
     }
 }
 
+
+/// One change, one line. Evidence: Tidy.HistoryRow (file-private,
+/// _7154C0ABE8E4D579B3BB851200BAE334) — _model: Environment<AppModel>,
+/// entry: TidyCore.HistoryEntry, __hovering: LazyState<Bool>; plus the static
+/// changed(from:to:undone:) -> AttributedString.
+private struct HistoryRow: View {
+
+    @Environment(AppModel.self) private var _model
+    let entry: TidyCore.HistoryEntry
+    @State private var __hovering = false
+
+    /// The line that shows what a file was called and what it became.
+    /// Evidence: static changed(from: String, to: String, undone: Bool) -> AttributedString.
+    static func changed(from: String, to: String, undone: Bool) -> AttributedString {
+        var old = AttributedString(from)
+        var arrow = AttributedString(" → ")
+        var new = AttributedString(to)
+        if undone {
+            old.strikethroughStyle = .single
+            old.foregroundColor = .secondary
+            new.strikethroughStyle = .single
+            new.foregroundColor = .secondary
+        }
+        arrow.foregroundColor = .secondary
+        return old + arrow + new
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: entry.category?.symbol ?? "doc")
+                .font(.system(size: 13 * Studio.textScale))
+                .foregroundStyle(Studio.accent)
+                .contentTransition(.symbolEffect(.replace))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(Self.changed(from: entry.from.lastPathComponent,
+                                  to: entry.to.lastPathComponent,
+                                  undone: entry.undone))
+                    .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                if let tag = entry.tag {
+                    Text(tag)
+                        .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                }
+            }
+            Spacer()
+            if __hovering {
+                Button {
+                    _model.undo(entry)
+                } label: {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                }
+                .buttonStyle(PillButtonStyle())
+                .fixedSize()
+            } else if entry.undone {
+                Text("Undone")
+                    .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            }
+        }
+        .padding(.vertical, 4)
+        .onHover { __hovering = $0 }
+    }
+}
+
+/// A proposal shown as it was and as it would become, one at a time.
+/// Evidence: Tidy.BeforeAfter — proposal: TidyCore.Proposal, editing:
+/// SwiftUI.Binding<String>?, stage: Swift.Int, reveal: Swift.Double.
+struct BeforeAfter: View {
+    let proposal: TidyCore.Proposal
+    let editing: Binding<String>?
+    let stage: Int
+    let reveal: Double
+
+    var body: some View {
+        VStack { }
+    }
+}
