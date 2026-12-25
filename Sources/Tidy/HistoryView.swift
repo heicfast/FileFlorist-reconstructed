@@ -224,22 +224,47 @@ private struct HistoryRow: View {
     let entry: HistoryEntry
     @State private var __hovering = false
 
-    /// The line that shows what a file was called and what it became.
-    /// Evidence: static changed(from: String, to: String, undone: Bool)
-    /// -> Foundation.AttributedString (the struck-through old name, an arrow,
-    /// the new one — the "Undone" state dims both).
+    /// The line that shows what a file was called and what it became: the parts
+    /// the two names SHARE stay plain, and the changed middle is tinted — so
+    /// "Screenshot 2025-03-14 at 10.41" next to "Uber receipt, 14 March"
+    /// highlights only what actually moved.
+    ///
+    /// Disassembly of _$s…HistoryRow…changed (0x100181ad8, 1268 bytes):
+    ///   Array(from) + Array(to) (count + _ContiguousArrayBuffer +
+    ///   _copySequenceContents ×2), then a forward compare loop and a backward
+    ///   compare loop (ldp pairs + _stringCompareWithSmolCheck) finding the
+    ///   common prefix and suffix; three ArraySlice-based String inits feed
+    ///   THREE AttributedString(_:attributes:) calls (0x1005f60d4) each with a
+    ///   fresh AttributeContainer() (0x1005f61d0 ×3), joined by TWO +=
+    ///   (AttributedString.+= , 0x1005f6074 ×2). When `undone` is FALSE a
+    ///   foregroundColor (AttributeScopes.SwiftUIAttributes.ForegroundColor-
+    ///   Attribute, GOT 0x100753a30) is set from the Studio palette cache
+    ///   entry 0x100775ce0 = **accentText** (addressor 0x1002d43d8 maps
+    ///   accentText to cache slot 0xce0); when undone the tint is skipped and
+    ///   the caller (HistoryRow) renders the dimmed, struck-through look.
     static func changed(from: String, to: String, undone: Bool) -> AttributedString {
-        var old = AttributedString(from)
-        var arrow = AttributedString(" → ")
-        var new = AttributedString(to)
-        if undone {
-            old.strikethroughStyle = .single
-            old.foregroundColor = .secondary
-            new.strikethroughStyle = .single
-            new.foregroundColor = .secondary
+        let oldChars = Array(from)
+        let newChars = Array(to)
+        var head = 0
+        while head < oldChars.count, head < newChars.count, oldChars[head] == newChars[head] {
+            head += 1
         }
-        arrow.foregroundColor = .secondary
-        return old + arrow + new
+        var tail = 0
+        while tail < oldChars.count - head, tail < newChars.count - head,
+              oldChars[oldChars.count - 1 - tail] == newChars[newChars.count - 1 - tail] {
+            tail += 1
+        }
+
+        var line = AttributedString(String(oldChars.prefix(head)))
+
+        var middle = AttributedString(String(oldChars.dropFirst(head).dropLast(tail))
+                                      + String(newChars.dropFirst(head).dropLast(tail)))
+        if !undone {
+            middle.foregroundColor = Studio.accentText
+        }
+        line += middle
+        line += AttributedString(String(oldChars.suffix(tail)))
+        return line
     }
 
     var body: some View {
