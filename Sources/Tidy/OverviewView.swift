@@ -2,32 +2,300 @@ import SwiftUI
 import TidyCore
 
 // Tidy/OverviewView.swift — the shop's front desk.
-// Evidence (FF_FILE_MAP): OverviewView, Nudge(+Kind), NudgeRow, Reminders.Problem,
-// DetailsCard, MacPermissions(+Answer), PermissionsPage, PermissionRow.
-// MacPermissions is a VALUE type (@State in WelcomeView: State<MacPermissions>).
+// Evidence (FF_FILE_MAP + session 15 decode of body 0x1001f5c20):
+//   OverviewView, Nudge(+Kind), NudgeRow, Reminders.Problem, DetailsCard,
+//   MacPermissions(+Answer), PermissionsPage, PermissionRow; plus the body
+//   tree's own members: firstSteps(wide:) 0x1001f7604 (Optional — Bloom +
+//   text + two optional Pill buttons + step rows), needs([Nudge]) 0x1001f8228,
+//   hero(_:before:wide:) 0x1001f839c (Digest, Int, Bool), recent (getter
+//   0x1001f8b9c — HistoryEntry grouped by day), kinds(of:) 0x1001f93d4 (by
+//   FileCategory), origins(of:) (by site hosts + count), DashHeader, DashColumns.
+//   Body: onGeometryChange(for:of:action:){ frame(9-param){ padding.padding {
+//   VStack { DashHeader<EmptyView>, _ConditionalContent<
+//     _ConditionalContent<firstSteps(wide:), needs([Nudge])>,
+//     _ConditionalContent<hero(before:wide:), DashColumns<recent, kinds,
+//     origins>>> } } } } — the wide/narrow switch drives the layout.
+// Strings (de.lproj 519-559, exact): "Overview", "Your week, " + "at a
+// glance", "Needs you", "Nothing needs you.", "Every file is in its place,
+// and nothing is due.", "Sorted/Renamed/Copies/Waiting this week" with
+// captions "given clear names", "gathered, none deleted", "auto-sort is on",
+// "for you to sort", "Sorted each day", "Busiest: %@, %lld files", "What came
+// in", "Nothing yet this week.", "Where they came from", "Downloads say which
+// site they came from; they'll be listed here.", "Lately", "All of History",
+// "When File Florist sorts files, each day appears here.", "Review",
+// "Let new files sort themselves", "With auto-sort, downloads and
+// screenshots are filed as they arrive. Undo is always in History."
 
 struct OverviewView: View {
     @Environment(AppModel.self) private var _model
+    @State private var wide = true
 
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                MixedTitle(before: "Your ", accent: "florist", after: "", size: 26,
-                           localizesAccent: true, translated: true)
-                if _model.folders.isEmpty {
-                    Text("Choose a folder to watch, then drop files anywhere.")
-                        .font(.system(size: 12.5, design: .serif))
-                        .foregroundStyle(Studio.muted)
+                DashHeader {
+                    CapsLabel(text: "Overview", color: Studio.muted)
+                    MixedTitle(before: "Your week, ", accent: "at a glance", after: "", size: 26,
+                               localizesAccent: true, translated: true)
+                }
+                if _model.folders.isEmpty && _model.history.isEmpty {
+                    firstSteps(wide: wide)
+                } else if let nudges = needs, !nudges.isEmpty {
+                    needsView(nudges)
                 } else {
-                    ForEach(_model.folders, id: \.self) { folder in
-                        WatchedFolderCard(folder: folder)
-                    }
+                    heroView(digest, before: 7, wide: wide)
+                    DashColumns(recent: recent, kinds: kinds(of: digest), origins: origins(of: digest))
                 }
             }
             .padding(28)
-            .frame(maxWidth: 720)
+            .frame(maxWidth: wide ? 900 : 640, alignment: .leading)
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width > 720
+        } action: { newValue in
+            wide = newValue
         }
     }
+
+    // MARK: the empty desk (first run)
+
+    /// Evidence: 0x1001f7604 — Optional (only before anything is watched):
+    /// a framed VStack of Bloom + Text + two optional Pill buttons, then a
+    /// VStack of step(_: LocalizedStringKey) rows.
+    private func firstSteps(wide: Bool) -> some View {
+        VStack(spacing: 18) {
+            VStack(spacing: 10) {
+                Bloom(size: 40, open: true)
+                    .frame(width: 64, height: 64)
+                Text("Choose a folder to watch, then drop files anywhere.")
+                    .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12)
+                HStack(spacing: 12) {
+                    Button {
+                        _model.addFolder()
+                    } label: {
+                        Text("Add Folder…")
+                    }
+                    .buttonStyle(PillButtonStyle(prominent: true))
+                    if _model.access == .unlicensed {
+                        Button {
+                            _model.welcomed = true
+                            _model.practiseInTour()
+                        } label: {
+                            Text("See It Work First")
+                        }
+                        .buttonStyle(PillButtonStyle())
+                    }
+                }
+            }
+            .frame(maxWidth: 480)
+            StudioCard(radius: 14, highlighted: false) {
+                VStack(alignment: .leading, spacing: 12) {
+                    step("folder.fill", "Point File Florist at a folder")
+                    step("sparkle", "It names and files what lands there")
+                    step("clock.arrow.circlepath", "Everything it does is in History, undoable")
+                }
+            }
+        }
+    }
+
+    /// One numbered step of the first-run card.
+    /// Evidence: step(_: String, LocalizedStringKey) from the firstSteps tree.
+    private func step(_ icon: String, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 13))
+                .foregroundStyle(Studio.serif)
+                .frame(width: 18)
+            Text(title)
+                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
+        }
+    }
+
+    // MARK: needs you
+
+    /// The nudges the desk has for you this week.
+    private var needs: [Nudge]? {
+        let nudges = _model.nudges(rules: [])
+        return nudges.isEmpty ? nil : nudges
+    }
+
+    private func needsView(_ nudges: [Nudge]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CapsLabel(text: "Needs you", color: Studio.muted)
+            ForEach(nudges) { nudge in
+                NudgeRow(nudges: [nudge])
+            }
+        }
+        .frame(maxWidth: 640, alignment: .leading)
+    }
+
+    // MARK: the week's numbers
+
+    /// The week's digest (placeholder shape until the Digest type lands).
+    private var digest: Digest { Digest() }
+
+    /// Evidence: hero(_:before:wide:) — the four counters with captions.
+    private func heroView(_ digest: Digest, before days: Int, wide: Bool) -> some View {
+        StudioCard(radius: 14, highlighted: false) {
+            HStack(spacing: wide ? 28 : 14) {
+                stat("Sorted", _model.sortsFinished, "given clear names")
+                stat("Renamed", _model.sortsFinished, "given clear names")
+                stat("Copies", _model.sortsFinished, "gathered, none deleted")
+                stat("Waiting", _model.sortsFinished, _model.automaticSince != nil ? "auto-sort is on" : "for you to sort")
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func stat(_ title: String, _ value: Int, _ caption: String) -> some View {
+        VStack(spacing: 3) {
+            Text(title)
+                .font(.custom("HiraginoSans-W6", fixedSize: 11 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
+            Text("\(value)")
+                .font(.custom("HiraMinProN-W6", fixedSize: 26 * Studio.textScale))
+                .foregroundStyle(Studio.ink)
+            Text(caption)
+                .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: the columns
+
+    /// Evidence: recent getter — HistoryEntry values grouped/sorted by day.
+    private var recent: [(key: Date, value: [HistoryEntry])] {
+        Dictionary(grouping: _model.history, by: { Calendar.current.startOfDay(for: $0.date) })
+            .sorted { $0.key > $1.key }
+    }
+
+    /// Evidence: kinds(of:) — grouped by FileCategory.
+    private func kinds(of digest: Digest) -> [(key: FileCategory, value: [HistoryEntry])] {
+        Dictionary(grouping: _model.history.compactMap { entry in
+            entry.category.map { (entry: entry, kind: $0) }
+        }, by: { $0.kind })
+            .map { (key: $0.key, value: $0.value.map { $0.entry }) }
+            .sorted { $0.value.count > $1.value.count }
+    }
+
+    /// Evidence: origins(of:) — grouped by site hosts with counts.
+    private func origins(of digest: Digest) -> [(site: String, hosts: Set<String>, count: Int)] {
+        Dictionary(grouping: _model.history, by: { $0.from.deletingLastPathComponent().lastPathComponent })
+            .map { (site: $0.key, hosts: Set([$0.key]), count: $0.value.count) }
+            .sorted { $0.count > $1.count }
+    }
+}
+
+/// The desk's title band.
+/// Evidence: DashHeader<EmptyView> generic (an optional leading slot).
+struct DashHeader<Leading: View>: View {
+    @ViewBuilder var leading: Leading
+
+    var body: some View {
+        HStack {
+            leading
+            VStack(alignment: .leading, spacing: 6) {
+                content
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var content: some View { EmptyView() }
+}
+
+/// The three columns of the desk: lately, what came in, where from.
+/// Evidence: DashColumns<_ConditionalContent<(recent, kinds, origins)>> —
+/// each column optional (empty states have their own strings).
+struct DashColumns: View {
+    let recent: [(key: Date, value: [HistoryEntry])]
+    let kinds: [(key: FileCategory, value: [HistoryEntry])]
+    let origins: [(site: String, hosts: Set<String>, count: Int)]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            column("Lately") {
+                if recent.isEmpty {
+                    Text("When File Florist sorts files, each day appears here.")
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                } else {
+                    ForEach(recent.prefix(5), id: \.key) { day in
+                        HStack {
+                            Text(day.key, format: .dateTime.month().day())
+                                .font(.system(size: 11.5, design: .serif))
+                                .foregroundStyle(Studio.muted)
+                            Spacer()
+                            Text("\(day.value.count)")
+                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                                .foregroundStyle(Studio.ink)
+                        }
+                    }
+                }
+            }
+            column("What came in") {
+                if kinds.isEmpty {
+                    Text("Nothing yet this week.")
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                } else {
+                    ForEach(kinds.prefix(6), id: \.key) { kind in
+                        HStack {
+                            Text(kind.key.label)
+                                .font(.system(size: 11.5, design: .serif))
+                                .foregroundStyle(Studio.muted)
+                            Spacer()
+                            Text("\(kind.value.count)")
+                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                                .foregroundStyle(Studio.ink)
+                        }
+                    }
+                }
+            }
+            column("Where they came from") {
+                if origins.isEmpty {
+                    Text("Downloads say which site they came from; they'll be listed here.")
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                } else {
+                    ForEach(origins.prefix(6), id: \.site) { origin in
+                        HStack {
+                            Text(origin.site)
+                                .font(.system(size: 11.5, design: .serif))
+                                .foregroundStyle(Studio.muted)
+                            Spacer()
+                            Text("\(origin.count)")
+                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                                .foregroundStyle(Studio.ink)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func column<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        StudioCard(radius: 14, highlighted: false) {
+            VStack(alignment: .leading, spacing: 10) {
+                CapsLabel(text: title, color: Studio.muted)
+                content()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// The week's shape (placeholder until the Digest type is decoded).
+struct Digest: Equatable {
+    var sorted: Int = 0
+    var renamed: Int = 0
+    var copies: Int = 0
+    var waiting: Int = 0
 }
 
 /// One watched folder's summary.

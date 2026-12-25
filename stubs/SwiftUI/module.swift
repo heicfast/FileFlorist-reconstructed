@@ -1067,7 +1067,7 @@ extension View {
     public func onReceive<P: Publisher>(_ publisher: P, perform action: @escaping (P.Output) -> Void) -> some View { self }
     public func onKeyPress(characters: CharacterSet, phases: KeyPress.Phases = .all, action: (KeyPress) -> KeyPress.Result) -> some View { self }
     public func onKeyPress(keys: Set<KeyEquivalent>, phases: KeyPress.Phases = .all, action: (KeyPress) -> KeyPress.Result) -> some View { self }
-    public func onKeyPress(_ key: KeyEquivalent, action: @escaping (KeyPress) -> KeyPress.Result) -> some View { self }
+    public func onKeyPress(_ key: KeyEquivalent, action: @escaping () -> KeyPress.Result) -> some View { self }
     public func onExitCommand(perform action: (() -> Void)?) -> some View { self }
     public func onMoveCommand(perform action: ((Edge) -> Void)?) -> some View { self }
     public func onPlayPauseCommand(perform action: (() -> Void)?) -> some View { self }
