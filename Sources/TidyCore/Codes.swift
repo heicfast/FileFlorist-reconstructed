@@ -25,4 +25,3 @@ public struct PrintedCode: Equatable, Sendable {
 public enum Codes {
     public static func find(in text: String) -> [PrintedCode]? { nil }
 }
-
