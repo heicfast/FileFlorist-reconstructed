@@ -32,20 +32,14 @@ struct OverviewView: View {
 
     var body: some View {
         ScrollView {
+            let content = mainContent
             VStack(spacing: 18) {
                 DashHeader {
                     CapsLabel(text: "Overview", color: Studio.muted)
                     MixedTitle(before: "Your week, ", accent: "at a glance", after: "", size: 26,
                                localizesAccent: true, translated: true)
                 }
-                if _model.folders.isEmpty && _model.history.isEmpty {
-                    firstSteps(wide: wide)
-                } else if let nudges = needs, !nudges.isEmpty {
-                    needsView(nudges)
-                } else {
-                    heroView(digest, before: 7, wide: wide)
-                    DashColumns(recent: recent, kinds: kinds(of: digest), origins: origins(of: digest))
-                }
+                content
             }
             .padding(28)
             .frame(maxWidth: wide ? 900 : 640, alignment: .leading)
@@ -54,6 +48,19 @@ struct OverviewView: View {
             proxy.size.width > 720
         } action: { newValue in
             wide = newValue
+        }
+    }
+
+    /// The desk's body below the header (extracted so the body type-checks in time).
+    @ViewBuilder
+    private var mainContent: some View {
+        if _model.folders.isEmpty && _model.history.isEmpty {
+            firstSteps(wide: wide)
+        } else if let nudges = needs, !nudges.isEmpty {
+            needsView(nudges)
+        } else {
+            heroView(digest, before: 7, wide: wide)
+            DashColumns(recent: recent, kinds: kinds(of: digest), origins: origins(of: digest))
         }
     }
 
@@ -140,12 +147,17 @@ struct OverviewView: View {
 
     /// Evidence: hero(_:before:wide:) — the four counters with captions.
     private func heroView(_ digest: Digest, before days: Int, wide: Bool) -> some View {
-        StudioCard(radius: 14, highlighted: false) {
+        let autoOn = _model.automaticSince != nil
+        let sorted = stat("Sorted", _model.sortsFinished, "given clear names")
+        let renamed = stat("Renamed", _model.sortsFinished, "given clear names")
+        let copies = stat("Copies", _model.sortsFinished, "gathered, none deleted")
+        let waiting = stat("Waiting", _model.sortsFinished, autoOn ? "auto-sort is on" : "for you to sort")
+        return StudioCard(radius: 14, highlighted: false) {
             HStack(spacing: wide ? 28 : 14) {
-                stat("Sorted", _model.sortsFinished, "given clear names")
-                stat("Renamed", _model.sortsFinished, "given clear names")
-                stat("Copies", _model.sortsFinished, "gathered, none deleted")
-                stat("Waiting", _model.sortsFinished, _model.automaticSince != nil ? "auto-sort is on" : "for you to sort")
+                sorted
+                renamed
+                copies
+                waiting
             }
             .frame(maxWidth: .infinity)
         }
@@ -218,64 +230,67 @@ struct DashColumns: View {
     let origins: [(site: String, hosts: Set<String>, count: Int)]
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            column("Lately") {
-                if recent.isEmpty {
-                    Text("When File Florist sorts files, each day appears here.")
-                        .font(.system(size: 11.5, design: .serif))
-                        .foregroundStyle(Studio.muted)
-                } else {
-                    ForEach(recent.prefix(5), id: \.key) { day in
-                        HStack {
-                            Text(day.key, format: .dateTime.month().day())
-                                .font(.system(size: 11.5, design: .serif))
-                                .foregroundStyle(Studio.muted)
-                            Spacer()
-                            Text("\(day.value.count)")
-                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                                .foregroundStyle(Studio.ink)
-                        }
+        let lately = column("Lately") {
+            if recent.isEmpty {
+                Text("When File Florist sorts files, each day appears here.")
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                ForEach(recent.prefix(5), id: \.key) { day in
+                    HStack {
+                        Text(day.key, format: .dateTime.month().day())
+                            .font(.system(size: 11.5, design: .serif))
+                            .foregroundStyle(Studio.muted)
+                        Spacer()
+                        Text("\(day.value.count)")
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
                     }
                 }
             }
-            column("What came in") {
-                if kinds.isEmpty {
-                    Text("Nothing yet this week.")
-                        .font(.system(size: 11.5, design: .serif))
-                        .foregroundStyle(Studio.muted)
-                } else {
-                    ForEach(kinds.prefix(6), id: \.key) { kind in
-                        HStack {
-                            Text(kind.key.label)
-                                .font(.system(size: 11.5, design: .serif))
-                                .foregroundStyle(Studio.muted)
-                            Spacer()
-                            Text("\(kind.value.count)")
-                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                                .foregroundStyle(Studio.ink)
-                        }
+        }
+        let cameIn = column("What came in") {
+            if kinds.isEmpty {
+                Text("Nothing yet this week.")
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                ForEach(kinds.prefix(6), id: \.key) { kind in
+                    HStack {
+                        Text(kind.key.label)
+                            .font(.system(size: 11.5, design: .serif))
+                            .foregroundStyle(Studio.muted)
+                        Spacer()
+                        Text("\(kind.value.count)")
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
                     }
                 }
             }
-            column("Where they came from") {
-                if origins.isEmpty {
-                    Text("Downloads say which site they came from; they'll be listed here.")
-                        .font(.system(size: 11.5, design: .serif))
-                        .foregroundStyle(Studio.muted)
-                } else {
-                    ForEach(origins.prefix(6), id: \.site) { origin in
-                        HStack {
-                            Text(origin.site)
-                                .font(.system(size: 11.5, design: .serif))
-                                .foregroundStyle(Studio.muted)
-                            Spacer()
-                            Text("\(origin.count)")
-                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                                .foregroundStyle(Studio.ink)
-                        }
+        }
+        let whereFrom = column("Where they came from") {
+            if origins.isEmpty {
+                Text("Downloads say which site they came from; they'll be listed here.")
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                ForEach(origins.prefix(6), id: \.site) { origin in
+                    HStack {
+                        Text(origin.site)
+                            .font(.system(size: 11.5, design: .serif))
+                            .foregroundStyle(Studio.muted)
+                        Spacer()
+                        Text("\(origin.count)")
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
                     }
                 }
             }
+        }
+        return HStack(alignment: .top, spacing: 14) {
+            lately
+            cameIn
+            whereFrom
         }
     }
 

@@ -329,7 +329,11 @@ struct Sidebar: View {
             Section("Folders") {
                 ForEach(_model.folders, id: \.self) { folder in
                     HStack {
-                        Label(folder.lastPathComponent, icon: SidebarIcon(folder: folder))
+                        Label {
+                            Text(folder.lastPathComponent)
+                        } icon: {
+                            SidebarIcon(folder: folder)
+                        }
                         Spacer()
                         if _model.state(for: folder).scanning {
                             DottedRing(dots: 8, size: 10, spinning: true)
@@ -394,7 +398,7 @@ struct SidebarIcon: View {
 
     var body: some View {
         Image(systemName: iconName)
-            .symbolEffect(.bounce(down: true, byLayer: .wholeSymbol), options: .nonRepeating,
+            .symbolEffect(.bounce.down.byLayer, options: .nonRepeating,
                            value: _model.state(for: folder).pending.count)
     }
 
@@ -435,24 +439,6 @@ struct StatusPill: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(Capsule().fill(Studio.slot))
-            .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-    }
-}
-
-/// The free-trial pill shown while unlicensed.
-/// Evidence: DemoPill (0x1001dd928 conditional branch 1) — strings
-/// "Free trial · 1 day left" / "Free trial · %lld days left" / "Free trial ended".
-struct DemoPill: View {
-    @Environment(AppModel.self) private var _model
-
-    var body: some View {
-        Text(_model.trialLabel)
-            .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
-            .foregroundStyle(Studio.accentText)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(Studio.card))
             .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
     }
 }
