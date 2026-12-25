@@ -107,26 +107,12 @@ struct MainView: View {
                 .transition(.opacity)
             }
         }
+        // Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
+        // overlay gated on `dropping` (@State from isTargeted), wrapped
+        // .transition(.scale(0.9?, .center).combined(.opacity)) with
+        // .allowsHitTesting(false) — ZStack{ (border rect padded 10,
+        // shadow{overlay{…pill…}}) } per the fU23_ mangling.
         .overlay {
-            // Evidence (full body mangle, overlay tail): the overlay is a
-            // TupleView of four independent conditional branches, in order:
-            //   1. tour veil  — Color.shadow.ignoresSafeArea + CommandBar
-            //      (.padding), gated on a Bool (the tour state);
-            //   2. WelcomeView — .padding(24) when not yet welcomed;
-            //   3. ViewerOverlay — Quick Look veil, Optional-gated;
-            //   4. the drag pill — glassEffect HStack(DottedRing, Text)
-            //      plus the drop-hint ZStack, gated on `dropping` (the
-            //      _EnvironmentKeyWritingModifier<Bool> wrappers).
-            if _model.tour != nil {
-                TourOverlay()
-            }
-            if !_model.welcomed {
-                WelcomeView()
-                    .padding(24)
-            }
-            if let preview = _model.previewing {
-                ViewerOverlay(shown: preview)
-            }
             if dropping {
                 ZStack {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
