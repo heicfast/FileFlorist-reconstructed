@@ -75,7 +75,9 @@ struct AIWrittenPicture {
 }
 
 /// The answer book: caches model judgements so repeats answer instantly.
-public final class AnswerBook {
+/// Evidence: $defaultActor storage + unownedExecutor.getter — an ACTOR
+/// (as PhotoLooks is), the book of judgements kept from previous runs.
+public actor AnswerBook {
     /// Where the book is saved, when it has a place on disk.
     var store: URL?
     /// The answers kept from previous runs, by key.
