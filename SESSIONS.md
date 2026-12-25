@@ -222,3 +222,13 @@ InsightsView/OverviewView/CleanupView branches), PageSwitch/WhySheet real
 bodies, StudioCanvas glow exact unit point + the opacity(1.7) tail call,
 file reorganization per FF_FILE_MAP (Payment→Sounds.swift, ViewerOverlay→
 Updates.swift etc.), WelcomeView hello texts vs ja.lproj keys.
+
+## Session 13 final: two real error rounds fixed, loop proven
+Real-error loop this session: run 51719328288 → fixes (72ca94e); run
+51725706318 → fixes (117848a: `page` is the private VIEW switch per mangled
+AC4page33_6164D24B…LLQrvpQOy_ — pageKey is the separate String id; sheets+
+searchable extracted to ShopChrome ViewModifier for type-check time;
+AppModel.importOffer2 sheet source). Run 51727743950 cancelled in queue
+(runner pool churn — retry dispatch). **Loop to continue next session:
+dispatch mac-build.yml on 117848a until a runner picks it up; then download
+artifacts, pixel-compare onboarding vs original, fix diffs.**
