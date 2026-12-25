@@ -47,7 +47,7 @@ struct MainView: View {
         .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
             SplitSheet(offer: offer)
         }
-        .sheet(item: Binding(get: { importOffer }, set: { importOffer = $0 })) { offer in
+        .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
             ImportSheet(offer: offer)
         }
         .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
@@ -100,22 +100,24 @@ struct MainView: View {
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
     /// The toolbar's items, extracted so the body type-checks in time.
-    /// Evidence: toolbar content from the body tree (ToolbarSpacer.fixed with
-    /// PageSwitch when searching, SettingsLink with help, busy glass pill).
+    /// Evidence: ToolbarSpacer(SpacerSizing.flexible, placement: .automatic)
+    /// at 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
+    /// + 0x1001d30ac); PageSwitch ToolbarItem at .principal with an if-let
+    /// conditional (0x1001cd0f8/0x1001cd138); busy glass pill item from the
+    /// body tree.
     @ToolbarContentBuilder
     private var chrome: some ToolbarContent {
-        ToolbarSpacer(.fixed) {
-            ToolbarItem {
-                if _model.searching {
-                    PageSwitch()
-                }
-            }
-        }
-        ToolbarItem {
+        ToolbarSpacer(.flexible, placement: .automatic)
+        ToolbarItem(placement: .primaryAction) {
             SettingsLink {
                 Label("Settings", systemImage: "gearshape")
             }
             .help("Settings")
+        }
+        ToolbarItem(placement: .principal) {
+            if _model.searching {
+                PageSwitch()
+            }
         }
         if let busy = busyText {
             ToolbarItem {
@@ -149,6 +151,7 @@ struct MainView: View {
     /// (0x1001cc1c0 / 0x1001cc210); branch order from the _symbolic tree:
     /// KeyPage, SearchView, FolderView, HistoryView, FileMapView, BrowserView,
     /// InsightsView, OverviewView, CleanupView.
+    @ViewBuilder
     private var page: some View {
         if locked {
             KeyPage()

@@ -175,7 +175,7 @@ final class AppModel {
 
 // MARK: - Top-level types that live in AppModel.swift (per the original .o map)
 
-enum SidebarItem {
+enum SidebarItem: Hashable {
     case folder(URL)
     case browse
     case insights

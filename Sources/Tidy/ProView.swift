@@ -174,8 +174,11 @@ enum Access: String, CaseIterable {
 // MARK: - Pro and the licence sheet
 
 /// What Pro is being offered for, if anything in particular.
-struct ProOffer: Equatable {
+struct ProOffer: Equatable, Identifiable {
     let feature: Pro.Feature?
+
+    /// Identified by the feature on offer (nil = the general offer).
+    var id: String { feature?.rawValue ?? "general" }
 }
 
 /// The sheet that offers Pro: the prices, and the key field.
