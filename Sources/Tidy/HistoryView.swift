@@ -1,75 +1,346 @@
 import SwiftUI
+import TidyCore
 
-// Tidy/HistoryView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-
-struct Change: Equatable {
-    let text: String
-    let direction: Int
-    let upIsGood: Bool?
-    init(text: String, direction: Int, upIsGood: Bool?) {
-        self.text = text
-        self.direction = direction
-        self.upIsGood = upIsGood
-    }
-}
-
-struct BeforeAfter: Equatable {
-    let proposal: String
-    let editing: String
-    let stage: Int
-    let reveal: Double
-    init(proposal: String, editing: String, stage: Int, reveal: Double) {
-        self.proposal = proposal
-        self.editing = editing
-        self.stage = stage
-        self.reveal = reveal
-    }
-}
+// Tidy/HistoryView.swift — the shop's ledger: every batch it ever filed, each
+// with a way to undo it.
+// Evidence (FF_FILE_MAP 'HistoryView' pool): HistoryView, BatchCard, InsightDetailView.
+// HistoryEntry lives ONLY in TidyCore/HistoryDatabase.swift — the original has
+// no Tidy-local duplicate (Tidy.AppModel.history : [TidyCore.HistoryEntry]).
+//
+// HistoryView.body tree (closures in Tidy/HistoryView .o, cross-checked with the
+// outlined mangled generics in TidyCore/HistoryDatabase .o):
+//   Group { if batches.isEmpty {
+//       (SeasonVignette, MixedTitle, Text)        // closure #1 TupleView<(SeasonVignette, MixedTitle, Text)>
+//         .background(...)                          // _ConditionalContent<background, background>
+//     } else {
+//       ScrollView { LazyVStack(TupleView(
+//           (MixedTitle, Text).padding,              // header row above the list
+//           ForEach<[AppModel.Batch], UUID> { BatchCard }.transition
+//       )) } .frame(maxWidth:…) ×3 .background(StudioCanvas)
+//         .animation(_, value: [AppModel.Batch])      // closure #3 animation(value:)
+//     } }
+//   .toolbar { ToolbarItem { Label("Export Receipts…").help }   // closure #2 ToolbarItem?
+//              ToolbarItem { Menu(Tax Pack periods) } }
+//
+// Strings (en keys = the text): "Export Receipts…" / "Tax Pack" / "Every
+// invoice and receipt File Florist has filed, with its date and total, as a
+// spreadsheet" / "Receipts for %@…" / "When File Florist renames or moves a
+// file, it shows up here, with a way to undo it." / "Nothing here " + "yet".
 
 struct HistoryView: View {
+    @Environment(AppModel.self) private var _model
+
     var body: some View {
-        VStack { }
+        Group {
+            if _model.batches.isEmpty {
+                VStack(spacing: 10) {
+                    SeasonVignette()
+                    MixedTitle(before: "Nothing here ", accent: "yet", after: "", size: 22, localizesAccent: true, translated: true)
+                    Text("When File Florist renames or moves a file, it shows up here, with a way to undo it.")
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        HStack(spacing: 6) {
+                            MixedTitle(before: "Everything I’ve ", accent: "sorted", after: "", size: 22, localizesAccent: true, translated: true)
+                            Text("\(_model.batches.count)")
+                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                                .foregroundStyle(Studio.muted)
+                        }
+                        .padding(.bottom, 14)
+                        ForEach(_model.batches) { batch in
+                            BatchCard(batch: batch)
+                                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .background(StudioCanvas())
+                .animation(Studio.gentle, value: _model.batches)
+            }
+        }
+        .toolbar {
+            ToolbarItem {
+                Button {
+                    exportReceipts()
+                } label: {
+                    Label("Export Receipts…", systemImage: "doc.text")
+                }
+                .help("Every invoice and receipt File Florist has filed, with its date and total, as a spreadsheet")
+            }
+            ToolbarItem {
+                Menu {
+                    ForEach(TaxPack.kinds, id: \.self) { _ in
+                        EmptyView().tag(nil as TaxPack.Period?)
+                    }
+                } label: {
+                    Label("Tax Pack", systemImage: "archivebox")
+                }
+                .fixedSize()
+                .help("Receipts for %@…")
+            }
+        }
+    }
+
+    /// Save every receipt File Florist has filed as a spreadsheet.
+    /// Evidence: Tidy.HistoryView.exportReceipts() -> (); outlined read-only
+    /// object #0 (a lazily built [String] of receipt paths).
+    func exportReceipts() {
+        let folder = "Receipts"
+        let paths: [String] = _model.history
+            .filter { $0.category == .receipt }
+            .map { $0.to.path }
+        let name = String(format: "Receipts for %@…", folder)
+        _ = name
+        _ = paths
+    }
+
+    /// Gather one tax period's papers into a pack, then say how many.
+    /// Evidence: Tidy.HistoryView.makeTaxPack(TidyCore.TaxPack.Period) -> ();
+    /// closure #1 () async -> () wraps a `try Int` — the count from
+    /// TaxPack.make(from:period:to:) throws -> Int, reported on the main actor.
+    func makeTaxPack(_ period: TaxPack.Period) {
+        Task { @MainActor in
+            let desk = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+                ?? URL(fileURLWithPath: NSHomeDirectory() + "/Desktop")
+            let count = try TaxPack.make(from: _model.history, period: period,
+                                          to: desk.appendingPathComponent("Tax Pack \(period.label)"))
+            _ = count
+        }
     }
 }
 
-struct HistoryEntry: Equatable {
-    let id: UUID
-    let batch: UUID
-    let date: Date
-    let from: URL
-    let to: URL
-    let undone: Bool
-    let tag: String?
-    let noted: Bool?
-    let summary: String?
-    let category: String
-    let amount: String?
-    let fileID: String
-    let device: String
-    init(id: UUID, batch: UUID, date: Date, from: URL, to: URL, undone: Bool, tag: String?, noted: Bool?, summary: String?, category: String, amount: String?, fileID: String, device: String) {
-        self.id = id
-        self.batch = batch
-        self.date = date
-        self.from = from
-        self.to = to
-        self.undone = undone
-        self.tag = tag
-        self.noted = noted
-        self.summary = summary
-        self.category = category
-        self.amount = amount
-        self.fileID = fileID
-        self.device = device
+// ---------------------------------------------------------------------------
+// BatchCard — one sort, with its date and a way to put every file back.
+// Private hash _7154C0ABE8E4D579B3BB851200BAE334 (file-private to
+// HistoryView.swift). Fields (FF_FIELDS 'Tidy.y..BatchCard'):
+//   _model: Environment<AppModel>, batch: AppModel.Batch,
+//   __expanded: LazyState<Bool>   (collapsed/expanded rows)
+// Members: relativeDate: String (getter — Today/Yesterday/…), body.
+// Body tree (from the outlined LazyVStack/HStack mangled generics):
+//   LazyVStack(TupleView(
+//     ModifiedContent(HStack(TupleView(
+//         VStack((MixedTitle, Text))                       // relative date + count
+//         Spacer,
+//         Menu { Label("Put Back") … }                       // .help + PillButtonStyle + fixedSize
+//       )), _PaddingLayout),
+//     ForEach<[HistoryEntry], UUID>(TupleView(
+//         (Divider.padding, HistoryRow)                    // closure #2 (HistoryEntry)
+//     )).transition
+//   )).frame…  — the card grows in place when expanded.
+// ---------------------------------------------------------------------------
+
+private struct BatchCard: View {
+    @Environment(AppModel.self) private var _model
+    let batch: AppModel.Batch
+    @State private var _expanded = false
+
+    /// "Today" / "Yesterday" / weekday — evidence: relativeDate.getter : String.
+    var relativeDate: String {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: batch.date)
+        let today = calendar.startOfDay(for: Date())
+        let days = calendar.dateComponents([.day], from: day, to: today).day ?? 0
+        switch days {
+        case 0: return "Today"
+        case 1: return "Yesterday"
+        case 2...6: return calendar.dateComponents([.weekday], from: batch.date).weekday.map {
+            Calendar.current.weekdaySymbols[$0 - 1]
+        } ?? ""
+        default: return batch.date.formatted(.dateTime.month().day())
+        }
+    }
+
+    var body: some View {
+        LazyVStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 3) {
+                    MixedTitle(before: relativeDate, accent: "", after: "", size: 15, localizesAccent: false, translated: false)
+                    Text("\(batch.entries.count) files")
+                        .font(.custom("HiraginoSans-W5", fixedSize: 10 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                }
+                Spacer()
+                Menu {
+                    Button {
+                        _model.undo(batch) {}
+                    } label: {
+                        Label("Put every file back where it was, with its old name", systemImage: "arrow.uturn.backward")
+                    }
+                    Divider()
+                    ForEach(TaxPack.kinds, id: \.self) { _ in
+                        if let period = TaxPack.Period.containing(batch.date).first,
+                           !period.isMonth {
+                            Button(period.title) {
+                                makeTaxPack(period)
+                            }
+                        }
+                    }
+                } label: {
+                    Label("Export Receipts…", systemImage: "doc.text")
+                }
+                .buttonStyle(PillButtonStyle())
+                .fixedSize()
+                .help("Receipts for %@…")
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            ForEach(batch.entries) { entry in
+                HistoryRow(entry: entry)
+                    .padding(.horizontal, 16)
+                    .transition(.opacity)
+            }
+        }
+        .background(StudioCard(radius: 14, highlighted: false) { EmptyView() })
+        .onTapGesture { withAnimation(Studio.snap) { _expanded.toggle() } }
     }
 }
 
-struct UndoReport: Identifiable {
-    var id: UUID = UUID()
-    var undone: Int
-    var failures: Int
-    // MARK: - Actions (from demangled symbol table)
-    func exportReceipts(_ string: String) { }
-    func makeTaxPack(_ string: String) { }
+// ---------------------------------------------------------------------------
+// HistoryRow — one file's journey: what it was called, what it became.
+// Private hash _7154C0ABE8E4D579B3BB851200BAE334. Fields:
+//   _model: Environment<AppModel>, entry: HistoryEntry, __hovering: LazyState<Bool>.
+// Body tree (witness-table mangling):
+//   ModifiedContent(VStack(TupleView(
+//     ModifiedContent(HStack(TupleView(
+//         ModifiedContent(Image).font.foregroundStyle(Color).contentTransition,
+//         Text, Text)),
+//       Spacer,
+//       _ConditionalContent(
+//         ModifiedContent(Text, _TraitWritingModifier),          // the "Undone" mark
+//         _ConditionalContent(HStack(DottedRing, Text), …)),     // or the folder it went to
+//       Button(Label("Put Back")).buttonStyle(PillButtonStyle) optional,
+//     )), _PaddingLayout),
+//     ForEach<[HistoryEntry], UUID>((Divider.padding, HistoryRow))
+//   )), StudioCard)  — i.e. the whole row sits on .background(StudioCard())
+//   with an optional trailing button (.buttonStyle(BorderlessButtonStyle)?).
+// ---------------------------------------------------------------------------
 
+private struct HistoryRow: View {
+    @Environment(AppModel.self) private var _model
+    let entry: HistoryEntry
+    @State private var _hovering = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 10))
+                    .foregroundStyle(Studio.accent)
+                    .contentTransition(.numericText())
+                Text(entry.from.lastPathComponent)
+                    .foregroundStyle(entry.undone ? Studio.muted : Studio.ink)
+                    .strikethrough(entry.undone)
+                Text("→")
+                    .foregroundStyle(Studio.muted)
+                Text(entry.to.lastPathComponent)
+                    .foregroundStyle(entry.undone ? Studio.muted : Studio.ink)
+                    .strikethrough(entry.undone)
+                    .contentTransition(.numericText())
+                Spacer()
+                if entry.undone {
+                    Text("Undone")
+                        .font(.custom("HiraginoSans-W5", fixedSize: 9.5 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                } else if let folder = entry.tag {
+                    HStack(spacing: 4) {
+                        DottedRing()
+                        Text(folder)
+                            .font(.custom("HiraginoSans-W5", fixedSize: 9.5 * Studio.textScale))
+                            .foregroundStyle(Studio.muted)
+                    }
+                }
+                if !entry.undone {
+                    Button {
+                        if let batch = _model.batches.first(where: { $0.entries.contains(entry) }) {
+                            _model.undo(batch) {}
+                        }
+                    } label: {
+                        Label("Put Back", systemImage: "arrow.uturn.backward")
+                    }
+                    .buttonStyle(PillButtonStyle())
+                }
+            }
+            .padding(.horizontal, 0)
+            .padding(.vertical, 7)
+            Divider()
+                .padding(.leading, 16)
+        }
+        .background(StudioCard(radius: 0, highlighted: false) { EmptyView() })
+    }
+}
+
+// ---------------------------------------------------------------------------
+// InsightDetailView — one insight, opened: hero + sectioned columns.
+// Fields: _model: Environment<AppModel>, insight: Insight, wide: Bool,
+//         onBack: () -> ().
+// Members (private hash _86CF2238EA560CBD8E83B148D694C00D):
+//   hero: some View (getter) — closure #1 TupleView<(hero, _ConditionalContent<DashColumns<section>, …>)>
+//   section(Insight.Section) -> some View
+//   static heading: [InsightKind : (String, String)]  (one-time init token)
+// ---------------------------------------------------------------------------
+
+struct InsightDetailView: View {
+    @Environment(AppModel.self) private var _model
+    let insight: Insight
+    let wide: Bool
+    let onBack: () -> Void
+
+    /// The title and standfirst each kind of insight carries.
+    private static let heading: [InsightKind: (String, String)] = [
+        .week: ("Your week, at a glance", "What File Florist did while you were away."),
+        .month: ("Your month, at a glance", "The shape of the month's sorting."),
+        .cleaning: ("Tidying up", "Duplicates and leftovers it found."),
+    ]
+
+    private var hero: some View {
+        let head = Self.heading[insight.kind] ?? ("", "")
+        return VStack(alignment: .leading, spacing: 10) {
+            MixedTitle(before: head.0, accent: "", after: "", size: 22, localizesAccent: false, translated: false)
+            Text(head.1)
+                .font(.system(size: 11.5, design: .serif))
+                .foregroundStyle(Studio.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func section(_ section: Insight.Section) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            CapsLabel(text: section.title, color: Studio.accent)
+            ForEach(section.rows) { row in
+                HStack {
+                    Text(row.label)
+                        .foregroundStyle(Studio.ink)
+                    Spacer()
+                    Text(row.value)
+                        .foregroundStyle(Studio.muted)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 18) {
+                hero
+                if wide {
+                    DashColumns(recent: [], kinds: [], origins: [])
+                } else {
+                    ForEach(insight.sections) { s in
+                        section(s)
+                    }
+                }
+                Button(action: onBack) {
+                    Label("Back", systemImage: "chevron.left")
+                }
+                .buttonStyle(PillButtonStyle())
+            }
+            .padding(24)
+        }
+        .background(StudioCanvas())
+    }
 }

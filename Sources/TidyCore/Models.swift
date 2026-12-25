@@ -432,6 +432,38 @@ public enum TidyError: Error, Equatable, LocalizedError, Sendable {
     }
 }
 
+/// What a batch's put-back had to say about the files that fought back.
+/// Evidence: enum in TidyCore/Models.o — statics list([String]) -> String,
+/// summary(missing: [URL], failed: [(file: URL, error: Error)]) -> String?,
+/// notSorted([(file: URL, error: Error)]) -> String?. The message formats are
+/// the localized "%lld files couldn't be put back: %@. The first said: %@"
+/// and "%lld files couldn't be sorted: %@. The first said: %@".
+public enum UndoReport {
+
+    /// A joined list of names, for when only names were asked for.
+    public static func list(_ names: [String]) -> String {
+        names.joined(separator: ", ")
+    }
+
+    /// What to say after a put-back: nil when everything went quietly.
+    public static func summary(missing: [URL], failed: [(file: URL, error: Error)]) -> String? {
+        let trouble = missing + failed.map(\.file)
+        guard !trouble.isEmpty else { return nil }
+        let first = failed.first.map { "\($0.file.lastPathComponent): \($0.error.localizedDescription)" }
+            ?? missing.first?.lastPathComponent ?? ""
+        return String(format: "%lld files couldn't be put back: %@. The first said: %@",
+                      trouble.count, trouble.map(\.lastPathComponent).joined(separator: ", "), first)
+    }
+
+    /// What to say when a sort left files behind.
+    public static func notSorted(_ failed: [(file: URL, error: Error)]) -> String? {
+        guard !failed.isEmpty else { return nil }
+        let first = "\(failed[0].file.lastPathComponent): \(failed[0].error.localizedDescription)"
+        return String(format: "%lld files couldn't be sorted: %@. The first said: %@",
+                      failed.count, failed.map { $0.file.lastPathComponent }.joined(separator: ", "), first)
+    }
+}
+
 public struct FileDescription: Equatable, Sendable {
     public var title: String
     public var date: Date?

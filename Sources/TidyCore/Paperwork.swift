@@ -113,6 +113,33 @@ extension TaxPack {
             }
         }
 
+        /// The period's menu title. Evidence: Period.title.getter : String
+        /// (a separate member from label — the title carries the word "Tax Pack").
+        public var title: String {
+            "Tax Pack"
+        }
+
+        /// Whether this period is a single month. Evidence: Period.isMonth.getter : Bool.
+        public var isMonth: Bool {
+            if case .month = self { return true }
+            return false
+        }
+
+        /// Whether a formatted date string ("Day (2026-10-14)" / "Month (2026-10)")
+        /// falls inside this period. Evidence: Period.contains(String) -> Bool.
+        public func contains(_ formatted: String) -> Bool {
+            let digits = formatted.filter(\.isNumber)
+            switch self {
+            case .calendar(let year):
+                return formatted.contains(String(year)) && !formatted.contains("Day")
+            case .financial(let year):
+                return digits.hasPrefix(String(year)) || digits.hasPrefix(String(year + 1))
+            case .month(let month, let year):
+                let mm = String(format: "%02d", month)
+                return formatted.contains("\(year)-\(mm)")
+            }
+        }
+
         /// The period a date falls in, both ways a tax year can be counted.
         public static func containing(_ date: Date, financialStartMonth: Int = 4) -> [Period] {
             let parts = Calendar.current.dateComponents([.year, .month], from: date)
