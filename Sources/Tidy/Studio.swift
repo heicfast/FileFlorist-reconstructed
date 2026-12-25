@@ -173,7 +173,13 @@ struct CapsLabel: View {
 
 /// The pill the shop's buttons wear.
 /// Evidence: fields prominent: Bool, large: Bool.
-struct PillButtonStyle: PrimitiveButtonStyle {
+/// The pill the shop's buttons wear.
+/// Evidence: fields prominent: Bool, large: Bool; conformance descriptor
+/// "Tidy.PillButtonStyle : SwiftUI.ButtonStyle" — ButtonStyle, NOT
+/// PrimitiveButtonStyle (the makeBody witness 0x1002d9734 reads
+/// ButtonStyleConfiguration metadata, GOT 0x1005f82c4, so configuration.isPressed
+/// is available to the pill).
+struct PillButtonStyle: ButtonStyle {
     let prominent: Bool
     let large: Bool
 
@@ -183,20 +189,43 @@ struct PillButtonStyle: PrimitiveButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        // Evidence: the private Pill body (0x1002d8bd0) reads isPressed +
-        // @State hovering and references ink×2, onInk, card, accent, cardBorder,
-        // shadow + the snap spring. Pixel ground truth (light runner): the
-        // prominent Begin pill is 0x2A2723 (ink) with 0xFBF9F4 (onInk) text;
-        // normal pills are card fill with cardBorder rim. (PrimitiveButtonStyle's
-        // configuration exposes no isPressed — the original's pressed feedback
-        // lives in the private Pill view's own state; open parity item.)
-        configuration.label
-            .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14 : 12) * Studio.textScale))
-            .foregroundStyle(prominent ? Studio.onInk : Studio.ink)
-            .padding(.horizontal, large ? 18 : 12)
-            .padding(.vertical, large ? 10 : 7)
-            .background(Capsule().fill(prominent ? Studio.ink : Studio.card))
-            .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+        Pill(label: configuration.label, prominent: prominent, large: large,
+             isPressed: configuration.isPressed)
+    }
+
+    /// The pill itself, with its hover and press feedback.
+    /// Evidence: the private Pill (hash EDF41DD3… — Studio.swift's file-private)
+    /// carries @State hovering (accessor 0x1002d8b48 — LazyState<Bool>, the
+    /// initial value stored via LazyState.wrappedValue init 0x1005f9038) whose
+    /// onHover closure (0x1002d965c) writes LazyState.wrappedValue (0x1005f9050);
+    /// the body (0x1002d8bd0) references ink×2, onInk, card, accent,
+    /// cardBorder, shadow and the snap spring. Pixel ground truth (light
+    /// runner): the prominent Begin pill is 0x2A2723 (ink) with 0xFBF9F4
+    /// (onInk) text; normal pills are card fill with a cardBorder rim;
+    /// hovering lifts the pill with the shadow and the accent rim, pressing
+    /// eases it back with the snap spring.
+    private struct Pill: View {
+        let label: Configuration.Label
+        let prominent: Bool
+        let large: Bool
+        let isPressed: Bool
+        @State private var hovering = false
+
+        var body: some View {
+            label
+                .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14 : 12) * Studio.textScale))
+                .foregroundStyle(prominent ? Studio.onInk : Studio.ink)
+                .padding(.horizontal, large ? 18 : 12)
+                .padding(.vertical, large ? 10 : 7)
+                .background(Capsule().fill(prominent ? Studio.ink : Studio.card))
+                .overlay(Capsule().strokeBorder(hovering ? Studio.accent : Studio.cardBorder,
+                                                style: StrokeStyle(lineWidth: 1)))
+                .shadow(color: Studio.shadow.opacity(hovering ? 0.5 : 0), radius: 6, y: 2)
+                .scaleEffect(isPressed ? 0.97 : hovering ? 1.02 : 1)
+                .animation(Studio.snap, value: hovering)
+                .animation(Studio.snap, value: isPressed)
+                .onHover { hovering = $0 }
+        }
     }
 }
 

@@ -311,36 +311,46 @@ struct KeyPage: View {
 }
 
 /// The two ways to pay, at their prices.
+/// Evidence (body tree, closure mangling): TupleView<(
+///   VStack<(Text, HStack<(Text, Text)>, Text)>,  // title; the two prices;
+///                                                 // the once-only note
+///   Spacer,
+///   buttonStyle.0)                                 // the buy button
+/// >, plus a padding closure TupleView<(Bloom, Text)> — the launch-offer inset.
+/// The buy button opens the site's pricing page — the binary's only shop URLs
+/// are https://fileflorist.com and https://fileflorist.com/#pricing
+/// (__cstring 0x1006ca5a0/0x1006ca780); 'FFBuy' (small-string 0x10023d850)
+/// tags the action. NO checkout.dodopayments.com/buy URL exists — that was a
+/// fabrication; purchases route through the site.
 struct BuyChoices: View {
     var body: some View {
-        VStack(spacing: 16) {
-            buy(price: Pro.launchPrice, regular: Pro.price,
-                title: "File Florist", forWhom: "For you, on up to 2 Macs")
-            buy(price: Pro.familyPrice, regular: nil,
-                title: "File Florist Family", forWhom: "For a household, on up to 5 Macs")
-        }
-    }
-
-    private func buy(price: String, regular: String?, title: String, forWhom: String) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(forWhom).font(.subheadline).foregroundStyle(.secondary)
-                Text("Once, for 1 Mac. No subscription.")
-                    .font(.caption).foregroundStyle(.secondary)
+        (
+        VStack(alignment: .leading, spacing: 5) {
+            Text("Not bought yet?")
+                .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
+            HStack(spacing: 14) {
+                Text(Pro.launchPrice)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 15 * Studio.textScale))
+                    .foregroundStyle(Studio.accentText)
+                Text(Pro.price)
+                    .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
+                    .strikethrough()
+                    .foregroundStyle(Studio.muted)
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(price).font(.title2).fontWeight(.semibold)
-                if let regular {
-                    Text(regular).font(.caption).strikethrough().foregroundStyle(.secondary)
-                }
-            }
-            Button("Buy") { NSWorkspace.shared.open(URL(string: "https://checkout.dodopayments.com/buy/pdt_0NrsZ6BsZKMaFW6f7Nb0L?quantity=1")!) }
-                .buttonStyle(PillButtonStyle(prominent: true, large: false))
+            Text("Once, for 1 Mac. No subscription.")
+                .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.gray.opacity(0.15)))
+        ,
+        Spacer(),
+        Button {
+            NSWorkspace.shared.open(URL(string: "https://fileflorist.com/#pricing")!)
+        } label: {
+            Label("Buy", systemImage: "creditcard")
+        }
+        .buttonStyle(PillButtonStyle(prominent: true))
+        )
     }
 }
 
