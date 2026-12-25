@@ -175,7 +175,12 @@ private struct BatchCard: View {
                         if let period = TaxPack.Period.containing(batch.date).first,
                            !period.isMonth {
                             Button(period.title) {
-                                makeTaxPack(period)
+                                Task { @MainActor in
+                                    let desk = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+                                        ?? URL(fileURLWithPath: NSHomeDirectory() + "/Desktop")
+                                    _ = try? TaxPack.make(from: _model.history, period: period,
+                                              to: desk.appendingPathComponent("Tax Pack \(period.title)"))
+                                }
                             }
                         }
                     }
@@ -328,9 +333,16 @@ struct InsightDetailView: View {
 
     /// The title and standfirst each kind of insight carries.
     private static let heading: [InsightKind: (String, String)] = [
-        .week: ("Your week, at a glance", "What File Florist did while you were away."),
-        .month: ("Your month, at a glance", "The shape of the month's sorting."),
-        .cleaning: ("Tidying up", "Duplicates and leftovers it found."),
+        .bills: ("Bills that came due", "What you owe, and when."),
+        .expiring: ("Running out soon", "Papers whose dates are close."),
+        .spending: ("What you spent", "The shape of your spending."),
+        .trips: ("Trips you took", "Tickets, bookings and boarding passes."),
+        .tax: ("For the tax year", "The papers a tax pack wants."),
+        .studies: ("Studies", "Files from courses and classes."),
+        .memories: ("Memories", "Occasions the photos remember."),
+        .screenshots: ("Screenshots", "The pictures your screen took."),
+        .videos: ("Videos", "The moving pictures you kept."),
+        .storage: ("Storage", "Where the space went."),
     ]
 
     private var hero: some View {
@@ -347,9 +359,9 @@ struct InsightDetailView: View {
     private func section(_ section: Insight.Section) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             CapsLabel(text: section.title, color: Studio.accent)
-            ForEach(section.rows) { row in
+            ForEach(Array(section.rows.enumerated()), id: \.offset) { _, row in
                 HStack {
-                    Text(row.label)
+                    Text(row.title)
                         .foregroundStyle(Studio.ink)
                     Spacer()
                     Text(row.value)
@@ -367,7 +379,7 @@ struct InsightDetailView: View {
                 if wide {
                     DashColumns(recent: [], kinds: [], origins: [])
                 } else {
-                    ForEach(insight.sections) { s in
+                    ForEach(Array(insight.sections.enumerated()), id: \.offset) { _, s in
                         section(s)
                     }
                 }
