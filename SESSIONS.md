@@ -395,3 +395,31 @@ KeyPress handlers ×5, toolbar keyboardShortcut + contentTransition.
   key→unlock→tour pages→main window→sidebar), hardened AX dumper.
 - Merged the parallel session's appearance default (.light) + DMG staging
   workflow fixes; dispatched CI on d89205e.
+
+## Session 15 final state (2026-12-25 evening)
+- 13 commits pushed: palette proof + call-site fix, Welcome/Viewer/CommandBar/
+  drag-hint overlay restoration (4 sibling closures), hello page ground truth
+  (point(_:_:_:small:), licence card as the Optional 4th child, footer
+  Begin/Next/Start Sorting + See-It-Work-First-when-locked + optional Bloom),
+  dialog-first driver redesign (dismiss TCC panels → key → unlock → tour →
+  main window → AX sidebar clicks), Sidebar (Label/SidebarIcon bounce/
+  CountPill/DottedRing tail/contextMenu/includeOptional tag + AutoSortSwitch/
+  DemoPill/StatusPill foot), OverviewView dashboard first pass, AppModel
+  sidebar members, stub fixes (Section order, onKeyPress zero-arg,
+  ScrollViewReader), 3 rounds of real-SDK error fixes (Group wrapper,
+  isPressed, Label trailing form, symbolEffect chain, DemoPill dedupe,
+  two type-check timeouts), merge with the parallel session's appearance
+  default + DMG staging + CommandBar reconstruction + overlay dedupe.
+- CI: 6 dispatches cancelled by the exhausted macos-26 pool (51803114868,
+  51809276706, 51811678062, 51814131127, …); 3 real builds each surfaced one
+  fix batch (51797757301, 51804969277, 51806951157 — all fixed). HEAD
+  4ba47f4 awaits a runner with everything in.
+- NEXT: when a runner frees, the stills/video will show the cream welcome
+  (hello + licence card), the unlock transition, the four tour pages, and the
+  main window with the new Sidebar + OverviewView firstSteps — pixel-compare
+  those against the original (stage-metrics.json + VLM), then: FolderView
+  pond refinement, HistoryView/FileMapView (stages 10/11 targets), the
+  tourStop modifier, PermissionsPage strings check, KeyPage BuyChoices
+  pricing cards vs the hello card, PillButtonStyle private Pill pressed
+  feedback, the drag-hint's overlay-vs-background parity note, origins' host
+  grouping, and the trial-start storage key.
