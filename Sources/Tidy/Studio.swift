@@ -313,3 +313,36 @@ struct GlyphReveal: View {
         VStack { }
     }
 }
+
+// ---------------------------------------------------------------------------
+// The two shared card modifiers the original paints everything onto.
+// Evidence: (extension in Tidy):SwiftUI.View.studioCard(radius:highlighted:)
+// used by Browser/CommandBar/InsightsView/MainView/SpendingView/Updates/
+// TidyCore-MeaningSearch .o files; (extension in Tidy):SwiftUI.View
+// .dashCard(padding:) used by Browser/CommandBar/InsightsView/Sounds/
+// SpendingView/TidyCore-Insights. Both are View extensions (not wrapper
+// structs) — every call site mangles as 0C0PAAE10studioCard.../8dashCard...
+// with an opaque .0, so the original writes `.studioCard(radius:highlighted:)`
+// / `.dashCard(padding:)` directly after content.
+// ---------------------------------------------------------------------------
+
+extension View {
+    /// A card on the canvas: paper fill, hairline rim, highlight when chosen.
+    func studioCard(radius: CGFloat, highlighted: Bool) -> some View {
+        padding(18)
+            .background(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(Studio.card))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(highlighted ? Studio.accent.opacity(0.8) : Studio.cardBorder,
+                              style: StrokeStyle(lineWidth: 1)))
+    }
+
+    /// A softer card for dashboards: less padding, no highlight, flat rim.
+    func dashCard(padding: CGFloat) -> some View {
+        self.padding(padding)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Studio.card))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+    }
+}
