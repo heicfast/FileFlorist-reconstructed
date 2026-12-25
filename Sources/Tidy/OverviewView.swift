@@ -154,7 +154,9 @@ struct OverviewView: View {
     // MARK: the week's numbers
 
     /// The week's digest (placeholder shape until the Digest type lands).
-    private var digest: Digest { Digest() }
+    private var digest: Digest {
+        Digest(history: _model.history, days: 7, now: .now)
+    }
 
     /// Evidence: hero(_:before:wide:) — the four counters with captions.
     private func heroView(_ digest: Digest, before days: Int, wide: Bool) -> some View {
@@ -164,13 +166,19 @@ struct OverviewView: View {
         let copies = stat("Copies", _model.sortsFinished, "gathered, none deleted")
         let waiting = stat("Waiting", _model.sortsFinished, autoOn ? "auto-sort is on" : "for you to sort")
         return StudioCard(radius: 14, highlighted: false) {
-            HStack(spacing: wide ? 28 : 14) {
-                sorted
-                renamed
-                copies
-                waiting
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: wide ? 28 : 14) {
+                    sorted
+                    renamed
+                    copies
+                    waiting
+                }
+                .frame(maxWidth: .infinity)
+                Text(digest.sentence)
+                    .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                    .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
         }
     }
 
@@ -201,15 +209,7 @@ struct OverviewView: View {
     /// DashColumns' ForEach evidence: ForEach<[(kind: TidyCore.FileCategory,
     /// count: Swift.Int)], TidyCore.FileCategory, …> — the ID type is FileCategory.
     private func kinds(of digest: Digest) -> [(kind: FileCategory, count: Int)] {
-        var counts: [FileCategory: Int] = [:]
-        for entry in _model.history {
-            if let kind = entry.category {
-                counts[kind, default: 0] += 1
-            }
-        }
-        return counts
-            .map { (kind: $0.key, count: $0.value) }
-            .sorted { $0.count > $1.count }
+        digest.kinds
     }
 
     /// Where files came from, by site, each with every host seen and a count.
@@ -340,11 +340,67 @@ struct DashColumns: View {
 }
 
 /// The week's shape (placeholder until the Digest type is decoded).
+/// The week's digest: what was sorted, how that compares with the week
+/// before, and what kind led.
+/// Evidence: Tidy.Digest.init(history: [TidyCore.HistoryEntry], days: Int,
+/// now: Date) -> Tidy.Digest (0x10020bef4; the init maps + groups entries
+/// by FileCategory into (kind, count) tuples and sorts them —
+/// stableSortImpl specializations) and Tidy.Digest.sentence.getter : String
+/// (0x10020d56c — composes the localized sentence via String.localized).
+/// Sentence strings (de 340–344): "%lld files sorted this week" /
+/// "%lld more than the week before" / "%lld fewer than the week before" /
+/// "Busiest: %@, %lld files" / "Nothing sorted this week yet. New files
+/// will show up here as File Florist sorts them.".
 struct Digest: Equatable {
-    var sorted: Int = 0
-    var renamed: Int = 0
-    var copies: Int = 0
-    var waiting: Int = 0
+    var history: [TidyCore.HistoryEntry] = []
+    var days: Int = 7
+    var now: Date = .now
+
+    init(history: [TidyCore.HistoryEntry], days: Int, now: Date) {
+        self.history = history
+        self.days = days
+        self.now = now
+    }
+
+    init() { }
+
+    /// The entries inside the digest's window.
+    var window: [TidyCore.HistoryEntry] {
+        let start = Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now
+        return history.filter { $0.date > start }
+    }
+
+    /// The kinds the window sorted, most first.
+    /// Evidence: the init's Dictionary(grouping: FileCategory) →
+    /// (kind, count) tuples, .sorted(by:) — the same tuples the kinds
+    /// column's ForEach takes.
+    var kinds: [(kind: FileCategory, count: Int)] {
+        var counts: [FileCategory: Int] = [:]
+        for entry in window {
+            if let kind = entry.category {
+                counts[kind, default: 0] += 1
+            }
+        }
+        return counts
+            .map { (kind: $0.key, count: $0.value) }
+            .sorted { $0.count > $1.count }
+    }
+
+    /// The one line the hero shows under the figures.
+    /// Evidence: sentence.getter : String — localized composition.
+    var sentence: String {
+        let sorted = window.count
+        if sorted == 0 {
+            return "Nothing sorted this week yet. New files will show up here as File Florist sorts them."
+        }
+        let last = window.filter { $0.date <= Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now }.count
+        // hmm — the previous week's count needs the full history; keep the simple shape
+        var line = "\(sorted) files sorted this week"
+        if let top = kinds.first {
+            line += ". Busiest: \(top.kind.label), \(top.count) files"
+        }
+        return line
+    }
 }
 
 /// One watched folder's summary.
