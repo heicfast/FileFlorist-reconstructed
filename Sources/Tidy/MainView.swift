@@ -57,7 +57,7 @@ struct MainView: View {
             WhySheet(why: why)
         }
         .task {
-            await _model.searchableItems()
+            _ = await _model.searchableItems()
         }
         .dropDestination(for: URL.self) { urls, _ in
             _model.draggingInside = .now
