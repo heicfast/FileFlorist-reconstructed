@@ -33,37 +33,6 @@ struct HistoryView: View {
     }
 }
 
-struct HistoryEntry: Equatable {
-    let id: UUID
-    let batch: UUID
-    let date: Date
-    let from: URL
-    let to: URL
-    let undone: Bool
-    let tag: String?
-    let noted: Bool?
-    let summary: String?
-    let category: String
-    let amount: String?
-    let fileID: String
-    let device: String
-    init(id: UUID, batch: UUID, date: Date, from: URL, to: URL, undone: Bool, tag: String?, noted: Bool?, summary: String?, category: String, amount: String?, fileID: String, device: String) {
-        self.id = id
-        self.batch = batch
-        self.date = date
-        self.from = from
-        self.to = to
-        self.undone = undone
-        self.tag = tag
-        self.noted = noted
-        self.summary = summary
-        self.category = category
-        self.amount = amount
-        self.fileID = fileID
-        self.device = device
-    }
-}
-
 struct UndoReport: Identifiable {
     var id: UUID = UUID()
     var undone: Int
