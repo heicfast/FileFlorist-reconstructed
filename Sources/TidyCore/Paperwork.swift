@@ -98,12 +98,13 @@ public enum TaxPack {
     public static let kinds: [FileCategory] = [.invoice, .receipt, .bankStatement, .taxDocument]
 
     /// A span of time a tax pack gathers papers for.
-    /// A span of time a tax pack gathers papers for.
     /// Payload order PROVEN by ABI disassembly: contains() 0x1003870d4 compares
     /// payload0 (x2) with Int(s.prefix(4)) — the YEAR — and payload1 (x3) with
     /// Int(s.dropFirst(5).prefix(2)) — the MONTH; month(ago:from:) 0x100386d50
     /// constructs .month(x0 = components.year, x1 = components.month, tag 2).
     /// So case month's first Int is the year, the second is the month.
+    /// Tag order PROVEN by the title getter's switch (0x100386990):
+    /// tag 0 → plain String(year), tag 1 → "FY …", tag 2 → month name.
     public enum Period: Equatable, Hashable, Sendable {
 
         /// A calendar year: everything dated 2024.
@@ -118,15 +119,22 @@ public enum TaxPack {
         case month(Int, Int)
 
         /// How the period is written on a menu.
-        /// Evidence: Period.title getter (0x100386790) — Date.FormatStyle
-        /// .Symbol.Year / .Symbol.Month + DateComponents + Calendar.current
-        /// + String(format:) + description; "2024", "2024/25", "March 2024".
+        /// Evidence: Period.title getter (0x100386790), tag switch at 0x100386990:
+        ///   tag 0 (.calendar):  String(year) via Int's CustomStringConvertible
+        ///       witness — "2024".
+        ///   tag 1 (.financial): "FY " + String(year) + "–" (en dash U+2013,
+        ///       small-string 0xE2 0x80 0x93) + String(format: "%02d",
+        ///       (year + 1) % 100) — the %02d format literal is a small-string at
+        ///       0x100386a68, the %100 is the 0x0d70b… magic multiply at
+        ///       0x100386a30. → "FY 2024–25".
+        ///   tag 2 (.month): DateComponents + Calendar + Date.FormatStyle
+        ///       .month(.wide).year() — "March 2024".
         public var title: String {
             switch self {
             case .calendar(let year):
                 return "\(year)"
             case .financial(let year):
-                return "\(year)/\(String(year + 1).suffix(2))"
+                return "FY \(year)–\(String(format: "%02d", (year + 1) % 100))"
             case .month(let year, let month):
                 var components = DateComponents()
                 components.month = month
@@ -208,18 +216,40 @@ public enum TaxPack {
         try make(from: history, period: .calendar(year), to: destination)
     }
 
-    /// The financial years the history mentions, newest first.
-    /// Evidence: financialYears(in:) 0x100387ee4 + closure (Int, Int) -> Bool
-    /// (a sort comparator) — walks entries, ISO8601FormatStyle metadata, Set of
-    /// Int, sorted descending.
-    public static func financialYears(in history: [HistoryEntry]) -> [Int] {
+
+    /// The calendar years the money papers span, newest first.
+    /// Evidence: years(in:) 0x100387728 — walks the entries filtered by the
+    /// kinds Set (the 0x100756a28 Set<FileCategory> cache), Set<Int>,
+    /// sorted(by: >) (the (Int, Int) -> Bool comparator closure).
+    public static func years(in history: [HistoryEntry]) -> [Int] {
         var years = Set<Int>()
-        for entry in history {
-            let name = entry.to.lastPathComponent
-            guard let match = name.range(of: "(?<![\\d/.-])((?:19|20)\\d{2})", options: .regularExpression) else { continue }
-            years.insert(Int(name[match].filter(\.isNumber)) ?? 0)
+        for entry in history where kinds.contains(entry.category ?? .other) {
+            years.insert(Calendar.current.component(.year, from: entry.date))
         }
         return years.sorted(by: >)
+    }
+
+    /// The April-to-March financial years the money papers span, newest first.
+    /// Evidence: financialYears(in:) 0x100387ebc — same kinds-filtered walk,
+    /// Set<Int>, sorted(by: >); January through March count into the year
+    /// before (the mirror of Period.contains for .financial).
+    public static func financialYears(in history: [HistoryEntry]) -> [Int] {
+        var years = Set<Int>()
+        for entry in history where kinds.contains(entry.category ?? .other) {
+            let parts = Calendar.current.dateComponents([.year, .month], from: entry.date)
+            guard let year = parts.year, let month = parts.month else { continue }
+            years.insert(month > 3 ? year : year - 1)
+        }
+        return years.sorted(by: >)
+    }
+
+    /// The entries one period holds — its papers.
+    /// Evidence: entries(in:period:) 0x10039f7c0 — walks the history against
+    /// the period's contains() (the kinds Set is also loaded there).
+    public static func entries(in history: [HistoryEntry], period: Period) -> [HistoryEntry] {
+        history.filter { entry in
+            period.contains(entry.date.formatted(.iso8601.year().month().day()))
+        }
     }
 
     /// Write the one-page PDF that lists what the pack holds.
