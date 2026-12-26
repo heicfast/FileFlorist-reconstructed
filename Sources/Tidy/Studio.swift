@@ -28,6 +28,7 @@
 import QuickLookThumbnailing
 import SwiftUI
 import TidyCore
+import UniformTypeIdentifiers
 
 /// A colour that flips its ink with the window's look.
 extension Color {
@@ -425,7 +426,17 @@ final class Thumbnails: Equatable {
         if let cachedImage { return cachedImage }
         if waiter.joined { return await waiter.value }
         // Not cached and not yet fetching: generate.
-        let side: CGFloat = isPlain(url) ? 96 : 180
+        // Size (fcsel 0x1002da818-0x1002da8bc): UTType(filenameExtension:
+        // pathExtension.lowercased(), conformingTo: .data) → nil ⇒ 180;
+        // conforms(to: .image) ⇒ 96; conforms(to: .movie) ⇒ 96; else 180.
+        let side: CGFloat
+        if let type = UTType(filenameExtension: url.pathExtension.lowercased(),
+                             conformingTo: .data),
+            type.conforms(to: .image) || type.conforms(to: .movie) {
+            side = 96
+        } else {
+            side = 180
+        }
         let request = QLThumbnailGenerator.Request(fileAt: url,
                                                    size: CGSize(width: side, height: side),
                                                    scale: 2,
