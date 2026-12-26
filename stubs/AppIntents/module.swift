@@ -57,9 +57,19 @@ public struct EmptyIntentResult: IntentResult {
     public static func result() -> EmptyIntentResult { EmptyIntentResult() }
 }
 
-public struct ReturnsValue<Value: _IntentValue>: IntentResult {
-    public static func result(_ value: Value) -> ReturnsValue<Value> { ReturnsValue<Value>() }
-    public init() {}
+// macOS AppIntents: ReturnsValue is a PROTOCOL (composable with & in opaque
+// result types: `some IntentResult & ReturnsValue<IntentFile>`).
+public protocol ReturnsValue<ValueType>: IntentResult {
+    associatedtype ValueType
+}
+
+extension ReturnsValue where ValueType: _IntentValue {
+    public static func result(value: ValueType) -> _ResultValue<ValueType> { _ResultValue(value: value) }
+}
+public struct _ResultValue<V: _IntentValue>: IntentResult, ReturnsValue {
+    public var value: V
+    public init(value: V) { self.value = value }
+    public typealias ValueType = V
 }
 
 public struct ReturnsValueAndDialog<Value: _IntentValue>: IntentResult {
@@ -84,6 +94,13 @@ extension AppShortcutsProvider {
 
 public enum IntentParameterOption {}
 
+@resultBuilder
+public struct AppShortcutsBuilder {
+    public static func buildBlock(_ shortcuts: AppShortcut...) -> [AppShortcut] { shortcuts }
+    public static func buildOptional(_ shortcuts: [AppShortcut]?) -> [AppShortcut] { shortcuts ?? [] }
+    public static func buildEither(first: [AppShortcut]) -> [AppShortcut] { first }
+    public static func buildEither(second: [AppShortcut]) -> [AppShortcut] { second }
+}
 public protocol AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] { get }
 }
@@ -114,4 +131,21 @@ public struct ApplicationName {
 
 extension AppShortcutsProvider {
     public static var applicationNamePlaceholder: String { "File Florist" }
+}
+
+/// A file the Shortcuts app hands over. (macOS AppIntents: IntentFile with
+/// fileURL — used by SortFolderIntent's @Parameter.)
+public struct IntentFile: _IntentValue, Sendable {
+    public var fileURL: URL?
+    public init(url: URL) { self.fileURL = url }
+    public init() { self.fileURL = nil }
+}
+
+
+/// Local-harness concrete stand-in for `some IntentResult & ReturnsValue<IntentFile>`
+/// (the transform in typecheck.sh rewrites the macOS source's opaque return).
+public struct _IntentResultFile: IntentResult, ReturnsValue {
+    public var value: IntentFile
+    public init(value: IntentFile) { self.value = value }
+    public typealias ValueType = IntentFile
 }

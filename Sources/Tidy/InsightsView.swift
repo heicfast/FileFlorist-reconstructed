@@ -59,10 +59,11 @@ struct InsightsView: View {
     /// The whole board, with its three states.
     private func overview(wide: Bool) -> some View {
         VStack(spacing: 16) {
-            DashHeader { }
+            DashHeader(eyebrow: "Insights", before: "What the files ", accent: "say",
+                        line: "Answered on this Mac by Apple Intelligence, only from what the files say. Figures are checked against them.")
             if _loading {
                 VStack(spacing: 12) {
-                    PlaceholderCard()
+                    PlaceholderCard(saying: "Asking…", figure: true, lines: 3)
                     HStack(spacing: 12) {
                         ForEach(0..<(wide ? 4 : 2), id: \.self) { _ in
                             Text(" ").dashCard(padding: 12)
@@ -83,9 +84,7 @@ struct InsightsView: View {
                     .padding(.top, 2)
                 }
             }
-            if let paused = pausedCard() {
-                paused
-            }
+            pausedCard()
         }
         .padding(24)
     }
@@ -121,7 +120,7 @@ struct InsightsView: View {
                     ForEach(Array(first.rows.enumerated()), id: \.element.title) { _, row in
                         HStack {
                             if let fraction = row.fraction {
-                                RowRule(fraction: fraction)
+                                RowRule(inset: fraction)
                             }
                             Text(row.title)
                                 .foregroundStyle(Studio.ink)
@@ -163,7 +162,7 @@ struct InsightsView: View {
         }
         .frame(minWidth: 130, idealWidth: 150, maxWidth: .infinity,
                minHeight: 70, alignment: .leading)
-        .contentShape(Rectangle)
+        .contentShape(.rectangle)
         .dashCard(padding: 14)
         .onTapGesture { _open = insight.kind }
     }
@@ -173,24 +172,26 @@ struct InsightsView: View {
     /// padding{ VStack(Bloom, Text) .frame.multilineTextAlignment } +
     /// Button(PillButtonStyle) — the "Insights are paused after the free
     /// week" callout with its Buy button.
-    private func pausedCard() -> (some View)? {
-        guard _model.access == .unlicensed, _model.trialLabel == "Free trial ended" else { return nil }
-        return VStack(spacing: 10) {
-            Bloom()
-            Text("Insights are paused after the free week")
-                .multilineTextAlignment(.center)
-                .font(.system(size: 11.5, design: .serif))
-                .foregroundStyle(Studio.muted)
-            Button {
-                _model.proOffer = ProOffer(feature: nil)
-            } label: {
-                Text("Buy File Florist")
+    @ViewBuilder
+    private func pausedCard() -> some View {
+        if _model.access == .unlicensed, _model.trialLabel == "Free trial ended" {
+            VStack(spacing: 10) {
+                Bloom(size: 40, open: true)
+                Text("Insights are paused after the free week")
+                    .multilineTextAlignment(.center)
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                Button {
+                    _model.proOffer = ProOffer(feature: nil)
+                } label: {
+                    Text("Buy File Florist")
+                }
+                .buttonStyle(PillButtonStyle(prominent: true))
             }
-            .buttonStyle(PillButtonStyle(prominent: true))
+            .frame(maxWidth: 320)
+            .padding(18)
+            .studioCard(radius: 14, highlighted: false)
         }
-        .frame(maxWidth: 320)
-        .padding(18)
-        .studioCard(radius: 14, highlighted: false)
     }
 
     /// Fetch the board's insights off the main path.

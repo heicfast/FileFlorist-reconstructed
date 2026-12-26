@@ -63,8 +63,8 @@ struct RankBar: View {
 }
 
 struct RowRule: View {
-    let inset: String
-    init(inset: String) {
+    let inset: CGFloat
+    init(inset: CGFloat) {
         self.inset = inset
     }
     var body: some View {

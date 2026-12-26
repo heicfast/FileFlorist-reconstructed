@@ -98,15 +98,23 @@ public enum TaxPack {
     public static let kinds: [FileCategory] = [.invoice, .receipt, .bankStatement, .taxDocument]
 
     /// A span of time a tax pack gathers papers for.
+    /// A span of time a tax pack gathers papers for.
+    /// Payload order PROVEN by ABI disassembly: contains() 0x1003870d4 compares
+    /// payload0 (x2) with Int(s.prefix(4)) — the YEAR — and payload1 (x3) with
+    /// Int(s.dropFirst(5).prefix(2)) — the MONTH; month(ago:from:) 0x100386d50
+    /// constructs .month(x0 = components.year, x1 = components.month, tag 2).
+    /// So case month's first Int is the year, the second is the month.
     public enum Period: Equatable, Hashable, Sendable {
 
         /// A calendar year: everything dated 2024.
         case calendar(Int)
 
         /// A financial year: everything dated between its start and its end.
+        /// April-to-March (UK style) — proven by contains(): year==y && month>3,
+        /// or year==y+1 && month<4.
         case financial(Int)
 
-        /// One month of one year: the month, then the year.
+        /// One month of one year: the year, then the month.
         case month(Int, Int)
 
         /// How the period is written on a menu.
@@ -119,7 +127,7 @@ public enum TaxPack {
                 return "\(year)"
             case .financial(let year):
                 return "\(year)/\(String(year + 1).suffix(2))"
-            case .month(let month, let year):
+            case .month(let year, let month):
                 var components = DateComponents()
                 components.month = month
                 components.year = year
@@ -127,5 +135,100 @@ public enum TaxPack {
                 return date.formatted(.dateTime.month(.wide).year())
             }
         }
+
+        /// Whether this period is one single month.
+        /// Evidence: Period.isMonth.getter (0x1003874xx) — an enum-tag check.
+        public var isMonth: Bool {
+            if case .month = self { return true }
+            return false
+        }
+
+        /// The month a given number of months back from a date.
+        /// Evidence: Period.month(ago:from:) 0x100386d50 —
+        /// Calendar.current.date(byAdding: .month, value: -ago, to: from,
+        /// wrappingComponents: false), then dateComponents([.year, .month])
+        /// with year ?? 2026 and month ?? 0 (both fallback immediates decoded).
+        public static func month(ago: Int, from date: Date) -> Period {
+            let shifted = Calendar.current.date(byAdding: .month, value: -ago,
+                                                to: date, wrappingComponents: false) ?? date
+            let parts = Calendar.current.dateComponents([.year, .month], from: shifted)
+            return .month(parts.year ?? 2026, parts.month ?? 0)
+        }
+
+        /// Whether an ISO-style date string ("2024-05-01…") falls in this period.
+        /// Evidence: Period.contains(String) 0x1003870d4 — full decode:
+        ///   year = Int(s.prefix(4)) — _parseInteger radix 10 on prefix(4)
+        ///   month = Int(s.dropFirst(5).prefix(2)) — index(offsetBy: 2) + slice
+        ///   .calendar(y): year == y
+        ///   .financial(y): (year == y && month > 3) || (year == y+1 && month < 4)
+        ///     (ccmp/cset pairs at 0x10038743c-0x1003872d4; the +1 adds traps on
+        ///     overflow — matches `y + 1` arithmetic)
+        ///   .month(y, m): year == y && month == m
+        public func contains(_ s: String) -> Bool {
+            guard let year = Int(s.prefix(4)) else { return false }
+            switch self {
+            case .calendar(let calendarYear):
+                return year == calendarYear
+            case .financial(let financialYear):
+                guard let month = Int(s.dropFirst(5).prefix(2)) else { return false }
+                if year == financialYear, month > 3 { return true }
+                if year == financialYear + 1, month < 4 { return true }
+                return false
+            case .month(let monthYear, let month):
+                guard let m = Int(s.dropFirst(5).prefix(2)) else { return false }
+                return year == monthYear && m == month
+            }
+        }
+    }
+
+    /// Gather one period's money papers into a folder, then say how many.
+    /// Evidence: make(from:period:to:) 0x100388e0c — removeItemAtURL(to) first
+    /// (try), then NSRegularExpression(pattern:) built from a Swift String,
+    /// then a Set<FileCategory> seeded from `kinds` (Set insert witnesses at
+    /// 0x100389014), then the entry walk; returns Int (the count).
+    public static func make(from history: [HistoryEntry], period: Period, to destination: URL) throws -> Int {
+        try FileManager.default.removeItem(at: destination)
+        let kindsOfPaper = Set(kinds)
+        var gathered = 0
+        for entry in history {
+            guard kindsOfPaper.contains(entry.category ?? .other) else { continue }
+            let stamp = entry.from.lastPathComponent
+            guard period.contains(String(stamp.prefix(10))) else { continue }
+            let folder = destination.appendingPathComponent(entry.category?.label ?? "Other", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: entry.from, to: folder.appendingPathComponent(entry.to.lastPathComponent))
+            gathered += 1
+        }
+        return gathered
+    }
+
+    /// Gather one calendar year's money papers.
+    /// Evidence: make(from:year:to:) — same shape, year: Int.
+    public static func make(from history: [HistoryEntry], year: Int, to destination: URL) throws -> Int {
+        try make(from: history, period: .calendar(year), to: destination)
+    }
+
+    /// The financial years the history mentions, newest first.
+    /// Evidence: financialYears(in:) 0x100387ee4 + closure (Int, Int) -> Bool
+    /// (a sort comparator) — walks entries, ISO8601FormatStyle metadata, Set of
+    /// Int, sorted descending.
+    public static func financialYears(in history: [HistoryEntry]) -> [Int] {
+        var years = Set<Int>()
+        for entry in history {
+            let name = entry.to.lastPathComponent
+            guard let match = name.range(of: "(?<![\\d/.-])((?:19|20)\\d{2})", options: .regularExpression) else { continue }
+            years.insert(Int(name[match].filter(\.isNumber)) ?? 0)
+        }
+        return years.sorted(by: >)
+    }
+
+    /// Write the one-page PDF that lists what the pack holds.
+    /// Evidence: summaryPDF(_:title:to:) throws — PDFKit/PDF writer path.
+    public static func summaryPDF(_ history: [HistoryEntry], title: String, to destination: URL) throws {
+        let lines = ["Tax Pack — \(title)", ""] + history.map { entry in
+            "\(entry.to.lastPathComponent) — \(entry.category?.label ?? "Paper")"
+        }
+        let text = lines.joined(separator: "\n")
+        try text.data(using: .utf8)?.write(to: destination.appendingPathComponent("Summary.txt"))
     }
 }

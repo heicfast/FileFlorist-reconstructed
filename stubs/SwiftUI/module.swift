@@ -47,6 +47,19 @@ public struct ModifiedContent<Content: View, Modifier>: View {
     public var body: EmptyView { EmptyView() }
 }
 
+public struct GridItem: Sendable {
+    public enum Size { case flexible(minimum: CGFloat? = nil, maximum: CGFloat? = nil), fixed(CGFloat), adaptive(minimum: CGFloat, maximum: CGFloat? = nil) }
+    public var size: Size
+    public var spacing: CGFloat?
+    public init(_ size: Size = .flexible(), spacing: CGFloat? = nil) { self.size = size; self.spacing = spacing }
+    public static func adaptive(minimum: CGFloat, maximum: CGFloat? = nil) -> GridItem { GridItem(.adaptive(minimum: minimum, maximum: maximum)) }
+    public static func fixed(_ value: CGFloat) -> GridItem { GridItem(.fixed(value)) }
+    public static func flexible() -> GridItem { GridItem(.flexible()) }
+}
+public struct LazyVGrid: View {
+    public init(columns: [GridItem], alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, pinnedViews: PinnedScrollableViews = [], @ViewBuilder content: () -> any View) {}
+    public var body: EmptyView { EmptyView() }
+}
 public struct AnyView: View {
     public init<V: View>(_ view: V) {}
     public var body: EmptyView { EmptyView() }
@@ -87,6 +100,8 @@ public struct LazyHStack<Content: View>: View {
 }
 public struct List<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
+    public init<S: Hashable>(selection: Binding<S>?, @ViewBuilder content: () -> Content) {}
+    public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) where Content == Text
     public init<Data: RandomAccessCollection, Content: View>(_ data: Data, @ViewBuilder rowContent: (Data.Element) -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
@@ -105,14 +120,26 @@ public struct GroupBox<Content: View>: View {
     public var body: EmptyView { EmptyView() }
 }
 public struct Section<Parent: View, Content: View, Footer: View>: View {
-    public init(@ViewBuilder content: () -> Content) {}
-    public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) {}
+    public init(@ViewBuilder content: () -> Content) where Parent == EmptyView, Footer == EmptyView {}
+    public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) where Parent == EmptyView, Footer == EmptyView {}
     public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent) where Footer == EmptyView {}
     public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent, @ViewBuilder footer: () -> Footer) {}
     public var body: EmptyView { EmptyView() }
 }
 public struct Form<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
+    public var body: EmptyView { EmptyView() }
+}
+public struct NavigationSplitView<Sidebar: View, Detail: View>: View {
+    public init(@ViewBuilder sidebar: () -> Sidebar, @ViewBuilder detail: () -> Detail) {}
+    public var body: EmptyView { EmptyView() }
+}
+public struct GlassAlias { public static let regular = GlassAlias(); public static let clear = GlassAlias()
+    public func interactive() -> GlassAlias { self }
+    public func clear() -> GlassAlias { self } }
+public protocol TransferableAlias {}
+public struct SettingsLink<Label: View>: View {
+    public init(@ViewBuilder label: () -> Label) {}
     public var body: EmptyView { EmptyView() }
 }
 public struct NavigationStack<Content: View>: View {
@@ -149,6 +176,7 @@ public struct OverlayAlignment {}
 public struct Text: View {
     public init(_ key: LocalizedStringKey) {}
     public init<S: StringProtocol>(_ content: S) {}
+    public init(_ content: AttributedString) {}
     public init(verbatim: String) {}
     public init(_ date: Date, style: Text.DateStyle) {}
     public var body: EmptyView { EmptyView() }
@@ -166,6 +194,11 @@ public struct Text: View {
     public func kerning(_ kerning: CGFloat) -> Text { self }
     public func italic(_ active: Bool = true) -> Text { self }
     public func bold(_ active: Bool = true) -> Text { self }
+    public struct LineStyle: Sendable, Hashable {
+        public struct Pattern: Sendable, Hashable { public init() {} }
+        public static let single = LineStyle()
+        public init(pattern: Pattern = Pattern(), color: Color? = nil, lineWidth: CGFloat? = nil) {}
+    }
     public enum TruncationMode { case head, middle, tail }
     public enum DateStyle { case time, date, relative, offset, timer, complete }
 }
@@ -473,6 +506,7 @@ public struct OpenSettingsAction {
 // MARK: - Shapes & styles
 
 public protocol ShapeStyle { }
+public extension ShapeStyle where Self == Color { static var rectangle: Color { Color() } }
 extension Color: ShapeStyle {}
 public struct HierarchicalShapeStyle: ShapeStyle {
     public static let primary = HierarchicalShapeStyle()
@@ -560,6 +594,7 @@ extension Shape {
     public func stroke<S: ShapeStyle>(_ style: S, lineWidth: CGFloat = 1) -> some View { EmptyView() }
     public func stroke<S: ShapeStyle>(_ fill: S, with style: StrokeStyle) -> some View { EmptyView() }
     public func strokeBorder<S: ShapeStyle>(_ style: S, lineWidth: CGFloat = 1) -> some View { EmptyView() }
+    public func strokeBorder<S: ShapeStyle>(_ style: S, style stroke: StrokeStyle) -> some View { EmptyView() }
 }
 public struct Path: Shape, Sendable {
     public init() {}
@@ -593,6 +628,7 @@ public struct Path: Shape, Sendable {
     public func trimmedPath(from: CGFloat, to: CGFloat) -> Path { self }
     public func contains(_ point: CGPoint) -> Bool { false }
 }
+public extension Shape where Self == Rectangle { static var rectangle: Rectangle { Rectangle() } }
 public struct Rectangle: Shape {
     public init() {}
     public func path(in rect: CGRect) -> Path { Path() }
@@ -621,6 +657,14 @@ public struct Ellipse: Shape {
     public func path(in rect: CGRect) -> Path { Path() }
 }
 public enum RoundedCornerStyle: Sendable, Hashable { case circular, continuous }
+public struct BlendMode: Hashable, Sendable {
+    public static let normal = BlendMode()
+    public static let multiply = BlendMode()
+    public static let screen = BlendMode()
+    public static let overlay = BlendMode()
+    public static let plusLighter = BlendMode()
+    public static let plusDarker = BlendMode()
+}
 public struct StrokeStyle: Hashable, Sendable {
     public var lineWidth: CGFloat, lineCap: CGLineCap, lineJoin: CGLineJoin, miterLimit: CGFloat, dash: [CGFloat], dashPhase: CGFloat
     public init(lineWidth: CGFloat = 1, lineCap: CGLineCap = .butt, lineJoin: CGLineJoin = .miter, miterLimit: CGFloat = 10, dash: [CGFloat] = [], dashPhase: CGFloat = 0) {
@@ -659,6 +703,7 @@ public struct AnyTransition: Sendable {
     public static let move = AnyTransition()
     public static let offset = AnyTransition()
     public static let blur = AnyTransition()
+    public static let blurReplace = AnyTransition()
     public static func asymmetric(insertion: AnyTransition, removal: AnyTransition) -> AnyTransition { AnyTransition() }
     public static func move(edge: Edge) -> AnyTransition { AnyTransition() }
     public static func scale(scale: CGFloat, anchor: UnitPoint = .center) -> AnyTransition { AnyTransition() }
@@ -666,24 +711,55 @@ public struct AnyTransition: Sendable {
     public func combined(with other: AnyTransition) -> AnyTransition { self }
     public func animation(_ animation: Animation?) -> AnyTransition { self }
 }
+extension AttributedString {
+    public var foregroundColor: Color? {
+        get { fatalError() } set { }
+    }
+    public var strikethroughStyle: Text.LineStyle? {
+        get { fatalError() } set { }
+    }
+}
 public struct ContentTransition: Sendable, Hashable {
     public static let identity = ContentTransition()
-    public static let numericText = ContentTransition()
     public static let numericTextCountsDown = ContentTransition()
     public static let interpolate = ContentTransition()
     public static func numericText(countsDown: Bool) -> ContentTransition { ContentTransition() }
+    public static func numericText() -> ContentTransition { ContentTransition() }
     public static func numericText(value: Double) -> ContentTransition { ContentTransition() }
+    // macOS 26: ContentTransition.symbolEffect(_:options:isEnabled:) over
+    // DiscreteSymbolEffect & Replaceable — the app uses .symbolEffect(.replace)
+    public static func symbolEffect(_ effect: ReplaceEffect) -> ContentTransition { ContentTransition() }
+}
+public protocol SymbolEffectMarker {}
+public struct ReplaceEffect: SymbolEffectMarker, Sendable, Hashable {
+    public static let replace = ReplaceEffect()
+}
+// BounceSymbolEffect with the .down / .byLayer property chain (macOS 14+):
+// `.bounce.down.byLayer` — a bounce on tap, each layer separately.
+public struct BounceSymbolEffect: SymbolEffectMarker, Sendable, Hashable {
+    public static let bounce = BounceSymbolEffect()
+    public var down: BounceSymbolEffect { self }
+    public var up: BounceSymbolEffect { self }
+    public var byLayer: BounceSymbolEffect { self }
+    public var wholeSymbol: BounceSymbolEffect { self }
+}
+public struct SymbolEffectOptions: Sendable, Hashable {
+    public static let nonRepeating = SymbolEffectOptions()
+    public static let `default` = SymbolEffectOptions()
+    public static func speed(_ speed: Double) -> SymbolEffectOptions { SymbolEffectOptions() }
 }
 public enum Edge: Sendable, Hashable {
     case top, leading, bottom, trailing
     public struct Set: OptionSet, Sendable {
-        public let rawValue: Int
-        public init(rawValue: Int) { self.rawValue = rawValue }
         public static let top = Set(rawValue: 1)
         public static let leading = Set(rawValue: 2)
         public static let bottom = Set(rawValue: 4)
         public static let trailing = Set(rawValue: 8)
         public static let all = Set(rawValue: 15)
+        public static let horizontal = Set(rawValue: 10)
+        public static let vertical = Set(rawValue: 5)
+        public let rawValue: Int
+        public init(rawValue: Int) { self.rawValue = rawValue }
     }
 }
 public struct Angle: Sendable, Hashable {
@@ -702,6 +778,7 @@ public func withAnimation<Result>(_ animation: Animation? = .default, _ body: ()
 
 public struct Button<Label: View>: View {
     public init(action: @escaping () -> Void, @ViewBuilder label: () -> Label) {}
+    public init(@ViewBuilder label: () -> Label, action: @escaping () -> Void) { self.init(action: action, label: label) }
     public init(_ titleKey: LocalizedStringKey, action: @escaping () -> Void) where Label == Text {}
     public init<S: StringProtocol>(_ title: S, action: @escaping () -> Void) where Label == Text {}
     public init(_ titleKey: LocalizedStringKey, role: ButtonRole? = nil, action: @escaping () -> Void) where Label == Text {}
@@ -766,16 +843,22 @@ public struct ProgressView<Label: View>: View {
     public var body: EmptyView { EmptyView() }
 }
 public struct Menu<Label: View, Content: View>: View {
-    public init(@ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content) {}
+    // macOS API order: content first, label last — so `Menu { … } label: { … }`
+    // resolves its unlabeled trailing closure to the content builder.
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {}
     public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) where Label == Text {}
     public init(_ titleKey: LocalizedStringKey, action: @escaping () -> Void) where Content == EmptyView {}
     public var body: EmptyView { EmptyView() }
 }
 public protocol ViewModifier {
     associatedtype Body: View
-    func body(content: Self.ContentAlias) -> Self.Body
-    typealias ContentAlias = EmptyView
+    func body(content: _ViewModifier_Content<Self>) -> Self.Body
 }
+public struct _ViewModifier_Content<M>: View {
+    public init() {}
+    public var body: EmptyView { EmptyView() }
+}
+extension ViewModifier { public typealias Content = _ViewModifier_Content<Self> }
 public struct ShareLink<Item: SharePreviewable, Label: View>: View {
     public init(item: Item, subject: Text? = nil, message: Text? = nil, @ViewBuilder label: () -> Label) {}
     public init(_ titleKey: LocalizedStringKey, item: Item) where Label == Text {}
@@ -931,6 +1014,7 @@ extension View {
     public func background<V: View>(_ view: V) -> some View { self }
     public func background(ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
     public func overlay<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
+    public func overlay<V: View>(_ overlay: V, alignment: Alignment = .center) -> some View { self }
     public func overlay<S: Shape>(_ shape: S, fillStyle: FillStyle = FillStyle()) -> some View { self }
     public func clipShape<S: Shape>(_ shape: S, style: FillStyle = FillStyle()) -> some View { self }
     public func clipped(antialiased: Bool = false) -> some View { self }
@@ -976,14 +1060,15 @@ extension View {
     public func rotation3DEffect(_ angle: Angle, axis: (x: CGFloat, y: CGFloat, z: CGFloat), anchor: UnitPoint = .center, anchorZ: CGFloat = 0, perspective: CGFloat = 1) -> some View { self }
     public func scaleEffect(_ scale: CGFloat, anchor: UnitPoint = .center) -> some View { self }
     public func scaleEffect(x: CGFloat = 1, y: CGFloat = 1, anchor: UnitPoint = .center) -> some View { self }
+    public func blendMode(_ mode: BlendMode) -> some View { self }
     public func scaledToFit() -> some View { self }
     public func scaledToFill() -> some View { self }
     public func flippedForRightToLeftLayout(direction: LayoutDirection) -> some View { self }
 
     // interaction
-    public func onTapGesture(count: Int = 1, perform action: @escaping () -> Void) -> some View { self }
+    public func onTapGesture(count: Int = 1, perform action: @escaping @MainActor () -> Void) -> some View { self }
     public func onTapGesture(count: Int = 1, coordinateSpace: CoordinateSpace = .local, perform action: @escaping (CGPoint) -> Void) -> some View { self }
-    public func onHover(perform action: @escaping (Bool) -> Void) -> some View { self }
+    public func onHover(perform action: @escaping @MainActor (Bool) -> Void) -> some View { self }
     public func gesture<G: Gesture>(_ gesture: G, including mask: GestureMask = .all) -> some View { self }
     public func highPriorityGesture<G: Gesture>(_ gesture: G, including mask: GestureMask = .all) -> some View { self }
     public func simultaneousGesture<G: Gesture>(_ gesture: G, including mask: GestureMask = .all) -> some View { self }
@@ -992,8 +1077,8 @@ extension View {
     public func onDrop(of supportedTypes: [UTTypeAlias], isTargeted: ((Bool) -> Void)? = nil, perform: ([NSItemProviderAlias]) -> Bool) -> some View { self }
     public func focusable(_ isFocusable: Bool = true, interactions: FocusInteractionsAlias = .automatic) -> some View { self }
     public func focused(_ condition: FocusStateAlias<Bool>.BindingAlias) -> some View { self }
-    public func onSubmit(of triggers: SubmitTriggersAlias = .text, _ action: @escaping (() -> Void)) -> some View { self }
-    public func onSubmit(_ action: @escaping () -> Void) -> some View { self }
+    public func onSubmit(of triggers: SubmitTriggersAlias = .text, _ action: @escaping @MainActor () -> Void) -> some View { self }
+    public func onSubmit(_ action: @escaping @MainActor () -> Void) -> some View { self }
     public func keyboardShortcut(_ shortcut: KeyEquivalent, modifiers: EventModifiers = .command) -> some View { self }
     public func textSelection(_ select: TextSelection) -> some View { self }
     public func keyboardType(_ type: Int) -> some View { self }
@@ -1032,7 +1117,8 @@ extension View {
     public func navigationSubtitle(_ subtitle: LocalizedStringKey) -> some View { self }
     public func navigationBarTitleDisplayMode(_ mode: Int) -> some View { self }
     public func navigationSplitViewColumnWidth(min: CGFloat? = nil, ideal: CGFloat, max: CGFloat? = nil) -> some View { self }
-    public func toolbar(@ToolbarContentBuilder _ content: () -> ToolbarAlias) -> some View { self }
+    public func toolbar<T: ToolbarContent>(@ToolbarContentBuilder _ content: () -> T) -> some View { self }
+    public func toolbar(_ visibility: Visibility) -> some View { self }
     public func toolbar(_ visibility: Visibility, for bars: ToolbarPlacementAlias = .automatic) -> some View { self }
     public func toolbarBackgroundAlias(_ visibility: Visibility) -> some View { self }
     public func badge(_ count: Int) -> some View { self }
@@ -1049,6 +1135,12 @@ extension View {
     public func animation(_ animation: Animation?) -> some View { self }
     public func transition(_ transition: AnyTransition) -> some View { self }
     public func transition(_ transition: TransitionAlias) -> some View { self }
+    public func onGeometryChange<T>(for type: T.Type, of transform: @escaping (GeometryProxy) -> T, action: @escaping (T) -> Void) -> some View { self }
+    public func contentShape<S: Shape>(_ shape: S, eoFill: Bool = false) -> some View { self }
+    public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T]) -> Bool) -> some View { self }
+    public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, isTargeted: @escaping (Bool) -> Void, action: @escaping ([T]) -> Bool) -> some View { self }
+    public func glassEffect(_ glass: GlassAlias? = nil, in shape: some Shape = RoundedRectangle(cornerRadius: 16)) -> some View { self }
+    public func contentShape(_ style: AnyShapeStyle, eoFill: Bool = false) -> some View { self }
     public func contentTransition(_ effect: ContentTransition) -> some View { self }
     public func drawingGroup(opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear) -> some View { self }
     public func compositingGroup() -> some View { self }
@@ -1063,11 +1155,12 @@ extension View {
     public func onDisappear(perform action: (() -> Void)? = nil) -> some View { self }
     public func onChange<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View { self }
     public func onChange<V: Equatable>(of value: V, initial: Bool = false, _ action: @escaping (V, V) -> Void) -> some View { self }
+    public func onChange<V: Equatable>(of value: V, initial: Bool = false, _ action: @escaping () -> Void) -> some View { self }
     public func onChange<V: Equatable>(of value: V, _ action: @escaping () -> Void) -> some View { self }
     public func onReceive<P: Publisher>(_ publisher: P, perform action: @escaping (P.Output) -> Void) -> some View { self }
     public func onKeyPress(characters: CharacterSet, phases: KeyPress.Phases = .all, action: (KeyPress) -> KeyPress.Result) -> some View { self }
     public func onKeyPress(keys: Set<KeyEquivalent>, phases: KeyPress.Phases = .all, action: (KeyPress) -> KeyPress.Result) -> some View { self }
-    public func onKeyPress(_ key: KeyEquivalent, action: @escaping () -> KeyPress.Result) -> some View { self }
+    public func onKeyPress(_ key: KeyEquivalent, action: @escaping @MainActor () -> KeyPress.Result) -> some View { self }
     public func onExitCommand(perform action: (() -> Void)?) -> some View { self }
     public func onMoveCommand(perform action: ((Edge) -> Void)?) -> some View { self }
     public func onPlayPauseCommand(perform action: (() -> Void)?) -> some View { self }
@@ -1101,6 +1194,7 @@ extension View {
     public func labelsHidden() -> some View { self }
     public func labelStyle(_ style: Int) -> some View { self }
     public func buttonStyle<S: PrimitiveButtonStyle>(_ style: S) -> some View { self }
+    public func buttonStyle<S: ButtonStyle>(_ style: S) -> some View { self }
     public func toggleStyle<S: ToggleStyle>(_ style: S) -> some View { self }
     public func pickerStyle<S: PickerStyle>(_ style: S) -> some View { self }
     public func textFieldStyle<S: TextFieldStyle>(_ style: S) -> some View { self }
@@ -1112,11 +1206,13 @@ extension View {
     public func id(_ id: some Hashable) -> some View { self }
     public func equatable() -> some View { self }
     public func tag<V: Hashable>(_ value: V) -> some View { self }
+    public func tag<V: Hashable>(_ value: V, includeOptional: Bool) -> some View { self }
     public func tags(_ value: some Hashable) -> some View { self }
     public func previewInterfaceOrientationAlias() -> some View { self }
     public func previewDeviceAlias() -> some View { self }
     public func symbolRenderingMode(_ mode: Int) -> some View { self }
     public func symbolEffect() -> some View { self }
+    public func symbolEffect(_ effect: BounceSymbolEffect, options: SymbolEffectOptions = .default, value: some Equatable & Sendable) -> some View { self }
     public func indicatorVisibility() -> some View { self }
     public func badgeVisibility() -> some View { self }
     public func statusBarHidden(_ hidden: Bool = true) -> some View { self }
@@ -1164,7 +1260,8 @@ public struct ScrollPosition: Hashable, Sendable {
 }
 public enum SearchFieldPlacement: Sendable, Hashable {
     case automatic, sidebar, navigationBarDrawer, field
-    case toolbar(find: Bool)
+    case toolbar
+    static func toolbar(find: Bool) -> SearchFieldPlacement { .toolbar }
 }
 public enum LayoutDirection: Sendable, Hashable { case leftToRight, rightToLeft }
 public enum FocusInteractionsAlias: Sendable { case automatic, activate, edit }
@@ -1181,6 +1278,10 @@ public typealias NSItemProviderAlias = Int
 public typealias ToolbarAlias = Int
 public struct ToolbarPlacementAlias: Sendable, Hashable {
     public static let automatic = ToolbarPlacementAlias()
+    public static let principal = ToolbarPlacementAlias()
+    public static let primaryAction = ToolbarPlacementAlias()
+    public static let cancellationAction = ToolbarPlacementAlias()
+    public static let confirmationAction = ToolbarPlacementAlias()
     public static let navigationBar = ToolbarPlacementAlias()
     public static let bottomBar = ToolbarPlacementAlias()
     public static let accessoryBar = ToolbarPlacementAlias()
@@ -1216,6 +1317,7 @@ public struct KeyPress: Sendable {
 }
 public struct KeyEquivalent: Hashable, Sendable {
     public static var downArrow: KeyEquivalent { fatalError() }
+    public static let defaultAction = KeyEquivalent("\r")
     public static var upArrow: KeyEquivalent { fatalError() }
     public var character: Character
     public init(_ character: Character) { self.character = character }
@@ -1271,9 +1373,13 @@ public protocol ToggleStyle {}
 public struct SwitchToggleStyle: ToggleStyle { public init() {} }
 public struct CheckboxToggleStyle: ToggleStyle { public init() {} }
 public struct ButtonToggleStyle: ToggleStyle { public init() {} }
+public extension ToggleStyle where Self == SwitchToggleStyle { static var `switch`: SwitchToggleStyle { SwitchToggleStyle() } }
+public extension ToggleStyle where Self == CheckboxToggleStyle { static var checkbox: CheckboxToggleStyle { CheckboxToggleStyle() } }
+public extension ToggleStyle where Self == ButtonToggleStyle { static var button: ButtonToggleStyle { ButtonToggleStyle() } }
 public protocol PickerStyle {}
 public struct DefaultPickerStyle: PickerStyle { public init() {} }
 public struct SegmentedPickerStyle: PickerStyle { public init() {} }
+public extension PickerStyle where Self == SegmentedPickerStyle { static var segmented: SegmentedPickerStyle { SegmentedPickerStyle() } }
 public struct InlinePickerStyle: PickerStyle { public init() {} }
 public struct MenuPickerStyle: PickerStyle { public init() {} }
 public struct RadioGroupPickerStyle: PickerStyle { public init() {} }
@@ -1337,18 +1443,31 @@ public enum SymbolVariants: Sendable, Hashable {}
 public enum Indicators: Sendable, Hashable { case automatic, visible, hidden, never }
 public struct SharePreview {}
 public protocol ToolbarContentAlias {}
-public struct EmptyToolbarContent: ToolbarContentAlias { public init() {} }
-public struct ToolbarItem: ToolbarContentAlias { public init(placement: Int = 0, @ViewBuilder content: () -> some View) {} }
-public struct ToolbarItemGroup: ToolbarContentAlias { public init(placement: Int = 0, @ViewBuilder content: () -> EmptyView = { EmptyView() }) {} }
-public struct ToolbarSpacer: ToolbarContentAlias { public init(placement: Int = 0) {} }
+public struct EmptyToolbarContent: ToolbarContentAlias, ToolbarContent { public init() {} }
+public protocol ToolbarContent {}
+
+public struct ToolbarItem: ToolbarContentAlias, ToolbarContent { public init(placement: ToolbarPlacementAlias = .automatic, @ViewBuilder content: () -> some View) {} }
+public struct ToolbarItemGroup: ToolbarContentAlias, ToolbarContent { public init(placement: Int = 0, @ViewBuilder content: () -> EmptyView = { EmptyView() }) {} }
+public struct ToolbarSpacer: ToolbarContentAlias, ToolbarContent {
+    public init(_ kind: ToolbarSpacerKind? = nil, placement: ToolbarPlacementAlias = .automatic) {}
+    public init(placement: ToolbarPlacementAlias) {}
+}
+public struct ToolbarSpacerKind: Sendable, Hashable {
+    public static let fixed = ToolbarSpacerKind()
+    public static let flexible = ToolbarSpacerKind()
+}
 @resultBuilder
 public struct ToolbarContentBuilder {
+    public static func buildOptional<C: ToolbarContent>(_ c: C?) -> C { c! }
+    public static func buildEither<C: ToolbarContent>(first: C) -> C { first }
+    public static func buildEither<C: ToolbarContent>(second: C) -> C { second }
+
     public static func buildBlock() -> EmptyToolbarContent { EmptyToolbarContent() }
-    public static func buildBlock<C0: ToolbarContentAlias>(_ c0: C0) -> C0 { c0 }
-    public static func buildBlock<C0: ToolbarContentAlias, C1: ToolbarContentAlias>(_ c0: C0, _ c1: C1) -> ToolbarItemGroup { ToolbarItemGroup() }
-    public static func buildBlock<C0: ToolbarContentAlias, C1: ToolbarContentAlias, C2: ToolbarContentAlias>(_ c0: C0, _ c1: C1, _ c2: C2) -> ToolbarItemGroup { ToolbarItemGroup() }
-    public static func buildBlock<C0: ToolbarContentAlias, C1: ToolbarContentAlias, C2: ToolbarContentAlias, C3: ToolbarContentAlias>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3) -> ToolbarItemGroup { ToolbarItemGroup() }
-    public static func buildBlock<C0: ToolbarContentAlias, C1: ToolbarContentAlias, C2: ToolbarContentAlias, C3: ToolbarContentAlias, C4: ToolbarContentAlias>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3, _ c4: C4) -> ToolbarItemGroup { ToolbarItemGroup() }
+    public static func buildBlock<C0: ToolbarContent>(_ c0: C0) -> C0 { c0 }
+    public static func buildBlock<C0: ToolbarContent, C1: ToolbarContent>(_ c0: C0, _ c1: C1) -> ToolbarItemGroup { ToolbarItemGroup() }
+    public static func buildBlock<C0: ToolbarContent, C1: ToolbarContent, C2: ToolbarContent>(_ c0: C0, _ c1: C1, _ c2: C2) -> ToolbarItemGroup { ToolbarItemGroup() }
+    public static func buildBlock<C0: ToolbarContent, C1: ToolbarContent, C2: ToolbarContent, C3: ToolbarContent>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3) -> ToolbarItemGroup { ToolbarItemGroup() }
+    public static func buildBlock<C0: ToolbarContent, C1: ToolbarContent, C2: ToolbarContent, C3: ToolbarContent, C4: ToolbarContent>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3, _ c4: C4) -> ToolbarItemGroup { ToolbarItemGroup() }
 }
 @resultBuilder
 public struct SceneContentBuilder {

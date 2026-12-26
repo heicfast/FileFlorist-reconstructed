@@ -255,3 +255,46 @@ struct SuggestedRules: View {
         }
     }
 }
+
+// MARK: - DashHeader (the page title block)
+// Evidence: FF_FIELDS 'Tidy.DashHeader' = { eyebrow: String, before: String,
+// accent: String, line: String, trailing: A } — five fields, the last the
+// generic slot; file pool = Tidy/CommandBar.swift. The header renders its own
+// CapsLabel eyebrow + MixedTitle(before:accent:) so callers pass strings,
+// not views (the body _symbolic shows DashHeader<EmptyView> — trailing empty
+// in the Overview and Insights pages).
+
+struct DashHeader<Trailing: View>: View {
+    let eyebrow: String
+    let before: String
+    let accent: String
+    let line: String
+    var trailing: Trailing
+
+    init(eyebrow: String, before: String, accent: String, line: String,
+         @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        self.eyebrow = eyebrow
+        self.before = before
+        self.accent = accent
+        self.line = line
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 6) {
+                CapsLabel(text: eyebrow, color: Studio.muted)
+                MixedTitle(before: before, accent: accent, after: "", size: 26,
+                           localizesAccent: true, translated: true)
+                if !line.isEmpty {
+                    Text(line)
+                        .font(.system(size: 11 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                }
+            }
+            Spacer()
+            trailing
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

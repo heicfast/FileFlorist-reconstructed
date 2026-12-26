@@ -34,7 +34,7 @@ struct HistoryView: View {
         Group {
             if _model.batches.isEmpty {
                 VStack(spacing: 10) {
-                    SeasonVignette()
+                    SeasonVignette(width: 14)
                     MixedTitle(before: "Nothing here ", accent: "yet", after: "", size: 22, localizesAccent: true, translated: true)
                     Text("When File Florist renames or moves a file, it shows up here, with a way to undo it.")
                         .font(.system(size: 11.5, design: .serif))
@@ -172,7 +172,9 @@ private struct BatchCard: View {
                     }
                     Divider()
                     ForEach(TaxPack.kinds, id: \.self) { _ in
-                        if let period = TaxPack.Period.containing(batch.date).first,
+                        if let period = TaxPack.financialYears(in: _model.history)
+                            .map(TaxPack.Period.financial)
+                            .first(where: { $0.contains(batch.date.formatted(.iso8601.year().month().day())) }),
                            !period.isMonth {
                             Button(period.title) {
                                 Task { @MainActor in

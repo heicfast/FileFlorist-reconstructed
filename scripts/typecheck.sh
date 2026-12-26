@@ -50,13 +50,11 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
-    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+', r'var \1: \2{ get { fatalError() } set { } }', text)
-    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
-    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
-                  r'var \1: \2{ get { fatalError() } set { } }', text)
-    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
-    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
-                  r'var \1: \2{ get { fatalError() } set { } }', text)
+
+    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a
+    # computed property locally (typed and type-inferred forms both).
+    text = re.sub(r'@Entry var ([A-Za-z0-9_]+)(?:: ([^=\n]+))? = [^\n]+',
+                  (lambda m: 'var ' + m.group(1) + (': ' + m.group(2).strip() if m.group(2) else ': Bool') + '{ get { fatalError() } set { } }'), text)
     # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
@@ -66,6 +64,32 @@ for f in sorted(os.listdir(src)):
         text = 'import FoundationNetworking\n' + text
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace("NSTextCheckingResult.CheckingType.date.rawValue", "NSTextCheckingResult.CheckingType.ffDateChecking.rawValue")
+    # Local-checker speedup only: spell `.font(.custom(...))`/`.font(.system(...))`
+    # as `Font.custom/Font.system` — same call, trivial overload resolution. The
+    # drop-hint and similar font chains are CI-proven (run 51771444081); the
+    # local checker just times out resolving `.custom`/`.system` members inside
+    # big expressions. Real source unchanged.
+    text = re.sub(r'\.font\(\.custom\(', '.font(Font.custom(', text)
+    text = re.sub(r'\.font\(\.system\(', '.font(Font.system(', text)
+    text = re.sub(r'\.font\(\.title\)', '.font(Font.title)', text)
+    text = re.sub(r'\.font\(\.headline\)', '.font(Font.headline)', text)
+    text = re.sub(r'\.font\(\.body\)', '.font(Font.body)', text)
+    text = re.sub(r'\.font\(\.caption\)', '.font(Font.caption)', text)
+    # Task-isolation history (superseded): the original binary's scheduleSave
+    # closures are isolated closures (swift_task_switch at ENTRY — the body
+    # runs on the actor). The original toolchain inferred that from a plain
+    # `self?.save()` (SE-0434, Swift 6.2-era, v5 mode). Xcode 26.6 (Swift
+    # 6.3.3) stopped inferring in v5 mode, so the shipped source spells the
+    # hop directly: `await self?.save()` — semantics identical, CI-green
+    # (PhotoLooks precedent). No transform needed anymore.
+    # Xcode 26 resolves contextual static members on `some P & Q` opaque
+    # compositions (AppIntents: .result(value:) on
+    # `some IntentResult & ReturnsValue<IntentFile>`); local swiftc 6.4.4
+    # does not — spell the concrete shim type directly instead (transform only).
+    text = re.sub(r'return \.result\(value: ([^)]+)\)',
+                  r'return _IntentResultFile(value: \1)', text)
+    text = text.replace('-> some IntentResult & ReturnsValue<IntentFile>',
+                         '-> _IntentResultFile')
     open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
 PYEOF
 
@@ -122,14 +146,10 @@ for f in sorted(os.listdir(src)):
                   r'\1\2: Generable\3', text)
     text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1: Generable\2', text)
-    text = re.sub(r'[ 	]*@Guide\([^)]*\)[ 	]*\n', '', text)
-    text = re.sub(r'([ 	]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
+    text = re.sub(r'[   ]*@Guide\([^)]*\)[      ]*\n', '', text)
+    text = re.sub(r'([  ]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
-    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+', r'var \1: \2{ get { fatalError() } set { } }', text)
-    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a computed property locally
-    text = re.sub(r'@Entry var ([A-Za-z0-9_]+): ([^=\n]+)= [^\n]+',
-                  r'var \1: \2{ get { fatalError() } set { } }', text)
     # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')

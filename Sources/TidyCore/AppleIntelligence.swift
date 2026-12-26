@@ -87,6 +87,7 @@ struct AIRule {
     let folder: String
 }
 
+@Generable
 struct AIOccasionName {
     @Guide(description: "A short name for the occasion, like Maria's birthday")
     let name: String

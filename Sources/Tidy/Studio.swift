@@ -461,3 +461,47 @@ extension String {
         return result
     }
 }
+
+// MARK: - file-category symbols (the SF Symbol per kind of paper)
+// Evidence: (extension in Tidy):TidyCore.FileCategory.symbol.getter (0x1002e2f1c)
+// — a 22-case jump table at 0x100613e00 (byte-scaled, x4) with the
+// "percent" default set in the prologue (the one case whose block is a
+// bare ret). All 22 strings decoded from the case blocks:
+// small-string immediates (mov/movk) and cstring literals
+// (0x1006cd970 'dollarsign.circle.fill', 0x1006cde20 'shippingbox.fill',
+// 0x1006cde40 'rectangle.on.rectangle.angled.fill', 0x1006cde50
+// 'play.rectangle.fill', 0x1006cde70 'paintpalette.fill', 0x1006cde90
+// 'graduationcap.fill', 0x1006cdea0 'chevron.left.forwardslash.chevron.right',
+// 0x1006cdeb0 'person.crop.square.fill', 0x1006cdec0? 'signature',
+// 0x1006cded0 'person.text.rectangle.fill', 0x1006cdef0
+// 'building.columns.fill', 0x1006cd011.. 'camera.viewfinder',
+// 0x1006cd970.. 'dollarsign.circle.fill' shared by invoice+receipt).
+
+extension TidyCore.FileCategory {
+    /// The SF Symbol that stands for this kind of paper in lists and charts.
+    var symbol: String {
+        switch self {
+        case .invoice, .receipt: "dollarsign.circle.fill"
+        case .bankStatement: "building.columns.fill"
+        case .taxDocument: "percent"
+        case .contract: "signature"
+        case .idDocument: "person.text.rectangle.fill"
+        case .ticket: "airplane"
+        case .resume: "person.crop.square.fill"
+        case .studyMaterial: "graduationcap.fill"
+        case .document: "doc.text.fill"
+        case .screenshot: "camera.viewfinder"
+        case .photo: "photo.fill"
+        case .graphic: "paintpalette.fill"
+        case .spreadsheet: "tablecells.fill"
+        case .presentation: "rectangle.on.rectangle.angled.fill"
+        case .ebook: "book.fill"
+        case .installer: "shippingbox.fill"
+        case .archive: "archivebox.fill"
+        case .audio: "waveform"
+        case .video: "play.rectangle.fill"
+        case .code: "chevron.left.forwardslash.chevron.right"
+        case .other: "doc.fill"
+        }
+    }
+}

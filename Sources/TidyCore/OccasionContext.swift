@@ -96,21 +96,3 @@ public enum OccasionContext {
     }
 }
 
-/// The name Apple Intelligence gives an occasion, and the streaming shape
-/// it comes in. Evidence: AIOccasionName (name: String) with nested
-/// PartiallyGenerated (id: FoundationModels.GenerationID, name: String?).
-public struct AIOccasionName: Codable, Equatable, Sendable {
-    public var name: String
-    public init(name: String) {
-        self.name = name
-    }
-
-    public struct PartiallyGenerated: Codable, Equatable, Sendable {
-        public var id: FoundationModels.GenerationID
-        public var name: String?
-        public init(id: FoundationModels.GenerationID, name: String?) {
-            self.id = id
-            self.name = name
-        }
-    }
-}

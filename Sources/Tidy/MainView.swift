@@ -290,11 +290,52 @@ private struct ShopChrome: ViewModifier {
 }
 
 /// The question sheet shown when a file could go two ways.
+/// Evidence: (WhySheet in _6164D24B…) closure #1 tree —
+/// HStack{(FileTile, VStack{(MixedTitle, truncationMode.0, (truncationMode.0)?)})},
+/// _ConditionalContent{(transition.0), HStack{(DottedRing, Text)}},
+/// HStack{(buttonStyle.0, Spacer, keyboardShortcut.0)}.
 struct WhySheet: View {
     let why: AppModel.Explanation
 
     var body: some View {
-        Text("Why", tableName: nil, bundle: nil, comment: nil)
+        VStack(spacing: 18) {
+            HStack(spacing: 10) {
+                FileTile(url: why.url, size: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    MixedTitle(before: "Should ", accent: "this file", after: " go here?", size: 15,
+                               localizesAccent: true, translated: true)
+                    Text(why.url.lastPathComponent)
+                        .truncationMode(.middle)
+                    if let proposal = why.proposal {
+                        Text(proposal.newName)
+                            .truncationMode(.middle)
+                    }
+                }
+            }
+            if let entry = why.entry {
+                HStack(spacing: 8) {
+                    DottedRing(dots: 8, size: 12, spinning: false)
+                    Text(entry.to.lastPathComponent)
+                }
+                .transition(.blurReplace)
+            }
+            HStack {
+                Button {
+                } label: {
+                    Text("Keep it here")
+                }
+                .buttonStyle(PillButtonStyle())
+                Spacer()
+                Button {
+                } label: {
+                    Text("Put it away")
+                }
+                .buttonStyle(PillButtonStyle(prominent: true))
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(24)
+        .studioCard(radius: 16, highlighted: false)
     }
 }
 

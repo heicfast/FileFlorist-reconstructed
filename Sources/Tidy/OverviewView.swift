@@ -239,21 +239,7 @@ struct OverviewView: View {
 
 /// The desk's title band.
 /// Evidence: DashHeader<EmptyView> generic (an optional leading slot).
-struct DashHeader<Leading: View>: View {
-    @ViewBuilder var leading: Leading
-
-    var body: some View {
-        HStack {
-            leading
-            VStack(alignment: .leading, spacing: 6) {
-                content
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private var content: some View { EmptyView() }
-}
+// DashHeader lives in CommandBar.swift (file-pool evidence: Tidy/CommandBar owns Tidy.DashHeader)
 
 /// The three columns of the desk: lately, what came in, where from.
 /// Evidence: DashColumns<_ConditionalContent<(recent, kinds, origins)>> —

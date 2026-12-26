@@ -20,6 +20,8 @@ public class NSApplication {
     public static let shared = NSApplication()
     public func terminate(_ sender: Any?) {}
     public func orderFrontStandardAboutPanel(_ sender: Any?) {}
+    public func activate(ignoringOtherApps: Bool) {}
+    public func activate() {}
 }
 public class NSStatusItem {
     public var button: NSStatusBarButton? { fatalError() }
