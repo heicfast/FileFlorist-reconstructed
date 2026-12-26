@@ -904,3 +904,44 @@ CoW-aware extraction or pull from the DMG at bundle time on the runner).
 the DMG on the runner at bundle time; (3) HeroFigure/ColumnChart bodies,
 thumbnail 96/180 fcsel, SuggestedRules, ViewerOverlay/PermissionsPage;
 (4) the 50-target deep-dive list from session 18.
+
+## Session 19 addendum (parallel session-19b): first GREEN end-to-end CI + the UI-drive comparison + 3 full view reconstructions
+- **Root cause of the 51940141106 failure found and fixed**: `upload/FileFlorist-1.0.0.dmg` was
+  deleted in 13d1b59; CI's "Stage the ORIGINAL app" step does `hdiutil attach upload/
+  FileFlorist-1.0.0.dmg`. Restored from git history (c33beb5) → run **51942114674 GREEN**:
+  build + bundling + licence-sim harness on BOTH apps + 11 stage screenshots + comparison.
+- **Stage metrics (first real UI diff)**: welcome stages 01-07 rms ~26-32, 5-13% changed
+  (already close); main-window stages 08-11 rms 52 / 75% changed — the ORIGINAL renders a
+  gray system sidebar (RGB 200,198,197, ~242px) + cream canvas; ours renders no sidebar
+  (NavigationSplitView likely collapses without content). That + the Overview hero are the
+  biggest UI gaps now. Resource parity: 101/107 byte-identical (only our 4 binaries differ).
+- **SpendingView.swift fully reconstructed** from the lazy-witness metadata mangle
+  (0x1002c7a30) — the COMPLETE demangled view tree: BackPill? + DashHeader{segmented
+  currency Picker(ForEach Dictionary(grouping:))} + 4-branch content (paused /
+  loading 2×PlaceholderCard / empty StudioCard(Text,Text) / StudioCard(hero)+DashColumns<
+  StudioCard(ledger), StudioCard(vendors)>); private load()/money(Double,String)/hero(_:
+  currency:wide:)/ledger(_:currency:)/vendors(_:currency:) with exact mangled signatures;
+  all 11 strings from the link-order cluster (₹$€£¥ amount regex, "Billed to|From|To"
+  vendor regex, "Spent this month", etc.).
+- **Thumbnails lock pattern corrected** (Studio.swift): the original locks ONLY inside the
+  sync closures (cached 0x1002da238, cachedTile 0x1002dbae0, isPlain 0x1002db348, moved
+  0x1002dbdd8 — each `yyXEfU_` closure) with the async body calling them — that's why the
+  original has zero lock-in-async warnings. Rewrote accordingly (withLock in async fns) —
+  kills all 32 warnings (a Swift 6 error later). Added glyph(for:)/isAllButBlank(_:threshold:)/
+  bake(_:dark:glyph:glyphExtension:pixels:) from the surviving specialisation symbols;
+  ivar order proven by the __DATA offset globals (lock 0x10 … baking 0x48).
+- **ColumnChart full body** (Dashboard.swift): Chart(columns){BarMark(x:.value("Month",
+  date, unit:), y:.value("Value",)) + .annotation(.top) with pointed (Text,Text)},
+  AxisMarks(.stride(by:unit)) + AxisValueLabel(axisFormat), the ForEach values row, and
+  makeChartDescriptor() per the 0x1000eec78 decode (AXChartDescriptor "Value", numeric
+  axis 0…max(values,1) — the fcsel/fmaxnm pair, one AXDataPoint per column,
+  initWithName:isContinuous:dataPoints:).
+- **DashColumns** rewritten to the true generic {wide, trailingWidth: CGFloat, leading: A,
+  trailing: B}; OverviewView column builders extracted (lately/cameIn/whereFrom);
+  HistoryView call site aligned; HoverRow added (content: (Bool) -> A).
+- **Toolchain**: Swift 6.4.4 x86_64 at /tmp/swift-full (symlinked /tmp/tcdl/toolchain-pkg);
+  swift-demangle now works locally (LD_LIBRARY_PATH=/tmp/swift-full/usr/lib/swift/linux);
+  Charts + AppKit(AXChartDescriptor) stubs extended.
+- **Local gates**: TidyCore 0 errors; Tidy = my code clean, 1-2 Linux-only checker
+  timeouts in MainView (CI-proven green at 4bbaf67; noted, not chased).
+- HEAD 4ca86e3 rebased over the parallel session's cce92eb/6b1558f; CI queued.
