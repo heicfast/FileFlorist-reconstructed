@@ -667,3 +667,88 @@ cluster, InsightsView cluster, session-16 state docs).
   evidence); BestShot/PhotoLooks/Thumbnails/WidgetSnapshot verified exact.
 - CI: 51834259456 pending on 176afd1 + 51832445463 queued (pool churn);
   all modules 0 errors locally throughout.
+
+## Session 18 (2026-12-26, ~5h) — the Tidy compile gauntlet + deep decodes
+
+**CI loop this session** (Xcode 26.6.0 / Swift 6.3.3, macos-26):
+- 51892101675 (1613db8, session-17 HEAD): TidyCore failed — AIOccasionName
+  declared 3× (AppleIntelligence.swift + OccasionContext.swift duplicates from
+  parallel merges) and AnswerBook.scheduleSave's `self?.save()` rejected in
+  v5 mode. Root cause proven: the original binary's scheduleSave closures are
+  ISOLATED closures — `_swift_task_switch` at closure ENTRY with the actor's
+  resume part (all three: AnswerBook 0x1004e8e48, PhotoLooks 0x10053e2e8,
+  ContentCache 0x1003c1138, byte-identical entries) — Swift 6.2-era SE-0434
+  inference in v5 mode that 6.3.3 stopped. Shipped `await self?.save()`
+  (semantics identical, CI-green, PhotoLooks precedent).
+- 51914809514 (27f161f): TidyCore GREEN — first compile of the Tidy tree in
+  ~4 sessions, exposing never-CI'd Tidy errors: Intents.swift IntentFile(url:)
+  (no such init — the app NEVER constructs an IntentFile; only
+  fileURL.getter in the GOT), Vortex CardKind missing, InsightsView
+  .contentShape(.rectangle), ProView BuyChoices tuple body, OverviewView
+  old DashHeader call, FileInspector.origins internal, Studio flatMap +
+  localizedString(table:).
+- 51918489858 (9faae3c): needsValue → needsValueError (the demangled
+  symbol name) + Thumbnails thumbnail type mismatch.
+- 6003467 dispatched; local gates green (2 known local-only MainView
+  timeouts, CI-proven at 4bbaf67).
+
+**Deep-decode targets this session (~14):**
+1. **scheduleSave isolation trio** — task_switch-at-entry proof, the whole
+   closure ABI (entry allocates async context + TY0 resume, switches to the
+   actor; the body TY0 = sleep → TQ1 = weak-self check → save).
+2. **FileCategory.symbol** — 22-case jump table @ 0x100613e00 fully decoded
+   (pointer-encoding `(ptr-32)|high-bit`, x8 dual-use), all SF Symbol strings
+   from cstrings + mov/movk small-strings; host file = Studio.swift.
+3. **TaxPack.Period tags** — title getter switch @ 0x100386990: tag0=calendar
+   (String(year)), tag1=financial ("FY \(year)–" + String(format:"%02d",
+   (year+1)%100) — %02d small-string @ 0x100386a68, %100 magic multiply),
+   tag2=month (DateComponents+FormatStyle). Corrected from "\(y)/suffix(2)".
+4. **makeTaxPack menu** (session-17's queued next target) — the demangled
+   TupleView line 4978 gave the exact shape: ForEach<[Period], Period,
+   Button<Text>?> (12 months via month(ago:from:) callers 0x10017bc54/0x10017bcc8,
+   rows only for months with entries — cbz on TaxPack.entries count at
+   0x10017c488; title "Receipts for \(title)…" from 3 small-strings) + Divider +
+   financial years (closure #2 @ 0x10017cc10, title via .financial(y).title) +
+   optional Divider + calendar years (closure #3 @ 0x10017ce8c, raw Int
+   interpolation via CustomStringConvertible witness).
+5. **TaxPack.years/financialYears/entries** — symbols 0x100387728/0x100387ebc/
+   0x10039f7c0 (kinds-filtered walks, Set<Int>, sorted(by:>)).
+6. **Intents.swift full rewrite** — the three performs return COUNTS
+   (IntentResultContainer<Int, Never, IntentDialog> & ReturnsValue witness @
+   0x10071ce), dialogs decoded from the cstring cluster 0x6c87b0-0x6c8840:
+   "What are you looking for?" (question requestValueDialog), "Your Downloads
+   are already in order.", " files in Downloads.", "Which folder should File
+   Florist sort?" (38-char @ 0x6c8840, the -32 small-string bridge), phrases
+   "Sort my Downloads with "/"Arrange my Downloads with "/"Find a file with ".
+   FindFilesIntent.perform body (0x1001a4bdc): showWindow + Observable
+   searchText setter + .result(). SortDownloads (0x1001a45e8): raw
+   FileManager urls(.downloadsDirectory) + brk-trap first, NOT DiskFacts.
+7. **FlightDeck.CardKind** — enum row/grid (fieldmd + Equatable witness pair).
+8. **Dashboard.swift field corrections** — Monogram.size CGFloat, CardTitle<
+   Trailing> generic slot, ColumnChart.__pointed.
+9. **Thumbnails.thumbnail(for:)** — the real pipeline decoded: QuickLook-
+   Thumbnailing (QLThumbnailGenerator.Request fileAtURL:size:scale:2:
+   representationTypes rawValue 4 = .thumbnail; size conditional 96/180 via
+   fcsel; generateBestRepresentation; NSImage(initWithCGImage:size:) @
+   0x1002db020). The tiff/NSBitmapImageRep guess removed.
+10. **DashHeader 5-field decode** (eyebrow/before/accent/line/trailing) +
+    OverviewView's line string ("This page fills in as File Florist sorts:…"
+    cstring 0x6c9030).
+11. **WhySheet body tree** (closure #1: FileTile+MixedTitle+truncationMode+
+    DottedRing+Pill buttons + keyboardShortcut(.defaultAction)).
+12. **Stub-gap fixes modeled from real APIs** (10+): tag(includeOptional:),
+    symbolEffect(.bounce.down.byLayer, .nonRepeating, value:), overlay
+    positional, strokeBorder(style:), toggleStyle(.switch) via Self==,
+    blendMode, Section where-clauses, AppIntents needsValueError/IntentDialog,
+    QuickLookThumbnailing sharedGenerator/completionHandler/QLThumbnail.
+
+**Tooling:** stub-resolver chain hardened (adrp GOT decode fixed for split
+pairs); the string xref pattern (mov/movk count + adrp/add/sub#0x20/orr
+high-bit bridge); toolchain 6.4.4 re-downloaded to /tmp/tcdl/toolchain-pkg.
+
+**Next:** (1) 6003467's CI result + any error batch; (2) the local MainView
+timeout pair is CI-proven — leave; (3) HeroFigure/ColumnChart bodies from the
+2272 dash tree + makeChartDescriptor (0x1004399 area); (4) the thumbnail
+96/180 fcsel condition (two closure checks, not yet decoded); (5) the
+overview hero (HStack{HeroFigure, Spacer, MiniFigures?} Group/if shape);
+(6) window 1024×768 vs floating; (7) the 32 MainView warnings.
