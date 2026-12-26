@@ -187,7 +187,7 @@ enum PondArt {
             tail.addLine(to: CGPoint(x: size.width * 0.05, y: midY + wag * 2))
             tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY + size.height * 0.28 + wag * 2))
             tail.closeSubpath()
-            context.setFillColor(ink.copy(alpha: 0.65))
+            context.setFillColor(ink.copy(alpha: 0.65) ?? ink)
             context.addPath(tail)
             context.fillPath()
         }
