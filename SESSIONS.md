@@ -752,3 +752,12 @@ timeout pair is CI-proven — leave; (3) HeroFigure/ColumnChart bodies from the
 96/180 fcsel condition (two closure checks, not yet decoded); (5) the
 overview hero (HStack{HeroFigure, Spacer, MiniFigures?} Group/if shape);
 (6) window 1024×768 vs floating; (7) the 32 MainView warnings.
+
+### Session 18 close-out
+The CI loop this session: 51892101675 (TidyCore fixes) → 51914809514 (first
+Tidy compile, 7 error classes) → 51918489858 (needsValueError + thumbnail)
+→ 51919547523 (ONE error: QLThumbnailGenerator.sharedGenerator → the Swift-3
+rename `shared`) → 51920083225 (BuyChoices commas + thumbnail signature) →
+`37eec8d`: two further dispatches (51921612933, 51923284282) both CANCELLED
+by the macos-26 pool exhaustion (no code errors — the run never started).
+HEAD `37eec8d` waits for a runner; expect green or one more small batch.
