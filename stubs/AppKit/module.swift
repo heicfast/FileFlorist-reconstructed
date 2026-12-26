@@ -161,3 +161,27 @@ public class NSBezierPath {
     public func line(to point: CGPoint) {}
     public func close() {}
 }
+
+// AXChartDescriptor surface (Accessibility framework on macOS; used by
+// ColumnChart.makeChartDescriptor — the 0x1000eec78 disassembly).
+public class AXChartDescriptor {
+    public init(title: String, summary: String? = nil,
+                xAxis: AXCategoricalAxisDescriptor,
+                yAxis: AXNumericDataAxisDescriptor,
+                additionalAxes: [AXNumericDataAxisDescriptor] = [],
+                dataPoints: [AXDataPoint]) {}
+}
+public class AXNumericDataAxisDescriptor {
+    public init(title: String, range: ClosedRange<Double>,
+                gridlinePositions: [Double] = [],
+                valueDescriptionProvider: @escaping (Double) -> String = { v in "\(v)" }) {}
+}
+public class AXCategoricalAxisDescriptor {
+    public init(title: String, categoryOrder: [String]) {}
+}
+public class AXDataPoint {
+    public init(name: String, isContinuous: Bool, values: [AXDataPointValue]) {}
+}
+public struct AXDataPointValue {
+    public init(name: String, value: Double) {}
+}

@@ -61,7 +61,14 @@ struct OverviewView: View {
             needsView(nudges)
         } else {
             heroView(digest, before: 7, wide: wide)
-            DashColumns(recent: recent, kinds: kinds(of: digest), origins: whereFrom)
+            DashColumns(wide: wide, trailingWidth: 260,
+                        leading: { latelyColumn(recent: recent) },
+                        trailing: {
+                            VStack(alignment: .leading, spacing: 14) {
+                                cameInColumn(kinds: kinds(of: digest))
+                                whereFromColumn(origins: whereFrom)
+                            }
+                        })
         }
     }
 
@@ -239,16 +246,15 @@ struct OverviewView: View {
 /// Evidence: DashHeader<EmptyView> generic (an optional leading slot).
 // DashHeader lives in CommandBar.swift (file-pool evidence: Tidy/CommandBar owns Tidy.DashHeader)
 
-/// The three columns of the desk: lately, what came in, where from.
-/// Evidence: DashColumns<_ConditionalContent<(recent, kinds, origins)>> —
-/// each column optional (empty states have their own strings).
-struct DashColumns: View {
-    let recent: [(key: Date, value: [HistoryEntry])]
-    let kinds: [(kind: FileCategory, count: Int)]
-    let origins: [(site: String, hosts: Set<String>, count: Int)]
-
-    var body: some View {
-        let lately = column("Lately") {
+/// The three column bodies of the desk (lately / what came in / where from),
+/// kept as functions so DashColumns' leading/trailing slots type-check fast.
+/// Column strings: "Lately", "What came in", "Where they came from" +
+/// empty states ("When File Florist sorts files, each day appears here.",
+/// "Nothing yet this week.", "Downloads say which site they came from; they'll be listed here.").
+func latelyColumn(recent: [(key: Date, value: [HistoryEntry])]) -> some View {
+    StudioCard(radius: 14, highlighted: false) {
+        VStack(alignment: .leading, spacing: 10) {
+            CardTitle(title: "Lately", note: nil)
             if recent.isEmpty {
                 Text("When File Florist sorts files, each day appears here.")
                     .font(.system(size: 11.5, design: .serif))
@@ -267,7 +273,14 @@ struct DashColumns: View {
                 }
             }
         }
-        let cameIn = column("What came in") {
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private func cameInColumn(kinds: [(kind: FileCategory, count: Int)]) -> some View {
+    StudioCard(radius: 14, highlighted: false) {
+        VStack(alignment: .leading, spacing: 10) {
+            CardTitle(title: "What came in", note: nil)
             if kinds.isEmpty {
                 Text("Nothing yet this week.")
                     .font(.system(size: 11.5, design: .serif))
@@ -286,7 +299,14 @@ struct DashColumns: View {
                 }
             }
         }
-        let whereFrom = column("Where they came from") {
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private func whereFromColumn(origins: [(site: String, hosts: Set<String>, count: Int)]) -> some View {
+    StudioCard(radius: 14, highlighted: false) {
+        VStack(alignment: .leading, spacing: 10) {
+            CardTitle(title: "Where they came from", note: nil)
             if origins.isEmpty {
                 Text("Downloads say which site they came from; they'll be listed here.")
                     .font(.system(size: 11.5, design: .serif))
@@ -305,20 +325,41 @@ struct DashColumns: View {
                 }
             }
         }
-        return HStack(alignment: .top, spacing: 14) {
-            lately
-            cameIn
-            whereFrom
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The three columns of the desk: lately, what came in, where from.
+/// Evidence: DashColumns<_ConditionalContent<(recent, kinds, origins)>> —
+/// each column optional (empty states have their own strings).
+struct DashColumns<Leading: View, Trailing: View>: View {
+    let wide: Bool
+    let trailingWidth: CGFloat
+    let leading: Leading
+    let trailing: Trailing
+
+    init(wide: Bool, trailingWidth: CGFloat,
+         @ViewBuilder leading: () -> Leading,
+         @ViewBuilder trailing: () -> Trailing) {
+        self.wide = wide
+        self.trailingWidth = trailingWidth
+        self.leading = leading()
+        self.trailing = trailing()
     }
 
-    private func column<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        StudioCard(radius: 14, highlighted: false) {
-            VStack(alignment: .leading, spacing: 10) {
-                CapsLabel(text: title, color: Studio.muted)
-                content()
+    var body: some View {
+        if wide {
+            HStack(alignment: .top, spacing: 14) {
+                leading
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                trailing
+                    .frame(width: trailingWidth, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                leading
+                trailing
+            }
         }
     }
 }

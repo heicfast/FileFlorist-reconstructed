@@ -416,7 +416,9 @@ struct InsightDetailView: View {
             LazyVStack(alignment: .leading, spacing: 18) {
                 hero
                 if wide {
-                    DashColumns(recent: [], kinds: [], origins: [])
+                    DashColumns(wide: true, trailingWidth: 260,
+                                leading: { latelyColumn(recent: []) },
+                                trailing: { EmptyView() })
                 } else {
                     ForEach(Array(insight.sections.enumerated()), id: \.offset) { _, s in
                         section(s)
