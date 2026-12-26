@@ -299,6 +299,82 @@ click_sidebar_row "History"; sleep 2; capture "10-history"; dump_tree "10-histor
 click_sidebar_row "File Map"; sleep 2; capture "11-file-map"; dump_tree "11-file-map"
 press 126 2; sleep 1
 
+# 5b. THE LESSON: drive the one-minute tour with practice files — every stop
+#     captured as a still + AX dump, so the original and rebuilt cards can be
+#     compared word-for-word (the task-button titles are the decoded strings
+#     from the binary: "Make Practice Files", "Watch them being read", …).
+#     The tour is started from the Help menu's "Take the Tour" (the same
+#     item the finish card points at), then each stop's button is AX-clicked.
+click_button() {  # click_button <title> — click any button by AX title
+  cat > /tmp/click_button.applescript <<AS
+tell application "System Events"
+  tell process "$PROC"
+    repeat with w in (every window)
+      try
+        set btns to (every button of w)
+        repeat with c in btns
+          try
+            if ((title of c) as text) is "$1" then
+              click c
+              return "clicked $1"
+            end if
+          end try
+        end repeat
+        repeat with g in (every UI element of w)
+          try
+            repeat with c in (every button of g)
+              try
+                if ((title of c) as text) is "$1" then
+                  click c
+                  return "clicked $1"
+                end if
+              end try
+            end repeat
+          end try
+        end repeat
+      end try
+    end repeat
+  end tell
+end tell
+return "not found: $1"
+AS
+  local r
+  r=$(osascript /tmp/click_button.applescript 2>&1 | tr -d '\r' | head -1)
+  log "button click: $r"
+}
+
+menu_click() {  # menu_click <menu-name> <item-name> — Help › Take the Tour
+  osascript -e "tell application \"System Events\" to tell process \"$PROC\" to click menu item \"$2\" of menu \"$1\" of menu bar 1" 2>&1 | head -1
+  log "menu $1 › $2"
+}
+
+activate_app
+menu_click "Help" "Take the Tour"; sleep 3
+capture "12-tour-start"; dump_tree "12-tour-start"
+click_button "Make Practice Files"; sleep 6
+capture "13-tour-pond"; dump_tree "13-tour-pond"
+click_button "Watch them being read"; sleep 3
+capture "14-tour-card"; dump_tree "14-tour-card"
+click_button "Open a card, then close it"; sleep 3
+capture "15-tour-sort"; dump_tree "15-tour-sort"
+click_button "Press Sort"; sleep 5
+capture "16-tour-undo"; dump_tree "16-tour-undo"
+click_button "Press Undo"; sleep 4
+capture "17-tour-search"; dump_tree "17-tour-search"
+click_button "Search for something"; sleep 3
+capture "18-tour-auto-sort"; dump_tree "18-tour-auto-sort"
+click_button "Turn on Auto-sort"; sleep 4
+capture "19-tour-insights"; dump_tree "19-tour-insights"
+# insights carries no task button — advance with Return (the card's default)
+press 36 1; sleep 2
+capture "20-tour-intelligence"; dump_tree "20-tour-intelligence"
+click_button "Turn on Apple Intelligence"; sleep 3
+capture "21-tour-finder"; dump_tree "21-tour-finder"
+click_button "Turn on Rename in Finder"; sleep 3
+capture "22-tour-finish"; dump_tree "22-tour-finish"
+click_button "Keep It and Finish"; sleep 3
+capture "23-tour-ended"; dump_tree "23-tour-ended"
+
 # 6. quit cleanly
 osascript -e "tell application \"$PROC\" to quit" 2>/dev/null || pkill -f "File Florist" 2>/dev/null || true
 sleep 2
