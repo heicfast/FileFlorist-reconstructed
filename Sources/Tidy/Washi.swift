@@ -291,7 +291,7 @@ private struct ImageRenderer {
     let size: CGSize
     let scale: CGFloat
     let draw: (inout GraphicsContext) -> Void
-    func render(into layer: CALayer) {
+    @MainActor func render(into layer: CALayer) {
         let host = BranchDrawHost(size: size, scale: scale, draw: draw)
         layer.contents = host.makeImage()
         layer.contentsGravity = .resizeAspect
@@ -309,7 +309,7 @@ private final class BranchDrawHost {
         self.scale = scale
         self.draw = draw
     }
-    func makeImage() -> CGImage? {
+    @MainActor func makeImage() -> CGImage? {
         let holder = BranchDrawView(size: size, scale: scale, draw: draw)
         let renderer = SwiftUI.ImageRenderer(content: holder)
         renderer.scale = scale
