@@ -27,6 +27,17 @@ mkdir -p "$OUT"
 
 log() { echo "[drive $(date +%H:%M:%S)] $*" | tee -a "$OUT/drive.log"; }
 
+# Bring the app frontmost before any keystroke. The AX dumps on run
+# 51771444081 said "no window found" for BOTH apps while stills showed
+# windows — the process existed but was never frontmost/key, so System
+# Events keystrokes went to whatever was (or nothing was). `open -a`
+# activates; the AX fallback covers cases where LaunchServices refuses.
+activate_app() {
+  open -a "$APP" 2>/dev/null || true
+  osascript -e "tell application \"System Events\" to set frontmost of process \"$PROC\" to true" 2>/dev/null || true
+  sleep 1
+}
+
 capture() {  # capture <stage-name>
   screencapture -x "$PREFIX-$1.png" 2>/dev/null || true
   log "captured $1"
@@ -169,6 +180,7 @@ log "video pid $VID"
 # 1. launch
 open -n "$APP" 2>/dev/null || true
 sleep 9
+activate_app
 capture "01-first-window"
 dump_tree "01-first-window"
 
@@ -237,10 +249,12 @@ fi
 
 # 4. walk the onboarding pages (Return = Begin/Next/Start Sorting; the key
 #    page's Begin is enabled once unlocked) — pages: hello → permissions →
-#    folders → how to sort → main window
+#    folders → how to sort → main window. Re-activate before each page:
+#    permission panels and transitions can steal focus mid-walk.
 press 36 1; sleep 1.5; capture "05-page-permissions"; dump_tree "05-page-permissions"
 press 36 1; sleep 1.5; capture "06-page-folders";     dump_tree "06-page-folders"
 press 36 1; sleep 1.5; capture "07-page-sorting";    dump_tree "07-page-sorting"
+activate_app
 press 36 1; sleep 4;   capture "08-main-window";     dump_tree "08-main-window"
 
 # 5. a taste of real use: move around the sidebar (AX-click rows by title —
@@ -279,6 +293,7 @@ AS
   log "sidebar click: $r"
 }
 
+activate_app
 press 125 1; sleep 2; capture "09-browse-down"; dump_tree "09-browse-down"
 click_sidebar_row "History"; sleep 2; capture "10-history"; dump_tree "10-history"
 click_sidebar_row "File Map"; sleep 2; capture "11-file-map"; dump_tree "11-file-map"
