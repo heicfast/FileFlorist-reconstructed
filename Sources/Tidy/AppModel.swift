@@ -423,14 +423,64 @@ extension AppModel {
     // Tour
     func startTour() { tour = .start; tourStops = TourStop.allCases }
     func resumeTour() { if tour == nil { tour = .start } }
-    func endTour() { tour = nil }
+    func endTour() { tour = nil; tourStops = [] }
+    /// Advances the lesson one stop at a time, through .finish (the finish
+    /// card's own buttons end it — moveTour never skips past the last stop).
     func moveTour(by step: Int) {
         guard let current = tour, let idx = tourStops.firstIndex(of: current) else { return }
         let next = min(max(idx + step, 0), tourStops.count - 1)
-        tour = next == tourStops.count - 1 ? nil : tourStops[next]
+        tour = tourStops[next]
     }
     func practiseInTour() { }
-    func startPractice() async { }
+
+    // The lesson's practice flow. Evidence: the task-button decode
+    // (session-20 disassembly of TourCard.task 0x10030df58) + the
+    // PracticeFiles API (make/arrival/folder) + Scoreboard.run(
+    // on:settings:label:only:lessons:record:) — the practice run engine.
+    /// "Make Practice Files" — makes the ten messy files and reads them.
+    func startPractice() async {
+        tourBusy = true
+        defer { tourBusy = false }
+        let folder = PracticeFiles.folder(for: profile)
+        do {
+            try await PracticeFiles.make(in: folder)
+            moveTour(by: 1)
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+    /// "Keep It and Finish" / "Remove Practice Folder".
+    func finishLesson(keep: Bool) {
+        if !keep {
+            try? FileManager.default.removeItem(at: PracticeFiles.folder(for: profile))
+        }
+        chooseFoldersAfterLesson = true
+        endTour()
+    }
+    /// "Press Sort" — the one press that sorts the practice folder.
+    func sortPractice() async {
+        _ = await sortNow(PracticeFiles.folder(for: profile))
+        moveTour(by: 1)
+    }
+    /// "Press Undo" — everything goes back where it was.
+    func undoPractice() {
+        undoLastSort(in: PracticeFiles.folder(for: profile))
+        moveTour(by: 1)
+    }
+    /// A new receipt lands in the practice folder (auto-sort's demonstration).
+    func watchReceiptArrive() async {
+        let folder = PracticeFiles.folder(for: profile)
+        try? await PracticeFiles.arrival(in: folder)
+    }
+    /// The lesson's own task: ticks the steps that tick themselves
+    /// (the intelligence model's download — "This step ticks itself once
+    /// it's ready", string 0x1006ce0d0).
+    func tickLesson(stop: TourStop?) async {
+        guard stop == .intelligence else { return }
+        while tour == .intelligence, aiStatus == .preparing {
+            try? await Task.sleep(for: .seconds(2))
+        }
+    }
     func endPractice() { }
 
     // Sidebar foot + folder rows (session 15; per the Sidebar closures)
