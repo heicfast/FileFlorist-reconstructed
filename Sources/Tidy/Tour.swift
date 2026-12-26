@@ -69,9 +69,10 @@ import TidyCore
 // MARK: - TourStop
 
 /// One step of the first-run lesson.
-/// Evidence: enum TourStop: String (raw-value witness 0x100309b9c), CaseIterable
+/// Evidence: enum TourStop: Int — init?(rawValue: Si) specialisation at
+/// 0x100318ddc (the _tour defaults key stores the index); CaseIterable
 /// (witness 0x100308bb0), fieldmd case list in this order.
-enum TourStop: String, CaseIterable {
+enum TourStop: Int, CaseIterable {
     case start
     case pond
     case card
@@ -88,18 +89,18 @@ enum TourStop: String, CaseIterable {
     /// literal wrapped by String.localized at the body call site (0x10030c3ac).
     var title: String {
         switch self {
-        case .start: "A one-minute lesson"
-        case .pond: "Files land in the pond"
-        case .card: "See what changes"
-        case .sort: "Nothing moves until you say"
-        case .undo: "Everything can be taken back"
-        case .search: "Find a file by what it is"
-        case .autoSort: "Or let it run by itself"
-        case .insights: "What your files say"
-        case .intelligence: "Smarter names with Apple Intelligence"
-        case .finder: "Rename from Finder"
-        case .finish: "You're all set"
-        }.localized
+        case .start: return "A one-minute lesson".localized
+        case .pond: return "Files land in the pond".localized
+        case .card: return "See what changes".localized
+        case .sort: return "Nothing moves until you say".localized
+        case .undo: return "Everything can be taken back".localized
+        case .search: return "Find a file by what it is".localized
+        case .autoSort: return "Or let it run by itself".localized
+        case .insights: return "What your files say".localized
+        case .intelligence: return "Smarter names with Apple Intelligence".localized
+        case .finder: return "Rename from Finder".localized
+        case .finish: return "You're all set".localized
+        }
     }
 
     /// The step's body copy. Evidence: text getter 0x100309828 (data+count
@@ -108,39 +109,28 @@ enum TourStop: String, CaseIterable {
     var text: String {
         switch self {
         case .start:
-            "I'll make a practice folder of ten messy files in your home folder "
-                + "(an invoice called “invoice (3).pdf”, a screenshot, a scanned "
-                + "lease, a duplicate), so you can try everything without touching yours."
+return "I'll make a practice folder of ten messy files in your home folder " + "(an invoice called “invoice (3).pdf”, a screenshot, a scanned " + "lease, a duplicate), so you can try everything without touching yours.".localized
         case .pond:
-            "Each file is read on this Mac: the words in a PDF, what a photo shows. "
-                + "On the right are the folders they'll go into."
+return "Each file is read on this Mac: the words in a PDF, what a photo shows. " + "On the right are the folders they'll go into.".localized
         case .card:
-            "Each card is a folder. Open one to see every file's new name beside its old one, "
-                + "and change any you like."
+return "Each card is a folder. Open one to see every file's new name beside its old one, " + "and change any you like.".localized
         case .sort:
-            "Happy with the plan? One press and every file goes to its folder."
+return "Happy with the plan? One press and every file goes to its folder.".localized
         case .undo:
-            "Changed your mind? Every file goes back where it was, under its old name."
+return "Changed your mind? Every file goes back where it was, under its old name.".localized
         case .search:
-            "You don't need a file's name. Click the search field at the top of the sidebar "
-                + "and type “coffee receipt”."
+return "You don't need a file's name. Click the search field at the top of the sidebar " + "and type “coffee receipt”.".localized
         case .autoSort:
-            "Turn this on and new downloads and screenshots are sorted as they arrive, "
-                + "even with the window closed. Try it: a new receipt will land in the practice folder."
+return "Turn this on and new downloads and screenshots are sorted as they arrive, " + "even with the window closed. Try it: a new receipt will land in the practice folder.".localized
         case .insights:
-            "Insights picks what's useful from your own files: bills due, trips, subjects, "
-                + "memories. Today and History show everything File Florist did."
+return "Insights picks what's useful from your own files: bills due, trips, subjects, " + "memories. Today and History show everything File Florist did.".localized
         case .intelligence:
-            "Apple Intelligence reads each file on this Mac and helps name it. "
-                + "It's off, so File Florist names files by its own rules for now "
-                + "and leaves more of them for you to check."
+return "Apple Intelligence reads each file on this Mac and helps name it. " + "It's off, so File Florist names files by its own rules for now " + "and leaves more of them for you to check.".localized
         case .finder:
-            "Right-click files in Finder and choose Rename with File Florist: they're renamed "
-                + "where they are, and the notch says what changed. macOS has you switch this "
-                + "on yourself, once."
+return "Right-click files in Finder and choose Rename with File Florist: they're renamed " + "where they are, and the notch says what changed. macOS has you switch this " + "on yourself, once.".localized
         case .finish:
-            "This lesson is under Help › Take the Tour whenever you want it again."
-        }.localized
+            return "This lesson is under Help › Take the Tour whenever you want it again.".localized
+        }
     }
 
     /// The label of the step's action pill, when it has one.
@@ -408,7 +398,7 @@ struct TourCard: View {
                 Button("Keep It and Finish") { _model.tour = nil }
                     .buttonStyle(PillButtonStyle(prominent: true))
                     .disabled(!practiceExists)
-                Button(String(localized: "Back")) { _model.advanceTour(-1) }
+                Button(String(localized: "Back")) { _model.advanceTour(by: -1) }
                     .buttonStyle(PillButtonStyle())
                     .disabled(true)
             }
@@ -497,7 +487,7 @@ struct KoiMark: View {
     let swims: Bool
     @Environment(\.colorScheme) private var _scheme
     @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @Environment(\.accessibilityAnimatedImages) private var _animationsOff
+    @Environment(\.animationsOff) private var _animationsOff
     @State private var __bob = false
 
     init(width: CGFloat, swims: Bool) {
@@ -539,7 +529,7 @@ struct KoiMark: View {
     var body: some View {
         Group {
             if let koi = Self.trimmed(dark: _scheme == .dark) {
-                Image(decorative: koi)
+                Image(decorative: koi, scale: 1)
                     .resizable()
                     .aspectRatio(1, contentMode: .fit)
             } else {
