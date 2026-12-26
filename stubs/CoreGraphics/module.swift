@@ -58,8 +58,17 @@ public class CGContext {
     public func translateBy(x: CGFloat, y: CGFloat) {}
     public func scaleBy(x: CGFloat, y: CGFloat) {}
     public func rotate(by angle: CGFloat) {}
+    public func setStrokeColor(_ color: CGColor) {}
+    public func setLineWidth(_ width: CGFloat) {}
+    public func addPath(_ path: CGPath) {}
+    public func fillPath() {}
+    public func strokePath() {}
+    public func fillEllipse(in rect: CGRect) {}
+    public func strokeEllipse(in rect: CGRect) {}
+    public func drawPath(using mode: CGPathDrawingMode) {}
 }
 public class CGColor {
+    public func copy(alpha: CGFloat) -> CGColor { CGColor(red: 0, green: 0, blue: 0, alpha: alpha) }
     public init(gray: CGFloat, alpha: CGFloat) {}
     public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
     public init(srgbRed r: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
@@ -86,6 +95,17 @@ public class CGPath {
     public init(roundedRect rect: CGRect, cornerWidth: CGFloat, cornerHeight: CGFloat, transform: CGAffineTransform? = nil) {}
     public static func ellipse(in rect: CGRect, transform: CGAffineTransform? = nil) -> CGPath { CGPath() }
     public static func rect(_ rect: CGRect, transform: CGAffineTransform? = nil) -> CGPath { CGPath() }
+}
+public class CGMutablePath: CGPath {
+    public func move(to point: CGPoint) {}
+    public func addLine(to point: CGPoint) {}
+    public func addCurve(to point: CGPoint, control1: CGPoint, control2: CGPoint) {}
+    public func addQuadCurve(to point: CGPoint, control: CGPoint) {}
+    public func addArc(center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) {}
+    public func closeSubpath() {}
+}
+public enum CGPathDrawingMode: UInt32 { case fill = 0, eofFill = 1, stroke = 2, fillStroke = 3 }
+extension CGPath {
     public func contains(_ point: CGPoint, using rule: Int = 0, transform: CGAffineTransform? = nil) -> Bool { false }
     public var boundingBox: CGRect { fatalError() }
 }

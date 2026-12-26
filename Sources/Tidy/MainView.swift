@@ -114,37 +114,57 @@ struct MainView: View {
         // shadow{overlay{…pill…}}) } per the fU23_ mangling.
         .overlay {
             if dropping {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(Studio.accent.opacity(0.8), style: StrokeStyle(lineWidth: 2.5))
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(Studio.accent.opacity(0.06))
-                        )
-                        .padding(10)
-                    HStack {
-                        Bloom(size: 22, open: true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Drop to sort")
-                                .font(.custom("HiraginoSans-W6", fixedSize: 14.0 * Studio.textScale))
-                                .foregroundStyle(Studio.ink)
-                            Text("Files are named and filed where they are. A folder is added to your folders.")
-                                .font(.system(size: 11.5 * Studio.textScale as CGFloat, design: .serif))
-                                .foregroundStyle(Studio.muted)
-                        }
-                    }
-                    .padding(18)
-                    .frame(height: 60)
-                    .background(Capsule().fill(Studio.card))
-                    .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-                    .shadow(color: Studio.shadow.opacity(2), radius: 20, x: 0, y: 8)
-                }
-                .allowsHitTesting(false)
-                .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
+                DropHint()
             }
         }
     }
+}
 
+/// The border-and-pill drag hint.
+/// Evidence (closure fU23_ @ 0x1001d1ba0): ZStack{ (border rect padded 10,
+/// shadow{overlay{…pill…}}) } wrapped .allowsHitTesting(false) and
+/// .transition(.scale(0.9?, .center).combined(.opacity)).
+private struct DropHint: View {
+    var body: some View {
+        ZStack {
+            dropBorder
+            pill
+        }
+        .allowsHitTesting(false)
+        .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
+    }
+
+    private var dropBorder: some View {
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(Studio.accent.opacity(0.8), style: StrokeStyle(lineWidth: 2.5))
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Studio.accent.opacity(0.06))
+            )
+            .padding(10)
+    }
+
+    private var pill: some View {
+        HStack {
+            Bloom(size: 22, open: true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Drop to sort")
+                    .font(.custom("HiraginoSans-W6", fixedSize: 14.0 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Text("Files are named and filed where they are. A folder is added to your folders.")
+                    .font(.system(size: 11.5 * Studio.textScale as CGFloat, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            }
+        }
+        .padding(18)
+        .frame(height: 60)
+        .background(Capsule().fill(Studio.card))
+        .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+        .shadow(color: Studio.shadow.opacity(2), radius: 20, x: 0, y: 8)
+    }
+}
+
+extension MainView {
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
     /// The toolbar's items, extracted so the body type-checks in time.

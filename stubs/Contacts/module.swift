@@ -21,5 +21,7 @@ public let CNContactFamilyNameKey = "familyName"
 public let CNContactBirthdayKey = "birthday"
 
 public class CNContactFetchRequest {
-    public init(keysToFetch keys: [String]) {}
+    /// The real macOS API takes key descriptors; NSString and String keys
+    /// both work at the call sites we reconstruct.
+    public init(keysToFetch keys: [NSObject]) {}
 }

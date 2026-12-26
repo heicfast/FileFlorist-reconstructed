@@ -161,3 +161,8 @@ public class NSBezierPath {
     public func line(to point: CGPoint) {}
     public func close() {}
 }
+
+// Added session 20: attributed practice text.
+extension NSAttributedString.Key {
+    public static var font: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSFont") }
+}

@@ -88,6 +88,7 @@ public struct ScrollViewProxy {
     public func scrollTo(_ id: some Hashable, anchor: UnitPoint? = nil) { fatalError() }
 }
 public struct ScrollView<Content: View>: View {
+    public func scrollBounceBehavior(_ behavior: ScrollBounceBehavior, axes: Axis.Set = [.vertical]) -> ScrollView<Content> { self }
     public init(_ axes: Axis.Set = .vertical, showsIndicators: Bool = true, @ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
@@ -182,6 +183,7 @@ public struct Text: View {
     public init(_ content: AttributedString) {}
     public init(verbatim: String) {}
     public init(_ date: Date, style: Text.DateStyle) {}
+    public init<F: FormatStyle>(_ input: F.FormatInput, format: F) where F.FormatOutput == String {}
     public var body: EmptyView { EmptyView() }
     public func font(_ font: Font?) -> Text { self }
     public func fontWeight(_ weight: Font.Weight?) -> Text { self }
@@ -230,6 +232,10 @@ public struct Color: Hashable, Sendable {
     public init(hue: Double, saturation: Double, brightness: Double, opacity: Double = 1) {}
     public init(_ name: String, bundle: Bundle? = nil) {}
     public init(nsColor: NSColor) {}
+    /// macOS 26 SDK accepts any ShapeStyle (Color is one) — keeps
+    /// `Color(Studio.x)` call sites compiling like the real SDK does.
+    public init(_ style: some ShapeStyle) {}
+    public init(_ color: Color) {}
     public static let red = Color()
     public static let orange = Color()
     public static let yellow = Color()
@@ -393,9 +399,10 @@ public struct LazyState<Value> {
 public struct Binding<Value> {
     public static func constant(_ value: Value) -> Binding<Value> { fatalError() }
     public init(get: @escaping () -> Value, set: @escaping (Value) -> Void) { fatalError() }
-    public var wrappedValue: Value { get { fatalError() } set { fatalError() } }
+    public var wrappedValue: Value { get { fatalError() } nonmutating set { fatalError() } }
     public var projectedValue: Binding<Value> { self }
     public func animation(_ animation: Animation? = .default) -> Binding<Value> { self }
+    public subscript<Subject>(dynamicMember keyPath: WritableKeyPath<Value, Subject>) -> Binding<Subject> { fatalError() }
 }
 @propertyWrapper
 @dynamicMemberLookup
@@ -892,6 +899,8 @@ public struct ShareLink<Item: SharePreviewable, Label: View>: View {
 public protocol SharePreviewable {}
 extension String: SharePreviewable {}
 extension URL: SharePreviewable {}
+extension URL: TransferableAlias {}
+extension String: TransferableAlias {}
 public struct Link<Label: View>: View {
     public init(destination: URL, @ViewBuilder label: () -> Label) {}
     public init(_ titleKey: LocalizedStringKey, destination: URL) where Label == Text {}
@@ -1166,9 +1175,13 @@ extension View {
     public func contentShape<S: Shape>(_ shape: S, eoFill: Bool = false) -> some View { self }
     public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T]) -> Bool) -> some View { self }
     public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, isTargeted: @escaping (Bool) -> Void, action: @escaping ([T]) -> Bool) -> some View { self }
+    /// macOS 26 form: trailing `action` closure (payloads, dropLocation) plus
+    /// `isTargeted:` — used by MainView's drop-to-sort hint.
+    public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T], CGPoint) -> Bool, isTargeted: @escaping (Bool) -> Void) -> some View { self }
     public func glassEffect(_ glass: GlassAlias? = nil, in shape: some Shape = RoundedRectangle(cornerRadius: 16)) -> some View { self }
     public func contentShape(_ style: AnyShapeStyle, eoFill: Bool = false) -> some View { self }
     public func contentTransition(_ effect: ContentTransition) -> some View { self }
+    public func allowsHitTesting(_ enabled: Bool) -> some View { self }
     public func drawingGroup(opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear) -> some View { self }
     public func compositingGroup() -> some View { self }
     public func blurReplaceTransition() -> some View { self }
