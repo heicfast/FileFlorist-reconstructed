@@ -40,6 +40,12 @@ struct MainView: View {
             .toolbar {
                 chrome
             }
+            // The window wears the page's name. Evidence: the driven run's
+            // AX dump — the window is titled "Downloads" on the folder page,
+            // and the pages carry .navigationTitle per the decoded modifier
+            // chains (title removed from the toolbar; .toolbar(removing: .title)
+            // not needed with the principal item customisation).
+            .navigationTitle(pageTitle)
         }
         .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
                     placement: .toolbar,
@@ -73,8 +79,21 @@ struct MainView: View {
         .overlay {
             if !_model.welcomed {
                 WelcomeView()
+                    .padding(24)
                     .transition(.opacity)
                     .zIndex(20)
+            }
+        }
+        // The lesson, over the main window once it's welcomed. Evidence:
+        // MainView's overlay tree (session 11 decode of the body mangle) has
+        // the TourOverlay branch alongside the welcome/viewer branches; the
+        // AX tree at the main window shows the lesson card OVER the split
+        // view (stage-08 elements dump).
+        .overlay {
+            if _model.welcomed, _model.tour != nil {
+                TourOverlay()
+                    .transition(.opacity)
+                    .zIndex(15)
             }
         }
         // Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
@@ -184,6 +203,21 @@ struct MainView: View {
     /// Evidence: the ZStack's second child chains (outermost first, from the
     /// 0x1001cb49c mangling) transition → zIndex → id → environment → page,
     /// so the source order is environment, id, zIndex, transition.
+    /// The window's title: the page's name. Evidence: the driven run's AX
+    /// dump shows the window titled "Downloads" on a folder page, and the
+    /// pages' decoded modifier chains carry .navigationTitle.
+    private var pageTitle: String {
+        switch _model.sidebar {
+        case .overview: return "Overview"
+        case .browse: return "Browse"
+        case .insights: return "Insights"
+        case .history: return "History"
+        case .fileMap: return "File Map"
+        case .cleanup: return "Cleanup"
+        case .folder(let url): return url.lastPathComponent
+        }
+    }
+
     private var detail: some View {
         ZStack {
             StudioCanvas()
@@ -429,6 +463,12 @@ struct Sidebar: View {
                 Label("Cleanup", systemImage: "trash").tag(SidebarItem.cleanup)
             }
         }
+        // The translucent sidebar: the system's material shows through the
+        // list. Evidence: the driven run's screenshots — the original's
+        // sidebar renders the grey system material (196,193,191) over the
+        // desktop, while a plain list renders opaque; `.sidebar` is the
+        // style that restores the material.
+        .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom) {
             sidebarFoot
         }

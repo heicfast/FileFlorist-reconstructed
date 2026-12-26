@@ -1131,7 +1131,7 @@ extension View {
     public func listRowBackground<V: View>(_ view: V?) -> some View { self }
     public func listRowInsets(_ insets: EdgeInsets?) -> some View { self }
     public func listRowSeparator(_ visibility: Visibility) -> some View { self }
-    public func listStyle<S>(_ style: S) -> some View { self }
+    public func listStyle<S: ListStyle>(_ style: S) -> some View { self }
     public func scrollContentBackground(_ visibility: Visibility) -> some View { self }
     public func scrollDisabled(_ disabled: Bool) -> some View { self }
     public func scrollIndicators(_ visibility: Visibility) -> some View { self }
@@ -1604,4 +1604,11 @@ extension PrimitiveButtonStyle where Self == PlainButtonStyle {
 }
 extension PrimitiveButtonStyle where Self == LinkButtonStyle {
     public static var link: LinkButtonStyle { LinkButtonStyle() }
+}
+
+// The named list styles (.sidebar and friends).
+public protocol ListStyle {}
+public struct SidebarListStyle: ListStyle { public init() {} }
+extension ListStyle where Self == SidebarListStyle {
+    public static var sidebar: SidebarListStyle { SidebarListStyle() }
 }

@@ -482,6 +482,12 @@ extension AppModel {
         self.folders = folders
         settings.automatic = automatic
         welcomed = true
+        // The lesson begins with the main window. Evidence: the driven run's
+        // stage-08 AX dump shows the lesson card ("A one-minute lesson") over
+        // the freshly-welcomed window; the tour persists under the _tour key.
+        if tourStops.isEmpty {
+            startTour()
+        }
     }
     func nudges(rules: [RuleSuggestion]) -> [Nudge] { [] }
     func showWeeklyNoteIfDue(now: Date, force: Bool) { }
