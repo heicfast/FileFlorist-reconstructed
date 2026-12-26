@@ -35,8 +35,8 @@ public struct Parameter<ValueType: _IntentValue> {
                 requestValueDialog: IntentDialog? = nil, inputOptions: String? = nil) {}
     public init(title: LocalizedStringResource, default: ValueType? = nil,
                 requestValueDialog: IntentDialog? = nil) {}
-    /// `$folder.needsValue(…)` — the parameter's request-error dialog.
-    public func needsValue(_ dialog: IntentDialog) -> AppIntentError { AppIntentError() }
+    /// `$folder.needsValueError(…)` — the parameter's request-error dialog.
+    public func needsValueError(_ dialog: IntentDialog) -> AppIntentError { AppIntentError() }
 }
 
 /// The error type AppIntent.perform throws (needsValueError lives here).

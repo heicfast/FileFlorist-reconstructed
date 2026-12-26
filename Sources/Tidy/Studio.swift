@@ -24,6 +24,7 @@
 // Spring(response:dampingFraction:) constants from the outlined
 // _WZ initializers: snap .32/.78, bloom .62/.74, float .48/.86, bounce .36/1.2,
 // gentle .45/.92, pageIn .46/.92, settle .55/.84.
+import QuickLookThumbnailing
 import SwiftUI
 import TidyCore
 
@@ -320,17 +321,40 @@ final class Thumbnails: Equatable {
     static func == (l: Thumbnails, r: Thumbnails) -> Bool { l === r }
 
     /// The icon for a file, whatever the system says it looks like.
-    func thumbnail(for url: URL) async -> NSImage? {
+    /// Evidence (thumbnail(for:) 0x1002da448 + continuation 0x1002da6d4):
+    /// the real pipeline is QuickLookThumbnailing, not a TIFF decode —
+    /// QLThumbnailGenerator.Request init(fileAtURL:size:scale:
+    /// representationTypes:) at 0x1002da8f0 with scale = 2.0 (fmov d2, #2.0)
+    /// and representationTypes rawValue 4 (QLThumbnailRepresentationTypeThumbnail,
+    /// 1<<2), the size a CONDITIONAL square — 96.0 (0x4058000000000000) or
+    /// 180.0 (0x4066800000000000) picked by fcsel from two optional checks —
+    /// then sharedGenerator + generateBestRepresentationForRequest:
+    /// completionHandler: (0x1002da908/0x1002daa10), and in the completion
+    /// NSImage(initWithCGImage:size:) (0x1002db020) from the QLThumbnail's
+    /// cgImage. The wait is withCheckedContinuation (the CheckedContinuation<
+    /// NSImage?, Never> closure symbols).
+    func thumbnail(for url: URL, big: Bool) async -> NSImage? {
         lock.lock()
         if let image = images[url] { lock.unlock(); return image }
         if failed.contains(url) { lock.unlock(); return nil }
         lock.unlock()
-        guard let image = await NSImage(byReferencing: url).tiffRepresentation.flatMap({ NSBitmapImageRep(data: $0) }) else {
+        let side: CGFloat = big ? 180 : 96
+        let request = QLThumbnailGenerator.Request(fileAt: url,
+                                                   size: CGSize(width: side, height: side),
+                                                   scale: 2,
+                                                   representationTypes: .thumbnail)
+        let cgImage = await withCheckedContinuation { (continuation: CheckedContinuation<CGImage?, Never>) in
+            QLThumbnailGenerator.sharedGenerator.generateBestRepresentation(for: request) { thumbnail, _ in
+                continuation.resume(returning: thumbnail?.cgImage)
+            }
+        }
+        guard let cgImage else {
             lock.lock()
             failed.insert(url)
             lock.unlock()
             return nil
         }
+        let image = NSImage(cgImage: cgImage, size: CGSize(width: cgImage.width, height: cgImage.height))
         lock.lock()
         images[url] = image
         lock.unlock()

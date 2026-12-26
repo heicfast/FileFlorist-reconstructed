@@ -52,7 +52,7 @@ struct SortFolderIntent: AppIntent {
         // and hands off through the shared continuation — the idiomatic API
         // for that is the parameter's needsValue dialog.
         guard let url = folder.fileURL else {
-            throw $folder.needsValue(IntentDialog("Which folder should File Florist sort?"))
+            throw $folder.needsValueError(IntentDialog("Which folder should File Florist sort?"))
         }
         let count = await AppModel.shared.sortNow(url)
         return .result(value: count, dialog: "Named and put away \(count) of the sorted files")

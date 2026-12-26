@@ -3,7 +3,7 @@ import Foundation
 @_exported import CoreGraphics
 
 public class QLThumbnailGenerator {
-    public static let shared = QLThumbnailGenerator()
+    public static let sharedGenerator = QLThumbnailGenerator()
     public class Request {
         public init(fileAt url: URL, size: CGSize, scale: CGFloat, representationTypes: QLThumbnailGenerator.RequestRepresentationType) {}
     }
@@ -15,14 +15,13 @@ public class QLThumbnailGenerator {
         public static let lowResThumbnail = QLThumbnailGenerator.RequestRepresentationType(rawValue: 1 << 1)
         public static let thumbnail = QLThumbnailGenerator.RequestRepresentationType(rawValue: 1 << 2)
     }
-    public class Representation {
+    public class QLThumbnail {
         public var cgImage: CGImage? { fatalError() }
-        public var nsImage: AnyObject? { fatalError() }
     }
     public func generateBestRepresentation(for request: QLThumbnailGenerator.Request,
-                                           completion: @escaping (QLThumbnailGenerator.Representation?, Error?) -> Void) {}
+                                           completionHandler: @escaping (QLThumbnail?, Error?) -> Void) {}
     public func generateRepresentations(for request: QLThumbnailGenerator.Request,
-                                        update: @escaping (QLThumbnailGenerator.Representation?, Error?, QLThumbnailGeneratorRepresentationScale) -> Void) {}
+                                        update: @escaping (QLThumbnail?, Error?, QLThumbnailGeneratorRepresentationScale) -> Void) {}
 }
 public struct QLThumbnailGeneratorRepresentationScale: Sendable {
     public static let first = QLThumbnailGeneratorRepresentationScale()
