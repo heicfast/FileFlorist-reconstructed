@@ -1045,3 +1045,16 @@ where they were.") — pages need .navigationTitle + .toolbar(removing: .title)
 **Sandbox restore for next session:** toolchain /tmp/tcdl (tarball download,
 symlink toolchain-pkg + /tmp/toolchain), ncurses debs extracted to /tmp/lib,
 capstone pip. Stubs now include Charts (full surface), Accessibility, LazyState.
+
+## Session 19c close-out
+
+The CI loop converged to **GREEN at run #163 (51953398884, bfb8f85)** — the
+full pipeline including the licence-sim stages + all artifacts. Fixes en route:
+@LazyState is a NO-GO on the CI's Xcode 26.6 ("unknown attribute" — the
+original's toolchain had it; keep @State with evidence comments);
+AXDataSeriesDescriptor is the real objc class (not AXChartSeriesDescriptor);
+EdgeInsets(_all:) also missing on the CI SDK; GraphicsContext transform methods
+are mutating → the Canvas renderer chain takes inout; SwiftUI.ImageRenderer is
+@MainActor-isolated. Window is full-screen 1024×768 in the sim harness (the old
+634×298 issue is gone). Next: the lesson flow (TourStop strings decoded),
+page navigationTitles, Monogram/MiniFigures real bodies.
