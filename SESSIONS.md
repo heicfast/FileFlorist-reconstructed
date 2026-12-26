@@ -945,3 +945,103 @@ thumbnail 96/180 fcsel, SuggestedRules, ViewerOverlay/PermissionsPage;
 - **Local gates**: TidyCore 0 errors; Tidy = my code clean, 1-2 Linux-only checker
   timeouts in MainView (CI-proven green at 4bbaf67; noted, not chased).
 - HEAD 4ca86e3 rebased over the parallel session's cce92eb/6b1558f; CI queued.
+
+## Session 19c (this session) — ColumnChart/HeroFigure deep dive + harness merges
+
+**CI ledger:** #156 c33beb5 **GREEN** (first fully-green with all 11 licence-sim stages
+— the parallel session's); #157/#158 failed = duplicate BranchView/LayerClock (the
+parallel SakuraBranch addition vs the old LivingBranch stubs) + #158 runner loss;
+#159 26db7c0 failed = runner-pool exhaustion (environmental); #160 f661171 in
+progress (my merge-dedup + ColumnChart).
+
+**ColumnChart + HeroFigure written from full disassembly** (commit e75aa45 + merge
+fix 4d9092b):
+- HeroFigure body (0x1000e6200 tree): CapsLabel + Text(verbatim: value) **58pt
+  semibold, tracking(-1.8), contentTransition(.numericText(countsDown: false)),
+  minimumScaleFactor(0.5), lineLimit(1)** + optional pill background
+  (HStack{Image, Text} 12.5pt medium ×textScale, EdgeInsets(_all:9) padding,
+  Capsule + 0.1-opacity fill).
+- ColumnChart: 8 fields incl. **@LazyState __pointed** (chartXSelection anchor;
+  String: Plottable = macOS 26 SDK conformance `_$sSS6Charts9PlottableAAWP`);
+  body = `columns.filter{value>0}.count >= 2 ? full : sparse` (cmp #2/b.hs at
+  0x1000e9250); full = Chart{RuleMark("Level", muted.opacity(0.55),
+  lineStyle(1/10 miter)) + ForEach BarMark(x: .value("When",
+  axisFormat.format(date)), y: .value("Value", value), width: .fixed(22))
+  .foregroundStyle(accent/slot) .clipShape(UnevenRoundedRectangle) .annotation(.top,
+  .leading, 3) — tooltip ONLY when __pointed matches (closure #2 returns Optional),
+  (Text describe 12 semibold, Text date 10.5 regular ×textScale, per-unit style:
+  month .wide / year .defaultDigits / weekday .wide / day .defaultDigits / else
+  month .abbreviated)} → chartXSelection($__pointed) → chartXAxis{AxisMarks{
+  AxisValueLabel{as(String) + emphasized → 11pt regular/semibold}}} → chartYAxis{
+  AxisMarks(.automatic(desiredCount: 4), .trailing){AxisGridLine(cardBorder) +
+  AxisValueLabel{compactName}}} → frame(height) → animation(.easeOut, __pointed)
+  → accessibilityChartDescriptor; sparse = Spacer + level Text? + Text +
+  Line.stroke.frame + HStack{ForEach{flexFrame}}; Line = Shape{move(0,midY),
+  addLine(maxX,midY)}; makeChartDescriptor = AXCategorical("When", names) +
+  AXNumeric("Value", 0…max(1,values.max()), [0], describe) + AXDataPoint per column
+  + series("", false) → AXChartDescriptor(nil, nil, x, y, [], [series]).
+- Merged with the parallel session's decode: their pointed-only tooltip +
+  range/gridline corrections kept; their "Month" x-value and HiraginoSans fonts
+  and AXDataPoint(name:isContinuous:values:) DROPPED (my byte-decodes: "When"
+  0x6857_6e65, Font.system sizes/weights, the objc init is on AXChartSeriesDescriptor).
+
+**Thumbnail 96/180 decoded** (f661171): UTType(filenameExtension:
+pathExtension.lowercased(), conformingTo: .data) → nil ⇒ 180; conforms(to: .image)
+⇒ 96 (GOT 0x100757000); conforms(to: .movie) ⇒ 96; else 180 — replaced the
+isPlain(url) guess.
+
+**CapsLabel decoded** (3f8802e): body 0x1002d84d0 = Text(verbatim:
+**text.localized.uppercased()**).font(.custom(HiraginoSans-W5, 9.5×textScale)) —
+the source of the AX-visible uppercase (WELCOME TO FILE FLORIST / LESSON · 1 OF
+10 / YOUR LICENCE KEY). TourOverlay __done/__opened → @LazyState (fieldmd).
+
+**THE LESSON FLOW DECODED (next big target — evidence in binary 0x6cea60 region):**
+- TourStop enum cases (fieldmd): start, pond, card, sort, undo, search, autoSort,
+  insights, intelligence, finder, finish — the "LESSON · %lld OF 10" flow.
+- Step titles (binary __cstring): start "A one-minute lesson"; pond "Files land in
+  the pond"; card "See what changes"; sort "Nothing moves until you say"; undo
+  "Everything can be taken back"; autoSort "Or let it run by itself"; insights
+  "What your files say"; intelligence "Smarter names with Apple Intelligence";
+  finder "Rename from Finder".
+- Step bodies: "I'll make a practice folder of ten messy files in your home folder
+  (an invoice called "invoice (3).pdf", a screenshot, a scanned lease, a
+  duplicate), so you can try everything without touching yours." / "Each file is
+  read on this Mac: the words in a PDF, what a photo shows. On the right are the
+  folders they'll go into." / "Each card is a folder. Open one to see every
+  file's new name beside its old one, and change any you like." / "Happy with the
+  plan? One press and every file goes to its folder." / "Changed your mind? Every
+  file goes back where it was, under its old name." / "Turn this on and new
+  downloads and screenshots are sorted as they arrive, even with the window
+  closed. Try it: a new receipt will land in the practice folder." / "Insights
+  picks what's useful from your own files: bills due, trips, subjects, memories.
+  Today and History show everything File Florist did." / "Apple Intelligence
+  reads each file on this Mac and helps name it. It's off, so File Florist names
+  files by its own rules for now and leaves more of them for you to check." /
+  "Right-click files in Finder and choose Rename with File Florist: they're
+  renamed where they are, and the notch says what changed. macOS has you switch
+  this on yourself, once." / finish: "This lesson is under Help › Take the Tour
+  whenever you want it again."
+- Buttons: "Make Practice Files", "Watch them being read", "Open a card, then
+  close it", "Watch the receipt being sorted"?, "Search for something", "Turn on
+  Auto-sort", "Turn on Apple Intelligence", "Turn on Rename in Finder", "Keep It
+  and Finish", "Remove Practice Folder". Feedbacks: "It's on, as you chose: new
+  downloads and screenshots are sorted as they arrive, even with the window
+  closed. Watch: a new receipt is landing in the practice folder." / "It's on,
+  and its model is downloading. This step ticks itself once it's ready." /
+  "Ready for your own folders? Choose Unlock at the foot of the sidebar and paste
+  the licence key from your receipt email."
+- TourOverlay API (symbols): (card)(_: TourStop, width: CGFloat, padding: CGFloat),
+  (finish)(_: TourStop, after: Double) with async closure; RehearsalFeed (class,
+  url: String, Tidy/Updates.swift); _tour/_tourStops/_tourBusy/
+  _chooseFoldersAfterLesson defaults keys; "View.task @ Tidy/Tour.swift" — the
+  lesson runs a .task. TidyCore.Scoreboard.run(on:settings:label:only:lessons:
+  record:) async — the practice run engine.
+
+**Window title parity gap (next):** the original's window title = the current page
+("Downloads", "History – Every change File Florist made. Undo puts files back
+where they were.") — pages need .navigationTitle + .toolbar(removing: .title)
+(the decoded trees show the chain on each page).
+
+**Sandbox restore for next session:** toolchain /tmp/tcdl (tarball download,
+symlink toolchain-pkg + /tmp/toolchain), ncurses debs extracted to /tmp/lib,
+capstone pip. Stubs now include Charts (full surface), Accessibility, LazyState.
