@@ -82,14 +82,16 @@ for f in sorted(os.listdir(src)):
     # 6.3.3) stopped inferring in v5 mode, so the shipped source spells the
     # hop directly: `await self?.save()` — semantics identical, CI-green
     # (PhotoLooks precedent). No transform needed anymore.
-    # Xcode 26 resolves contextual static members on `some P & Q` opaque
-    # compositions (AppIntents: .result(value:) on
-    # `some IntentResult & ReturnsValue<IntentFile>`); local swiftc 6.4.4
-    # does not — spell the concrete shim type directly instead (transform only).
-    text = re.sub(r'return \.result\(value: ([^)]+)\)',
-                  r'return _IntentResultFile(value: \1)', text)
-    text = text.replace('-> some IntentResult & ReturnsValue<IntentFile>',
-                         '-> _IntentResultFile')
+    # The AppIntents stub models the REAL API surface (result(value:dialog:) on
+    # the ReturnsValue protocol extension, $parameter.needsValue) — matching
+    # the original's decoded perform() shapes. Xcode 26 resolves the contextual
+    # static `.result(…)` on `some IntentResult & ReturnsValue<Int>` opaque
+    # compositions; local swiftc 6.4.4 cannot (the known opaque-composition
+    # gap) — so locally the calls are spelled through the concrete stub type
+    # (transform only; the real source keeps the macOS-faithful form).
+    text = re.sub(r'\.result\(value: ([A-Za-z0-9_\.]+), dialog: ("(?:[^"\\]|\\.)*")\)',
+                  r'_ResultValue(value: \1)', text)
+    text = text.replace('some ReturnsValue<Int>', '_ResultValue<Int>')
     open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
 PYEOF
 

@@ -325,7 +325,7 @@ final class Thumbnails: Equatable {
         if let image = images[url] { lock.unlock(); return image }
         if failed.contains(url) { lock.unlock(); return nil }
         lock.unlock()
-        guard let image = await NSImage(byReferencing: url).tiffRepresentation.flatMap(NSBitmapImageRep(data:)) else {
+        guard let image = await NSImage(byReferencing: url).tiffRepresentation.flatMap({ NSBitmapImageRep(data: $0) }) else {
             lock.lock()
             failed.insert(url)
             lock.unlock()
@@ -456,7 +456,7 @@ extension String {
         LocalizedCache.lock.lock()
         defer { LocalizedCache.lock.unlock() }
         if let cached = LocalizedCache.found[self] { return cached }
-        let result = Bundle.main.localizedString(forKey: self, value: self)
+        let result = Bundle.main.localizedString(forKey: self, value: self, table: nil)
         LocalizedCache.found[self] = result
         return result
     }

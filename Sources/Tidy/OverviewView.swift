@@ -34,11 +34,9 @@ struct OverviewView: View {
         ScrollView {
             let content = mainContent
             VStack(spacing: 18) {
-                DashHeader {
-                    CapsLabel(text: "Overview", color: Studio.muted)
-                    MixedTitle(before: "Your week, ", accent: "at a glance", after: "", size: 26,
-                               localizesAccent: true, translated: true)
-                }
+                DashHeader(eyebrow: "Overview", before: "Your week, ",
+                           accent: "at a glance",
+                           line: "This page fills in as File Florist sorts: what came in, from where, and what needs you.")
                 content
             }
             .padding(28)

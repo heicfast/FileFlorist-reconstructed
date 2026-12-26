@@ -324,7 +324,7 @@ struct KeyPage: View {
 /// as the fallback. 'FFBuy' (small-string 0x10023d850) tags the action.
 struct BuyChoices: View {
     var body: some View {
-        (
+        HStack {
         VStack(alignment: .leading, spacing: 5) {
             Text("Not bought yet?")
                 .font(.system(size: 11.5 * Studio.textScale, design: .serif))
@@ -356,7 +356,7 @@ struct BuyChoices: View {
             Label("Buy", systemImage: "creditcard")
         }
         .buttonStyle(PillButtonStyle(prominent: true))
-        )
+        }
     }
 }
 

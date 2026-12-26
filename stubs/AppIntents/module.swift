@@ -29,11 +29,18 @@ extension AppIntent {
 @propertyWrapper
 public struct Parameter<ValueType: _IntentValue> {
     public var wrappedValue: ValueType { fatalError() }
+    /// The projected value ($name) holds the error-dialog helpers.
+    public var projectedValue: Parameter<ValueType> { self }
     public init(title: LocalizedStringResource, default: ValueType? = nil,
                 requestValueDialog: IntentDialog? = nil, inputOptions: String? = nil) {}
     public init(title: LocalizedStringResource, default: ValueType? = nil,
                 requestValueDialog: IntentDialog? = nil) {}
+    /// `$folder.needsValue(…)` — the parameter's request-error dialog.
+    public func needsValue(_ dialog: IntentDialog) -> AppIntentError { AppIntentError() }
 }
+
+/// The error type AppIntent.perform throws (needsValueError lives here).
+public struct AppIntentError: Error { public init() {} }
 
 public protocol _IntentValue {}
 
@@ -65,6 +72,7 @@ public protocol ReturnsValue<ValueType>: IntentResult {
 
 extension ReturnsValue where ValueType: _IntentValue {
     public static func result(value: ValueType) -> _ResultValue<ValueType> { _ResultValue(value: value) }
+    public static func result(value: ValueType, dialog: IntentDialog) -> _ResultValue<ValueType> { _ResultValue(value: value) }
 }
 public struct _ResultValue<V: _IntentValue>: IntentResult, ReturnsValue {
     public var value: V

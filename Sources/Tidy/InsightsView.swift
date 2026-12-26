@@ -162,7 +162,7 @@ struct InsightsView: View {
         }
         .frame(minWidth: 130, idealWidth: 150, maxWidth: .infinity,
                minHeight: 70, alignment: .leading)
-        .contentShape(.rectangle)
+        .contentShape(Rectangle())
         .dashCard(padding: 14)
         .onTapGesture { _open = insight.kind }
     }

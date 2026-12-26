@@ -50,7 +50,7 @@ public enum FileInspector {
     /// extendedAttribute(_:of:) probe-then-read dance, then decodes the
     /// bytes with PropertyListSerialization.propertyListWithData:options:
     /// format:error: (_objc_msgSend at 0x10040bde8) into [String].
-    static func origins(of url: URL) -> [String] {
+    public static func origins(of url: URL) -> [String] {
         guard let data = extendedAttribute("com.apple.metadata:kMDItemWhereFroms", of: url),
               let list = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String]
         else { return [] }

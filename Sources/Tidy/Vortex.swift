@@ -53,6 +53,16 @@ extension FlightDeck {
 /// The deck every flying card leaves from and lands on.
 @Observable final class FlightDeck {
 
+    /// How a destination lays its landed cards out.
+    /// Evidence: enum Tidy.FlightDeck.CardKind { case row, grid } — fieldmd
+    /// (FF_FIELDS) + the Equatable witness-table pair in the dump (lines
+    /// 2485/2486); used by slot(_:in:kind:) -> (center: CGPoint, size: CGFloat).
+    enum CardKind: Equatable {
+        case row
+        case grid
+    }
+
+
     var flights: [Flight] = []
     /// How many cards each destination stack has in the air, and has landed.
     var tallies: [String: CardTally] = [:]
