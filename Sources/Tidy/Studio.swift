@@ -182,7 +182,7 @@ struct CapsLabel: View {
     let color: Color
 
     var body: some View {
-        Text(text)
+        Text(verbatim: text.localized.uppercased())
             .font(.custom("HiraginoSans-W5", fixedSize: 9.5 * Studio.textScale))
             .foregroundStyle(color)
     }
