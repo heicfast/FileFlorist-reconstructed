@@ -109,7 +109,7 @@ final class BranchView: NSView {
         canvas.addSublayer(content)
         limbLayers = [content]
         ImageRenderer(size: size, scale: 2) { context in
-            self.drawBranch(in: context, size: size)
+            self.drawBranch(in: &context, size: size)
         }.render(into: content)
         if moving {
             clock.run(true, tick: { [weak self] in self?.blow() })
@@ -153,11 +153,11 @@ final class BranchView: NSView {
             if season == .spring {
                 SakuraBranch.drawBlossom(radius: scale * 0.024,
                                          turn: Double(index) * 0.7,
-                                         in: context,
+                                         in: &context,
                                          dark: dark)
             } else {
                 SakuraBranch.drawBud(turn: Double(index) * 0.7,
-                                     in: context,
+                                     in: &context,
                                      dark: dark,
                                      season: season)
             }
@@ -294,7 +294,7 @@ private struct ImageRenderer {
     func render(into layer: CALayer) {
         let host = BranchDrawHost(size: size, scale: scale, draw: draw)
         layer.contents = host.makeImage()
-        layer.setContentsGravity(.resizeAspect)
+        layer.contentsGravity = .resizeAspect
     }
 }
 
@@ -311,7 +311,7 @@ private final class BranchDrawHost {
     }
     func makeImage() -> CGImage? {
         let holder = BranchDrawView(size: size, scale: scale, draw: draw)
-        let renderer = ImageRenderer(content: holder)
+        let renderer = SwiftUI.ImageRenderer(content: holder)
         renderer.scale = scale
         return renderer.cgImage
     }

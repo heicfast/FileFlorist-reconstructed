@@ -120,8 +120,8 @@ struct SpendingView: View {
                         .padding(18)
                 }
                 DashColumns(wide: __width > 700, trailingWidth: 240,
-                            leading: ledger(__payments, currency: __currency ?? __payments[0].currency),
-                            trailing: vendors(__payments, currency: __currency ?? __payments[0].currency))
+                            leading: { ledger(__payments, currency: __currency ?? __payments[0].currency) },
+                            trailing: { vendors(__payments, currency: __currency ?? __payments[0].currency) })
             }
         }
         .padding(EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24))

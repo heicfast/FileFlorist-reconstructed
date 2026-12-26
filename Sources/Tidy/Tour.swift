@@ -25,8 +25,8 @@ enum TourStop: String, CaseIterable {
 /// .transition(.opacity); fields _model, @State done: TourStop?, opened: Bool.
 struct TourOverlay: View {
     @Environment(AppModel.self) private var _model
-    @LazyState private var __done: TourStop?
-    @LazyState private var __opened = false
+    @State private var __done: TourStop?
+    @State private var __opened = false
 
     var body: some View {
         ZStack {
