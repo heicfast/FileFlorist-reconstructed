@@ -605,7 +605,7 @@ private struct TourStopModifier: ViewModifier {
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .animation(Studio.bloom, value: _model.wrappedValue.tour)
+            .animation(Studio.bloom, value: _model.tour)
     }
 
     private var alignment: Alignment {
