@@ -342,8 +342,7 @@ struct BuyChoices: View {
                 .font(.system(size: 10.5 * Studio.textScale, design: .serif))
                 .foregroundStyle(Studio.muted)
         }
-        ,
-        Spacer(),
+        Spacer()
         Button {
             /// The buy URL is Info.plist-driven, exactly like the licence
             /// server (FFLicenceServer) — plist key FFBuyURL =

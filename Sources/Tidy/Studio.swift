@@ -334,12 +334,15 @@ final class Thumbnails: Equatable {
     /// NSImage(initWithCGImage:size:) (0x1002db020) from the QLThumbnail's
     /// cgImage. The wait is withCheckedContinuation (the CheckedContinuation<
     /// NSImage?, Never> closure symbols).
-    func thumbnail(for url: URL, big: Bool) async -> NSImage? {
+    func thumbnail(for url: URL) async -> NSImage? {
         lock.lock()
         if let image = images[url] { lock.unlock(); return image }
         if failed.contains(url) { lock.unlock(); return nil }
         lock.unlock()
-        let side: CGFloat = big ? 180 : 96
+        // The mangled symbol is thumbnail(for:) — one parameter; the 96/180
+        // square is picked by an internal condition chain (two optional checks
+        // + fcsel at 0x1002da818-0x1002da8bc — not yet decoded to source).
+        let side: CGFloat = 96
         let request = QLThumbnailGenerator.Request(fileAt: url,
                                                    size: CGSize(width: side, height: side),
                                                    scale: 2,
