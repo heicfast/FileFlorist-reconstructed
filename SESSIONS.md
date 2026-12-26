@@ -1058,3 +1058,74 @@ are mutating → the Canvas renderer chain takes inout; SwiftUI.ImageRenderer is
 @MainActor-isolated. Window is full-screen 1024×768 in the sim harness (the old
 634×298 issue is gone). Next: the lesson flow (TourStop strings decoded),
 page navigationTitles, Monogram/MiniFigures real bodies.
+
+## Session 20 (2026-12-26, ~3h) — the lesson flow + the branch canvas + three-session convergence
+
+**THE dominant UI gap closed: the one-minute lesson.** The green run #163's
+stage-08 analysis showed 75% pixels changed because the ORIGINAL renders the
+TourOverlay card (LESSON · 1 OF 10 / A one-minute lesson / 3 buttons) over the
+main window and we rendered nothing. Everything below reconstructed + assembled:
+
+**Decodes this session (all byte-verified against the binary):**
+- **TourStop.title** (getter 0x1003096b8): jump table @0x100615718 → 10 literals
+  0x1006ce950-0x1006cea60 + finish = the prologue small-string
+  0x6120_6572_2775_6f59 / 0xee00_7465_7320_6c6c = **"You're all set"** (14).
+- **TourStop.text** (0x100309828): jump table @0x100615723; start reuses the
+  prologue default @0x1006ce880 (203 chars, shared tail at 0x10030996c), all 11
+  bodies byte-exact with counts.
+- **TourStop rawValue = Int**: init?(rawValue: Si) specialisation @0x100318ddc
+  (not String — the _tour defaults key stores the index).
+- **TourCard.task** (0x10030df58): per-step labels; "Press Sort"/"Press Undo"
+  as small strings (0x6f53/0x6e55 heads + rt/do tails, count 0xA); autoSort
+  swaps to "Watch the receipt being sorted" (30) when settings.automatic.
+- **Buttons** (0x10030e76c): start = "Not now"(small 0x6f4e…) + "Use My
+  Folders"(small 0x7355…0xee) + "Make Practice Files"(@0x1006ce2a0); finish =
+  "Keep It and Finish"(@0x1006ce260, PillButton + keyboardShortcut) +
+  "Remove Practice Folder"(@0x1006ce280); AX dump proves 3 buttons at start.
+- **Lesson counter**: LocalizationValue interpolation @0x10030d8f0 —
+  "Lesson · " + (i+1) + " of " + tourStops.count → AX "LESSON · 1 OF 10" ⇒
+  tourStops holds the first TEN stops (finish unnumbered).
+- **KoiLook = ogon/yamabuki**: koiFrames cache keys are small strings at
+  0x100234848-60 — "ogon" (count 0xE4) / "yamabuki" (count 0xE8) — real koi
+  varieties, NOT small/large (counts disprove that reading).
+- **Card constants**: veil Color.black.opacity(0.18) (0x3FC70A3D70A3D70A);
+  card(540, 24) vs card(420, 18) (d0 = 0x4080E00000000000 = 960 is the OUTER
+  frame cap; the card measures 538 px wide on stage 08: x243-781, y286-501,
+  VERTICALLY CENTRED at the start step — so the veil+centred branch fires when
+  folderState == nil OR stop == .finish, not finish-only).
+- **PondArt**: keep(name:make:) with kept+NSLock; koiFrames/koi/water/caustics/
+  lilyPad/lotus; KoiMark.trimmed caches into cut:[Bool: CGImage].
+- **Branch canvas**: the StudioCanvas metadata-mangle — GeometryReader{ ZStack{
+  SakuraBranch.frame.flexFrame.ignoresSafeArea, DriftingPetals?, scroll-
+  positioned board (TopBar/Notice/BoardLayout), FlightLayer, PetalShower?,
+  GroupPanel? } }. **Our FolderView never mounted SakuraBranch at all** — the
+  brown limbs were missing entirely; now mounted + DriftingPetals + PetalShower
+  (Style.spill = the petal spill when files fly).
+
+**Process (three parallel sessions converged):** sessions A (this one), B, C
+all decoded the lesson simultaneously; my d0f3e30 merge kept the deepest
+constants + the AX-proven 3-button start + a compilable flow, then their
+follow-up commits were merged with the reference fixes (advanceTour wrapper,
+Task{startPractice}, history-based sort watch). CI reds from the incomplete
+references (runs on bbbe669/1dc7656) fixed in 41205e1: \animationsOff custom
+key (not accessibilityAnimatedImages — not a real macOS 26 environment value),
+Image(decorative: CGImage, scale:), advanceTour(by:), switch-expression
+}.localized → explicit returns (Xcode 26.6 parses the trailing member as a
+separate statement).
+
+**Also:** MainView TourOverlay branch + WelcomeView padding(24) +
+navigationTitle(pageTitle) (AX window title "Downloads"); Sidebar
+listStyle(.sidebar) for the translucent material (original sidebar sampled
+(196,193,191) vs our opaque (240,239,237)); stubs completed to real-SDK shapes
+(ButtonStyle Body/Configuration/makeBody, GeometryReader @ViewBuilder, NSColor
+dynamicProvider + ShapeStyle bridge, UTType(filenameExtension:conformingTo:),
+CGImage.dataProvider, and more); drive_app.sh gained the lesson-drive stages
+(session B) so the CI screenshot loop will click every stop and diff it.
+
+**Local:** Tidy typechecks to the single Linux-only class (the bake
+expression's compiler-crash — macOS compiles it, CI error list had only
+Tour.swift lines). TidyCore 0/0.
+
+**Next:** CI result on 41205e1 + the 12-23 lesson-stage screenshots; the
+SakuraBranch literal decode (structure is mounted, limb coordinates still
+estimates); ViewerOverlay/PermissionsPage bodies; the 50-target list.
