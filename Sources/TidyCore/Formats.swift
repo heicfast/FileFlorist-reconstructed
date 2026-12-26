@@ -81,7 +81,7 @@ public enum Formats {
             try await withCheckedThrowingContinuation { continuation in
                 let request = QLThumbnailGenerator.Request(fileAt: url, size: size,
                                                            scale: 1, representationTypes: .all)
-                QLThumbnailGenerator.sharedGenerator.generateBestRepresentation(for: request) { thumbnail, error in
+                QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { thumbnail, error in
                     if let image = thumbnail?.cgImage {
                         continuation.resume(returning: Picture(image))
                     } else if let inside = iWorkPreview(url) {

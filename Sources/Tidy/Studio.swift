@@ -328,7 +328,8 @@ final class Thumbnails: Equatable {
     /// and representationTypes rawValue 4 (QLThumbnailRepresentationTypeThumbnail,
     /// 1<<2), the size a CONDITIONAL square — 96.0 (0x4058000000000000) or
     /// 180.0 (0x4066800000000000) picked by fcsel from two optional checks —
-    /// then sharedGenerator + generateBestRepresentationForRequest:
+    /// then sharedGenerator (the ObjC selector; Swift names it `shared`) +
+/// generateBestRepresentationForRequest:
     /// completionHandler: (0x1002da908/0x1002daa10), and in the completion
     /// NSImage(initWithCGImage:size:) (0x1002db020) from the QLThumbnail's
     /// cgImage. The wait is withCheckedContinuation (the CheckedContinuation<
@@ -344,7 +345,7 @@ final class Thumbnails: Equatable {
                                                    scale: 2,
                                                    representationTypes: .thumbnail)
         let cgImage = await withCheckedContinuation { (continuation: CheckedContinuation<CGImage?, Never>) in
-            QLThumbnailGenerator.sharedGenerator.generateBestRepresentation(for: request) { thumbnail, _ in
+            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { thumbnail, _ in
                 continuation.resume(returning: thumbnail?.cgImage)
             }
         }

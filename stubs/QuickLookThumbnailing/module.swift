@@ -3,7 +3,7 @@ import Foundation
 @_exported import CoreGraphics
 
 public class QLThumbnailGenerator {
-    public static let sharedGenerator = QLThumbnailGenerator()
+    public static let shared = QLThumbnailGenerator()
     public class Request {
         public init(fileAt url: URL, size: CGSize, scale: CGFloat, representationTypes: QLThumbnailGenerator.RequestRepresentationType) {}
     }
@@ -19,7 +19,7 @@ public class QLThumbnailGenerator {
         public var cgImage: CGImage? { fatalError() }
     }
     public func generateBestRepresentation(for request: QLThumbnailGenerator.Request,
-                                           completionHandler: @escaping (QLThumbnail?, Error?) -> Void) {}
+                                           completion: @escaping (QLThumbnail?, Error?) -> Void) {}
     public func generateRepresentations(for request: QLThumbnailGenerator.Request,
                                         update: @escaping (QLThumbnail?, Error?, QLThumbnailGeneratorRepresentationScale) -> Void) {}
 }
