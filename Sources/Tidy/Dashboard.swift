@@ -192,9 +192,11 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
     // .accessibilityChartDescriptor(self).
     private var full: some View {
         Chart {
-            if let level {
-                RuleMark(y: .value("level", level.value))
-                    .annotation(position: .top, alignment: .center) {
+            if let level, level.value > 0 {
+                RuleMark(y: .value("Level", level.value))
+                    .foregroundStyle(Studio.muted.opacity(0.55))
+                    .lineStyle(StrokeStyle(lineWidth: 1, miterLimit: 10))
+                    .annotation(position: .top, alignment: .leading, spacing: 3) {
                         Text(verbatim: level.label)
                             .font(.system(size: 10.5 * Studio.textScale, weight: .medium))
                             .foregroundStyle(Studio.muted)
@@ -207,7 +209,9 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
                     width: .fixed(22)
                 )
                 .foregroundStyle(isEmphasised(column) ? Studio.accent : Studio.slot)
-                .annotation(position: .top, alignment: .center) {
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4),
+                           style: FillStyle())
+                .annotation(position: .top, alignment: .leading, spacing: 3) {
                     VStack {
                         Text(verbatim: describe(column.value))
                             .font(.system(size: 12 * Studio.textScale, weight: .semibold))

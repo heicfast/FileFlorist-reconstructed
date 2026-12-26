@@ -188,6 +188,8 @@ extension ChartContent {
         @SwiftUI.ViewBuilder content: () -> Overlay
     ) -> some ChartContent { _ZeroChartContent() }
     public func foregroundStyle(_ color: SwiftUI.Color) -> some ChartContent { _ZeroChartContent() }
+    public func lineStyle(_ strokeStyle: SwiftUI.StrokeStyle) -> some ChartContent { _ZeroChartContent() }
+    public func clipShape<S: SwiftUI.Shape>(_ shape: S, style: SwiftUI.FillStyle = SwiftUI.FillStyle()) -> some ChartContent { _ZeroChartContent() }
 }
 
 extension SwiftUI.ForEach: ChartContent where Content: ChartContent {
