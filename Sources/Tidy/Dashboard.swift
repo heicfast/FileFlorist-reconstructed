@@ -1,6 +1,8 @@
 import Accessibility
 import Charts
 import SwiftUI
+import Charts
+import AppKit
 
 // Tidy/Dashboard.swift — the figures, columns and small cards the dash pages
 // are made of. Every body below is decoded from the original binary (see the
@@ -212,17 +214,19 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4),
                            style: FillStyle())
                 .annotation(position: .top, alignment: .leading, spacing: 3) {
-                    VStack {
-                        Text(verbatim: describe(column.value))
-                            .font(.system(size: 12 * Studio.textScale, weight: .semibold))
-                            .foregroundStyle(Studio.ink)
-                        Text(verbatim: dateText(column.date))
-                            .font(.system(size: 10.5 * Studio.textScale, weight: .regular))
-                            .foregroundStyle(Studio.muted)
+                    if __pointed == axisFormat.format(column.date) {
+                        VStack {
+                            Text(verbatim: describe(column.value))
+                                .font(.system(size: 12 * Studio.textScale, weight: .semibold))
+                                .foregroundStyle(Studio.ink)
+                            Text(verbatim: dateText(column.date))
+                                .font(.system(size: 10.5 * Studio.textScale, weight: .regular))
+                                .foregroundStyle(Studio.muted)
+                        }
+                        .fixedSize()
+                        .padding(EdgeInsets(_all: 9))
+                        .background(Studio.card.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
                     }
-                    .fixedSize()
-                    .padding(EdgeInsets(_all: 9))
-                    .background(Studio.card.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
                 }
             }
         }
@@ -324,8 +328,8 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
         let x = AXCategoricalDataAxisDescriptor(title: "When", categoryOrder: names)
         let y = AXNumericDataAxisDescriptor(
             title: "Value",
-            range: (values.min() ?? 0)...(values.max() ?? 0),
-            gridlinePositions: [],
+            range: 0...max(1, values.max() ?? 0),
+            gridlinePositions: [0],
             valueDescriptionProvider: describe)
         let points = columns.map {
             AXDataPoint(x: axisFormat.format($0.date), y: $0.value)

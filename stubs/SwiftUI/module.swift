@@ -102,7 +102,7 @@ public struct LazyHStack<Content: View>: View {
 public struct List<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
     public init<S: Hashable>(selection: Binding<S>?, @ViewBuilder content: () -> Content) {}
-    public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) where Content == Text
+    public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) where Content == Text {}
     public init<Data: RandomAccessCollection, Content: View>(_ data: Data, @ViewBuilder rowContent: (Data.Element) -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
@@ -339,10 +339,10 @@ public enum CoordinateSpace: Hashable, Sendable {
     public struct NamedCoordinateSpace: Hashable, Sendable { public init(_ name: String) {} }
 }
 public struct EdgeInsets: Sendable {
+    public var top: CGFloat = 0, leading: CGFloat = 0, bottom: CGFloat = 0, trailing: CGFloat = 0
     public init(_all: CGFloat) {}
     public init(top: CGFloat = 0, leading: CGFloat = 0, bottom: CGFloat = 0, trailing: CGFloat = 0) {}
-    public var top: CGFloat, leading: CGFloat, bottom: CGFloat, trailing: CGFloat
-    public init() { top = 0; leading = 0; bottom = 0; trailing = 0 }
+    public init() {}
 }
 public struct PinnedScrollableViews: OptionSet, Sendable {
     public let rawValue: Int
@@ -716,6 +716,7 @@ public struct AnyTransition: Sendable {
     public static let blur = AnyTransition()
     public static let blurReplace = AnyTransition()
     public static func asymmetric(insertion: AnyTransition, removal: AnyTransition) -> AnyTransition { AnyTransition() }
+    public static func modifier<M: ViewModifier>(active: M, identity: M) -> AnyTransition { AnyTransition() }
     public static func move(edge: Edge) -> AnyTransition { AnyTransition() }
     public static func scale(scale: CGFloat, anchor: UnitPoint = .center) -> AnyTransition { AnyTransition() }
     public static func offset(x: CGFloat = 0, y: CGFloat = 0) -> AnyTransition { AnyTransition() }
@@ -864,6 +865,14 @@ public struct Menu<Label: View, Content: View>: View {
 public protocol AXChartDescriptorRepresentable {
     func makeChartDescriptor() -> AXChartDescriptor
     func updateChartDescriptor(_ descriptor: AXChartDescriptor)
+}
+
+public protocol Animatable {
+    associatedtype AnimatableData
+    var animatableData: AnimatableData { get set }
+}
+extension Double: Animatable {
+    public var animatableData: Double { get { self } set { } }
 }
 
 public protocol ViewModifier {
@@ -1153,7 +1162,6 @@ extension View {
     public func animation(_ animation: Animation?, value: some Equatable) -> some View { self }
     public func animation(_ animation: Animation?) -> some View { self }
     public func transition(_ transition: AnyTransition) -> some View { self }
-    public func transition(_ transition: TransitionAlias) -> some View { self }
     public func onGeometryChange<T>(for type: T.Type, of transform: @escaping (GeometryProxy) -> T, action: @escaping (T) -> Void) -> some View { self }
     public func contentShape<S: Shape>(_ shape: S, eoFill: Bool = false) -> some View { self }
     public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T]) -> Bool) -> some View { self }
@@ -1308,7 +1316,6 @@ public struct ToolbarPlacementAlias: Sendable, Hashable {
     public static let tabBar = ToolbarPlacementAlias()
 }
 extension ToolbarPlacementAlias { public func matches(_ other: ToolbarPlacementAlias) -> Bool { true } }
-public typealias TransitionAlias = Int
 public typealias TransactionAlias = Int
 public typealias PlaceholderViewAlias = Int
 public typealias KeyframeTrackAlias = Int

@@ -117,17 +117,19 @@ struct MainView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .strokeBorder(Studio.accent.opacity(0.8), style: StrokeStyle(lineWidth: 2.5))
-                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(Studio.accent.opacity(0.06)))
+                        .background(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(Studio.accent.opacity(0.06))
+                        )
                         .padding(10)
                     HStack {
                         Bloom(size: 22, open: true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Drop to sort")
-                                .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
+                                .font(.custom("HiraginoSans-W6", fixedSize: 14.0 * Studio.textScale))
                                 .foregroundStyle(Studio.ink)
                             Text("Files are named and filed where they are. A folder is added to your folders.")
-                                .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                                .font(.system(size: 11.5 * Studio.textScale as CGFloat, design: .serif))
                                 .foregroundStyle(Studio.muted)
                         }
                     }
