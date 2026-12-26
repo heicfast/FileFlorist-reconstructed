@@ -847,3 +847,60 @@ the same fix minutes before mine — I verified hashes and fast-forwarded).
    + background HStack{Image}.font.foregroundStyle(Color) … Capsule (mangle
    line 2891); MiniFigures body per the OverviewView dash tree.
 5. The remaining thumbnail fcsel 96/180 condition + makeChartDescriptor body.
+
+## Session 19 (2026-12-26, ~2h) — main-window visual gap root-caused
+
+**Setup**: fresh sandbox, re-cloned. Cancelled stale queued run 51941978725
+(was on DMG-less 77934f8, would fail like 51940141106), dispatched on c33beb5
+(the DMG-restore commit) → **run 51942114674 GREEN** — full 27-step pipeline:
+both apps driven end-to-end, screenshots compared, resource audit complete.
+
+**Screenshot analysis (stage-metrics.json from the green run)**:
+- Stages 1-7 (onboarding): RMS 25-32, only 5-13% pixels changed — close match
+- Stages 8-11 (main window): RMS 52, 75% changed — the big visual gap
+- Content color histogram: original 61% mid-tone (paper texture visible),
+  rebuilt 2.4% — pointed straight at StudioCanvas paper layers
+
+**Decodes this session (all committed, cce92eb)**:
+1. **StudioCanvas paper = FIVE layers** — the mangled TupleView name
+   `VyAF14LinearGradientV_AF06RadialO0V_A...` uses Swift's `_` repeat marker
+   for the SECOND RadialGradient; both init calls at 0x1002d7958 with
+   different constants, both destroyed (0x1002d7af8/0x1002d7b04) — they're
+   both live. Layers: LinearGradient(canvasTop→canvasBottom) +
+   RadialGradient([glow.0.85, .clear], (0.82, 0.05), 10→520) +
+   RadialGradient([glow.0.45, .clear], (0.9, 0.9), 10→448) + Seigaiha +
+   WashiGrain. Our old canvas had ONE radial (wrong center/opacities) —
+   this plus SakuraBranch (parallel session's adc3342) targets the 75% gap.
+2. **PageArrival** — actually a ViewModifier + Animatable (protocol
+   witnesses), NOT a View. body = content.offset(y:(1-shown)*10).opacity(
+   (1-shown)*5); reduceMotion path zeroes both. animatableData = shown.
+   Page transition = .asymmetric(insertion: .modifier(active:
+   PageArrival(shown:0), identity: PageArrival(shown:1)), removal:
+   .opacity.animation(.easeOut(0.24))).
+3. **defaultSize 1320×840 re-verified** (d0/d1 packs 0x1002ef114) — the
+   634×298 rebuilt window in older shots was NOT a source bug; it was the
+   harness's non-activated window. Sidebar widths fixed: 210/236/320
+   (was 190/220/280).
+4. **Studio.bounce damping 0.6** (was 1.2 — our only spring error; all 7
+   springs now byte-verified from the _WZ outlined initializers).
+5. **Full Studio palette re-verified** — the packed-RGB (w25>>16, >>8, &ff
+   over 255 via NSColor) decode confirmed session-15's table is correct.
+6. **drive_app.sh activate_app()** — open -a + AX frontmost before each
+   keystroke stage (AX dumps said 'no window found'; keystrokes landed
+   nowhere).
+
+**Tooling**: fast_syms.py (fast symtab search), spring_scan.py, FF_STUBS.json
+(stub map), refl_demangle.py (reflection-mangled names), extract_dmg.py
+path fix, toolchain 6.4.4 + libncurses setup.
+
+**Resource audit from green run**: 104/113 byte-identical; missing 4:
+Contents/CodeResources (Apple ticket cert blob — vendor, can't regenerate),
+Sparkle _CodeSignature/CodeResources + ar.lproj/da.lproj Sparkle.strings
+(exist in the DMG's Sparkle but not in our local extraction — need APFS
+CoW-aware extraction or pull from the DMG at bundle time on the runner).
+
+**Next**: (1) CI result on cce92eb (measure the main-window delta after the
+5-layer paper + SakuraBranch); (2) bundle the 3 missing Sparkle files from
+the DMG on the runner at bundle time; (3) HeroFigure/ColumnChart bodies,
+thumbnail 96/180 fcsel, SuggestedRules, ViewerOverlay/PermissionsPage;
+(4) the 50-target deep-dive list from session 18.

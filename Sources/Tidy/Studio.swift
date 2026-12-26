@@ -22,8 +22,9 @@
 // 0x2A2723 ink fill + 0xFBF9F4 onInk text; cards 0xFBF9F4; canvas #F2EBDD;
 // muted captions 0x6E675A — all match.
 // Spring(response:dampingFraction:) constants from the outlined
-// _WZ initializers: snap .32/.78, bloom .62/.74, float .48/.86, bounce .36/1.2,
-// gentle .45/.92, pageIn .46/.92, settle .55/.84.
+// _WZ initializers (re-verified by disassembly this session): snap .32/.78,
+// bloom .62/.74, float .48/.86, bounce .36/.6, gentle .45/.92, pageIn .46/.92,
+// settle .55/.84.
 import QuickLookThumbnailing
 import SwiftUI
 import TidyCore
@@ -88,7 +89,7 @@ enum Studio {
     /// The koi drifting under the surface.
     static let float = Animation.spring(response: 0.48, dampingFraction: 0.86)
     /// A card dropping back into its slot.
-    static let bounce = Animation.spring(response: 0.36, dampingFraction: 1.2)
+    static let bounce = Animation.spring(response: 0.36, dampingFraction: 0.6)
     /// The pond settling after a stone.
     static let gentle = Animation.spring(response: 0.45, dampingFraction: 0.92)
     /// A page being turned in.
@@ -121,14 +122,28 @@ struct StudioCanvas: View {
     }
 
     /// The layered paper of the canvas.
+    /// Evidence (paper getter 0x1002d766c, disassembled this session): the
+    /// TupleView mangling decodes to FIVE layers — LinearGradient, then TWO
+    /// RadialGradients (the `_` in `VyAF14LinearGradientV_AF06RadialO0V_A...`
+    /// repeats the RadialGradient type), then Seigaiha, then WashiGrain:
+    ///   1. LinearGradient([canvasTop, canvasBottom], .top, .bottom)
+    ///   2. RadialGradient([glow.opacity(0.85), .clear], center (0.82, 0.05),
+    ///      startRadius 10, endRadius 520) — pond light, top-right
+    ///   3. RadialGradient([glow.opacity(0.45), .clear], center (0.9, 0.9),
+    ///      startRadius 10, endRadius 448) — warm corner glow, bottom-right
+    /// Constants from the mov/movk double packs at 0x1002d7890-0x1002d796c.
     private var paper: some View {
         ZStack {
             LinearGradient(gradient: Gradient(colors: [Studio.canvasTop, Studio.canvasBottom]),
                            startPoint: .top, endPoint: .bottom)
-            RadialGradient(gradient: Gradient(colors: [Studio.glow.opacity(0.82), Studio.glow.opacity(0)]),
-                           center: UnitPoint(x: 0.5, y: -0.1),
+            RadialGradient(gradient: Gradient(colors: [Studio.glow.opacity(0.85), .clear]),
+                           center: UnitPoint(x: 0.82, y: 0.05),
                            startRadius: 10,
                            endRadius: 520)
+            RadialGradient(gradient: Gradient(colors: [Studio.glow.opacity(0.45), .clear]),
+                           center: UnitPoint(x: 0.9, y: 0.9),
+                           startRadius: 10,
+                           endRadius: 448)
             WashiGrain()
             Seigaiha()
         }

@@ -2,7 +2,7 @@
 """Extract a UDZO (zlib) DMG into a raw disk image — binary mish parsing."""
 import struct, zlib, plistlib
 
-DMG = "/home/z/my-project/repo/upload/FileFlorist-1.0.0.dmg"
+DMG = "upload/FileFlorist-1.0.0.dmg"
 OUT = "/tmp/dmg_raw.img"
 
 data = open(DMG, "rb").read()

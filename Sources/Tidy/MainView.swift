@@ -34,7 +34,7 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView {
             Sidebar()
-                .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 280)
+                .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 320)
         } detail: {
             detail
             .toolbar {
@@ -189,7 +189,14 @@ struct MainView: View {
                 .environment(\.textSize, _model.textSize)
                 .id(pageKey)
                 .zIndex(1)
-                .transition(.opacity)
+                // Evidence (body disasm 0x1001cbd30–0x1001cbe00): the page
+                // transition is asymmetric — insertion .modifier(active:
+                // PageArrival(), identity: …), removal .opacity.animation(
+                // .easeOut(duration: 0.24)); stored via the transition slot
+                // at +0x24, then zIndex/id/environment applied source-side.
+                .transition(.asymmetric(
+                    insertion: .modifier(active: PageArrival(shown: 0), identity: PageArrival(shown: 1)),
+                    removal: .opacity.animation(.easeOut(duration: 0.24))))
         }
         .animation(Studio.gentle, value: pageKey)
         .onChange(of: pageKey, initial: true) { }
@@ -541,17 +548,32 @@ struct AutoSortSwitch: View {
     }
 }
 
-/// When a card lands, a little marker floats up (kept from reflection).
-struct PageArrival: View {
-    let shown: Double
+/// The page-arrival transition modifier (fully decoded this session).
+/// Evidence: body(content:) getter 0x1001d3a90 — a ViewModifier + Animatable
+/// (witnesses at 0x1001d3c00/_makeView, 0x1001d3ce8 animatableData = single
+/// Double round-trip of `shown`). Body math (0x1001d3b7c-0x1001d3bc0):
+///   progress = 1 - shown (fmov 1.0; fsub)
+///   offset CGSize = (0, progress * 10)  [str xzr, str d1 pair]
+///   opacity      = progress * 5         [str d8 + flag byte]
+/// with the reduceMotion || animationsOff path (w24, tbz at 0x1001d3b64)
+/// forcing both to zero. `.modifier(active: PageArrival(shown: 0),
+/// identity: PageArrival(shown: 1))` per the MainView construction at
+/// 0x1001cbcd2 (identity = 1.0 literal 0x3ff0000000000000).
+struct PageArrival: ViewModifier, Animatable {
+    var shown: Double
     @Environment(\.accessibilityReduceMotion) private var _reduceMotion
     @Environment(\.animationsOff) private var _animationsOff
 
-    var body: some View {
-        Circle()
-            .fill(Studio.serif.opacity(0.3))
-            .frame(width: 6, height: 6)
-            .opacity(_reduceMotion || _animationsOff ? 1 : shown)
+    var animatableData: Double {
+        get { shown }
+        set { shown = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let progress: Double = (_reduceMotion || _animationsOff) ? 0 : 1 - shown
+        return content
+            .offset(y: progress * 10)
+            .opacity(progress * 5)
     }
 }
 
