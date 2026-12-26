@@ -52,12 +52,14 @@ public struct UTType: Hashable, Sendable {
     public static let audiovisualContent = UTType()
     public static let mpeg4Audio = UTType()
     public static let id3 = UTType()
+    public static let data = UTType()
     public static let javaScript = UTType()
     public static let pythonScript = UTType()
     public static let shellScript = UTType()
     public static let cSource = UTType()
     public static let objectiveCSource = UTType()
     public init?(filenameExtension: String) { fatalError() }
+    public init?(filenameExtension: String, conformingTo: UTType) { fatalError() }
     public init?(mimeType: String) { fatalError() }
     public func conforms(to other: UTType) -> Bool { fatalError() }
     public var identifier: String { fatalError() }

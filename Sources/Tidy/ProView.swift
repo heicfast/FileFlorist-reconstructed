@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import TidyCore
 
 // Tidy/ProView.swift — the licence machinery and the Pro upsell.

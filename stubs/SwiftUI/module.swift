@@ -88,6 +88,7 @@ public struct ScrollViewProxy {
     public func scrollTo(_ id: some Hashable, anchor: UnitPoint? = nil) { fatalError() }
 }
 public struct ScrollView<Content: View>: View {
+    public func scrollBounceBehavior(_ behavior: ScrollBounceBehavior, axes: Axis.Set = [.vertical]) -> ScrollView<Content> { self }
     public init(_ axes: Axis.Set = .vertical, showsIndicators: Bool = true, @ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
@@ -141,6 +142,15 @@ public struct GlassAlias { public static let regular = GlassAlias(); public stat
     public func interactive() -> GlassAlias { self }
     public func clear() -> GlassAlias { self } }
 public protocol TransferableAlias {}
+/// The .title toolbar kind for toolbar(removing:).
+public struct ToolbarTitleAlias: Sendable { public static var title: ToolbarTitleAlias { ToolbarTitleAlias() } }
+
+/// How a scroll view bounces. macOS 26 API shape.
+public enum ScrollBounceBehavior: Sendable {
+    case automatic
+    case always
+    case basedOnSize
+}
 public struct SettingsLink<Label: View>: View {
     public init(@ViewBuilder label: () -> Label) {}
     public var body: EmptyView { EmptyView() }
@@ -182,6 +192,7 @@ public struct Text: View {
     public init(_ content: AttributedString) {}
     public init(verbatim: String) {}
     public init(_ date: Date, style: Text.DateStyle) {}
+    public init<F: FormatStyle>(_ input: F.FormatInput, format: F) where F.FormatOutput == String {}
     public var body: EmptyView { EmptyView() }
     public func font(_ font: Font?) -> Text { self }
     public func fontWeight(_ weight: Font.Weight?) -> Text { self }
@@ -230,6 +241,10 @@ public struct Color: Hashable, Sendable {
     public init(hue: Double, saturation: Double, brightness: Double, opacity: Double = 1) {}
     public init(_ name: String, bundle: Bundle? = nil) {}
     public init(nsColor: NSColor) {}
+    /// macOS 26 SDK accepts any ShapeStyle (Color is one) — keeps
+    /// `Color(Studio.x)` call sites compiling like the real SDK does.
+    public init(_ style: some ShapeStyle) {}
+    public init(_ color: Color) {}
     public static let red = Color()
     public static let orange = Color()
     public static let yellow = Color()
@@ -393,9 +408,10 @@ public struct LazyState<Value> {
 public struct Binding<Value> {
     public static func constant(_ value: Value) -> Binding<Value> { fatalError() }
     public init(get: @escaping () -> Value, set: @escaping (Value) -> Void) { fatalError() }
-    public var wrappedValue: Value { get { fatalError() } set { fatalError() } }
+    public var wrappedValue: Value { get { fatalError() } nonmutating set { fatalError() } }
     public var projectedValue: Binding<Value> { self }
     public func animation(_ animation: Animation? = .default) -> Binding<Value> { self }
+    public subscript<Subject>(dynamicMember keyPath: WritableKeyPath<Value, Subject>) -> Binding<Subject> { fatalError() }
 }
 @propertyWrapper
 @dynamicMemberLookup
@@ -700,7 +716,7 @@ public struct Animation: Sendable, Equatable {
     public static func linear(duration: TimeInterval) -> Animation { Animation() }
     public static func spring(response: Double = 0.5, dampingFraction: Double = 0.825, blendDuration: TimeInterval = 0) -> Animation { Animation() }
     public static func interactiveSpring() -> Animation { Animation() }
-    public static func repeatForever(autoreverses: Bool = true) -> Animation { Animation() }
+    public func repeatForever(autoreverses: Bool = true) -> Animation { self }
     public func repeatCount(_ count: Int, autoreverses: Bool = true) -> Animation { self }
     public func delay(_ delay: TimeInterval) -> Animation { self }
     public func speed(_ speed: Double) -> Animation { self }
@@ -892,6 +908,8 @@ public struct ShareLink<Item: SharePreviewable, Label: View>: View {
 public protocol SharePreviewable {}
 extension String: SharePreviewable {}
 extension URL: SharePreviewable {}
+extension URL: TransferableAlias {}
+extension String: TransferableAlias {}
 public struct Link<Label: View>: View {
     public init(destination: URL, @ViewBuilder label: () -> Label) {}
     public init(_ titleKey: LocalizedStringKey, destination: URL) where Label == Text {}
@@ -945,7 +963,7 @@ public struct Canvas<Content>: View {
     public init(colorMode: ColorRenderingMode = .nonLinear, opaque: Bool = false, rendersAsynchronously: Bool = false, renderer: @escaping (inout GraphicsContext, CGSize) -> Void, symbols: () -> Content = { EmptyView() }) {}
     public var body: EmptyView { EmptyView() }
 }
-public enum ColorRenderingMode: Sendable, Hashable { case nonLinear, linear, direct }
+public enum ColorRenderingMode: Sendable, Hashable { case nonLinear, linear, direct, extendedLinear }
 public struct GraphicsContext {
     public func translateBy(x: CGFloat, y: CGFloat) {}
     public func rotate(by angle: Angle) {}
@@ -1149,6 +1167,8 @@ extension View {
     public func toolbar(_ visibility: Visibility) -> some View { self }
     public func toolbar(_ visibility: Visibility, for bars: ToolbarPlacementAlias = .automatic) -> some View { self }
     public func toolbarBackgroundAlias(_ visibility: Visibility) -> some View { self }
+    /// macOS 26: removes a named toolbar item group.
+    public func toolbar(removing kind: ToolbarTitleAlias) -> some View { self }
     public func badge(_ count: Int) -> some View { self }
     public func badge(_ key: LocalizedStringKey) -> some View { self }
     public func searchable(text: Binding<String>, placement: SearchFieldPlacement = .automatic, prompt: LocalizedStringKey? = nil) -> some View { self }
@@ -1164,11 +1184,15 @@ extension View {
     public func transition(_ transition: AnyTransition) -> some View { self }
     public func onGeometryChange<T>(for type: T.Type, of transform: @escaping (GeometryProxy) -> T, action: @escaping (T) -> Void) -> some View { self }
     public func contentShape<S: Shape>(_ shape: S, eoFill: Bool = false) -> some View { self }
-    public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T]) -> Bool) -> some View { self }
-    public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, isTargeted: @escaping (Bool) -> Void, action: @escaping ([T]) -> Bool) -> some View { self }
+    // macOS 26 form: the action takes the items and the drop point, with
+    // isTargeted as the second trailing closure.
+    /// macOS 26 form: trailing `action` closure (payloads, dropLocation) plus
+    /// `isTargeted:` — used by MainView's drop-to-sort hint.
+    public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T], CGPoint) -> Bool, isTargeted: @escaping (Bool) -> Void) -> some View { self }
     public func glassEffect(_ glass: GlassAlias? = nil, in shape: some Shape = RoundedRectangle(cornerRadius: 16)) -> some View { self }
     public func contentShape(_ style: AnyShapeStyle, eoFill: Bool = false) -> some View { self }
     public func contentTransition(_ effect: ContentTransition) -> some View { self }
+    public func allowsHitTesting(_ enabled: Bool) -> some View { self }
     public func drawingGroup(opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear) -> some View { self }
     public func compositingGroup() -> some View { self }
     public func blurReplaceTransition() -> some View { self }
@@ -1342,9 +1366,11 @@ public struct KeyPress: Sendable {
     public var modifiers: EventModifiers { fatalError() }
 }
 public struct KeyEquivalent: Hashable, Sendable {
-    public static var downArrow: KeyEquivalent { fatalError() }
+    public static var downArrow: KeyEquivalent { KeyEquivalent("\u{2193}") }
+    public static var upArrow: KeyEquivalent { KeyEquivalent("\u{2191}") }
     public static let defaultAction = KeyEquivalent("\r")
-    public static var upArrow: KeyEquivalent { fatalError() }
+    /// The Escape key. macOS shape: keyboardShortcut(.cancelAction).
+    public static var cancelAction: KeyEquivalent { KeyEquivalent("\u{1b}") }
     public var character: Character
     public init(_ character: Character) { self.character = character }
     public init(_ key: LocalizedStringKey) { character = "a" }
@@ -1376,9 +1402,27 @@ public struct AccessibilityTraits: OptionSet, Sendable {
     public static let isSelected = AccessibilityTraits(rawValue: 2)
     public static let isHeader = AccessibilityTraits(rawValue: 4)
 }
-public protocol ButtonStyle {}
+/// The real ButtonStyle shape: Body + makeBody(configuration:) + the
+/// Configuration alias, as the macOS SDK declares it.
+public protocol ButtonStyle {
+    associatedtype Body : View
+    func makeBody(configuration: Self.Configuration) -> Self.Body
+    typealias Configuration = ButtonStyleConfiguration
+}
+public struct ButtonStyleConfiguration {
+    public struct Label: View {
+        public init() {}
+        public var body: EmptyView { EmptyView() }
+    }
+    public let label: Label
+    public let isPressed: Bool
+    public init(label: Label = Label(), isPressed: Bool = false) {
+        self.label = label
+        self.isPressed = isPressed
+    }
+}
 public struct PrimitiveButtonStyleConfiguration { public init() {} }
-public protocol PrimitiveButtonStyle: ButtonStyle {
+public protocol PrimitiveButtonStyle {
     associatedtype Body : View
     func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> Self.Body
 }

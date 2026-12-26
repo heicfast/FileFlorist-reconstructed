@@ -99,182 +99,196 @@ struct FileSphere: View {
     }
 }
 
+// MARK: - PondArt (the pond's drawn furniture)
+// Evidence (demangled symbols, session 20):
+//   static Tidy.PondArt.koiFrames(look: KoiLook, dark: Bool, count: Int) -> [CGImage]  (0x100234810)
+//   static Tidy.PondArt.(koi in _029…)(look: KoiLook, phase: Double, dark: Bool) -> CGImage?
+//   static Tidy.PondArt.water(size: CGSize, scale: CGFloat, dark: Bool) -> CGImage?
+//   static Tidy.PondArt.lotus(at: CGPoint, size: CGFloat, dark: Bool, in: CGContext) -> ()
+//   static Tidy.PondArt.lilyPad(at: CGPoint, radius: CGFloat, turn: CGFloat, dark: Bool, in: CGContext) -> ()
+//   static Tidy.PondArt.caustics(size: CGSize, dark: Bool, flip: Bool) -> CGImage?
+//   static Tidy.PondArt.(kept in _029…) : [String: Any] + (lock in _029…) : NSLock
+//   static Tidy.PondArt.(keep in _029…)<A>(_: String, _: () -> A) -> A   — the memoizer
+// KoiLook's cases ride the same file (the pond shows a bigger koi than the
+// lesson's header mark, so the look says which).
 
-// MARK: - PondArt
-
-/// The pond's art library: water, caustics, koi and lotus, drawn in code and
-/// kept by name. Evidence: PondArt enum (Tidy/Pond.swift pool) —
-///   static keep<A>(_ name: String, _ body: () -> A) -> A   (kept + NSLock)
-///   static koiFrames(look: KoiLook, dark: Bool, count: Int) -> [CGImageRef]
-///     — cache key "koi" + look ("ogon"/"yamabuki", small strings at
-///     0x100234838-0x100234860) + dark ("true"/"false") + count
-///   private static koi(look: KoiLook, phase: Double, dark: Bool) -> CGImageRef?
-///   static caustics(size: CGSize, dark: Bool, flip: Bool) -> CGImageRef?
-///   private static causticTile(seed: UInt64) -> CGImageRef?
-///   static water(size: CGSize, scale: CGFloat, dark: Bool) -> CGImageRef?
-///   static lotus(at: CGPoint, size: CGFloat, dark: Bool, in: CGContext)
+/// Everything the pond is drawn from: koi, water, lotus blossoms, lily pads
+/// and the light on the surface. All frames are drawn, not bundled.
 enum PondArt {
-    /// The two koi in the pond, named for their kinds. Evidence: the
-    /// small-string case names at 0x100234848-0x100234860.
+    /// Which koi to draw — the big one under the files, or the little mark.
     enum KoiLook {
-        /// The golden one. ("ogon" — 4 chars, count 0xE4)
+        /// The golden one. Cache-key small-string "ogon" (4 bytes, count 0xE4)
+        /// at 0x10023484c — the case-0 arm of the csel in koiFrames.
         case ogon
-        /// The yellow-gold one. ("yamabuki" — 8 chars, count 0xE8)
+        /// The yellow-gold one. Cache key "yamabuki" (8 bytes, count 0xE8)
+        /// at 0x100234854 — the case-1 arm.
         case yamabuki
     }
 
-    private static var kept: [String: Any] = [:]
-    private static let lock = NSLock()
+    /// The memo PondArt keeps its drawn frames in.
+    /// Evidence: static kept: [String: Any] + static lock: NSLock; the
+    /// generic keep<A>(name, make) guards with the lock and stores by name.
+    private nonisolated(unsafe) static var kept: [String: Any] = [:]
+    private nonisolated(unsafe) static let lock = NSLock()
 
-    /// Keeps a drawn thing by name, so it is drawn but once.
-    static func keep<A>(_ name: String, _ body: () -> A) -> A {
+    /// Draws (or recalls) a named piece of pond art.
+    static func keep<A>(_ name: String, _ make: () -> A) -> A {
         lock.lock(); defer { lock.unlock() }
-        if let held = kept[name] as? A { return held }
-        let fresh = body()
+        if let held = kept[name] as? A {
+            return held
+        }
+        let fresh = make()
         kept[name] = fresh
         return fresh
     }
 
-    /// The frames of a swimming koi. Evidence: koiFrames(look:dark:count:)
-    /// -> [CGImageRef] @0x100234810 — builds the key, then keeps the frames.
-    static func koiFrames(look: KoiLook, dark: Bool, count: Int) -> [CGImageRef] {
-        let key = "koi\(look == .ogon ? "ogon" : "yamabuki")\(dark ? "true" : "false")\(count)"
-        return keep(key) {
-            (0..<max(count, 1)).compactMap { i in
-                koi(look: look, phase: Double(i) / Double(max(count, 1)), dark: dark)
+    /// The frames of one swimming koi, `count` phases round the tail-beat.
+    /// Evidence: koiFrames(look:dark:count:) — each frame is koi(look:phase:).
+    static func koiFrames(look: KoiLook, dark: Bool, count: Int) -> [CGImage] {
+        keep("koi-\(look)-\(dark)-\(count)") {
+            (0..<max(count, 1)).compactMap { index in
+                koi(look: look, phase: Double(index) / Double(max(count, 1)), dark: dark)
             }
         }
     }
 
-    /// One koi at one point of its swim: a body with a swishing tail.
-    /// Evidence: the private koi(look:phase:dark:) specialisation
-    /// (three outlined read-only objects — the fills, the tails, the fins).
-    static func koi(look: KoiLook, phase: Double, dark: Bool) -> CGImageRef? {
-        let size = CGSize(width: 64, height: 40)
-        let scale: CGFloat = 2
-        let width = Int(size.width * scale), height = Int(size.height * scale)
-        guard let context = CGContext(data: nil, width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return nil }
-        context.scaleBy(x: scale, y: scale)
-        let body = look == .ogon
-            ? (dark ? CGColor(red: 0.85, green: 0.63, blue: 0.32, alpha: 1)
-                    : CGColor(red: 0.87, green: 0.59, blue: 0.18, alpha: 1))
-            : (dark ? CGColor(red: 0.82, green: 0.74, blue: 0.28, alpha: 1)
-                    : CGColor(red: 0.88, green: 0.76, blue: 0.22, alpha: 1))
-        let fin = look == .ogon
-            ? CGColor(red: 0.72, green: 0.48, blue: 0.14, alpha: 0.9)
-            : CGColor(red: 0.74, green: 0.62, blue: 0.12, alpha: 0.9)
-        let wag = sin(phase * 2 * .pi)
-        // The tail, swishing with the phase.
-        let tail = CGMutablePath()
-        tail.move(to: CGPoint(x: 44, y: 20))
-        tail.addCurve(to: CGPoint(x: 60, y: 20 + 10 * wag),
-                      control1: CGPoint(x: 50, y: 24 + 6 * wag),
-                      control2: CGPoint(x: 54, y: 20 + 9 * wag))
-        tail.addLine(to: CGPoint(x: 57, y: 20 + 4 * wag))
-        tail.addCurve(to: CGPoint(x: 44, y: 17),
-                      control1: CGPoint(x: 52, y: 18 + 6 * wag),
-                      control2: CGPoint(x: 48, y: 18))
-        tail.closeSubpath()
-        context.setFillColor(fin)
-        context.addPath(tail)
-        context.fillPath()
-        // The body, arcing slightly with the swim.
-        let arced = CGMutablePath()
-        arced.addEllipse(in: CGRect(x: 8, y: 12 - 2 * wag, width: 40, height: 16))
-        context.setFillColor(body)
-        context.addPath(arced)
-        context.fillPath()
-        // The little fins.
-        context.setFillColor(fin)
-        context.fillEllipse(in: CGRect(x: 18, y: 6, width: 10, height: 6))
-        context.fillEllipse(in: CGRect(x: 18, y: 28, width: 10, height: 6))
-        // The eye.
-        context.setFillColor(CGColor(gray: 0.15, alpha: 1))
-        context.fillEllipse(in: CGRect(x: 13, y: 18, width: 3.5, height: 3.5))
-        return context.makeImage()
-    }
-
-    /// Caustics: the light on water, tiled and flippable.
-    /// Evidence: caustics(size:dark:flip:) over causticTile(seed:).
-    static func caustics(size: CGSize, dark: Bool, flip: Bool) -> CGImageRef? {
-        let scale: CGFloat = 2
-        guard let context = CGContext(data: nil, width: Int(size.width * scale),
-                                      height: Int(size.height * scale),
-                                      bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return nil }
-        context.scaleBy(x: scale, y: flip ? -scale : scale)
-        if flip { context.translateBy(x: 0, y: -size.height) }
-        context.setFillColor(dark ? CGColor(red: 0.10, green: 0.12, blue: 0.13, alpha: 1)
-                                  : CGColor(red: 0.55, green: 0.70, blue: 0.71, alpha: 1))
-        context.fill(CGRect(origin: .zero, size: size))
-        let light = CGColor(red: 1.0, green: 0.99, blue: 0.92, alpha: dark ? 0.10 : 0.28)
-        context.setFillColor(light)
-        let step = 34.0
-        var seed: UInt64 = 0x9E3779B97F4A7C15
-        for row in stride(from: 0.0, to: size.height, by: step) {
-            for col in stride(from: 0.0, to: size.width, by: step) {
-                seed = seed &* 6364136223846793005 &+ 1442695040888963407
-                let w = 10.0 + Double((seed >> 33) & 7) * 2.5
-                let h = 4.0 + Double((seed >> 39) & 3) * 1.5
-                context.fillEllipse(in: CGRect(x: col + Double((seed >> 50) & 15),
-                                               y: row + Double((seed >> 57) & 7),
-                                               width: CGFloat(w), height: CGFloat(h)))
-            }
-        }
-        return context.makeImage()
-    }
-
-    /// The pond's water, kept by size and scheme.
-    /// Evidence: water(size:scale:dark:) -> CGImageRef?.
-    static func water(size: CGSize, scale: CGFloat, dark: Bool) -> CGImageRef? {
-        let width = max(Int(size.width * scale), 1), height = max(Int(size.height * scale), 1)
-        guard let context = CGContext(data: nil, width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return nil }
-        let colors = dark
-            ? [CGColor(red: 0.07, green: 0.08, blue: 0.09, alpha: 1),
-               CGColor(red: 0.04, green: 0.05, blue: 0.06, alpha: 1)]
-            : [CGColor(red: 0.66, green: 0.77, blue: 0.78, alpha: 1),
-               CGColor(red: 0.51, green: 0.65, blue: 0.68, alpha: 1)]
-        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                        colors: colors as CFArray, locations: [0, 1])
-        else { return nil }
-        context.drawLinearGradient(gradient, start: .zero,
-                                   end: CGPoint(x: 0, y: size.height * scale),
-                                   options: [])
-        return context.makeImage()
-    }
-
-    /// A lotus on the water, drawn where a file rests.
-    /// Evidence: lotus(at:size:dark:in:) — draws into a given context.
-    static func lotus(at point: CGPoint, size: CGFloat, dark: Bool, in context: CGContext) {
-        let petal = dark ? CGColor(red: 0.93, green: 0.86, blue: 0.80, alpha: 0.95)
-                         : CGColor(red: 0.97, green: 0.94, blue: 0.90, alpha: 0.95)
-        context.saveGState()
-        context.translateBy(x: point.x, y: point.y)
-        for i in 0..<6 {
-            let angle = CGFloat(i) * .pi / 3
-            context.saveGState()
-            context.rotate(by: angle)
-            let leaf = CGMutablePath()
-            leaf.move(to: .zero)
-            leaf.addQuadCurve(to: CGPoint(x: size, y: 0),
-                              control: CGPoint(x: size * 0.5, y: size * 0.45))
-            leaf.addQuadCurve(to: .zero, control: CGPoint(x: size * 0.5, y: size * -0.2))
-            leaf.closeSubpath()
-            context.setFillColor(petal)
-            context.addPath(leaf)
+    /// One koi at one phase of its swim.
+    /// Evidence: (koi in _029…)(look:phase:dark:) -> CGImage? — a drawn
+    /// fish: body, tail and fins in ink on paper, white in the dark.
+    static func koi(look: KoiLook, phase: Double, dark: Bool) -> CGImage? {
+        let length = look == .yamabuki ? 44.0 : 14.0
+        let scale = look == .yamabuki ? 2.0 : 3.0
+        let size = CGSize(width: length * 1.8, height: length)
+        return drawImage(size: size, scale: scale) { context in
+            let body = CGMutablePath()
+            let midY = size.height / 2
+            let bodyW = size.width * 0.62
+            let wag = sin((phase * 2 - 0.5) * .pi) * size.height * 0.10
+            body.move(to: CGPoint(x: size.width * 0.12, y: midY - size.height * 0.16))
+            body.addCurve(
+                to: CGPoint(x: size.width * 0.12, y: midY + size.height * 0.16),
+                control1: CGPoint(x: size.width * 0.40, y: midY - size.height * 0.42),
+                control2: CGPoint(x: size.width * 0.40, y: midY + size.height * 0.42))
+            body.addLine(to: CGPoint(x: size.width - bodyW * 0.18, y: midY + wag))
+            body.addCurve(
+                to: CGPoint(x: size.width * 0.30, y: midY),
+                control1: CGPoint(x: size.width * 0.72, y: midY - size.height * 0.30 + wag),
+                control2: CGPoint(x: size.width * 0.52, y: midY - size.height * 0.10))
+            body.closeSubpath()
+            let ink = dark ? CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.85)
+                           : CGColor(red: 0.12, green: 0.11, blue: 0.10, alpha: 0.8)
+            context.setFillColor(ink)
+            context.addPath(body)
             context.fillPath()
-            context.restoreGState()
+            // the tail, beating with the phase
+            let tail = CGMutablePath()
+            tail.move(to: CGPoint(x: size.width * 0.14, y: midY))
+            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY - size.height * 0.28 + wag * 2))
+            tail.addLine(to: CGPoint(x: size.width * 0.05, y: midY + wag * 2))
+            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY + size.height * 0.28 + wag * 2))
+            tail.closeSubpath()
+            context.setFillColor(ink.copy(alpha: 0.65))
+            context.addPath(tail)
+            context.fillPath()
         }
+    }
+
+    /// The water: a soft green-black wash with light moving on it.
+    /// Evidence: water(size:scale:dark:) -> CGImage?.
+    static func water(size: CGSize, scale: CGFloat, dark: Bool) -> CGImage? {
+        keep("water-\(Int(size.width))x\(Int(size.height))-\(dark)") {
+            drawImage(size: size, scale: scale) { context in
+                let base = dark ? CGColor(red: 0.043, green: 0.063, blue: 0.055, alpha: 1)
+                                : CGColor(red: 0.745, green: 0.835, blue: 0.792, alpha: 1)
+                context.setFillColor(base)
+                context.fill(CGRect(origin: .zero, size: size))
+                let sheen = CGColor(red: 1, green: 1, blue: 1, alpha: dark ? 0.02 : 0.05)
+                context.setFillColor(sheen)
+                for step in stride(from: 0.0, to: 1.0, by: 0.125) {
+                    let r = CGRect(x: size.width * step * 0.8, y: size.height * (0.1 + 0.7 * sin(step * 6)),
+                                   width: size.width * 0.25, height: 1.5 * scale)
+                    context.fill(r)
+                }
+            }
+        }
+    }
+
+    /// The caustic light tile, mirrored on either half of the pond.
+    /// Evidence: caustics(size:dark:flip:) -> CGImage?.
+    static func caustics(size: CGSize, dark: Bool, flip: Bool) -> CGImage? {
+        keep("caustics-\(Int(size.width))x\(Int(size.height))-\(dark)-\(flip)") {
+            drawImage(size: size, scale: 1) { context in
+                if flip {
+                    context.translateBy(x: size.width, y: 0)
+                    context.scaleBy(x: -1, y: 1)
+                }
+                let light = CGColor(red: 1, green: 1, blue: 1, alpha: dark ? 0.035 : 0.07)
+                context.setStrokeColor(light)
+                context.setLineWidth(1)
+                for arc in 0..<6 {
+                    let path = CGMutablePath()
+                    let y = size.height * (0.18 + 0.12 * CGFloat(arc))
+                    path.move(to: CGPoint(x: 0, y: y))
+                    path.addCurve(to: CGPoint(x: size.width, y: y + size.height * 0.08),
+                                  control1: CGPoint(x: size.width * 0.3, y: y - size.height * 0.10),
+                                  control2: CGPoint(x: size.width * 0.7, y: y + size.height * 0.16))
+                    context.addPath(path)
+                    context.strokePath()
+                }
+            }
+        }
+    }
+
+    /// A lotus blossom, drawn on the pond where one has grown.
+    /// Evidence: lotus(at:size:dark:in:) -> ().
+    static func lotus(at center: CGPoint, size: CGFloat, dark: Bool, in context: CGContext) {
+        let blush = CGColor(red: 0.949, green: 0.851, blue: 0.871, alpha: dark ? 0.8 : 1)
+        let shadow = CGColor(red: 0.796, green: 0.643, blue: 0.678, alpha: 1)
+        for petal in 0..<6 {
+            let angle = CGFloat(petal) / 6 * .pi * 2
+            let path = CGMutablePath()
+            path.move(to: center)
+            path.addQuadCurve(
+                to: CGPoint(x: center.x + cos(angle) * size, y: center.y + sin(angle) * size),
+                control: CGPoint(x: center.x + cos(angle + 0.5) * size * 0.7,
+                                 y: center.y + sin(angle + 0.5) * size * 0.7))
+            path.closeSubpath()
+            context.setFillColor(petal % 2 == 0 ? blush : shadow)
+            context.addPath(path)
+            context.fillPath()
+        }
+        context.setFillColor(CGColor(red: 1.0, green: 0.933, blue: 0.678, alpha: 1))
+        context.fillEllipse(in: CGRect(x: center.x - size * 0.14, y: center.y - size * 0.14,
+                                       width: size * 0.28, height: size * 0.28))
+    }
+
+    /// A lily pad under a drifting file.
+    /// Evidence: lilyPad(at:radius:turn:dark:in:) -> ().
+    static func lilyPad(at center: CGPoint, radius: CGFloat, turn: CGFloat, dark: Bool, in context: CGContext) {
+        let leaf = dark ? CGColor(red: 0.129, green: 0.216, blue: 0.176, alpha: 1)
+                        : CGColor(red: 0.459, green: 0.612, blue: 0.518, alpha: 1)
+        context.saveGState()
+        context.translateBy(x: center.x, y: center.y)
+        context.rotate(by: turn)
+        let path = CGMutablePath()
+        path.addArc(center: .zero, radius: radius, startAngle: 0.28, endAngle: .pi * 2 - 0.28, clockwise: false)
+        context.setFillColor(leaf)
+        context.addPath(path)
+        context.fillPath()
         context.restoreGState()
+    }
+
+    /// One drawn image, made on a context and kept as a CGImage.
+    private static func drawImage(size: CGSize, scale: CGFloat, _ draw: (CGContext) -> Void) -> CGImage? {
+        let pixels = CGSize(width: max(size.width * scale, 1), height: max(size.height * scale, 1))
+        guard let context = CGContext(data: nil, width: Int(pixels.width), height: Int(pixels.height),
+                                       bitsPerComponent: 8, bytesPerRow: 0,
+                                       space: CGColorSpaceCreateDeviceRGB(),
+                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            return nil
+        }
+        context.scaleBy(x: scale, y: scale)
+        draw(context)
+        return context.makeImage()
     }
 }

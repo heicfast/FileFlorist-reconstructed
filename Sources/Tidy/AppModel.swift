@@ -438,8 +438,20 @@ extension AppModel {
         tour = all[next]
         if tour == .finish && step == 0 { endTour() }
     }
+    func advanceTour(by step: Int = 1) { moveTour(by: step) }
     func practiseInTour() { }
-    func startPractice() async { }
+    /// Makes the practice folder with its ten messy files and starts reading
+    /// them. Evidence: the start card's async closure (PracticeFiles.folder
+    /// at 0x10030f550, PracticeFiles.make via the Scoreboard.run engine) and
+    /// the pond step's watcher ("Watch them being read").
+    func startPractice() async {
+        let folder = PracticeFiles.folder(for: profile)
+        if !folders.contains(folder) {
+            receive([folder])
+        }
+        try? await PracticeFiles.make(in: folder)
+        scan(folder, onlyNew: false, changed: nil)
+    }
     func endPractice() { }
 
     // Sidebar foot + folder rows (session 15; per the Sidebar closures)

@@ -523,7 +523,7 @@ struct PermissionsPage: View {
     var body: some View {
         VStack(spacing: 18) {
             VStack(spacing: 10) {
-                CapsLabel(text: "A FEW KEYS, FIRST", color: Color(Studio.muted))
+                CapsLabel(text: "A FEW KEYS, FIRST", color: Studio.muted)
                 MixedTitle(before: "A few keys, ", accent: "first", after: "", size: 24,
                            localizesAccent: true, translated: true)
                 Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
@@ -577,7 +577,7 @@ struct PermissionsPage: View {
                 }
             }
             VStack(spacing: 10) {
-                CapsLabel(text: "APPLE INTELLIGENCE", color: Color(Studio.muted))
+                CapsLabel(text: "APPLE INTELLIGENCE", color: Studio.muted)
                 PermissionRow(symbol: "apple.intelligence",
                               title: "Apple Intelligence",
                               detail: "Switch on Apple Intelligence. Its model then downloads: that takes a while, and needs several gigabytes free.",
@@ -605,7 +605,7 @@ struct PermissionRow: View {
     let busy: String
     let allowed: String
     let ask: String
-    let onAsk: () -> Void
+    let onAsk: @MainActor () -> Void
 
     var body: some View {
         HStack(spacing: 12) {

@@ -25,6 +25,7 @@
 // _WZ initializers (re-verified by disassembly this session): snap .32/.78,
 // bloom .62/.74, float .48/.86, bounce .36/.6, gentle .45/.92, pageIn .46/.92,
 // settle .55/.84.
+import AppKit
 import QuickLookThumbnailing
 import SwiftUI
 import TidyCore

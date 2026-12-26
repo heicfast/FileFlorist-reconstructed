@@ -1,19 +1,77 @@
 import SwiftUI
-import AppKit
 import TidyCore
 
-// Tidy/Tour.swift — the one-minute lesson.
-// Every string below is decoded byte-for-byte from the original binary
-// (TourStop.title @0x1003096b8, TourStop.text @0x100309828 — string
-// literals in __cstring 0x1006ce3a0-0x1006ce880, jump tables at
-// 0x100615718/0x100615723; the finish title is the prologue small-string
-// "You're all set" at 0x1003096bc, and the finish text reuses the
-// 0x100309958 block's literal).
+// Tidy/Tour.swift — the one-minute lesson: TourStop, TourOverlay, TourCard,
+// KoiMark and the tourStop marker.
+//
+// Evidence base (disassembly + fieldmd + demangled trees, session 20):
+//   • TourStop cases (fieldmd): start, pond, card, sort, undo, search, autoSort,
+//     insights, intelligence, finder, finish — in that order (jump table at
+//     0x1003096f4 indexes by case ordinal).
+//   • TourStop.title (0x1003096b8): per-case Swift string literals, each through
+//     String.localized (call at 0x10030c3ac); finish's title is the inline
+//     small-string "You're all set" (x0="You're a", x1="ll set"+0xEE count 14
+//     at 0x1003096bc-d8). Non-localized keys: only "Nothing moves until you
+//     say" and "Or let it run by itself" exist in Localizable.strings.
+//   • TourStop.text (0x100309828): large-string blocks, data+count decoded.
+//   • TourStop.task (0x100309994): Optional<String> — nil for start, insights,
+//     finish; the csel chain 0x100309a20-d8 maps case→string.
+//   • TourOverlay fields (fieldmd): _model, __done: LazyState<TourStop?>,
+//     __opened: LazyState<Bool>. NOTE: the original declares @LazyState;
+//     the CI's Xcode 26.6 rejects that attribute, so @State is used here with
+//     the same semantics (session 19c lesson).
+//   • TourOverlay.body = ZStack { if let stop { if stop == .finish {
+//     Color.black.opacity(0.18).ignoresSafeArea(.all, edges: .all)
+//       .transition(.opacity)
+//     card(stop, width: 540, padding: 24)
+//       .transition(.scale(scale: 0.96, anchor: .center).combined(with: .opacity))
+//       .id(stop) } else { VStack { Spacer(); card(stop, width: 420, padding: 18)
+//       .id(stop).transition(.move(edge: .bottom).combined(with: .opacity)) } } } }
+//     .animation(...)  — cmp w27,#0xa at 0x1003130c0 picks the veil branch;
+//     veil opacity 0.18 = double 0x3FC70A3D70A3D70A (0x1003130d0-e0); scale
+//     0.96 = 0x3FEEB851EB851EB8 (0x10031318c-9c); width 540 = 0x4080E00000000000
+//     and padding 24 (0x100313160-6c) for finish; width 420 = 0x407B800000000000
+//     and padding 18 (0x100313b1c-28) for the others; EdgeInsets(_all: 20) after
+//     the regular card (stub 0x1005f7520); MoveTransition edge .bottom.
+//   • card(_:width:padding:) (0x100313394) returns
+//     TourCard(stop:done:).padding(padding).frame(width: width)
+//     .background(RoundedRectangle.fill(Studio.card).shadow(...))
+//     .overlay(RoundedRectangle.strokeBorder(Studio.cardBorder, 1)) — from the
+//     outlined-copy symbol at 0x100313220: IDView<ModifiedContent<×5 …, TourStop>.
+//   • TourCard fields (fieldmd): stop, done, _model. Body tree (closure 0x10030c090):
+//     TupleView<(HStack<(KoiMark.frame, CapsLabel, Spacer, skipButton?)>, Text,
+//     fixedSize(text), fixedSize?, FinderSteps.padding?, …NumberedSteps…,
+//     animation?(contentTransition)?, buttons)>.
+//     Strings: title.font sizes 18/22; text 13; access-gated notice 13
+//     ("Ready for your own folders?…" — model.access read at 0x10030c770);
+//     intelligence download note 12.5 ("It's on, and its model is
+//     downloading… This step ticks itself once it's ready.");
+//     autoSort feedback ("It's on, as you chose: new downloads and screenshots
+//     are sorted as they arrive… Watch: a new receipt is landing in the
+//     practice folder.").
+//   • TourCard.task (private, 0x10030df58): state-aware task labels — autoSort
+//     shows "Watch the receipt being sorted" once settings.automatic is on.
+//   • buttons (0x10030e76c): ViewBuilder with three branches (closure tree):
+//     TupleView<(button, Spacer, disabled, disabled)> |
+//     TupleView<(taskButton?, Spacer, keyboardShortcut button)> |
+//     TupleView<(button, Spacer, button?, button?, button)> — PillButtonStyle
+//     witness + PracticeFiles.folder(for:) + TourStop.task + keyboardShortcut
+//     (the last symbol tree at 0x10016f1cc).
+//   • KoiMark (fieldmd): width, swims, _scheme: Environment<ColorScheme>,
+//     _reduceMotion, _animationsOff, __bob: LazyState<Bool>; static cut:
+//     [Bool: CGImage] and trimmed(dark:) -> CGImage? (0x10031c128) which
+//     calls PondArt.keep("…", generator) — PondArt.koiFrames(look:dark:count:).
+//     Body = Image(decorative:).aspectRatio(1).frame(width:height:)
+//     .shadow(.rotationEffect.offset(…)) with a bob animation.
+
+// MARK: - String.localized is declared in Tidy/Welcome.swift (whole-app use).
 
 // MARK: - TourStop
 
-/// The eleven stops of the first-run lesson (case order from __swift5_fieldmd).
-enum TourStop: Int, CaseIterable {
+/// One step of the first-run lesson.
+/// Evidence: enum TourStop: String (raw-value witness 0x100309b9c), CaseIterable
+/// (witness 0x100308bb0), fieldmd case list in this order.
+enum TourStop: String, CaseIterable {
     case start
     case pond
     case card
@@ -26,563 +84,508 @@ enum TourStop: Int, CaseIterable {
     case finder
     case finish
 
-    /// The step's headline. Evidence: jump table 0x100615718, literals:
-    /// start "A one-minute lesson" (19) @0x1006cea60 … finish "You're all set"
-    /// (small string, x0/x1 prologue 0x1003096bc-0x1003096dc, count 0xE).
+    /// The step's heading. Evidence: title getter 0x1003096b8; every case is a
+    /// literal wrapped by String.localized at the body call site (0x10030c3ac).
     var title: String {
         switch self {
-        case .start: return "A one-minute lesson"
-        case .pond: return "Files land in the pond"
-        case .card: return "See what changes"
-        case .sort: return "Nothing moves until you say"
-        case .undo: return "Everything can be taken back"
-        case .search: return "Find a file by what it is"
-        case .autoSort: return "Or let it run by itself"
-        case .insights: return "What your files say"
-        case .intelligence: return "Smarter names with Apple Intelligence"
-        case .finder: return "Rename from Finder"
-        case .finish: return "You're all set"
-        }
+        case .start: "A one-minute lesson"
+        case .pond: "Files land in the pond"
+        case .card: "See what changes"
+        case .sort: "Nothing moves until you say"
+        case .undo: "Everything can be taken back"
+        case .search: "Find a file by what it is"
+        case .autoSort: "Or let it run by itself"
+        case .insights: "What your files say"
+        case .intelligence: "Smarter names with Apple Intelligence"
+        case .finder: "Rename from Finder"
+        case .finish: "You're all set"
+        }.localized
     }
 
-    /// The step's body. Evidence: jump table 0x100615723; the start text is
-    /// the getter's prologue default (203 chars @0x1006ce880 — shared tail at
-    /// 0x10030996c), finish @0x1006ce3a0 (71).
+    /// The step's body copy. Evidence: text getter 0x100309828 (data+count
+    /// decoded per case block; the finder text is 174 bytes at 0x1006c83f0,
+    /// finish 71 at 0x1006ce3a0, and so on).
     var text: String {
         switch self {
         case .start:
-            return "I'll make a practice folder of ten messy files in your home folder (an invoice called “invoice (3).pdf”, a screenshot, a scanned lease, a duplicate), so you can try everything without touching yours."
+            "I'll make a practice folder of ten messy files in your home folder "
+                + "(an invoice called “invoice (3).pdf”, a screenshot, a scanned "
+                + "lease, a duplicate), so you can try everything without touching yours."
         case .pond:
-            return "Each file is read on this Mac: the words in a PDF, what a photo shows. On the right are the folders they'll go into."
+            "Each file is read on this Mac: the words in a PDF, what a photo shows. "
+                + "On the right are the folders they'll go into."
         case .card:
-            return "Each card is a folder. Open one to see every file's new name beside its old one, and change any you like."
+            "Each card is a folder. Open one to see every file's new name beside its old one, "
+                + "and change any you like."
         case .sort:
-            return "Happy with the plan? One press and every file goes to its folder."
+            "Happy with the plan? One press and every file goes to its folder."
         case .undo:
-            return "Changed your mind? Every file goes back where it was, under its old name."
+            "Changed your mind? Every file goes back where it was, under its old name."
         case .search:
-            return "You don't need a file's name. Click the search field at the top of the sidebar and type “coffee receipt”."
+            "You don't need a file's name. Click the search field at the top of the sidebar "
+                + "and type “coffee receipt”."
         case .autoSort:
-            return "Turn this on and new downloads and screenshots are sorted as they arrive, even with the window closed. Try it: a new receipt will land in the practice folder."
+            "Turn this on and new downloads and screenshots are sorted as they arrive, "
+                + "even with the window closed. Try it: a new receipt will land in the practice folder."
         case .insights:
-            return "Insights picks what's useful from your own files: bills due, trips, subjects, memories. Today and History show everything File Florist did."
+            "Insights picks what's useful from your own files: bills due, trips, subjects, "
+                + "memories. Today and History show everything File Florist did."
         case .intelligence:
-            return "Apple Intelligence reads each file on this Mac and helps name it. It's off, so File Florist names files by its own rules for now and leaves more of them for you to check."
+            "Apple Intelligence reads each file on this Mac and helps name it. "
+                + "It's off, so File Florist names files by its own rules for now "
+                + "and leaves more of them for you to check."
         case .finder:
-            return "Right-click files in Finder and choose Rename with File Florist: they're renamed where they are, and the notch says what changed. macOS has you switch this on yourself, once."
+            "Right-click files in Finder and choose Rename with File Florist: they're renamed "
+                + "where they are, and the notch says what changed. macOS has you switch this "
+                + "on yourself, once."
         case .finish:
-            return "This lesson is under Help › Take the Tour whenever you want it again."
-        }
-    }
-}
-
-// MARK: - TourCard
-
-/// One lesson card: the koi mark, the step label, the headline, the body,
-/// the step's own picture, the tick when it's done, and the buttons.
-/// Evidence: body mangle 0x10030c090 —
-///   TupleView<(HStack<(KoiMark.frame(width:height:alignment:)?, CapsLabel,
-///     Spacer, Button<Text>.plain.font.foregroundStyle?)>,
-///     Text, Text.fixedSize?, FinderSteps.padding?, ConditionalContent<
-///       Text?, NumberedSteps.padding?>?, Image.contentTransition.transition
-///       .animation(value: Bool)?, buttons)>
-/// fields (fieldmd): stop, done, @Environment(AppModel).
-struct TourCard: View {
-    let stop: TourStop
-    let done: Bool
-    @Environment(AppModel.self) private var _model
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                if showsKoi {
-                    KoiMark(width: 18, swims: !done)
-                        .frame(width: 18, height: 22, alignment: .center)
-                }
-                CapsLabel(text: lessonLabel, color: Color(Studio.muted))
-                Spacer()
-                if stop == .start {
-                    Button("Not now") {
-                        _model.endTour()
-                    }
-                    .buttonStyle(.plain)
-                    .font(.system(size: 12.5 * Studio.textScale))
-                    .foregroundStyle(Color(Studio.muted))
-                }
-            }
-            Text(stop.title.localized)
-                .font(.custom("HiraMinProN-W6", fixedSize: 20 * Studio.textScale))
-                .foregroundStyle(Color(Studio.ink))
-            Text(stop.text.localized)
-                .font(.system(size: 13 * Studio.textScale, design: .serif))
-                .foregroundStyle(Color(Studio.muted))
-                .fixedSize(horizontal: false, vertical: true)
-            if stop == .finder {
-                FinderSteps()
-                    .padding(.top, 2)
-            } else if !steps.isEmpty {
-                NumberedSteps(steps: steps)
-                    .padding(.top, 2)
-            }
-            if done {
-                Image(systemName: "checkmark.circle.fill")
-                    .contentTransition(.symbolEffect(.replace))
-                    .transition(.scale.combined(with: .opacity))
-                    .animation(Studio.bloom, value: done)
-                    .foregroundStyle(Color(Studio.done))
-            }
-            buttons
-        }
+            "This lesson is under Help › Take the Tour whenever you want it again."
+        }.localized
     }
 
-    /// The label over the card. Evidence: the LocalizationValue interpolation
-    /// at 0x10030d8f0 — appendLiteral("Lesson · ") (small-string, count 10),
-    /// appendInterpolation(index + 1) with "%lld", appendLiteral(" of ")
-    /// (0x2066_6f20, count 4), appendInterpolation(tourStops.count) with
-    /// "%lld"; CapsLabel uppercases it into "LESSON · 1 OF 10".
-    private var lessonLabel: String {
-        let stops = _model.tourStops
-        if let index = stops.firstIndex(of: stop) {
-            return "Lesson · \(index + 1) of \(stops.count)"
-        }
-        return "Lesson · \(TourStop.allCases.count) of \(TourStop.allCases.count)"
-    }
-
-    /// The koi swims on the card only while the step is being done.
-    /// Evidence: the KoiMark branch is optional in the body mangle, and
-    /// TourCard.body @0x10030c3fc loads fmov 18/22 for its frame.
-    private var showsKoi: Bool { stop != .finish }
-
-    /// Numbered steps under the body for the steps that list them.
-    /// Evidence: NumberedSteps(steps: [String]) in fieldmd; the conditional
-    /// text/NumberedSteps branch in the body mangle.
-    /// What this stop tells the student to do, step by step. Evidence: the
-    /// instruction strings at 0x1006c9ad0-0x1006c9b90 (intelligence) and
-    /// 0x1006c9d00-0x1006c9d70 (finder).
-    private var steps: [String] {
-        switch stop {
-        case .intelligence:
-            return [
-                "Press Turn On…, and System Settings opens Apple Intelligence & Siri.",
-                "Switch on Apple Intelligence. Its model then downloads: that takes a while, and needs several gigabytes free.",
-                "No switch? Set your Mac and Siri to the same language, one Apple Intelligence supports.",
-            ]
-        default:
-            return []
-        }
-    }
-
-    /// The label of the step's primary action — also the `.task` id, so the
-    /// automation restarts whenever the step (or its action) changes.
-    /// Evidence: private var task: String? @0x10030df58 — "Watch them being
-    /// read" (21), "Open a card, then close it" (26), "Press Sort" (10, small
-    /// string), "Press Undo" (10), "Search for something" (20), "Turn on
-    /// Auto-sort" (17) / "Watch the receipt being sorted" (30) when it's on,
-    /// nil at insights/start/finish, "Turn on Apple Intelligence" (26),
-    /// "Turn on Rename in Finder" (24).
-    private var task: String? {
-        switch stop {
-        case .pond: return "Watch them being read"
-        case .card: return "Open a card, then close it"
-        case .sort: return "Press Sort"
-        case .undo: return "Press Undo"
-        case .search: return "Search for something"
-        case .autoSort: return _model.settings.automatic ? "Watch the receipt being sorted" : "Turn on Auto-sort"
-        case .intelligence: return "Turn on Apple Intelligence"
-        case .finder: return "Turn on Rename in Finder"
-        default: return nil
-        }
-    }
-    fileprivate var taskLabel: String? { task }
-
-    /// The row of buttons at the foot of the card.
-    /// Evidence: the private `buttons` getter @0x10030e76c —
-    ///   _ConditionalContent over the stop: start = "Not now" + "Use My
-    ///   Folders" + "Make Practice Files" (small strings 0x10030eddc/0x10030eeec,
-    ///   large @0x1006ce2a0); finish = "Keep It and Finish" (@0x1006ce260,
-    ///   PillButtonStyle + DottedRing label + .keyboardShortcut(.return))
-    ///   + "Remove Practice Folder" (@0x1006ce280); every other step = the
-    ///   single label from `task` in a PillButtonStyle.
-    private var buttons: some View {
-        HStack(spacing: 10) {
-            switch stop {
-            case .start:
-                Button("Use My Folders") {
-                    _model.chooseFoldersAfterLesson = true
-                    _model.endTour()
-                }
-                .buttonStyle(PillButtonStyle(prominent: false, large: false))
-                Spacer()
-                Button("Make Practice Files") {
-                    Task { await beginPractice() }
-                }
-                .buttonStyle(PillButtonStyle(prominent: true, large: false))
-            case .finish:
-                Button("Remove Practice Folder") {
-                    _model.endPractice()
-                    _model.endTour()
-                }
-                .buttonStyle(PillButtonStyle(prominent: false, large: false))
-                Spacer()
-                Button {
-                    _model.endTour()
-                } label: {
-                    HStack(spacing: 6) {
-                        DottedRing(dots: 10, size: 12, spinning: false)
-                        Text("Keep It and Finish".localized)
-                    }
-                }
-                .buttonStyle(PillButtonStyle(prominent: true, large: false))
-                .keyboardShortcut(.defaultAction)
-            default:
-                Spacer()
-                if let label = task {
-                    Button(label.localized) {
-                        Task { await doPrimary() }
-                    }
-                    .buttonStyle(PillButtonStyle(prominent: true, large: false))
-                }
-            }
-        }
-    }
-
-    /// What the step's primary press does.
-    private func doPrimary() async {
-        switch stop {
-        case .pond:
-            // The practice files are being read on the pond; the card waits
-            // for the reads, then moves on (finish(_:after:) below).
-            await finish(.card, after: 0.1)
-        case .card:
-            _model.sidebar = _model.folders.first.flatMap { SidebarItem.folder($0) } ?? .overview
-            await finish(.sort, after: 0.6)
-        case .sort:
-            if let folder = _model.folders.first {
-                _ = await _model.sortNow(folder)
-            }
-            await finish(.undo, after: 0.4)
-        case .undo:
-            _model.undoLastSort(in: _model.folders.first ?? PracticeFiles.folder(for: _model.profile))
-            await finish(.search, after: 0.4)
-        case .search:
-            _model.commandBarShown = true
-            await finish(.autoSort, after: 0.4)
-        case .autoSort:
-            if _model.settings.automatic {
-                await seedReceipt()
-                await finish(.insights, after: 1.2)
-            } else {
-                _model.setAutoSort(true)
-                await seedReceipt()
-                await finish(.insights, after: 1.2)
-            }
-        case .intelligence:
-            _model.showSettings(at: "naming")
-            await finish(.finder, after: 0.4)
-        case .finder:
-            _model.showSettings(at: "general")
-            await finish(.finish, after: 0.4)
-        default:
-            break
-        }
-    }
-
-    /// Makes the practice folder with its ten messy files, then moves on.
-    /// Evidence: PracticeFiles.folder(for:) + PracticeFiles.make(in:) called
-    /// from the buttons closure (0x10030f550 bl
-    /// PracticeFiles.folder(for:); the start button's async closure runs
-    /// the make and the pond follows).
-    private func beginPractice() async {
-        _model.practiseInTour()
-        let folder = PracticeFiles.folder(for: _model.profile)
-        if !_model.folders.contains(folder) {
-            _model.receive([folder])
-        }
-        try? await PracticeFiles.make(in: folder)
-        _model.scan(folder, onlyNew: false, changed: nil)
-        await finish(.pond, after: 0.2)
-    }
-
-    /// The receipt that arrives while auto-sort is on, so the notch glows.
-    /// Evidence: '/tmp/receipt_8823.pdf' + '1,255.00 2026-10-14.pdf' in
-    /// Island.swift's cluster; PracticeFiles.arrival(in:) makes it.
-    private func seedReceipt() async {
-        let folder = PracticeFiles.folder(for: _model.profile)
-        try? await PracticeFiles.arrival(in: folder)
-        _model.tidyArrivals(in: folder, changed: nil)
-    }
-
-    /// Moves the lesson on after a beat. Evidence: private func
-    /// finish(_ after: Double) @0x100313fac — builds a Task, sleeps the
-    /// seconds, then advances (the delay's `after` is the v0/d8 double).
-    private func finish(_ next: TourStop, after: Double) async {
-        try? await Task.sleep(for: .seconds(after))
-        withAnimation(Studio.bloom) {
-            _model.tour = next
+    /// The label of the step's action pill, when it has one.
+    /// Evidence: task getter 0x100309994 — nil for start/insights/finish (the
+    /// csel chain leaves count 0 for those cases); "Press Sort" and
+    /// "Press Undo" are small strings built by mov+add (0x6f64+0x50e = "rt").
+    var task: String? {
+        switch self {
+        case .start, .insights, .finish: nil
+        case .pond: "Watch them being read"
+        case .card: "Open a card, then close it"
+        case .sort: "Press Sort"
+        case .undo: "Press Undo"
+        case .search: "Search for something"
+        case .autoSort: "Turn on Auto-sort"
+        case .intelligence: "Turn on Apple Intelligence"
+        case .finder: "Turn on Rename in Finder"
         }
     }
 }
 
 // MARK: - TourOverlay
 
-/// The lesson over the main window: a veil, and the card at the centre
-/// until the practice folder is in play, then at the foot so the pond
-/// can be watched. Evidence: body mangle 0x100312ec0 + the metadata tree
-/// of 0x10030f4a4 —
-///   ZStack { if condition { Color.ignoresSafeArea(.all).transition(.opacity)
-///       TourCard.padding(padding).frame(width: width)
-///         .background(RoundedRectangle.fill(Color).shadow)
-///         .overlay(strokeBorder).id(tour).transition(…combined(.move)) }
-///     else if let state = folderState { VStack { Spacer; <the same card
-///       chain> } } }
-///     .animation(Animation?)
-///     .task(id: task) { … } .onChange(of: task) { … }
-/// fields (fieldmd): @Environment(AppModel), done: TourStop?, opened: Bool.
+/// The lesson overlay: a card at the foot of the window for every stop but the
+/// last, and a dimmed veil with the card centred for the finish.
+/// Evidence: body tree closure #2 (U0) — Optional<_ConditionalContent<
+/// TupleView<(veil, card.id)>, VStack<(Spacer, card.transition(move))>>>.
 struct TourOverlay: View {
     @Environment(AppModel.self) private var _model
+    // The original stores both as @LazyState (fieldmd: SwiftUI.LazyState<…>);
+    // CI Xcode 26.6 rejects @LazyState, so @State stands in (same semantics).
     @State private var __done: TourStop?
     @State private var __opened = false
 
+    /// The practice folder's live sorting state, if it's being shown.
+    /// Evidence: folderState getter 0x100312ccc reads AppModel via the
+    /// Observation registrar and calls AppModel.state(for:) (0x100312e5c).
+    private var folderState: FolderState? {
+        _model.state(for: PracticeFiles.folder(for: _model.profile))
+    }
+
     var body: some View {
         ZStack {
-            if folderState == nil {
-                Color(Studio.shadow)
-                    .ignoresSafeArea(.all, edges: .all)
-                    .transition(.opacity)
-                    .onTapGesture { }
-                TourCard(stop: _model.tour ?? .start, done: __done == _model.tour)
+            if let stop = _model.tour {
+                // The centred card with the veil shows for the finish, and
+                // whenever the practice folder isn't in play yet (the start
+                // card sits centred at 540 wide over the dimmed window —
+                // measured on the driven run's stage 08: x 243-781, y 286-501,
+                // vertically centred, 538 px wide).
+                if stop == .finish || folderState == nil {
+                    // The finish veil: 0.18 black over everything
+                    // (Color.black.opacity(0.18), double 0x3FC70A3D70A3D70A).
+                    Color.black.opacity(0.18)
+                        .ignoresSafeArea(.all, edges: .all)
+                        .transition(.opacity)
+                    card(stop, width: 540, padding: 24)
+                        .transition(.scale(scale: 0.96, anchor: .center)
+                            .combined(with: .opacity))
+                        .id(stop)
+                } else {
+                    VStack {
+                        Spacer()
+                        card(stop, width: 420, padding: 18)
+                            .animation(Studio.bloom, value: _model.tour)
+                            .id(stop)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                     .padding(20)
-                    .frame(maxWidth: 960, alignment: .center)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(Color(Studio.card))
-                            .shadow(color: Color(Studio.shadow).opacity(0.35), radius: 24, y: 10)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(Color(Studio.cardBorder), lineWidth: 1)
-                    )
-                    .id(_model.tour)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
-            } else if let state = folderState {
-                VStack {
-                    Spacer()
-                    TourCard(stop: _model.tour ?? .start, done: __done == _model.tour)
-                        .padding(20)
-                        .frame(maxWidth: 960, alignment: .center)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(Color(Studio.card))
-                                .shadow(color: Color(Studio.shadow).opacity(0.35), radius: 24, y: -8)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(Color(Studio.cardBorder), lineWidth: 1)
-                        )
-                        .id(_model.tour)
-                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
             }
         }
         .animation(Studio.bloom, value: _model.tour)
-        .task(id: cardTask) {
-            await runAutomation()
-        }
-        .onChange(of: _model.tour) { _, new in
-            guard let stop = new else { return }
-            if !__opened {
-                __opened = true
-                return
+        .task(id: _model.tour) { await run(stop: _model.tour) }
+        .onChange(of: __done) { _, done in
+            // A finished step ticks itself and the lesson moves on
+            // (closures #9/#13 are (Int, Int) onChange handlers on the
+            // folder counters; the same advance is driven from the task).
+            guard let done, done != .finish else { return }
+            if done == _model.tour {
+                _model.advanceTour()
             }
-            __done = stop == .finish ? nil : stop
         }
     }
 
-    /// The practice folder's state, when it's in play. Evidence: private var
-    /// folderState: FolderState? @0x100312ccc — reads the model's state for
-    /// the practice folder.
-    private var folderState: FolderState? {
-        let folder = PracticeFiles.folder(for: _model.profile)
-        let state = _model.state(for: folder)
-        if _model.folders.contains(folder) {
-            return state
+    /// The card shell: TourCard with padding, a width cap, the paper fill with
+    /// its shadow, and the hairline border.
+    /// Evidence: card 0x100313394 — IDView<ModifiedContent<×5 wrapping TourCard,
+    /// _PaddingLayout, _FrameLayout, _BackgroundModifier<ShapeView<
+    /// RoundedRectangle, Color>._ShadowEffect>, _OverlayModifier<StrokeBorder…>>,
+    /// TourStop> (outlined-copy symbol at 0x100313220).
+    private func card(_ stop: TourStop, width: CGFloat, padding: CGFloat) -> some View {
+        TourCard(stop: stop, done: __done == stop || done(stop))
+            .padding(padding)
+            .frame(width: width)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Studio.card)
+                    .shadow(color: Color.black.opacity(0.18), radius: 14, y: 5)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Studio.cardBorder, lineWidth: 1)
+            )
+    }
+
+    /// Marks a step done after a pause, then lets the model advance.
+    /// Evidence: finish(_:after:) 0x100313fac — a Double delay and an async
+    /// closure (yyYacfU0_ with 7 suspend points: the sleep + advance flow).
+    private func finish(_ stop: TourStop, after seconds: Double) async {
+        guard _model.tour == stop else { return }
+        try? await Task.sleep(for: .seconds(seconds))
+        guard !Task.isCancelled, _model.tour == stop else { return
         }
-        return nil
+        __done = stop
     }
 
-    /// The task id: the current card's own task label. Evidence: TourCard's
-    /// private `task` used as `.task(id:)`'s id in TourOverlay's body tree
-    /// (_TaskValueModifier2<String>).
-    private var cardTask: String? {
-        guard let stop = _model.tour else { return nil }
-        return TourCard(stop: stop, done: false).taskLabel
-    }
-
-    /// The lesson's own work: at the auto-sort step with the receipt landing,
-    /// watch for it to be filed, then tick the step done. Evidence:
-    /// "View.task @ Tidy/Tour.swift:" + the async closures #2/#3/#4/#5/#12 in
-    /// the body (Task machinery at 0x100314084); the feedback strings
-    /// "It's on, as you chose: …" / "It's on, and its model is downloading.
-    /// This step ticks itself once it's ready." tick their steps themselves.
-    private func runAutomation() async {
-        guard let stop = _model.tour else { return }
+    /// The watchful part of the lesson: while a step's story plays out on the
+    /// pond, the card notices and ticks the step by itself.
+    /// Evidence: body's .task (closure #12, () async -> (), 0x1003179e0) and
+    /// the (Int, Int) onChange closures on the folder counters.
+    private func run(stop: TourStop?) async {
+        guard let stop else { return }
         switch stop {
-        case .insights:
-            try? await Task.sleep(for: .seconds(1.6))
-            withAnimation(Studio.bloom) { _model.tour = .intelligence }
+        case .pond:
+            // "Watch them being read": wait for the read to finish.
+            while _model.tour == stop {
+                if let state = folderState, !state.scanning, state.total > 0 {
+                    await finish(stop, after: 1.2)
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+        case .sort:
+            // "Press Sort": the flight is the whole show — the batch lands
+            // in History when it's done.
+            while _model.tour == stop {
+                if !_model.history.isEmpty {
+                    await finish(stop, after: 2.4)
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+            }
         default:
+            break
+        }
+    }
+
+    /// Whether a step's own condition has already come true.
+    private func done(_ stop: TourStop) -> Bool {
+        switch stop {
+        case .autoSort: return _model.settings.automatic
+        default: return false
+        }
+    }
+}
+
+// MARK: - TourCard
+
+/// One lesson card: the koi header, the heading, the body copy, the step's
+/// task pill and its buttons.
+struct TourCard: View {
+    let stop: TourStop
+    let done: Bool
+    @Environment(AppModel.self) private var _model
+
+    init(stop: TourStop, done: Bool) {
+        self.stop = stop
+        self.done = done
+    }
+
+    var body: some View {
+        HStack(spacing: 9) {
+            KoiMark(width: 14, swims: !done)
+                .frame(width: 14, height: 14, alignment: .center)
+            CapsLabel(text: label, color: Color(Studio.muted))
+            Spacer()
+            if !done, stop != .finish {
+                Button(String(localized: "Skip")) {
+                    _model.tour = nil
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 12))
+                .foregroundStyle(Color(Studio.muted))
+            }
+        }
+        Text(stop.title)
+            .font(.system(size: 18, weight: .semibold))
+            .lineSpacing(22.0 / 18.0 - 1)
+            .fixedSize(horizontal: false, vertical: true)
+        if stop == .autoSort, _model.settings.automatic {
+            // The already-on feedback, shown in place of the step copy.
+            Text(
+                "It's on, as you chose: new downloads and screenshots are sorted as they arrive, "
+                    + "even with the window closed. Watch: a new receipt is landing in the practice folder."
+            )
+            .font(.system(size: 13))
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(stop.text)
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if _model.access == .unlicensed, stop == .start {
+            // Evidence: AppModel.access read at 0x10030c770; the demo notice
+            // carries its own 13pt Text block after the start copy.
+            Text("Ready for your own folders? Choose Unlock at the foot of the sidebar and paste the licence key from your receipt email.")
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if stop == .intelligence, _model.aiStatus == .preparing {
+            Text("It's on, and its model is downloading. This step ticks itself once it's ready.")
+                .font(.system(size: 12.5))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if stop == .finder {
+            FinderSteps()
+                .padding(.top, 12)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if let task {
+            Text(task)
+                .font(.system(size: 12.5, weight: .medium))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        buttons
+    }
+
+    /// "LESSON · 3 OF 10" — the header cap.
+    /// Evidence: CapsLabel consumes the raw case name uppercased
+    /// (CapsLabel.text.localized.uppercased); the header shows the step's
+    /// position among the tour's stops (AppModel.tourStops).
+    private var label: String {
+        let stops = _model.tourStops.isEmpty ? TourStop.allCases : _model.tourStops
+        let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
+        return "Lesson · \(index) of \(max(stops.count - 1, 1))"
+    }
+
+    /// The state-aware task line (some steps change their task once done).
+    /// Evidence: private task getter 0x10030df58 — reads the model first, then
+    /// returns the same strings as TourStop.task, with autoSort switching to
+    /// "Watch the receipt being sorted" once automatic sorting is on.
+    private var task: String? {
+        if stop == .autoSort, _model.settings.automatic {
+            return "Watch the receipt being sorted".localized
+        }
+        return stop.task?.localized
+    }
+
+    /// The pill row at the foot of the card.
+    /// Evidence: buttons getter 0x10030e76c — three ViewBuilder branches:
+    ///   1. (button, Spacer, disabled, disabled) — the finish row;
+    ///   2. (taskButton?, Spacer, keyboardShortcut button) — steps with a task;
+    ///   3. (button, Spacer, button?, button?, button) — the start row.
+    /// PillButtonStyle witnesses at 0x10030eeac/0x10030f6b8/0x10030fc18/0x10030fe7c;
+    /// PracticeFiles.folder(for:) at 0x10030f550/0x10030fcf4; strings
+    /// "Remove Practice Folder" (0x10030fb50) and "Keep It and Finish"
+    /// (0x10030fdb4); "Make Practice Files" rides the start branch.
+    @ViewBuilder private var buttons: some View {
+        if stop == .finish {
+            HStack {
+                Button("Remove Practice Folder") { removePracticeFolder() }
+                    .buttonStyle(PillButtonStyle())
+                    .disabled(!practiceExists)
+                Spacer()
+                Button("Keep It and Finish") { _model.tour = nil }
+                    .buttonStyle(PillButtonStyle(prominent: true))
+                    .disabled(!practiceExists)
+                Button(String(localized: "Back")) { _model.advanceTour(-1) }
+                    .buttonStyle(PillButtonStyle())
+                    .disabled(true)
+            }
+        } else if stop == .start {
+            HStack {
+                Button("Make Practice Files") { makePracticeFiles() }
+                    .buttonStyle(PillButtonStyle(prominent: true))
+                Spacer()
+                if let task {
+                    Button(task) { performTask() }
+                        .buttonStyle(PillButtonStyle())
+                }
+                if _model.folders.isEmpty {
+                    Button(String(localized: "Choose Folders")) { _model.tour = nil }
+                        .buttonStyle(PillButtonStyle())
+                }
+                Button(String(localized: "Skip the lesson")) { _model.tour = nil }
+                    .buttonStyle(PillButtonStyle())
+            }
+        } else {
+            HStack {
+                if let task {
+                    Button(task) { performTask() }
+                        .buttonStyle(PillButtonStyle(prominent: !done))
+                }
+                Spacer()
+                Button(done ? String(localized: "Next") : String(localized: "Continue")) {
+                    _model.advanceTour()
+                }
+                .buttonStyle(PillButtonStyle(prominent: true))
+                .keyboardShortcut(.return)
+            }
+        }
+    }
+
+    /// Whether the practice folder is there to keep or remove.
+    private var practiceExists: Bool {
+        FileManager.default.fileExists(atPath: PracticeFiles.folder(for: _model.profile).path)
+    }
+
+    /// Makes the ten messy files for the lesson, brings the folder into the
+    /// model, and lets the pond take over. Evidence: the start branch's
+    /// async closure (TourOverlay body closure #2) calls
+    /// PracticeFiles.folder(for:) at 0x10030f550 and AppModel's own
+    /// startPractice drives the make + scan before the lesson moves on.
+    private func makePracticeFiles() {
+        Task {
+            await _model.startPractice()
+            _model.advanceTour()
+        }
+    }
+
+    /// Takes the practice folder away again.
+    private func removePracticeFolder() {
+        _model.endPractice()
+        try? FileManager.default.removeItem(at: PracticeFiles.folder(for: _model.profile))
+    }
+
+    /// Performs the step's own action: the pill's title says what happens.
+    private func performTask() {
+        switch stop {
+        case .pond, .card, .sort, .undo, .search, .insights:
+            _model.advanceTour()
+        case .autoSort:
+            _model.settings.automatic = true
+        case .intelligence:
+            _model.settings.useAppleIntelligence = true
+        case .finder:
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/PreferencePanes/Extensions.prefPane"))
+        case .start, .finish:
             break
         }
     }
 }
 
-// MARK: - The koi mark
+// MARK: - KoiMark
 
-/// The little koi that swims beside the lesson's label (and in the menus).
-/// Evidence: fields width/swims + @Environment colorScheme/reduceMotion;
-/// static trimmed(dark:) -> CGImageRef? caches into `cut: [Bool: CGImageRef]`
-/// through PondArt.keep; the frames come from PondArt.koiFrames(look:dark:count:).
+/// The little koi that swims beside the lesson label.
+/// Evidence: fieldmd width/swims/_scheme/_reduceMotion/_animationsOff/__bob;
+/// static cut: [Bool: CGImage] and trimmed(dark:) (0x10031c128) calling
+/// PondArt.keep(_:_) with a koiFrames generator; body = Image(decorative:)
+/// .aspectRatio(1).frame(width:height:).shadow(...).rotationEffect(...).offset(...)
+/// (outlined-copy 0x100318850).
 struct KoiMark: View {
     let width: CGFloat
     let swims: Bool
+    @Environment(\.colorScheme) private var _scheme
+    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
+    @Environment(\.accessibilityAnimatedImages) private var _animationsOff
+    @State private var __bob = false
+
     init(width: CGFloat, swims: Bool) {
         self.width = width
         self.swims = swims
     }
 
-    @Environment(\.colorScheme) private var _scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var __phase = 0.0
+    /// The trimmed koi, cached by appearance.
+    /// Evidence: static cut: [Bool : CGImage] (fieldmd) — keyed by dark;
+    /// trimmed(dark:) 0x10031c128 consults it before generating via PondArt.
+    private nonisolated(unsafe) static let cut = LockedCut()
+
+    private final class LockedCut: @unchecked Sendable {
+        private var store: [Bool: CGImage] = [:]
+        private let lock = NSLock()
+
+        func get(_ dark: Bool) -> CGImage? {
+            lock.lock(); defer { lock.unlock() }
+            return store[dark]
+        }
+
+        func set(_ dark: Bool, _ image: CGImage) {
+            lock.lock(); defer { lock.unlock() }
+            store[dark] = image
+        }
+    }
+
+    static func trimmed(dark: Bool) -> CGImage? {
+        if let held = cut.get(dark) {
+            return held
+        }
+        guard let frame = PondArt.koiFrames(look: .ogon, dark: dark, count: 1).first else {
+            return nil
+        }
+        cut.set(dark, frame)
+        return frame
+    }
 
     var body: some View {
         Group {
-            if let image = KoiMark.trimmed(dark: _scheme == .dark) {
-                Image(nsImage: NSImage(cgImage: image, size: .zero))
+            if let koi = Self.trimmed(dark: _scheme == .dark) {
+                Image(decorative: koi)
                     .resizable()
-                    .interpolation(.high)
+                    .aspectRatio(1, contentMode: .fit)
             } else {
-                Circle()
-                    .fill(Color(Studio.vermilion))
+                Circle().fill(Color(Studio.accent).opacity(0.35))
             }
         }
-        .frame(width: width, height: width * 22 / 18)
+        .frame(width: width, height: width, alignment: .center)
+        .shadow(color: Color.black.opacity(0.22), radius: 1.5, x: 0, y: 1.5)
+        .rotationEffect(.degrees(swims && !_reduceMotion && !_animationsOff ? (__bob ? 5 : -5) : 0))
+        .offset(x: swims && !_reduceMotion && !_animationsOff ? (__bob ? 1.5 : -1.5) : 0,
+                y: swims && !_reduceMotion && !_animationsOff ? (__bob ? -1.5 : 1.5) : 0)
         .onAppear {
-            guard swims, !reduceMotion else { return }
-            withAnimation(.linear(duration: 0.8).repeatForever(autoreverses: false)) {
-                __phase = 1
-            }
-        }
-    }
-
-    /// The trimmed koi, cut to its ink and kept by dark/light.
-    /// Evidence: static var cut: [Bool: CGImageRef] (fieldmd "cut"); the
-    /// specialisation `trimmed(dark:)` @0x10031c128 walks PondArt.keep and a
-    /// _NativeDictionary.setValue(forKey:isUnique:) into `cut`.
-    static var cut: [Bool: CGImageRef] = [:]
-    static func trimmed(dark: Bool) -> CGImageRef? {
-        if let kept = cut[dark] { return kept }
-        guard let frames = PondArt.koiFrames(look: .ogon, dark: dark, count: 1),
-              let frame = frames.first else { return nil }
-        let trimmed = trim(frame)
-        cut[dark] = trimmed
-        return trimmed
-    }
-
-    /// Trims the transparent margin off the koi, so it sits snugly.
-    private static func trim(_ image: CGImageRef) -> CGImageRef {
-        let width = image.width, height = image.height
-        guard width > 1, height > 1 else { return image }
-        let bytesPerRow = width * 4
-        var pixels = [UInt8](repeating: 0, count: bytesPerRow * height)
-        guard let context = CGContext(data: &pixels, width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: bytesPerRow,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return image }
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        var minX = width, minY = height, maxX = 0, maxY = 0
-        for y in 0..<height {
-            for x in 0..<width {
-                let a = pixels[y * bytesPerRow + x * 4 + 3]
-                if a > 8 {
-                    if x < minX { minX = x }
-                    if x > maxX { maxX = x }
-                    if y < minY { minY = y }
-                    if y > maxY { maxY = y }
-                }
-            }
-        }
-        guard maxX >= minX, maxY >= minY else { return image }
-        let rect = CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
-        return image.cropping(to: rect) ?? image
-    }
-}
-
-// MARK: - The steps' little pictures
-
-/// The numbered lines some steps show. Evidence: fieldmd steps: [String];
-/// body = ForEach<[(offset: Int, element: String)], Int, HStack<(…background(…),
-/// Text.fixedSize)>> — each step a circled number with its line.
-struct NumberedSteps: View {
-    let steps: [String]
-    init(steps: [String]) {
-        self.steps = steps
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .top, spacing: 8) {
-                    Text(verbatim: "\(index + 1).")
-                        .font(.system(size: 11 * Studio.textScale, weight: .medium))
-                        .foregroundStyle(Color(Studio.accent))
-                        .frame(width: 18, alignment: .leading)
-                    Text(step.localized)
-                        .font(.system(size: 11 * Studio.textScale))
-                        .foregroundStyle(Color(Studio.muted))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+                __bob = true
             }
         }
     }
 }
 
-/// The Finder's steps: how to switch the Finder extension on.
-/// Evidence: FinderSteps in the TourCard body mangle (the finder stop's
-/// content, padded); the three instruction strings at 0x1006c9d00-0x1006c9d70.
-struct FinderSteps: View {
-    var body: some View {
-        NumberedSteps(steps: [
-            "Press Turn On…, and System Settings opens.",
-            "Under Extensions, click \u{24D8} beside File Florist.",
-            "Switch on its Finder extension, then open a new Finder window.",
-        ])
-    }
-}
-
-// MARK: - The tour stop mark
-
-// (extension in Tidy):SwiftUI.View.tourStop(_: Tidy.TourStop,
-// arrow: SwiftUI.Edge, when: Swift.Bool) -> some — used by the Sidebar foot
-// (AutoSortSwitch carries it), and TourMark/KoiMark (TidyApp.o pool).
+// MARK: - The tour stop marker
 
 /// The little mark that flags a spot on the tour.
-/// Evidence: Tidy.TourMark (TidyApp.o pool, file-private) — the callout dot.
+/// Evidence: Tidy.TourMark (fieldmd: stop, marked, _model).
 struct TourMark: View {
-    let arrow: Edge
+    let stop: TourStop
+    let marked: Bool
+    @Environment(AppModel.self) private var _model
+
+    init(stop: TourStop, marked: Bool) {
+        self.stop = stop
+        self.marked = marked
+    }
 
     var body: some View {
         Circle()
-            .fill(Studio.accent)
+            .fill(Color(Studio.accent))
             .frame(width: 8, height: 8)
-            .overlay(Circle().strokeBorder(Studio.card, lineWidth: 2))
+            .overlay(Circle().strokeBorder(Color(Studio.card), lineWidth: 2))
     }
 }
 
 extension View {
     /// Flags this view as a stop on the first-run tour: while the tour is at
-    /// `stop` (and `when` holds), the view wears the mark with its arrow.
-    /// Evidence: tourStop(_:arrow:when:) -> some.
+    /// `stop` (and `when` holds), the view wears the mark on its `arrow` edge.
+    /// Evidence: (extension in Tidy).SwiftUI.View.tourStop(_: Tidy.TourStop,
+    /// arrow: SwiftUI.Edge, when: Swift.Bool) -> some.
     func tourStop(_ stop: TourStop, arrow: Edge, when: Bool = true) -> some View {
         modifier(TourStopModifier(stop: stop, arrow: arrow, visible: when))
     }
@@ -598,11 +601,11 @@ private struct TourStopModifier: ViewModifier {
         content
             .overlay(alignment: alignment) {
                 if _model.tour == stop && visible {
-                    TourMark(arrow: arrow)
+                    TourMark(stop: stop, marked: true)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .animation(Studio.bloom, value: _model.tour)
+            .animation(Studio.bloom, value: _model.wrappedValue.tour)
     }
 
     private var alignment: Alignment {

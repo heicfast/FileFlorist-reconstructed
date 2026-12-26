@@ -143,8 +143,26 @@ public class NSColor {
     public static let systemBlue = NSColor()
     public static let controlAccentColor = NSColor()
     public init() {}
+    /// The dynamic colour the app's palette is built from.
+    public init(name: String?, dynamicProvider: @escaping (NSAppearance) -> NSColor) {}
+    /// Direct component init (the palette's hex unpacking target).
+    public init(srgbRed: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
+    public init(calibratedWhite: CGFloat, alpha: CGFloat) {}
+    public init(white: CGFloat, alpha: CGFloat) {}
     public func setFill() {}
     public func setStroke() {}
+}
+public class NSAppearance {
+    public init() {}
+    public func bestMatch(from names: [NSAppearance.Name]) -> NSAppearance.Name? { nil }
+}
+extension NSAppearance {
+    public struct Name: Hashable, Sendable {
+        public let raw: String
+        public init(_ raw: String) { self.raw = raw }
+        public static var aqua: NSAppearance.Name { NSAppearance.Name("aqua") }
+        public static var darkAqua: NSAppearance.Name { NSAppearance.Name("darkAqua") }
+    }
 }
 public struct NSSize { public var width: CGFloat, height: CGFloat; public init(width: CGFloat, height: CGFloat) { self.width = width; self.height = height } }
 public struct NSRect { public var origin: CGPoint, size: NSSize; public init(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) { origin = CGPoint(x: x, y: y); size = NSSize(width: width, height: height) } }
@@ -160,4 +178,22 @@ public class NSBezierPath {
     public func move(to point: CGPoint) {}
     public func line(to point: CGPoint) {}
     public func close() {}
+}
+
+// Added session 20: attributed practice text.
+extension NSAttributedString.Key {
+    public static var font: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSFont") }
+}
+
+/// A font, for NSAttributedString keys. macOS shape.
+public class NSFont: Sendable {
+    public static func systemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
+    public static func boldSystemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
+    public let pointSize: CGFloat = 0
+    private init() {}
+}
+
+extension NSPanel: Equatable, Hashable {
+    public static func == (lhs: NSPanel, rhs: NSPanel) -> Bool { lhs === rhs }
+    public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self).hashValue) }
 }

@@ -33,7 +33,7 @@ def load(path):
             if segname == "__TEXT":
                 segs.append(("__TEXT", vmaddr, vmsize, fileoff, filesize))
         elif cmd == LC_SYMTAB:
-            symoff, nsyms, stroff, strsize = struct.unpack_from("<IIII", data, off+4)
+            symoff, nsyms, stroff, strsize = struct.unpack_from("<IIII", data, off+8)
         off += cmdsize
     return data, segs
 
