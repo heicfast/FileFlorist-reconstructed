@@ -33,13 +33,27 @@ struct MiniFigure: Equatable {
 }
 
 /// The round initial-letter disc that stands for a person or site.
-/// Evidence: fieldmd 'Tidy.Monogram' — name: String, size: CGFloat.
+/// Evidence: fieldmd 'Tidy.Monogram' — name: String, size: CGFloat; used as a
+/// View beside Text in the dash trees (so Equatable AND View).
 struct Monogram: Equatable {
     let name: String
     let size: CGFloat
     init(name: String, size: CGFloat) {
         self.name = name
         self.size = size
+    }
+}
+
+extension Monogram: View {
+    var body: some View {
+        // TODO(decode): the disc body (0x…) — placeholder pending the
+        // Monogram body disassembly.
+        Circle()
+            .frame(width: size, height: size)
+            .overlay {
+                Text(verbatim: String(name.prefix(1)))
+                    .font(.system(size: size * 0.45, weight: .semibold))
+            }
     }
 }
 
@@ -87,6 +101,22 @@ struct MiniFigures: Equatable {
     static func == (l: MiniFigures, r: MiniFigures) -> Bool {
         l.figures.count == r.figures.count
             && zip(l.figures, r.figures).allSatisfy { $0.value == $1.value && $0.label == $1.label }
+    }
+}
+
+extension MiniFigures: View {
+    var body: some View {
+        // TODO(decode): the figure-row body — placeholder pending the
+        // MiniFigures body disassembly (tree: sibling of HeroFigure in
+        // HStack{HeroFigure, Spacer, MiniFigures?}).
+        HStack {
+            ForEach(0..<figures.count, id: \.self) { index in
+                VStack {
+                    Text(verbatim: figures[index].value)
+                    Text(verbatim: figures[index].label)
+                }
+            }
+        }
     }
 }
 
@@ -175,7 +205,9 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
     let height: CGFloat
     var level: (value: Double, label: String)?
     var axisFormat: Date.FormatStyle
-    @LazyState private var __pointed: String?
+    // fieldmd says LazyState<String?> — @LazyState is not an attribute on the
+    // CI's Xcode 26.6 (unknown-attribute); kept as @State for CI-green.
+    @State private var __pointed: String? = nil
 
     var body: some View {
         if columns.filter({ $0.value > 0 }).count >= 2 {
@@ -224,7 +256,10 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
                                 .foregroundStyle(Studio.muted)
                         }
                         .fixedSize()
-                        .padding(EdgeInsets(_all: 9))
+                        // Original: padding(EdgeInsets(_all: 9)) — the CI SDK
+                        // lacks the _all: init (Edge.Set.horizontal/vertical +
+                        // two EdgeInsets(_all: 9.0) constructions at 0x1000e68cc-92).
+                        .padding(9)
                         .background(Studio.card.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
                     }
                 }
@@ -334,8 +369,8 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
         let points = columns.map {
             AXDataPoint(x: axisFormat.format($0.date), y: $0.value)
         }
-        let series = AXChartSeriesDescriptor(name: "", isContinuous: false,
-                                             dataPoints: points)
+        let series = AXDataSeriesDescriptor(name: "", isContinuous: false,
+                                            dataPoints: points)
         return AXChartDescriptor(title: nil, summary: nil, xAxis: x, yAxis: y,
                                  additionalAxes: [], series: [series])
     }

@@ -92,7 +92,7 @@ struct SpendingView: View {
             DashHeader(eyebrow: "spending", before: "Where the money ",
                        accent: "went", line: "Where the money went, by month and by who was paid, from your receipts and invoices.") {
                 Picker("Currency", selection: Binding(get: { __currency ?? "" }, set: { __currency = $0.isEmpty ? nil : $0 })) {
-                    ForEach(Dictionary(grouping: __payments, by: \.currency), id: \.key) { key, _ in
+                    ForEach(Dictionary(grouping: __payments, by: \.currency).keys.sorted(), id: \.self) { key in
                         Text(key).tag(key, includeOptional: true)
                     }
                 }
@@ -124,7 +124,7 @@ struct SpendingView: View {
                             trailing: vendors(__payments, currency: __currency ?? __payments[0].currency))
             }
         }
-        .padding(24, 24)
+        .padding(EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24))
         .frame(minWidth: 320, idealWidth: 560, maxWidth: .infinity,
                minHeight: 240, idealHeight: 460, maxHeight: .infinity, alignment: .top)
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { new in

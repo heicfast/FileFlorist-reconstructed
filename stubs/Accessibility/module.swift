@@ -12,7 +12,7 @@ public class AXChartDescriptor {
                 xAxis: AXDataAxisDescriptor?,
                 yAxis: AXNumericDataAxisDescriptor?,
                 additionalAxes: [AXDataAxisDescriptor],
-                series: [AXChartSeriesDescriptor]) { fatalError() }
+                series: [AXDataSeriesDescriptor]) { fatalError() }
 }
 
 public class AXDataAxisDescriptor { }
@@ -35,5 +35,9 @@ public class AXDataPoint {
 }
 
 public class AXChartSeriesDescriptor {
+    public init(name: String, isContinuous: Bool, dataPoints: [AXDataPoint]) { fatalError() }
+}
+
+public class AXDataSeriesDescriptor {
     public init(name: String, isContinuous: Bool, dataPoints: [AXDataPoint]) { fatalError() }
 }

@@ -323,7 +323,7 @@ enum Motion: String, CaseIterable {
 /// Never>]], failed: Set<URL>, movedFrom: [URL: URL], baked: [String: CGImage],
 /// plain: Set<URL>, baking: DispatchQueue; API: tile(for:dark:) async ->
 /// CGImage? and thumbnail(for:) async -> NSImage? (Tidy/SpendingView.swift).
-final class Thumbnails: Equatable {
+final class Thumbnails {
     private let lock = NSLock()
     private var images: [URL: NSImage] = [:]
     private var waiting: [URL: [CheckedContinuation<NSImage?, Never>]] = [:]
@@ -334,7 +334,6 @@ final class Thumbnails: Equatable {
     private let baking = DispatchQueue(label: "tidy.thumbnails")
 
     static let shared = Thumbnails()
-    static func == (l: Thumbnails, r: Thumbnails) { l === r }
 
     // MARK: - lock-scoped sync helpers (the original's yyXEfU_ closures)
     // Evidence: thumbnail(for:) TY0 (0x1002da4bc) locks ONCE around the

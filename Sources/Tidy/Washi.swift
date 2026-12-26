@@ -30,7 +30,7 @@ struct SakuraBranch: View {
 
     @Environment(\.season) private var _season
     @Environment(\.colorScheme) private var _colorScheme
-    @Environment(\.reduceMotion) private var _reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
     @Environment(\.animationsOff) private var _animationsOff
     @Environment(\.controlActiveState) private var _activeState
 
@@ -98,7 +98,7 @@ final class BranchView: NSView {
     }
 
     /// Draws the branch into the canvas layer via a GraphicsContext.
-    private func build() {
+    func build() {
         canvas.sublayers?.forEach { $0.removeFromSuperlayer() }
         limbLayers.removeAll()
         let size = bounds.size
@@ -109,7 +109,7 @@ final class BranchView: NSView {
         canvas.addSublayer(content)
         limbLayers = [content]
         ImageRenderer(size: size, scale: 2) { context in
-            drawBranch(in: context, size: size)
+            self.drawBranch(in: context, size: size)
         }.render(into: content)
         if moving {
             clock.run(true, tick: { [weak self] in self?.blow() })
@@ -123,14 +123,14 @@ final class BranchView: NSView {
         lastGust = gust
         CATransaction.begin()
         CATransaction.setAnimationDuration(2.4)
-        let swayAngle = CGFloat(gust - 3) * 0.006 + CGFloat(sway) * 0.002
+        let swayAngle = CGFloat(gust - 3) * 0.006
         limbLayers.first?.setAffineTransform(CGAffineTransform(rotationAngle: swayAngle))
         CATransaction.commit()
     }
 
     /// The pencil work itself — limbs first (variable-width strokes), then
     /// the season's dressing: buds in winter, blossoms in spring.
-    private func drawBranch(in context: GraphicsContext, size: CGSize) {
+    private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
         let scale = min(size.width, size.height)
         for side in [CGFloat(-1), CGFloat(1)] {
             var points: [CGPoint] = []
@@ -149,7 +149,6 @@ final class BranchView: NSView {
         }
         for (index, bud) in SakuraBranch.buds.enumerated() {
             let point = CGPoint(x: bud.x * size.width, y: bud.y * size.height)
-            context.saveGState()
             context.translateBy(x: point.x, y: point.y)
             if season == .spring {
                 SakuraBranch.drawBlossom(radius: scale * 0.024,
@@ -162,7 +161,7 @@ final class BranchView: NSView {
                                      dark: dark,
                                      season: season)
             }
-            context.restoreGState()
+            context.translateBy(x: -point.x, y: -point.y)
         }
     }
 }
@@ -237,7 +236,7 @@ extension SakuraBranch {
             let width = from + (to - from) * fraction
             var line = Path()
             line.move(to: points[index - 1])
-            line.line(to: points[index])
+            line.addLine(to: points[index])
             path.addPath(line.strokedPath(StrokeStyle(lineWidth: max(width, 0.5),
                                                       lineCap: .round)))
         }
@@ -259,7 +258,7 @@ extension SakuraBranch {
     }
 
     /// Draws one bud — a tight oval with a calyx, tinted by season.
-    static func drawBud(turn: Double, in context: GraphicsContext, dark: Bool, season: Season) {
+    static func drawBud(turn: Double, in context: inout GraphicsContext, dark: Bool, season: Season) {
         let budColor: Color = season == .winter
             ? Color(light: 0x8A5A22, dark: 0xB27A2C)
             : (dark ? Studio.petalTip : Studio.petalBase)
@@ -271,15 +270,15 @@ extension SakuraBranch {
     }
 
     /// Draws one five-petal blossom.
-    static func drawBlossom(radius: CGFloat, turn: Double, in context: GraphicsContext, dark: Bool) {
+    static func drawBlossom(radius: CGFloat, turn: Double, in context: inout GraphicsContext, dark: Bool) {
         context.rotate(by: Angle(radians: turn))
         for petal in 0..<5 {
-            context.saveGState()
-            context.rotate(by: Angle(radians: Double(petal) * 2 * Double.pi / 5))
+            let petalTurn = Angle(radians: Double(petal) * 2 * Double.pi / 5)
+            context.rotate(by: petalTurn)
             context.fill(Path(ellipseIn: CGRect(x: -radius * 0.4, y: -radius * 1.1,
                                                  width: radius * 0.8, height: radius * 1.6)),
                          with: .color(Color(light: 0xEED39A, dark: 0xE9C27A)))
-            context.restoreGState()
+            context.rotate(by: -petalTurn)
         }
         context.fill(Path(ellipseIn: CGRect(x: -radius * 0.16, y: -radius * 0.16,
                                             width: radius * 0.32, height: radius * 0.32)),
@@ -291,7 +290,7 @@ extension SakuraBranch {
 private struct ImageRenderer {
     let size: CGSize
     let scale: CGFloat
-    let draw: (GraphicsContext) -> Void
+    let draw: (inout GraphicsContext) -> Void
     func render(into layer: CALayer) {
         let host = BranchDrawHost(size: size, scale: scale, draw: draw)
         layer.contents = host.makeImage()
@@ -304,8 +303,8 @@ private struct ImageRenderer {
 private final class BranchDrawHost {
     let size: CGSize
     let scale: CGFloat
-    let draw: (GraphicsContext) -> Void
-    init(size: CGSize, scale: CGFloat, draw: @escaping (GraphicsContext) -> Void) {
+    let draw: (inout GraphicsContext) -> Void
+    init(size: CGSize, scale: CGFloat, draw: @escaping (inout GraphicsContext) -> Void) {
         self.size = size
         self.scale = scale
         self.draw = draw
@@ -321,10 +320,10 @@ private final class BranchDrawHost {
 private struct BranchDrawView: View {
     let size: CGSize
     let scale: CGFloat
-    let draw: (GraphicsContext) -> Void
+    let draw: (inout GraphicsContext) -> Void
     var body: some View {
         Canvas { context, _ in
-            draw(context)
+            draw(&context)
         }
         .frame(width: size.width, height: size.height)
     }
