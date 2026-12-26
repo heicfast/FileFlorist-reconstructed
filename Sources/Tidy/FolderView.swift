@@ -31,7 +31,18 @@ struct FolderView: View {
     /// (fieldmd 3174B0A1…); private view `notices` (0x10011557c) — the Apple
     /// Intelligence status lines; header strings decoded at 0x10011b08c+.
     var body: some View {
+        // Evidence: the canvas tree (StudioCanvas metadata mangle) —
+        // GeometryReader{ ZStack{ SakuraBranch.frame.flexFrame.ignoresSafeArea,
+        // DriftingPetals?, scroll-positioned board, FlightLayer, PetalShower?,
+        // GroupPanel? } } over the paper: the branch is the page's own layer
+        // (the brown limbs behind the cards in the driven screenshots).
         StudioCanvas()
+        GeometryReader { _ in
+            SakuraBranch(sway: swaying)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea(.all, edges: .all)
+            DriftingPetals()
+        }
         header
             .ignoresSafeArea(edges: .top)
         notices
@@ -41,9 +52,16 @@ struct FolderView: View {
                 .environment(\.textSize, _model.textSize)
         }
         FlightLayer(deck: _model.deck(for: folder))
+        // The petal spill over the pond when files fly to their folders.
+        // Evidence: PetalShower(trigger:style:count:) with Style.spill —
+        // "shower"/"burst"/"spill" raw values from fieldmd.
+        PetalShower(trigger: _model.states[folder]?.done ?? 0, style: .spill, count: 36)
         footer
             .ignoresSafeArea(edges: .bottom)
     }
+
+    /// The branch's sway key: which gust is blowing (the clock ticks this).
+    private var swaying: Int { 0 }
 
     /// What the folder is doing right now, over the pond.
     private var header: some View {

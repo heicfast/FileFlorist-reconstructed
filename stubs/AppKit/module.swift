@@ -197,3 +197,7 @@ extension NSPanel: Equatable, Hashable {
     public static func == (lhs: NSPanel, rhs: NSPanel) -> Bool { lhs === rhs }
     public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self).hashValue) }
 }
+
+/// SwiftUI's dynamic colour adoption: NSColor participates as a ShapeStyle
+/// (how the real macOS SwiftUI bridges dynamic AppKit colours).
+extension NSColor: ShapeStyle {}

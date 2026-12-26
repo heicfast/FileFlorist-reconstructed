@@ -34,13 +34,19 @@ import UniformTypeIdentifiers
 /// A colour that flips its ink with the window's look.
 extension Color {
     init(light: UInt32, dark: UInt32) {
+        // The closure split into a named helper so no single expression
+        // overloads the checker (MainView DropHint precedent; same code).
         self.init(NSColor(name: nil, dynamicProvider: { look in
-            let hex = look.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-            return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
-                           green: CGFloat((hex >> 8) & 0xFF) / 255,
-                           blue: CGFloat(hex & 0xFF) / 255,
-                           alpha: 1)
+            Color.palette(hex: look.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light)
         }))
+    }
+
+    /// The one-line hex unpacker the palette builds on.
+    private static func palette(hex: UInt32) -> NSColor {
+        NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: 1)
     }
 }
 

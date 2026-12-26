@@ -174,7 +174,7 @@ public struct Spacer: View {
     public var body: EmptyView { EmptyView() }
 }
 public struct GeometryReader<Content: View>: View {
-    public init(content: @escaping (GeometryProxy) -> Content) {}
+    public init(@ViewBuilder content: @escaping (GeometryProxy) -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
 public struct GeometryProxy {
@@ -240,7 +240,6 @@ public struct Color: Hashable, Sendable {
     public init(_ colorSpace: Color.RGBColorSpace = .sRGB, red: Double, green: Double, blue: Double, opacity: Double = 1) {}
     public init(hue: Double, saturation: Double, brightness: Double, opacity: Double = 1) {}
     public init(_ name: String, bundle: Bundle? = nil) {}
-    public init(nsColor: NSColor) {}
     /// macOS 26 SDK accepts any ShapeStyle (Color is one) — keeps
     /// `Color(Studio.x)` call sites compiling like the real SDK does.
     public init(_ style: some ShapeStyle) {}
@@ -265,10 +264,8 @@ public struct Color: Hashable, Sendable {
     public static let secondary = Color()
     public static let accentColor = Color()
     public func opacity(_ opacity: Double) -> Color { self }
-    public static func color(nsColor: NSColor) -> Color { Color() }
 }
 
-public typealias NSColor = Int // stub-level alias so Color(nsColor:) typechecks
 
 public struct Font: Hashable, Sendable {
     public static let largeTitle = Font()

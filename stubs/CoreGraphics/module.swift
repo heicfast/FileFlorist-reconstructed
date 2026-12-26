@@ -13,6 +13,7 @@ public typealias CFMutableData = NSMutableData
 
 public class CGImage {
     public var width: Int { fatalError() }
+    public var dataProvider: CGDataProvider? { nil }
     public var height: Int { fatalError() }
     public var bitsPerComponent: Int { fatalError() }
     public var bitsPerPixel: Int { fatalError() }
@@ -146,3 +147,10 @@ public class CFNotificationCenter {
 public func CFNotificationCenterGetDarwinNotifyCenter() -> CFNotificationCenter { CFNotificationCenter() }
 public func CFNotificationCenterPostNotification(_ center: CFNotificationCenter, _ name: CFNotificationName,
                                                  _ object: Any?, _ userInfo: Any?, _ deliverImmediately: Bool) {}
+
+public class CGDataProvider {
+    public var data: CFDataAlias? { nil }
+}
+/// CFData for the provider's bytes.
+public typealias CFDataAlias = Data
+public func CFDataGetBytePtr(_ data: CFDataAlias) -> UnsafePointer<UInt8>? { nil }
