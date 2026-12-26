@@ -215,7 +215,7 @@ struct TourOverlay: View {
             // folder counters; the same advance is driven from the task).
             guard let done, done != .finish else { return }
             if done == _model.tour {
-                _model.advanceTour()
+                _model.moveTour(by: 1)
             }
         }
     }
@@ -269,9 +269,10 @@ struct TourOverlay: View {
                 try? await Task.sleep(for: .milliseconds(300))
             }
         case .sort:
-            // "Press Sort": the flight is the whole show.
+            // "Press Sort": the flight is the whole show. FolderState has no
+            // sorting/sorted fields — `done` counts the files it has filed.
             while _model.tour == stop {
-                if let state = folderState, !state.sorting, !state.sorted.isEmpty {
+                if let state = folderState, !state.scanning, state.done > 0 {
                     await finish(stop, after: 2.4)
                     return
                 }
@@ -402,7 +403,7 @@ struct TourCard: View {
                 Button("Keep It and Finish") { _model.tour = nil }
                     .buttonStyle(PillButtonStyle(prominent: true))
                     .disabled(!practiceExists)
-                Button(String(localized: "Back")) { _model.advanceTour(-1) }
+                Button(String(localized: "Back")) { _model.moveTour(by: -1) }
                     .buttonStyle(PillButtonStyle())
                     .disabled(true)
             }
@@ -430,7 +431,7 @@ struct TourCard: View {
                 }
                 Spacer()
                 Button(done ? String(localized: "Next") : String(localized: "Continue")) {
-                    _model.advanceTour()
+                    _model.moveTour(by: 1)
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
                 .keyboardShortcut(.return)
@@ -443,9 +444,11 @@ struct TourCard: View {
         FileManager.default.fileExists(atPath: PracticeFiles.folder(for: _model.profile).path)
     }
 
-    /// Makes the ten messy files for the lesson.
+    /// Makes the ten messy files for the lesson, then moves the lesson on.
+    /// Evidence: AppModel.startPractice — PracticeFiles.make(in:) is async and
+    /// throwing, so it runs in its own task.
     private func makePracticeFiles() {
-        PracticeFiles.make(in: PracticeFiles.folder(for: _model.profile))
+        Task { await _model.startPractice() }
     }
 
     /// Takes the practice folder away again.
@@ -457,7 +460,7 @@ struct TourCard: View {
     private func performTask() {
         switch stop {
         case .pond, .card, .sort, .undo, .search, .insights:
-            _model.advanceTour()
+            _model.moveTour(by: 1)
         case .autoSort:
             _model.settings.automatic = true
         case .intelligence:
@@ -591,7 +594,7 @@ private struct TourStopModifier: ViewModifier {
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .animation(Studio.bloom, value: _model.wrappedValue.tour)
+            .animation(Studio.bloom, value: _model.tour)
     }
 
     private var alignment: Alignment {
