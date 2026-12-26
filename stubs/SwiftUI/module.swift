@@ -1,6 +1,7 @@
 // SwiftUI stub (local typecheck harness only — never shipped).
 // API surface guided by the original binary's demangled GOT imports plus the
 // standard SwiftUI API the reconstructed views use.
+import Accessibility
 @_exported import Foundation
 @_exported import CoreGraphics
 @_exported import CoreImage
@@ -105,9 +106,11 @@ public struct List<Content: View>: View {
     public init<Data: RandomAccessCollection, Content: View>(_ data: Data, @ViewBuilder rowContent: (Data.Element) -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
-public struct ForEach<Data: RandomAccessCollection, ID, Content: View>: View where ID: Hashable {
-    public init(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder content: (Data.Element) -> Content) {}
-    public init(_ data: Data, @ViewBuilder content: (Data.Element) -> Content) where Data.Element: Identifiable, ID == Data.Element.ID {}
+public struct ForEach<Data: RandomAccessCollection, ID, Content> where ID: Hashable {
+    public init(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder content: (Data.Element) -> Content) where Content: View {}
+    public init(_ data: Data, @ViewBuilder content: (Data.Element) -> Content) where Data.Element: Identifiable, ID == Data.Element.ID, Content: View {}
+}
+extension ForEach: View where Content: View {
     public var body: EmptyView { EmptyView() }
 }
 public struct Group<Content: View>: View {
@@ -203,6 +206,9 @@ public struct Text: View {
     public enum DateStyle { case time, date, relative, offset, timer, complete }
 }
 public struct Image: View {
+    public func imageScale(_ scale: Image.Scale) -> Image { self }
+    public enum Scale { case small, medium, large }
+
     public init(_ name: String, bundle: Bundle? = nil) {}
     public init(systemName: String) {}
     public var body: EmptyView { EmptyView() }
@@ -333,10 +339,9 @@ public enum CoordinateSpace: Hashable, Sendable {
     public struct NamedCoordinateSpace: Hashable, Sendable { public init(_ name: String) {} }
 }
 public struct EdgeInsets: Sendable {
+    public init(_all: CGFloat) {}
+    public init(top: CGFloat = 0, leading: CGFloat = 0, bottom: CGFloat = 0, trailing: CGFloat = 0) {}
     public var top: CGFloat, leading: CGFloat, bottom: CGFloat, trailing: CGFloat
-    public init(top: CGFloat, leading: CGFloat, bottom: CGFloat, trailing: CGFloat) {
-        self.top = top; self.leading = leading; self.bottom = bottom; self.trailing = trailing
-    }
     public init() { top = 0; leading = 0; bottom = 0; trailing = 0 }
 }
 public struct PinnedScrollableViews: OptionSet, Sendable {
@@ -374,6 +379,12 @@ extension LocalizedStringKey: ExpressibleByStringInterpolation {
 
 @propertyWrapper
 public struct State<Value> {
+    public init(wrappedValue value: Value) { fatalError() }
+    public var wrappedValue: Value { get { fatalError() } nonmutating set { fatalError() } }
+    public var projectedValue: Binding<Value> { fatalError() }
+}
+@propertyWrapper
+public struct LazyState<Value> {
     public init(wrappedValue value: Value) { fatalError() }
     public var wrappedValue: Value { get { fatalError() } nonmutating set { fatalError() } }
     public var projectedValue: Binding<Value> { fatalError() }
@@ -850,6 +861,11 @@ public struct Menu<Label: View, Content: View>: View {
     public init(_ titleKey: LocalizedStringKey, action: @escaping () -> Void) where Content == EmptyView {}
     public var body: EmptyView { EmptyView() }
 }
+public protocol AXChartDescriptorRepresentable {
+    func makeChartDescriptor() -> AXChartDescriptor
+    func updateChartDescriptor(_ descriptor: AXChartDescriptor)
+}
+
 public protocol ViewModifier {
     associatedtype Body: View
     func body(content: _ViewModifier_Content<Self>) -> Self.Body
@@ -991,6 +1007,7 @@ extension View {
     public func frame(minWidth: CGFloat? = nil, idealWidth: CGFloat? = nil, maxWidth: CGFloat? = nil, minHeight: CGFloat? = nil, idealHeight: CGFloat? = nil, maxHeight: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }
     public func fixedSize(horizontal: Bool = true, vertical: Bool = true) -> some View { self }
     public func padding(_ edges: Edge.Set = .all, _ length: CGFloat? = nil) -> some View { self }
+    public func padding(_ inset: EdgeInsets) -> some View { self }
     public func padding(_ length: CGFloat) -> some View { self }
     public func offset(x: CGFloat = 0, y: CGFloat = 0) -> some View { self }
     public func position(x: CGFloat = 0, y: CGFloat = 0) -> some View { self }
@@ -1013,6 +1030,8 @@ extension View {
     public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
     public func background<V: View>(_ view: V) -> some View { self }
     public func background(ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
+    public func background<S: ShapeStyle, T: Shape>(_ style: S, in shape: T, fillStyle: FillStyle = FillStyle()) -> some View { self }
+    public func accessibilityChartDescriptor<A: AXChartDescriptorRepresentable>(_ representable: A) -> some View { self }
     public func overlay<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
     public func overlay<V: View>(_ overlay: V, alignment: Alignment = .center) -> some View { self }
     public func overlay<S: Shape>(_ shape: S, fillStyle: FillStyle = FillStyle()) -> some View { self }
