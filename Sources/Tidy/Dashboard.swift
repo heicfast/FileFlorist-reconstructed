@@ -1,13 +1,10 @@
 import SwiftUI
 
-// Tidy/CommandBar.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/Dashboard.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/InsightsView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/MainView.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/Dashboard.swift — the figures, columns and small cards the dash pages
+// are made of. Evidence: FF_FIELDS (fieldmd) for every type below + the
+// OverviewView dash tree (symbolic dump line 2272):
+//   VStack{ Group{if {HStack{HeroFigure, Spacer, MiniFigures?}.frame} },
+//           Group{(Text?, ColumnChart)}.flexFrame, … }.padding.studioCard
 
 struct Batch: Equatable {
     let id: UUID
@@ -38,15 +35,17 @@ struct ColumnChart: View {
     let height: CGFloat
     var level: (value: Double, label: String)?
     var axisFormat: Date.FormatStyle
-    @State private var pointed: String?
+    @State private var __pointed: String?
 
     var body: some View { EmptyView() }
 }
 
+/// The round initial-letter disc that stands for a person or site.
+/// Evidence: fieldmd 'Tidy.Monogram' — name: String, size: CGFloat.
 struct Monogram: Equatable {
     let name: String
-    let size: String
-    init(name: String, size: String) {
+    let size: CGFloat
+    init(name: String, size: CGFloat) {
         self.name = name
         self.size = size
     }
@@ -72,14 +71,18 @@ struct RowRule: View {
     }
 }
 
-struct CardTitle: View {
+/// A dash card's heading row: caps title, an optional note underneath, and
+/// an optional trailing element on the right (the generic slot — fieldmd
+/// 'Tidy.CardTitle' has trailing: A, and the dash tree uses CardTitle<EmptyView>).
+struct CardTitle<Trailing: View>: View {
     let title: String
     let note: String?
-    let trailing: String
-    init(title: String, note: String?, trailing: String) {
+    var trailing: Trailing
+    init(title: String, note: String? = nil,
+         @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.title = title
         self.note = note
-        self.trailing = trailing
+        self.trailing = trailing()
     }
     var body: some View {
         VStack { }
