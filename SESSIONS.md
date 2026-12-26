@@ -761,3 +761,89 @@ rename `shared`) → 51920083225 (BuyChoices commas + thumbnail signature) →
 `37eec8d`: two further dispatches (51921612933, 51923284282) both CANCELLED
 by the macos-26 pool exhaustion (no code errors — the run never started).
 HEAD `37eec8d` waits for a runner; expect green or one more small batch.
+
+## Session 19 (2026-12-26, ~1.5h) — first full-green CI + the SakuraBranch discovery
+
+**CI 51942114674 (c33beb5) = FIRST FULLY GREEN RUN** — all 27 steps green
+including the licence-sim harness: both apps staged (patched pubkey + fake Dodo
+on :8765), driven through ALL 11 stages (first window → dialogs → key → unlock →
+permissions → folders → sorting → main window → browse → history → file map),
+screenshots compared, resource byte-parity audited, app bundle + DMG uploaded.
+
+**Root cause of the previous reds:** commit 13d1b59 had accidentally DELETED
+upload/FileFlorist-1.0.0.dmg (+ the Decompiler zip) while committing stray curl
+artifacts (--out.json/--out.txt); blobs were still in git history (2268d3d) and
+were restored byte-identical (c22e3ef/1310d64) in c33beb5 (parallel session pushed
+the same fix minutes before mine — I verified hashes and fast-forwarded).
+
+**Screenshot analysis (11 stages, 1024×768 both apps):**
+- stages 1-7 (onboarding): CLOSE — rms 25-32, changed 5.5-13%
+- stage 8+ (main window): rms 52, 75% changed — TWO structural findings:
+  1. Original main-window SIDEBAR is translucent system material (#dadada→#c7c6c6,
+     a wallpaper-showing NSVisualEffectView-style sidebar); ours is opaque cream.
+  2. The original folder page draws a full-window **SakuraBranch** — ours was an
+     empty stub. This is the dominant missing layer (brown limbs #977441/#8F6B3B
+     over the canvas, per the sampled pixels).
+
+**SakuraBranch decoded (the session's main deep-dive):**
+- View body 0x10033fb24: @Environment season/colorScheme/reduceMotion/
+  animationsOff/controlActiveState → BranchLayers.allowsHitTesting(false)
+  .accessibilityHidden(true) (instantiation 0x10033fd78).
+- Statics: limbs: [CGPoint] (5 array-literal chunks), buds, blossoms;
+  smooth(_:)(constants −5,4,3,10,½ @ 0x1003410e8 — Catmull-style),
+  stroke(through:from:to:) (tapering), limb(nearest:),
+  drawLimb(_:in:dark:season:stalks:), drawBud(turn:in:dark:season:),
+  drawBlossom(radius:turn:in:dark:).
+- BranchView (NSView class, file hash D60EE90E): world/canvas CALayers,
+  limbLayers: [CALayer], season, dark, moving, built: String (size key),
+  lastGust: Int?, clock: LayerClock; build() with growLimb(at:side:flutter:
+  index:draw:) recursion + GraphicsContext closures U2-U5; blow() gusts;
+  setFrameSize override. LayerClock { layer: weak CALayer?, running: Bool },
+  run(_:) @ 0x1001c37c0. BranchLayers.updateNSView 0x1001c1660: build when
+  unbuilt, clock.run(moving), blow() on gust.
+- Hosting (FolderView mangle): GeometryReader{SakuraBranch}.frame(min/ideal/max
+  W&H).flexFrame.ignoresSafeArea — fills the whole detail area.
+- **Reconstructed** in Sources/Tidy/Washi.swift (structure + all statics; the
+  exact limb point coordinates are my estimate — the true literals live in the
+  lazy-init functions, a decode for next session).
+
+**ColumnChart decoded (not yet written into sources — evidence saved here):**
+- `full` getter 0x1000e9510 builds a Charts Chart:
+  ForEach(columns) → BarMark with .clipShape(UnevenRoundedRectangle) +
+  .annotation(position: .top, alignment: .leading, spacing: 3.0) {
+    VStack{Text(describe(value))}.font(.system(size: 10.5*textScale,
+    weight: .medium)).foregroundStyle(Studio.muted).fixedSize.padding.background
+    (RoundedRectangle fill + shadow).overlay(StrokeBorderShapeView Line stroke)
+  } + .foregroundStyle(Color)
+  - level line: if let level, level.value > 0 → RuleMark(xStart: 0, xEnd: nil,
+    y: .value("Level", level.value)).foregroundStyle(Studio.muted.opacity(0.55))
+    .lineStyle(StrokeStyle(lineWidth: 1, miterLimit: 10))
+  - axes: AxisMarks(preset: .automatic, position: .trailing,
+    values: .automatic(desiredCount: 2)) { AxisGridLine().foregroundStyle(
+    Studio.cardBorder); AxisValueLabel{Text?} } (chartYAxis closure U1/U2 chain,
+    0x1000ee174; gridline color slot 0x100775cb8 = cardBorder)
+  - modifiers: .accessibilityChartDescriptor (makeChartDescriptor
+    AXChartDescriptor 0x1000e9510+SSSdcfU0), .chartYAxis, .chartXAxis,
+    .chartXSelection(value:) binding
+  - Color slots mapped: 0x100775cc8=muted, 0x100775cd0=ink,
+    0x100775cb8=cardBorder, 0x100775ca8=accent, 0x100775cb0=shadow,
+    0x100775cc0=card, 0x100775ce0=accentText, 0x100775ce8=onInk,
+    0x100775cf0=serif, 0x100775cf8=canvasBottom, 0x100775d00=canvasTop,
+    0x100775d08=slot, 0x100775d18=glow, 0x100775d20=vermilion,
+    0x100775d30=petalTip, 0x100775d38=petalBase, 0x100775d40=done
+    (CORRECTED: earlier sessions attributed cc8 to ink — it is MUTED).
+  - `sparse` getter 0x1000e9f88: Spacer + Text? + StrokeShapeView(Line, Color)
+    + HStack{ForEach(columns)} — the mini sparkline variant (Line shape is a
+    Shape with animatableData, path uses move/addLine via midY/maxX).
+- canvasTop hexes re-verified from the dynamic-provider closure 0x1002d62e0:
+  light 0xF6F2EA / dark 0x1C1A17 — our Studio palette is CORRECT; the gray
+  main-window canvas comes from the branch layer, not wrong colors.
+
+**Next session priority list:**
+1. SakuraBranch true limb/bud/blossom literals from the lazy-init functions.
+2. Write ColumnChart full/sparse bodies per the evidence above (CommandBar.swift).
+3. Sidebar translucency (system material) in the main window.
+4. HeroFigure body: Text(value).lineLimit.minimumScaleFactor.contentTransition
+   + background HStack{Image}.font.foregroundStyle(Color) … Capsule (mangle
+   line 2891); MiniFigures body per the OverviewView dash tree.
+5. The remaining thumbnail fcsel 96/180 condition + makeChartDescriptor body.
