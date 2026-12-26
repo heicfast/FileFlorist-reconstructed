@@ -421,13 +421,22 @@ extension AppModel {
     func message(_ text: String) { message = text }
 
     // Tour
-    func startTour() { tour = .start; tourStops = TourStop.allCases }
+    /// The lesson begins at the start; the numbered stops run to ten (the
+    /// finish card is the unnumbered eleventh). Evidence: the driven run's AX
+    /// label "LESSON · 1 OF 10" against the eleven fieldmd cases, and the
+    /// lessonLabel interpolation's tourStops.count (session 20 decode).
+    func startTour() {
+        tour = .start
+        tourStops = Array(TourStop.allCases.dropLast())
+    }
     func resumeTour() { if tour == nil { tour = .start } }
     func endTour() { tour = nil }
     func moveTour(by step: Int) {
-        guard let current = tour, let idx = tourStops.firstIndex(of: current) else { return }
-        let next = min(max(idx + step, 0), tourStops.count - 1)
-        tour = next == tourStops.count - 1 ? nil : tourStops[next]
+        guard let current = tour, let idx = TourStop.allCases.firstIndex(of: current) else { return }
+        let all = TourStop.allCases
+        let next = min(max(idx + step, 0), all.count - 1)
+        tour = all[next]
+        if tour == .finish && step == 0 { endTour() }
     }
     func practiseInTour() { }
     func startPractice() async { }

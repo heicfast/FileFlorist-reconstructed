@@ -13,7 +13,7 @@ import TidyCore
 // MARK: - TourStop
 
 /// The eleven stops of the first-run lesson (case order from __swift5_fieldmd).
-enum TourStop: String, CaseIterable {
+enum TourStop: Int, CaseIterable {
     case start
     case pond
     case card
@@ -99,7 +99,7 @@ struct TourCard: View {
                     KoiMark(width: 18, swims: !done)
                         .frame(width: 18, height: 22, alignment: .center)
                 }
-                CapsLabel(text: "Lesson · \(number) of \(total)", color: Color(Studio.muted))
+                CapsLabel(text: lessonLabel, color: Color(Studio.muted))
                 Spacer()
                 if stop == .start {
                     Button("Not now") {
@@ -120,11 +120,9 @@ struct TourCard: View {
             if stop == .finder {
                 FinderSteps()
                     .padding(.top, 2)
-            } else if let steps = numberedSteps {
-                if case .numbered(let items) = steps {
-                    NumberedSteps(steps: items)
-                        .padding(.top, 2)
-                }
+            } else if !steps.isEmpty {
+                NumberedSteps(steps: steps)
+                    .padding(.top, 2)
             }
             if done {
                 Image(systemName: "checkmark.circle.fill")
@@ -137,9 +135,18 @@ struct TourCard: View {
         }
     }
 
-    /// The number shown in the label ("1 of 10" at start … "10 of 10" at finder).
-    private var number: Int { min(TourStop.allCases.firstIndex(of: stop).map { $0 + 1 } ?? 1, total) }
-    private var total: Int { TourStop.allCases.count - 1 }
+    /// The label over the card. Evidence: the LocalizationValue interpolation
+    /// at 0x10030d8f0 — appendLiteral("Lesson · ") (small-string, count 10),
+    /// appendInterpolation(index + 1) with "%lld", appendLiteral(" of ")
+    /// (0x2066_6f20, count 4), appendInterpolation(tourStops.count) with
+    /// "%lld"; CapsLabel uppercases it into "LESSON · 1 OF 10".
+    private var lessonLabel: String {
+        let stops = _model.tourStops
+        if let index = stops.firstIndex(of: stop) {
+            return "Lesson · \(index + 1) of \(stops.count)"
+        }
+        return "Lesson · \(TourStop.allCases.count) of \(TourStop.allCases.count)"
+    }
 
     /// The koi swims on the card only while the step is being done.
     /// Evidence: the KoiMark branch is optional in the body mangle, and
@@ -149,17 +156,19 @@ struct TourCard: View {
     /// Numbered steps under the body for the steps that list them.
     /// Evidence: NumberedSteps(steps: [String]) in fieldmd; the conditional
     /// text/NumberedSteps branch in the body mangle.
-    private enum Steps {
-        case numbered([String])
-    }
-    private var numberedSteps: Steps? {
+    /// What this stop tells the student to do, step by step. Evidence: the
+    /// instruction strings at 0x1006c9ad0-0x1006c9b90 (intelligence) and
+    /// 0x1006c9d00-0x1006c9d70 (finder).
+    private var steps: [String] {
         switch stop {
-        case .sort:
-            return .numbered(["Read each file", "Show the plan", "Press Sort"])
-        case .undo:
-            return .numbered(["Open History", "Choose the batch", "Put everything back"])
+        case .intelligence:
+            return [
+                "Press Turn On…, and System Settings opens Apple Intelligence & Siri.",
+                "Switch on Apple Intelligence. Its model then downloads: that takes a while, and needs several gigabytes free.",
+                "No switch? Set your Mac and Siri to the same language, one Apple Intelligence supports.",
+            ]
         default:
-            return nil
+            return []
         }
     }
 
@@ -343,7 +352,7 @@ struct TourOverlay: View {
                     .onTapGesture { }
                 TourCard(stop: _model.tour ?? .start, done: __done == _model.tour)
                     .padding(20)
-                    .frame(width: 520)
+                    .frame(maxWidth: 960, alignment: .center)
                     .background(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .fill(Color(Studio.card))
@@ -360,7 +369,7 @@ struct TourOverlay: View {
                     Spacer()
                     TourCard(stop: _model.tour ?? .start, done: __done == _model.tour)
                         .padding(20)
-                        .frame(width: 520)
+                        .frame(maxWidth: 960, alignment: .center)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .fill(Color(Studio.card))
@@ -524,16 +533,13 @@ struct NumberedSteps: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .top, spacing: 8) {
-                    ZStack {
-                        Circle().fill(Color(Studio.ink).opacity(0.08))
-                        Text(verbatim: "\(index + 1)")
-                            .font(.custom("HiraginoSans-W5", fixedSize: 9 * Studio.textScale))
-                            .foregroundStyle(Color(Studio.muted))
-                    }
-                    .frame(width: 16, height: 16)
+                    Text(verbatim: "\(index + 1).")
+                        .font(.system(size: 11 * Studio.textScale, weight: .medium))
+                        .foregroundStyle(Color(Studio.accent))
+                        .frame(width: 18, alignment: .leading)
                     Text(step.localized)
-                        .font(.system(size: 11.5 * Studio.textScale))
-                        .foregroundStyle(Color(Studio.ink))
+                        .font(.system(size: 11 * Studio.textScale))
+                        .foregroundStyle(Color(Studio.muted))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -541,39 +547,16 @@ struct NumberedSteps: View {
     }
 }
 
-/// The Finder's right-click menu, drawn for the rename step.
-/// Evidence: FinderSteps in fieldmd (a struct with no stored fields — all
-/// its drawing is in its body), referenced from TourCard's tree with
-/// `.padding` on the finder stop.
+/// The Finder's steps: how to switch the Finder extension on.
+/// Evidence: FinderSteps in the TourCard body mangle (the finder stop's
+/// content, padded); the three instruction strings at 0x1006c9d00-0x1006c9d70.
 struct FinderSteps: View {
     var body: some View {
-        HStack(spacing: 0) {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color(Studio.card).opacity(0.7))
-                .overlay(
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text("Rename").font(.system(size: 10.5 * Studio.textScale))
-                        Text("Compress").font(.system(size: 10.5 * Studio.textScale))
-                        Divider().opacity(0.6)
-                        HStack(spacing: 4) {
-                            Image(systemName: "leaf.fill")
-                                .font(.system(size: 8))
-                                .foregroundStyle(Color(Studio.accent))
-                            Text("Smart Rename with File Florist")
-                                .font(.system(size: 10.5 * Studio.textScale, weight: .medium))
-                        }
-                        Text("Quick Actions").font(.system(size: 10.5 * Studio.textScale))
-                    }
-                    .padding(.vertical, 7)
-                    .padding(.horizontal, 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(Color(Studio.cardBorder), lineWidth: 1)
-                )
-        }
-        .fixedSize()
+        NumberedSteps(steps: [
+            "Press Turn On…, and System Settings opens.",
+            "Under Extensions, click \u{24D8} beside File Florist.",
+            "Switch on its Finder extension, then open a new Finder window.",
+        ])
     }
 }
 
