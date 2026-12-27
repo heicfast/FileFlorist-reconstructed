@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import TidyCore
 
 // Tidy/MainView.swift — the shop window: split view, canvas, drag-drop.
@@ -47,8 +48,12 @@ struct MainView: View {
             // not needed with the principal item customisation).
             .navigationTitle(pageTitle)
         }
+        // Evidence: the body mangle — searchable(text:placement:prompt:) with
+        // SearchFieldPlacement applied to the NavigationSplitView (default
+        // .automatic = the sidebar's top on macOS; the driven run's sidebar
+        // screenshot shows the field at the very top of the sidebar, not in
+        // the toolbar).
         .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
-                    placement: .toolbar,
                     prompt: "Find a file by what it is")
         .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
             SplitSheet(offer: offer)
@@ -335,7 +340,6 @@ private struct ShopChrome: ViewModifier {
     func body(content: Content) -> some View {
         content
             .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
-                        placement: .toolbar,
                         prompt: "Find a file by what it is")
             .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
                 SplitSheet(offer: offer)
@@ -433,18 +437,26 @@ struct PageSwitch: View {
 // SidebarIcon, StatusPill, CountPill, Bloom, PlumPetal)
 
 /// The folders and pages column.
-/// Evidence (session 15): body closure 0x1001d9a40 — the List content is a
-/// TupleView of a Section(Text("Folders")) over ForEach(folders) whose rows
-/// are HStack<(Label<Text, SidebarIcon>, Spacer, _ConditionalContent<
-/// transition{DottedRing}, CountPill>)> with .contextMenu and
-/// .tag(item, includeOptional: true); then the pages. The bottom inset
-/// (0x1001dd928) is frame(9-param){ padding{ VStack<( Button<Label>.
-/// buttonStyle(.borderless), tourStop(...){ AutoSortSwitch },
-/// _ConditionalContent<DemoPill, help(String){ StatusPill
-/// .buttonStyle(.plain) }?> )> } }. Strings: "Folders" (de 315), "Browse"
-/// (317, "All Files"), "Auto-sort" (323), "Sort new files as they arrive"
-/// (324), "Stop Sorting This Folder" (context menu), "Free trial · %lld days
-/// left" (DemoPill).
+/// Evidence (session 22, full disassembly of the list closure 0x1001d9a40):
+/// the List content is a TupleView of THREE Sections —
+///   Section("Folders") { ForEach(folders) { HStack<(Label<Text, SidebarIcon>,
+///     Spacer, _ConditionalContent<transition{DottedRing}, CountPill>)>
+///     .contextMenu{ Button, Button }.tag(.folder(url)) } }
+///   Section("Browse") { Label("All Files", systemImage: "square.grid.2x2").tag(.browse) }
+///   Section("Activity") { TupleView<(Label("Today", "sun.horizon").tag,
+///     Label("History", "clock.arrow.circlepath").tag,
+///     Label("Clean Up", "sparkles").tag …tourStop-wrapped)>) }
+/// with the strings byte-decoded from the small-string immediates:
+/// "Folders" @0x1001d9ce4, "Browse" @0x1001d9df8, "Activity" @0x1001d9f14,
+/// "All Files" @0x1001dba58 (icon "square.grid.2x2" @0x1001e82c8, line 387),
+/// "Today" @0x1001dc840 (icon "sun.horizon" @0x1001dcba8), "History"
+/// @0x1001dcc48 (icon cstring 'clock.arrow.circlepath' @0x1006c6360 via
+/// adrp+add at 0x1001dcfac), "Clean Up" @0x1001dd40c (icon "sparkles"
+/// @0x1001e827c, line 413), "Show in Finder" context item @0x1001db2d0,
+/// "Stop Sorting This Folder" @0x1006c8dd0. The foot (0x1001dd928 +
+/// 0x1001de750): Button<Label>("Add Folder…", systemImage: "plus")
+/// .buttonStyle(.borderless), AutoSortSwitch .tourStop(.autoSort, arrow:),
+/// DemoPill | help{ StatusPill }.plain }.
 struct Sidebar: View {
     @Environment(AppModel.self) private var _model
 
@@ -467,6 +479,9 @@ struct Sidebar: View {
                         }
                     }
                     .contextMenu {
+                        Button("Show in Finder") {
+                            NSWorkspace.shared.open(folder)
+                        }
                         Button("Stop Sorting This Folder") {
                             _model.stopSorting(folder)
                         }
@@ -474,13 +489,17 @@ struct Sidebar: View {
                     .tag(SidebarItem.folder(folder), includeOptional: true)
                 }
             }
-            Section {
-                Label("Overview", systemImage: "square.grid.2x2").tag(SidebarItem.overview)
-                Label("Browse", systemImage: "folder").tag(SidebarItem.browse)
-                Label("Insights", systemImage: "chart.bar").tag(SidebarItem.insights)
-                Label("History", systemImage: "clock").tag(SidebarItem.history)
-                Label("File Map", systemImage: "map").tag(SidebarItem.fileMap)
-                Label("Cleanup", systemImage: "trash").tag(SidebarItem.cleanup)
+            Section("Browse") {
+                Label("All Files", systemImage: "square.grid.2x2")
+                    .tag(SidebarItem.browse)
+            }
+            Section("Activity") {
+                Label("Today", systemImage: "sun.horizon")
+                    .tag(SidebarItem.overview)
+                Label("History", systemImage: "clock.arrow.circlepath")
+                    .tag(SidebarItem.history)
+                Label("Clean Up", systemImage: "sparkles")
+                    .tag(SidebarItem.cleanup)
             }
         }
         // The translucent sidebar: the system's material shows through the
@@ -494,12 +513,18 @@ struct Sidebar: View {
         }
     }
 
-    /// The sidebar's foot: the auto-sort switch and the state pill.
-    /// Evidence: 0x1001dd928 — frame(minWidth:idealWidth:maxWidth:…) {
-    /// padding { VStack<(Button<Label>.borderless, tourStop{AutoSortSwitch},
-    /// DemoPill | help{StatusPill .plain}?)> } }.
+    /// The sidebar's foot: the add-folder button, the auto-sort switch and
+    /// the state pill. Evidence: 0x1001dd928 — frame(minWidth:idealWidth:
+    /// maxWidth:…) { padding { VStack<(Button<Label>.borderless,
+    /// tourStop{AutoSortSwitch}, DemoPill | help{StatusPill .plain}?)> } }.
     private var sidebarFoot: some View {
         VStack(spacing: 8) {
+            Button {
+                _model.addFolder()
+            } label: {
+                Label("Add Folder…", systemImage: "plus")
+            }
+            .buttonStyle(.borderless)
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
             if _model.access == .unlicensed {
@@ -512,6 +537,25 @@ struct Sidebar: View {
                 }
                 .buttonStyle(.plain)
                 .help(status)
+            } else {
+                // The naming-mode pill: which brain names the files.
+                // Evidence: "Naming by rules" / "Naming with Apple
+                // Intelligence" (strings @0x1001de9b0 / 0x1006c8d90), the
+                // help text "Apple Intelligence is off in Settings." +
+                // " Click to choose how files are named." (@0x1006c8cd0/d30).
+                Button {
+                    _model.sidebar = .overview
+                } label: {
+                    StatusPill(symbol: _model.aiStatus == .ready ? "brain" : "gearshape",
+                               text: _model.aiStatus == .ready
+                                   ? "Naming with Apple Intelligence"
+                                   : "Naming by rules",
+                               tint: nil)
+                }
+                .buttonStyle(.plain)
+                .help(_model.aiStatus == .ready
+                      ? "Naming with Apple Intelligence"
+                      : "Apple Intelligence is off in Settings. Click to choose how files are named.")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -260,28 +260,44 @@ press 36 1; sleep 4;   capture "08-main-window";     dump_tree "08-main-window"
 # 5. a taste of real use: move around the sidebar (AX-click rows by title —
 #    arrows don't focus the List reliably)
 click_sidebar_row() {  # click_sidebar_row <title>
+  # Session-22 fix: match title OR description (SwiftUI rows label via
+  # description), and descend recursively like click_button — the sidebar
+  # rows live deep inside the split view's group nesting.
   cat > /tmp/click_row.applescript <<AS
+on matchClick(e, want)
+  tell application "System Events"
+    try
+      set r to (role of e) as text
+      if r is "AXButton" or r is "AXRow" or r is "AXStaticText" or r is "AXImage" or r is "AXCheckBox" or r is "AXRadioButton" then
+        try
+          if ((title of e) as text) is want then
+            click e
+            return true
+          end if
+        end try
+        try
+          if ((description of e) as text) is want then
+            click e
+            return true
+          end if
+        end try
+      end if
+    end try
+    try
+      repeat with c in (every UI element of e)
+        if my matchClick(c, want) then return true
+      end repeat
+    end try
+    return false
+  end tell
+end matchClick
+
 tell application "System Events"
   tell process "$PROC"
+    set frontmost to true
     repeat with w in (every window)
       try
-        repeat with g in (every UI element of w)
-          try
-            repeat with r in (every UI element of g)
-              try
-                repeat with c in (every UI element of r)
-                  try
-                    set t to (title of c) as text
-                    if t is "$1" then
-                      click c
-                      return "clicked $1"
-                    end if
-                  end try
-                end repeat
-              end try
-            end repeat
-          end try
-        end repeat
+        if my matchClick(w, "$1") then return "clicked $1"
       end try
     end repeat
   end tell
@@ -305,33 +321,55 @@ press 126 2; sleep 1
 #     from the binary: "Make Practice Files", "Watch them being read", …).
 #     The tour is started from the Help menu's "Take the Tour" (the same
 #     item the finish card points at), then each stop's button is AX-clicked.
-click_button() {  # click_button <title> — click any button by AX title
+click_button() {  # click_button <title> — click any button by AX title/description
+  # Session-22 fix: the original's SwiftUI buttons expose their label as AX
+  # description, NOT title (the AX dumps show every button's title as
+  # "missing value"), so the old title-only matcher never matched anything —
+  # which is why stages 08-19 of run 52017342893 were frozen. Match all three
+  # label attributes and descend recursively through nested groups (SwiftUI
+  # nests buttons inside AXGroup > AXGroup > …).
   cat > /tmp/click_button.applescript <<AS
+on matchClick(e, want)
+  tell application "System Events"
+    try
+      set r to (role of e) as text
+      if r is "AXButton" then
+        try
+          if ((title of e) as text) is want then
+            click e
+            return true
+          end if
+        end try
+        try
+          if ((description of e) as text) is want then
+            click e
+            return true
+          end if
+        end try
+        try
+          if ((value of e) as text) is want then
+            click e
+            return true
+          end if
+        end try
+      end if
+    end try
+    -- descend into children (buttons live several groups deep in SwiftUI)
+    try
+      repeat with c in (every UI element of e)
+        if my matchClick(c, want) then return true
+      end repeat
+    end try
+    return false
+  end tell
+end matchClick
+
 tell application "System Events"
   tell process "$PROC"
+    set frontmost to true
     repeat with w in (every window)
       try
-        set btns to (every button of w)
-        repeat with c in btns
-          try
-            if ((title of c) as text) is "$1" then
-              click c
-              return "clicked $1"
-            end if
-          end try
-        end repeat
-        repeat with g in (every UI element of w)
-          try
-            repeat with c in (every button of g)
-              try
-                if ((title of c) as text) is "$1" then
-                  click c
-                  return "clicked $1"
-                end if
-              end try
-            end repeat
-          end try
-        end repeat
+        if my matchClick(w, "$1") then return "clicked $1"
       end try
     end repeat
   end tell
