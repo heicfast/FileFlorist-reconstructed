@@ -1197,3 +1197,71 @@ MainView/FolderView clean; AppKit import added for NSWorkspace).
    (assetutil) and swap the vector Bloom for the real asset in TopBar.
 4. The SakuraBranch literal decode (limb coordinates still estimates).
 5. ViewerOverlay/PermissionsPage bodies, SuggestedRules full body (the 50-target list).
+
+## Session 21 (this agent, 2026-12-27 ~05:15-06:05 UTC) — sidebar evidence-complete + menus + the VLM diff loop
+
+**Setup:** fresh sandbox (Debian 13, no Swift); toolchain Swift 6.4.4 re-downloaded
+to /tmp/tcdl (+ ncurses debs to /tmp/lib, LD_LIBRARY_PATH=/tmp/lib — same layout
+typecheck.sh expects); original re-extracted from the DMG to /tmp/appbundle via
+extract_dmg.py + extract_app.py (pytsk3, capstone re-installed).
+
+**The driven-run screenshots analyzed properly (run 52017342893, green, commit
+05ca7d9):** all 23 stage pairs + AX dumps + drive log downloaded from the ui-
+screenshots artifact. Pixel-diff: stages 08–19 = 78.4% changed (original shows
+the lesson + folder page; ours showed a flat Overview page), 01–07/20–23 ~20-30%.
+VLM (z-ai vision, glm flash) comparisons of stage 08 + sidebar crop + menu-bar
+crop + content crop produced the exact visual diff list that drove this session:
+
+1. **Sidebar completely rebuilt from disassembly** (same decode as the parallel
+   session's 91fbb36 — merged, our file kept): 3 sections (Folders/Browse/
+   Activity), All Files/Today/History/Clean Up rows with square.grid.2x2/
+   sun.horizon/clock.arrow.circlepath/sparkles icons, SidebarIcon(symbol:
+   selected:tint:) with the bounce-on-selection __chosen counter, context menu
+   Stop Sorting This Folder + Show in Finder, foot = Add Folder…(plus) +
+   AutoSortSwitch + DemoPill|StatusPill(showSettings(at:"naming")).
+   **Unique here:** AutoSortSwitch body fully decoded (bolt/bolt.fill csel,
+   "On"/"Off" csel, Font.system(size:12×scale), tooltips 0x1006c8d40/300);
+   namingStatusHelp state sentences; SidebarIcon rewritten to the fieldmd shape.
+2. **Default page + window titles:** the original's FIRST window (welcome still
+   up) is titled History's long title → default sidebar = .history; finishWelcome
+   selects the first folder + starts the tour (stage 08: "Downloads" +
+   LESSON · 1 OF 10 together). pageTitle: "All Files Browser" (0x1006cb490),
+   History's full "History – Every change File Florist made. Undo puts files
+   back where they were." (subtitle 0x1006c7f40), "Today", "Clean Up".
+   .searchable placement → .sidebar.
+3. **Commands decoded (closure #4 0x1002f1230):** our extra menu was "File
+   Florist" — the original's is **"Go"**: Command Bar… ⌘K (0x6b @0x1002f1740),
+   | First Folder ⌘1 | All Files ⌘2 | Today ⌘3, Insights ⌘4, History ⌘5,
+   Every File Sorted ⌘6 (0x1006cdf50) | Clean Up… ⌘7. **"Take the Tour"
+   moved to Help** (small string 0x1002f06b0) — this is why the drive's
+   Help › Take the Tour click never fired our tour: ours had no such Help
+   item. Real support mailto restored (0x1006cc350, pranavpawar2442@gmail.com).
+4. **MenuBarLabel decoded:** an Image + AccessibilityAttachmentModifier
+   labelled "File Florist" (0x1002f5b3c, string 0x1002f5a00); its task reads
+   AppModel.waitingCount (0x1002f611c) → **DockBadge.show(_:)** (0x1002f6130,
+   added). Static koi in the bar (the old 14px animated one smeared).
+5. **New decode tools (scripts/):** fn_annotate.py (disassemble by mangled
+   prefix + resolve adrp/add cstring targets + bl symbols; vm→file-offset
+   fix), smallstr.py (Swift small-string mov/movk decoder incl. the 0xA0|
+   count literal form), cstr_range2.py — plus the insight that sidebar-scale
+   UI strings (≤15 UTF-8 bytes) live ONLY in registers, never __cstring.
+
+**Local gate (first 0-error run incl. Studio.swift bake):** stub gaps closed
+to real-SDK shapes (NSOpenPanel+ModalResponse, NSDockTile, NSColor.white/black,
+NSFont.systemFont(ofSize:weight:), NSAttributedString.Key.foregroundColor,
+CGContext.clip/draw/clear, Image(nsImage:), CoreText CTLineGetBoundsWithOptions
++ useOpticalBounds + auto-import transform). Tidy 0e/14w (warnings = Linux
+artifacts), TidyCore 0/0, widgets 0/0. Stash-test proved the pristine tree had
+the same 24 Studio.swift stub errors — my source changes added zero.
+
+**Pushed:** 7101578 (sidebar session) + a2b80b3 (merge with parallel 91fbb36/
+097d344 — kept our MainView/Commands/AppModel/TidyApp, took their FolderView
+hero/brand row + drive_app.sh click fix). CI to watch on a2b80b3.
+
+**Next (in order):** CI result on a2b80b3 + the 23-stage re-diff (expect stages
+08-19 to drop far below 78.4%); FolderView banner × close button + green
+"Nothing waiting" dot styling (VLM); the branding row 花屋+FILE FLORIST exact
+placement (parallel session added a first cut — verify vs screenshot);
+MenuBarPond's window body (justSorted file tiles, question closure); PondArt
+koi render quality at menu-bar size; remaining VLM crops (stages 01/05-07/13/22);
+the 50-target deep-dive list.
