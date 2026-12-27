@@ -198,17 +198,29 @@ struct WelcomeView: View {
                 SortChoice()
             }
             .fixedSize()
-            StudioCard(radius: 14, highlighted: false) {
-                VStack(alignment: .leading, spacing: 14) {
-                    point("magnifyingglass",
-                          "Find any file by what it is",
-                          "Type in the search field: “the lease I signed in March”, “selfies from the beach”.",
-                          small: true)
-                    point("rectangle.and.pencil.and.ellipsis",
-                          "Smart Rename in Finder",
-                          "Right-click files in Finder for “Smart Rename with File Florist”, once its Finder extension is on.",
-                          small: true)
+            // Evidence (session 22, stage-07 VLM + cstrings): the panel's
+            // header reads "GOOD TO KNOW" (letter-spaced caps) and carries
+            // exactly two items — the upcoming lesson (graduationcap.fill,
+            // cstring-adjacent to "A one-minute lesson comes next" @0x6cf070,
+            // body @0x6cf090) and "Ask why" (questionmark.bubble @0x6cf110,
+            // body @0x6cf120). The old magnifier/smart-rename pair belonged
+            // elsewhere; both strings DO exist in the binary but not on this
+            // page.
+            VStack(alignment: .leading, spacing: 14) {
+                CapsLabel(text: "Good to know", color: Studio.muted)
+                StudioCard(radius: 14, highlighted: false) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        point("graduationcap.fill",
+                              "A one-minute lesson comes next",
+                              "With practice files, so nothing of yours is touched: open a card, sort, undo, search. Skip it any time.",
+                              small: true)
+                        point("questionmark.bubble",
+                              "Ask why",
+                              "Right-click any sorted file, here or in Finder, for “Why This Name?”: what File Florist read, and how it chose.",
+                              small: true)
+                    }
                 }
+                .frame(maxWidth: 620, alignment: .leading)
             }
         }
     }
@@ -266,7 +278,9 @@ struct WelcomeView: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(page == 0 ? "Begin" : page == pageCount - 1 ? "Start Sorting" : "Next")
-                    if !locked && page == 0 {
+                    // Evidence (stage-07): "Start Sorting" carries the flower
+                    // icon (Bloom) before its text; Begin (page 0) does not.
+                    if page == pageCount - 1 {
                         Bloom(size: 12, open: true)
                     }
                 }
@@ -300,40 +314,67 @@ struct WelcomeView: View {
 
 /// The choice of how to arrange files (welcome's last page).
 /// Evidence: type SortChoice shares WelcomeView's file discriminator; the
-/// tree is HStack{(SortChoice…)} wrapped in fixedSize; strings “Ask me first”
-/// / “Sort as files arrive” with their descriptions.
+/// tree is HStack{(SortChoice…)} wrapped in fixedSize; strings "Ask me first"
+/// / "Sort as files arrive" (0x6cf210) with their descriptions. Stage-07
+/// screenshot: "Sort as files arrive" is the DEFAULT selection — orange
+/// border + filled orange checkmark badge at the card's top-right — and
+/// each card stacks icon ABOVE title with an empty radio circle at the
+/// top-right when unselected. The advance button carries a flower icon.
 struct SortChoice: View {
     @Environment(AppModel.self) private var _model
-    @State private var asking = true
+    /// Evidence (stage-07): the ARRIVE card is selected first — the onboarding
+    /// defaults to automatic sorting (and the original's main window at
+    /// stage 08 shows the Auto-sort toggle ON).
+    @State private var asking = false
 
     var body: some View {
         HStack(spacing: 14) {
             choice(true, icon: "hand.draw", title: "Ask me first",
                    text: "File Florist suggests a name and a folder for each file. You look them over and sort them when you like.")
-            choice(false, icon: "wand.and.stars", title: "Sort as files arrive",
+            choice(false, icon: "bolt.badge.clock", title: "Sort as files arrive",
                    text: "New downloads and screenshots are named and filed a moment after they land. Undo is always in History.")
         }
     }
 
     private func choice(_ isAsk: Bool, icon: String, title: String, text: String) -> some View {
-        Button {
+        let selected = asking == isAsk
+        return Button {
             asking = isAsk
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                Label(title, systemImage: icon)
-                    .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
-                    .foregroundStyle(Studio.ink)
-                Text(text)
-                    .font(.system(size: 12.5 * Studio.textScale, design: .serif))
-                    .foregroundStyle(Studio.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            ZStack(alignment: .topTrailing) {
+                VStack(alignment: .leading, spacing: 8) {
+                    // Icon above the title (stage-07: the glyph leads the card).
+                    Image(systemName: icon)
+                        .font(.system(size: 20))
+                        .foregroundStyle(Studio.serif)
+                    Text(title)
+                        .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
+                        .foregroundStyle(Studio.ink)
+                    Text(text)
+                        .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(18)
+                .frame(maxWidth: 260, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(selected ? Studio.accent : Studio.cardBorder,
+                                  style: StrokeStyle(lineWidth: 1)))
+                // The top-right badge: a filled orange check when selected,
+                // an empty radio circle otherwise (stage-07 pixel pass).
+                if selected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Studio.accent)
+                        .padding(8)
+                } else {
+                    Circle()
+                        .strokeBorder(Studio.muted.opacity(0.5), lineWidth: 1)
+                        .frame(width: 15, height: 15)
+                        .padding(8)
+                }
             }
-            .padding(18)
-            .frame(maxWidth: 260, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(asking == isAsk ? Studio.accent : Studio.cardBorder,
-                              style: StrokeStyle(lineWidth: 1)))
         }
         .buttonStyle(.plain)
     }
