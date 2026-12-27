@@ -43,7 +43,10 @@ struct WelcomeView: View {
     @State private var page = 0
     @State private var chosen: [URL: Bool] = [:]
     @State private var extra: [URL] = []
-    @State private var automatic = false
+    /// Evidence (stage-07: the ARRIVE card is selected first, and the
+    /// original's stage-08 Auto-sort toggle is ON): the welcome defaults to
+    /// automatic sorting.
+    @State private var automatic = true
     @State private var loose: [URL: Int] = [:]
     @State private var access = MacPermissions()
 
@@ -188,14 +191,25 @@ struct WelcomeView: View {
     /// Evidence (howToSort tree 0x10034c594 + strings): TupleView<(
     /// VStack<(CapsLabel “2 of 2”, MixedTitle)>, fixedSize{HStack{SortChoice…}},
     /// studioCard{frame{padding{VStack{point(small: true) ×2}}}})> — the
-    /// “Good to know” card holds the two small points (search + Finder).
+    /// “Good to know” card holds the two small points. The two SortChoice
+    /// rows come from the parent with chosen/pick bound to `automatic`
+    /// (fieldmd: the row struct is stateless).
     private var howToSort: some View {
         VStack(alignment: .leading, spacing: 18) {
             CapsLabel(text: "3 of 3", color: Studio.muted)
             MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 24,
                        localizesAccent: true, translated: true)
-            HStack {
-                SortChoice()
+            HStack(spacing: 14) {
+                SortChoice(title: "Ask me first",
+                           detail: "File Florist suggests a name and a folder for each file. You look them over and sort them when you like.",
+                           symbol: "hand.draw",
+                           chosen: !automatic,
+                           pick: { automatic = false })
+                SortChoice(title: "Sort as files arrive",
+                           detail: "New downloads and screenshots are named and filed a moment after they land. Undo is always in History.",
+                           symbol: "bolt.badge.clock",
+                           chosen: automatic,
+                           pick: { automatic = true })
             }
             .fixedSize()
             // Evidence (session 22, stage-07 VLM + cstrings): the panel's
@@ -295,13 +309,23 @@ struct WelcomeView: View {
         .frame(minWidth: 540, idealWidth: 556, maxWidth: 576)
     }
 
-    /// What the advance button does: walk the pages, then finish the tour.
+    /// What the advance button does: walk the pages, then hand the choices
+    /// to the model — AppModel.finishWelcome(folders:automatic:) (symbol
+    /// 10748, with its async closure #1) receives the checked folders plus
+    /// the added ones, and the sort choice. Driven-run proof: the original's
+    /// stage-08 window shows "Downloads" with the Auto-sort toggle ON and
+    /// LESSON · 1 OF 10 already up — all three only happen through
+    /// finishWelcome's folder selection + automaticSince + startTour.
     private func advance() {
         if page < pageCount - 1 {
             withAnimation(Studio.pageIn) { page += 1 }
         } else {
+            let picked = FolderPicker.defaults.compactMap { entry -> URL? in
+                let url = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(entry.name)
+                return (chosen[url] ?? entry.on) ? url : nil
+            }
             withAnimation(Studio.pageIn) {
-                _model.welcomed = true
+                _model.finishWelcome(folders: picked + extra, automatic: automatic)
             }
         }
     }
@@ -312,45 +336,32 @@ struct WelcomeView: View {
     }
 }
 
-/// The choice of how to arrange files (welcome's last page).
-/// Evidence: type SortChoice shares WelcomeView's file discriminator; the
-/// tree is HStack{(SortChoice…)} wrapped in fixedSize; strings "Ask me first"
-/// / "Sort as files arrive" (0x6cf210) with their descriptions. Stage-07
-/// screenshot: "Sort as files arrive" is the DEFAULT selection — orange
-/// border + filled orange checkmark badge at the card's top-right — and
-/// each card stacks icon ABOVE title with an empty radio circle at the
-/// top-right when unselected. The advance button carries a flower icon.
-struct SortChoice: View {
-    @Environment(AppModel.self) private var _model
-    /// Evidence (stage-07): the ARRIVE card is selected first — the onboarding
-    /// defaults to automatic sorting (and the original's main window at
-    /// stage 08 shows the Auto-sort toggle ON).
-    @State private var asking = false
+/// One way to sort, as a card. Evidence: the original's SortChoice fieldmd —
+/// title/detail/symbol/chosen/pick, NO state of its own (the parent owns
+/// `automatic` and supplies both rows); our old container with its private
+/// `asking` state was wrong. Stage-07 pixel ground truth: "Sort as files
+/// arrive" is the DEFAULT selection — orange border + filled orange check
+/// badge at the card's top-right — and each card stacks icon ABOVE title
+/// with an empty radio circle at the top-right when unselected.
+private struct SortChoice: View {
+    let title: String
+    let detail: String
+    let symbol: String
+    let chosen: Bool
+    let pick: () -> ()
 
     var body: some View {
-        HStack(spacing: 14) {
-            choice(true, icon: "hand.draw", title: "Ask me first",
-                   text: "File Florist suggests a name and a folder for each file. You look them over and sort them when you like.")
-            choice(false, icon: "bolt.badge.clock", title: "Sort as files arrive",
-                   text: "New downloads and screenshots are named and filed a moment after they land. Undo is always in History.")
-        }
-    }
-
-    private func choice(_ isAsk: Bool, icon: String, title: String, text: String) -> some View {
-        let selected = asking == isAsk
-        return Button {
-            asking = isAsk
-        } label: {
+        Button(action: pick) {
             ZStack(alignment: .topTrailing) {
                 VStack(alignment: .leading, spacing: 8) {
                     // Icon above the title (stage-07: the glyph leads the card).
-                    Image(systemName: icon)
+                    Image(systemName: symbol)
                         .font(.system(size: 20))
                         .foregroundStyle(Studio.serif)
                     Text(title)
                         .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
                         .foregroundStyle(Studio.ink)
-                    Text(text)
+                    Text(detail)
                         .font(.system(size: 12.5 * Studio.textScale, design: .serif))
                         .foregroundStyle(Studio.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -359,11 +370,11 @@ struct SortChoice: View {
                 .frame(maxWidth: 260, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(selected ? Studio.accent : Studio.cardBorder,
+                    .strokeBorder(chosen ? Studio.accent : Studio.cardBorder,
                                   style: StrokeStyle(lineWidth: 1)))
                 // The top-right badge: a filled orange check when selected,
                 // an empty radio circle otherwise (stage-07 pixel pass).
-                if selected {
+                if chosen {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 15))
                         .foregroundStyle(Studio.accent)
@@ -390,7 +401,7 @@ struct FolderPicker: View {
     /// The three default folders the onboarding page offers, in card order
     /// (stage-06 screenshot: Downloads, Desktop, Documents), with the first
     /// two pre-checked — the filled check circles — and Documents unchosen.
-    private static let defaults: [(name: String, on: Bool)] = [
+    static let defaults: [(name: String, on: Bool)] = [
         ("Downloads", true), ("Desktop", true), ("Documents", false)
     ]
 

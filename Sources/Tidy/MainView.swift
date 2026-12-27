@@ -188,23 +188,22 @@ extension MainView {
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
     /// The toolbar's items, extracted so the body type-checks in time.
-    /// Evidence (session 22, raw body-mangle segment at 0x10066c2ec, decoded
-    /// piecewise): the toolbar tuple is
+    /// Evidence (session 22 + session 23 re-decode of the raw body-mangle
+    /// segment at 0x10066c2ec): the toolbar tuple is
     ///   TupleToolbarContent<(ToolbarSpacer,
     ///     ToolbarItem<(), ModifiedContent<SettingsLink<Label<Text,Image>>,
     ///       help(LocalizedStringKey)>>,        // 0x10066e4fa symbolic
-    ///     ToolbarItem<(), _ConditionalContent<PageSwitch, PageSwitch?>?>,  // 'searching' if-let
-    ///     ToolbarItem<(), Picker over AppModel.TextSize
-    ///       with pickerStyle autoclosure ('G_Qo_' after TextSizeO in the
-    ///       raw mangle)>,                      // segmented, per SettingsForm 6675
+    ///     ToolbarItem<(), _ConditionalContent<PageSwitch…, Picker<TextSize>?>?>,
     ///     conditional DottedRing glass pill)>
     /// ToolbarSpacer(SpacerSizing.flexible, placement: .automatic) at
     /// 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
-    /// + 0x1001d30ac); PageSwitch ToolbarItem at .principal with an if-let
-    /// conditional (0x1001cd0f8/0x1001cd138); TextSize ToolbarItem between
-    /// the PageSwitch item and the busy pill (raw segment
-    /// 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_'); busy glass pill item
-    /// from the body tree.
+    /// + 0x1001d30ac); ONE .principal ToolbarItem whose content is the
+    /// _ConditionalContent<PageSwitch, Optional<Optional<Picker>>> form
+    /// ('GSgSg' + 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_' — the picker
+    /// lives INSIDE the principal item, not in its own item); busy glass
+    /// pill item from the body tree. The driven run's AX dumps prove the
+    /// principal slot renders EMPTY when not searching and no viewer is up
+    /// (3 toolbar buttons at every stage 08-23).
     @ToolbarContentBuilder
     private var chrome: some ToolbarContent {
         ToolbarSpacer(.flexible, placement: .automatic)
@@ -214,25 +213,30 @@ extension MainView {
             }
             .help("Settings")
         }
+        // The .principal item is a single conditional: the page switch while
+        // searching, ELSE the TextSize picker while a file is open in the
+        // viewer — and NOTHING at all otherwise. Evidence (raw mangle
+        // 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_'): the picker rides
+        // INSIDE the same ToolbarItem's _ConditionalContent as PageSwitch,
+        // wrapped in Optionals ('GSgSg'). Driven-run AX ground truth: at
+        // stages 08-23 (not searching, no viewer open) the original's
+        // toolbar holds exactly three buttons — sidebar toggle + gear + the
+        // folder page's own item — so the principal slot renders EMPTY there.
         ToolbarItem(placement: .principal) {
             if _model.searching {
                 PageSwitch(first: ("Files", .browse), second: ("Answers", .insights))
-            }
-        }
-        // The text-size segmented picker (Small/Regular/Large labels per the
-        // SettingsForm's TextSize ForEach, decoded line 6675; 'Small'/'Large'
-        // exist in ALL_UI_STRINGS: 小/大).
-        ToolbarItem(placement: .primaryAction) {
-            Picker("Text size", selection: Binding(
-                get: { _model.textSize },
-                set: { _model.textSize = $0 }
-            )) {
-                ForEach(AppModel.TextSize.allCases, id: \.self) { size in
-                    Text(size.rawValue.capitalized).tag(size)
+            } else if _model.previewing != nil {
+                Picker("Text size", selection: Binding(
+                    get: { _model.textSize },
+                    set: { _model.textSize = $0 }
+                )) {
+                    ForEach(AppModel.TextSize.allCases, id: \.self) { size in
+                        Text(size.rawValue.capitalized).tag(size)
+                    }
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
         }
         if let busy = busyText {
             ToolbarItem {
@@ -832,7 +836,10 @@ struct Bloom: View {
 }
 
 /// One petal of the plum blossom.
-/// Evidence: RadialGradient from petalBase to petalTip, rotated by index.
+/// Evidence: five petals radiating from the shared center (VLM ground truth
+/// from the driven run's stage-01 logo crop: "broad rounded petals, nearly
+/// wide teardrops, no points; clear gaps between petals"), each rotated by
+/// index * 72°, filled with the petalTip→petalBase radial gradient.
 struct PlumPetal: View {
     let index: Int
 
@@ -846,15 +853,25 @@ struct PlumPetal: View {
     }
 }
 
-/// The petal's silhouette.
+/// The petal's silhouette: a broad rounded teardrop anchored at the flower's
+/// center (the frame's midY) and reaching to the frame's top, with rounded
+/// shoulders on both sides — the classic cherry-blossom petal the driven
+/// screenshots show (not our old pointed vertical leaf, which read as a
+/// starburst once rotated).
 struct PetalShape: Shape {
     func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let half = rect.width * 0.26                 // petal's shoulder width
+        let tipY = rect.minY + rect.height * 0.02   // the petal's rounded tip
         var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY),
-                          control: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY),
-                          control: CGPoint(x: rect.minX, y: rect.midY))
+        path.move(to: center)
+        path.addCurve(to: CGPoint(x: rect.midX, y: tipY),
+                      control1: CGPoint(x: center.x - half, y: center.y - rect.height * 0.12),
+                      control2: CGPoint(x: center.x - half * 0.95, y: tipY + rect.height * 0.22))
+        path.addCurve(to: center,
+                      control1: CGPoint(x: center.x + half * 0.95, y: tipY + rect.height * 0.22),
+                      control2: CGPoint(x: center.x + half, y: center.y - rect.height * 0.12))
+        path.closeSubpath()
         return path
     }
 }

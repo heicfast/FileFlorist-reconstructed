@@ -95,7 +95,11 @@ final class AppModel {
     var tourStops: [TourStop] = []
     var tourBusy = false
     var proOffer: ProOffer?
-    var aiStatus: AppleIntelligence.Status = .ready
+    /// Starts from the real availability (AppleIntelligence.status reads the
+    /// SystemLanguageModel): on a Mac that can't run Apple Intelligence the
+    /// driven run showed "Naming by rules" from the first frame — a .ready
+    /// default would have shown "Naming with Apple Intelligence" instead.
+    var aiStatus: AppleIntelligence.Status = AppleIntelligence.status
     var opensAtLogin = false
     var loginItemNeedsApproval = false
     var automaticSince: Date?
@@ -171,6 +175,9 @@ final class AppModel {
     @ObservationIgnored private var arrivalsAgain: Set<URL> = []
     @ObservationIgnored private var handledArrivals: Set<URL> = []
     let watcher = FolderWatcher()
+    /// The folders currently registered with the watcher (ours is stubbed;
+    /// the original's FSEvents stream feeds scan(_:onlyNew:changed:)).
+    @ObservationIgnored private var watched: Set<URL> = []
     @ObservationIgnored private var memoryWatch: DispatchSourceMemoryPressure?
     @ObservationIgnored var indexWaitsForPower = false
     @ObservationIgnored private(set) var keptTogether: Set<URL> = []
@@ -275,12 +282,50 @@ extension AppModel {
         states[url] = nil
         watcher.stop(url)
     }
-    func watch(_ url: URL) { }
-    func scan(_ url: URL, onlyNew: Bool, changed: Set<URL>?) { }
-    func stopScanning(_ url: URL) { }
+    func watch(_ url: URL) {
+        // The original registers every watched folder on the FolderWatcher
+        // (FolderWatcher.start(_:handler:) in the symbols); ours is a stub,
+        // so the watch list just records the folder.
+        watched.insert(url)
+    }
+    /// Reads the folder's loose files into its state. The original runs the
+    /// content reader here (reading words/pages/pictures through the
+    /// ContentReader pipeline — still to be rebuilt); the shape below
+    /// already produces the real folder listing the folder page and the read
+    /// toggle drive: the sphere of loose files, the pending set, and the
+    /// scanning flag the TopBar/toolbar read.
+    func scan(_ url: URL, onlyNew: Bool, changed: Set<URL>?) {
+        var state = states[url] ?? FolderState()
+        state.scanning = true
+        states[url] = state
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isHiddenKey]
+        let listed = (try? FileManager.default.contentsOfDirectory(
+            at: url, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])) ?? []
+        let files = listed.filter { !$0.hasDirectoryPath }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        if onlyNew, let changed {
+            let fresh = files.filter { changed.contains($0) }
+            state.pending.append(contentsOf: fresh.filter { !state.pending.contains($0) })
+        } else {
+            state.pending = files
+        }
+        state.sphere = files
+        state.scanning = false
+        states[url] = state
+        if settings.automatic, automaticSince != nil, !state.pending.isEmpty {
+            Task { await sortNow(files: state.pending) }
+        }
+    }
+    func stopScanning(_ url: URL) {
+        states[url]?.scanning = false
+    }
     func state(for url: URL) -> FolderState { states[url] ?? FolderState() }
     func tidyArrivals(in url: URL, changed: Set<URL>?) { }
-    func receive(_ urls: [URL]) { }
+    func receive(_ urls: [URL]) {
+        for url in urls where !folders.contains(url) {
+            folders.append(url)
+            watch(url)
+        }
+    }
     func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
 
     // Sorting

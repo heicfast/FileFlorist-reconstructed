@@ -71,8 +71,30 @@ struct SeasonVignette: View {
     }
 }
 
+/// The flower's heart: a cream disc with a ring of dark stamens.
+/// VLM ground truth (stage-01 logo crop): "cream/off-white disc… with 6
+/// small dark gray/near-black dots arranged in a ring inside the cream disc
+/// (5–6 in a circle plus one near the middle)". The disc sits over the
+/// petals' meeting point; the ring of six matches the plum-blossom mark.
 struct PlumStamens: View {
-    var body: some View { VStack { } }
+    var body: some View {
+        GeometryReader { geo in
+            let radius = min(geo.size.width, geo.size.height) * 0.28
+            ZStack {
+                Circle()
+                    .fill(Studio.card)
+                ForEach(0..<6, id: \.self) { index in
+                    Circle()
+                        .fill(Studio.ink.opacity(0.8))
+                        .frame(width: min(2.6, geo.size.width * 0.10),
+                               height: min(2.6, geo.size.width * 0.10))
+                        .offset(x: radius * cos(Double(index) / 6 * 2 * .pi - .pi / 2),
+                                y: radius * sin(Double(index) / 6 * 2 * .pi - .pi / 2))
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
 }
 
 /// The season the interface is dressed for, flowing through the environment.
