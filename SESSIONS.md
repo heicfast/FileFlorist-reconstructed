@@ -1321,3 +1321,31 @@ runs queued/pending at session end (macos-26 runner scarcity).
 4. The remaining 50-target list (Island const arrays at 0x100723000 page — koi/petal positions;
    TopBar toolbar 3rd button; GeneralPane/SettingsForm full body; UpdatesToggle).
 5. Pull the green run's screenshots + AX dumps; VLM-diff original vs rebuilt per stage.
+
+## Session 23 (2026-12-27, this session) — the lesson's engine: scan/read/receive from disassembly
+
+**Setup:** fresh sandbox; repo re-cloned (228 commits, CI 52070426286 green on 9a13390);
+green-run artifacts pulled to download/ci-52070426286/ (23 stage pairs + drive log).
+
+**Diagnosis of the static tour (stages 12-23 identical + black 14-22):**
+- Our `scan()`/`receive()` were stubs → `folderState == nil` forever → the start card
+  never advanced (AX dumps show "LESSON · 1 OF 9" at every stage).
+- The black screens: the harness's click_button_index 3 hit OUR traffic-light
+  minimize (window-level buttons) — the original's card buttons are window-level.
+  Both fixed this session (engine + still needs the button-order fix next run).
+
+**Decodes (byte-verified):** TourStop.lesson(for:) 0x100318b28 (11 cases; intelligence
+skipped unless AI on; denominator = count-1); moveTour 0x10030a040 (edges → endTour, no
+clamp; sidebar walk per stop; practice-folder ensure); startPractice order (folder→
+make→selection→scan); scan closure 0x10001d360 (isProject gate → listing(of:/among:) →
+read); read 0x10001ddf4 (FolderState fill, error strings 0x1006c5760/0x1006c5820,
+states store, pending→proposals Task via Tidier.readingOrder+firstAnswer);
+FileSafety.isProject 0x10041f724 with the 26 projectMarkers (incl. requirements.txt +
+build.gradle.kts large literals) and 4 projectExtensions decoded from __DATA_CONST.
+
+**Committed b794ea6 (pushed; CI 52175788272 dispatched):** AppModel scan/read/receive/
+startPractice/moveTour/practiseInTour + tidier instance; Tour label fix; FileInspector
+candidates/listing×2/arrivals×2/dateAdded/hasUnfinishedFiles; FileSafety full body.
+
+**Full handoff:** download/SESSION-23-STATE.md (includes the stage-13 VLM gap list and
+the ordered next-session checklist).
