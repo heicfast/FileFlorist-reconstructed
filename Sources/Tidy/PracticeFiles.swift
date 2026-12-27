@@ -37,8 +37,19 @@ enum PracticeFiles {
     /// Make the ten messy files: an invoice, a scanned lease, a screenshot, a
     /// coffee receipt, meeting notes, a quarterly report, a boarding pass, a
     /// nameless zip, a ride receipt, and a duplicate of the invoice.
+    ///
+    /// Concurrency evidence: the original's make() is a single async function
+    /// whose task runs its work directly (the disassembled body sets up ONE
+    /// task with the main executor from 0x100757110 — no detached hop), and
+    /// its draw() uses NSFont/NSGraphicsContext (0x100236f28/0x100236e28),
+    /// which are main-thread-affine AppKit APIs. Our old Task.detached version
+    /// ran those AppKit calls on a utility queue — on the macOS 26 CI runner
+    /// the font subsystem deadlocked: the driven run's stage 14-22 windows
+    /// went black mid-frame (the CA transaction never committed) while the AX
+    /// tree stayed alive. Running the work on the main actor (like the
+    /// original) removes the deadlock entirely.
     static func make(in folder: URL) async throws {
-        try await Task.detached(priority: .utility) { () throws -> () in
+        try await MainActor.run { () throws -> () in
             try? FileManager.default.removeItem(at: folder)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try Data(".file-florist-practice".utf8)
@@ -98,19 +109,20 @@ enum PracticeFiles {
             try write(into: folder.appendingPathComponent("Team sync notes.txt"))
             try Data((0..<4096).map { _ in UInt8.random(in: 0...255) })
                 .write(to: folder.appendingPathComponent("a8f3e2b1c4d5e6f7a9b0.zip"), options: .atomic)
-        }.value
+        }
     }
 
     /// A new receipt lands in the practice folder — what auto-sort then picks up, a moment later.
+    /// (Same main-actor shape as make — see the concurrency note above.)
     static func arrival(in folder: URL) async throws {
-        try await Task.detached(priority: .utility) { () throws -> () in
+        try await MainActor.run { () throws -> () in
             try? FileManager.default.removeItem(at: folder.appendingPathComponent("receipt_9102.pdf"))
             try pdf(folder.appendingPathComponent("receipt_9102.pdf"), [
                 "Your card was declined. Try a different card.",
                 "",
                 "Order total $89.00",
             ])
-        }.value
+        }
     }
 
     // MARK: - The hands that make the mess

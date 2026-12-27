@@ -69,6 +69,38 @@ struct FolderView: View {
         PetalShower(trigger: _model.states[folder]?.done ?? 0, style: .spill, count: 36)
         footer
             .ignoresSafeArea(edges: .bottom)
+            .toolbar {
+                // The folder page's own toolbar item — the read toggle.
+                // Evidence (closure #4 in FolderView.body, mangled
+                // ToolbarItem<(), Button<ModifiedContent<Label<Text,Image>,
+                // _EnvironmentKeyWritingModifier<ContentTransition>>>
+                // .help(...).keyboardShortcut(_:modifiers:)> at 0x1001168cc):
+                // the disassembled label closure builds "Read Again" /
+                // "Stop" (small-strings 0x100117058/0x10011702c) with
+                // systemImage "arrow.clockwise" / "stop.fill" (0x100117074/
+                // 0x10011703c); the help strings are the cstrings at
+                // 0x1006c7150 "Read the folder again" / 0x1006c7170 "Stop
+                // reading files"; the action calls AppModel.scan(_:onlyNew:
+                // changed:) (0x10001c018) or stopScanning(_:) (0x10002b020).
+                // Driven-run pixel ground truth: the second toolbar glyph
+                // is the clockwise arc arrow, icon-only in the unified pill.
+                ToolbarItem {
+                    let scanning = _model.states[folder]?.scanning ?? false
+                    Button {
+                        if scanning {
+                            _model.stopScanning(folder)
+                        } else {
+                            _model.scan(folder, onlyNew: false, changed: nil)
+                        }
+                    } label: {
+                        Label(scanning ? "Stop" : "Read Again",
+                              systemImage: scanning ? "stop.fill" : "arrow.clockwise")
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .help(scanning ? "Stop reading files" : "Read the folder again")
+                    .keyboardShortcut("r", modifiers: .command)
+                }
+            }
     }
 
     /// The branch's sway key: which gust is blowing (the clock ticks this).
