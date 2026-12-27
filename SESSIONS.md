@@ -1413,3 +1413,9 @@ push (52175788272).
    tour actually advances (buttons per card change with real state).
 4. Remaining 50-target list (PROGRESS.md): GeneralPane/UpdatesToggle bodies,
    Island const arrays, FileView/PhotoView real bodies, Viewer.swift stubs.
+
+**Session 23 addendum:** parallel session's 496fd65 collided with my FileInspector
+additions (duplicate listing/among/dateAdded/arrivals → CI 52176615632 red). Deduped in
+b88e146 keeping THEIR richer versions (isPlaceholder filter, CocoaError(.fileNoSuchFile/
+fileReadNoPermission) paths); my candidates()/hasUnfilledFiles were removed where theirs
+covered them. CI re-dispatched on b88e146.
