@@ -41,6 +41,28 @@ activate_app() {
 capture() {  # capture <stage-name>
   screencapture -x "$PREFIX-$1.png" 2>/dev/null || true
   log "captured $1"
+  # Black-render detector: if the still is mostly pure black the app window
+  # has blanked (blocked main thread / covering layer). Sample the process
+  # stack so the CI log shows exactly where the main thread is stuck.
+  verdict=$(python3 - "$PREFIX-$1.png" <<'PY' 2>/dev/null || echo UNKNOWN
+import sys
+from PIL import Image
+try:
+    im = Image.open(sys.argv[1]).convert('L')
+    px = im.load()
+    W, H = im.size
+    black = sum(1 for y in range(0, H, 8) for x in range(0, W, 8) if px[x, y] < 8)
+    n = len(range(0, H, 8)) * len(range(0, W, 8))
+    print("BLACK" if black > n * 0.55 else "OK")
+except Exception:
+    print("UNKNOWN")
+PY
+)
+  if [ "$verdict" = "BLACK" ]; then
+    log "WARNING: $1 is a BLACK render — sampling the process stack"
+    sample "$PROC" 2 -file "$OUT/$1-sample.txt" 2>/dev/null || true
+    log "sample saved: $OUT/$1-sample.txt"
+  fi
 }
 
 press() {  # press <key-code> [count]
