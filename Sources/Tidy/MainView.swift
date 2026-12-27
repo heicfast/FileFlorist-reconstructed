@@ -253,7 +253,6 @@ extension MainView {
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
-        }
     }
 
     /// The detail column: canvas plus the current page.
@@ -811,74 +810,6 @@ struct PageArrival: ViewModifier, Animatable {
     }
 }
 
-/// A plum blossom, drawn petal by petal.
-/// Evidence: ForEach over PlumPetal with RadialGradient(petalBase→petalTip),
-/// rotation/scale/opacity/blendMode, optional PlumStamens center;
-/// fields: size: CGFloat, open: Bool, @Environment(\.reduceMotion/_animationsOff/
-/// \.colorScheme). Sizes scale against the dynamic-type mark.
-struct Bloom: View {
-    let size: CGFloat
-    let open: Bool
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @Environment(\.animationsOff) private var _animationsOff
-    @Environment(\.colorScheme) private var _colorScheme
-
-    var body: some View {
-        ZStack {
-            ForEach(0..<5, id: \.self) { index in
-                PlumPetal(index: index)
-                    .frame(width: size, height: size)
-            }
-            if size >= 18 {
-                PlumStamens()
-                    .frame(width: size * 0.3, height: size * 0.3)
-            }
-        }
-        .scaleEffect(open ? 1 : 0.4)
-        .opacity(open ? 1 : 0.6)
-    }
-}
-
-/// One petal of the plum blossom.
-/// Evidence: five petals radiating from the shared center (VLM ground truth
-/// from the driven run's stage-01 logo crop: "broad rounded petals, nearly
-/// wide teardrops, no points; clear gaps between petals"), each rotated by
-/// index * 72°, filled with the petalTip→petalBase radial gradient.
-struct PlumPetal: View {
-    let index: Int
-
-    var body: some View {
-        PetalShape()
-            .fill(RadialGradient(colors: [Studio.petalTip, Studio.petalBase],
-                                 center: .center,
-                                 startRadius: 0,
-                                 endRadius: 12))
-            .rotationEffect(.degrees(Double(index) * 72))
-    }
-}
-
-/// The petal's silhouette: a broad rounded teardrop anchored at the flower's
-/// center (the frame's midY) and reaching to the frame's top, with rounded
-/// shoulders on both sides — the classic cherry-blossom petal the driven
-/// screenshots show (not our old pointed vertical leaf, which read as a
-/// starburst once rotated).
-struct PetalShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let half = rect.width * 0.26                 // petal's shoulder width
-        let tipY = rect.minY + rect.height * 0.02   // the petal's rounded tip
-        var path = Path()
-        path.move(to: center)
-        path.addCurve(to: CGPoint(x: rect.midX, y: tipY),
-                      control1: CGPoint(x: center.x - half, y: center.y - rect.height * 0.12),
-                      control2: CGPoint(x: center.x - half * 0.95, y: tipY + rect.height * 0.22))
-        path.addCurve(to: center,
-                      control1: CGPoint(x: center.x + half * 0.95, y: tipY + rect.height * 0.22),
-                      control2: CGPoint(x: center.x + half, y: center.y - rect.height * 0.12))
-        path.closeSubpath()
-        return path
-    }
-}
 
 /// A chip shown when the florist isn't sure where a file goes.
 struct NotSureChip: View {
