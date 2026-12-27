@@ -130,33 +130,36 @@ final class BranchView: NSView {
 
     /// The pencil work itself — limbs first (variable-width strokes), then
     /// the season's dressing: buds in winter, blossoms in spring.
+    /// Evidence: build() iterates the five limb metas (0x100723d60, stride
+    /// 0x18) and normalizes each point by the 540×132 canvas before
+    /// stroking; buds/petals come from the const quadruples/triples.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
         let scale = min(size.width, size.height)
-        for side in [CGFloat(-1), CGFloat(1)] {
+        for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
-            for index in 0...4 {
-                let unit = SakuraBranch.limbs[index + (side < 0 ? 0 : 5)]
-                points.append(CGPoint(x: unit.x * size.width,
-                                      y: size.height - unit.y * size.height))
+            for unit in limb.points {
+                points.append(CGPoint(x: unit.x / SakuraBranch.canvas.width * size.width,
+                                      y: unit.y / SakuraBranch.canvas.height * size.height))
             }
             let smoothed = SakuraBranch.smooth(points)
             let path = SakuraBranch.stroke(through: smoothed,
-                                           from: scale * 0.030,
-                                           to: scale * 0.008)
+                                           from: CGFloat(limb.length) * scale * 0.030,
+                                           to: CGFloat(limb.length) * scale * 0.008)
             context.stroke(path,
                            with: .color(dark ? Studio.petalBase : Color(light: 0x977441, dark: 0x8F6B3B)),
-                           style: StrokeStyle(lineWidth: scale * 0.02, lineCap: .round))
+                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 0.02, 0.5), lineCap: .round))
         }
-        for (index, bud) in SakuraBranch.buds.enumerated() {
-            let point = CGPoint(x: bud.x * size.width, y: bud.y * size.height)
+        for bud in SakuraBranch.buds {
+            let point = CGPoint(x: bud.point.x / SakuraBranch.canvas.width * size.width,
+                                 y: bud.point.y / SakuraBranch.canvas.height * size.height)
             context.translateBy(x: point.x, y: point.y)
             if season == .spring {
-                SakuraBranch.drawBlossom(radius: scale * 0.024,
-                                         turn: Double(index) * 0.7,
+                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 0.024,
+                                         turn: bud.turn,
                                          in: &context,
                                          dark: dark)
             } else {
-                SakuraBranch.drawBud(turn: Double(index) * 0.7,
+                SakuraBranch.drawBud(turn: bud.turn,
                                      in: &context,
                                      dark: dark,
                                      season: season)
@@ -185,30 +188,74 @@ struct BranchLayers: NSViewRepresentable {
 }
 
 extension SakuraBranch {
-    /// The branch's reach as unit points (the original stores literal
-    /// CGPoint arrays; five array chunks for limbs in the binary).
-    static let limbs: [CGPoint] = [
-        CGPoint(x: 0.50, y: 0.96), CGPoint(x: 0.42, y: 0.80),
-        CGPoint(x: 0.34, y: 0.62), CGPoint(x: 0.26, y: 0.44),
-        CGPoint(x: 0.36, y: 0.28),
-        CGPoint(x: 0.50, y: 0.96), CGPoint(x: 0.58, y: 0.78),
-        CGPoint(x: 0.66, y: 0.60), CGPoint(x: 0.74, y: 0.42),
-        CGPoint(x: 0.64, y: 0.26),
+    /// One limb of the branch: its polyline plus stroke meta.
+    /// Evidence (session 22, __DATA_CONST literal decode at 0x100723b70-0x100723dd0):
+    /// five separate array-literal chunks, each (descriptor, count, count*2,
+    /// CGPoints…), referenced by BranchView.build's loop `ldr x8, [x24], #0x18`
+    /// over the 24-byte meta entries at 0x100723d60 — (points-array ref,
+    /// length, width): (10.0, 1.2), (3.4, 0.9), (3.0, 0.8), (2.6, 0.8),
+    /// (2.2, 0.7). Pixel canvas 540×132 (d9 = 0x4081800000000000 = 540,
+    /// d10 = 0x4060400000000000 = 132 at 0x1001c2038-0x1001c204c), points
+    /// normalized x/540, y/132 (`fdiv d0, d11, d9; fdiv d1, d12, d10`).
+    struct Limb {
+        var points: [CGPoint]
+        var length: Double
+        var width: Double
+    }
+
+    /// The five limbs, byte-decoded from the const pool:
+    /// limb A = the main sweep (590,-10) → (34,92); B-E the side twigs.
+    static let limbs: [Limb] = [
+        Limb(points: [CGPoint(x: 590, y: -10), CGPoint(x: 510, y: 20),
+                      CGPoint(x: 410, y: 38), CGPoint(x: 300, y: 44),
+                      CGPoint(x: 200, y: 60), CGPoint(x: 112, y: 70),
+                      CGPoint(x: 34, y: 92)],
+             length: 10.0, width: 1.2),
+        Limb(points: [CGPoint(x: 436, y: 35), CGPoint(x: 396, y: 16),
+                      CGPoint(x: 356, y: 6)],
+             length: 3.4, width: 0.9),
+        Limb(points: [CGPoint(x: 252, y: 52), CGPoint(x: 234, y: 78),
+                      CGPoint(x: 216, y: 102)],
+             length: 3.0, width: 0.8),
+        Limb(points: [CGPoint(x: 180, y: 63), CGPoint(x: 156, y: 44),
+                      CGPoint(x: 130, y: 32)],
+             length: 2.6, width: 0.8),
+        Limb(points: [CGPoint(x: 112, y: 70), CGPoint(x: 100, y: 94),
+                      CGPoint(x: 92, y: 114)],
+             length: 2.2, width: 0.7),
     ]
 
-    /// Where the buds (or spring blossoms) sit.
-    static let buds: [CGPoint] = [
-        CGPoint(x: 0.42, y: 0.80), CGPoint(x: 0.58, y: 0.78),
-        CGPoint(x: 0.34, y: 0.62), CGPoint(x: 0.66, y: 0.60),
-        CGPoint(x: 0.26, y: 0.44), CGPoint(x: 0.74, y: 0.42),
-        CGPoint(x: 0.36, y: 0.28), CGPoint(x: 0.64, y: 0.26),
-        CGPoint(x: 0.50, y: 0.12),
+    /// The canvas the const points are laid out on (540×132).
+    static let canvas = CGSize(width: 540, height: 132)
+
+    /// Where the buds (or spring blossoms) sit — twelve (x, y, size, turn)
+    /// quadruples decoded from the 12-element array at 0x100723e48
+    /// (header 0x8010000000000002/0x8330000000000001/0xc/0x18).
+    static let buds: [(point: CGPoint, size: Double, turn: Double)] = [
+        (CGPoint(x: 356, y: 7), 13, 0.3),
+        (CGPoint(x: 380, y: 26), 10, 1.4),
+        (CGPoint(x: 480, y: 46), 12, 1.2),
+        (CGPoint(x: 410, y: 56), 14, 2.4),
+        (CGPoint(x: 216, y: 104), 14, 2.1),
+        (CGPoint(x: 238, y: 86), 10, 0.9),
+        (CGPoint(x: 130, y: 32), 12, 1.7),
+        (CGPoint(x: 152, y: 52), 9, 0.2),
+        (CGPoint(x: 92, y: 115), 11, 0.6),
+        (CGPoint(x: 36, y: 92), 13, 2.6),
+        (CGPoint(x: 60, y: 76), 9, 1.0),
+        (CGPoint(x: 300, y: 60), 11, 2.9),
     ]
 
-    /// Extra spring-only blossom clusters.
-    static let blossoms: [CGPoint] = [
-        CGPoint(x: 0.30, y: 0.52), CGPoint(x: 0.70, y: 0.50),
-        CGPoint(x: 0.46, y: 0.18), CGPoint(x: 0.56, y: 0.34),
+    /// Six drifting petals — (x, y, angle) triples decoded from the
+    /// 6-element array at 0x100724060 (header 0x8010000000000002/
+    /// 0x8150000000000001/0x6/0xc).
+    static let petals: [(point: CGPoint, angle: Double)] = [
+        (CGPoint(x: 330, y: 2), -0.5),
+        (CGPoint(x: 268, y: 40), 0.3),
+        (CGPoint(x: 446, y: 56), 0.4),
+        (CGPoint(x: 190, y: 46), -0.3),
+        (CGPoint(x: 16, y: 102), 0.6),
+        (CGPoint(x: 112, y: 100), 0.2),
     ]
 
     /// Smooths a polyline the way a brush would (original constants
@@ -248,10 +295,12 @@ extension SakuraBranch {
         var best = 0
         var bestDistance = CGFloat.greatestFiniteMagnitude
         for (index, limb) in limbs.enumerated() {
-            let distance = hypot(limb.x - point.x, limb.y - point.y)
-            if distance < bestDistance {
-                bestDistance = distance
-                best = index
+            for unit in limb.points {
+                let distance = hypot(unit.x - point.x, unit.y - point.y)
+                if distance < bestDistance {
+                    bestDistance = distance
+                    best = index
+                }
             }
         }
         return best

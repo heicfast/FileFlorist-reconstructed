@@ -188,11 +188,23 @@ extension MainView {
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
     /// The toolbar's items, extracted so the body type-checks in time.
-    /// Evidence: ToolbarSpacer(SpacerSizing.flexible, placement: .automatic)
-    /// at 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
+    /// Evidence (session 22, raw body-mangle segment at 0x10066c2ec, decoded
+    /// piecewise): the toolbar tuple is
+    ///   TupleToolbarContent<(ToolbarSpacer,
+    ///     ToolbarItem<(), ModifiedContent<SettingsLink<Label<Text,Image>>,
+    ///       help(LocalizedStringKey)>>,        // 0x10066e4fa symbolic
+    ///     ToolbarItem<(), _ConditionalContent<PageSwitch, PageSwitch?>?>,  // 'searching' if-let
+    ///     ToolbarItem<(), Picker over AppModel.TextSize
+    ///       with pickerStyle autoclosure ('G_Qo_' after TextSizeO in the
+    ///       raw mangle)>,                      // segmented, per SettingsForm 6675
+    ///     conditional DottedRing glass pill)>
+    /// ToolbarSpacer(SpacerSizing.flexible, placement: .automatic) at
+    /// 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
     /// + 0x1001d30ac); PageSwitch ToolbarItem at .principal with an if-let
-    /// conditional (0x1001cd0f8/0x1001cd138); busy glass pill item from the
-    /// body tree.
+    /// conditional (0x1001cd0f8/0x1001cd138); TextSize ToolbarItem between
+    /// the PageSwitch item and the busy pill (raw segment
+    /// 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_'); busy glass pill item
+    /// from the body tree.
     @ToolbarContentBuilder
     private var chrome: some ToolbarContent {
         ToolbarSpacer(.flexible, placement: .automatic)
@@ -206,6 +218,21 @@ extension MainView {
             if _model.searching {
                 PageSwitch(first: ("Files", .browse), second: ("Answers", .insights))
             }
+        }
+        // The text-size segmented picker (Small/Regular/Large labels per the
+        // SettingsForm's TextSize ForEach, decoded line 6675; 'Small'/'Large'
+        // exist in ALL_UI_STRINGS: 小/大).
+        ToolbarItem(placement: .primaryAction) {
+            Picker("Text size", selection: Binding(
+                get: { _model.textSize },
+                set: { _model.textSize = $0 }
+            )) {
+                ForEach(AppModel.TextSize.allCases, id: \.self) { size in
+                    Text(size.rawValue.capitalized).tag(size)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
         }
         if let busy = busyText {
             ToolbarItem {
