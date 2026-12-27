@@ -268,9 +268,9 @@ struct WelcomeView: View {
                     _model.practiseInTour()
                 } label: {
                     Label("See It Work First", systemImage: "play.circle")
-                        .foregroundStyle(Studio.muted)
+                        .foregroundStyle(Studio.onInk)
                 }
-                .buttonStyle(PillButtonStyle())
+                .buttonStyle(PillButtonStyle(prominent: true))
                 .padding(.trailing, 12)
             }
             Button {

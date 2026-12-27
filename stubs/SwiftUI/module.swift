@@ -135,6 +135,12 @@ public struct Form<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
+
+// --- Blossom session: split view visibility (local typecheck surface) ---
+public enum NavigationSplitViewVisibility: Sendable, Equatable {
+    case automatic, detailOnly, all, doubleDetail
+}
+
 public struct NavigationSplitView<Sidebar: View, Detail: View>: View {
     public init(@ViewBuilder sidebar: () -> Sidebar, @ViewBuilder detail: () -> Detail) {}
     public var body: EmptyView { EmptyView() }
@@ -1165,6 +1171,7 @@ extension View {
     public func navigationSubtitle(_ subtitle: LocalizedStringKey) -> some View { self }
     public func navigationBarTitleDisplayMode(_ mode: Int) -> some View { self }
     public func navigationSplitViewColumnWidth(min: CGFloat? = nil, ideal: CGFloat, max: CGFloat? = nil) -> some View { self }
+    public func navigationSplitViewVisibility(_ visibility: NavigationSplitViewVisibility) -> some View { self }
     public func toolbar<T: ToolbarContent>(@ToolbarContentBuilder _ content: () -> T) -> some View { self }
     public func toolbar(_ visibility: Visibility) -> some View { self }
     public func toolbar(_ visibility: Visibility, for bars: ToolbarPlacementAlias = .automatic) -> some View { self }

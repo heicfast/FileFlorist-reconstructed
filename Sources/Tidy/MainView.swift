@@ -46,11 +46,15 @@ struct MainView: View {
             // and the pages carry .navigationTitle per the decoded modifier
             // chains (title removed from the toolbar; .toolbar(removing: .title)
             // not needed with the principal item customisation).
-            .navigationTitle(pageTitle)
+            .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
         }
         .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
                     placement: .sidebar,
                     prompt: "Find a file by what it is")
+        // The welcome screens cover the window (VLM-verified: no sidebar is
+        // visible until the welcome flow finishes); the sidebar column stays
+        // collapsed while the welcome overlay is up.
+        .navigationSplitViewVisibility(_model.welcomed ? .all : .detailOnly)
         .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
             SplitSheet(offer: offer)
         }
@@ -214,6 +218,10 @@ extension MainView {
             }
             .help("Settings")
         }
+        // While the welcome is up the toolbar carries only the gear and the
+        // sidebar toggle (VLM toolbar diff, stage 01): no title, no picker,
+        // no busy pill.
+        if _model.welcomed {
         ToolbarItem(placement: .principal) {
             if _model.searching {
                 PageSwitch(first: ("Files", .browse), second: ("Answers", .insights))
@@ -244,6 +252,7 @@ extension MainView {
                 .glassEffect(.regular.interactive(), in: Capsule())
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
+        }
         }
     }
 
