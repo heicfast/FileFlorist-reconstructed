@@ -1197,3 +1197,127 @@ MainView/FolderView clean; AppKit import added for NSWorkspace).
    (assetutil) and swap the vector Bloom for the real asset in TopBar.
 4. The SakuraBranch literal decode (limb coordinates still estimates).
 5. ViewerOverlay/PermissionsPage bodies, SuggestedRules full body (the 50-target list).
+
+## Session 21 (this agent, 2026-12-27 ~05:15-06:05 UTC) — sidebar evidence-complete + menus + the VLM diff loop
+
+**Setup:** fresh sandbox (Debian 13, no Swift); toolchain Swift 6.4.4 re-downloaded
+to /tmp/tcdl (+ ncurses debs to /tmp/lib, LD_LIBRARY_PATH=/tmp/lib — same layout
+typecheck.sh expects); original re-extracted from the DMG to /tmp/appbundle via
+extract_dmg.py + extract_app.py (pytsk3, capstone re-installed).
+
+**The driven-run screenshots analyzed properly (run 52017342893, green, commit
+05ca7d9):** all 23 stage pairs + AX dumps + drive log downloaded from the ui-
+screenshots artifact. Pixel-diff: stages 08–19 = 78.4% changed (original shows
+the lesson + folder page; ours showed a flat Overview page), 01–07/20–23 ~20-30%.
+VLM (z-ai vision, glm flash) comparisons of stage 08 + sidebar crop + menu-bar
+crop + content crop produced the exact visual diff list that drove this session:
+
+1. **Sidebar completely rebuilt from disassembly** (same decode as the parallel
+   session's 91fbb36 — merged, our file kept): 3 sections (Folders/Browse/
+   Activity), All Files/Today/History/Clean Up rows with square.grid.2x2/
+   sun.horizon/clock.arrow.circlepath/sparkles icons, SidebarIcon(symbol:
+   selected:tint:) with the bounce-on-selection __chosen counter, context menu
+   Stop Sorting This Folder + Show in Finder, foot = Add Folder…(plus) +
+   AutoSortSwitch + DemoPill|StatusPill(showSettings(at:"naming")).
+   **Unique here:** AutoSortSwitch body fully decoded (bolt/bolt.fill csel,
+   "On"/"Off" csel, Font.system(size:12×scale), tooltips 0x1006c8d40/300);
+   namingStatusHelp state sentences; SidebarIcon rewritten to the fieldmd shape.
+2. **Default page + window titles:** the original's FIRST window (welcome still
+   up) is titled History's long title → default sidebar = .history; finishWelcome
+   selects the first folder + starts the tour (stage 08: "Downloads" +
+   LESSON · 1 OF 10 together). pageTitle: "All Files Browser" (0x1006cb490),
+   History's full "History – Every change File Florist made. Undo puts files
+   back where they were." (subtitle 0x1006c7f40), "Today", "Clean Up".
+   .searchable placement → .sidebar.
+3. **Commands decoded (closure #4 0x1002f1230):** our extra menu was "File
+   Florist" — the original's is **"Go"**: Command Bar… ⌘K (0x6b @0x1002f1740),
+   | First Folder ⌘1 | All Files ⌘2 | Today ⌘3, Insights ⌘4, History ⌘5,
+   Every File Sorted ⌘6 (0x1006cdf50) | Clean Up… ⌘7. **"Take the Tour"
+   moved to Help** (small string 0x1002f06b0) — this is why the drive's
+   Help › Take the Tour click never fired our tour: ours had no such Help
+   item. Real support mailto restored (0x1006cc350, pranavpawar2442@gmail.com).
+4. **MenuBarLabel decoded:** an Image + AccessibilityAttachmentModifier
+   labelled "File Florist" (0x1002f5b3c, string 0x1002f5a00); its task reads
+   AppModel.waitingCount (0x1002f611c) → **DockBadge.show(_:)** (0x1002f6130,
+   added). Static koi in the bar (the old 14px animated one smeared).
+5. **New decode tools (scripts/):** fn_annotate.py (disassemble by mangled
+   prefix + resolve adrp/add cstring targets + bl symbols; vm→file-offset
+   fix), smallstr.py (Swift small-string mov/movk decoder incl. the 0xA0|
+   count literal form), cstr_range2.py — plus the insight that sidebar-scale
+   UI strings (≤15 UTF-8 bytes) live ONLY in registers, never __cstring.
+
+**Local gate (first 0-error run incl. Studio.swift bake):** stub gaps closed
+to real-SDK shapes (NSOpenPanel+ModalResponse, NSDockTile, NSColor.white/black,
+NSFont.systemFont(ofSize:weight:), NSAttributedString.Key.foregroundColor,
+CGContext.clip/draw/clear, Image(nsImage:), CoreText CTLineGetBoundsWithOptions
++ useOpticalBounds + auto-import transform). Tidy 0e/14w (warnings = Linux
+artifacts), TidyCore 0/0, widgets 0/0. Stash-test proved the pristine tree had
+the same 24 Studio.swift stub errors — my source changes added zero.
+
+**Pushed:** 7101578 (sidebar session) + a2b80b3 (merge with parallel 91fbb36/
+097d344 — kept our MainView/Commands/AppModel/TidyApp, took their FolderView
+hero/brand row + drive_app.sh click fix). CI to watch on a2b80b3.
+
+**Next (in order):** CI result on a2b80b3 + the 23-stage re-diff (expect stages
+08-19 to drop far below 78.4%); FolderView banner × close button + green
+"Nothing waiting" dot styling (VLM); the branding row 花屋+FILE FLORIST exact
+placement (parallel session added a first cut — verify vs screenshot);
+MenuBarPond's window body (justSorted file tiles, question closure); PondArt
+koi render quality at menu-bar size; remaining VLM crops (stages 01/05-07/13/22);
+the 50-target deep-dive list.
+
+## Session 22 (2026-12-27, this session) — toolbar item 4, the branch's real geometry, ViewerOverlay icons, SuggestedRules
+
+**Setup:** fresh sandbox — repo re-cloned (216 commits on main), CI run 52063829227 on 097d344
+confirmed GREEN (the session-21 sidebar + harness-click fix built clean). Swift 6.4.4 toolchain
+re-downloaded to /tmp/tcdl/toolchain-pkg (tar from download.swift.org/ubuntu2404); with it the
+old "24 errors, checker-crash" class is GONE — Tidy typechecks **0 errors / 14 warnings** now.
+
+**Decodes this session (all byte-verified against the binary):**
+- **Toolbar item 4 = the TextSize segmented Picker.** The raw body-mangle segment
+  'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_' (between the PageSwitch item and the busy
+  pill) = ToolbarItem<(), Picker over AppModel.TextSize with a pickerStyle autoclosure;
+  A70_ resolves via the lazy-witness table at line 14455. Full toolbar tuple:
+  ToolbarSpacer + SettingsLink(gear, .primaryAction+help) + PageSwitch(.principal, searching)
+  + **TextSize segmented Picker** + busy DottedRing glass pill. Our chrome was missing the
+  picker entirely — added to MainView.chrome (Small/Regular/Large labels from
+  ALL_UI_STRINGS 小/大).
+- **SakuraBranch's literal geometry, straight from __DATA_CONST 0x100723b70-0x100724090:**
+  - 5 limb metas at 0x100723d60, stride 0x18 (points-array ref, length, width):
+    (10.0,1.2),(3.4,0.9),(3.0,0.8),(2.6,0.8),(2.2,0.7)
+  - limb A (7 pts): (590,-10),(510,20),(410,38),(300,44),(200,60),(112,70),(34,92);
+    B (436,35),(396,16),(356,6); C (252,52),(234,78),(216,102);
+    D (180,63),(156,44),(130,32); E (112,70),(100,94),(92,114)
+  - 12 bud quadruples at 0x100723e48 (x,y,size,turn): (356,7,13,0.3),(380,26,10,1.4),
+    (480,46,12,1.2),(410,56,14,2.4),(216,104,14,2.1),(238,86,10,0.9),(130,32,12,1.7),
+    (152,52,9,0.2),(92,115,11,0.6),(36,92,13,2.6),(60,76,9,1.0),(300,60,11,2.9)
+  - 6 petal triples at 0x100724060 (x,y,angle): (330,2,-0.5),(268,40,0.3),(446,56,0.4),
+    (190,46,-0.3),(16,102,0.6),(112,100,0.2)
+  - canvas 540×132 (d9=540, d10=132; fdiv x/540, y/132 in build @0x1001c2038-0x1001c2090)
+  - our symmetric unit-point estimates replaced by these byte-exact arrays (Washi.swift).
+- **ViewerOverlay header icons** (small-string movz/movk chains in the closure stubs):
+  chevron.left @0x100322bd8, chevron.right @0x100322cb0, xmark @0x1003232e8, plus the
+  insight Label's 'apple.intelligence' (cstring). Help texts: "Close (Space or Esc)"
+  @0x1006ceb60, counter tail " · ← → to move through them" @0x1006ceb80, insight help
+  "What this file says, in three points, and a translation if it's in another language"
+  @0x1006ceb00. Formats: '%-26@ %3d of %3d  %3.0f%%' (+ '%5.1f s a file' variant).
+- **PermissionRow.trailing** (0x1002241c8/0x1002244e4): busy → TupleView<(DottedRing, Text)>;
+  allowed → foregroundStyle+Text; ask Button in the body's .none branch (switch cmp #2/#1/cbz).
+  Extracted trailing to a @ViewBuilder matching the getter's two closure shapes.
+- **SuggestedRules full body** (closure mangle: TupleView<(Text?, ForEach<RuleSuggestion,
+  HStack<(foregroundStyle, VStack<(Text,Text)>, Spacer, Button, PrimitiveButtonStyle)>)>):
+  empty state "Nothing yet. When you keep putting back a kind of file, or keep its old name,
+  File Florist suggests a rule here." @0x1006c6c00; row = wand icon + rule.text + because +
+  "Make it a rule" PillButton; suggestions from Habits.suggestions.
+
+**Commits:** 7e766a3 (toolbar + SakuraBranch), a08425e (ViewerOverlay + PermissionRow),
+51e7592 (SuggestedRules) — all pushed, typecheck-clean (0 errors). CI dispatched on each;
+runs queued/pending at session end (macos-26 runner scarcity).
+
+**Next session checklist:**
+1. Check CI results on 51e7592/a08425e/7e766a3; fix anything red.
+2. The 6 petal triples' consumer (PetalShower?) + the 'apple.intelligence' insight sheet body.
+3. FileView/PhotoView/PDFPages/QuickLookView real bodies (Viewer.swift still stubs).
+4. The remaining 50-target list (Island const arrays at 0x100723000 page — koi/petal positions;
+   TopBar toolbar 3rd button; GeneralPane/SettingsForm full body; UpdatesToggle).
+5. Pull the green run's screenshots + AX dumps; VLM-diff original vs rebuilt per stage.

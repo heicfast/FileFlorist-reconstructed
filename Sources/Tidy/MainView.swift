@@ -48,12 +48,8 @@ struct MainView: View {
             // not needed with the principal item customisation).
             .navigationTitle(pageTitle)
         }
-        // Evidence: the body mangle — searchable(text:placement:prompt:) with
-        // SearchFieldPlacement applied to the NavigationSplitView (default
-        // .automatic = the sidebar's top on macOS; the driven run's sidebar
-        // screenshot shows the field at the very top of the sidebar, not in
-        // the toolbar).
         .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
+                    placement: .sidebar,
                     prompt: "Find a file by what it is")
         .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
             SplitSheet(offer: offer)
@@ -192,11 +188,23 @@ extension MainView {
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
     /// The toolbar's items, extracted so the body type-checks in time.
-    /// Evidence: ToolbarSpacer(SpacerSizing.flexible, placement: .automatic)
-    /// at 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
+    /// Evidence (session 22, raw body-mangle segment at 0x10066c2ec, decoded
+    /// piecewise): the toolbar tuple is
+    ///   TupleToolbarContent<(ToolbarSpacer,
+    ///     ToolbarItem<(), ModifiedContent<SettingsLink<Label<Text,Image>>,
+    ///       help(LocalizedStringKey)>>,        // 0x10066e4fa symbolic
+    ///     ToolbarItem<(), _ConditionalContent<PageSwitch, PageSwitch?>?>,  // 'searching' if-let
+    ///     ToolbarItem<(), Picker over AppModel.TextSize
+    ///       with pickerStyle autoclosure ('G_Qo_' after TextSizeO in the
+    ///       raw mangle)>,                      // segmented, per SettingsForm 6675
+    ///     conditional DottedRing glass pill)>
+    /// ToolbarSpacer(SpacerSizing.flexible, placement: .automatic) at
+    /// 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
     /// + 0x1001d30ac); PageSwitch ToolbarItem at .principal with an if-let
-    /// conditional (0x1001cd0f8/0x1001cd138); busy glass pill item from the
-    /// body tree.
+    /// conditional (0x1001cd0f8/0x1001cd138); TextSize ToolbarItem between
+    /// the PageSwitch item and the busy pill (raw segment
+    /// 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_'); busy glass pill item
+    /// from the body tree.
     @ToolbarContentBuilder
     private var chrome: some ToolbarContent {
         ToolbarSpacer(.flexible, placement: .automatic)
@@ -210,6 +218,21 @@ extension MainView {
             if _model.searching {
                 PageSwitch(first: ("Files", .browse), second: ("Answers", .insights))
             }
+        }
+        // The text-size segmented picker (Small/Regular/Large labels per the
+        // SettingsForm's TextSize ForEach, decoded line 6675; 'Small'/'Large'
+        // exist in ALL_UI_STRINGS: 小/大).
+        ToolbarItem(placement: .primaryAction) {
+            Picker("Text size", selection: Binding(
+                get: { _model.textSize },
+                set: { _model.textSize = $0 }
+            )) {
+                ForEach(AppModel.TextSize.allCases, id: \.self) { size in
+                    Text(size.rawValue.capitalized).tag(size)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
         }
         if let busy = busyText {
             ToolbarItem {
@@ -240,12 +263,17 @@ extension MainView {
     /// decoded from the 0xD000-literal form at 0x100179b8c).
     private var pageTitle: String {
         switch _model.sidebar {
-        case .overview: return "Overview"
-        case .browse: return "Browse"
+        // Evidence: the driven run's window titles — "Downloads" on a folder
+        // page, "History – Every change File Florist made. Undo puts files
+        // back where they were." on the history page (the subtitle literal is
+        // 0x1006c7f40; "History" rides along as the page's own small string),
+        // and the browser page is "All Files Browser" (0x1006cb490).
+        case .overview: return "Today"
+        case .browse: return "All Files Browser"
         case .insights: return "Insights"
         case .history: return "History – Every change File Florist made. Undo puts files back where they were."
         case .fileMap: return "File Map"
-        case .cleanup: return "Cleanup"
+        case .cleanup: return "Clean Up"
         case .folder(let url): return url.lastPathComponent
         }
     }
@@ -356,6 +384,7 @@ private struct ShopChrome: ViewModifier {
     func body(content: Content) -> some View {
         content
             .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
+                        placement: .toolbar,
                         prompt: "Find a file by what it is")
             .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
                 SplitSheet(offer: offer)
@@ -453,38 +482,40 @@ struct PageSwitch: View {
 // SidebarIcon, StatusPill, CountPill, Bloom, PlumPetal)
 
 /// The folders and pages column.
-/// Evidence (session 22, full disassembly of the list closure 0x1001d9a40):
-/// the List content is a TupleView of THREE Sections —
-///   Section("Folders") { ForEach(folders) { HStack<(Label<Text, SidebarIcon>,
-///     Spacer, _ConditionalContent<transition{DottedRing}, CountPill>)>
-///     .contextMenu{ Button, Button }.tag(.folder(url)) } }
-///   Section("Browse") { Label("All Files", systemImage: "square.grid.2x2").tag(.browse) }
-///   Section("Activity") { TupleView<(Label("Today", "sun.horizon").tag,
-///     Label("History", "clock.arrow.circlepath").tag,
-///     Label("Clean Up", "sparkles").tag …tourStop-wrapped)>) }
-/// with the strings byte-decoded from the small-string immediates:
-/// "Folders" @0x1001d9ce4, "Browse" @0x1001d9df8, "Activity" @0x1001d9f14,
-/// "All Files" @0x1001dba58 (icon "square.grid.2x2" @0x1001e82c8, line 387),
-/// "Today" @0x1001dc840 (icon "sun.horizon" @0x1001dcba8), "History"
-/// @0x1001dcc48 (icon cstring 'clock.arrow.circlepath' @0x1006c6360 via
-/// adrp+add at 0x1001dcfac), "Clean Up" @0x1001dd40c (icon "sparkles"
-/// @0x1001e827c, line 413), "Show in Finder" context item @0x1001db2d0,
-/// "Stop Sorting This Folder" @0x1006c8dd0. The foot (0x1001dd928 +
-/// 0x1001de750): Button<Label>("Add Folder…", systemImage: "plus")
-/// .buttonStyle(.borderless), AutoSortSwitch .tourStop(.autoSort, arrow:),
-/// DemoPill | help{ StatusPill }.plain }.
+/// Evidence (session 15): body closure 0x1001d9a40 — the List content is a
+/// TupleView of a Section(Text("Folders")) over ForEach(folders) whose rows
+/// are HStack<(Label<Text, SidebarIcon>, Spacer, _ConditionalContent<
+/// transition{DottedRing}, CountPill>)> with .contextMenu and
+/// .tag(item, includeOptional: true); then the pages. The bottom inset
+/// (0x1001dd928) is frame(9-param){ padding{ VStack<( Button<Label>.
+/// buttonStyle(.borderless), tourStop(...){ AutoSortSwitch },
+/// _ConditionalContent<DemoPill, help(String){ StatusPill
+/// .buttonStyle(.plain) }?> )> } }. Strings: "Folders" (de 315), "Browse"
+/// (317, "All Files"), "Auto-sort" (323), "Sort new files as they arrive"
+/// (324), "Stop Sorting This Folder" (context menu), "Free trial · %lld days
+/// left" (DemoPill).
 struct Sidebar: View {
     @Environment(AppModel.self) private var _model
 
     var body: some View {
         List(selection: Binding(get: { _model.sidebar }, set: { _model.sidebar = $0 })) {
+            // Section 1 of 3 — the folders File Florist watches.
+            // Evidence (closure #3 of the body, 0x1001d9a40): Section<Text,
+            // ForEach<[URL], URL, contextMenu…>, EmptyView>; the header is the
+            // small-string "Folders" (mov/movk at 0x1001d9d7c, 0xE7 count);
+            // the context menu holds TWO buttons (closure #2 → TupleView<
+            // (Button<Text>, Button<Text>)>): "Stop Sorting This Folder"
+            // (0x1006c8bf0) and the small-string "Show in Finder"
+            // (mov/movk at 0x1001db2cc, 0xEE count 14).
             Section("Folders") {
                 ForEach(_model.folders, id: \.self) { folder in
                     HStack {
                         Label {
                             Text(folder.lastPathComponent)
                         } icon: {
-                            SidebarIcon(folder: folder)
+                            SidebarIcon(symbol: Sidebar.icon(for: folder),
+                                        selected: _model.sidebar == .folder(folder),
+                                        tint: Studio.accent)
                         }
                         Spacer()
                         if _model.state(for: folder).scanning {
@@ -495,27 +526,59 @@ struct Sidebar: View {
                         }
                     }
                     .contextMenu {
-                        Button("Show in Finder") {
-                            NSWorkspace.shared.open(folder)
-                        }
                         Button("Stop Sorting This Folder") {
                             _model.stopSorting(folder)
+                        }
+                        Button("Show in Finder") {
+                            NSWorkspace.shared.activateFileViewerSelecting([folder])
                         }
                     }
                     .tag(SidebarItem.folder(folder), includeOptional: true)
                 }
             }
+            // Section 2 of 3 — the browser. Evidence: Section<Text, tag…,
+            // EmptyView> with ONE row; the icon is the small-string
+            // "square.grid.2x2" (mov/movk at 0x1001e82c8, 0xEF count 15).
             Section("Browse") {
-                Label("All Files", systemImage: "square.grid.2x2")
-                    .tag(SidebarItem.browse)
+                Label {
+                    Text("All Files")
+                } icon: {
+                    SidebarIcon(symbol: "square.grid.2x2",
+                                selected: _model.sidebar == .browse,
+                                tint: Studio.accent)
+                }
+                .tag(SidebarItem.browse, includeOptional: true)
             }
+            // Section 3 of 3 — the activity pages: exactly THREE tagged rows
+            // (TupleView of three .tag modifiers in closure #3). "Today" maps
+            // to the .overview page (no `today` case exists in SidebarItem);
+            // icons: sun.horizon (small string 0x1001dcbc8), clock.arrow.
+            // circlepath (0x1006c6360), sparkles (small string 0x1001e8298).
             Section("Activity") {
-                Label("Today", systemImage: "sun.horizon")
-                    .tag(SidebarItem.overview)
-                Label("History", systemImage: "clock.arrow.circlepath")
-                    .tag(SidebarItem.history)
-                Label("Clean Up", systemImage: "sparkles")
-                    .tag(SidebarItem.cleanup)
+                Label {
+                    Text("Today")
+                } icon: {
+                    SidebarIcon(symbol: "sun.horizon",
+                                selected: _model.sidebar == .overview,
+                                tint: Studio.accent)
+                }
+                .tag(SidebarItem.overview, includeOptional: true)
+                Label {
+                    Text("History")
+                } icon: {
+                    SidebarIcon(symbol: "clock.arrow.circlepath",
+                                selected: _model.sidebar == .history,
+                                tint: Studio.accent)
+                }
+                .tag(SidebarItem.history, includeOptional: true)
+                Label {
+                    Text("Clean Up")
+                } icon: {
+                    SidebarIcon(symbol: "sparkles",
+                                selected: _model.sidebar == .cleanup,
+                                tint: Studio.accent)
+                }
+                .tag(SidebarItem.cleanup, includeOptional: true)
             }
         }
         // The translucent sidebar: the system's material shows through the
@@ -529,10 +592,14 @@ struct Sidebar: View {
         }
     }
 
-    /// The sidebar's foot: the add-folder button, the auto-sort switch and
-    /// the state pill. Evidence: 0x1001dd928 — frame(minWidth:idealWidth:
-    /// maxWidth:…) { padding { VStack<(Button<Label>.borderless,
-    /// tourStop{AutoSortSwitch}, DemoPill | help{StatusPill .plain}?)> } }.
+    /// The sidebar's foot. Evidence (0x1001dd928): frame(min…max…alignment){
+    /// padding { VStack<( Button<Label>.borderless, tourStop(.autoSort){
+    /// AutoSortSwitch }, _ConditionalContent<DemoPill, help{StatusPill
+    /// .plain}?> )> } } — the first element is the "Add Folder…" button
+    /// (Label "Add Folder…" + systemImage "plus", both small strings:
+    /// mov/movk at 0x1001de750 "Add Folder…" 0xAD count 13 and "plus" at
+    /// 0x1001de780), then the auto-sort switch wrapped in tourStop, then
+    /// the trial pill or the naming-state pill.
     private var sidebarFoot: some View {
         VStack(spacing: 8) {
             Button {
@@ -547,54 +614,59 @@ struct Sidebar: View {
                 DemoPill()
             } else if let status = _model.statusPill {
                 Button {
-                    _model.sidebar = .overview
+                    // Evidence: the pill's action calls AppModel.
+                    // showSettings(at: "naming") — the small-string "naming"
+                    // (mov/movk at 0x1001de89c) feeds bl 0x10004d768 =
+                    // Tidy.AppModel.showSettings(at: String?).
+                    _model.showSettings(at: "naming")
                 } label: {
-                    StatusPill(symbol: "eye", text: status, tint: nil)
+                    StatusPill(symbol: "character.cursor.ibeam", text: status, tint: nil)
                 }
                 .buttonStyle(.plain)
-                .help(status)
-            } else {
-                // The naming-mode pill: which brain names the files.
-                // Evidence: "Naming by rules" / "Naming with Apple
-                // Intelligence" (strings @0x1001de9b0 / 0x1006c8d90), the
-                // help text "Apple Intelligence is off in Settings." +
-                // " Click to choose how files are named." (@0x1006c8cd0/d30).
-                Button {
-                    _model.sidebar = .overview
-                } label: {
-                    StatusPill(symbol: _model.aiStatus == .ready ? "brain" : "gearshape",
-                               text: _model.aiStatus == .ready
-                                   ? "Naming with Apple Intelligence"
-                                   : "Naming by rules",
-                               tint: nil)
-                }
-                .buttonStyle(.plain)
-                .help(_model.aiStatus == .ready
-                      ? "Naming with Apple Intelligence"
-                      : "Apple Intelligence is off in Settings. Click to choose how files are named.")
+                .help(_model.namingStatusHelp)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
     }
+
+    /// The per-folder symbol names. Evidence: static Sidebar.icon(for: URL)
+    /// 0x1001e84cc — URLsForDirectory(0xF = Downloads) ⇒ "arrow.down.
+    /// circle.fill" (0x1006c8c30), URLsForDirectory(0xC = Desktop) ⇒
+    /// "menubar.dock.rectangle" (0x1006c5ef0), a "screenshot" string compare
+    /// (small string 0x1001e86a0) ⇒ "camera.viewfinder" (0x1006c8c10),
+    /// otherwise "folder.fill" (small string 0x1001e8718).
+    static func icon(for url: URL) -> String {
+        let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+        if url == downloads { return "arrow.down.circle.fill" }
+        let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0]
+        if url == desktop { return "menubar.dock.rectangle" }
+        if url.lastPathComponent == "screenshot" { return "camera.viewfinder" }
+        return "folder.fill"
+    }
 }
 
-/// One folder's icon in the sidebar.
-/// Evidence: SidebarIcon body 0x1001d45bc — Image(systemName: String) with
-/// BounceSymbolEffect(.down, byLayer) options .nonRepeating (Symbols
-/// framework), activated when the folder's state changes.
+/// One row's icon in the sidebar.
+/// Evidence (fieldmd): symbol: String, selected: Bool, tint: Color,
+/// @LazyState __chosen: Int. The body (0x1001d4918) reads `selected` (byte at
+/// +0x10) and, when set, walks the LazyState get/increment(+1, trapping on
+/// overflow)/set dance at 0x1001d49cc-0x1001d49e8 — the icon bounces once
+/// every time its row becomes selected. (LazyState was replaced with @State:
+/// the CI toolchain does not ship the attribute.)
 struct SidebarIcon: View {
-    let folder: URL
+    let symbol: String
+    let selected: Bool
+    let tint: Color
+    @State private var __chosen = 0
     @Environment(AppModel.self) private var _model
 
     var body: some View {
-        Image(systemName: iconName)
-            .symbolEffect(.bounce.down.byLayer, options: .nonRepeating,
-                           value: _model.state(for: folder).pending.count)
-    }
-
-    private var iconName: String {
-        _model.state(for: folder).scanning ? "folder.fill.badge.gearshape" : "folder.fill"
+        Image(systemName: symbol)
+            .symbolEffect(.bounce.byLayer, options: .nonRepeating, value: __chosen)
+            .foregroundStyle(tint)
+            .onChange(of: selected) { _, on in
+                if on { __chosen += 1 }
+            }
     }
 }
 
@@ -645,28 +717,55 @@ struct StatusPill: View {
 }
 
 /// The auto-sort toggle in the sidebar foot.
-/// Evidence: AutoSortSwitch (file-mate; 0x1001dd928 wraps it in
-/// tourStop(_:arrow:when:)) — strings "Auto-sort" + "Sort new files as they
-/// arrive" / "New files, as they arrive".
+/// Evidence — closure #1 of the body (demangled): TupleView<(
+///   frame(width:height:alignment:){ Image .symbolEffect(BounceSymbolEffect,
+///     value: Bool).foregroundStyle(Color).font(Font).contentTransition(
+///     ContentTransition) },                       ← the bolt, framed
+///   VStack<TupleView<(Text, contentTransition(Text)>>, ← "Auto-sort" + "On"/"Off"
+///   Spacer(),
+///   Toggle<…>.labelsHidden().controlSize().toggleStyle(SwitchToggleStyle)
+/// )>. Decodes this session: the symbol is "bolt" when off / "bolt.fill"
+/// when on (csel at 0x1001df5e4-0x1001df60c: mov/movk "bolt"/"bolt.fill",
+/// counts 0xE4/0xE9); the subtitle is "On"/"Off" (csel at 0x1001dffac,
+/// 0x664f 0x66→"Off", 0x6e4f→"On"); the label font is Font.system(size:
+/// 12 × textScale) (ldr 1.0 @0x10076b828 fmul 12.0 at 0x1001df620); the
+/// tooltips are "On, even with the window closed. Files already in a
+/// folder wait for you to press Sort." (0x1006c8d40) and "Off. New files
+/// wait in their folder until you sort them." (0x1006c8d00).
 struct AutoSortSwitch: View {
     @Environment(AppModel.self) private var _model
 
+    private var isOn: Bool { _model.automaticSince != nil }
+
     var body: some View {
-        Toggle(isOn: Binding(get: { _model.automaticSince != nil },
-                             set: { _model.setAutoSort($0) })) {
+        HStack {
+            Image(systemName: isOn ? "bolt.fill" : "bolt")
+                .font(.system(size: 12 * Studio.textScale))
+                .foregroundStyle(Studio.accent)
+                .symbolEffect(.bounce, value: isOn)
+                .contentTransition(.symbolEffect(.bounce))
+                .frame(width: 20, height: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-sort")
-                    .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                    .font(.system(size: 12 * Studio.textScale, weight: .semibold))
                     .foregroundStyle(Studio.ink)
-                Text(_model.automaticSince != nil
-                     ? "Sort new files as they arrive"
-                     : "New files, as they arrive")
+                Text(isOn ? "On" : "Off")
                     .font(.system(size: 10.5 * Studio.textScale, design: .serif))
                     .foregroundStyle(Studio.muted)
+                    .contentTransition(.numericText())
             }
+            Spacer()
+            Toggle(isOn: Binding(get: { isOn },
+                                 set: { _model.setAutoSort($0) })) {
+                Text("Auto-sort")
+            }
+            .labelsHidden()
+            .controlSize(.mini)
+            .toggleStyle(.switch)
         }
-        .toggleStyle(.switch)
-        .controlSize(.mini)
+        .help(isOn
+              ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
+              : "Off. New files wait in their folder until you sort them.")
     }
 }
 

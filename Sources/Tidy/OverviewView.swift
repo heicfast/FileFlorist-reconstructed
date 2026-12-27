@@ -642,23 +642,34 @@ struct PermissionRow: View {
                 }
             }
             Spacer()
-            switch answer {
-            case .all:
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Studio.done)
-            case .some:
-                Image(systemName: "checkmark.circle")
-                    .foregroundStyle(Studio.done)
-            case .none:
-                Button(ask, action: onAsk)
-                    .buttonStyle(PillButtonStyle())
-            }
+            trailing
         }
         .padding(14)
         .frame(maxWidth: 420)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+    }
+
+    /// The row's right-hand state. Evidence: the trailing getter's closures
+    /// (0x1002241c8 = TupleView<(DottedRing, Text)> for the busy state,
+    /// 0x1002244e4 = foregroundStyle+Text for the allowed states); the
+    /// ask Button lives in the body's `.none` branch (switch w8: cmp #2 / #1 / cbz).
+    @ViewBuilder
+    private var trailing: some View {
+        switch answer {
+        case .all:
+            Text(allowed)
+                .font(.system(size: 11))
+                .foregroundStyle(Studio.done)
+        case .some:
+            Text(allowed)
+                .font(.system(size: 11))
+                .foregroundStyle(Studio.done)
+        case .none:
+            Button(ask, action: onAsk)
+                .buttonStyle(PillButtonStyle())
+        }
     }
 }
 

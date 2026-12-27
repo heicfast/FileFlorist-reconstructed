@@ -62,6 +62,8 @@ for f in sorted(os.listdir(src)):
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
+    if 'CTLine' in text and 'import CoreText' not in text:
+        text = 'import CoreText\n' + text
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace("NSTextCheckingResult.CheckingType.date.rawValue", "NSTextCheckingResult.CheckingType.ffDateChecking.rawValue")
     # Local-checker speedup only: spell `.font(.custom(...))`/`.font(.system(...))`
@@ -159,6 +161,8 @@ for f in sorted(os.listdir(src)):
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
+    if 'CTLine' in text and 'import CoreText' not in text:
+        text = 'import CoreText\n' + text
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace('NSTextCheckingResult.CheckingType.date.rawValue', 'NSTextCheckingResult.CheckingType.ffDateChecking.rawValue')
     open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
