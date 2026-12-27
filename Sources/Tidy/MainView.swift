@@ -743,7 +743,11 @@ struct AutoSortSwitch: View {
                 .font(.system(size: 12 * Studio.textScale))
                 .foregroundStyle(Studio.accent)
                 .symbolEffect(.bounce, value: isOn)
-                .contentTransition(.symbolEffect(.bounce))
+                // CI fix (run 52066509112): ContentTransition.symbolEffect
+                // requires a ContentTransitionSymbolEffect; .bounce is a
+                // BounceSymbolEffect and does not conform on the macOS 26
+                // SDK. .replace is the conforming symbol effect.
+                .contentTransition(.symbolEffect(.replace))
                 .frame(width: 20, height: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-sort")
