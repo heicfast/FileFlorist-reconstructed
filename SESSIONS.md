@@ -1129,3 +1129,71 @@ Tour.swift lines). TidyCore 0/0.
 **Next:** CI result on 41205e1 + the 12-23 lesson-stage screenshots; the
 SakuraBranch literal decode (structure is mounted, limb coordinates still
 estimates); ViewerOverlay/PermissionsPage bodies; the 50-target list.
+
+## Session 21 (2026-12-27, this session) — the sidebar + folder hero + brand row, all from fresh disassembly
+
+**Analysis first:** pulled the latest GREEN run 52017342893 (commit 05ca7d9) artifacts and ran
+the VLM comparison the user asked for on stages 01/08/12 + both sidebars + the hero region.
+Root causes found:
+- **Stages 08-19 were frozen** (identical rms 51.47/75.01): drive_app.sh's click_button
+  matched buttons by AX *title* only, but SwiftUI buttons expose their labels via
+  *description* (all titles in the AX dumps are "missing value"). FIXED: click_button +
+  click_sidebar_row now match title+description+value and descend recursively through
+  nested groups. Next CI run will actually advance the tour stages.
+- **The rebuilt sidebar was structurally wrong**: a flat page list (Overview/Browse/Insights/
+  History/File Map/Cleanup) vs the original's sectioned Folders/Browse/Activity.
+- **The main-window page** (window titled "Downloads" = a folder page): missing the brand
+  row, the "Nothing waiting" bullet, the dismissible AI banner; hero strings slightly wrong.
+
+**Decodes this session (all from the original binary, no guessing):**
+- **Sidebar tree** (mangle at 0x1001d9a40): List = TupleView<(Section<Text, ForEach<[URL]…>>,
+  Section<Text, tag>, Section<Text, TupleView<(tag, tag, tag{tourStop})>>)> — three sections.
+- **All labels/icons byte-decoded from small-string immediates + cstrings**:
+  "Folders"@0x1001d9ce4, "Browse"@0x1001d9df8, "Activity"@0x1001d9f14, "All Files"
+  @0x1001dba58 + icon "square.grid.2x2"@0x1001e82c8 (line 387), "Today"@0x1001dc840 +
+  "sun.horizon"@0x1001dcba8, "History"@0x1001dcc48 + icon cstring 'clock.arrow.circlepath'
+  @0x1006c6360 (adrp+add at 0x1001dcfac + length 22), "Clean Up"@0x1001dd40c + "sparkles"
+  @0x1001e827c (line 413), "Show in Finder"@0x1001db2d0 (context menu, alongside the known
+  'Stop Sorting This Folder'), "Add Folder…"@0x1001de750 + "plus"@0x1001de780 (line 429).
+- **SidebarItem.init(saved:folders:) decoded** (0x100002868): "folder:" prefix → folder(url),
+  "browse"→0, "insights"→1, "overview"→2, "history"→3, "fileMap"→4, "cleanup"→5.
+  ⇒ the Activity rows tag .overview (Today), .history, .cleanup; Browse tags .browse.
+- **The naming pill** (sidebar foot): "Naming by rules"@0x1001de9b0 / "Naming with Apple
+  Intelligence"@0x1006c8d90 with help "Apple Intelligence is off in Settings." +
+  " Click to choose how files are named."@0x1006c8cd0/d30 — the foot's third item after
+  Add Folder and Auto-sort.
+- **.searchable placement**: default (sidebar-top on macOS) — the body mangle applies
+  searchable(text:placement:prompt:) to the NavigationSplitView and the driven screenshots
+  show the field at the sidebar's top, NOT the toolbar. Our `.toolbar` placement moved it.
+- **FolderView hero cluster** (0x1006c7950-0x1006c79d0 + 0x1006c71b0-7390): exact strings
+  'Your %@ folder is in order/sorted/ready to sort', 'Reading/Sorting your %@ folder',
+  'Nothing waiting' / 'Nothing waiting · last sorted %@', and the AI banner texts
+  ('…so File Florist names files with basic rules.' phrasing — 4 variants) now used
+  verbatim; banner is a dismissible rounded card (xmark close) per the stage-08 screenshot.
+- **TopBar decoded** (0x10011a348 mangle): body = TupleView<(VStack<(HStack<(Bloom,
+  Text.a11y, CapsLabel)>, StatusLine.transition(.identity).id(Phase).padding)>, Spacer,
+  Optional<action{Button.help.buttonStyle(PillButtonStyle)}>)> — the brand row is
+  Bloom + 花屋 + CapsLabel("FILE FLORIST") (VLM-verified: gold 5-petal flower + Japanese
+  text + letter-spaced gray caps on the folder page). StatusLine swaps by TopBar.Phase
+  (Equatable) via .id; TopBar.title is a (String)->String closure. 花屋 is NOT in the
+  binary/strings (rendered from the 'blossom' image asset or drawn) — drawn with our
+  vector Bloom + text for now; the actual blossom asset PNGs still need extraction from
+  Assets.car (LZFSE-compressed BOM — needs the mac runner).
+- **Toolbar**: 3 buttons visible in the original's stage-08 (gear + refresh + sidebar) —
+  NOT yet decoded; queued for next session.
+
+**Committed as 91fbb36** (pushed; CI queue at session end — the run had not yet appeared;
+macos-26 runner scarcity is common, re-push or re-dispatch if needed).
+
+**Local typecheck**: Tidy = my files 0 errors (the harness's "24 errors" counter is the
+known Linux-only checker-timeout class documented in session 19; no .swift error lines —
+MainView/FolderView clean; AppKit import added for NSWorkspace).
+
+**Next session checklist (in order):**
+1. Check CI result on 91fbb36; the fixed click_button should now advance the tour —
+   compare stages 12-23 word-by-word (the AX dumps + VLM).
+2. The 3 toolbar buttons decode (gear/refresh/sidebar — MainView chrome).
+3. Extract the 'blossom' + 'system-dark' PNGs from Assets.car on the mac runner
+   (assetutil) and swap the vector Bloom for the real asset in TopBar.
+4. The SakuraBranch literal decode (limb coordinates still estimates).
+5. ViewerOverlay/PermissionsPage bodies, SuggestedRules full body (the 50-target list).
