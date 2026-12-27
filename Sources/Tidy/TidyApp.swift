@@ -95,7 +95,7 @@ struct MenuBarLabel: View {
     @Environment(\.openSettings) private var _openSettings
 
     var body: some View {
-        KoiMark(width: 16, swims: false)
+        Image(nsImage: PageBloom.menuBar)
             .accessibilityLabel("File Florist")
             .task {
                 DockBadge.show(_model.waitingCount)

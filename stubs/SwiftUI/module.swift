@@ -109,6 +109,7 @@ public struct List<Content: View>: View {
 }
 public struct ForEach<Data: RandomAccessCollection, ID, Content> where ID: Hashable {
     public init(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder content: (Data.Element) -> Content) where Content: View {}
+    public init(_ data: Range<Int>, @ViewBuilder content: (Int) -> Content) where Data == Range<Int>, ID == Int, Content: View {}
     public init(_ data: Data, @ViewBuilder content: (Data.Element) -> Content) where Data.Element: Identifiable, ID == Data.Element.ID, Content: View {}
 }
 extension ForEach: View where Content: View {

@@ -71,10 +71,6 @@ struct SeasonVignette: View {
     }
 }
 
-struct PlumStamens: View {
-    var body: some View { VStack { } }
-}
-
 /// The season the interface is dressed for, flowing through the environment.
 extension EnvironmentValues {
     @Entry var season: Season = .spring

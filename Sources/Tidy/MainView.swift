@@ -802,62 +802,6 @@ struct PageArrival: ViewModifier, Animatable {
     }
 }
 
-/// A plum blossom, drawn petal by petal.
-/// Evidence: ForEach over PlumPetal with RadialGradient(petalBase→petalTip),
-/// rotation/scale/opacity/blendMode, optional PlumStamens center;
-/// fields: size: CGFloat, open: Bool, @Environment(\.reduceMotion/_animationsOff/
-/// \.colorScheme). Sizes scale against the dynamic-type mark.
-struct Bloom: View {
-    let size: CGFloat
-    let open: Bool
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @Environment(\.animationsOff) private var _animationsOff
-    @Environment(\.colorScheme) private var _colorScheme
-
-    var body: some View {
-        ZStack {
-            ForEach(0..<5, id: \.self) { index in
-                PlumPetal(index: index)
-                    .frame(width: size, height: size)
-            }
-            if size >= 18 {
-                PlumStamens()
-                    .frame(width: size * 0.3, height: size * 0.3)
-            }
-        }
-        .scaleEffect(open ? 1 : 0.4)
-        .opacity(open ? 1 : 0.6)
-        .blendMode(.multiply)
-    }
-}
-
-/// One petal of the plum blossom.
-/// Evidence: RadialGradient from petalBase to petalTip, rotated by index.
-struct PlumPetal: View {
-    let index: Int
-
-    var body: some View {
-        PetalShape()
-            .fill(RadialGradient(colors: [Studio.petalTip, Studio.petalBase],
-                                 center: .center,
-                                 startRadius: 0,
-                                 endRadius: 12))
-            .rotationEffect(.degrees(Double(index) * 72))
-    }
-}
-
-/// The petal's silhouette.
-struct PetalShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY),
-                          control: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY),
-                          control: CGPoint(x: rect.minX, y: rect.midY))
-        return path
-    }
-}
 
 /// A chip shown when the florist isn't sure where a file goes.
 struct NotSureChip: View {

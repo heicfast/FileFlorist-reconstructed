@@ -63,6 +63,7 @@ public class CGContext {
     public func setLineWidth(_ width: CGFloat) {}
     public func addPath(_ path: CGPath) {}
     public func fillPath() {}
+    public func fillPath(using rule: CGPathFillRule) {}
     public func strokePath() {}
     public func fillEllipse(in rect: CGRect) {}
     public func strokeEllipse(in rect: CGRect) {}
@@ -93,9 +94,12 @@ public enum CGImagePropertyOrientation: UInt32 {
     case up = 1, upMirrored = 2, down = 3, downMirrored = 4
     case left = 5, leftMirrored = 6, right = 7, rightMirrored = 8
 }
+public enum CGPathFillRule: Sendable { case winding, evenOdd }
 public class CGPath {
     public init() {}
     public init(ellipseIn rect: CGRect, transform: CGAffineTransform? = nil) {}
+    public func subtracting(_ other: CGPath, using rule: CGPathFillRule) -> CGPath { self }
+    public static func __cgCreateMutable() -> CGPath { CGPath() }
     public init(rect rect: CGRect, transform: CGAffineTransform? = nil) {}
     public init(roundedRect rect: CGRect, cornerWidth: CGFloat, cornerHeight: CGFloat, transform: CGAffineTransform? = nil) {}
     public static func ellipse(in rect: CGRect, transform: CGAffineTransform? = nil) -> CGPath { CGPath() }
@@ -106,6 +110,7 @@ public class CGMutablePath: CGPath {
     public func addLine(to point: CGPoint) {}
     public func addCurve(to point: CGPoint, control1: CGPoint, control2: CGPoint) {}
     public func addQuadCurve(to point: CGPoint, control: CGPoint) {}
+    public func addEllipse(in rect: CGRect, transform: CGAffineTransform? = nil) {}
     public func addArc(center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) {}
     public func closeSubpath() {}
 }

@@ -73,6 +73,8 @@ public class NSAffineTransform {
 }
 public class NSGraphicsContext {
     public static var current: NSGraphicsContext? { nil }
+    public init?(bitmapImageRep: NSBitmapImageRep) { nil }
+    public var cgContext: CGContext { CGContext() }
     public func saveGraphicsState() {}
     public func restoreGraphicsState() {}
 }
@@ -84,6 +86,8 @@ public class NSImage {
     public var size: CGSize { get { fatalError() } set { fatalError() } }
     public func cgImage(forProposedRect: UnsafeMutablePointer<CGRect>?, context: UnsafeMutableRawPointer?, hints: [NSImageRep.Hint: Any]?) -> CGImage? { nil }
     public func lockFocus() {}
+    public var isTemplate: Bool { get { false } set {} }
+    public func addRepresentation(_ rep: NSImageRep) {}
     public func unlockFocus() {}
     public func draw(in rect: CGRect) {}
     public class NSImageRep {
@@ -239,3 +243,14 @@ extension NSPanel: Equatable, Hashable {
 /// SwiftUI's dynamic colour adoption: NSColor participates as a ShapeStyle
 /// (how the real macOS SwiftUI bridges dynamic AppKit colours).
 extension NSColor: ShapeStyle {}
+public typealias NSColorSpaceName = NSColorSpaceNameValue
+public struct NSColorSpaceNameValue: ExpressibleByStringLiteral, Sendable {
+    public var rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+    public static let deviceRGB = NSColorSpaceNameValue(rawValue: "NSDeviceRGBColorSpace")
+}
+public class NSBitmapImageRep: NSImage.NSImageRep {
+    public init?(bitmapDataPlanes: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, pixelsWide: Int, pixelsHigh: Int, bitsPerSample: Int, samplesPerPixel: Int, hasAlpha: Bool, isPlanar: Bool, colorSpaceName: NSColorSpaceName, bytesPerRow: Int, bitsPerPixel: Int) { nil }
+}
+
