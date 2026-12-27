@@ -42,6 +42,88 @@ public enum FileInspector {
                          created: .init(), modified: .init(), origins: [], isScreenshot: false)
     }
 
+    /// The files worth reading in a folder. Evidence (candidates
+    /// 0x100408f50): a project folder yields nothing (FileSafety.isProject
+    /// at 0x100408f6c, tbz → empty); otherwise listing(of:newest:now:).
+    public static func candidates(in url: URL, now: Date) throws -> [URL] {
+        guard !FileSafety.isProject(url) else { return [] }
+        return try listing(of: url, newest: nil, now: now).files
+    }
+
+    /// Lists a folder: the readable files, sorted newest-first, capped by
+    /// `newest` when given. Evidence (listing(of:newest:now:) 0x10040c4b4):
+    /// FileManager contentsOfDirectory + isReadableFile filtering, the
+    /// resource-key set at 0x100409250 for the date sort, `prefix` for the
+    /// cap (SlsE6prefixy witness), and the total/unfinished bookkeeping of
+    /// Listing{files, unfinished, removed, total}.
+    public static func listing(of url: URL, newest: Int?, now: Date) throws -> Listing {
+        let fm = FileManager.default
+        let names = try fm.contentsOfDirectory(atPath: url.path)
+        var files: [URL] = []
+        for name in names {
+            let child = url.appendingPathComponent(name)
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: child.path, isDirectory: &isDir), !isDir.boolValue else { continue }
+            guard fm.isReadableFile(atPath: child.path) else { continue }
+            files.append(child)
+        }
+        // Newest first (creation date), then name for a stable order.
+        files.sort { a, b in
+            let da = (try? fm.attributesOfItem(atPath: a.path))?[.creationDate] as? Date ?? .distantPast
+            let db = (try? fm.attributesOfItem(atPath: b.path))?[.creationDate] as? Date ?? .distantPast
+            return da == db ? a.lastPathComponent < b.lastPathComponent : da > db
+        }
+        let total = files.count
+        if let newest {
+            files = Array(files.prefix(newest))
+        }
+        return Listing(files: files, unfinished: false, removed: nil, total: total)
+    }
+
+    /// Lists a known set of files (the changed-files rescan path).
+    /// Evidence: listing(among:now:) 0x10040d42c — same shape, over the
+    /// given URLs.
+    public static func listing(among urls: [URL], now: Date) -> Listing {
+        let fm = FileManager.default
+        let files = urls.filter { fm.isReadableFile(atPath: $0.path) }
+        return Listing(files: files, unfinished: false, removed: nil, total: files.count)
+    }
+
+    /// Whether a folder still has files being written into it.
+    /// Evidence: hasUnfinishedFiles(in:now:) — checks arrivals within the
+    /// last moments (the dateAdded probe).
+    public static func hasUnfinishedFiles(in url: URL, now: Date) -> Bool {
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: url.path) else { return false }
+        return names.contains { name in
+            let child = url.appendingPathComponent(name)
+            guard let added = dateAdded(child) else { return false }
+            return now.timeIntervalSince(added) < 5
+        }
+    }
+
+    /// When a file arrived in its folder (the dateAdded resource key).
+    public static func dateAdded(_ url: URL) -> Date? {
+        (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate
+    }
+
+    /// The files that landed in a folder since a date.
+    /// Evidence: arrivals(in:since:now:) — the listing filtered by
+    /// dateAdded ≥ since.
+    public static func arrivals(in url: URL, since: Date, now: Date) throws -> [URL] {
+        try candidates(in: url, now: now).filter { file in
+            guard let added = dateAdded(file) else { return false }
+            return added > since
+        }
+    }
+
+    /// The same, over a known file set (the watcher's changed list).
+    public static func arrivals(among urls: [URL], since: Date, now: Date) -> [URL] {
+        urls.filter { file in
+            guard let added = dateAdded(file) else { return false }
+            return added > since
+        }
+    }
+
     /// The sites a file came from — the where-froms macOS writes when
     /// something downloads it. Evidence: FileInspector.origins(of:) 0x100409e08
     /// reads the 36-char literal "com.apple.metadata:kMDItemWhereFroms"

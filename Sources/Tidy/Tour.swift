@@ -150,6 +150,25 @@ return "Right-click files in Finder and choose Rename with File Florist: they're
         case .finder: "Turn on Rename in Finder"
         }
     }
+
+    /// The stops the lesson walks, for this Mac. Evidence (the static
+    /// `TourStop.lesson(for model: AppModel) -> [TourStop]` 0x100318b28):
+    /// a loop over all ELEVEN cases (cmp #0xb) that appends each one to the
+    /// array — except `intelligence` (cmp w22, #8), which is skipped unless
+    /// the model's Apple Intelligence is already on (the two AppModel byte
+    /// loads at 0x100318c58/0x100318c94). The driven run on the AI-capable
+    /// macos-26 runner shows "LESSON · 2 OF 10" with the finish card as the
+    /// unnumbered eleventh stop, so the count shown is stops.count - 1.
+    static func lesson(for model: AppModel) -> [TourStop] {
+        allCases.filter { stop in
+            if stop == .intelligence {
+                // The AI step only walks when Apple Intelligence is on
+                // (byte cmp #1 at 0x100318c58c — model.useAppleIntelligence).
+                return model.settings.useAppleIntelligence
+            }
+            return true
+        }
+    }
 }
 
 // MARK: - TourOverlay
@@ -242,8 +261,7 @@ struct TourOverlay: View {
     private func finish(_ stop: TourStop, after seconds: Double) async {
         guard _model.tour == stop else { return }
         try? await Task.sleep(for: .seconds(seconds))
-        guard !Task.isCancelled, _model.tour == stop else { return
-        }
+        guard !Task.isCancelled, _model.tour == stop else { return }
         __done = stop
     }
 
@@ -385,12 +403,16 @@ struct TourCard: View {
 
     /// "LESSON · 3 OF 10" — the header cap.
     /// Evidence: CapsLabel consumes the raw case name uppercased
-    /// (CapsLabel.text.localized.uppercased); the header shows the step's
-    /// position among the tour's stops (AppModel.tourStops).
+    /// (CapsLabel.text.localized.uppercased); the driven run's AX dumps show
+    /// the step's position among the tour's stops interpolated with
+    /// tourStops.count (start = "LESSON · 1 OF 10", pond = "LESSON · 2 OF 10"
+    /// — the finish card is the unnumbered eleventh, so the denominator is
+    /// stops.count - 1 when the finish is included in the walk).
     private var label: String {
-        let stops = _model.tourStops.isEmpty ? TourStop.allCases : _model.tourStops
+        let stops = _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        return "Lesson · \(index) of \(max(stops.count - 1, 1))"
+        let shown = stops.last == .finish ? stops.count - 1 : stops.count
+        return "Lesson · \(index) of \(max(shown, 1))"
     }
 
     /// The state-aware task line (some steps change their task once done).
