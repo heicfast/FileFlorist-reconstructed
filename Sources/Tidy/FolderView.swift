@@ -136,10 +136,22 @@ struct FolderView: View {
             title = String(format: "Your %@ folder is in order", name)
             detail = ""
         }
+        // Evidence (VLM zoom on the stage-08 original): the folder name is
+        // the accent word in the headline ("Your Downloads folder is in
+        // order" with "Downloads" in gold) — a MixedTitle split around it.
+        let split = title.split(separator: name, maxSplits: 1, omittingEmptySubsequences: false)
+        let before = String(split.first ?? "")
+        let after = split.count > 1 ? name + String(split.last!) : ""
         return VStack(spacing: 6) {
-            Text(title)
-                .font(.custom("HiraMinProN-W6", fixedSize: 24 * Studio.textScale))
-                .foregroundStyle(Studio.ink)
+            if split.count > 1 {
+                MixedTitle(before: before, accent: name,
+                           after: String(split.last ?? ""), size: 24,
+                           localizesAccent: true, translated: false)
+            } else {
+                Text(title)
+                    .font(.custom("HiraMinProN-W6", fixedSize: 24 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+            }
             if !detail.isEmpty {
                 Text(detail)
                     .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
@@ -150,9 +162,16 @@ struct FolderView: View {
                     .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
                     .foregroundStyle(Studio.muted)
             } else {
-                Text("Nothing waiting")
-                    .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
-                    .foregroundStyle(Studio.muted)
+                HStack(spacing: 6) {
+                    // Evidence (VLM zoom, stage-08 original): a small green
+                    // dot rides before "Nothing waiting".
+                    Circle()
+                        .fill(Color(red: 0.30, green: 0.62, blue: 0.34))
+                        .frame(width: 6, height: 6)
+                    Text("Nothing waiting")
+                        .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                }
             }
         }
         .padding(.top, 18)
