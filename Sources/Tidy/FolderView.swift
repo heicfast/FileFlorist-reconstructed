@@ -43,6 +43,17 @@ struct FolderView: View {
                 .ignoresSafeArea(.all, edges: .all)
             DriftingPetals()
         }
+        TopBar(phase: 0, title: { name in
+            // Evidence (cstring cluster 0x1006c7950-0x1006c79d0): the five
+            // folder states the top bar's status line cycles through.
+            let state = _model.states[folder]
+            if state == nil { return String(format: "Your %@ folder, ready to sort", name) }
+            if state?.scanning == true { return String(format: "Reading your %@ folder", name) }
+            if let state, !state.proposals.isEmpty { return String(format: "Sorting your %@ folder", name) }
+            if let state, state.done > 0 { return String(format: "Your %@ folder is sorted", name) }
+            return String(format: "Your %@ folder is in order", name)
+        }, folderName: folder.lastPathComponent, action: nil)
+            .ignoresSafeArea(edges: .top)
         header
             .ignoresSafeArea(edges: .top)
         notices
@@ -64,33 +75,50 @@ struct FolderView: View {
     private var swaying: Int { 0 }
 
     /// What the folder is doing right now, over the pond.
+    /// Evidence — the header strings decoded from the FolderView.swift
+    /// cstring cluster (0x1006c7950-0x1006c79d0):
+    ///   'Your %@ folder is in order' / 'Your %@ folder is sorted' /
+    ///   'Sorting your %@ folder' / 'Your %@ folder, ready to sort' /
+    ///   'Reading your %@ folder' + 'Looking through the folder…' /
+    ///   'Arranging into folders…'; the status bullet:
+    ///   'Nothing waiting' / 'Nothing waiting · last sorted %@' /
+    ///   '%lld waiting to bloom' / '1 waiting to bloom'.
     private var header: some View {
         let name = folder.lastPathComponent
         let state = _model.states[folder]
         let title: String
         let detail: String
         if state == nil {
-            title = "Your %@ folder, ready to sort"
-            detail = ""
+            title = String(format: "Your %@ folder, ready to sort", name)
+            detail = "New files that land here fly into the pond, and the folders they'll go into appear beside it."
         } else if state?.scanning == true {
-            title = "Reading your %@ folder"
+            title = String(format: "Reading your %@ folder", name)
             detail = "Looking through the folder…"
         } else if let state, !state.proposals.isEmpty {
-            title = "Sorting your %@ folder"
+            title = String(format: "Sorting your %@ folder", name)
             detail = "Arranging into folders…"
         } else if let state, state.done > 0 {
-            title = "Your %@ folder is sorted"
-            detail = ""
+            title = String(format: "Your %@ folder is sorted", name)
+            detail = "Every file here has a place now."
         } else {
-            title = "Your %@ folder is in order"
+            title = String(format: "Your %@ folder is in order", name)
             detail = ""
         }
         return VStack(spacing: 6) {
-            Text(String(format: title, name))
+            Text(title)
                 .font(.custom("HiraMinProN-W6", fixedSize: 24 * Studio.textScale))
                 .foregroundStyle(Studio.ink)
             if !detail.isEmpty {
                 Text(detail)
+                    .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+            } else if let last = state?.lastSorted {
+                // Evidence 0x1006c7930: 'Nothing waiting · last sorted %@'
+                Text(String(format: "Nothing waiting · last sorted %@", last.formatted(date: .omitted, time: .shortened)))
+                    .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                Text("Nothing waiting")
                     .font(.custom("HiraginoSans-W5", fixedSize: 12 * Studio.textScale))
                     .foregroundStyle(Studio.muted)
             }
@@ -99,21 +127,27 @@ struct FolderView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Evidence (0x10011557c notices): icon "exclamationmark.triangle.fill",
-    /// the five Apple Intelligence status lines.
+    /// Evidence (0x10011557c notices getter + cstrings 0x1006c71b0-0x1006c7390):
+    /// icon "exclamationmark.triangle.fill", the five Apple Intelligence
+    /// status lines, and the "apple.intelligence" defaults key. The stage-08
+    /// driven screenshot shows the banner as a rounded card with a close ×.
+    @State private var noticeDismissed = false
+
     private var notices: some View {
         Group {
-            switch _model.aiStatus {
-            case .preparing:
-                notice("Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules.")
-            case .ready:
-                notice("Apple Intelligence is naming your files on this Mac.")
-            case .notSupported:
-                notice("This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.")
-            case .unavailable:
-                notice("Apple Intelligence isn’t available right now. File Florist uses its own rules until it is.")
-            case .notEnabled:
-                notice("Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.")
+            if !noticeDismissed {
+                switch _model.aiStatus {
+                case .preparing:
+                    notice("Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules.")
+                case .ready:
+                    notice("Apple Intelligence is naming your files on this Mac.")
+                case .notSupported:
+                    notice("This Mac can’t run Apple Intelligence, so File Florist names files with basic rules.")
+                case .unavailable:
+                    notice("Apple Intelligence isn’t available right now, so File Florist uses basic rules.")
+                case .notEnabled:
+                    notice("Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.")
+                }
             }
         }
     }
@@ -125,8 +159,21 @@ struct FolderView: View {
             Text(text)
                 .font(.custom("HiraginoSans-W5", fixedSize: 11 * Studio.textScale))
                 .foregroundStyle(Studio.muted)
+            Spacer(minLength: 4)
+            Button {
+                noticeDismissed = true
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+            }
+            .buttonStyle(.plain)
+            .help("Dismiss")
         }
         .padding(12)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Studio.card))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Studio.cardBorder, lineWidth: 1))
+        .padding(.horizontal, 24)
     }
 
     /// The pond's cards (first pass: the pending files as a stack).
@@ -284,5 +331,76 @@ struct BeforeAfter: View {
 
     var body: some View {
         VStack { }
+    }
+}
+
+/// The shop's sign over the folder page: the blossom mark, the house name,
+/// and the live status line.
+/// Evidence (mangle at 0x10011a348, file-private in FolderView.swift's
+/// 3174B0A1… hash): body = TupleView<(VStack<(HStack<(Bloom,
+/// Text.a11y, CapsLabel)>, StatusLine.transition(.identity).id(Phase)
+/// .padding)>.padding, Spacer, Optional<transition{Button.help
+/// .buttonStyle(PillButtonStyle)}> = action?)>. The brand row renders
+/// Bloom + "花屋" + CapsLabel("FILE FLORIST") — the driven run's stage-08
+/// screenshot shows the gold flower, the Japanese house name, and the
+/// letter-spaced caps (the "blossom" image asset + system-dark variant in
+/// Assets.car supply the mark; drawn here with the vector Bloom until the
+/// asset extraction lands).
+struct TopBar: View {
+    @Environment(AppModel.self) private var _model
+    let phase: Int
+    let title: (String) -> String
+    /// The folder name the status line is about (TopBar itself is
+    /// folder-agnostic; the caller's title closure captures the folder).
+    var folderName: String = ""
+    let action: (text: LocalizedStringKey, help: LocalizedStringKey, run: () -> Void)?
+
+    enum Phase: Equatable {
+        case quiet
+        case working
+        case done
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Bloom(size: 18, open: true)
+                    Text("花屋")
+                        .font(.custom("HiraMinProN-W6", fixedSize: 15 * Studio.textScale))
+                        .foregroundStyle(Studio.accent)
+                    CapsLabel(text: "File Florist", color: Studio.muted)
+                }
+                StatusLine(text: title(folderName))
+                    .transition(.identity)
+                    .id(phase)
+                    .padding(.horizontal, 24)
+            }
+            .padding(.top, 18)
+            Spacer()
+            if let action {
+                Button {
+                    action.run()
+                } label: {
+                    Text(action.text)
+                }
+                .buttonStyle(PillButtonStyle())
+                .help(action.help)
+                .padding(.bottom, 12)
+            }
+        }
+    }
+}
+
+/// The one-line status under the brand: what the folder is doing.
+/// Evidence: StatusLine (file-mate of TopBar in 3174B0A1…) — a Text line
+/// swapped by TopBar.Phase via .id(Phase) with .transition(.identity).
+struct StatusLine: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.custom("HiraginoSans-W5", fixedSize: 11.5 * Studio.textScale))
+            .foregroundStyle(Studio.muted)
     }
 }

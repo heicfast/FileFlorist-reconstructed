@@ -226,6 +226,9 @@ struct FolderState {
     var pending: [URL] = []
     var sphere: [URL] = []
     var waitingBeyond = 0
+    /// When the folder was last sorted (the header bullet's
+    /// "Nothing waiting · last sorted %@" — 0x1006c7930).
+    var lastSorted: Date?
 }
 
 // MARK: - Actions (exact signatures from the demangled symbol table)
