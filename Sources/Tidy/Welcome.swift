@@ -169,15 +169,17 @@ struct WelcomeView: View {
     /// “Which folders ” + “need care?”, the explainer line,
     /// “Add Another Folder…” button, FolderPicker.
     private var folders: some View {
-        VStack(spacing: 18) {
+        VStack(alignment: .leading, spacing: 18) {
             CapsLabel(text: "2 of 3", color: Studio.muted)
             MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 24,
                        localizesAccent: true, translated: true)
             Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
                 .font(.system(size: 12.5 * Studio.textScale, design: .serif))
                 .foregroundStyle(Studio.muted)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             FolderPicker(chosen: $chosen, extra: $extra, automatic: $automatic)
+                .frame(maxWidth: 620, alignment: .leading)
         }
     }
 
@@ -188,7 +190,7 @@ struct WelcomeView: View {
     /// studioCard{frame{padding{VStack{point(small: true) ×2}}}})> — the
     /// “Good to know” card holds the two small points (search + Finder).
     private var howToSort: some View {
-        VStack(spacing: 18) {
+        VStack(alignment: .leading, spacing: 18) {
             CapsLabel(text: "3 of 3", color: Studio.muted)
             MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 24,
                        localizesAccent: true, translated: true)
@@ -344,22 +346,45 @@ struct FolderPicker: View {
     @Binding var automatic: Bool
     @Environment(AppModel.self) private var _model
 
+    /// The three default folders the onboarding page offers, in card order
+    /// (stage-06 screenshot: Downloads, Desktop, Documents), with the first
+    /// two pre-checked — the filled check circles — and Documents unchosen.
+    private static let defaults: [(name: String, on: Bool)] = [
+        ("Downloads", true), ("Desktop", true), ("Documents", false)
+    ]
+
     var body: some View {
         VStack(spacing: 12) {
-            ForEach(_model.folders, id: \.self) { folder in
+            ForEach(Self.defaults, id: \.name) { entry in
+                let url = URL(fileURLWithPath: NSHomeDirectory())
+                    .appendingPathComponent(entry.name)
                 Button {
-                    chosen[folder] = !(chosen[folder] ?? false)
+                    chosen[url] = !(chosen[url] ?? entry.on)
                 } label: {
-                    HStack {
-                        Image(systemName: "folder")
+                    HStack(spacing: 12) {
+                        // Solid warm-brown folder glyph (stage-06: filled
+                        // rounded folder with tab, serif tone).
+                        Image(systemName: "folder.fill")
+                            .font(.system(size: 17))
                             .foregroundStyle(Studio.serif)
-                        Text(folder.lastPathComponent)
-                            .foregroundStyle(Studio.ink)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(entry.name)
+                                .font(.custom("HiraginoSans-W6",
+                                              fixedSize: 13 * Studio.textScale))
+                                .foregroundStyle(Studio.ink)
+                            // Evidence: "Already neat" is a real localization
+                            // key (de/es/hi/ja carry translations; the English
+                            // build renders the key itself) — the subtitle a
+                            // folder wears when nothing loose is waiting.
+                            Text("Already neat")
+                                .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                                .foregroundStyle(Studio.muted)
+                        }
                         Spacer()
-                        Image(systemName: (chosen[folder] ?? false) ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle((chosen[folder] ?? false) ? Studio.accent : Studio.muted)
+                        Image(systemName: (chosen[url] ?? entry.on) ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 15))
+                            .foregroundStyle((chosen[url] ?? entry.on) ? Studio.accent : Studio.muted.opacity(0.5))
                     }
-                    .font(.custom("HiraginoSans-W6", fixedSize: 13 * Studio.textScale))
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)

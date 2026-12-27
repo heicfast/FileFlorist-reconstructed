@@ -521,8 +521,11 @@ struct PermissionsPage: View {
     @Environment(AppModel.self) private var _model
 
     var body: some View {
-        VStack(spacing: 18) {
-            VStack(spacing: 10) {
+        // Evidence (session 22, stage-05 VLM + pixel pass): the post-hello
+        // pages are LEFT-ALIGNED — counter, mixed title and intro all start
+        // at window x≈210 — and the permission cards span ≈x 200-820 (620pt).
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 10) {
                 // Evidence (session 22, st-05 VLM + pixel pass): the page header
                 // carries the step counter "1 OF 3" (localized keys "1 of 3"…
                 // "3 of 3"; CapsLabel uppercases) above the mixed title
@@ -534,7 +537,7 @@ struct PermissionsPage: View {
                     .font(.system(size: 12.5, design: .serif))
                     .foregroundStyle(Studio.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 420)
+                    .frame(maxWidth: 560, alignment: .leading)
             }
             VStack(spacing: 10) {
                 PermissionRow(symbol: "folder",
@@ -594,6 +597,8 @@ struct PermissionsPage: View {
                 }
             }
         }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: 620, alignment: .leading)
     }
 
     /// The folder names the first card interpolates: the three defaults.
@@ -645,7 +650,7 @@ struct PermissionRow: View {
             trailing
         }
         .padding(14)
-        .frame(maxWidth: 420)
+        .frame(maxWidth: 620)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))

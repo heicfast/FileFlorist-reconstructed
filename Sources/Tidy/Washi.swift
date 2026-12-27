@@ -379,32 +379,89 @@ private struct BranchDrawView: View {
 }
 
 /// The quiet wave pattern behind the pond.
+// MARK: - Seigaiha (the shop's paper wave texture)
+//
+// Evidence (session 22, full decode of static func tile(ring:) @0x1003443e4):
+//   • the type caches TWO tiles — `static var day: CGImageRef?` /
+//     `static var night: CGImageRef?` (SeigaihaV3day/5night…vpZ + accessors);
+//   • tile(ring:) builds a 104×52 bitmap (CGBitmapContextCreate at
+//     0x100344428: width 0x68=104, height 0x34=52, 8bpp), fills the base
+//     circles (radius 26.0, the tile height's half) on a 26px staggered grid
+//     (columns -1…2, x = col·26 − 52, odd rows offset), then the concentric
+//     rings at radii 37.44 / 14.56 / 3.12 (= 0.72 / 0.28 / 0.06 × 52 — the
+//     d9/d10/d11 mov/movk doubles at 0x1003444c8-0x100344500), alternating
+//     the paper and the passed ring color so each arc reads as a wave scale;
+//   • the driven screenshots show the result: a faint wave/seigaiha texture
+//     across the cream canvas (VLM: "wave/seigaiha texture", "seigaiha beige"),
+//     NOT the geometric circle grid our old ellipse-stroke attempt drew
+//     (st-06/st-13/st-15 all flagged the reconstruction's pattern as a
+//     "triangular/geometric grid").
 struct Seigaiha: View {
     @Environment(\.colorScheme) private var _colorScheme
 
-    var body: some View {
-        // hand-drawn wave arcs, extremely faint against the paper
-        Canvas { context, size in
-            let rows = 6
-            let columns = 8
-            let w = size.width / CGFloat(columns)
-            let h = size.height / CGFloat(rows)
-            for row in 0...rows {
-                for column in 0...columns {
-                    let center = CGPoint(x: CGFloat(column) * w + (row.isMultiple(of: 2) ? 0 : w / 2),
-                                         y: CGFloat(row) * h)
-                    for ring in 1...3 {
-                        let rect = CGRect(x: center.x - w * CGFloat(ring) / 2,
-                                          y: center.y - w * CGFloat(ring) / 2,
-                                          width: w * CGFloat(ring),
-                                          height: w * CGFloat(ring))
-                        context.stroke(Path(ellipseIn: rect),
-                                       with: .color(Studio.muted.opacity(0.05)),
-                                       lineWidth: 1)
-                    }
+    /// The cached day tile (evidence: static var day: CGImageRef?).
+    static var day: CGImage?
+    /// The cached night tile (evidence: static var night: CGImageRef?).
+    static var night: CGImage?
+
+    /// Draws one 104×52 tile of the wave pattern in the given ring color.
+    /// Evidence: static func tile(ring: CGColorRef) -> CGImageRef?
+    /// (specialised @0x1003443e4) — 104×52 8bpp bitmap, base circles r=26 on
+    /// the 26px staggered grid, inner rings r 37.44 / 14.56 / 3.12.
+    static func tile(ring: CGColor) -> CGImage? {
+        let width = 104, height = 52
+        let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        guard let context = CGContext(data: nil, width: width, height: height,
+                                      bitsPerComponent: 8, bytesPerRow: width,
+                                      space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        let paper = CGColor(srgbRed: 0.95, green: 0.93, blue: 0.90, alpha: 1)
+        context.setFillColor(paper)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        // Base circles on a 26px staggered grid; the draw order is the
+        // disassembly's — r 26 (ring), 3.12 (paper), 14.56 (ring),
+        // 37.44 (paper, clipped to the tile) — so each scale reads as a
+        // paper circle with one ring-colored band and a paper center.
+        let radii: [CGFloat] = [26, 3.12, 14.56, 37.44]
+        for column in stride(from: -1, through: 2, by: 1) {
+            for row in stride(from: -1, through: 3, by: 1) {
+                let x = CGFloat(column) * 26.0 + (row.isMultiple(of: 2) ? 0 : 26.0) - 52
+                let y = CGFloat(row) * 26.0 - 52
+                for (index, radius) in radii.enumerated() {
+                    context.setFillColor(index.isMultiple(of: 2) ? ring : paper)
+                    let rect = CGRect(x: x - radius, y: y - radius,
+                                      width: radius * 2, height: radius * 2)
+                    context.fillEllipse(in: rect)
                 }
             }
         }
+        return context.makeImage()
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let ring = _colorScheme == .dark
+                ? CGColor(srgbRed: 0.176, green: 0.165, blue: 0.145, alpha: 1)
+                : CGColor(srgbRed: 0.929, green: 0.902, blue: 0.843, alpha: 1)
+            let image: CGImage?
+            if _colorScheme == .dark {
+                if let cached = Seigaiha.night { image = cached }
+                else { image = Seigaiha.tile(ring: ring); Seigaiha.night = image }
+            } else {
+                if let cached = Seigaiha.day { image = cached }
+                else { image = Seigaiha.tile(ring: ring); Seigaiha.day = image }
+            }
+            guard let tileImage = image else { return }
+            let tile = CGSize(width: tileImage.width, height: tileImage.height)
+            for y in stride(from: 0.0, to: size.height, by: tile.height) {
+                for x in stride(from: 0.0, to: size.width, by: tile.width) {
+                    context.draw(Image(decorative: tileImage, scale: 1),
+                                 in: CGRect(origin: CGPoint(x: x, y: y), size: tile))
+                }
+            }
+        }
+        .opacity(0.5)
     }
 }
 
