@@ -1349,3 +1349,67 @@ candidates/listing×2/arrivals×2/dateAdded/hasUnfinishedFiles; FileSafety full 
 
 **Full handoff:** download/SESSION-23-STATE.md (includes the stage-13 VLM gap list and
 the ordered next-session checklist).
+
+## Session 23 (continued session, 2026-12-27 evening) — VLM diff loop + the stuck-tour engine
+
+**Setup:** fresh sandbox; repo re-cloned (219 commits). CI run 52070426286 (9a13390)
+was GREEN. Downloaded all its artifacts (verification-evidence + ui-screenshots),
+split the 23 side-by-side composites into original/rebuilt halves, and ran the
+VLM comparison on 9 key stages (01/05/08/10/11/12/13/15/19) — 80+ differences
+catalogued. Numeric check: rebuilt stages 14-22 are ~85% dark — the lesson card
+never advanced past stop 1 in the rebuilt app while the original walks all 11.
+
+**Root cause found (AX dumps):** every rebuilt stage 04-23 shows the same
+window title (History) and the same "LESSON · 1 OF 9" card. `AppModel.receive`,
+`scan`, `read` were all `{ }` stubs — the practice folder was never watched,
+`states[folder]` never populated, `folderState` stayed nil forever, and the
+lesson's run/watcher could never tick a stop. (Also: label said "1 OF 9" from
+`max(stops.count-1,1)` and finishWelcome only set `welcomed = true`.)
+
+**Decodes & fixes this session (all evidence-based, typechecked 0 errors on
+all 6 modules with the Swift 6.4.4 Linux toolchain):**
+- **FileInspector.listing(of:newest:now:)** 0x100408fc8 (throws) and
+  **listing(among:now:)** 0x10040908c, **dateAdded** 0x10040947c,
+  **isScreenshot** — full bodies from the disassembly (defaultManager,
+  fileExists/isReadableFileAtPath guards, contentsOfDirectory, placeholder
+  filter, added-time sort).
+- **FileSafety's five Sets** decoded byte-exact from the _WZ lazy
+  initializers: toolFolders(9) [node_modules,Pods,Carthage,DerivedData,
+  __pycache__,venv,.venv,site-packages,bower_components], sureMarkers(7),
+  projectMarkers(26, three large-string entries resolved to requirements.txt/
+  build.gradle.kts/bower_components via the +0x20 pointer shift),
+  projectExtensions(4), sourceFolders(8) + isProject/isCode/isPlaceholder/
+  leavesAlone bodies.
+- **AppModel.scan/receive/read** real bodies (the Task chain per the scan
+  closure's calls at 0x10001d360: listing → read(Result<Listing>) →
+  state(for:) 0x10001e07c → states subscript 0x10001e29c).
+- **The lesson counter** now uses the real localized key
+  'Tour · %lld of %lld' (ja table line 615) with 10 numbered stops
+  (dropLast; finish unnumbered) — "LESSON · 1 OF 10" as the original AX shows.
+- **finishWelcome** seeds `defaultFolders` (Downloads+Desktop pre-checked,
+  stage-06) with automatic=true (SortChoice's default, stage-07/08) and scans
+  them; sidebar then shows Downloads+Desktop under the lesson card.
+- **startPractice** gains a settle beat so the pond card sees live state.
+- **VLM-found UI fixes:** welcome Bloom 96px (was 40, dark multiply removed),
+  sans-serif body text (welcome points + licence footnote + permissions
+  detail + intro), leading-aligned feature rows + "If you like", tan circular
+  icon badges on PermissionRow, gold bold AI-warning note line,
+  aiStatus default .notSupported (the "Naming by rules" pill).
+
+**Pushed:** 9650c18 + ef3f6d3 (rebased over the parallel session's b794ea6/
+9c800db — their scan decode merged cleanly with ours; ours adds the read/
+listing/FileSafety bodies and the UI batch). CI in progress on the earlier
+push (52175788272).
+
+**Next-session checklist (in order):**
+1. Check CI on ef3f6d3; fix anything red (watch for: Listing init arity,
+   FileInspector labels on macOS — `listing(of:newest:now:)` matches the
+   original mangle).
+2. Re-run the VLM diff loop on the NEW driven run — expect stages 14-22 no
+   longer black; then fix the remaining gaps: sidebar translucent tan
+   background, toolbar refresh button + missing buttons, window title at
+   unlock, page dots on the permissions page, "Begin" disabled styling.
+3. The drive harness's click_button_index(3) may now need reordering once the
+   tour actually advances (buttons per card change with real state).
+4. Remaining 50-target list (PROGRESS.md): GeneralPane/UpdatesToggle bodies,
+   Island const arrays, FileView/PhotoView real bodies, Viewer.swift stubs.
