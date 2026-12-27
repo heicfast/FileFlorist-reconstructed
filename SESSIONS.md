@@ -1265,3 +1265,59 @@ placement (parallel session added a first cut — verify vs screenshot);
 MenuBarPond's window body (justSorted file tiles, question closure); PondArt
 koi render quality at menu-bar size; remaining VLM crops (stages 01/05-07/13/22);
 the 50-target deep-dive list.
+
+## Session 22 (2026-12-27, this session) — toolbar item 4, the branch's real geometry, ViewerOverlay icons, SuggestedRules
+
+**Setup:** fresh sandbox — repo re-cloned (216 commits on main), CI run 52063829227 on 097d344
+confirmed GREEN (the session-21 sidebar + harness-click fix built clean). Swift 6.4.4 toolchain
+re-downloaded to /tmp/tcdl/toolchain-pkg (tar from download.swift.org/ubuntu2404); with it the
+old "24 errors, checker-crash" class is GONE — Tidy typechecks **0 errors / 14 warnings** now.
+
+**Decodes this session (all byte-verified against the binary):**
+- **Toolbar item 4 = the TextSize segmented Picker.** The raw body-mangle segment
+  'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_' (between the PageSwitch item and the busy
+  pill) = ToolbarItem<(), Picker over AppModel.TextSize with a pickerStyle autoclosure;
+  A70_ resolves via the lazy-witness table at line 14455. Full toolbar tuple:
+  ToolbarSpacer + SettingsLink(gear, .primaryAction+help) + PageSwitch(.principal, searching)
+  + **TextSize segmented Picker** + busy DottedRing glass pill. Our chrome was missing the
+  picker entirely — added to MainView.chrome (Small/Regular/Large labels from
+  ALL_UI_STRINGS 小/大).
+- **SakuraBranch's literal geometry, straight from __DATA_CONST 0x100723b70-0x100724090:**
+  - 5 limb metas at 0x100723d60, stride 0x18 (points-array ref, length, width):
+    (10.0,1.2),(3.4,0.9),(3.0,0.8),(2.6,0.8),(2.2,0.7)
+  - limb A (7 pts): (590,-10),(510,20),(410,38),(300,44),(200,60),(112,70),(34,92);
+    B (436,35),(396,16),(356,6); C (252,52),(234,78),(216,102);
+    D (180,63),(156,44),(130,32); E (112,70),(100,94),(92,114)
+  - 12 bud quadruples at 0x100723e48 (x,y,size,turn): (356,7,13,0.3),(380,26,10,1.4),
+    (480,46,12,1.2),(410,56,14,2.4),(216,104,14,2.1),(238,86,10,0.9),(130,32,12,1.7),
+    (152,52,9,0.2),(92,115,11,0.6),(36,92,13,2.6),(60,76,9,1.0),(300,60,11,2.9)
+  - 6 petal triples at 0x100724060 (x,y,angle): (330,2,-0.5),(268,40,0.3),(446,56,0.4),
+    (190,46,-0.3),(16,102,0.6),(112,100,0.2)
+  - canvas 540×132 (d9=540, d10=132; fdiv x/540, y/132 in build @0x1001c2038-0x1001c2090)
+  - our symmetric unit-point estimates replaced by these byte-exact arrays (Washi.swift).
+- **ViewerOverlay header icons** (small-string movz/movk chains in the closure stubs):
+  chevron.left @0x100322bd8, chevron.right @0x100322cb0, xmark @0x1003232e8, plus the
+  insight Label's 'apple.intelligence' (cstring). Help texts: "Close (Space or Esc)"
+  @0x1006ceb60, counter tail " · ← → to move through them" @0x1006ceb80, insight help
+  "What this file says, in three points, and a translation if it's in another language"
+  @0x1006ceb00. Formats: '%-26@ %3d of %3d  %3.0f%%' (+ '%5.1f s a file' variant).
+- **PermissionRow.trailing** (0x1002241c8/0x1002244e4): busy → TupleView<(DottedRing, Text)>;
+  allowed → foregroundStyle+Text; ask Button in the body's .none branch (switch cmp #2/#1/cbz).
+  Extracted trailing to a @ViewBuilder matching the getter's two closure shapes.
+- **SuggestedRules full body** (closure mangle: TupleView<(Text?, ForEach<RuleSuggestion,
+  HStack<(foregroundStyle, VStack<(Text,Text)>, Spacer, Button, PrimitiveButtonStyle)>)>):
+  empty state "Nothing yet. When you keep putting back a kind of file, or keep its old name,
+  File Florist suggests a rule here." @0x1006c6c00; row = wand icon + rule.text + because +
+  "Make it a rule" PillButton; suggestions from Habits.suggestions.
+
+**Commits:** 7e766a3 (toolbar + SakuraBranch), a08425e (ViewerOverlay + PermissionRow),
+51e7592 (SuggestedRules) — all pushed, typecheck-clean (0 errors). CI dispatched on each;
+runs queued/pending at session end (macos-26 runner scarcity).
+
+**Next session checklist:**
+1. Check CI results on 51e7592/a08425e/7e766a3; fix anything red.
+2. The 6 petal triples' consumer (PetalShower?) + the 'apple.intelligence' insight sheet body.
+3. FileView/PhotoView/PDFPages/QuickLookView real bodies (Viewer.swift still stubs).
+4. The remaining 50-target list (Island const arrays at 0x100723000 page — koi/petal positions;
+   TopBar toolbar 3rd button; GeneralPane/SettingsForm full body; UpdatesToggle).
+5. Pull the green run's screenshots + AX dumps; VLM-diff original vs rebuilt per stage.
