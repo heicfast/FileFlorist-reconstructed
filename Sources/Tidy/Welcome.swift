@@ -229,14 +229,14 @@ struct WelcomeView: View {
 
     /// Evidence: TupleView<(Back?, Spacer, dots, See-It-Work?, advance)> with
     /// the advance button carrying an optional Bloom and keyboardShortcut
-    /// (.defaultAction). Session-22 pixel pass on the original stage-01:
-    /// the dots render ONLY on the hello page — 4 dots, the first gold-active
-    /// at x≈366, cluster x 363-430, centered between the footer column's left
-    /// edge and the See-It-Work pill (x 569-690); the footer lives in its own
-    /// centered column (elements end at x≈790, not the window edge), and the
-    /// advance pill is disabled-gray while locked. Pages 2-4 show Back
-    /// (x≈205-263) + Spacer + advance — no dots (their counter “N OF 3” rides
-    /// in the content header instead).
+    /// (.defaultAction). VLM zoom on stage-07's original footer: the dots
+    /// render on EVERY page (4 dots; on the last page the 4th is the larger
+    /// active gold one, the first three small gray) and Back is a white pill
+    /// with dark text; on the hello page the first dot is gold-active at
+    /// x≈366; the footer lives in its own centered column (elements end at
+    /// x≈790, not the window edge), and the advance pill is disabled-gray
+    /// while locked. Pages 2-4 ALSO carry their counter “N OF 3” in the
+    /// content header.
     private var footer: some View {
         HStack {
             if page > 0 {
@@ -248,23 +248,20 @@ struct WelcomeView: View {
                 .buttonStyle(PillButtonStyle())
                 .padding(.trailing, 12)
             }
-            if page == 0 {
-                Spacer()
-                HStack(spacing: 6) {
-                    ForEach(0..<pageCount, id: \.self) { index in
-                        Circle()
-                            .fill(index == page ? Studio.accent : Studio.muted.opacity(0.4))
-                            .frame(width: index == page ? 8 : 6,
-                                   height: index == page ? 8 : 6)
-                    }
+            Spacer()
+            HStack(spacing: 6) {
+                ForEach(0..<pageCount, id: \.self) { index in
+                    Circle()
+                        .fill(index == page ? Studio.accent : Studio.muted.opacity(0.4))
+                        .frame(width: index == page ? 8 : 6,
+                               height: index == page ? 8 : 6)
                 }
-                Spacer()
-            } else {
-                Spacer()
             }
+            Spacer()
             if locked, page == 0 {
                 Button {
-                    _model.welcomed = true
+                    let picked = chosen.compactMap { url, on in on ? url : nil } + extra
+                    _model.finishWelcome(folders: picked, automatic: automatic)
                     _model.practiseInTour()
                 } label: {
                     Label("See It Work First", systemImage: "play.circle")
@@ -296,12 +293,17 @@ struct WelcomeView: View {
     }
 
     /// What the advance button does: walk the pages, then finish the tour.
+    /// The last page hands the chosen folders + the sorting choice to the
+    /// model (AppModel.finishWelcome — VLM stage-12: the original lands on
+    /// the first folder's page; the rebuilt was landing on History because
+    /// the chosen folders never reached the model).
     private func advance() {
         if page < pageCount - 1 {
             withAnimation(Studio.pageIn) { page += 1 }
         } else {
+            let picked = chosen.compactMap { url, on in on ? url : nil } + extra
             withAnimation(Studio.pageIn) {
-                _model.welcomed = true
+                _model.finishWelcome(folders: picked, automatic: automatic)
             }
         }
     }

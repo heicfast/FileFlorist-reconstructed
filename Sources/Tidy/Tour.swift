@@ -390,7 +390,11 @@ struct TourCard: View {
     private var label: String {
         let stops = _model.tourStops.isEmpty ? TourStop.allCases : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        return "Lesson · \(index) of \(max(stops.count - 1, 1))"
+        // The finish card is the unnumbered closer: when the list still
+        // carries it the numbered total drops it; startTour's list already
+        // has (10 stops → "1 of 10", VLM stage-12).
+        let total = stops.contains(.finish) ? max(stops.count - 1, 1) : stops.count
+        return "Lesson · \(index) of \(total)"
     }
 
     /// The state-aware task line (some steps change their task once done).
