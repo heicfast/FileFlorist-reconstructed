@@ -1419,3 +1419,12 @@ additions (duplicate listing/among/dateAdded/arrivals → CI 52176615632 red). D
 b88e146 keeping THEIR richer versions (isPlaceholder filter, CocoaError(.fileNoSuchFile/
 fileReadNoPermission) paths); my candidates()/hasUnfilledFiles were removed where theirs
 covered them. CI re-dispatched on b88e146.
+
+## Session 23 addendum (final)
+The parallel session's b88e146 resolved our listing/dateAdded collision (their
+richer versions kept). Merged tree: TidyCore 0 errors / Tidy 0 errors locally
+(Swift 6.4.4 Linux toolchain at /tmp/tcdl/toolchain-pkg, libncurses shim at
+/tmp/lib). CI queued on b88e146+ (52176968223). Handoff saved under
+download/: SESSION-23-STATE.md, VLM-DIFF-REPORT.md, vlm-stage*-diff.json.
+Next: verify the new run's stages 14-22 are no longer black, then the remaining
+VLM-gap list (page dots, toolbar refresh, sidebar tint, notification banner).
