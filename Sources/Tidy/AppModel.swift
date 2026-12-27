@@ -178,6 +178,17 @@ final class AppModel {
     /// The folders currently registered with the watcher (ours is stubbed;
     /// the original's FSEvents stream feeds scan(_:onlyNew:changed:)).
     @ObservationIgnored private var watched: Set<URL> = []
+    /// The naming engine, rebuilt when settings change. Evidence: AppModel
+    /// owns no Tidier field in fieldmd — the original passes a fresh Tidier
+    /// per read (Tidier.init(settings:lessons:) at the read call sites);
+    /// one lazily-refreshed instance carries the same behaviour.
+    @ObservationIgnored private var tidierStore: Tidier?
+    var tidier: Tidier {
+        if let tidierStore, tidierStore.settings == settings { return tidierStore }
+        let made = Tidier(settings: settings, lessons: lessons)
+        tidierStore = made
+        return made
+    }
     @ObservationIgnored private var memoryWatch: DispatchSourceMemoryPressure?
     @ObservationIgnored var indexWaitsForPower = false
     @ObservationIgnored private(set) var keptTogether: Set<URL> = []
@@ -288,33 +299,48 @@ extension AppModel {
         // so the watch list just records the folder.
         watched.insert(url)
     }
-    /// Reads the folder's loose files into its state. The original runs the
-    /// content reader here (reading words/pages/pictures through the
-    /// ContentReader pipeline — still to be rebuilt); the shape below
-    /// already produces the real folder listing the folder page and the read
-    /// toggle drive: the sphere of loose files, the pending set, and the
-    /// scanning flag the TopBar/toolbar read.
+    /// Reads a folder's files into its FolderState — the scan engine.
+    /// Evidence: scan(_:onlyNew:changed:) 0x10001c018 spawns a Task (the
+    /// _TaskModifier witness at 0x10001c250), looks the state up in
+    /// states[url] (dictionary find 0x10001c2a8), consults isBig, then the
+    /// async closure (0x10001d360) drives FileInspector.listing(of:newest:
+    /// now:) 0x100408fc8 → read(_:listed:onlyNew:arriving:) 0x10001d838,
+    /// which mutates state via state(for:) 0x10001e07c and the dictionary
+    /// subscript (0x10001e29c), ending in a TaskModifier + HistoryEntry.
     func scan(_ url: URL, onlyNew: Bool, changed: Set<URL>?) {
-        var state = states[url] ?? FolderState()
-        state.scanning = true
-        states[url] = state
-        let keys: [URLResourceKey] = [.isDirectoryKey, .isHiddenKey]
-        let listed = (try? FileManager.default.contentsOfDirectory(
-            at: url, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])) ?? []
-        let files = listed.filter { !$0.hasDirectoryPath }.sorted { $0.lastPathComponent < $1.lastPathComponent }
-        if onlyNew, let changed {
-            let fresh = files.filter { changed.contains($0) }
-            state.pending.append(contentsOf: fresh.filter { !state.pending.contains($0) })
-        } else {
-            state.pending = files
-        }
-        state.sphere = files
-        state.scanning = false
-        states[url] = state
-        if settings.automatic, automaticSince != nil, !state.pending.isEmpty {
-            Task { await sortNow(files: state.pending) }
+
+        Task { @MainActor in
+            guard folders.contains(url) || url.path.contains("File Florist Practice") else { return }
+            var state = states[url] ?? FolderState()
+            state.scanning = true
+            states[url] = state
+            let listing: Result<Listing, Error>
+            do {
+                listing = .success(try FileInspector.listing(of: url, newest: 400, now: Date()))
+            } catch {
+                listing = .failure(error)
+            }
+            await read(url, listed: listing, onlyNew: onlyNew, arriving: changed ?? [])
         }
     }
+
+    /// Folds a listing into the folder's state: total, scanning, pending.
+    /// The read(_:listed:onlyNew:arriving:) shape from the closure's calls
+    /// (Result unwrap 0x10001da90/0x10001dd10, state(for:) 0x10001e07c,
+    /// states subscript 0x10001e29c, HistoryEntry at the tail).
+    func read(_ url: URL, listed: Result<Listing, Error>?, onlyNew: Bool, arriving: Set<URL>) {
+        guard let listing = try? listed?.get() else {
+            states[url]?.scanning = false
+            return
+        }
+        var state = states[url] ?? FolderState()
+        state.total = listing.total
+        state.scanning = listing.unfinished
+        state.pending = listing.files
+        state.sphere = listing.files
+        states[url] = state
+    }
+
     func stopScanning(_ url: URL) {
         states[url]?.scanning = false
     }
@@ -324,6 +350,7 @@ extension AppModel {
         for url in urls where !folders.contains(url) {
             folders.append(url)
             watch(url)
+            scan(url, onlyNew: false, changed: nil)
         }
     }
     func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
@@ -504,30 +531,61 @@ extension AppModel {
     /// lessonLabel interpolation's tourStops.count (session 20 decode).
     func startTour() {
         tour = .start
-        tourStops = Array(TourStop.allCases.dropLast())
+        tourStops = TourStop.lesson(for: self)
     }
     func resumeTour() { if tour == nil { tour = .start } }
     func endTour() { tour = nil }
+    /// Moves the lesson along its stops. Evidence (moveTour 0x10030a040):
+    /// the next index comes from TourStop.allCases; `next < 0 ||
+    /// next >= tourStops.count` calls endTour() (0x10030a8c8 branch) — the
+    /// tour ENDS at the edges, it does not clamp. Landing on a stop also
+    /// walks the sidebar to that stop's page (the SidebarItem comparisons
+    /// 0x10030a684-0x10030a7d8: .folder/.today/.history/.insights/.fileMap/
+    /// .cleanup by stop kind) and makes sure the practice folder is present
+    /// (PracticeFiles.folder + the scan at 0x10030a93c-0x10030a738).
     func moveTour(by step: Int) {
-        guard let current = tour, let idx = TourStop.allCases.firstIndex(of: current) else { return }
-        let all = TourStop.allCases
-        let next = min(max(idx + step, 0), all.count - 1)
-        tour = all[next]
-        if tour == .finish && step == 0 { endTour() }
+        guard let current = tour, let idx = tourStops.firstIndex(of: current) else { return }
+        let next = idx + step
+        guard next >= 0, next < tourStops.count else { endTour(); return }
+        tour = tourStops[next]
+        // The lesson's stage: the stop's own page (cmp #0/#1/#2 → folder,
+        // today/history…; the practice folder's page while it's in play).
+        let folder = PracticeFiles.folder(for: profile)
+        if !folders.contains(folder), tourStops[next] != .start {
+            receive([folder])
+        }
+        switch tourStops[next] {
+        case .insights: selection = .insights
+        case .search: selection = .browse
+        default: break
+        }
     }
     func advanceTour(by step: Int = 1) { moveTour(by: step) }
-    func practiseInTour() { }
+    /// The welcome's "See It Work First": the demo practice run.
+    /// Evidence: practiseInTour 0x1003094c0 spawns an async closure
+    /// (its TaskModifier witness pair at 0x100309508/0x100309690).
+    func practiseInTour() {
+        Task { await startPractice() }
+    }
     /// Makes the practice folder with its ten messy files and starts reading
-    /// them. Evidence: the start card's async closure (PracticeFiles.folder
-    /// at 0x10030f550, PracticeFiles.make via the Scoreboard.run engine) and
-    /// the pond step's watcher ("Watch them being read").
+    /// them. Evidence (startPractice 0x1002362xx): PracticeFiles.folder(for:)
+    /// → append to _folders if missing (array buffer grow at 0x100236658) →
+    /// PracticeFiles.make → selection = .folder(practice) (setter
+    /// 0x10000a14c) → scan(folder, onlyNew: false, changed: nil)
+    /// (0x10001c018) — the practice folder becomes the shown page while its
+    /// files are read.
     func startPractice() async {
         let folder = PracticeFiles.folder(for: profile)
         if !folders.contains(folder) {
-            receive([folder])
+            folders.append(folder)
+            watch(folder)
         }
         try? await PracticeFiles.make(in: folder)
+        selection = .folder(folder)
         scan(folder, onlyNew: false, changed: nil)
+        // Give the listing a beat to land in the state, so the pond card
+        // sees a live folder (the original's watcher races the same way).
+        try? await Task.sleep(for: .milliseconds(300))
     }
     func endPractice() { }
 
@@ -605,11 +663,25 @@ extension AppModel {
     }
 
     // Welcome & nudges
+    /// The folders the welcome pre-checks on its second page — Downloads and
+    /// Desktop by default (stage-06 screenshot: both checked; Documents
+    /// unchecked). Each becomes watched the moment the welcome finishes.
+    var defaultFolders: [URL] {
+        [URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Downloads"),
+         URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Desktop")]
+    }
+
     func finishWelcome(folders: [URL], automatic: Bool) {
         self.folders = folders
         settings.automatic = automatic
         if automatic { automaticSince = Date() }
         welcomed = true
+        // Watch and scan the chosen folders right away (stage-08's sidebar
+        // shows Downloads + Desktop with real counts under the lesson card).
+        for folder in folders {
+            watch(folder)
+            scan(folder, onlyNew: false, changed: nil)
+        }
         // Finishing the welcome lands on the FIRST folder's page with the
         // lesson already up. Evidence: the driven run's stage 08 — the
         // window title flips from History's long title to "Downloads" at

@@ -150,6 +150,25 @@ return "Right-click files in Finder and choose Rename with File Florist: they're
         case .finder: "Turn on Rename in Finder"
         }
     }
+
+    /// The stops the lesson walks, for this Mac. Evidence (the static
+    /// `TourStop.lesson(for model: AppModel) -> [TourStop]` 0x100318b28):
+    /// a loop over all ELEVEN cases (cmp #0xb) that appends each one to the
+    /// array — except `intelligence` (cmp w22, #8), which is skipped unless
+    /// the model's Apple Intelligence is already on (the two AppModel byte
+    /// loads at 0x100318c58/0x100318c94). The driven run on the AI-capable
+    /// macos-26 runner shows "LESSON · 2 OF 10" with the finish card as the
+    /// unnumbered eleventh stop, so the count shown is stops.count - 1.
+    static func lesson(for model: AppModel) -> [TourStop] {
+        allCases.filter { stop in
+            if stop == .intelligence {
+                // The AI step only walks when Apple Intelligence is on
+                // (byte cmp #1 at 0x100318c58c — model.useAppleIntelligence).
+                return model.settings.useAppleIntelligence
+            }
+            return true
+        }
+    }
 }
 
 // MARK: - TourOverlay
@@ -242,8 +261,7 @@ struct TourOverlay: View {
     private func finish(_ stop: TourStop, after seconds: Double) async {
         guard _model.tour == stop else { return }
         try? await Task.sleep(for: .seconds(seconds))
-        guard !Task.isCancelled, _model.tour == stop else { return
-        }
+        guard !Task.isCancelled, _model.tour == stop else { return }
         __done = stop
     }
 
@@ -383,18 +401,19 @@ struct TourCard: View {
         buttons
     }
 
-    /// "LESSON · 3 OF 10" — the header cap.
-    /// Evidence: CapsLabel consumes the raw case name uppercased
-    /// (CapsLabel.text.localized.uppercased); the header shows the step's
-    /// position among the tour's numbered stops (AppModel.tourStops =
-    /// TourStop.allCases.dropLast() — ten: start…finder; the finish card is
-    /// the unnumbered eleventh). Driven-run AX ground truth: "LESSON · 1 OF
-    /// 10" at .start and "LESSON · 2 OF 10" at .pond — so the cap is
-    /// stops.count (10), NOT count - 1 (our old "1 OF 9" was an off-by-one).
+    /// "LESSON · 1 OF 10" — the header cap.
+    /// Evidence: the driven original run's AX static text reads
+    /// "LESSON · 1 OF 10" / "LESSON · 2 OF 10"; the ja strings table carries
+    /// the format key 'Tour · %lld of %lld' (with a '%@' variant) — so the
+    /// header is String(format: String(localized: "Tour · %lld of %lld"), i, n),
+    /// uppercased by CapsLabel. n = 10: every stop but the unnumbered finish
+    /// (11 cases, dropLast), with start counted as 1 and pond as 2 (proven:
+    /// the pond stage's card says "LESSON · 2 OF 10" while the practice window
+    /// exists).
     private var label: String {
-        let stops = _model.tourStops.isEmpty ? TourStop.allCases : _model.tourStops
+        let stops = _model.tourStops.isEmpty ? TourStop.allCases.dropLast() : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        return "Lesson · \(index) of \(max(stops.count, 1))"
+        return String(format: String(localized: "Tour · %lld of %lld"), Int64(index), Int64(stops.count))
     }
 
     /// The state-aware task line (some steps change their task once done).

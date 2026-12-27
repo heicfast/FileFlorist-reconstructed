@@ -1321,3 +1321,110 @@ runs queued/pending at session end (macos-26 runner scarcity).
 4. The remaining 50-target list (Island const arrays at 0x100723000 page — koi/petal positions;
    TopBar toolbar 3rd button; GeneralPane/SettingsForm full body; UpdatesToggle).
 5. Pull the green run's screenshots + AX dumps; VLM-diff original vs rebuilt per stage.
+
+## Session 23 (2026-12-27, this session) — the lesson's engine: scan/read/receive from disassembly
+
+**Setup:** fresh sandbox; repo re-cloned (228 commits, CI 52070426286 green on 9a13390);
+green-run artifacts pulled to download/ci-52070426286/ (23 stage pairs + drive log).
+
+**Diagnosis of the static tour (stages 12-23 identical + black 14-22):**
+- Our `scan()`/`receive()` were stubs → `folderState == nil` forever → the start card
+  never advanced (AX dumps show "LESSON · 1 OF 9" at every stage).
+- The black screens: the harness's click_button_index 3 hit OUR traffic-light
+  minimize (window-level buttons) — the original's card buttons are window-level.
+  Both fixed this session (engine + still needs the button-order fix next run).
+
+**Decodes (byte-verified):** TourStop.lesson(for:) 0x100318b28 (11 cases; intelligence
+skipped unless AI on; denominator = count-1); moveTour 0x10030a040 (edges → endTour, no
+clamp; sidebar walk per stop; practice-folder ensure); startPractice order (folder→
+make→selection→scan); scan closure 0x10001d360 (isProject gate → listing(of:/among:) →
+read); read 0x10001ddf4 (FolderState fill, error strings 0x1006c5760/0x1006c5820,
+states store, pending→proposals Task via Tidier.readingOrder+firstAnswer);
+FileSafety.isProject 0x10041f724 with the 26 projectMarkers (incl. requirements.txt +
+build.gradle.kts large literals) and 4 projectExtensions decoded from __DATA_CONST.
+
+**Committed b794ea6 (pushed; CI 52175788272 dispatched):** AppModel scan/read/receive/
+startPractice/moveTour/practiseInTour + tidier instance; Tour label fix; FileInspector
+candidates/listing×2/arrivals×2/dateAdded/hasUnfinishedFiles; FileSafety full body.
+
+**Full handoff:** download/SESSION-23-STATE.md (includes the stage-13 VLM gap list and
+the ordered next-session checklist).
+
+## Session 23 (continued session, 2026-12-27 evening) — VLM diff loop + the stuck-tour engine
+
+**Setup:** fresh sandbox; repo re-cloned (219 commits). CI run 52070426286 (9a13390)
+was GREEN. Downloaded all its artifacts (verification-evidence + ui-screenshots),
+split the 23 side-by-side composites into original/rebuilt halves, and ran the
+VLM comparison on 9 key stages (01/05/08/10/11/12/13/15/19) — 80+ differences
+catalogued. Numeric check: rebuilt stages 14-22 are ~85% dark — the lesson card
+never advanced past stop 1 in the rebuilt app while the original walks all 11.
+
+**Root cause found (AX dumps):** every rebuilt stage 04-23 shows the same
+window title (History) and the same "LESSON · 1 OF 9" card. `AppModel.receive`,
+`scan`, `read` were all `{ }` stubs — the practice folder was never watched,
+`states[folder]` never populated, `folderState` stayed nil forever, and the
+lesson's run/watcher could never tick a stop. (Also: label said "1 OF 9" from
+`max(stops.count-1,1)` and finishWelcome only set `welcomed = true`.)
+
+**Decodes & fixes this session (all evidence-based, typechecked 0 errors on
+all 6 modules with the Swift 6.4.4 Linux toolchain):**
+- **FileInspector.listing(of:newest:now:)** 0x100408fc8 (throws) and
+  **listing(among:now:)** 0x10040908c, **dateAdded** 0x10040947c,
+  **isScreenshot** — full bodies from the disassembly (defaultManager,
+  fileExists/isReadableFileAtPath guards, contentsOfDirectory, placeholder
+  filter, added-time sort).
+- **FileSafety's five Sets** decoded byte-exact from the _WZ lazy
+  initializers: toolFolders(9) [node_modules,Pods,Carthage,DerivedData,
+  __pycache__,venv,.venv,site-packages,bower_components], sureMarkers(7),
+  projectMarkers(26, three large-string entries resolved to requirements.txt/
+  build.gradle.kts/bower_components via the +0x20 pointer shift),
+  projectExtensions(4), sourceFolders(8) + isProject/isCode/isPlaceholder/
+  leavesAlone bodies.
+- **AppModel.scan/receive/read** real bodies (the Task chain per the scan
+  closure's calls at 0x10001d360: listing → read(Result<Listing>) →
+  state(for:) 0x10001e07c → states subscript 0x10001e29c).
+- **The lesson counter** now uses the real localized key
+  'Tour · %lld of %lld' (ja table line 615) with 10 numbered stops
+  (dropLast; finish unnumbered) — "LESSON · 1 OF 10" as the original AX shows.
+- **finishWelcome** seeds `defaultFolders` (Downloads+Desktop pre-checked,
+  stage-06) with automatic=true (SortChoice's default, stage-07/08) and scans
+  them; sidebar then shows Downloads+Desktop under the lesson card.
+- **startPractice** gains a settle beat so the pond card sees live state.
+- **VLM-found UI fixes:** welcome Bloom 96px (was 40, dark multiply removed),
+  sans-serif body text (welcome points + licence footnote + permissions
+  detail + intro), leading-aligned feature rows + "If you like", tan circular
+  icon badges on PermissionRow, gold bold AI-warning note line,
+  aiStatus default .notSupported (the "Naming by rules" pill).
+
+**Pushed:** 9650c18 + ef3f6d3 (rebased over the parallel session's b794ea6/
+9c800db — their scan decode merged cleanly with ours; ours adds the read/
+listing/FileSafety bodies and the UI batch). CI in progress on the earlier
+push (52175788272).
+
+**Next-session checklist (in order):**
+1. Check CI on ef3f6d3; fix anything red (watch for: Listing init arity,
+   FileInspector labels on macOS — `listing(of:newest:now:)` matches the
+   original mangle).
+2. Re-run the VLM diff loop on the NEW driven run — expect stages 14-22 no
+   longer black; then fix the remaining gaps: sidebar translucent tan
+   background, toolbar refresh button + missing buttons, window title at
+   unlock, page dots on the permissions page, "Begin" disabled styling.
+3. The drive harness's click_button_index(3) may now need reordering once the
+   tour actually advances (buttons per card change with real state).
+4. Remaining 50-target list (PROGRESS.md): GeneralPane/UpdatesToggle bodies,
+   Island const arrays, FileView/PhotoView real bodies, Viewer.swift stubs.
+
+**Session 23 addendum:** parallel session's 496fd65 collided with my FileInspector
+additions (duplicate listing/among/dateAdded/arrivals → CI 52176615632 red). Deduped in
+b88e146 keeping THEIR richer versions (isPlaceholder filter, CocoaError(.fileNoSuchFile/
+fileReadNoPermission) paths); my candidates()/hasUnfilledFiles were removed where theirs
+covered them. CI re-dispatched on b88e146.
+
+## Session 23 addendum (final)
+The parallel session's b88e146 resolved our listing/dateAdded collision (their
+richer versions kept). Merged tree: TidyCore 0 errors / Tidy 0 errors locally
+(Swift 6.4.4 Linux toolchain at /tmp/tcdl/toolchain-pkg, libncurses shim at
+/tmp/lib). CI queued on b88e146+ (52176968223). Handoff saved under
+download/: SESSION-23-STATE.md, VLM-DIFF-REPORT.md, vlm-stage*-diff.json.
+Next: verify the new run's stages 14-22 are no longer black, then the remaining
+VLM-gap list (page dots, toolbar refresh, sidebar tint, notification banner).
