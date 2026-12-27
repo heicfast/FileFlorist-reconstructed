@@ -75,6 +75,13 @@ struct ViewerOverlay: View {
     // closures #6/#8/#9/#10 @MainActor = prev/next/close actions; #3/#5/#11 = Image
     // icons; #7 = Label<Text, Image>. Counter string "%-26@ %3d of %3d  %3.0f%%"
     // (and the "%5.1f s a file" average variant) formats the position line.
+    // Session-22 disassembly of the icon closures:
+    //   0x100322bd8 = 'chevron.left' (12) · 0x100322cb0 = 'chevron.right' (13)
+    //   0x1003232e8 = 'xmark' (5) · Label closure references cstring 'apple.intelligence'
+    //   help texts: "Close (Space or Esc)" @0x1006ceb60,
+    //   " · ← → to move through them" @0x1006ceb80 (counter tail),
+    //   "What this file says, in three points, and a translation if it's in
+    //    another language" @0x1006ceb00 (insight-toggle help).
     var body: some View {
         ZStack {
             Color(Studio.shadow)
@@ -96,18 +103,27 @@ struct ViewerOverlay: View {
     /// The sheet header: names, position, and the stepping controls.
     /// Evidence: header getter — TupleView<(VStack<(contentTransition,
     /// (contentTransition)?)>, Spacer, (help, help)?, help, buttonStyle,
-    /// buttonStyle, help)> with the "%3d of %3d" counter line.
+    /// buttonStyle, help)> with the " · ← → to move through them" counter tail;
+    /// the insight toggle is a Label with the 'apple.intelligence' symbol
+    /// (its help is the three-points text at 0x1006ceb00).
     private var header: some View {
         VStack(spacing: 12) {
             VStack(spacing: 2) {
                 Text(shown.url.lastPathComponent)
                     .contentTransition(.numericText())
                 if shown.among.count > 1 {
-                    Text("\(index + 1) of \(shown.among.count)")
+                    Text("\(index + 1) of \(shown.among.count) · ← → to move through them")
                         .contentTransition(.numericText())
                 }
             }
             Spacer()
+            Button {
+                insight.toggle()
+            } label: {
+                Label("Insight", systemImage: "apple.intelligence")
+            }
+            .buttonStyle(.plain)
+            .help("What this file says, in three points, and a translation if it's in another language")
             HStack {
                 Button {
                     step(-1)
@@ -135,7 +151,7 @@ struct ViewerOverlay: View {
                     Image(systemName: "xmark")
                 }
                 .buttonStyle(.plain)
-                .help("Close")
+                .help("Close (Space or Esc)")
                 .keyboardShortcut(.escape, modifiers: [])
             }
         }
