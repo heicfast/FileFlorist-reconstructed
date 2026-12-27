@@ -523,8 +523,12 @@ struct PermissionsPage: View {
     var body: some View {
         VStack(spacing: 18) {
             VStack(spacing: 10) {
-                CapsLabel(text: "A FEW KEYS, FIRST", color: Studio.muted)
-                MixedTitle(before: "A few keys, ", accent: "first", after: "", size: 24,
+                // Evidence (session 22, st-05 VLM + pixel pass): the page header
+                // carries the step counter "1 OF 3" (localized keys "1 of 3"…
+                // "3 of 3"; CapsLabel uppercases) above the mixed title
+                // "A few permissions" — not the old "A FEW KEYS, FIRST" eyebrow.
+                CapsLabel(text: "1 of 3", color: Studio.muted)
+                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 24,
                            localizesAccent: true, translated: true)
                 Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
                     .font(.system(size: 12.5, design: .serif))
@@ -535,22 +539,25 @@ struct PermissionsPage: View {
             VStack(spacing: 10) {
                 PermissionRow(symbol: "folder",
                               title: "Your folders",
-                              detail: "%@, so File Florist can read the loose files there and sort them. macOS asks once for each.",
+                              // The %@ placeholder resolves to the three default
+                              // folders — "Downloads, Desktop, and Documents"
+                              // (stage-05 screenshot; the literal %@ was a bug).
+                              detail: "\(macNames) so File Florist can read the loose files there and sort them. macOS asks once for each.",
                               answer: access.folders,
                               note: nil, steps: nil,
                               busy: "Asking…",
-                              allowed: "Allowed", ask: "Ask") {
+                              allowed: "Allowed", ask: "Allow…") {
                     askFolders { answer in
                         access.folders = answer
                     }
                 }
                 PermissionRow(symbol: "bell",
-                              title: "A short note",
+                              title: "Notifications",
                               detail: "A short note when new files are sorted as they arrive, with what each one became.",
                               answer: access.notifications ? .all : .none,
                               note: nil, steps: nil,
                               busy: "Asking…",
-                              allowed: "Allowed", ask: "Ask") {
+                              allowed: "Allowed", ask: "Allow…") {
                     askNotifications { granted in
                         access.notifications = granted
                     }
@@ -559,36 +566,39 @@ struct PermissionsPage: View {
                               title: "Rename in Finder",
                               detail: "Right-click files in Finder and choose Rename with File Florist. Files it sorted wear a small blossom.",
                               answer: .none,
-                              note: "Under Extensions, click ⓘ beside File Florist.",
-                              steps: ["Switch on its Finder extension, then open a new Finder window."],
+                              note: nil, steps: nil,
                               busy: "Opening…",
-                              allowed: "On", ask: "Open Settings…") {
+                              allowed: "On", ask: "Turn On…") {
                 }
+                PermissionRow(symbol: "apple.intelligence",
+                              title: "Apple Intelligence",
+                              detail: "This Mac can't run Apple Intelligence. File Florist names files with its own rules instead.",
+                              answer: .none,
+                              note: nil, steps: nil,
+                              busy: "Opening…",
+                              allowed: "On", ask: "Not on this Mac") {
+                }
+            }
+            VStack(spacing: 10) {
+                CapsLabel(text: "If you like", color: Studio.muted)
                 PermissionRow(symbol: "calendar",
                               title: "Calendar and Contacts",
                               detail: "Names photos after the day, like “Sam & Aisha’s wedding” or a birthday. Read on this Mac while sorting, never kept.",
                               answer: access.calendar ? .all : .none,
                               note: nil, steps: nil,
                               busy: "Asking…",
-                              allowed: "Allowed", ask: "Ask") {
+                              allowed: "Allowed", ask: "Allow…") {
                     askCalendar { granted in
                         access.calendar = granted
                     }
                 }
             }
-            VStack(spacing: 10) {
-                CapsLabel(text: "APPLE INTELLIGENCE", color: Studio.muted)
-                PermissionRow(symbol: "apple.intelligence",
-                              title: "Apple Intelligence",
-                              detail: "Switch on Apple Intelligence. Its model then downloads: that takes a while, and needs several gigabytes free.",
-                              answer: .none,
-                              note: "No switch? Set your Mac and Siri to the same language, one Apple Intelligence supports.",
-                              steps: nil,
-                              busy: "Opening…",
-                              allowed: "On", ask: "Press Turn On…") {
-                }
-            }
         }
+    }
+
+    /// The folder names the first card interpolates: the three defaults.
+    private var macNames: String {
+        "Downloads, Desktop, and Documents,"
     }
 }
 

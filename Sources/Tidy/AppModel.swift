@@ -66,7 +66,14 @@ final class AppModel {
     var textSize: TextSize = .regular
     var soundVoice: SoundVoice = .mallet
     var islandShowsNames = true
-    var quietDuringFocus = true
+    // Evidence (session 22): the original's _quietDuringFocus (private, hash
+    // 8EE52FBDAE984CEEAA6CC2EB11118D6C, AppModel.swift) carries a willSet
+    // observer (symbol …LLSbvW at 0x1000083e8) that calls FocusWatch.ask() —
+    // asking for Focus permission only when the setting flips, never at
+    // launch. (The other caller is NotificationsPane.body @0x1002924e8.)
+    var quietDuringFocus = true {
+        willSet { FocusWatch.ask() }
+    }
     var islandGlowsUntilSeen = false
     var trackpadTaps = false
     var offersCameraImport = true
@@ -94,8 +101,8 @@ final class AppModel {
     var automaticSince: Date?
     var windowRequest = 0
     var settingsRequest = 0
-    var sidebar: SidebarItem = .overview
-    var selection: SidebarItem = .overview
+    var sidebar: SidebarItem = .history
+    var selection: SidebarItem = .history
     var searchText = ""
     var searchResults: [SearchHit] = []
     var searchUnderstood: [String] = []

@@ -228,15 +228,22 @@ extension MainView {
     /// Evidence: the ZStack's second child chains (outermost first, from the
     /// 0x1001cb49c mangling) transition → zIndex → id → environment → page,
     /// so the source order is environment, id, zIndex, transition.
-    /// The window's title: the page's name. Evidence: the driven run's AX
-    /// dump shows the window titled "Downloads" on a folder page, and the
-    /// pages' decoded modifier chains carry .navigationTitle.
+    /// The window's title. Driven-run AX evidence: stages 01–07 (fresh launch,
+    /// locked, welcome overlay up) the window is titled "History – Every
+    /// change File Florist made. Undo puts files back where they were." — so
+    /// (a) the sidebar's DEFAULT selection is .history, (b) the title follows
+    /// the sidebar, not the visible page (KeyPage was showing underneath).
+    /// Stage 08+ with the Downloads folder selected: the window is "Downloads"
+    /// (folder.lastPathComponent). The " – " composition is runtime-built (no
+    /// composed cstring exists; the History subtitle is the 69-char cstring at
+    /// 0x1006c7f40, referenced by HistoryView.body @0x100179b80; count 0x45
+    /// decoded from the 0xD000-literal form at 0x100179b8c).
     private var pageTitle: String {
         switch _model.sidebar {
         case .overview: return "Overview"
         case .browse: return "Browse"
         case .insights: return "Insights"
-        case .history: return "History"
+        case .history: return "History – Every change File Florist made. Undo puts files back where they were."
         case .fileMap: return "File Map"
         case .cleanup: return "Cleanup"
         case .folder(let url): return url.lastPathComponent
@@ -264,16 +271,25 @@ extension MainView {
     }
 
     /// The current page (private computed view, mangled AC4page33_6164D24B…).
-    /// Evidence: getter 0x1001cbe9c — `locked` checked BEFORE `searching`
-    /// (0x1001cc1c0 / 0x1001cc210); branch order from the _symbolic tree:
-    /// KeyPage, SearchView, FolderView, HistoryView, FileMapView, BrowserView,
-    /// InsightsView, OverviewView, CleanupView.
+    /// Evidence (session 22, full _symbolic tree decode):
+    ///   _ConditionalContent<_ConditionalContent<KeyPage, SearchView>,
+    ///     _ConditionalContent<_ConditionalContent<_ConditionalContent<FolderView, HistoryView>,
+    ///       _ConditionalContent<FileMapView, BrowserView>>,
+    ///     _ConditionalContent<_ConditionalContent<InsightsView, OverviewView>, CleanupView>>>
+    /// — the KeyPage/SearchView pair sits INSIDE the outer `.first` branch, so
+    /// the source gates both behind one `if locked || searching`. The getter
+    /// (0x1001cbe9c) confirms: locked → inner disc 0 (KeyPage) straight away,
+    /// else searching → inner disc 1 (SearchView), else the switch — and the
+    /// 7-case switch's balanced buildEither tree fixes the source order as
+    /// folder, history, fileMap, browse, insights, overview, cleanup.
     @ViewBuilder
     private var page: some View {
-        if locked {
-            KeyPage()
-        } else if searching {
-            SearchView()
+        if locked || searching {
+            if locked {
+                KeyPage()
+            } else {
+                SearchView()
+            }
         } else {
             switch _model.sidebar {
             case .folder(let folder): FolderView(folder: folder)

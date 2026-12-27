@@ -307,13 +307,19 @@ struct TourCard: View {
                 .frame(width: 14, height: 14, alignment: .center)
             CapsLabel(text: label, color: Color(Studio.muted))
             Spacer()
-            if !done, stop != .finish {
-                Button(String(localized: "Skip")) {
+            // Evidence (session 22, stage-08/20 screenshots): the START card
+            // has no top-right link; every later card carries a plain-text
+            // "End Lesson" link. "End Lesson" is a small-string in the body
+            // getter's region (built at 0x10030f898 alongside "Skip"/
+            // "Back"/"Next"), and the body mangle's header row closes with
+            // Optional<Button<Text> .buttonStyle(PlainButtonStyle)>.
+            if stop != .start, stop != .finish {
+                Button(String(localized: "End Lesson")) {
                     _model.tour = nil
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: 12))
-                .foregroundStyle(Color(Studio.muted))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Color(Studio.ink))
             }
         }
         Text(stop.title)
@@ -350,10 +356,29 @@ struct TourCard: View {
                 .padding(.top, 12)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if let task {
-            Text(task)
-                .font(.system(size: 12.5, weight: .medium))
-                .fixedSize(horizontal: false, vertical: true)
+        if let task, stop != .start, stop != .finish {
+            // The task line: a radio-like ring + the task label — STATIC, not a
+            // button (the original's stage-20 AX dump lists "Watch them being
+            // read" as AXStaticText with the ring decorative; the pond card
+            // shows Back/Skip as the only foot buttons). The ring becomes a
+            // checkmark.circle.fill (cstring 0x6c8320) once the step's own
+            // condition comes true — the checkmark.contentTransition witness
+            // in the body mangle.
+            HStack(spacing: 8) {
+                if done {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Studio.accent)
+                } else {
+                    Circle()
+                        .strokeBorder(Studio.accent, lineWidth: 1.5)
+                        .frame(width: 12, height: 12)
+                }
+                Text(task)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(done ? Studio.muted : Studio.accent)
+            }
+            .padding(.top, 2)
+            .animation(Studio.gentle, value: done)
         }
         buttons
     }
@@ -380,56 +405,73 @@ struct TourCard: View {
     }
 
     /// The pill row at the foot of the card.
-    /// Evidence: buttons getter 0x10030e76c — three ViewBuilder branches:
-    ///   1. (button, Spacer, disabled, disabled) — the finish row;
-    ///   2. (taskButton?, Spacer, keyboardShortcut button) — steps with a task;
-    ///   3. (button, Spacer, button?, button?, button) — the start row.
+    /// Evidence (session 22 full re-decode of the buttons getter 0x10030e76c):
+    ///   • START row = TupleView<(Button<Text>+Pill, Spacer, disabled(Button<Text>+Pill),
+    ///     hidden?(keyboardShortcut(Button<HStack<(DottedRing, (Bloom, Text))>>)+Pill))> —
+    ///     "Not Now" · "Use My Folders" (small-strings 0x10030eddc/0x10030eeec)
+    ///     · "Make Practice Files" (cstring 0x1006ce2a0) with the DottedRing+
+    ///     Bloom-decorated label and .keyboardShortcut(.return). The driven
+    ///     run proves the shortcut: the ONE Return the harness sent advanced
+    ///     the original from stop 1 to stop 2 AND created the practice folder
+    ///     (stages 19→20).
+    ///   • MID row = Back + Skip (stage-20 pond card: "Back" bottom-left,
+    ///     "Skip" bottom-right; small-strings 0x10030f600/0x10030f898). The
+    ///     advance button becomes "Next" (0x10030f870) once the step's own
+    ///     condition has come true (done).
+    ///   • FINISH row = "Keep It and Finish" + Spacer + "Remove Practice
+    ///     Folder"(disabled !practiceExists) + "Back"(disabled).
     /// PillButtonStyle witnesses at 0x10030eeac/0x10030f6b8/0x10030fc18/0x10030fe7c;
-    /// PracticeFiles.folder(for:) at 0x10030f550/0x10030fcf4; strings
-    /// "Remove Practice Folder" (0x10030fb50) and "Keep It and Finish"
-    /// (0x10030fdb4); "Make Practice Files" rides the start branch.
+    /// PracticeFiles.folder(for:) at 0x10030f550/0x10030fcf4.
     @ViewBuilder private var buttons: some View {
-        if stop == .finish {
+        if stop == .start {
             HStack {
-                Button("Remove Practice Folder") { removePracticeFolder() }
+                Button(String(localized: "Not Now")) {
+                    _model.tour = nil
+                }
+                .buttonStyle(PillButtonStyle())
+                Spacer()
+                Button(String(localized: "Use My Folders")) {
+                    _model.tour = nil
+                    _model.chooseFoldersAfterLesson = true
+                }
+                .buttonStyle(PillButtonStyle())
+                .disabled(_model.folders.isEmpty)
+                Button {
+                    makePracticeFiles()
+                } label: {
+                    HStack {
+                        DottedRing(dots: 6, size: 11, spinning: false)
+                        Group {
+                            Bloom(size: 13, open: true)
+                            Text(String(localized: "Make Practice Files"))
+                        }
+                    }
+                }
+                .buttonStyle(PillButtonStyle(prominent: true))
+                .keyboardShortcut(.return)
+            }
+        } else if stop == .finish {
+            HStack {
+                Button(String(localized: "Remove Practice Folder")) { removePracticeFolder() }
                     .buttonStyle(PillButtonStyle())
                     .disabled(!practiceExists)
                 Spacer()
-                Button("Keep It and Finish") { _model.tour = nil }
+                Button(String(localized: "Keep It and Finish")) { _model.tour = nil }
                     .buttonStyle(PillButtonStyle(prominent: true))
                     .disabled(!practiceExists)
                 Button(String(localized: "Back")) { _model.advanceTour(by: -1) }
                     .buttonStyle(PillButtonStyle())
                     .disabled(true)
             }
-        } else if stop == .start {
-            HStack {
-                Button("Make Practice Files") { makePracticeFiles() }
-                    .buttonStyle(PillButtonStyle(prominent: true))
-                Spacer()
-                if let task {
-                    Button(task) { performTask() }
-                        .buttonStyle(PillButtonStyle())
-                }
-                if _model.folders.isEmpty {
-                    Button(String(localized: "Choose Folders")) { _model.tour = nil }
-                        .buttonStyle(PillButtonStyle())
-                }
-                Button(String(localized: "Skip the lesson")) { _model.tour = nil }
-                    .buttonStyle(PillButtonStyle())
-            }
         } else {
             HStack {
-                if let task {
-                    Button(task) { performTask() }
-                        .buttonStyle(PillButtonStyle(prominent: !done))
-                }
+                Button(String(localized: "Back")) { _model.advanceTour(by: -1) }
+                    .buttonStyle(PillButtonStyle())
                 Spacer()
-                Button(done ? String(localized: "Next") : String(localized: "Continue")) {
+                Button(done ? String(localized: "Next") : String(localized: "Skip")) {
                     _model.advanceTour()
                 }
-                .buttonStyle(PillButtonStyle(prominent: true))
-                .keyboardShortcut(.return)
+                .buttonStyle(PillButtonStyle())
             }
         }
     }

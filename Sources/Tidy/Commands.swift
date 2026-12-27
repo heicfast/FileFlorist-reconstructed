@@ -40,7 +40,13 @@ struct FloristCommands: Commands {
                 _model.automaticSince = _model.automaticSince == nil ? Date.now : nil
             }
             .keyboardShortcut("a", modifiers: [.command, .shift])
-            .task { FocusWatch.ask() }   // ask once, so quiet-during-Focus can work later
+            // Evidence (session 22): FocusWatch.ask() has exactly TWO callers
+            // in the original binary — AppModel._quietDuringFocus's willSet
+            // (0x1000083e8) and NotificationsPane.body (0x1002924e8). It is
+            // NEVER asked at launch: the driven run's stage 01 shows the
+            // original with no Focus/TCC panel, while our old
+            // `.task { FocusWatch.ask() }` popped one over the welcome screen.
+            // (Removed from here; see AppModel.quietDuringFocus.didSet.)
             Divider()
             Button("Make Practice Files") { _model.make(.card, from: URL(fileURLWithPath: "/"), title: "Practice") }
             Button("Write a Rule in Your Own Words…") { _model.receive([]) }

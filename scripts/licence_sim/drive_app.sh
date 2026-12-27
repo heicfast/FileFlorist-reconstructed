@@ -386,31 +386,63 @@ menu_click() {  # menu_click <menu-name> <item-name> — Help › Take the Tour
   log "menu $1 › $2"
 }
 
+click_button_index() {  # click_button_index <n> — click the n-th AXButton of window 1
+  # Session-22: the tour-card buttons expose NO label on macOS 26 (all AX
+  # titles/descriptions read "missing value"), so label matching can never
+  # fire. The buttons ARE in the tree in view order — the card's buttons come
+  # first, before the toolbar's. Click by position instead.
+  cat > /tmp/click_btn_ix.applescript <<AS
+tell application "System Events"
+  tell process "$PROC"
+    set frontmost to true
+    set w to window 1
+    set btns to (every button of w)
+    if (count of btns) >= $1 then
+      click (item $1 of btns)
+      return "clicked button $1 of " & (count of btns)
+    end if
+    return "only " & (count of btns) & " buttons"
+  end tell
+end tell
+AS
+  local r
+  r=$(osascript /tmp/click_btn_ix.applescript 2>&1 | tr -d '\r' | head -1)
+  log "button ix $1: $r"
+}
+
 activate_app
 menu_click "Help" "Take the Tour"; sleep 3
 capture "12-tour-start"; dump_tree "12-tour-start"
-click_button "Make Practice Files"; sleep 6
+# Start card: buttons 1..3 = Not Now / Use My Folders / Make Practice Files,
+# and the prominent one carries .keyboardShortcut(.return) (buttons getter
+# 0x10030e76c — the DottedRing+Bloom-decorated button; the green run's stage
+# 19→20 proved Return advances the original AND creates the practice folder).
+press 36 1; sleep 6
 capture "13-tour-pond"; dump_tree "13-tour-pond"
-click_button "Watch them being read"; sleep 3
+# Mid cards: buttons = End Lesson (1), Back (2), Skip (3) — the task line is
+# static text (an instruction, e.g. "Press Sort" refers to the main UI), so
+# Skip is what walks the lesson forward.
+click_button_index 3; sleep 3
 capture "14-tour-card"; dump_tree "14-tour-card"
-click_button "Open a card, then close it"; sleep 3
+click_button_index 3; sleep 4
 capture "15-tour-sort"; dump_tree "15-tour-sort"
-click_button "Press Sort"; sleep 5
+click_button_index 3; sleep 3
 capture "16-tour-undo"; dump_tree "16-tour-undo"
-click_button "Press Undo"; sleep 4
+click_button_index 3; sleep 3
 capture "17-tour-search"; dump_tree "17-tour-search"
-click_button "Search for something"; sleep 3
+click_button_index 3; sleep 3
 capture "18-tour-auto-sort"; dump_tree "18-tour-auto-sort"
-click_button "Turn on Auto-sort"; sleep 4
+click_button_index 3; sleep 3
 capture "19-tour-insights"; dump_tree "19-tour-insights"
-# insights carries no task button — advance with Return (the card's default)
-press 36 1; sleep 2
+click_button_index 3; sleep 3
 capture "20-tour-intelligence"; dump_tree "20-tour-intelligence"
-click_button "Turn on Apple Intelligence"; sleep 3
+click_button_index 3; sleep 3
 capture "21-tour-finder"; dump_tree "21-tour-finder"
-click_button "Turn on Rename in Finder"; sleep 3
+click_button_index 3; sleep 3
 capture "22-tour-finish"; dump_tree "22-tour-finish"
-click_button "Keep It and Finish"; sleep 3
+# Finish card: foot buttons = Remove Practice Folder (1), Keep It and
+# Finish (2), Back disabled (3) — no End Lesson link on the finish card.
+click_button_index 2; sleep 3
 capture "23-tour-ended"; dump_tree "23-tour-ended"
 
 # 6. quit cleanly

@@ -164,12 +164,13 @@ struct WelcomeView: View {
 
     // MARK: page three — folders
 
-    /// Evidence (strings cluster + folders tree): “1 of 2” caps, MixedTitle
-    /// “Which folders ” + “need care?”, the explainer line, “Add Another
-    /// Folder…” button, FolderPicker.
+    /// Evidence (strings cluster + folders tree): the onboarding counter
+    /// walks 1-3 (stage-06 screenshot: "2 OF 3" caps), MixedTitle
+    /// “Which folders ” + “need care?”, the explainer line,
+    /// “Add Another Folder…” button, FolderPicker.
     private var folders: some View {
         VStack(spacing: 18) {
-            CapsLabel(text: "1 of 2", color: Studio.muted)
+            CapsLabel(text: "2 of 3", color: Studio.muted)
             MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 24,
                        localizesAccent: true, translated: true)
             Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
@@ -188,7 +189,7 @@ struct WelcomeView: View {
     /// “Good to know” card holds the two small points (search + Finder).
     private var howToSort: some View {
         VStack(spacing: 18) {
-            CapsLabel(text: "2 of 2", color: Studio.muted)
+            CapsLabel(text: "3 of 3", color: Studio.muted)
             MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 24,
                        localizesAccent: true, translated: true)
             HStack {
@@ -214,9 +215,14 @@ struct WelcomeView: View {
 
     /// Evidence: TupleView<(Back?, Spacer, dots, See-It-Work?, advance)> with
     /// the advance button carrying an optional Bloom and keyboardShortcut
-    /// (.defaultAction); the dots ForEach(0..<4){ Circle+Color.frame(6/8) }.
-    /// Pixel ground truth: active dot gold; See-It-Work only while locked
-    /// (muted label); Begin muted/disabled while locked, ink pill after.
+    /// (.defaultAction). Session-22 pixel pass on the original stage-01:
+    /// the dots render ONLY on the hello page — 4 dots, the first gold-active
+    /// at x≈366, cluster x 363-430, centered between the footer column's left
+    /// edge and the See-It-Work pill (x 569-690); the footer lives in its own
+    /// centered column (elements end at x≈790, not the window edge), and the
+    /// advance pill is disabled-gray while locked. Pages 2-4 show Back
+    /// (x≈205-263) + Spacer + advance — no dots (their counter “N OF 3” rides
+    /// in the content header instead).
     private var footer: some View {
         HStack {
             if page > 0 {
@@ -228,16 +234,21 @@ struct WelcomeView: View {
                 .buttonStyle(PillButtonStyle())
                 .padding(.trailing, 12)
             }
-            HStack(spacing: 6) {
-                ForEach(0..<pageCount, id: \.self) { index in
-                    Circle()
-                        .fill(index == page ? Studio.accent : Studio.muted.opacity(0.4))
-                        .frame(width: index == page ? 8 : 6,
-                               height: index == page ? 8 : 6)
+            if page == 0 {
+                Spacer()
+                HStack(spacing: 6) {
+                    ForEach(0..<pageCount, id: \.self) { index in
+                        Circle()
+                            .fill(index == page ? Studio.accent : Studio.muted.opacity(0.4))
+                            .frame(width: index == page ? 8 : 6,
+                                   height: index == page ? 8 : 6)
+                    }
                 }
+                Spacer()
+            } else {
+                Spacer()
             }
-            Spacer()
-            if locked {
+            if locked, page == 0 {
                 Button {
                     _model.welcomed = true
                     _model.practiseInTour()
@@ -262,6 +273,10 @@ struct WelcomeView: View {
             .keyboardShortcut(.defaultAction)
             .disabled(page == 0 && locked)
         }
+        // Evidence: the footer's own centered column — its elements END at
+        // x≈790 on the 1024 runner window, not at the window edge, and the
+        // dots center within it (active dot measured at x≈366).
+        .frame(minWidth: 540, idealWidth: 556, maxWidth: 576)
     }
 
     /// What the advance button does: walk the pages, then finish the tour.
