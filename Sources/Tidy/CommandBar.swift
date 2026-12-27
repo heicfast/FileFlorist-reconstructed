@@ -247,11 +247,46 @@ struct SuggestedRules: View {
     @Environment(AppModel.self) private var _model
     @State private var suggestions: [RuleSuggestion] = []
 
+    // Evidence: body closure #1 = TupleView<(Text?, ForEach<[RuleSuggestion],
+    // String, HStack<(foregroundStyle, VStack<(Text, Text)>, Spacer,
+    // Button<Text>, buttonStyle<PrimitiveButtonStyle>)>)>; suggestions is
+    // LazyState; the empty text is the "Nothing yet. When you keep putting
+    // back a kind of file…" string at 0x1006c6c00; #file "Tidy/Commands.swift".
     var body: some View {
-        Section {
-            Text("Suggested from what you do")
-        } header: {
-            Text("Suggested rules")
+        VStack(alignment: .leading, spacing: 8) {
+            if suggestions.isEmpty {
+                Text("Nothing yet. When you keep putting back a kind of file, or keep its old name, File Florist suggests a rule here.")
+                    .font(.system(size: 12.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            }
+            ForEach(suggestions) { suggestion in
+                HStack(spacing: 10) {
+                    Image(systemName: "wand.and.sparkles")
+                        .foregroundStyle(Studio.accent)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(suggestion.rule.text)
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12.5 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
+                        Text(suggestion.because)
+                            .font(.system(size: 11, design: .serif))
+                            .foregroundStyle(Studio.muted)
+                    }
+                    Spacer()
+                    Button("Make it a rule") {
+                        _model.settings.rules.append(suggestion.rule)
+                    }
+                    .buttonStyle(PillButtonStyle())
+                }
+            }
+        }
+        .task {
+            suggestions = Habits.suggestions(history: _model.history,
+                                             keptNames: [:],
+                                             details: [:],
+                                             rules: _model.settings.rules,
+                                             dismissed: [],
+                                             lessons: Lessons(),
+                                             folderFor: { _ in nil })
         }
     }
 }
