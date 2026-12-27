@@ -83,13 +83,32 @@ struct TidyApp: App {
 }
 
 /// The little pond shown in the menu bar.
+/// Evidence (body 0x1002f58b0): the label is an Image carrying an
+/// accessibility attachment — ModifiedContent<Image,
+/// AccessibilityAttachmentModifier> (0x1002f5b3c) — labelled "File Florist"
+/// (the small string at 0x1002f5a00: "Fi"/"le"/" F"/"lo"/"ri"/"st", count
+/// 0xEC), and its .task closure reads AppModel.waitingCount (0x1002f611c)
+/// and calls DockBadge.show(_:) (0x1002f6130).
 struct MenuBarLabel: View {
     @Environment(AppModel.self) private var _model
     @Environment(\.openWindow) private var _openWindow
     @Environment(\.openSettings) private var _openSettings
 
     var body: some View {
-        MenuBarPond()
+        KoiMark(width: 16, swims: false)
+            .accessibilityLabel("File Florist")
+            .task {
+                DockBadge.show(_model.waitingCount)
+            }
+    }
+}
+
+/// The dock tile's badge count.
+/// Evidence: static Tidy.DockBadge.show(y: Swift.Int) -> () — the specialised
+/// call at 0x1002f6130 from MenuBarLabel's task closure.
+enum DockBadge {
+    static func show(_ count: Int) {
+        NSApplication.shared.dockTile.badgeLabel = count > 0 ? "\(count)" : nil
     }
 }
 

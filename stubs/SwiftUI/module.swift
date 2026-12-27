@@ -222,6 +222,8 @@ public struct Image: View {
 
     public init(_ name: String, bundle: Bundle? = nil) {}
     public init(systemName: String) {}
+    public init(uiImage: Any) {}
+    public init(nsImage: Any) {}
     public var body: EmptyView { EmptyView() }
     public func resizable() -> Image { self }
     public func renderingMode(_ mode: Image.TemplateRenderingMode?) -> Image { self }
@@ -754,6 +756,8 @@ public struct ContentTransition: Sendable, Hashable {
     // macOS 26: ContentTransition.symbolEffect(_:options:isEnabled:) over
     // DiscreteSymbolEffect & Replaceable — the app uses .symbolEffect(.replace)
     public static func symbolEffect(_ effect: ReplaceEffect) -> ContentTransition { ContentTransition() }
+    // the bolt's on/off swap animates through a bounce transition
+    public static func symbolEffect(_ effect: BounceSymbolEffect) -> ContentTransition { ContentTransition() }
 }
 public protocol SymbolEffectMarker {}
 public struct ReplaceEffect: SymbolEffectMarker, Sendable, Hashable {

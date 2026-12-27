@@ -94,8 +94,14 @@ final class AppModel {
     var automaticSince: Date?
     var windowRequest = 0
     var settingsRequest = 0
-    var sidebar: SidebarItem = .overview
-    var selection: SidebarItem = .overview
+    /// The default page is History: the driven run's very first window (the
+    /// welcome still up, nothing unlocked yet) carries the history page's
+    /// title "History – Every change File Florist made. Undo puts files back
+    /// where they were." — so the fresh-install sidebar selection is
+    /// `.history`, not the first folder (that only comes after the welcome's
+    /// Start Sorting: stage 08 shows the Downloads folder page).
+    var sidebar: SidebarItem = .history
+    var selection: SidebarItem = .history
     var searchText = ""
     var searchResults: [SearchHit] = []
     var searchUnderstood: [String] = []
@@ -237,7 +243,23 @@ extension AppModel {
     static var extraPlaces: [ExtraPlace] { [] }
 
     // Folders
-    func addFolder() { }
+    /// The sidebar foot's "Add Folder…" — a folder picker. Evidence: the
+    /// button is Button<Label<Text, Image>>.borderless with the small-string
+    /// "Add Folder…" + systemImage "plus" (0x1001de750/0x1001de780); the
+    /// Welcome page 2 reuses the same flow via "Add Another Folder…"
+    /// (0x1006cefcc), so the picker is NSOpenPanel-based.
+    func addFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.message = "Choose a folder like Downloads or Desktop. Nothing moves until you say."
+        if panel.runModal() == .OK, let url = panel.url, !folders.contains(url) {
+            folders.append(url)
+            watch(url)
+            scan(url, onlyNew: false, changed: nil)
+        }
+    }
     func removeFolder(_ url: URL) {
         folders.removeAll { $0 == url }
         states[url] = nil
@@ -464,12 +486,41 @@ extension AppModel {
         automaticSince = on ? Date() : nil
     }
     /// The one-line state pill in the sidebar foot (nil hides it).
+    /// Evidence: the pill's text is the naming mode — the small string
+    /// "Naming by rules" (15 bytes, mov/movk 0x1001de9a0) or "Naming with
+    /// Apple Intelligence" (0x1006c8bd0) — and the click opens Settings at
+    /// the "naming" pane (small string "naming" feeding
+    /// AppModel.showSettings(at:) at 0x1001de8ac).
     var statusPill: String? {
-        if let folder = lookingInside {
-            return "Looking inside “\(folder.lastPathComponent)”"
+        switch aiStatus {
+        case .ready:
+            return "Naming with Apple Intelligence"
+        case .notEnabled, .notSupported, .preparing, .unavailable:
+            return "Naming by rules"
         }
-        if importing != nil { return "Sorting what was imported…" }
-        return nil
+    }
+
+    /// The pill's tooltip. Evidence: the naming-state strings paired in the
+    /// sidebar foot — " Click to choose how files are named." (0x1006c8ba0,
+    /// leading space) is appended to the state sentence:
+    /// ready → "Apple Intelligence is naming your files on this Mac."
+    /// (0x1006c7390); notEnabled → "Apple Intelligence is off in Settings."
+    /// (0x1006c8b70); preparing → "Apple Intelligence hasn't finished
+    /// downloading its model on this Mac. Until it does, File Florist names
+    /// files with basic rules." (0x1006c7230); notSupported → "This Mac
+    /// can't run Apple Intelligence, so File Florist names files with basic
+    /// rules." (0x1006c72c0); unavailable → "Apple Intelligence isn't
+    /// available right now, so File Florist uses basic rules." (0x1006c71b0).
+    var namingStatusHelp: String {
+        let state: String
+        switch aiStatus {
+        case .ready: state = "Apple Intelligence is naming your files on this Mac."
+        case .notEnabled: state = "Apple Intelligence is off in Settings."
+        case .preparing: state = "Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules."
+        case .notSupported: state = "This Mac can’t run Apple Intelligence, so File Florist names files with basic rules."
+        case .unavailable: state = "Apple Intelligence isn’t available right now, so File Florist uses basic rules."
+        }
+        return state + " Click to choose how files are named."
     }
     /// The free-trial label for the DemoPill.
     /// Strings: "Free trial · 1 day left" / "Free trial · %lld days left" /
@@ -502,7 +553,16 @@ extension AppModel {
     func finishWelcome(folders: [URL], automatic: Bool) {
         self.folders = folders
         settings.automatic = automatic
+        if automatic { automaticSince = Date() }
         welcomed = true
+        // Finishing the welcome lands on the FIRST folder's page with the
+        // lesson already up. Evidence: the driven run's stage 08 — the
+        // window title flips from History's long title to "Downloads" at
+        // the same moment the "LESSON · 1 OF 10" card appears.
+        if let first = folders.first {
+            sidebar = .folder(first)
+            selection = .folder(first)
+        }
         // The lesson begins with the main window. Evidence: the driven run's
         // stage-08 AX dump shows the lesson card ("A one-minute lesson") over
         // the freshly-welcomed window; the tour persists under the _tour key.

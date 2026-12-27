@@ -67,6 +67,10 @@ public class CGContext {
     public func fillEllipse(in rect: CGRect) {}
     public func strokeEllipse(in rect: CGRect) {}
     public func drawPath(using mode: CGPathDrawingMode) {}
+    // macOS 26 CoreGraphics: clip() (current path) and draw(_:in:) (image).
+    public func clip() {}
+    public func draw(_ image: CGImage, in rect: CGRect) {}
+    public func clear(_ rect: CGRect) {}
 }
 public class CGColor {
     public func copy(alpha: CGFloat) -> CGColor { CGColor(red: 0, green: 0, blue: 0, alpha: alpha) }

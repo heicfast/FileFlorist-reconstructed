@@ -22,6 +22,19 @@ public class NSApplication {
     public func orderFrontStandardAboutPanel(_ sender: Any?) {}
     public func activate(ignoringOtherApps: Bool) {}
     public func activate() {}
+    public var dockTile: NSDockTile { NSDockTile() }
+    public struct ModalResponse: ExpressibleByIntegerLiteral, Equatable {
+        public var rawValue: Int
+        public init(rawValue: Int) { self.rawValue = rawValue }
+        public init(integerLiteral value: Int) { self.rawValue = value }
+        public static let OK = ModalResponse(rawValue: 1)
+        public static let `continue` = ModalResponse(rawValue: 0)
+        public static let cancel = ModalResponse(rawValue: 0)
+    }
+}
+/// Local stub only — the dock badge surface (DockBadge.show uses badgeLabel).
+public class NSDockTile {
+    public var badgeLabel: String?
 }
 public class NSStatusItem {
     public var button: NSStatusBarButton? { fatalError() }
@@ -103,6 +116,21 @@ public class NSWorkspace {
 public protocol NSApplicationDelegate: AnyObject {}
 public class NSApplicationDelegateAdaptorAlias {}
 public typealias NSViewController = NSView
+/// Local stub only — mirrors the macOS API surface the app uses for the
+/// "Add Folder…" picker (NSOpenPanel.runModal + url).
+public class NSOpenPanel {
+    public init() {}
+    public var canChooseDirectories = false
+    public var canChooseFiles = false
+    public var allowsMultipleSelection = false
+    public var message = ""
+    public var url: URL?
+    public func runModal() -> NSApplication.ModalResponse { .OK }
+}
+public enum NSModalResponse {
+    public static let OK = 1
+    public static let cancel = 0
+}
 public class NSLayoutConstraint {
     public class func activate(_ constraints: [NSLayoutConstraint]) {}
     public class func constraints(withVisualFormat format: String, options: Int = 0, metrics: [String: Any]? = nil, views: [String: Any]) -> [NSLayoutConstraint] { [] }
@@ -142,6 +170,8 @@ public class NSColor {
     public static let systemGreen = NSColor()
     public static let systemBlue = NSColor()
     public static let controlAccentColor = NSColor()
+    public static let white = NSColor()
+    public static let black = NSColor()
     public init() {}
     /// The dynamic colour the app's palette is built from.
     public init(name: String?, dynamicProvider: @escaping (NSAppearance) -> NSColor) {}
@@ -183,13 +213,21 @@ public class NSBezierPath {
 // Added session 20: attributed practice text.
 extension NSAttributedString.Key {
     public static var font: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSFont") }
+    public static var foregroundColor: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSColor") }
 }
 
 /// A font, for NSAttributedString keys. macOS shape.
 public class NSFont: Sendable {
     public static func systemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
+    public static func systemFont(ofSize fontSize: CGFloat, weight: NSFont.Weight) -> NSFont { NSFont() }
     public static func boldSystemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
     public let pointSize: CGFloat = 0
+    public struct Weight: Sendable, Hashable {
+        public static let regular = Weight()
+        public static let medium = Weight()
+        public static let semibold = Weight()
+        public static let bold = Weight()
+    }
     private init() {}
 }
 
