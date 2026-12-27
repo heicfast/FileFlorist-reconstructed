@@ -137,13 +137,18 @@ enum PracticeFiles {
         return context.makeImage()!
     }
 
-    /// Write the lines onto the page, top down. (CoreText, per the original's
-    /// imports: _CTLineCreateWithAttributedString + _CTLineDraw + _CTLineGetTypographicBounds.)
+    /// Write the lines onto the page, top down. (CoreText only, per the
+    /// original's imports: _CTLineCreateWithAttributedString + _CTLineDraw +
+    /// _CTLineGetTypographicBounds — no AppKit. make() runs this on a
+    /// detached utility task, and NSFont off the main thread deadlocks
+    /// AppKit's font lock — the driven run's stages 14-22 went black exactly
+    /// here, the tour never advancing past the start card. CTFont is the
+    /// thread-safe CoreText font the original's import list implies.)
     private static func draw(_ lines: [String], size: CGSize, font: CGFloat, in context: CGContext) throws {
         context.textPosition = CGPoint(x: 40, y: size.height - 40)
         for line in lines {
             let attributed = NSAttributedString(string: line, attributes: [
-                .font: NSFont.systemFont(ofSize: font)
+                .font: CTFontCreateWithName("Helvetica" as CFString, font, nil)
             ])
             CTLineDraw(CTLineCreateWithAttributedString(attributed), context)
             context.textPosition = CGPoint(x: 40, y: context.textPosition.y - font * 1.7)

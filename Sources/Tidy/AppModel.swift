@@ -95,7 +95,12 @@ final class AppModel {
     var tourStops: [TourStop] = []
     var tourBusy = false
     var proOffer: ProOffer?
-    var aiStatus: AppleIntelligence.Status = .ready
+    /// Read live from the system (the original's MacPermissions class
+    /// re-reads via refreshIntelligence(); a computed property keeps the
+    /// same behavior — stage-08's sidebar says "Naming by rules" on the
+    /// macos-26 runner, where SystemLanguageModel reports the Mac
+    /// ineligible).
+    var aiStatus: AppleIntelligence.Status { AppleIntelligence.status }
     var opensAtLogin = false
     var loginItemNeedsApproval = false
     var automaticSince: Date?
@@ -253,6 +258,16 @@ extension AppModel {
     static var extraPlaces: [ExtraPlace] { [] }
 
     // Folders
+    /// The three home folders the welcome offers on a fresh Mac (the cards
+    /// of welcome page 2). Evidence: `AppModel.defaultFolders() -> [URL]`
+    /// is a STATIC (mangled `yFZTf4d_n` @0x10008aa38) that builds its URLs
+    /// from FileManager.homeDirectoryForCurrentUser — Downloads, Desktop,
+    /// Documents in card order (stage-06: the three default cards).
+    static func defaultFolders() -> [URL] {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        return ["Downloads", "Desktop", "Documents"].map { home.appendingPathComponent($0) }
+    }
+
     /// The sidebar foot's "Add Folder…" — a folder picker. Evidence: the
     /// button is Button<Label<Text, Image>>.borderless with the small-string
     /// "Add Folder…" + systemImage "plus" (0x1001de750/0x1001de780); the

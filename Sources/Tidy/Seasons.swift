@@ -71,9 +71,8 @@ struct SeasonVignette: View {
     }
 }
 
-struct PlumStamens: View {
-    var body: some View { VStack { } }
-}
+/// The blossom's heart: cream disk + six seed speckles (moved to MainView's
+/// Bloom file-mates; the shape is now evidence-based).
 
 /// The season the interface is dressed for, flowing through the environment.
 extension EnvironmentValues {

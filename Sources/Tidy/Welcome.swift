@@ -43,7 +43,10 @@ struct WelcomeView: View {
     @State private var page = 0
     @State private var chosen: [URL: Bool] = [:]
     @State private var extra: [URL] = []
-    @State private var automatic = false
+    // Evidence (stage-07 pixel pass): "Sort as files arrive" is the DEFAULT
+    // selection — the arrive card wears the orange border + filled check
+    // before any tap, and stage-08's sidebar shows Auto-sort ON.
+    @State private var automatic = true
     @State private var loose: [URL: Int] = [:]
     @State private var access = MacPermissions()
 
@@ -61,16 +64,25 @@ struct WelcomeView: View {
                     default: howToSort
                     }
                 }
-                .frame(minWidth: 680, idealWidth: 720, maxWidth: 760,
-                       minHeight: 460, idealHeight: 500, maxHeight: 540,
-                       alignment: .center)
+                // Evidence (body mangle + no double constants anywhere in
+                // Welcome.o): the frame is the 9-param overload with ALL SIX
+                // dimension parameters nil — i.e. the plain
+                // `.frame(alignment:)` API — so the page column's width comes
+                // from each page's own content (the picker's 620, the hello
+                // card's 520), not a shared fixed frame.
+                .frame(alignment: .center)
                 .transition(.opacity)
                 .id(page)
                 Spacer()
                 footer
             }
+            // Evidence (closure 0x100345e38): THREE padding modifiers with
+            // 48 (.horizontal), 56 (.all) and 32 (.all) — 136pt of horizontal
+            // inset in total, which is why the original's folder rows sit at
+            // window x≈202-204 (session-22 pixel pass).
             .padding(.horizontal, 48)
             .padding(56)
+            .padding(32)
         }
     }
 
@@ -174,12 +186,42 @@ struct WelcomeView: View {
             MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 24,
                        localizesAccent: true, translated: true)
             Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
-                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                // Evidence: fmov d1, #13.5 @0x10034ab18 in the folders
+                // getter — the explainer line is 13.5pt serif, not 12.5.
+                .font(.system(size: 13.5 * Studio.textScale, design: .serif))
                 .foregroundStyle(Studio.muted)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-            FolderPicker(chosen: $chosen, extra: $extra, automatic: $automatic)
+            FolderPicker(chosen: $chosen, extra: $extra, loose: $loose,
+                         offered: offered)
                 .frame(maxWidth: 620, alignment: .leading)
+        }
+        // Evidence (chosen's LazyState init @0x10034517c builds an EMPTY
+        // dictionary literal; the rows' binding getter is `chosen[url] ??
+        // false` @0x10034b0f4 — so the pre-checked look must be seeded at
+        // runtime, and the folders page carries an async task closure
+        // (yyYacfU0_ @0x10034b9b4) that walks `offered`): seed Downloads +
+        // Desktop checked (stage-06: the two filled badges) and count each
+        // folder's loose files.
+        .task {
+            if chosen.isEmpty {
+                for url in offered {
+                    chosen[url] = url.lastPathComponent != "Documents"
+                }
+            }
+            await count()
+        }
+    }
+
+    /// Loose-file counts per offered folder (count @0x10034b9b4's async
+    /// helper, `count() async -> [URL]`): fills `loose` for the rows'
+    /// subtitle states.
+    private func count() async {
+        for url in offered {
+            let files = (try? FileManager.default.contentsOfDirectory(
+                at: url, includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles])) ?? []
+            loose[url] = files.filter { !($0.hasDirectoryPath) }.count
         }
     }
 
@@ -195,7 +237,7 @@ struct WelcomeView: View {
             MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 24,
                        localizesAccent: true, translated: true)
             HStack {
-                SortChoice()
+                SortChoice(automatic: $automatic)
             }
             .fixedSize()
             // Evidence (session 22, stage-07 VLM + cstrings): the panel's
@@ -295,16 +337,35 @@ struct WelcomeView: View {
         .frame(minWidth: 540, idealWidth: 556, maxWidth: 576)
     }
 
-    /// What the advance button does: walk the pages, then finish the tour.
+    /// What the advance button does: walk the pages, then hand the choices to
+    /// the model. Evidence (WelcomeView.finish @0x10034f584): on the last page
+    /// the button calls the private finish(), which keeps only the offered
+    /// folders whose `chosen` flag is true and calls
+    /// AppModel.finishWelcome(folders:automatic:) — the run then lands on the
+    /// FIRST chosen folder with the lesson already up (stage-08: the window
+    /// title flips to "Downloads" as "LESSON · 1 OF 10" appears).
     private func advance() {
         if page < pageCount - 1 {
             withAnimation(Studio.pageIn) { page += 1 }
         } else {
-            withAnimation(Studio.pageIn) {
-                _model.welcomed = true
-            }
+            withAnimation(Studio.pageIn) { finish() }
         }
     }
+
+    /// The handoff (finish @0x10034f584): offered folders filtered by the
+    /// chosen dictionary (`chosen[url] == true`, a strict find-and-load in the
+    /// disassembly), plus the sorting choice from the last page.
+    private func finish() {
+        _model.finishWelcome(folders: offered.filter { chosen[$0] == true },
+                              automatic: automatic)
+    }
+
+    /// The folders the picker offers beyond the home defaults: the extras
+    /// added with "Add Another Folder…". Evidence (offered @0x1003456c4 +
+    /// suggested @0x100345448): offered = suggested + extra, where suggested
+    /// reads AppModel.defaultFolders() (the static at 0x10008aa38).
+    private var offered: [URL] { suggested + extra }
+    private var suggested: [URL] { AppModel.defaultFolders() }
 
     /// Whether the florist still needs a key (mirrors MainView.locked).
     private var locked: Bool {
@@ -322,10 +383,9 @@ struct WelcomeView: View {
 /// top-right when unselected. The advance button carries a flower icon.
 struct SortChoice: View {
     @Environment(AppModel.self) private var _model
-    /// Evidence (stage-07): the ARRIVE card is selected first — the onboarding
-    /// defaults to automatic sorting (and the original's main window at
-    /// stage 08 shows the Auto-sort toggle ON).
-    @State private var asking = false
+    /// The two cards write the view's `automatic` State (stage-08: the
+    /// finished welcome carries the choice into the Auto-sort switch ON).
+    @Binding var automatic: Bool
 
     var body: some View {
         HStack(spacing: 14) {
@@ -337,9 +397,13 @@ struct SortChoice: View {
     }
 
     private func choice(_ isAsk: Bool, icon: String, title: String, text: String) -> some View {
-        let selected = asking == isAsk
+        // Evidence (stage-07): the ARRIVE card is selected first — the
+        // onboarding defaults to automatic sorting ("Sort as files arrive"
+        // = automatic true). The selected card shows the orange border +
+        // filled orange check badge; the unselected shows the radio circle.
+        let selected = isAsk == !automatic
         return Button {
-            asking = isAsk
+            automatic = !isAsk
         } label: {
             ZStack(alignment: .topTrailing) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -380,66 +444,99 @@ struct SortChoice: View {
     }
 }
 
-/// The folder picker of the welcome (shares WelcomeView's file).
+/// The folder picker of the welcome (shares WelcomeView's file). Evidence
+/// (folders tree @0x10034b9b4's getter): the page's second column is
+/// VStack<(ForEach<[URL], FolderChoice>, Button<Image>.buttonStyle(Pill))> —
+/// one FolderChoice row per offered URL, then the add button.
 struct FolderPicker: View {
     @Binding var chosen: [URL: Bool]
     @Binding var extra: [URL]
-    @Binding var automatic: Bool
+    @Binding var loose: [URL: Int]
+    let offered: [URL]
     @Environment(AppModel.self) private var _model
-
-    /// The three default folders the onboarding page offers, in card order
-    /// (stage-06 screenshot: Downloads, Desktop, Documents), with the first
-    /// two pre-checked — the filled check circles — and Documents unchosen.
-    private static let defaults: [(name: String, on: Bool)] = [
-        ("Downloads", true), ("Desktop", true), ("Documents", false)
-    ]
 
     var body: some View {
         VStack(spacing: 12) {
-            ForEach(Self.defaults, id: \.name) { entry in
-                let url = URL(fileURLWithPath: NSHomeDirectory())
-                    .appendingPathComponent(entry.name)
-                Button {
-                    chosen[url] = !(chosen[url] ?? entry.on)
-                } label: {
-                    HStack(spacing: 12) {
-                        // Solid warm-brown folder glyph (stage-06: filled
-                        // rounded folder with tab, serif tone).
-                        Image(systemName: "folder.fill")
-                            .font(.system(size: 17))
-                            .foregroundStyle(Studio.serif)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(entry.name)
-                                .font(.custom("HiraginoSans-W6",
-                                              fixedSize: 13 * Studio.textScale))
-                                .foregroundStyle(Studio.ink)
-                            // Evidence: "Already neat" is a real localization
-                            // key (de/es/hi/ja carry translations; the English
-                            // build renders the key itself) — the subtitle a
-                            // folder wears when nothing loose is waiting.
-                            Text("Already neat")
-                                .font(.system(size: 10.5 * Studio.textScale, design: .serif))
-                                .foregroundStyle(Studio.muted)
-                        }
-                        Spacer()
-                        Image(systemName: (chosen[url] ?? entry.on) ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 15))
-                            .foregroundStyle((chosen[url] ?? entry.on) ? Studio.accent : Studio.muted.opacity(0.5))
-                    }
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-                }
-                .buttonStyle(.plain)
+            ForEach(offered, id: \.self) { url in
+                FolderChoice(url: url, chosen: Binding(
+                    get: { chosen[url] ?? false },
+                    set: { chosen[url] = $0 }
+                ), loose: loose[url])
             }
             Button {
-                // The original opens the folder-choosing sheet here.
+                // The original opens the folder-choosing sheet here
+                // (addFolder @0x10034e… is async in the original — the
+                // NSOpenPanel run; extras land in `extra`).
                 _model.addFolder()
             } label: {
                 Label("Add Another Folder…", systemImage: "plus")
             }
             .buttonStyle(PillButtonStyle())
+            .frame(maxWidth: 620, alignment: .leading)
+        }
+    }
+}
+
+/// One offered folder of the welcome's picker (FolderChoice in the binary,
+/// @0x1002ee6e4's file-private view). Evidence (body mangle @0x100351d1c):
+/// HStack<(icon Image.font.foregroundStyle inside frame(width:height:),
+/// VStack<(Text name, Text count.contentTransition)>, Spacer, Image
+/// .foregroundStyle)>.padding.padding.contentShape(Rectangle, eoFill: false)
+/// — the whole row is the hit area. Pixel ground truth (stage-06): white
+/// card rows with ~14pt corners; the checked rows wear a thin warm border;
+/// solid ochre folder glyph; filled badge with WHITE check when chosen,
+/// thin gray ring when not.
+private struct FolderChoice: View {
+    let url: URL
+    @Binding var chosen: Bool
+    let loose: Int?
+
+    var body: some View {
+        Button {
+            chosen.toggle()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "folder.fill")
+                    .font(.system(size: 17))
+                    .foregroundStyle(Studio.serif)
+                    .frame(width: 24, height: 20, alignment: .center)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(url.lastPathComponent)
+                        .font(.custom("HiraginoSans-W6",
+                                      fixedSize: 13 * Studio.textScale))
+                        .foregroundStyle(Studio.ink)
+                    Text(subtitle)
+                        .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                        .contentTransition(.numericText())
+                }
+                Spacer()
+                // The trailing badge: filled brown circle with a white
+                // checkmark when chosen (stage-06), thin gray ring when not.
+                Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 17))
+                    .foregroundStyle(chosen ? Studio.accent : Studio.muted.opacity(0.5))
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(chosen ? Studio.accent.opacity(0.55) : Studio.cardBorder,
+                              style: StrokeStyle(lineWidth: 1)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The count line under a folder's name. Evidence (the (String, Int)
+    /// closure @0x100351d1c): nil → "macOS hasn't allowed this folder yet"
+    /// (cstring 0x1006cf2a0), 0 → "Already neat" (small-string), 1 →
+    /// "1 loose file", n → "%@ loose files" — all localized keys.
+    private var subtitle: String {
+        switch loose {
+        case .none: return "macOS hasn't allowed this folder yet"
+        case .some(0): return "Already neat"
+        case .some(1): return "1 loose file"
+        case .some(let n): return "\(n) loose files"
         }
     }
 }

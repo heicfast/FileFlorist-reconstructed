@@ -188,41 +188,48 @@ extension MainView {
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
     /// The toolbar's items, extracted so the body type-checks in time.
-    /// Evidence (session 22, raw body-mangle segment at 0x10066c2ec, decoded
-    /// piecewise): the toolbar tuple is
-    ///   TupleToolbarContent<(ToolbarSpacer,
-    ///     ToolbarItem<(), ModifiedContent<SettingsLink<Label<Text,Image>>,
-    ///       help(LocalizedStringKey)>>,        // 0x10066e4fa symbolic
-    ///     ToolbarItem<(), _ConditionalContent<PageSwitch, PageSwitch?>?>,  // 'searching' if-let
-    ///     ToolbarItem<(), Picker over AppModel.TextSize
-    ///       with pickerStyle autoclosure ('G_Qo_' after TextSizeO in the
-    ///       raw mangle)>,                      // segmented, per SettingsForm 6675
-    ///     conditional DottedRing glass pill)>
-    /// ToolbarSpacer(SpacerSizing.flexible, placement: .automatic) at
-    /// 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
-    /// + 0x1001d30ac); PageSwitch ToolbarItem at .principal with an if-let
-    /// conditional (0x1001cd0f8/0x1001cd138); TextSize ToolbarItem between
-    /// the PageSwitch item and the busy pill (raw segment
-    /// 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_'); busy glass pill item
-    /// from the body tree.
+    /// Evidence: the body mangle (conformance string @0xc15f5c) carries the
+    /// toolbar content's members — `ToolbarItem<(), _ConditionalContent<
+    /// PageSwitch, PageSwitch?>>` and `ToolbarItem<(), Picker<String,
+    /// AppModel.TextSize>>`; the construction at 0x1001d2ec0-0x1001d3418
+    /// builds ToolbarSpacer(.flexible) + SettingsLink(Label("Settings",
+    /// systemImage:"gearshape")).help("Settings"). PIXEL GROUND TRUTH
+    /// (stages 08-11, 3 AXButtons each): the leading edge renders ONE glass
+    /// pill holding [gear + clock.arrow.circlepath] — macOS 26 merges items
+    /// that share a placement into one capsule, so both sit at .navigation.
+    /// The only circular-arrow SF name anywhere in the binary is
+    /// clock.arrow.circlepath (the sidebar's History glyph) — the pill's
+    /// second icon is the History quick-jump. The TextSize picker NEVER
+    /// renders on any driven page (no segmented control in any screenshot,
+    /// toolbars stay at 3 buttons) — it lives in the overflow, so
+    /// .secondaryAction. The PageSwitch shows while searching (.principal).
     @ToolbarContentBuilder
     private var chrome: some ToolbarContent {
         ToolbarSpacer(.flexible, placement: .automatic)
-        ToolbarItem(placement: .primaryAction) {
+        ToolbarItem(placement: .navigation) {
             SettingsLink {
                 Label("Settings", systemImage: "gearshape")
             }
             .help("Settings")
+        }
+        ToolbarItem(placement: .navigation) {
+            Button {
+                _model.sidebar = .history
+            } label: {
+                Image(systemName: "clock.arrow.circlepath")
+            }
+            .help("History")
         }
         ToolbarItem(placement: .principal) {
             if _model.searching {
                 PageSwitch(first: ("Files", .browse), second: ("Answers", .insights))
             }
         }
-        // The text-size segmented picker (Small/Regular/Large labels per the
+        // The text-size picker (Small/Regular/Large labels per the
         // SettingsForm's TextSize ForEach, decoded line 6675; 'Small'/'Large'
-        // exist in ALL_UI_STRINGS: 小/大).
-        ToolbarItem(placement: .primaryAction) {
+        // exist in ALL_UI_STRINGS: 小/大) — in the overflow menu, never on
+        // the bar.
+        ToolbarItem(placement: .secondaryAction) {
             Picker("Text size", selection: Binding(
                 get: { _model.textSize },
                 set: { _model.textSize = $0 }
@@ -231,7 +238,7 @@ extension MainView {
                     Text(size.rawValue.capitalized).tag(size)
                 }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
             .labelsHidden()
         }
         if let busy = busyText {
@@ -827,35 +834,61 @@ struct Bloom: View {
         }
         .scaleEffect(open ? 1 : 0.4)
         .opacity(open ? 1 : 0.6)
-        .blendMode(.multiply)
     }
 }
 
-/// One petal of the plum blossom.
-/// Evidence: RadialGradient from petalBase to petalTip, rotated by index.
+/// One petal of the plum blossom. Evidence (stage-01 VLM + pixel pass on the
+/// original's hello Bloom): FIVE broad ROUNDED petals in a pinwheel — solid
+/// warm golden-brown ochre, no gradient — around a cream center disk dotted
+/// with six seed speckles. The old quad-curve petal rendered a pointed
+/// starburst with a dark radial center, which every VLM pass flagged.
 struct PlumPetal: View {
     let index: Int
 
     var body: some View {
         PetalShape()
-            .fill(RadialGradient(colors: [Studio.petalTip, Studio.petalBase],
-                                 center: .center,
-                                 startRadius: 0,
-                                 endRadius: 12))
+            .fill(Studio.petalBase)
             .rotationEffect(.degrees(Double(index) * 72))
     }
 }
 
-/// The petal's silhouette.
+/// The petal's silhouette: a broad rounded teardrop from the center outward.
 struct PetalShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY),
-                          control: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY),
-                          control: CGPoint(x: rect.minX, y: rect.midY))
+        let w = rect.width
+        let h = rect.height
+        // A wide rounded petal: starts narrow at the flower's heart, broadens
+        // to a full round tip at the outer edge.
+        let tipY = h * 0.04
+        let midY = h * 0.52
+        let baseY = h * 0.86
+        path.move(to: CGPoint(x: w * 0.5, y: baseY))
+        path.addCurve(to: CGPoint(x: w * 0.5, y: tipY),
+                      control1: CGPoint(x: w * 0.02, y: baseY - h * 0.12),
+                      control2: CGPoint(x: w * 0.05, y: midY))
+        path.addCurve(to: CGPoint(x: w * 0.5, y: baseY),
+                      control1: CGPoint(x: w * 0.95, y: midY),
+                      control2: CGPoint(x: w * 0.98, y: baseY - h * 0.12))
         return path
+    }
+}
+
+/// The blossom's heart: a cream disk with the seeds that ring it.
+/// Evidence (stage-01 original): cream/off-white circular center with six
+/// small dark speckles arranged in a ring.
+struct PlumStamens: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Studio.card)
+            ForEach(0..<6, id: \.self) { seed in
+                Circle()
+                    .fill(Studio.serif)
+                    .frame(width: 2.6, height: 2.6)
+                    .offset(x: 6.2 * cos(Double(seed) / 6.0 * 2 * .pi),
+                            y: 6.2 * sin(Double(seed) / 6.0 * 2 * .pi))
+            }
+        }
     }
 }
 

@@ -383,14 +383,14 @@ struct TourCard: View {
         buttons
     }
 
-    /// "LESSON · 3 OF 10" — the header cap.
-    /// Evidence: CapsLabel consumes the raw case name uppercased
-    /// (CapsLabel.text.localized.uppercased); the header shows the step's
-    /// position among the tour's stops (AppModel.tourStops).
+    /// "LESSON · 1 OF 10" — the header cap. Evidence: stage-08's driven card
+    /// reads exactly "LESSON · 1 OF 10" while tourStops (startTour's
+    /// allCases.dropLast()) holds ten stops — so the total IS stops.count,
+    /// not count-1 (our "1 OF 9" was one short).
     private var label: String {
         let stops = _model.tourStops.isEmpty ? TourStop.allCases : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        return "Lesson · \(index) of \(max(stops.count - 1, 1))"
+        return "Lesson · \(index) of \(stops.count)"
     }
 
     /// The state-aware task line (some steps change their task once done).

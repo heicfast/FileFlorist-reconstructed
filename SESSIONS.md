@@ -1321,3 +1321,60 @@ runs queued/pending at session end (macos-26 runner scarcity).
 4. The remaining 50-target list (Island const arrays at 0x100723000 page — koi/petal positions;
    TopBar toolbar 3rd button; GeneralPane/SettingsForm full body; UpdatesToggle).
 5. Pull the green run's screenshots + AX dumps; VLM-diff original vs rebuilt per stage.
+
+## Session 23 (2026-12-27, this session) — the stage-08 root cause + welcome wiring + toolbar + Bloom
+
+**Setup:** fresh sandbox (Debian); repo re-cloned (22 sessions, 216+ commits), original re-extracted to
+/tmp/appbundle; Swift 6.4.4 re-fetched (NOTE: download.swift.org serves NO x86_64 tarballs anymore —
+aarch64 only; x86_64 came from Docker Hub registry layers via scripts/pull_docker_swift.py).
+
+**VLM diff loop on run 52070426286 (green, commit 9a13390):** all 23 side-by-sides split into
+orig/rebuilt halves (/tmp/vlm/stages), VLM compared 01/06/08/13/14 + toolbar/pill/button crops.
+Root-cause findings:
+
+1. **Stages 08-23 were all downstream of ONE wiring bug**: our welcome's "Start Sorting" only set
+   `welcomed = true` — it never called `finishWelcome`. Decoded `WelcomeView.finish()` @0x10034f584:
+   `model.finishWelcome(folders: offered.filter { chosen[$0] == true }, automatic: automatic)`;
+   `offered` @0x1003456c4 = `suggested` + `extra`, `suggested` @0x100345448 =
+   `AppModel.defaultFolders()` (static @0x10008aa38, home-relative Downloads/Desktop/Documents).
+   FIXED: advance() → finish(); AppModel.defaultFolders() added; SortChoice now binds the view's
+   `automatic` State (default TRUE — arrive card selected, stage-07); FolderChoice rows rebuilt
+   (folder.fill ochre, subtitle states nil→"macOS hasn't allowed this folder yet" @0x1006cf2a0 /
+   0→"Already neat" / 1→"1 loose file" / n→"%@ loose files", contentTransition(.numericText()),
+   checked = chosen[url] ?? false @0x10034b0f4 — seeding via the folders page's async task closure
+   @0x10034b9b4, Downloads+Desktop checked, radius 14, checked rows wear the warm border).
+2. **Toolbar**: the pill [gear + clock.arrow.circlepath] — macOS 26 merges .navigation items into
+   one glass capsule; the only circular-arrow SF name in the binary IS clock.arrow.circlepath (the
+   sidebar History glyph) → the pill = SettingsLink + a History quick-jump, both at .navigation.
+   The TextSize Picker ToolbarItem is REAL (conformance mangle @0xc15f5c:
+   ToolbarItem<Picker<String, AppModel.TextSize>>) but NEVER renders on any page → moved to
+   .secondaryAction + .menu (overflow). PageSwitch stays .principal-if-searching.
+3. **aiStatus**: was hardcoded `.ready` → the runner (no Apple Intelligence) showed "Naming with
+   Apple Intelligence". Now computed from TidyCore.AppleIntelligence.status (SystemLanguageModel).
+   Stage-08's "Naming by rules" + the AI banner now follow the Mac's real state.
+4. **Black-window deadlock (stages 14-22, 100% black pixels)**: `PracticeFiles.make` runs on a
+   detached utility task but drew with `NSFont.systemFont` — AppKit font lock off-main = deadlock;
+   main awaits `.value`, window stops rendering (drawingGroup(opaque:) → black), tour frozen at
+   stop 1 in AX. FIXED: CTFontCreateWithName (CoreText, thread-safe — matches the original's
+   import list: _CTLineCreateWithAttributedString/_CTLineDraw, no AppKit).
+5. **Lesson counter**: showed "1 OF 9" (stops.count-1 with tourStops=dropLast=10) — original
+   shows "1 OF 10" → label = stops.count.
+6. **Bloom**: every VLM pass flagged ours (8-pointed dark starburst, gradient) vs the original's
+   FIVE broad rounded solid-ochre petals in a pinwheel + cream center disk with SIX seed speckles.
+   Rebuilt PetalShape (broad rounded teardrop), solid petalBase fill, PlumStamens = cream disk +
+   6 speckles (moved from the Seasons stub to MainView's Bloom file-mates, duplicate removed).
+7. **Welcome layout decode**: the Group's 9-param frame has ALL SIX dims nil (no double constants
+   anywhere in Welcome.o) = plain `.frame(alignment:)` — our 680/720/760 invented frame is GONE;
+   the VStack wears THREE paddings (48 .horizontal + 56 + 32 — 136pt inset explains rows at x≈202);
+   folders explainer is 13.5pt serif (fmov @0x10034ab18); per-page alignment/spacing pairs from the
+   page-switch closure @0x100346598: hello .center/22, folders+howToSort .leading/18 (already right).
+
+**Also this session:** new decode tools (scripts/find_smallstr.py, find_xrefs.py, scan_range_doubles.py,
+dump_doubles.py, split_stages.py, crop_stage.py); resource parity re-confirmed 104/113 byte-identical.
+
+**Pushed:** this batch. **CI to watch.** Next: Viewer.swift real bodies (FileView/PhotoView/PDFPages/
+QuickLookView stubs), FoldersPane/FolderRow (settings — mangle found this session), petal-triples
+consumer, Island 0x100723000 const arrays, the stage-01 window-size gap (ours renders smaller than
+the original's near-fullscreen window — check WindowGroup/defaultSize), welcome feature-card row
+alignment drift, headline weight (HiraMinProN-W6 renders heavier than original — maybe W3),
+stage-06's four dots question (VLM claims dots visible on page 2; earlier pass said page 1 only).
