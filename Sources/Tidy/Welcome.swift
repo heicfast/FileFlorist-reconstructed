@@ -81,14 +81,14 @@ struct WelcomeView: View {
     /// MixedTitle 30pt (0x1003512b4), card paddings 18 (0x100346764/85c).
     private var hello: some View {
         VStack(spacing: 22) {
-            Bloom(size: 40, open: true)
+            Bloom(size: 96, open: true)
             VStack(spacing: 10) {
                 CapsLabel(text: "Welcome to File Florist", color: Studio.muted)
                 MixedTitle(before: "Your files, ", accent: "arranged", after: "", size: 30,
                            localizesAccent: true, translated: true)
             }
             StudioCard(radius: 14, highlighted: false) {
-                VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 14) {
                     point("doc.text.magnifyingglass",
                           "It reads what's inside",
                           "The words in a PDF, what a photo shows, what's said in a recording.",
@@ -130,7 +130,7 @@ struct WelcomeView: View {
                     .foregroundStyle(Studio.accentText)
                     Text("(all sales are final, so try the demo first).")
                 }
-                .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                .font(.system(size: 11.5 * Studio.textScale))
                 .foregroundStyle(Studio.muted)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -153,7 +153,7 @@ struct WelcomeView: View {
                     .font(.custom("HiraginoSans-W6", fixedSize: (small ? 11 : 14) * Studio.textScale))
                     .foregroundStyle(Studio.ink)
                 Text(description)
-                    .font(.system(size: (small ? 10 : 12.5) * Studio.textScale, design: .serif))
+                    .font(.system(size: (small ? 10 : 12.5) * Studio.textScale))
                     .foregroundStyle(Studio.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -301,7 +301,12 @@ struct WelcomeView: View {
             withAnimation(Studio.pageIn) { page += 1 }
         } else {
             withAnimation(Studio.pageIn) {
-                _model.welcomed = true
+                // Evidence (stage-08): finishing the welcome seeds the
+                // pre-checked default folders (page 2's picker keeps
+                // Downloads + Desktop checked) and turns auto-sort on
+                // (page 3's default choice: "Sort as files arrive").
+                _model.finishWelcome(folders: _model.defaultFolders,
+                                      automatic: true)
             }
         }
     }

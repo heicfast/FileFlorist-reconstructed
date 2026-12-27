@@ -827,7 +827,6 @@ struct Bloom: View {
         }
         .scaleEffect(open ? 1 : 0.4)
         .opacity(open ? 1 : 0.6)
-        .blendMode(.multiply)
     }
 }
 

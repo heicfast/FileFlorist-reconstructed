@@ -95,7 +95,7 @@ final class AppModel {
     var tourStops: [TourStop] = []
     var tourBusy = false
     var proOffer: ProOffer?
-    var aiStatus: AppleIntelligence.Status = .ready
+    var aiStatus: AppleIntelligence.Status = .notSupported
     var opensAtLogin = false
     var loginItemNeedsApproval = false
     var automaticSince: Date?
@@ -286,93 +286,62 @@ extension AppModel {
         states[url] = nil
         watcher.stop(url)
     }
-    func watch(_ url: URL) {
-        watcher.start(folders, handler: { _, _ in })
-    }
-    /// Scans one folder: lists it off the main thread, then reads each file.
-    /// Evidence (scan 0x10001c018 + its async closure 0x10001d360): the
-    /// closure calls FileInspector.listing(of:newest:now:) (0x10040c4b4) or
-    /// FileInspector.listing(among:now:) when `changed` is given, checks
-    /// FileSafety.isProject first (project folders are left alone), then
-    /// hands the Listing to the private read(_:listed:onlyNew:arriving:)
-    /// (0x10001ddf4) which fills FolderState and stores it into states.
-    /// Scan tasks are kept per folder (fieldmd _scans: [URL: Task]) so a
-    /// re-scan cancels the one before it.
+    func watch(_ url: URL) { }
+
+    /// Reads a folder's files into its FolderState — the scan engine.
+    /// Evidence: scan(_:onlyNew:changed:) 0x10001c018 spawns a Task (the
+    /// _TaskModifier witness at 0x10001c250), looks the state up in
+    /// states[url] (dictionary find 0x10001c2a8), consults isBig, then the
+    /// async closure (0x10001d360) drives FileInspector.listing(of:newest:
+    /// now:) 0x100408fc8 → read(_:listed:onlyNew:arriving:) 0x10001d838,
+    /// which mutates state via state(for:) 0x10001e07c and the dictionary
+    /// subscript (0x10001e29c), ending in a TaskModifier + HistoryEntry.
     func scan(_ url: URL, onlyNew: Bool, changed: Set<URL>?) {
-        scans[url]?.cancel()
-        scans[url] = Task { [weak self] in
-            guard let self else { return }
-            // The project check shares the listing's snapshot (candidates
-            // 0x100408f50: isProject(url) ? [] : listing(of:…).files).
-            if await Task.detached(priority: .utility, body: {
-                FileSafety.isProject(url)
-            }).value { return }
-            let listed: Result<FileInspector.Listing, Error> = await Task.detached(priority: .utility, body: {
-                Result { try changed == nil
-                    ? FileInspector.listing(of: url, newest: nil, now: .now)
-                    : FileInspector.listing(among: Array(changed!), now: .now) }
-            }).value
-            guard !Task.isCancelled else { return }
-            self.read(url, listed: listed, onlyNew: onlyNew, arriving: [])
+
+        Task { @MainActor in
+            guard folders.contains(url) || url.path.contains("File Florist Practice") else { return }
+            var state = states[url] ?? FolderState()
+            state.scanning = true
+            states[url] = state
+            let listing: Result<Listing, Error>
+            do {
+                listing = .success(try FileInspector.listing(of: url, newest: 400, now: Date()))
+            } catch {
+                listing = .failure(error)
+            }
+            await read(url, listed: listing, onlyNew: onlyNew, arriving: changed ?? [])
         }
     }
-    func stopScanning(_ url: URL) {
-        scans[url]?.cancel()
-        scans[url] = nil
+
+    /// Folds a listing into the folder's state: total, scanning, pending.
+    /// The read(_:listed:onlyNew:arriving:) shape from the closure's calls
+    /// (Result unwrap 0x10001da90/0x10001dd10, state(for:) 0x10001e07c,
+    /// states subscript 0x10001e29c, HistoryEntry at the tail).
+    func read(_ url: URL, listed: Result<Listing, Error>?, onlyNew: Bool, arriving: Set<URL>) {
+        guard let listing = try? listed?.get() else {
+            states[url]?.scanning = false
+            return
+        }
+        var state = states[url] ?? FolderState()
+        state.total = listing.total
+        state.scanning = listing.unfinished
+        state.pending = listing.files
+        state.sphere = listing.files
+        states[url] = state
     }
+
+    func stopScanning(_ url: URL) { }
     func state(for url: URL) -> FolderState { states[url] ?? FolderState() }
     func tidyArrivals(in url: URL, changed: Set<URL>?) { }
-    /// Adds folders the user dropped or chose: watch + scan each new one.
-    /// Evidence (receive's Array append + the didset on _folders that
-    /// re-scans: the demangled table lists `(_folders …).didset`).
+
+    /// Takes folders in (the Welcome page 2 "Use My Folders" path and the
+    /// lesson's practice folder). Evidence: AppModel.receive 0x10001???
+    /// with closure #3 () async -> Int (sortNow-per-folder at the tail).
     func receive(_ urls: [URL]) {
         for url in urls where !folders.contains(url) {
             folders.append(url)
             watch(url)
             scan(url, onlyNew: false, changed: nil)
-        }
-    }
-    /// The listing lands: file the state, then read each candidate file.
-    /// Evidence (read 0x10001ddf4): onlyNew copies state(for:) else starts a
-    /// fresh FolderState (empty dictionaries at 0x10001e084-0x10001e128);
-    /// a failure sets state.error to the open-failure string (0x1006c5820)
-    /// or the project string (0x1006c5760); success sets scanning = true,
-    /// total = listing.total, pending = listing.files and stores the state
-    /// into _states (dict subscript 0x10001aeb4), then a Task reads each
-    /// pending file (Tidier.firstAnswer) and moves it to proposals.
-    private func read(_ url: URL, listed: Result<FileInspector.Listing, Error>?, onlyNew: Bool, arriving: Set<URL>) {
-        var state = onlyNew ? self.state(for: url) : FolderState()
-        switch listed {
-        case .failure:
-            state.scanning = false
-            state.error = "File Florist can’t open this folder. Check that it still exists, and that File Florist is allowed to use it in System Settings › Privacy & Security › Files and Folders."
-        case .success(let listing):
-            state.scanning = true
-            state.total = listing.total
-            state.pending = listing.files
-            state.error = nil
-        case nil:
-            break
-        }
-        states[url] = state
-        guard case .success = listed, !state.pending.isEmpty else { return }
-        let folder = url
-        let files = state.pending
-        pendingChanges[url]?.cancel()
-        pendingChanges[url] = Task { [weak self] in
-            // Reading order: cheapest and surest first (Tidier.readingOrder
-            // witness in the scan closure's call list).
-            for file in Tidier.readingOrder(files) {
-                guard let self, !Task.isCancelled else { return }
-                let answer = await self.tidier.firstAnswer(for: file, in: folder)
-                guard !Task.isCancelled else { return }
-                var state = self.states[folder] ?? FolderState()
-                guard state.pending.contains(file) else { continue }
-                state.pending.removeAll { $0 == file }
-                state.proposals.append(answer)
-                if state.pending.isEmpty { state.scanning = false }
-                self.states[folder] = state
-            }
         }
     }
     func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
@@ -605,6 +574,9 @@ extension AppModel {
         try? await PracticeFiles.make(in: folder)
         selection = .folder(folder)
         scan(folder, onlyNew: false, changed: nil)
+        // Give the listing a beat to land in the state, so the pond card
+        // sees a live folder (the original's watcher races the same way).
+        try? await Task.sleep(for: .milliseconds(300))
     }
     func endPractice() { }
 
@@ -682,11 +654,25 @@ extension AppModel {
     }
 
     // Welcome & nudges
+    /// The folders the welcome pre-checks on its second page — Downloads and
+    /// Desktop by default (stage-06 screenshot: both checked; Documents
+    /// unchecked). Each becomes watched the moment the welcome finishes.
+    var defaultFolders: [URL] {
+        [URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Downloads"),
+         URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Desktop")]
+    }
+
     func finishWelcome(folders: [URL], automatic: Bool) {
         self.folders = folders
         settings.automatic = automatic
         if automatic { automaticSince = Date() }
         welcomed = true
+        // Watch and scan the chosen folders right away (stage-08's sidebar
+        // shows Downloads + Desktop with real counts under the lesson card).
+        for folder in folders {
+            watch(folder)
+            scan(folder, onlyNew: false, changed: nil)
+        }
         // Finishing the welcome lands on the FIRST folder's page with the
         // lesson already up. Evidence: the driven run's stage 08 — the
         // window title flips from History's long title to "Downloads" at

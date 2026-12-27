@@ -401,18 +401,19 @@ struct TourCard: View {
         buttons
     }
 
-    /// "LESSON · 3 OF 10" — the header cap.
-    /// Evidence: CapsLabel consumes the raw case name uppercased
-    /// (CapsLabel.text.localized.uppercased); the driven run's AX dumps show
-    /// the step's position among the tour's stops interpolated with
-    /// tourStops.count (start = "LESSON · 1 OF 10", pond = "LESSON · 2 OF 10"
-    /// — the finish card is the unnumbered eleventh, so the denominator is
-    /// stops.count - 1 when the finish is included in the walk).
+    /// "LESSON · 1 OF 10" — the header cap.
+    /// Evidence: the driven original run's AX static text reads
+    /// "LESSON · 1 OF 10" / "LESSON · 2 OF 10"; the ja strings table carries
+    /// the format key 'Tour · %lld of %lld' (with a '%@' variant) — so the
+    /// header is String(format: String(localized: "Tour · %lld of %lld"), i, n),
+    /// uppercased by CapsLabel. n = 10: every stop but the unnumbered finish
+    /// (11 cases, dropLast), with start counted as 1 and pond as 2 (proven:
+    /// the pond stage's card says "LESSON · 2 OF 10" while the practice window
+    /// exists).
     private var label: String {
-        let stops = _model.tourStops
+        let stops = _model.tourStops.isEmpty ? TourStop.allCases.dropLast() : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        let shown = stops.last == .finish ? stops.count - 1 : stops.count
-        return "Lesson · \(index) of \(max(shown, 1))"
+        return String(format: String(localized: "Tour · %lld of %lld"), Int64(index), Int64(stops.count))
     }
 
     /// The state-aware task line (some steps change their task once done).

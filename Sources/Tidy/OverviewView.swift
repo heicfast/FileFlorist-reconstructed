@@ -534,7 +534,7 @@ struct PermissionsPage: View {
                 MixedTitle(before: "A few ", accent: "permissions", after: "", size: 24,
                            localizesAccent: true, translated: true)
                 Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
-                    .font(.system(size: 12.5, design: .serif))
+                    .font(.system(size: 12.5))
                     .foregroundStyle(Studio.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 560, alignment: .leading)
@@ -575,14 +575,18 @@ struct PermissionsPage: View {
                 }
                 PermissionRow(symbol: "apple.intelligence",
                               title: "Apple Intelligence",
-                              detail: "This Mac can't run Apple Intelligence. File Florist names files with its own rules instead.",
+                              // Stage-05 VLM: three description lines, then the
+                              // bold gold warning as its own line — the note
+                              // field carries the warning (string key in ja table).
+                              detail: "It names files with what they say, and the reading stays on this Mac.",
                               answer: .none,
-                              note: nil, steps: nil,
+                              note: "This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.",
+                              steps: nil,
                               busy: "Opening…",
                               allowed: "On", ask: "Not on this Mac") {
                 }
             }
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
                 CapsLabel(text: "If you like", color: Studio.muted)
                 PermissionRow(symbol: "calendar",
                               title: "Calendar and Contacts",
@@ -625,24 +629,27 @@ struct PermissionRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 15))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Studio.serif)
-                .frame(width: 22)
+                .frame(width: 26, height: 26, alignment: .center)
+                .background(Circle().fill(Studio.accent.opacity(0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.custom("HiraginoSans-W6", fixedSize: 12.5 * Studio.textScale))
                     .foregroundStyle(Studio.ink)
                 Text(detail)
-                    .font(.system(size: 11, design: .serif))
+                    .font(.system(size: 11))
                     .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let note {
                     Text(note)
-                        .font(.system(size: 11, design: .serif))
-                        .foregroundStyle(Studio.muted)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Studio.accent)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(steps ?? [], id: \.self) { step in
                     Text(step)
-                        .font(.system(size: 11, design: .serif))
+                        .font(.system(size: 11))
                         .foregroundStyle(Studio.muted)
                 }
             }
