@@ -2412,3 +2412,81 @@ container with padding(18) — 15 call sites still to convert.
 
 Commits: b10426e (FolderView), c1054c5, 9e7af74 (merge), 9dab250 (MixedTitle
 W3 + tour chrome), a285fe5 (KoiMark + TourCard copy).
+
+## Session 32 (continued) — BoardView's two real layouts, the start card centred, StudioCard converted, CI build repaired
+
+**BoardView.body (0x1001233bc) re-decoded.** The threshold is 740.0
+(`fcmp d0, 0x4087200000000000; b.ge`, 0x10012355c-56c — the earlier
+736.015625 note was a mis-conversion). WIDE (≥ 740): `HStack(alignment:
+.top, spacing: 28) { column(.photos).frame(width: side); stage.frame(width:
+pond); column(.others).frame(width: side) }` with pond = min(max(w·0.3,
+304.375), 400), side = (w − pond − 80)·0.5 (0x1001236ac-0x1001239b0).
+NARROW (< 740 — what a 1024-wide window gets): `VStack(alignment: .center,
+spacing: 28) { stage.frame(maxWidth: 416, alignment: .center); HStack(
+alignment: .top, spacing: 20) { column(.photos); column(.others) } }.frame(
+maxWidth: .infinity, alignment: .center)` (0x100123570-0x100123620; closure
+#2 0x100123df4: inner spacing 14, 0x407A000000000000 = 416; HStack top/20 at
+0x100124120/124). So on a narrow board the two card columns sit BELOW the
+pond, not beside it. `stage` (closure #1 0x100124e44) = `VStack(spacing: 14)
+{ SphereStage; FolderCard?.transition(.scale(0.94, anchor: .center)
+.combined(with: .opacity)); Stillness?.transition(.opacity) }.animation(_,
+value: String?)`. `column(_:)` (0x100123b90) = `VStack(alignment: .leading,
+spacing: 12) { SectionLabel(text: cards.isEmpty ? "Folders" : title)
+.opacity(cards.isEmpty ? 0 : 1).accessibilityHidden(cards.isEmpty);
+LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12,
+alignment: .top)], alignment: .leading, spacing: 12, pinnedViews: []) { …
+.transition(.scale(0.94)) } }.frame(maxWidth: .infinity, alignment:
+.topLeading)` — an empty column's label is INVISIBLE but keeps its space
+("Folders" small-string at 0x1001246a8, opacity fcsel 0/1 at 0x1001246cc;
+the (180, ∞) adaptive pair at 0x100606b30). SphereStage frames re-verified
+(water size·400/340 × ·0.57, FileSphere padding(−110) frame size×size,
+Bloom size·190/340).
+
+**Stillness** (fields state/folder/_model; body 0x100127e58): `VStack(
+alignment: .center, spacing: 10) { … }.frame(maxWidth: 360, alignment:
+.center).padding(.top, 12)`; content = optional framed mark, a 13pt Text,
+optional `ForEach<[HistoryEntry], UUID, (LatelyRow, opacity?)>` list. Its two
+cstrings: "Check that File Florist is allowed to open this folder, then read
+it again." (0x100128220) and "New files that land here fly into the pond,
+and the folders they'll go into appear beside it." (0x100128348). The gate
+is not yet decoded (inferred error-or-empty-folder; the "in order" stills
+show neither).
+
+**TourOverlay branch (0x1003130b4-c4):** tour tag 0 (start) and 0xa (finish)
+→ veil (black 0.18, unconditional) + centred card; 0xb (nil) → nothing; every
+other stop → the bottom-anchored card. Our `folderState == nil` approximation
+replaced by `stop == .start || stop == .finish` (stage 08 has Downloads
+selected yet shows the start card centred at 540 wide).
+
+**StudioCard converted** (commit 330ca31): ViewModifier {radius, highlighted}
+with the decoded shadow/border body; `View.studioCard(radius:highlighted:)`
+adds no padding (the parallel session's duplicate that baked in padding(18)
+was removed); `dashCard(padding:)` = padding + StudioCard(radius: 16); the
+15 container call sites rewritten to `content.padding(P).studioCard(radius:
+16)` — decoded P: Insights/Spending empty states 34 (0x10018f7f0 /
+0x1002c6b9c), Welcome points card 18 (hello mangle), Welcome licence card 16
+(0x1003475bc); provisional P = 20 at the dash columns, Overview stats,
+Spending ledger/vendors. Other radii from the site scan (/tmp/scan_card.py):
+BatchCard/FolderCard/AnswerCard/SplitSheet/FileMapView 16, PermissionRow 14,
+GroupPanel 22.
+
+**CI repaired.** Run 52367491852 (a285fe5) was the first real compile of the
+FolderView rewrite and failed on three things the Linux stubs accept:
+`CGPDFContextCreateWithURL` & co. (parallel session's PracticeFiles.swift —
+now `CGContext(url:mediaBox:)` / beginPDFPage / endPDFPage / closePDF), a
+`guard … return` inside a `@ViewBuilder` plus a `switch` that only assigns
+(FolderView.title — the switch now lives in `titleText(_:)`), and
+`withAnimation(.snap)` → `Studio.snap`. Fixed in d5a513c. Lesson: the Linux
+typecheck is necessary but not sufficient — grep for `return` inside
+ViewBuilder bodies and bare `Animation` members before pushing.
+
+**Open.** (1) The original folder page SCROLLS at 1024×768: legacy scroller
+track ≈ y 85–692 (607 px), knob 87–570 (484 px) ⇒ content ≈ 761 px, i.e.
+~128 px more than the visible board accounts for; nothing is visible below
+the pond in stages 08/13a/23, so the extra is invisible space (candidates:
+the opacity-0 "Folders" labels, an empty Stillness, the stage caption). (2)
+In run 52295857508 the harness's "button ix 3" clicks all failed on the
+ORIGINAL (System Events error -1700), so stages 14–23 are all the same
+stop-2 screen — the original's later lesson stops have no screenshots yet.
+(3) The practice folder never gains proposals in the original's driven run
+("Nothing waiting" from stage 13 on) — still unexplained.

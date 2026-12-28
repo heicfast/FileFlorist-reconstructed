@@ -354,60 +354,98 @@ struct BoardView: View {
     }
 
     var body: some View {
-        // 0x10012355c-0x10012356c: width < 736.015625 → the narrow board.
-        if width < 736.015625 {
-            VStack(alignment: .center, spacing: 28) {
-                stage
-                    .frame(maxWidth: .infinity, alignment: .center)
-            }
-        } else {
-            // 0x1001236b4-0x1001236f4: pond = min(max(width·0.3, 304.375), 400);
-            // side = (width − pond − 80)·0.5.
+        // 0x10012355c-0x10012356c: `fcmp d0, 740.0; b.ge` → the wide board
+        // (0x4087200000000000 = 740.0; the earlier 736.015625 note was a
+        // mis-conversion). Wide (0x1001236ac-0x1001239b0):
+        //   pond = min(max(width·0.3, 304.375), 400); side = (width − pond − 80)·0.5
+        //   HStack(alignment: .top, spacing: 28) { column(.photos).frame(width: side)
+        //   stage.frame(width: pond); column(.others).frame(width: side) }
+        // Narrow (0x100123570-0x100123620, closure #2 0x100123df4):
+        //   VStack(alignment: .center, spacing: 28) {
+        //     stage.frame(maxWidth: 416, alignment: .center)   (0x407A000000000000 = 416)
+        //     HStack(alignment: .top, spacing: 20) { column(.photos); column(.others) }
+        //   }.frame(maxWidth: .infinity, alignment: .center)
+        // — the two card columns sit BELOW the pond on a narrow board (the
+        // lesson's "On the right are the folders" describes the wide board).
+        if width >= 740 {
             let pond = min(max(width * 0.3, 304.375), 400)
             let side = (width - pond - 80) * 0.5
-            // HStack(alignment: .top, spacing: 28) — 0x100123724 VerticalAlignment
-            // .top + 0x403C000000000000 = 28.
             HStack(alignment: .top, spacing: 28) {
                 column(.photos)
                     .frame(width: side, alignment: .center)
-                VStack(alignment: .center, spacing: 14) {
-                    stage
-                }
-                .frame(width: pond, alignment: .center)
+                stage
+                    .frame(width: pond, alignment: .center)
                 column(.others)
                     .frame(width: side, alignment: .center)
             }
+        } else {
+            VStack(alignment: .center, spacing: 28) {
+                stage
+                    .frame(maxWidth: 416, alignment: .center)
+                HStack(alignment: .top, spacing: 20) {
+                    column(.photos)
+                    column(.others)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
         }
     }
 
-    /// The pond with whatever floats above it.
-    /// Evidence: closure #1 0x100124e44 = ZStack { SphereStage;
-    /// FolderCard….transition(.scale(0.95, anchor: .center).combined(with:
-    /// .opacity))?; Stillness.transition(.opacity)? } (0x1001252a8 scale,
-    /// 0x1001252bc combined, 0x10012551c OpacityTransition).
+    /// The pond with whatever floats above or rests under it.
+    /// Evidence: stage closure #1 0x100124e44 = TupleView<(SphereStage,
+    /// FolderCard….transition(.scale(0.94, anchor: .center).combined(with:
+    /// .opacity))?, Stillness….transition(.opacity)?)> (0x1001252a8 scale,
+    /// 0x1001252bc combined, 0x10012551c OpacityTransition); the board type
+    /// strings (0x100123438 / 0x100123590) wrap it as
+    /// VStack<TupleView<(SphereStage…, Stillness…?, FolderCard…?)>> with an
+    /// _AnimationModifier<String?> — inner spacing 14 (closure #2 0x100123fb8).
     var stage: some View {
-        ZStack {
+        VStack(alignment: .center, spacing: 14) {
             SphereStage(state: state, deck: deck)
+            // Stillness shows the error line or the idle sentence (its two
+            // cstrings at 0x100128220 / 0x100128348); the driven "in order"
+            // stills show neither, so the gate is error-or-empty-folder
+            // (inferred; the exact field test is still to decode).
+            if state.error != nil || state.listedCount == 0 {
+                Stillness(state: state, folder: folder)
+                    .transition(.opacity)
+            }
         }
+        .animation(Studio.settle, value: state.lastBatch?.uuidString)
     }
 
-    /// One column of cards.
+/// One column of cards.
     /// Evidence: column(Side) 0x100123b90 → HStack/VStack { label.opacity(…);
     /// LazyVGrid { ForEach<[CardModel], String> { row.transition } } }
     /// (closure #1 0x1001244e0, ForEach closure 0x10012496c).
     func column(_ side: Side) -> some View {
         let cards: [CardModel] = side == .photos ? board.photos : board.others
-        return VStack(alignment: .leading, spacing: 14) {
-            SectionLabel(text: side == .photos ? "Photos" : "Files")
-                .opacity(cards.isEmpty ? 0.5 : 1)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        // VStack(alignment: .leading, spacing: 12).frame(maxWidth: .infinity,
+        // alignment: .topLeading) — 0x100123c04/c08 and the 9-parameter
+        // _FlexFrameLayout at 0x100123c44-0x100123c88.
+        return VStack(alignment: .leading, spacing: 12) {
+            // 0x1001246a8-0x1001246cc: an empty column's label is the
+            // small-string "Folders" at opacity 0 and accessibilityHidden;
+            // a filled one shows its title at opacity 1.
+            SectionLabel(text: cards.isEmpty ? "Folders" : (side == .photos ? "Photos" : "Files"))
+                .opacity(cards.isEmpty ? 0 : 1)
+                .accessibilityHidden(cards.isEmpty)
+            // GridItem(.adaptive(minimum: 180), spacing: 12, alignment: .top)
+            // — the (180, ∞) pair at 0x100606b30, 12 at 0x1001247b4;
+            // LazyVGrid(alignment: .leading, spacing: 12, pinnedViews: [])
+            // — 0x1001247c4, 0x100124870/874/810.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12, alignment: .top)],
+                      alignment: .leading, spacing: 12, pinnedViews: []) {
                 ForEach(cards, id: \.id) { card in
                     ProposalRow(folder: folder, proposal: card.planned.first,
                                 among: [], chosen: false, renaming: .constant(false))
-                        .transition(.scale(scale: 0.95, anchor: .center).combined(with: .opacity))
+                        // AnyTransition.scale(0.94, anchor: .center) —
+                        // 0x3FEE147AE147AE14 at 0x100124dc8, combined with .opacity.
+                        .transition(.scale(scale: 0.94, anchor: .center).combined(with: .opacity))
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
