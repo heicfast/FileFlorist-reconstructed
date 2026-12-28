@@ -633,6 +633,7 @@ public struct Path: Shape, Sendable {
     public init() {}
     public init(_ rect: CGRect) {}
     public init(roundedRect rect: CGRect, cornerRadius: CGFloat) {}
+    public init(roundedRect rect: CGRect, cornerRadius: CGFloat, style: RoundedCornerStyle) {}
     public init(roundedRect rect: CGRect, cornerSize: CGSize) {}
     public init(ellipseIn rect: CGRect) {}
     public init(_ callback: (inout Path) -> Void) {}
@@ -1323,6 +1324,7 @@ public struct NamedCoordinateSpace: Hashable, Sendable {
     public init(_ name: String) {}
 }
 public struct ScrollPosition: Hashable, Sendable {
+    public init() {}
     public init(id: (some Hashable)? = nil) {}
     public init(point: CGPoint) {}
     public var point: CGPoint? { fatalError() }
@@ -1473,6 +1475,7 @@ public extension PickerStyle where Self == SegmentedPickerStyle { static var seg
 public struct InlinePickerStyle: PickerStyle { public init() {} }
 public struct MenuPickerStyle: PickerStyle { public init() {} }
 public struct RadioGroupPickerStyle: PickerStyle { public init() {} }
+public extension PickerStyle where Self == RadioGroupPickerStyle { static var radioGroup: RadioGroupPickerStyle { RadioGroupPickerStyle() } }
 public protocol TextFieldStyle {}
 public struct PlainTextFieldStyle: TextFieldStyle { public init() {} }
 public struct RoundedBorderTextFieldStyle: TextFieldStyle { public init() {} }
@@ -1675,4 +1678,17 @@ public protocol ListStyle {}
 public struct SidebarListStyle: ListStyle { public init() {} }
 extension ListStyle where Self == SidebarListStyle {
     public static var sidebar: SidebarListStyle { SidebarListStyle() }
+}
+
+// MARK: - Scroll edge effect (macOS 26)
+public enum ScrollEdgeEffectStyle { case automatic, hard }
+public struct ScrollEdgeEffect: OptionSet {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static let top = ScrollEdgeEffect(rawValue: 1 << 0)
+    public static let bottom = ScrollEdgeEffect(rawValue: 1 << 1)
+    public static let all = ScrollEdgeEffect(rawValue: 0b11)
+}
+extension View {
+    public func scrollEdgeEffectStyle(_ style: ScrollEdgeEffectStyle, for edges: ScrollEdgeEffect) -> some View { self }
 }

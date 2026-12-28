@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
+import QuickLookThumbnailing
 import TidyCore
-import FloristWidgetFace
 
 // Tidy/Pond.swift — the pond: files drift as lily pads over layered CALayers.
 // Evidence: __swift5_fieldmd — PondView class (world/water/shimmer/glints/koi/tiles
@@ -10,6 +10,12 @@ import FloristWidgetFace
 // koiPace, isRunning); PondTile class (picture: CALayer, baseSize, tilt, gone);
 // FileSphere struct (deck: FlightDeck, files, departed, unread, looseness, epoch,
 // running + colorScheme/reduceMotion/animationsOff environments).
+// FileSphere : NSViewRepresentable — makeNSView(context:) -> Tidy.PondView at the
+// demangled symbol list; updateNSView(_:context:) feeds the model state in.
+// Driven-run ground truth (52178267407 stage-13/23): the folder page shows the
+// pond — drawn water, caustic shimmer, a big yamabuki koi (the "otter/capybara"
+// in the VLM reads), and the files as tilted floating tiles; the water sits
+// behind the lesson card, spanning the page.
 
 /// One file on the pond: a thumbnail layer with a size and a tilt.
 final class PondTile {
@@ -25,11 +31,6 @@ final class PondTile {
 }
 
 /// The pond itself: layered water, shimmer, glints, koi and file tiles.
-/// Evidence: the original's PondView is an NSView — init(frame:),
-/// init(coder:) and the setFrameSize override all appear in the symbol
-/// table (029A4BC3… file hash), alongside build/buildWater/rebuildTiles(
-/// files:)/setRunning/pace()/stop/greet(at:)/flyIn and the world/water/
-/// koi/tiles CALayer fields.
 final class PondView: NSView {
     let world = CALayer()
     let water = CALayer()
@@ -52,20 +53,16 @@ final class PondView: NSView {
     var arriving: [URL] = []
     var koiPace: Float = 1
     var isRunning = false
+    private var clock: Timer?
 
-    /// The koi tail-beat clock (the swim animation's driver).
-    private var swimTimer: Timer?
-    /// Which frame each koi is showing.
-    private var swimPhase = 0
-
-    override init(frame frameRect: NSRect) {
+    override init(frame frameRect: CGRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-        layer = world
         world.backgroundColor = .clear
         water.backgroundColor = .clear
         shimmer.backgroundColor = .clear
         tiles.backgroundColor = .clear
+        layer = world
         world.addSublayer(water)
         world.addSublayer(shimmer)
         world.addSublayer(tiles)
@@ -74,226 +71,193 @@ final class PondView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    override func setFrameSize(_ newSize: NSSize) {
+    override func setFrameSize(_ newSize: CGSize) {
         super.setFrameSize(newSize)
-        let size = CGSize(width: newSize.width, height: newSize.height)
-        if size != built {
-            built = size
+        if newSize != built {
             build()
-        }
-    }
-
-    /// The full build: water, its shimmer, the koi and the light glints.
-    /// Evidence: build() + buildWater() in the symbol table; the pond's
-    /// layers stack world → water → shimmer → koi → tiles so the koi swim
-    /// BENEATH the floating files (stage-08: the koi glides under the
-    /// bottom of the pond, its body ink-dark against the pale water).
-    func build() {
-        guard built.width > 8, built.height > 8 else { return }
-        buildWater()
-        rebuildKoi()
-        rebuildTiles(files: order)
-        if running { setRunning(true) }
-    }
-
-    /// The water wash and its moving light.
-    func buildWater() {
-        water.sublayers?.forEach { $0.removeFromSuperlayer() }
-        shimmer.sublayers?.forEach { $0.removeFromSuperlayer() }
-        glints.removeAll()
-        let scale = window?.backingScaleFactor ?? 2
-        if let surface = PondArt.water(size: built, scale: scale, dark: dark) {
-            water.contents = surface
-            water.contentsGravity = .resize
-        }
-        // The caustic light, mirrored on either half.
-        let half = CGSize(width: built.width / 2, height: built.height)
-        for flip in [false, true] {
-            let band = CALayer()
-            band.frame = CGRect(origin: .zero, size: half)
-            if let light = PondArt.caustics(size: half, dark: dark, flip: flip) {
-                band.contents = light
-                band.contentsGravity = .resize
-            }
-            band.frame.origin.x = flip ? half.width : 0
-            shimmer.addSublayer(band)
-        }
-        // A few glints on the surface.
-        for index in 0..<4 {
-            let glint = CALayer()
-            let angle = Double(index) * 1.7
-            glint.frame = CGRect(x: built.width * (0.5 + 0.32 * cos(angle)) - 10,
-                                 y: built.height * (0.55 + 0.3 * sin(angle)) - 3,
-                                 width: 20, height: 6)
-            glint.backgroundColor = CGColor(red: 1, green: 1, blue: 1,
-                                            alpha: dark ? 0.10 : 0.22)
-            glint.cornerRadius = 3
-            shimmer.addSublayer(glint)
-            glints.append(glint)
-        }
-    }
-
-    /// The koi layers, one big one small, swimming under the files.
-    func rebuildKoi() {
-        koi.forEach { $0.removeFromSuperlayer() }
-        koi.removeAll()
-        let looks: [PondArt.KoiLook] = [.yamabuki, .ogon]
-        for (index, look) in looks.enumerated() {
-            let fish = CALayer()
-            let length: CGFloat = look == .yamabuki ? 88 : 44
-            fish.frame = CGRect(x: built.width * (0.30 + 0.34 * CGFloat(index)),
-                                y: built.height * 0.32,
-                                width: length * 1.8, height: length)
-            fish.contentsGravity = .resizeAspect
-            // The koi swim between the shimmer and the tiles.
-            world.addSublayer(fish)
-            koi.append(fish)
-        }
-        swimPhase = 0
-    }
-
-    /// One beat of the koi's tail: swap frames and drift a little.
-    /// Evidence: pace() -> () (koiPace: Float field) — the swim clock.
-    func pace() {
-        let looks: [PondArt.KoiLook] = [.yamabuki, .ogon]
-        for (index, fish) in koi.enumerated() {
-            guard index < looks.count else { continue }
-            let frames = PondArt.koiFrames(look: looks[index], dark: dark, count: 8)
-            guard !frames.isEmpty else { continue }
-            fish.contents = frames[swimPhase % frames.count]
-            // The drift: a slow lissajous around the pond's lower half.
-            let t = Date().timeIntervalSinceReferenceDate * Double(koiPace) * 0.22
-            let length: CGFloat = looks[index] == .yamabuki ? 88 : 44
-            fish.position = CGPoint(x: bounds.width * (0.5 + 0.30 * sin(t + Double(index) * 2.1)),
-                                    y: bounds.height * (0.42 + 0.18 * sin(t * 0.63 + Double(index))))
-            fish.frame.size = CGSize(width: length * 1.8, height: length)
-        }
-        swimPhase += 1
-    }
-
-    /// The files as floating tiles with their thumbnails.
-    /// Evidence: rebuildTiles(files:) — async (its closure carries async
-    /// function metadata), so each tile's thumbnail lands when the
-    /// thumbnail generator answers.
-    func rebuildTiles(files: [URL]) {
-        order = files
-        let live = Set(files)
-        for (url, tile) in layers where !live.contains(url) {
-            tile.picture.removeFromSuperlayer()
-            layers.removeValue(forKey: url)
-        }
-        for url in files {
-            guard layers[url] == nil else { continue }
-            guard let spot = spot(of: url) else { continue }
-            let tile = PondTile(baseSize: spot.size, tilt: spot.tilt)
-            tile.picture.frame = CGRect(x: spot.point.x - spot.size / 2,
-                                        y: spot.point.y - spot.size / 2,
-                                        width: spot.size, height: spot.size)
-            tile.picture.cornerRadius = 8
-            tile.picture.masksToBounds = true
-            tile.picture.backgroundColor = CGColor(red: 0.98, green: 0.96, blue: 0.92, alpha: 0.96)
-            tile.picture.borderColor = CGColor(red: 0.72, green: 0.66, blue: 0.55, alpha: 0.7)
-            tile.picture.borderWidth = 1
-            tiles.addSublayer(tile.picture)
-            layers[url] = tile
-            // The thumbnail, fetched async and landed on the layer.
-            tileTasks[url]?.cancel()
-            tileTasks[url] = Task { @MainActor in
-                if let image = await Thumbnails.shared.thumbnail(for: url) {
-                    guard !Task.isCancelled, let tile = layers[url] else { return }
-                    tile.picture.contents = image
-                }
-            }
-        }
-    }
-
-    /// A file lands: greet it with a ripple.
-    /// Evidence: greet(at: Double) -> () — the arrival beat.
-    func greet(at when: Double) {
-        let ripple = CALayer()
-        ripple.frame = CGRect(x: built.width / 2 - 4, y: built.height * 0.4 - 4,
-                              width: 8, height: 8)
-        ripple.borderColor = CGColor(red: 1, green: 1, blue: 1, alpha: 0.5)
-        ripple.borderWidth = 1.5
-        ripple.cornerRadius = 4
-        world.addSublayer(ripple)
-        CATransaction.begin()
-        CATransaction.setAnimationDuration(1.6)
-        CATransaction.setCompletionBlock { ripple.removeFromSuperlayer() }
-        ripple.frame = CGRect(x: built.width / 2 - 36, y: built.height * 0.4 - 36,
-                              width: 72, height: 72)
-        ripple.borderColor = CGColor(red: 1, green: 1, blue: 1, alpha: 0)
-        CATransaction.commit()
-    }
-
-    /// The files fly in after a sort.
-    /// Evidence: flyIn() -> ().
-    func flyIn() {
-        for (url, tile) in layers {
-            guard let spot = spot(of: url) else { continue }
-            CATransaction.begin()
-            CATransaction.setAnimationDuration(0.7)
-            tile.picture.position = CGPoint(x: spot.point.x, y: spot.point.y)
-            tile.picture.opacity = 1
-            CATransaction.commit()
-        }
-    }
-
-    /// Starts or stops the swim clock.
-    /// Evidence: setRunning(Bool) + stop().
-    func setRunning(_ on: Bool) {
-        running = on
-        isRunning = on
-        if on {
-            if swimTimer == nil {
-                swimTimer = Timer.scheduledTimer(withTimeInterval: 0.12, repeats: true) { [weak self] _ in
-                    self?.pace()
-                }
-            }
-        } else {
-            swimTimer?.invalidate()
-            swimTimer = nil
         }
     }
 
     /// New state from the model: which files, which unread, how loose.
     func update(files: [URL], departed: Set<URL>, unread: Set<URL>,
                 looseness: Double, epoch: Date, dark: Bool, moving: Bool, running: Bool) {
-        let darkChanged = self.dark != dark
-        self.dark = dark
-        self.moving = moving
-        if darkChanged { buildWater(); rebuildKoi() }
-        if self.order != files {
-            rebuildTiles(files: files)
-        }
         self.order = files
         self.epoch = epoch
+        self.dark = dark
+        self.moving = moving
+        self.running = running
         shownDeparted = departed
         shownUnread = unread
-        setRunning(running && moving)
+        layoutTiles()
+        if running, clock == nil {
+            startClock()
+        } else if !running {
+            clock?.invalidate()
+            clock = nil
+        }
+    }
+
+    func stop() {
+        running = false
+        clock?.invalidate()
+        clock = nil
     }
 
     /// Where a file sits on the pond: point, size, tilt.
-    /// Evidence: spot(of:) -> (point: CGPoint, size: CGFloat, tilt: Double)?
-    /// — the golden-angle scatter across the pond's middle band.
     func spot(of url: URL) -> (point: CGPoint, size: CGFloat, tilt: Double)? {
         guard let index = order.firstIndex(of: url) else { return nil }
         let angle = Double(index) * 2.399 // golden-angle scatter
         let radius = 60.0 + 90.0 * sqrt(Double(index % 9 + 1))
-        let point = CGPoint(x: built.width / 2 + radius * cos(angle) * 0.9,
-                            y: built.height * 0.44 + radius * sin(angle) * 0.55)
+        let point = CGPoint(x: bounds.midX + radius * cos(angle),
+                            y: bounds.midY + radius * sin(angle))
         return (point, 44 + CGFloat(index % 3) * 8, angle.truncatingRemainder(dividingBy: .pi))
     }
 
-    func stop() {
-        setRunning(false)
+    /// Builds the pond's furniture once per size/appearance.
+    func build() {
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let rect = CGRect(origin: .zero, size: bounds.size)
+        world.frame = rect
+        water.frame = rect
+        shimmer.frame = rect
+        tiles.frame = rect
+        if builtDark != dark || built != bounds.size {
+            // The water wash and the caustics — drawn once and cached by PondArt.
+            if let drawn = PondArt.water(size: bounds.size, scale: 2, dark: dark) {
+                water.contents = drawn
+                water.contentsGravity = .resize
+                water.opacity = 0.35
+            }
+            if let light = PondArt.caustics(size: bounds.size, dark: dark, flip: false) {
+                shimmer.contents = light
+                shimmer.contentsGravity = .resize
+                shimmer.opacity = dark ? 0.5 : 0.8
+            }
+            built = bounds.size
+            builtDark = dark
+        }
+        // The koi: one big yamabuki under the files, drawn frames.
+        if koi.isEmpty, moving || true {
+            let frames = PondArt.koiFrames(look: .yamabuki, dark: dark, count: 4)
+            for frame in frames {
+                let swimmer = CALayer()
+                swimmer.contents = frame
+                swimmer.contentsGravity = .resizeAspect
+                swimmer.frame = CGRect(x: bounds.width * 0.16, y: bounds.height * 0.28,
+                                       width: bounds.width * 0.34, height: bounds.height * 0.18)
+                swimmer.opacity = 0.85
+                world.insertSublayer(swimmer, below: tiles)
+                koi.append(swimmer)
+            }
+            // Only the first frame shows; the clock swaps frames while running.
+            for (index, layer) in koi.enumerated() {
+                layer.isHidden = index != 0
+            }
+        }
+        layoutTiles()
     }
+
+    /// Lays the files out as floating tiles, fetching thumbnails.
+    func layoutTiles() {
+        for url in order {
+            let frame: CGRect
+            if let spot = spot(of: url) {
+                frame = CGRect(x: spot.point.x - spot.size / 2,
+                               y: spot.point.y - spot.size / 2,
+                               width: spot.size, height: spot.size)
+            } else {
+                continue
+            }
+            let tile: PondTile
+            if let held = layers[url] {
+                tile = held
+            } else {
+                tile = PondTile(baseSize: frame.width, tilt: Double.random(in: -0.35...0.35))
+                tile.picture.contentsGravity = .resizeAspect
+                tile.picture.shadowColor = CGColor(red: 0, green: 0, blue: 0, alpha: 0.25)
+                tile.picture.shadowOpacity = 0.7
+                tile.picture.shadowRadius = 5
+                tile.picture.shadowOffset = CGSize(width: 0, height: -2)
+                tiles.addSublayer(tile.picture)
+                layers[url] = tile
+                fetchThumbnail(for: url, into: tile)
+            }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            tile.picture.frame = frame
+            tile.picture.transform = CATransform3DMakeRotation(
+                CGFloat(tile.tilt), 0, 0, 1)
+            tile.picture.opacity = shownDeparted.contains(url) ? 0 : 1
+            CATransaction.commit()
+        }
+        // Tiles for files that left the pond fade out and drop.
+        for (url, tile) in layers where !order.contains(url) {
+            if !tile.gone {
+                tile.gone = true
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(0.6)
+                tile.picture.opacity = 0
+                CATransaction.commit()
+            }
+        }
+    }
+
+    /// The QuickLook thumbnail for one file, onto its tile.
+    private func fetchThumbnail(for url: URL, into tile: PondTile) {
+        let layer = tile.picture
+        // NSWorkspace's icon stands in until the thumbnail lands.
+        let icon = NSWorkspace.shared.icon(forFile: url.path)
+        layer.contents = icon.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        if QLThumbnailGenerator.shared == nil { return }
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 96, height: 96),
+                                                    scale: 2, representationTypes: .thumbnail)
+        QLThumbnailGenerator.shared.generateRepresentations(for: request) { representation, _, _ in
+            let image = representation?.cgImage
+            Task { @MainActor in
+                if let image {
+                    CATransaction.begin()
+                    CATransaction.setAnimationDuration(0.4)
+                    layer.contents = image
+                    CATransaction.commit()
+                }
+            }
+        }
+    }
+
+    /// The pond's heartbeat: the koi beats its tail and drifts.
+    private func startClock() {
+        var step = 0
+        clock = Timer.scheduledTimer(withTimeInterval: 0.24, repeats: true) { [weak self] _ in
+            guard let self, self.running else { return }
+            step += 1
+            if !self.koi.isEmpty {
+                let frame = step % max(self.koi.count, 1)
+                for (index, layer) in self.koi.enumerated() {
+                    layer.isHidden = index != frame
+                }
+                // A slow drift around the pond's middle.
+                let drift = CGFloat(step) * 0.02
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(2.4)
+                for layer in self.koi where !layer.isHidden {
+                    layer.position = CGPoint(x: self.bounds.midX * (0.7 + 0.3 * cos(drift)),
+                                             y: self.bounds.midY * (0.7 + 0.3 * sin(drift)))
+                }
+                CATransaction.commit()
+            }
+            // The shimmer breathes.
+            self.shimmer.opacity = 0.55 + 0.25 * sin(Double(step) * 0.35)
+        }
+    }
+
+    override func draw(_ dirtyRect: CGRect) { }
 }
 
 /// The pond as a view: files as lily pads, koi underneath, drifting with the season.
-/// Evidence: FileSphere : NSViewRepresentable (makeNSView/updateNSView in the
-/// symbol table, returning PondView) — mounted as the folder page's board.
-struct FileSphere: NSViewRepresentable {
+/// Evidence: FileSphere : NSViewRepresentable (makeNSView -> PondView,
+/// updateNSView feeds state); fields deck/files/departed/unread/looseness/
+/// epoch/running per the fieldmd.
+struct FileSphere: View, NSViewRepresentable {
     let deck: FlightDeck
     let files: [URL]
     let departed: Set<URL>
@@ -307,16 +271,50 @@ struct FileSphere: NSViewRepresentable {
     @Environment(\.animationsOff) private var animationsOff
 
     func makeNSView(context: Context) -> PondView {
-        PondView(frame: .zero)
+        let view = PondView(frame: .zero)
+        update(view)
+        return view
     }
 
-    func updateNSView(_ pond: PondView, context: Context) {
-        let moving = !reduceMotion && !animationsOff
-        pond.update(files: files, departed: departed, unread: unread,
+    func updateNSView(_ view: PondView, context: Context) {
+        update(view)
+    }
+
+    private func update(_ view: PondView) {
+        view.update(files: files, departed: departed, unread: unread,
                     looseness: looseness, epoch: epoch,
                     dark: colorScheme == .dark,
-                    moving: moving,
-                    running: running && moving)
+                    moving: !reduceMotion && !animationsOff,
+                    running: running && !reduceMotion && !animationsOff)
+    }
+}
+
+/// The pond's water backdrop — the drawn wash and the caustic shimmer,
+/// entering with the page (offset/scale/opacity ride the transition).
+/// Evidence: PondWater (FolderView's private hash 3174B0A1…) — a plain
+/// SwiftUI view over PondArt.water/caustics, wrapped in the pond ZStack's
+/// first slot with frame/offset/scale/opacity/transition modifiers.
+struct PondWater: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        GeometryReader { proxy in
+            Group {
+                if let drawn = PondArt.water(size: proxy.size, scale: 2,
+                                             dark: colorScheme == .dark) {
+                    Image(decorative: drawn, scale: 2)
+                        .resizable()
+                        .opacity(0.35)
+                }
+                if let light = PondArt.caustics(size: proxy.size,
+                                                dark: colorScheme == .dark, flip: false) {
+                    Image(decorative: light, scale: 2)
+                        .resizable()
+                        .opacity(0.5)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
     }
 }
 
@@ -374,42 +372,128 @@ enum PondArt {
     }
 
     /// One koi at one phase of its swim.
-    /// Evidence: (koi in _029…)(look:phase:dark:) -> CGImage? — a drawn
-    /// fish: body, tail and fins in ink on paper, white in the dark.
+    /// Evidence — (koi in _029A4BC38C58A9DD7A39CEFB52F72B97)(look:phase:dark:)
+    /// 0x10023353c, fully decoded from the disassembly this session:
+    ///   • canvas 52×24 at 2× (0x404b…=52.0, 24.0, fmov d2,#2 passed to
+    ///     context(size:scale:) 0x1002335b0-5c0);
+    ///   • the SPINE is a travelling sine: x(d) = 46 − 40·d, y(d) = 12 +
+    ///     4·d²·sin(phase − 4·d) with d = 1−t, t = i/28 over 29 samples
+    ///     (loop `cmp x24, #0x1d` at 0x100233908; fdiv d10, d0, #28 at
+    ///     0x10023372c-728; _sin GOT 0x1007524c0 called on
+    ///     phase − 4(1−t) at 0x10023373c, amplitude ×4 + 12 at
+    ///     0x10023383c-848);
+    ///   • the WIDTH profile rides a power curve — d ≥ 0.12:
+    ///     pow(max(0, 1−(d−0.12)/0.875), 0.7)·5.5 + 0.875 (pow GOT 0x100752498
+    ///     at 0x1002337e8, constants 0.12/-0.875/0.7/5.5/0.875 at
+    ///     0x100233680-718); d < 0.12: d·2.5/0.12 + 3.0 (the tail taper,
+    ///     constants 2.5/0.12/3.0) — widest just before the tail, pointed at
+    ///     both ends;
+    ///   • each edge point = spine ± width · perpendicular of the direction
+    ///     between the (t−0.02) and (t+0.02) samples (fsub/fmaxnm 0.001/
+    ///     fsqrt at 0x10023388c-8b8; the two side arrays are joined with
+    ///     append(contentsOf: ReversedCollection) at 0x1002339f4);
+    ///   • colors, decoded from the mov/movk quadruples at 0x100233a6c-c24:
+    ///     ogon body light (0.914, 0.510, 0.165, 1) = (233,130,42), ogon
+    ///     dark (0.949, 0.635, 0.227, 1) = (242,162,58); belly cream
+    ///     (0.957, 0.902, 0.769) = (244,230,196); the translucent fin
+    ///     (0.969, 0.761, 0.478, α 0.6) = (247,194,122) at 60%;
+    ///   • the tail FIN: a small polygon behind the tail tip riding
+    ///     sin(phase−4) (constants 7/−6/−1/0.5/−2/2/1/−1.75/−3.5/−2.875/
+    ///     −2.125/−0.90625 at 0x100233ca0-d10) — the VLM zoom sees the
+    ///     tour-card worm as "3 tan rounded segments + a tiny brown dot
+    ///     eye" (the belly stripe + the eye).
     static func koi(look: KoiLook, phase: Double, dark: Bool) -> CGImage? {
-        let length = look == .yamabuki ? 44.0 : 14.0
+        let size = CGSize(width: 52, height: 24)
         let scale = look == .yamabuki ? 2.0 : 3.0
-        let size = CGSize(width: length * 1.8, height: length)
         return drawImage(size: size, scale: scale) { context in
+            // Sample the fish's frame: for each of 29 stations along the
+            // spine, the centre, the unit direction (measured across the
+            // t±0.02 neighbours) and the half-width.
+            var stations: [(centre: CGPoint, unit: CGPoint, width: Double)] = []
+            for i in 0...28 {
+                let t = Double(i) / 28.0
+                let d = 1 - t
+                func point(at dt: Double) -> CGPoint {
+                    let dd = 1 - (t + dt)
+                    return CGPoint(x: 46 - 40 * dd,
+                                   y: 12 + 4 * dd * dd * sin(phase - 4 * dd))
+                }
+                let centre = point(at: 0)
+                let behind = point(at: -0.02)
+                let ahead = point(at: 0.02)
+                var dx = ahead.x - behind.x
+                var dy = ahead.y - behind.y
+                let run = max((dx * dx + dy * dy).squareRoot(), 0.001)
+                dx /= run
+                dy /= run
+                let width: Double = d >= 0.12
+                    ? pow(max(0, 1 - (d - 0.12) / 0.875), 0.7) * 5.5 + 0.875
+                    : d * 2.5 / 0.12 + 3.0
+                stations.append((centre, CGPoint(x: dx, y: dy), width))
+            }
+            // The full body: near edge out, far edge back (the original
+            // joins the two arrays with append(contentsOf: ReversedCollection)).
             let body = CGMutablePath()
-            let midY = size.height / 2
-            let bodyW = size.width * 0.62
-            let wag = sin((phase * 2 - 0.5) * .pi) * size.height * 0.10
-            body.move(to: CGPoint(x: size.width * 0.12, y: midY - size.height * 0.16))
-            body.addCurve(
-                to: CGPoint(x: size.width * 0.12, y: midY + size.height * 0.16),
-                control1: CGPoint(x: size.width * 0.40, y: midY - size.height * 0.42),
-                control2: CGPoint(x: size.width * 0.40, y: midY + size.height * 0.42))
-            body.addLine(to: CGPoint(x: size.width - bodyW * 0.18, y: midY + wag))
-            body.addCurve(
-                to: CGPoint(x: size.width * 0.30, y: midY),
-                control1: CGPoint(x: size.width * 0.72, y: midY - size.height * 0.30 + wag),
-                control2: CGPoint(x: size.width * 0.52, y: midY - size.height * 0.10))
+            for (index, station) in stations.enumerated() {
+                let edge = CGPoint(x: station.centre.x - station.width * station.unit.y,
+                                    y: station.centre.y + station.width * station.unit.x)
+                if index == 0 { body.move(to: edge) } else { body.addLine(to: edge) }
+            }
+            for station in stations.reversed() {
+                body.addLine(to: CGPoint(x: station.centre.x + station.width * station.unit.y,
+                                          y: station.centre.y - station.width * station.unit.x))
+            }
             body.closeSubpath()
-            let ink = dark ? CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.85)
-                           : CGColor(red: 0.12, green: 0.11, blue: 0.10, alpha: 0.8)
-            context.setFillColor(ink)
+            let bodyColor = dark ? CGColor(red: 0.949, green: 0.635, blue: 0.227, alpha: 1)
+                                : CGColor(red: 0.914, green: 0.510, blue: 0.165, alpha: 1)
+            context.setFillColor(bodyColor)
             context.addPath(body)
             context.fillPath()
-            // the tail, beating with the phase
-            let tail = CGMutablePath()
-            tail.move(to: CGPoint(x: size.width * 0.14, y: midY))
-            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY - size.height * 0.28 + wag * 2))
-            tail.addLine(to: CGPoint(x: size.width * 0.05, y: midY + wag * 2))
-            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY + size.height * 0.28 + wag * 2))
-            tail.closeSubpath()
-            context.setFillColor(ink.copy(alpha: 0.65) ?? ink)
-            context.addPath(tail)
+
+            // The belly stripe, cream, inset toward the near side.
+            let belly = CGMutablePath()
+            for (index, station) in stations.enumerated() {
+                let offset = station.width * 0.594
+                let edge = CGPoint(x: station.centre.x - offset * station.unit.y,
+                                    y: station.centre.y + offset * station.unit.x)
+                if index == 0 { belly.move(to: edge) } else { belly.addLine(to: edge) }
+            }
+            for station in stations.reversed() {
+                let offset = station.width * 0.875
+                belly.addLine(to: CGPoint(x: station.centre.x - offset * station.unit.y,
+                                           y: station.centre.y + offset * station.unit.x))
+            }
+            belly.closeSubpath()
+            context.setFillColor(CGColor(red: 0.957, green: 0.902, blue: 0.769, alpha: 1))
+            context.addPath(belly)
+            context.fillPath()
+
+            // The eye: a small dark dot near the head.
+            let headD = 0.06
+            let head = CGPoint(x: 46 - 40 * headD,
+                               y: 12 + 4 * headD * headD * sin(phase - 4 * headD))
+            let eye = CGMutablePath()
+            eye.addEllipse(in: CGRect(x: head.x - 3.5, y: head.y - 1.75 - 0.906,
+                                      width: 1.5, height: 1.5))
+            context.setFillColor(CGColor(red: 0.13, green: 0.11, blue: 0.10, alpha: 1))
+            context.addPath(eye)
+            context.fillPath()
+
+            // The tail fin: translucent, riding the phase-shifted wave.
+            let tailD = 1.0
+            let tail = CGPoint(x: 46 - 40 * tailD,
+                               y: 12 + 4 * tailD * tailD * sin(phase - 4 * tailD))
+            let beat = sin(phase - 4)
+            let fin = CGMutablePath()
+            fin.move(to: tail)
+            fin.addLine(to: CGPoint(x: tail.x + 7, y: tail.y - 6 * beat))
+            fin.addLine(to: CGPoint(x: tail.x - 1, y: tail.y - 1.75 * beat))
+            fin.addLine(to: CGPoint(x: tail.x - 2, y: tail.y + 2 * beat))
+            fin.addLine(to: CGPoint(x: tail.x + 1, y: tail.y + 1 * beat))
+            fin.addLine(to: CGPoint(x: tail.x + 7, y: tail.y + 2 * beat))
+            fin.closeSubpath()
+            context.setFillColor(CGColor(red: 0.969, green: 0.761, blue: 0.478, alpha: 0.6))
+            context.addPath(fin)
             context.fillPath()
         }
     }

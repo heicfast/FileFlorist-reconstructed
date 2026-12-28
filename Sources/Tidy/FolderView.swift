@@ -23,7 +23,13 @@ struct CheckSheet: View {
 struct FolderView: View {
     let folder: URL
     @Environment(AppModel.self) private var _model
-    @State private var scrollPosition: Int?
+    /// The board's scroll anchor. Evidence: the private State `scrollPosition`
+    /// (fieldmd 3174B0A1…) feeds .scrollPosition(_:anchor:) on the board's
+    /// ScrollView — the original's folder page scrolls as one column (the
+    /// driven stage-13 window shows the overlay scrollbar's thumb nearly
+    /// the full height along the right edge), typed as ScrollPosition per
+    /// the modifier's Binding<ScrollPosition> in the body mangle.
+    @State private var scrollPosition = ScrollPosition()
 
     /// Evidence: body 0x1001117bc = TupleView<(StudioCanvas, ….ignoresSafeArea,
     /// ….ignoresSafeArea, GeometryReader{….environment(…)}, FlightLayer,
@@ -82,14 +88,23 @@ struct FolderView: View {
         // original pins them: eyebrow y≈60, serif title y≈90-130, notice
         // banner y≈190-230 — stage-08 pixel ground truth).
         GeometryReader { _ in
-            VStack(alignment: .leading, spacing: 0) {
-                TopBar(phase: topBarPhase, title: { _ in "" }, folderName: folder.lastPathComponent, action: nil)
-                    .ignoresSafeArea(edges: .top)
-                header
-                notices
-                cards
+            // The whole column scrolls as one board: the original's body tree
+            // wraps this VStack in a ScrollView carrying .scrollPosition(
+            // $scrollPosition, anchor:) (the scrollPosition_/anchor mangle)
+            // plus scrollEdgeEffectStyle — the driven original shows the
+            // overlay scrollbar's dark thumb down the right edge at stage-13.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    TopBar(phase: topBarPhase, title: { _ in "" }, folderName: folder.lastPathComponent, action: nil)
+                        .ignoresSafeArea(edges: .top)
+                    header
+                    notices
+                    cards
+                }
+                .environment(\.textSize, _model.textSize)
             }
-            .environment(\.textSize, _model.textSize)
+            .scrollPosition($scrollPosition)
+            .scrollEdgeEffectStyle(.automatic, for: .top)
         }
         // The folder page's own toolbar item — the read toggle — rides on
         // the always-present board reader (NOT on the footer: the footer is
@@ -302,25 +317,38 @@ struct FolderView: View {
         .padding(.horizontal, 24)
     }
 
-    /// The pond's cards (first pass: the pending files as a stack).
+    /// The pond: the files float as lily-pad tiles over drawn water, with the
+    /// big koi beneath and the caustic shimmer on top.
+    /// Evidence (session-24 decode of the _symbolic tree at the FileSphere
+    /// cluster): the folder page's pond = VStack { accessibilityElement{
+    /// ZStack { PondWater{.frame .offset .scaleEffect .opacity .transition},
+    /// FileSphere{.padding}, <geometry action?> } }, TourMark, Bloom+Text
+    /// watermark row } — the water is a plain SwiftUI view (PondArt.water +
+    /// caustics) entering with the page, and FileSphere is the
+    /// NSViewRepresentable pond (PondView: world/water/shimmer/tiles layers,
+    /// koi CALayers, per-file PondTiles with QLThumbnailGenerator — the
+    /// QLThumbnail symbols live in the original binary).
     private var cards: some View {
-        // The board is the POND: the pending files float on the water as
-        // tiles while the koi swim beneath (FileSphere : NSViewRepresentable
-        // over PondView — makeNSView/updateNSView in the symbol table; the
-        // stage-08 original shows the pale water wash, the caustic light,
-        // and the koi gliding across the bottom of the pane).
         let state = _model.states[folder]
-        let pending = state?.pending ?? []
-        return FileSphere(
-            deck: _model.deck(for: folder),
-            files: pending,
-            departed: [],
-            unread: [],
-            looseness: 0,
-            epoch: Date.now,
-            running: true
-        )
-        .ignoresSafeArea(edges: .bottom)
+        // FolderState.sphere is the pond's own file list (fieldmd) — the files
+        // floating on the water while they're read.
+        let floating = state?.sphere ?? []
+        return ZStack {
+            PondWater()
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .transition(.opacity)
+            FileSphere(deck: _model.deck(for: folder),
+                       files: floating,
+                       departed: [],
+                       unread: [],
+                       looseness: 0,
+                       epoch: state?.lastSorted ?? .distantPast,
+                       running: state?.scanning ?? false)
+                .padding(24)
+        }
+        .accessibilityElement(children: .contain)
+        .animation(Studio.gentle, value: floating)
     }
 
     private var footer: some View {

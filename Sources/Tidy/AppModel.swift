@@ -548,6 +548,20 @@ extension AppModel {
     func setOpensAtLogin(_ on: Bool) { opensAtLogin = on }
     func message(_ text: String) { message = text }
 
+    // Updates (Sparkle): the manual check + the automatic checks toggle.
+    // Evidence: the GeneralPane's updates Section (demangled closure #3):
+    // UpdatesToggle + Toggle<(Text,Text)> + Optional<HStack<(Text, Spacer,
+    // Button)> — the HStack's Button closure #1 @MainActor calls the updater
+    // (Updates.shared.updater.checkForUpdates()), the closure #1 @Sendable
+    // () -> Bool reads updater.automaticallyChecksForUpdates and #2 writes
+    // it (the toggle's binding pair).
+    func checkForUpdates() {
+        Updates.shared.updater.checkForUpdates()
+    }
+    func setAutoUpdates(_ on: Bool) {
+        Updates.shared.updater.automaticallyChecksForUpdates = on
+    }
+
     // Tour
     /// The lesson begins at the start; the numbered stops run to ten (the
     /// finish card is the unnumbered eleventh). Evidence: the driven run's AX

@@ -26,6 +26,9 @@ struct IslandItem: Identifiable, Equatable {
 @Observable
 final class Island {
 
+    /// The one island the app shows (the notch panel is a singleton window).
+    static let shared = Island()
+
     enum Stage: Equatable {
         case hidden
         case working
@@ -117,10 +120,171 @@ final class Island {
         stage = count > 0 ? .working : (queue.isEmpty ? .hidden : .open)
     }
 
+    /// Whether anything unread waits at the notch (drives the glow).
+    var hasUnseenUpdates: Bool { !unseen.isEmpty }
+
     /// Close the island.
     func dismiss() {
         queue.removeAll()
         unseen.removeAll()
         stage = .hidden
+    }
+}
+
+// MARK: - The notch's views (session 24 first pass)
+// Evidence: Island.swift's file map owns IslandView, IslandContent,
+// NotchShape, NotchGlow.GlowView; fieldmd:
+//   NotchShape{width, height, bottomRadius, shoulder, top, capsule}
+//   IslandContent{island: Island, item: IslandItem, speaking: Bool,
+//     __crossedOut: LazyState<Bool>,
+//     __thumbnails: LazyState<[(url: URL, image: NSImage)]>}
+//   IslandView body: TupleView<(transition?, shadow, transition?,
+//   clipShape?)> inside simultaneousGesture+allowsHitTesting with a
+//   DragGesture (closure #5 = the dismiss drag) and a Bool closure #3
+//   (the hovering flip).
+
+/// The notch's own silhouette: a rounded-bottom capsule that hugs the notch.
+/// Evidence: fieldmd width/height/bottomRadius/shoulder/top/capsule; the
+/// geometry the Island model carries (notchWidth/notchHeight/hasNotch/
+/// capsule/top) feeds exactly these fields.
+struct NotchShape: Shape {
+    var width: CGFloat
+    var height: CGFloat
+    var bottomRadius: CGFloat
+    var shoulder: CGFloat
+    var top: CGFloat
+    var capsule: Bool
+
+    func path(in rect: CGRect) -> Path {
+        // The notch's rounded rectangle: flat top (the screen's edge at
+        // `top`), rounded bottom corners of `bottomRadius`, with the
+        // `shoulder` easing the sides. A capsule rounds everything.
+        let frame = CGRect(x: rect.midX - width / 2, y: top,
+                           width: width, height: height)
+        let radius = capsule ? min(width, height + bottomRadius) / 2 : bottomRadius
+        return Path(roundedRect: frame,
+                    cornerRadius: radius,
+                    style: .continuous)
+    }
+}
+
+/// The content the island shows once it opens: what changed.
+/// Evidence: fieldmd — the item's before/after names, the folder, the
+/// thumbnails (a (url, NSImage) pair list read through QuickLook), the
+/// crossed-out old name (LazyState Bool), and `speaking` for the spoken
+/// summary.
+struct IslandContent: View {
+    let island: Island
+    let item: IslandItem
+    let speaking: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let headline = item.headline {
+                Text(headline)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 13 * Studio.textScale))
+                    .foregroundStyle(Studio.onInk)
+            } else {
+                HStack(spacing: 6) {
+                    Text(item.oldName)
+                        .strikethrough()
+                        .font(.system(size: 11 * Studio.textScale))
+                        .foregroundStyle(Studio.onInk.opacity(0.7))
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 9))
+                        .foregroundStyle(Studio.onInk.opacity(0.6))
+                    Text(item.newName)
+                        .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.onInk)
+                    if item.others > 0 {
+                        Text("+\(item.others)")
+                            .font(.system(size: 10))
+                            .foregroundStyle(Studio.onInk.opacity(0.7))
+                    }
+                }
+            }
+            if let folder = item.folder {
+                Text("in \(folder)")
+                    .font(.system(size: 10 * Studio.textScale))
+                    .foregroundStyle(Studio.onInk.opacity(0.75))
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The island's window face: the notch capsule, opening and closing.
+/// Evidence: IslandView.body — TupleView<(transition?, shadow,
+/// transition?, clipShape?)> under simultaneousGesture + allowsHitTesting
+/// (closure #5 = the DragGesture's dismiss; closure #3 (Bool) = hover);
+/// the shadow rides the capsule, the clipShape = NotchShape.
+struct IslandView: View {
+    @Environment(AppModel.self) private var _model
+    // Island is @Observable (Observation), so the view holds it in @State —
+    // @ObservedObject needs the older Combine ObservableObject and does not
+    // compile against an @Observable class.
+    @State private var island: Island
+
+    init(island: Island) {
+        _island = State(wrappedValue: island)
+    }
+
+    var body: some View {
+        Group {
+            switch island.stage {
+            case .hidden:
+                EmptyView()
+            case .working:
+                HStack(spacing: 8) {
+                    DottedRing(dots: 8, size: 11, spinning: true)
+                    Text("Sorting \(island.workingOn) files…")
+                        .font(.custom("HiraginoSans-W5", fixedSize: 11 * Studio.textScale))
+                        .foregroundStyle(Studio.onInk)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 9)
+                .transition(.opacity)
+            case .open:
+                if let item = island.item ?? island.unseen.first {
+                    IslandContent(island: island, item: item, speaking: island.speaking)
+                        .transition(.opacity)
+                }
+            }
+        }
+        .background(Studio.ink)
+        .shadow(color: Color.black.opacity(0.4), radius: 12, y: 6)
+        .clipShape(NotchShape(width: island.geometry.notchWidth,
+                              height: island.geometry.notchHeight,
+                              bottomRadius: 12,
+                              shoulder: 6,
+                              top: island.geometry.top,
+                              capsule: island.geometry.capsule))
+        .simultaneousGesture(DragGesture()
+            .onEnded { value in
+                if value.translation.height > 20 { island.dismiss() }
+            })
+        .allowsHitTesting(island.stage != .hidden)
+        .onHover { island.hovering = $0 }
+        .animation(Studio.gentle, value: island.stage)
+    }
+}
+
+/// The glow that stays at the notch while unseen updates wait.
+/// Evidence: file map 'Tidy.…NotchGlow' + 'NotchGlow.GlowView' — the
+/// island's unread marker; the settings pane's 'Show updates at the notch'
+/// string ("a soft gold glow stays round the notch until you move the
+/// pointer to it").
+struct NotchGlow: View {
+    @Environment(AppModel.self) private var _model
+
+    var body: some View {
+        if _model.islandGlowsUntilSeen, Island.shared.hasUnseenUpdates {
+            Circle()
+                .fill(Studio.glow)
+                .frame(width: 10, height: 10)
+                .blur(radius: 4)
+        }
     }
 }

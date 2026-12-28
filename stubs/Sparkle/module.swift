@@ -7,6 +7,10 @@ import Foundation
 
 open class SPUUpdater: NSObject {
     open var canCheckForUpdates: Bool { false }
+    open var automaticallyChecksForUpdates: Bool {
+        get { false }
+        set { }
+    }
     open func checkForUpdates() {}
     open func checkForUpdatesInBackground() {}
     open var sessionInProgress: Bool { false }

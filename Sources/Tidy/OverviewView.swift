@@ -584,7 +584,6 @@ struct PermissionsPage: View {
                               // small string 'sparkles' (0x100220d10); the
                               // gold warning note rides below as its own line
                               // (stage-05 VLM).
-
                               detail: "Reads each file and names it, on this Mac only. Without it, File Florist still sorts and names your files with its own rules.",
                               answer: .none,
                               note: "This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.",

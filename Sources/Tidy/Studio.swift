@@ -161,6 +161,11 @@ struct StudioCanvas: View {
 /// The shop's serif headline: before + accent + after.
 /// Evidence: fields before/accent/after: String, size: CGFloat,
 /// localizesAccent/translated: Bool; font HiraMinProN-W6 (prior decode).
+/// The driven run's AX dumps list each MixedTitle as ONE AXStaticText
+/// ("A few permissions", "Your Downloads folder is in order") — one Text
+/// carrying styled runs (AttributedString), not three side-by-side Texts
+/// (our old HStack produced "A few " + "permissions" as separate AX
+/// static texts, flagged by the stage-05 VLM diff).
 struct MixedTitle: View, Equatable {
     let before: String
     let accent: String
