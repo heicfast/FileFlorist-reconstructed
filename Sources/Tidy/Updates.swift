@@ -250,9 +250,14 @@ struct QuickLookView: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> QLPreviewView {
-        let view = QLPreviewView(frame: .zero, style: .normal)
+        // The original's makeNSView (0x100325128-138): initWithFrame:style:
+        // is FAILABLE on the real SDK — the binary checks the nil (cbnz) and
+        // falls back to a plain init(). shouldCloseWithWindow is set with
+        // w2=#0 — FALSE (the earlier session note saying YES misread the
+        // register; the disassembly is the ground truth).
+        let view = QLPreviewView(frame: .zero, style: .normal) ?? QLPreviewView()
         view.autostarts = true
-        view.shouldCloseWithWindow = true
+        view.shouldCloseWithWindow = false
         view.previewItem = url as QLPreviewItem
         return view
     }

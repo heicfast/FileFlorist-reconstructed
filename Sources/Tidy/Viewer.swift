@@ -333,24 +333,30 @@ private struct InsightPanel: View {
         recognizer.processString(text)
         __written = recognizer.dominantLanguage
         if let written = __written, written != .english {
-            await translate(from: written)
+            translate(from: written)
         }
     }
 
     /// Translate what the file says into the user's language.
-    /// Evidence: closure #1 () async -> () in translate(from: Locale.Language).
-    private func translate(from written: NLLanguage) async {
-        __translating = true
-        __translationProblem = nil
-        let source = Locale.Language(identifier: written.rawValue)
-        let target = Locale.Language(identifier: Locale.current.identifier)
-        let outcome = await Translator.translate(__text, from: source, to: target)
-        switch outcome {
-        case .translated(let translated):
-            __translated = translated
-        case .needsLanguage(let message), .unsupported(let message):
-            __translationProblem = message
+    /// Evidence: Tidy.InsightPanel.translate(from: Locale.Language) -> ()
+    /// is SYNC with `closure #1 () async -> ()` inside (ffmain 6166-6167) —
+    /// the Task-spawning shape; the button action and read() both call it
+    /// without await (CI 52269328446: 'async' call in a function that does
+    /// not support concurrency).
+    private func translate(from written: NLLanguage) {
+        Task {
+            __translating = true
+            __translationProblem = nil
+            let source = Locale.Language(identifier: written.rawValue)
+            let target = Locale.Language(identifier: Locale.current.identifier)
+            let outcome = await Translator.translate(__text, from: source, to: target)
+            switch outcome {
+            case .translated(let translated):
+                __translated = translated
+            case .needsLanguage(let message), .unsupported(let message):
+                __translationProblem = message
+            }
+            __translating = false
         }
-        __translating = false
     }
 }

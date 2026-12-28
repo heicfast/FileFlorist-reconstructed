@@ -3,7 +3,10 @@
 @_exported import SwiftUI
 
 public class QLPreviewView {
-    public init(frame: CGRect, style: QLPreviewViewStyle) {}
+    // real SDK: initWithFrame:style: is FAILABLE (the original's makeNSView
+    // nil-checks it and falls back to plain init — 0x100325128-138)
+    public init?(frame: CGRect, style: QLPreviewViewStyle) {}
+    public init() {}
     public var autostarts: Bool { get { false } set { } }
     public var shouldCloseWithWindow: Bool { get { false } set { } }
     public func close() {}

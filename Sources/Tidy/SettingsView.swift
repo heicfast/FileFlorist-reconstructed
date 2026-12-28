@@ -73,8 +73,16 @@ struct SettingsView: View {
 /// The Form every pane pours into — the studio's settings paper.
 /// Evidence: struct SettingsForm<A> { content: A } — a plain generic
 /// wrapper whose body lays the content in a Form on the card paper.
+/// The settings body feeds it a nine-case switch over the panes, so the
+/// memberwise init must be a @ViewBuilder (CI 52269328446: the synthesized
+/// init left the switch closure un-built — "type '() -> ()' cannot conform
+/// to 'View'").
 struct SettingsForm<A: View>: View {
     let content: A
+
+    init(@ViewBuilder content: () -> A) {
+        self.content = content()
+    }
 
     var body: some View {
         Form {

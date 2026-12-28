@@ -73,9 +73,12 @@ struct MainView: View {
                 NSApp.activate(ignoringOtherApps: true)
             }
             // The welcome screens cover the window (VLM-verified: no sidebar is
-            // visible until the welcome flow finishes); the sidebar column stays
-            // collapsed while the welcome overlay is up.
-            .navigationSplitViewVisibility(_model.welcomed ? .all : .detailOnly)
+            // visible until the welcome flow finishes). NOTE: the original
+            // has NO navigationSplitViewVisibility call — its NavigationSplitView
+            // is the plain sidebar:detail: init (ffmain 19607) and the welcome
+            // is a full-window overlay at zIndex 20 (closure fU18 @ 0x1001cf750),
+            // so the sidebar is hidden by COVERAGE, not by column visibility.
+            // (CI 52269328446: the modifier doesn't exist on the macOS 26 SDK.)
             .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
                 SplitSheet(offer: offer)
             }
