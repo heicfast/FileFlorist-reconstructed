@@ -633,6 +633,7 @@ public struct Path: Shape, Sendable {
     public init() {}
     public init(_ rect: CGRect) {}
     public init(roundedRect rect: CGRect, cornerRadius: CGFloat) {}
+    public init(roundedRect rect: CGRect, cornerRadius: CGFloat, style: RoundedCornerStyle) {}
     public init(roundedRect rect: CGRect, cornerSize: CGSize) {}
     public init(ellipseIn rect: CGRect) {}
     public init(_ callback: (inout Path) -> Void) {}
@@ -1681,7 +1682,13 @@ extension ListStyle where Self == SidebarListStyle {
 
 // MARK: - Scroll edge effect (macOS 26)
 public enum ScrollEdgeEffectStyle { case automatic, hard }
-public struct ScrollEdgeEffect: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue } }
+public struct ScrollEdgeEffect: OptionSet {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static let top = ScrollEdgeEffect(rawValue: 1 << 0)
+    public static let bottom = ScrollEdgeEffect(rawValue: 1 << 1)
+    public static let all = ScrollEdgeEffect(rawValue: 0b11)
+}
 extension View {
     public func scrollEdgeEffectStyle(_ style: ScrollEdgeEffectStyle, for edges: ScrollEdgeEffect) -> some View { self }
 }
