@@ -12,6 +12,6 @@ public final class MoveJournal: @unchecked Sendable {
     }
 }
 
-enum Journal {
-    static func record(_ entry: HistoryEntry, to: URL?) {}
+public enum Journal {
+    public static func record(_ entry: HistoryEntry, to: URL?) {}
 }
