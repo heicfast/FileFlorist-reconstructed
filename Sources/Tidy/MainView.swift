@@ -702,18 +702,23 @@ struct Sidebar: View {
                     .foregroundStyle(Studio.accent)
             }
             .buttonStyle(.borderless)
-            // The auto-sort row rides on its own tan card, inset from the
-            // sidebar's material — sampled #C2BBB5 (light) in the stage-08
-            // original at x≈60 y≈620-680, a rounded rectangle with padding.
             // Driven-run zoom: Add Folder hugs the leading edge (plus x≈25).
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The auto-sort row rides on its own card, inset from the
+            // sidebar's material. Colour re-measured this session on the
+            // UNDIMMED stage-13 still (the old #C2BBB5 sample came from the
+            // veiled stage-08 frame, i.e. × 0.82): the card measures
+            // (237,228,221) against the sidebar's (244,242,240) — that is
+            // Studio.slot (EDE6D7 / 2D2924), the "slot a card has just left"
+            // palette entry decoded from the one-time initialiser at
+            // 0x1002d45ec.
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color(light: 0xC2BBB5, dark: 0x39352F))
+                        .fill(Studio.slot)
                 )
             if _model.access == .unlicensed {
                 DemoPill()

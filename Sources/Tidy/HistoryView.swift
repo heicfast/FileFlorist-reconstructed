@@ -42,28 +42,46 @@ struct HistoryView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
+                // Evidence (body mangle 0x1001798c0): the non-empty page is a
+                // VStack { title row; ScrollView { LazyVStack { HStack { Spacer;
+                // help { Button { Menu { … } label: Label }.menuStyle(.button)
+                // }.buttonStyle(.plain).fixedSize() }, ForEach<[Batch]>, … } } }
+                // — the Tax Pack menu is an in-page trailing button, never a
+                // toolbar item.
+                VStack(spacing: 0) {
+                    HStack(spacing: 6) {
+                        MixedTitle(before: "Everything I’ve ", accent: "sorted", after: "", size: 22, localizesAccent: true, translated: true)
+                        Text("\(_model.batches.count)")
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.muted)
+                    }
+                    .padding(.bottom, 14)
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        HStack(spacing: 6) {
-                            MixedTitle(before: "Everything I’ve ", accent: "sorted", after: "", size: 22, localizesAccent: true, translated: true)
-                            Text("\(_model.batches.count)")
-                                .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                                .foregroundStyle(Studio.muted)
+                        HStack {
+                            Spacer()
+                            taxPackMenu
                         }
-                        .padding(.bottom, 14)
                         ForEach(_model.batches) { batch in
                             BatchCard(batch: batch)
                                 .transition(.opacity.combined(with: .move(edge: .bottom)))
                         }
                     }
                     .frame(maxWidth: .infinity)
+                    }
                 }
                 .background(StudioCanvas())
                 .animation(Studio.gentle, value: _model.batches)
             }
         }
+        // The original's toolbar carries ONE item for this page, and it is
+        // OPTIONAL: closure #2 () -> ToolbarItem<(), .help()>? (0x10017dc98)
+        // returns nil while the history is empty (the count check at
+        // 0x10017dd50) — the driven original's welcome-stage toolbar holds
+        // only the sidebar toggle and the gear (AX dump, stage 06).
         .toolbar {
-            ToolbarItem {
+            if !_model.history.isEmpty {
+            ToolbarItem(placement: .automatic) {
                 Button {
                     exportReceipts()
                 } label: {
@@ -71,55 +89,60 @@ struct HistoryView: View {
                 }
                 .help("Every invoice and receipt File Florist has filed, with its date and total, as a spreadsheet")
             }
-            ToolbarItem {
-                // Menu content PROVEN by the demangled TupleView (dump line 4978):
-                //   (ForEach<[Period], Period, Button<Text>?>, Divider,
-                //    ForEach<[Int], Int, Button<Text>>, Divider?,
-                //    ForEach<[Int], Int, Button<Text>>)
-                // — months, then financial years, then calendar years.
-                Menu {
-                    // The last twelve months, newest first — the ones with
-                    // papers in them get a row (closure #1 (Period) → Button?:
-                    // the nil path is the `cbz` at 0x10017c488, the count
-                    // check on TaxPack.entries(in:period:)'s result; the title
-                    // is "Receipts for " + period.title + "…", the three
-                    // parts decoded as small-strings at 0x10017c49c-0x10017c4b8).
-                    ForEach((0..<12).map { TaxPack.Period.month(ago: $0, from: .now) },
-                            id: \.self) { period in
-                        TaxPack.entries(in: _model.history, period: period).isEmpty ? nil :
-                            Button("Receipts for \(period.title)…") {
-                                makeTaxPack(period)
-                            }
-                    }
-                    Divider()
-                    // Financial years — "Tax Pack FY 2024–25…" (closure #2
-                    // (Int) → Button at 0x10017cc10 builds its title through
-                    // Period.financial(year).title; the action closure is
-                    // @MainActor, demangled line 4981).
-                    ForEach(TaxPack.financialYears(in: _model.history), id: \.self) { year in
-                        Button("Tax Pack \(TaxPack.Period.financial(year).title)…") {
-                            makeTaxPack(.financial(year))
-                        }
-                    }
-                    // The optional Divider between the year groups (Divider?
-                    // in the TupleView; a captured Bool gates it — modeled as
-                    // the years being non-empty).
-                    TaxPack.years(in: _model.history).isEmpty ? nil : Divider()
-                    // Calendar years — "Tax Pack 2024…" (closure #3 (Int) →
-                    // Button at 0x10017ce8c interpolates the year directly,
-                    // via Int's CustomStringConvertible witness).
-                    ForEach(TaxPack.years(in: _model.history), id: \.self) { year in
-                        Button("Tax Pack \(year)…") {
-                            makeTaxPack(.calendar(year))
-                        }
-                    }
-                } label: {
-                    Label("Tax Pack", systemImage: "archivebox")
-                }
-                .fixedSize()
-                .help("Receipts for %@…")
             }
         }
+    }
+
+    /// The Tax Pack menu button — a page element at the trailing edge of the
+    /// row above the batch cards (body mangle 0x1001798c0: help{ Button {
+    /// Menu }.menuStyle(.button) }.buttonStyle(.plain).fixedSize()).
+    private var taxPackMenu: some View {
+            // Menu content PROVEN by the demangled TupleView (dump line 4978):
+            //   (ForEach<[Period], Period, Button<Text>?>, Divider,
+            //    ForEach<[Int], Int, Button<Text>>, Divider?,
+            //    ForEach<[Int], Int, Button<Text>>)
+            // — months, then financial years, then calendar years.
+            Menu {
+                // The last twelve months, newest first — the ones with
+                // papers in them get a row (closure #1 (Period) → Button?:
+                // the nil path is the `cbz` at 0x10017c488, the count
+                // check on TaxPack.entries(in:period:)'s result; the title
+                // is "Receipts for " + period.title + "…", the three
+                // parts decoded as small-strings at 0x10017c49c-0x10017c4b8).
+                ForEach((0..<12).map { TaxPack.Period.month(ago: $0, from: .now) },
+                        id: \.self) { period in
+                    TaxPack.entries(in: _model.history, period: period).isEmpty ? nil :
+                        Button("Receipts for \(period.title)…") {
+                            makeTaxPack(period)
+                        }
+                }
+                Divider()
+                // Financial years — "Tax Pack FY 2024–25…" (closure #2
+                // (Int) → Button at 0x10017cc10 builds its title through
+                // Period.financial(year).title; the action closure is
+                // @MainActor, demangled line 4981).
+                ForEach(TaxPack.financialYears(in: _model.history), id: \.self) { year in
+                    Button("Tax Pack \(TaxPack.Period.financial(year).title)…") {
+                        makeTaxPack(.financial(year))
+                    }
+                }
+                // The optional Divider between the year groups (Divider?
+                // in the TupleView; a captured Bool gates it — modeled as
+                // the years being non-empty).
+                TaxPack.years(in: _model.history).isEmpty ? nil : Divider()
+                // Calendar years — "Tax Pack 2024…" (closure #3 (Int) →
+                // Button at 0x10017ce8c interpolates the year directly,
+                // via Int's CustomStringConvertible witness).
+                ForEach(TaxPack.years(in: _model.history), id: \.self) { year in
+                    Button("Tax Pack \(year)…") {
+                        makeTaxPack(.calendar(year))
+                    }
+                }
+            } label: {
+                Label("Tax Pack", systemImage: "archivebox")
+            }
+            .fixedSize()
+            .help("Receipts for %@…")
     }
 
     /// Save every receipt File Florist has filed as a spreadsheet.

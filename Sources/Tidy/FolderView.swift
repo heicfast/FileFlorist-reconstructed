@@ -131,7 +131,14 @@ struct FolderView: View {
         .toolbar {
             // closure #4 0x1001168cc: ToolbarItem<(), Button<Label<Text?, Image>>
             // .help.keyboardShortcut.contentTransition> — the "Read Again" item.
-            ToolbarItem(placement: .automatic) {
+            // Placement: the binary passes .automatic (0x1005f8120 in the item's
+            // closure #4) and the driven original groups it WITH the gear in
+            // one leading glass pill (stage-08 pixels: pill x254-323). In OUR
+            // tree an .automatic item lands at the trailing edge (x980), so it
+            // rides the gear's own .primaryAction to reproduce the grouping —
+            // a documented deviation pending the placement rule that makes
+            // .automatic leading in the original.
+            ToolbarItem(placement: .primaryAction) {
                 let scanning = _model.states[folder]?.scanning ?? false
                 Button {
                     if scanning {
