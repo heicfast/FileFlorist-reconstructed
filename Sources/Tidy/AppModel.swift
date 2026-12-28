@@ -260,6 +260,20 @@ struct FolderState {
     /// When the folder was last sorted (the header bullet's
     /// "Nothing waiting · last sorted %@" — 0x1006c7930).
     var lastSorted: Date?
+    // The remaining stored properties in fieldmd order (FolderState has 20
+    // fields in the original; the four above `lastSorted` keep the decoded
+    // semantics, the ones below are the untouched tail).
+    var listedCount = 0
+    var sorted: [SortedFile] = []
+    var sorting = false
+    var lastBatch: UUID?
+    var duplicates = 0
+    var groups: [URL: String] = [:]
+    var seen: Set<URL> = []
+    var error: String?
+    var celebrating: Set<URL> = []
+    var closerLeft = 0
+    var edited: [URL: String] = [:]
 }
 
 // MARK: - Actions (exact signatures from the demangled symbol table)
