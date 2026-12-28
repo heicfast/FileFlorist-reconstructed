@@ -152,19 +152,30 @@ return "Right-click files in Finder and choose Rename with File Florist: they're
     }
 
     /// The stops the lesson walks, for this Mac. Evidence (the static
-    /// `TourStop.lesson(for model: AppModel) -> [TourStop]` 0x100318b28):
-    /// a loop over all ELEVEN cases (cmp #0xb) that appends each one to the
-    /// array — except `intelligence` (cmp w22, #8), which is skipped unless
-    /// the model's Apple Intelligence is already on (the two AppModel byte
-    /// loads at 0x100318c58/0x100318c94). The driven run on the AI-capable
-    /// macos-26 runner shows "LESSON · 2 OF 10" with the finish card as the
-    /// unnumbered eleventh stop, so the count shown is stops.count - 1.
+    /// `TourStop.lesson(for model: AppModel) -> [TourStop]` 0x100318b28,
+    /// re-disassembled this session): a loop over all ELEVEN cases (cmp #0xb)
+    /// that appends each one to the array — except `intelligence` (cmp w22,
+    /// #8), which appends only when BOTH byte checks pass:
+    ///   check 1 (0x100318c58): ldrb w8,[x19,#0x39]; cmp w8,#1 — the
+    ///   settings.useAppleIntelligence Bool (TidySettings+0x29 within the
+    ///   AppModel's first field, so model+0x39; the getter 0x1004feda0
+    ///   reads [x,#0x29]) must be TRUE;
+    ///   check 2 (0x100318c94): ldrb w20,[x19,<GOT 0x10075e808>] — the
+    ///   _aiStatus field-offset variable
+    ///   (_$s4Tidy8AppModelC9_aiStatus…vpWvd) — then `orr w8,w20,#2;
+    ///   cmp w8,#3` ⇒ status ∈ {1, 3} = .notEnabled or .preparing
+    ///   (AppleIntelligence.Status case order: ready=0, notEnabled=1,
+    ///   notSupported=2, preparing=3, unavailable=4, per fieldmd).
+    /// So the teaching step walks only when the app's AI naming is wanted
+    /// AND the Mac hasn't finished turning it on (it's skipped on a Mac
+    /// where AI is already ready, and on one that can't run it). The
+    /// macos-26 runner's AI is ready → ten stops → the driven run's
+    /// "LESSON · 1 OF 10" ✓ (our single-check version walked eleven).
     static func lesson(for model: AppModel) -> [TourStop] {
         allCases.filter { stop in
             if stop == .intelligence {
-                // The AI step only walks when Apple Intelligence is on
-                // (byte cmp #1 at 0x100318c58c — model.useAppleIntelligence).
                 return model.settings.useAppleIntelligence
+                    && (model.aiStatus == .notEnabled || model.aiStatus == .preparing)
             }
             return true
         }

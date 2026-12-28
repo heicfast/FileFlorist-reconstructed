@@ -114,7 +114,10 @@ final class AppModel {
     /// where they were." — so the fresh-install sidebar selection is
     /// `.history`, not the first folder (that only comes after the welcome's
     /// Start Sorting: stage 08 shows the Downloads folder page).
-    var sidebar: SidebarItem = .history
+    /// The selected page. Fieldmd: `_selection` (SidebarItem) — the
+    /// original's ONLY selection property (no `sidebar` field exists in
+    /// FF_FIELDS); the tour's page-walking and startPractice both write it
+    /// (setter 0x10000a14c), and every view reads it.
     var selection: SidebarItem = .history
     var searchText = ""
     var searchResults: [SearchHit] = []
@@ -725,7 +728,6 @@ extension AppModel {
         // window title flips from History's long title to "Downloads" at
         // the same moment the "LESSON · 1 OF 10" card appears.
         if let first = folders.first {
-            sidebar = .folder(first)
             selection = .folder(first)
         }
         // The lesson begins with the main window. Evidence: the driven run's

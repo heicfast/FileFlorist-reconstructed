@@ -340,7 +340,7 @@ extension MainView {
     /// 0x1006c7f40, referenced by HistoryView.body @0x100179b80; count 0x45
     /// decoded from the 0xD000-literal form at 0x100179b8c).
     private var pageTitle: String {
-        switch _model.sidebar {
+        switch _model.selection {
         // Evidence: the driven run's window titles — "Downloads" on a folder
         // page, "History – Every change File Florist made. Undo puts files
         // back where they were." on the history page (the subtitle literal is
@@ -397,7 +397,7 @@ extension MainView {
                 SearchView()
             }
         } else {
-            switch _model.sidebar {
+            switch _model.selection {
             case .folder(let folder): FolderView(folder: folder)
             case .history: HistoryView()
             case .fileMap: FileMapView()
@@ -415,7 +415,7 @@ extension MainView {
     private var pageKey: String {
         if locked { return "key" }
         if searching { return "search" }
-        switch _model.sidebar {
+        switch _model.selection {
         case .folder(let url): return "folder-\(url.absoluteString)"
         case .browse: return "browse"
         case .insights: return "insights"
@@ -534,7 +534,7 @@ struct WhySheet: View {
 /// Environment<AppModel>, first/second: (title: LocalizedStringKey,
 /// item: SidebarItem). body closure #3 = TupleView<(tag.0, tag.0)> —
 /// two tagged children; closure #1 @Sendable () -> Int computes
-/// `_model.sidebar == <item> ? 1 : 0` (Environment<AppModel>.wrappedValue
+/// `_model.selection == <item> ? 1 : 0` (Environment<AppModel>.wrappedValue
 /// → field at +0x9e8 → __derived_enum_equals(SidebarItem,SidebarItem) →
 /// and #1); closure #2 @Sendable (Int) -> () sets the sidebar item back.
 /// i.e. a two-segment Picker over the model's sidebar selection.
@@ -545,8 +545,8 @@ struct PageSwitch: View {
 
     var body: some View {
         Picker("", selection: Binding(
-            get: { _model.sidebar == second.item ? 1 : 0 },
-            set: { _model.sidebar = $0 == 1 ? second.item : first.item }
+            get: { _model.selection == second.item ? 1 : 0 },
+            set: { _model.selection = $0 == 1 ? second.item : first.item }
         )) {
             Text(first.title).tag(0)
             Text(second.title).tag(1)
@@ -576,7 +576,7 @@ struct Sidebar: View {
     @Environment(AppModel.self) private var _model
 
     var body: some View {
-        List(selection: Binding(get: { _model.sidebar }, set: { _model.sidebar = $0 })) {
+        List(selection: Binding(get: { _model.selection }, set: { _model.selection = $0 })) {
             // Section 1 of 3 — the folders File Florist watches.
             // Evidence (closure #3 of the body, 0x1001d9a40): Section<Text,
             // ForEach<[URL], URL, contextMenu…>, EmptyView>; the header is the
@@ -592,7 +592,7 @@ struct Sidebar: View {
                             Text(folder.lastPathComponent)
                         } icon: {
                             SidebarIcon(symbol: Sidebar.icon(for: folder),
-                                        selected: _model.sidebar == .folder(folder),
+                                        selected: _model.selection == .folder(folder),
                                         tint: Studio.accent)
                         }
                         Spacer()
@@ -622,7 +622,7 @@ struct Sidebar: View {
                     Text("All Files")
                 } icon: {
                     SidebarIcon(symbol: "square.grid.2x2",
-                                selected: _model.sidebar == .browse,
+                                selected: _model.selection == .browse,
                                 tint: Studio.accent)
                 }
                 .tag(SidebarItem.browse, includeOptional: true)
@@ -637,7 +637,7 @@ struct Sidebar: View {
                     Text("Today")
                 } icon: {
                     SidebarIcon(symbol: "sun.horizon",
-                                selected: _model.sidebar == .overview,
+                                selected: _model.selection == .overview,
                                 tint: Studio.accent)
                 }
                 .tag(SidebarItem.overview, includeOptional: true)
@@ -645,7 +645,7 @@ struct Sidebar: View {
                     Text("History")
                 } icon: {
                     SidebarIcon(symbol: "clock.arrow.circlepath",
-                                selected: _model.sidebar == .history,
+                                selected: _model.selection == .history,
                                 tint: Studio.accent)
                 }
                 .tag(SidebarItem.history, includeOptional: true)
@@ -653,7 +653,7 @@ struct Sidebar: View {
                     Text("Clean Up")
                 } icon: {
                     SidebarIcon(symbol: "sparkles",
-                                selected: _model.sidebar == .cleanup,
+                                selected: _model.selection == .cleanup,
                                 tint: Studio.accent)
                 }
                 .tag(SidebarItem.cleanup, includeOptional: true)

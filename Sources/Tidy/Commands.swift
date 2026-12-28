@@ -66,20 +66,20 @@ struct FloristCommands: Commands {
             Divider()
             Button("First Folder") {
                 if let first = _model.folders.first {
-                    _model.sidebar = .folder(first)
+                    _model.selection = .folder(first)
                 }
             }
             .keyboardShortcut("1")
-            Button("All Files") { _model.sidebar = .browse }
+            Button("All Files") { _model.selection = .browse }
                 .keyboardShortcut("2")
             Divider()
-            Button("Today") { _model.sidebar = .overview }
+            Button("Today") { _model.selection = .overview }
                 .keyboardShortcut("3")
-            Button("Insights") { _model.sidebar = .insights }
+            Button("Insights") { _model.selection = .insights }
                 .keyboardShortcut("4")
-            Button("History") { _model.sidebar = .history }
+            Button("History") { _model.selection = .history }
                 .keyboardShortcut("5")
-            Button("Every File Sorted") { _model.sidebar = .fileMap }
+            Button("Every File Sorted") { _model.selection = .fileMap }
                 .keyboardShortcut("6")
             Button("Clean Up…") { _model.findCleanup() }
                 .keyboardShortcut("7")
