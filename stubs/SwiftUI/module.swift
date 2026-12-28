@@ -1037,6 +1037,8 @@ public struct EveryMinuteTimelineSchedule {
 // MARK: - View modifiers (protocol extension surface)
 
 extension View {
+    // view modifiers
+    public func modifier<M: ViewModifier>(_ modifier: M) -> some View { self }
     // sizing & layout
     public func frame(width: CGFloat? = nil, height: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }
     public func frame(minWidth: CGFloat? = nil, idealWidth: CGFloat? = nil, maxWidth: CGFloat? = nil, minHeight: CGFloat? = nil, idealHeight: CGFloat? = nil, maxHeight: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }

@@ -254,3 +254,10 @@ public class NSBitmapImageRep: NSImage.NSImageRep {
     public init?(bitmapDataPlanes: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, pixelsWide: Int, pixelsHigh: Int, bitsPerSample: Int, samplesPerPixel: Int, hasAlpha: Bool, isPlanar: Bool, colorSpaceName: NSColorSpaceName, bytesPerRow: Int, bitsPerPixel: Int) { nil }
 }
 
+
+public extension NSApplication {
+    func setActivationPolicy(_ policy: ActivationPolicyAlias) {}
+}
+public enum ActivationPolicyAlias {
+    case regular, accessory, prohibited
+}

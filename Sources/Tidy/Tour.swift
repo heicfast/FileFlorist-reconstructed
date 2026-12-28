@@ -420,22 +420,25 @@ struct TourCard: View {
     }
 
     /// "LESSON · 1 OF 10" — the header cap.
-    /// Evidence: the driven original run's AX static text reads
-    /// "LESSON · 1 OF 10" / "LESSON · 2 OF 10"; the ja strings table carries
-    /// the format key 'Tour · %lld of %lld' (with a '%@' variant) — so the
-    /// header is String(format: String(localized: "Tour · %lld of %lld"), i, n),
-    /// uppercased by CapsLabel. n = 10: every stop but the unnumbered finish
-    /// (11 cases, dropLast), with start counted as 1 and pond as 2 (proven:
-    /// the pond stage's card says "LESSON · 2 OF 10" while the practice window
-    /// exists).
+    /// Evidence (disassembly, 0x10030d900-0x10030db18): the label is a
+    /// LocalizationValue built with StringInterpolation(
+    /// literalCapacity: 2, interpolationCount: 2) — appendLiteral("Lesson · ")
+    /// (small-string, 10 bytes at 0x10030d908), appendInterpolation(index)
+    /// with the "%lld" specifier (0x10030da10), appendLiteral(" of ")
+    /// (0x10030da2c), appendInterpolation(total) with "%lld", then
+    /// String.localized(table: nil, bundle: nil, locale: current, ...) at
+    /// 0x10030db14. No table carries the key, so the fallback pattern
+    /// "Lesson · N of M" shows — uppercased by CapsLabel to "LESSON · N OF M".
+    /// The two interpolations read the model's tourStops (keyPath access at
+    /// 0x10030d940/0x10030da4c): index = firstIndex(of: stop) + 1 and
+    /// total = tourStops.count. AX ground truth: "1 OF 10" at .start,
+    /// "2 OF 10" at .pond with the practice window up — tourStops is the
+    /// ten-stop list (eleven cases minus intelligence, which lesson(for:)
+    /// drops when Apple Intelligence is off; finish stays and counts as 10).
     private var label: String {
-        let stops = _model.tourStops.isEmpty ? TourStop.allCases.dropLast() : _model.tourStops
+        let stops = _model.tourStops.isEmpty ? TourStop.lesson(for: _model) : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        // The finish card is the unnumbered closer: when the list still
-        // carries it the numbered total drops it; startTour's list already
-        // has (10 stops → "1 of 10", VLM stage-12).
-        let total = stops.contains(.finish) ? max(stops.count - 1, 1) : stops.count
-        return "Lesson · \(index) of \(total)"
+        return "Lesson \u{00b7} \(index) of \(stops.count)"
     }
 
     /// The state-aware task line (some steps change their task once done).
@@ -484,16 +487,29 @@ struct TourCard: View {
                 Button {
                     makePracticeFiles()
                 } label: {
+                    // Evidence (session 24, the big mangle at 19718):
+                    // HStack<(Bloom, Text.contentTransition)> — no DottedRing
+                    // (that was the VLM-flagged extra icon), plus the
+                    // PetalShower overlay + zIndex + TourMark applied by the
+                    // card. Single line: fixedSize keeps the pill from
+                    // wrapping to two rows (the VLM diff's other finding).
                     HStack {
-                        DottedRing(dots: 6, size: 11, spinning: false)
-                        Group {
-                            Bloom(size: 13, open: true)
-                            Text(String(localized: "Make Practice Files"))
-                        }
+                        Bloom(size: 13, open: true)
+                        Text(String(localized: "Make Practice Files"))
                     }
+                    .fixedSize()
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
-                .keyboardShortcut(.return)
+                // The default-action flavour: on the driven run the plain
+                // .return variant never fired from the overlay on the runner
+                // while the welcome's .defaultAction button (which provably
+                // advanced our pages 04→07) always did — both send Return, so
+                // the default action is the robust registration.
+                .keyboardShortcut(.defaultAction)
+                .overlay {
+                    PetalShower(trigger: 0, style: .burst, count: 12)
+                        .frame(width: 160, height: 60)
+                }
             }
         } else if stop == .finish {
             HStack {
