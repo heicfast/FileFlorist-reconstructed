@@ -2235,3 +2235,34 @@ Notes: download/flight-pond-notes.md.
 .txt (headline face), the new stage stills (paddings, status alignment, practice files, stop 2);
 wire startPractice's error message; FolderState's 19 fields; the FolderView flight wiring above;
 stops 3-8 conditions; toolbar one-pill group; koi mark; bloom size; sidebar badge.
+
+## Session 31 (Z.ai, 2026-12-29) — the sidebar's missing Insights row (pixel + cstring evidence)
+
+**Method:** rebuilt the sandbox (toolchain 6.0.3 debs, original re-extracted,
+green-run 52295857508's 99 stills re-downloaded), then ran a 4×4 grid diff
+per stage to localize the residual differences: sidebar column (15-27 mean),
+pond art, welcome content. Zoomed the original's sidebar column and
+enumerated its content bands pixel-precisely (13 bands at stage 08, 14 at
+stage 23 — one extra folder row after the practice files are made).
+
+**Root cause found:** the Activity section's FIRST row. The original's
+sidebar shows FOUR Activity rows (bands y283/y319/y352/y384) — Insights /
+Today / History / Clean Up. Our reconstruction had only three; the
+SidebarItem.insights case existed but was unreachable from the sidebar.
+The band's label was extracted letter-cluster-by-cluster from the bitmap
+(I-n-s-i-g-h-t-s — 8 clusters; the earlier VLM "Answers" reading was
+wrong: 'Answers' exists nowhere in the binary, while 'Insights' is the
+cstring at 0x6c8738). Section headers re-confirmed from the disassembly's
+small-string loads: "Folders" (0x6f46…) / "Browse" (0x7242…) / "Activity"
+(0x6341…) — our three sections were already right.
+
+Also confirmed from the same disassembly sweep: sun.horizon (Today's icon,
+the 0x1001dcba8 mov/movk chain), History label (0x1001dcc48), Clean Up,
+sparkles, square.grid.2×2 (All Files), bolt.fill (Auto-sort), Add Fold(er…)
+— all already in place.
+
+**Fix:** the Activity section now carries the Insights row (chart.bar.doc.
+horizontal) ahead of Today — matching the original's band positions. Typecheck
+0 errors. Merged the parallel session-30 batch (harness rewrite + board
+geometry paddings 40/20/44 + PracticeFiles exact file set + pond-stop
+proposals gate + FlightDeck queue/publish/slot/pose) — pushed as b70f197.
