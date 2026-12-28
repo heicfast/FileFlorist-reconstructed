@@ -84,16 +84,29 @@ jobs:
     #    accessibility element dumps ("screen understanding")
     # ============================================================
 
+    - name: Build the AX helper for the drive harness (axtool)
+      run: |
+        # The fast Accessibility path of drive_app.sh (full-tree dumps in
+        # milliseconds, label clicks, state polling). Failure is non-fatal:
+        # the harness falls back to AppleScript.
+        swiftc -O -swift-version 5 scripts/licence_sim/axtool.swift -o /tmp/axtool \
+          -framework AppKit -framework ApplicationServices 2>&1 | tail -3 || true
+        ls -la /tmp/axtool || echo "axtool not built"
+
     - name: Grant screen-recording + accessibility to the shell (best effort)
       run: |
         for svc in kTCCServiceScreenCapture kTCCServiceAccessibility; do
-          for client in /bin/bash /usr/bin/osascript; do
+          for client in /bin/bash /usr/bin/osascript /tmp/axtool; do
             sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
               "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier_type, indirect_object_identifier, flags, last_modified)
                VALUES ('$svc','$client',1,2,0,1,0,'UNUSED',0,CAST(strftime('%s','now') AS INTEGER));" \
               || echo "TCC grant failed for $svc/$client (continuing)"
           done
         done || true
+
+    - name: Font probe (which faces the custom font names resolve to on this runner)
+      run: |
+        swift scripts/licence_sim/fontprobe.swift 2>&1 | tee verification-fontprobe.txt || true
 
     - name: Start the local licence server (fake Dodo)
       run: |
@@ -206,6 +219,7 @@ jobs:
           screenshots/
           verification/drive.log
           verification/*-sample.txt
+          verification-fontprobe.txt
         retention-days: 14
         if-no-files-found: warn
 

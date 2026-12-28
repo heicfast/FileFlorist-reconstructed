@@ -96,7 +96,19 @@ struct FolderView: View {
             // $scrollPosition, anchor:) (the scrollPosition_/anchor mangle)
             // plus scrollEdgeEffectStyle — the driven original shows the
             // overlay scrollbar's dark thumb down the right edge at stage-13.
-            ScrollView {
+            // Evidence (board content closure 0x100114d44, run-52295857508
+            // pixels): ScrollView(.vertical, showsIndicators: true) — the
+            // w1=#1/w2=#1 at 0x100114b3c/40 — over a VStack{TopBar, two
+            // optional Notices, BoardView} carrying exactly THREE paddings:
+            // .padding(.horizontal, 40) (Edge.Set.horizontal 0x100115338 +
+            // EdgeInsets._all 40.0 = 0x4044000000000000), .padding(.top, 20)
+            // (Edge.Set.top + fmov 20.0 at 0x100115390), .padding(.bottom, 44)
+            // (0x4046000000000000), then .frame(maxWidth: 1440, alignment:
+            // .center) (0x4096800000000000) and .frame(maxWidth: .infinity)
+            // (0x7ff0000000000000). Measured: the original's eyebrow, headline
+            // and notice all start at x=284 = 244 (sidebar) + 40; ours started
+            // at 268 (a 24pt padding on the header only, the TopBar clipped).
+            ScrollView(.vertical, showsIndicators: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     TopBar(phase: topBarPhase, title: { _ in "" }, folderName: folder.lastPathComponent, action: nil)
                         .ignoresSafeArea(edges: .top)
@@ -104,6 +116,11 @@ struct FolderView: View {
                     notices
                     cards
                 }
+                .padding(.horizontal, 40)
+                .padding(.top, 20)
+                .padding(.bottom, 44)
+                .frame(maxWidth: 1440, alignment: .center)
+                .frame(maxWidth: .infinity)
                 .environment(\.textSize, _model.textSize)
             }
             .scrollPosition($scrollPosition)
@@ -212,7 +229,10 @@ struct FolderView: View {
         let split = title.split(separator: name, maxSplits: 1, omittingEmptySubsequences: false)
         let before = String(split.first ?? "")
         let after = split.count > 1 ? name + String(split.last!) : ""
-        return VStack(spacing: 6) {
+        // Leading alignment: the original's status bullet sits under the
+        // headline's left edge (stage-13 pixels: dot x=287, "Nothing waiting"
+        // x=296); ours was centred under the wide headline (x 575-683).
+        return VStack(alignment: .leading, spacing: 6) {
             if split.count > 1 {
                 MixedTitle(before: before, accent: name,
                            after: String(split.last ?? ""), size: 34,
@@ -245,7 +265,6 @@ struct FolderView: View {
             }
         }
         .padding(.top, 10)
-        .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -325,7 +344,6 @@ struct FolderView: View {
         .padding(13)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Studio.card))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Studio.cardBorder, lineWidth: 1))
-        .padding(.horizontal, 24)
     }
 
     /// The pond: the files float as lily-pad tiles over drawn water, with the
