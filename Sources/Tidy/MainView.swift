@@ -654,15 +654,29 @@ struct Sidebar: View {
     /// 0x1001de780), then the auto-sort switch wrapped in tourStop, then
     /// the trial pill or the naming-state pill.
     private var sidebarFoot: some View {
-        VStack(spacing: 8) {
+        // The foot's rows LEAD: the VLM diff on the stage-08 crops shows the
+        // original's "Add Folder…" left-aligned with the rows above (not
+        // centered), and the mangled frame(minWidth:idealWidth:maxWidth:
+        // alignment:) wrapper carries the leading alignment for the stack.
+        VStack(alignment: .leading, spacing: 8) {
             Button {
                 _model.addFolder()
             } label: {
                 Label("Add Folder…", systemImage: "plus")
+                    .foregroundStyle(Studio.accent)
             }
             .buttonStyle(.borderless)
+            // The auto-sort row rides on its own tan card, inset from the
+            // sidebar's material — sampled #C2BBB5 (light) in the stage-08
+            // original at x≈60 y≈620-680, a rounded rectangle with padding.
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color(light: 0xC2BBB5, dark: 0x39352F))
+                )
             if _model.access == .unlicensed {
                 DemoPill()
             } else if let status = _model.statusPill {
@@ -673,7 +687,16 @@ struct Sidebar: View {
                     // Tidy.AppModel.showSettings(at: String?).
                     _model.showSettings(at: "naming")
                 } label: {
-                    StatusPill(symbol: "character.cursor.ibeam", text: status, tint: nil)
+                    // Evidence (0x1001dec4c-dec74): the symbol is the SHARED
+                    // 18-char cstring 'apple.intelligence' (0x1006c7210, the
+                    // same literal as the defaults key — count word 0x12,
+                    // pointer 0x1006c7210-0x20 immortal per the shared-string
+                    // encoding; the same -0x20/+count pattern decodes
+                    // 'Naming with Apple Intelligence' = 0x1E for the text).
+                    // VLM: the original shows a small gray flower-gear glyph —
+                    // the apple.intelligence SF Symbol — on a PLAIN row (no
+                    // pill capsule, no border).
+                    StatusPill(symbol: "apple.intelligence", text: status, tint: nil)
                 }
                 .buttonStyle(.plain)
                 .help(_model.namingStatusHelp)
@@ -762,6 +785,12 @@ struct StatusPill: View {
     /// at 0x1001e03b8); the .help tooltip and .buttonStyle(.plain) come
     /// from the caller (foot closure mangle: help{StatusPill}.plain).
     var body: some View {
+        // A PLAIN row, not a capsule: the VLM diff on the stage-08 foot crop
+        // shows the original's status as a small gray flower-gear icon + gray
+        // text sitting directly on the sidebar material (no pill background,
+        // no border), left-aligned with the other foot rows. One font on the
+        // whole row (12 × textScale); the .buttonStyle(.plain) comes from the
+        // foot's caller (help{StatusPill}.plain mangle).
         HStack(spacing: 5) {
             Image(systemName: symbol)
             Text(text)
