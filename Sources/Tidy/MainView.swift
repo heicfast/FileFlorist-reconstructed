@@ -99,20 +99,17 @@ struct MainView: View {
                 .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 320)
         } detail: {
             detail
-            .toolbar {
-                chrome
-            }
-            // The window wears the page's name, but the title item itself is
-            // removed from the toolbar. Evidence: the binary's
-            // .navigationTitle + .toolbar(removing: .title) modifier pair
-            // (ToolbarDefaultItemKind mangles); the driven run — the
-            // original's window is TITLED "Downloads" in AX yet draws NO
-            // title strip in the toolbar area, while our plain
-            // .navigationTitle leaked a visible "Downloads" text strip
-            // (VLM stage-08 diff: "RIGHT shows a Downloads title strip at
-            // the top of the content area; LEFT has no such title text").
-            .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
-            .toolbar(removing: .title)
+                .toolbar {
+                    chrome
+                }
+                // The window wears the page's name, but the title item itself
+                // is removed from the toolbar. Evidence: the binary's
+                // .navigationTitle + .toolbar(removing: .title) modifier pair
+                // (ToolbarDefaultItemKind mangles); the driven run — the
+                // original's window is TITLED "Downloads" in AX yet draws NO
+                // title strip in the toolbar area.
+                .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
+                .toolbar(removing: .title)
         }
     }
 

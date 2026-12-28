@@ -1637,3 +1637,69 @@ batch — the pending CI runs (52228879412 on 08ddd14, 52229733604 on 04dff99) w
    argument pack; the region is zeroed (runtime-initialised) — decode the closure shape next.
 3. Remaining deep-dive: GeneralPane/SettingsForm, UpdatesToggle, SakuraBranch draw calls,
    SpendingView↔InsightDetailView page switch (SpendingView's conditional already found).
+
+## Session 26 (Z.ai, 2026-12-28) — tour label byte-decoded, MainView CI timeout fixed, black-screen root cause closed
+
+**Setup:** fresh sandbox — repo re-cloned; Swift 6.4.4 toolchain downloaded to
+/tmp/toolchain-pkg (+ libncurses shim at /tmp/lib); capstone installed for disassembly;
+z-ai VLM on the green run 52178267407's stage stills (downloaded artifacts 18003633328
++ 18003419207).
+
+**1. THE TOUR COUNTER, byte-decoded at last (TourCard label getter 0x10030d900-0x10030db18).**
+Disassembled the body closure: StringInterpolation(literalCapacity: 2, interpolationCount: 2) —
+appendLiteral("Lesson · ") (10-byte small-string, x0=0x506e…4c65 + x1 count 0xAA),
+appendInterpolation(idx) with "%lld" (the 0x6c25/0x646c mov pair), appendLiteral(" of "),
+appendInterpolation(total) "%lld", then String.localized(table:bundle:locale:comment:) at
+0x10030db14. NO table carries a "Lesson · %lld of %lld" key → the fallback pattern
+"Lesson · 1 of 10" is what renders (CapsLabel uppercases to "LESSON · 1 OF 10", the AX
+ground truth). The two interpolations read the model's tourStops via keyPath+
+Observation registrar (0x10030d940/0x10030da4c): index = firstIndex(of:stop)+1, total =
+tourStops.count → 10 on the AI-less runner (lesson(for:) drops intelligence; finish
+counts as the 10th). The old 'Tour · %lld of %lld' format theory is DEAD — that key
+belongs to the ja table for a different string. Also decoded 'End Lesson'
+LocalizedStringKey at 0x10030db80 (ea count 10).
+
+**2. THE START CARD'S Return that never fired** → .keyboardShortcut(.defaultAction)
+(the welcome's Begin uses defaultAction and provably advanced our pages 04→07 on the
+same runner; plain .return never fired from the overlay).
+
+**3. MainView CI timeout (run 52225345049, MainView.swift:39 "unable to type-check
+in reasonable time")** → body decomposed: split/Sheets/Overlays (ViewModifier) + kept
+the parallel session's .toolbar(removing:.title), searchText/windowRequest onChange.
+Tidy typechecks 0 errors with Swift 6.4.4 Linux.
+
+**4. THE BLACK SCREENS 14-22 — root cause was never the render:** the parallel
+session's harness fix: click_button_index's 'every button of w' returned only the
+window's three TRAFFIC LIGHTS — 'clicked button 3 of 3' MINIMIZED the app's only
+window on the runner's bare desktop (the original survived because its window 1 was
+the hidden menu-bar panel). Now enumerates the entire AX contents tree.
+
+**5. VLM diff loop on the green run's stills** (stages 01/05/07/08, both apps):
+- stage-08: the rebuild's giant window-filling brown chain = SakuraBranch stretched to
+  the whole pane → the parallel session's aspect-frame decode (width=min(w*0.44,560),
+  height=w*130/560, .center + flex .topTrailing) merged; the taper const pool
+  0x30→0.12 with sx scaling (their side, kept).
+- hero: brand row + MixedTitle serif headline confirmed present at HEAD (their TopBar
+  decode merged earlier).
+- notice icon: exclamationmark.triangle.fill is BINARY-PROVEN at 0x6c7190 (kept).
+- stage-05/07: GOOD TO KNOW panel exists; the dot row + radio check icons need the
+  next green run's stills to re-measure (the old run's app predated the current
+  welcome fixes).
+
+**6. Merged three waves of parallel-session work** (Viewer.swift full reconstruction,
+InsightDetailView, MenuBarPond, drive-harness fixes) — every merge conflict resolved
+keeping the disassembly-decoded side; Tidy 0 errors after each merge.
+
+**Pushed:** 09045fe + 3632f4f + 94cdbc1 + 9a90214 (HEAD). CI dispatched on the push.
+
+**Next session checklist (in order):**
+1. Check CI on 9a90214 — expect a green build + the harness's new full-tree clicks
+   to walk BOTH apps' tours through all stops (the original's stuck-at-lesson-2 was
+   the same traffic-light bug). The new evidence pack (frontmost log, post-Return
+   13a dump, practice-folder ls) will show whether the rebuilt's Return now creates
+   the practice files and advances.
+2. VLM the new run's stages 13-22 (pond card + practice folder page), then the
+   remaining welcome-page diffs (dots, radio check icons, GOOD TO KNOW overlap).
+3. Continue the 50-target list (PROGRESS.md): GeneralPane/UpdatesToggle bodies,
+   Island const arrays, FileView/PhotoView real bodies, Viewer.swift stubs now
+   largely done by the parallel session.
