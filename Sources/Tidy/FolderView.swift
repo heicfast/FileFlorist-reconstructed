@@ -111,8 +111,16 @@ struct FolderView: View {
         // an empty Group while total == 0 and an empty view's .toolbar
         // never registers — the green run's AX dumps show 2 toolbar buttons
         // where the original has 3 at every stage).
+        // Placement: the original passes ToolbarItemPlacement.automatic
+        // (the .automatic getter at 0x1005f8120 called in the item's
+        // closure #4, 0x100116988) and the driven run shows it grouped WITH
+        // the gear in one leading glass pill (stage-08 pixels: pill x254-323
+        // = gear 263-279 + refresh 299-312). In OUR merge an .automatic item
+        // lands at the trailing edge (x980, run 52271160249) — so we pin it
+        // to the gear's own .primaryAction, which macOS 26 renders adjacent
+        // at the leading edge, restoring the one-pill group.
         .toolbar {
-            ToolbarItem {
+            ToolbarItem(placement: .primaryAction) {
                 let scanning = _model.states[folder]?.scanning ?? false
                 Button {
                     if scanning {

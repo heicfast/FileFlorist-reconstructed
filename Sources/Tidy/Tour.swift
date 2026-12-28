@@ -349,8 +349,13 @@ struct TourCard: View {
         // original card.
         VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 9) {
-            KoiMark(width: 14, swims: !done)
-                .frame(width: 14, height: 14, alignment: .center)
+            // The koi beside the label: width 62 with the outer 66×32 frame —
+            // both byte-decoded from the TourCard body closure (0x10030d808
+            // mov x8,#0x404f…=62.0; the frame init at 0x10030d8c4-8dc passes
+            // 66.0 × 32.0 with .center alignment; swims = !done, the w24
+            // byte at 0x10030d804-814).
+            KoiMark(width: 62, swims: !done)
+                .frame(width: 66, height: 32, alignment: .center)
             CapsLabel(text: label, color: Color(Studio.muted))
             Spacer()
             // Evidence (session 22, stage-08/20 screenshots): the START card
@@ -656,28 +661,98 @@ struct KoiMark: View {
         guard let frame = PondArt.koiFrames(look: .ogon, dark: dark, count: 1).first else {
             return nil
         }
-        cut.set(dark, frame)
-        return frame
+        // The original TRIMS the frame to its ink — decoded from
+        // trimmed(dark:) 0x10031c128: CGImageGetWidth/Height, an
+        // [UInt8] pixel buffer alloc + bzero, CGBitmapContextCreate, the
+        // per-pixel walk (w·h loop, stride 4 — the alpha channel), then
+        // CGImageCreateWithImageInRect cropping to the ink's bounding box.
+        let held = Self.crop(frame) ?? frame
+        cut.set(dark, held)
+        return held
+    }
+
+    /// Crops a CGImage to the bounding box of its non-transparent pixels.
+    private static func crop(_ image: CGImage) -> CGImage? {
+        let w = image.width, h = image.height
+        guard w > 0, h > 0,
+              let ctx = CGContext(data: nil, width: w, height: h,
+                                  bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            return nil
+        }
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let base = ctx.data else { return nil }
+        let px = base.assumingMemoryBound(to: UInt8.self)
+        var minX = w, minY = h, maxX = -1, maxY = -1
+        for y in 0..<h {
+            for x in 0..<w {
+                if px[(y * w + x) * 4 + 3] > 0 {
+                    if x < minX { minX = x }
+                    if x > maxX { maxX = x }
+                    if y < minY { minY = y }
+                    if y > maxY { maxY = y }
+                }
+            }
+        }
+        guard maxX >= minX, maxY >= minY else { return nil }
+        return image.cropping(to: CGRect(x: minX, y: minY,
+                                         width: maxX - minX + 1, height: maxY - minY + 1))
     }
 
     var body: some View {
+        // The full modifier stack, byte-decoded from the outlined body
+        // 0x100317e64 (session 28) — the witness at 0x10031c7a8 reads:
+        //   ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<
+        //     ModifiedContent<ModifiedContent<Image, _AspectRatioLayout>,
+        //     _FrameLayout>, _ShadowEffect>, _ShadowEffect>,
+        //     _RotationEffect>, _OffsetEffect>, _AppearanceActionModifier>
+        // Constants (mov/movk/fmov decodes at the noted addresses):
+        //   • Image(decorative: koi, scale: 1, orientation: .up)
+        //     (0x100318060 fmov d0,#1.0; w1=#0=up)
+        //   • .resizable(capInsets: .zero, mode: .stretch) + .interpolation(.high)
+        //     (GOT 0x1007555b8 Image.Interpolation.high)
+        //   • .aspectRatio(1, contentMode: .fit) then
+        //     .frame(width: self.width, height: nil, alignment: .center)
+        //     (_FrameLayout.init at 0x10031814c: w1=0 width-some, w3=1
+        //     height-NIL — the height is unconstrained; the caller passes
+        //     width 62 and frames the whole mark 66×32)
+        //   • TWO shadows: (color .black.opacity(0.22), radius 0.6, x 0.0,
+        //     y 0.4) — the {0.6, 0.0, 0.4} triple at 0x1003183b8-3ec — and a
+        //     second radius 1.5 layer (0x3ff8…=1.5 at 0x100318560).
+        //   • .rotationEffect(.degrees(bob ? -9 : -4), anchor: .center) —
+        //     radians -0.15707963/-0.06981317 at 0x10031847c-4a4 (9°/4°),
+        //     UnitPoint.center at 0x1003184a8.
+        //   • .offset(x: 0, y: bob ? -1.5 : 1.5) — xzr + fmov ±1.5 at
+        //     0x1003185dc-5e4.
+        //   • .onAppear { withAnimation(.easeInOut(duration: 1.9)
+        //     .repeatForever(autoreverses: true)) { bob flips } } — the
+        //     1.9-duration decode at 0x1003189dc (easeInOut) +
+        //     repeatForever(autoreverses: 0x1005f8fc0) + LazyState setter.
         Group {
             if let koi = Self.trimmed(dark: _scheme == .dark) {
-                Image(decorative: koi, scale: 1)
+                Image(decorative: koi, scale: 1, orientation: .up)
                     .resizable()
+                    .interpolation(.high)
                     .aspectRatio(1, contentMode: .fit)
+                    .frame(width: width, alignment: .center)
+                    .shadow(color: Color.black.opacity(0.22), radius: 0.6, x: 0.0, y: 0.4)
+                    .shadow(color: Color.black.opacity(0.22), radius: 1.5, x: 0.0, y: 1.5)
+                    .rotationEffect(.degrees(__bob ? -9 : -4), anchor: .center)
+                    .offset(x: 0, y: __bob ? -1.5 : 1.5)
             } else {
-                Circle().fill(Color(Studio.accent).opacity(0.35))
+                // The no-image fallback: a plain filled circle in the koi's
+                // body brown — Color(sRGBRed: 0.45, green: 0.33, blue: 0.2,
+                // opacity: 1) at 0x1003182b8-2ec — with its own softer shadow
+                // (opacity 0.14 at 0x100318344).
+                Circle()
+                    .fill(Color(.sRGB, red: 0.45, green: 0.33, blue: 0.2, opacity: 1))
+                    .shadow(color: Color.black.opacity(0.14), radius: 1.5, x: 0.0, y: 1.5)
             }
         }
-        .frame(width: width, height: width, alignment: .center)
-        .shadow(color: Color.black.opacity(0.22), radius: 1.5, x: 0, y: 1.5)
-        .rotationEffect(.degrees(swims && !_reduceMotion && !_animationsOff ? (__bob ? 5 : -5) : 0))
-        .offset(x: swims && !_reduceMotion && !_animationsOff ? (__bob ? 1.5 : -1.5) : 0,
-                y: swims && !_reduceMotion && !_animationsOff ? (__bob ? -1.5 : 1.5) : 0)
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
-                __bob = true
+            withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true)) {
+                __bob.toggle()
             }
         }
     }

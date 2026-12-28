@@ -152,8 +152,11 @@ struct StudioCanvas: View {
                            center: UnitPoint(x: 0.9, y: 0.9),
                            startRadius: 10,
                            endRadius: 448)
-            WashiGrain()
+            // The layer order per the paper getter's mangle (0x10069978e):
+            // ZStack<TupleView<(LinearGradient, RadialGradient, Seigaiha,
+            // WashiGrain)> — Seigaiha sits UNDER the grain.
             Seigaiha()
+            WashiGrain()
         }
     }
 }
@@ -179,14 +182,18 @@ struct MixedTitle: View, Equatable {
         // is ONE AXStaticText ("A few permissions", "Which folders need
         // care?") — Text concatenation (Text + Text), not an HStack of
         // Texts (which AX reports as separate elements).
-        Text(before)
+        // The parenthesization is load-bearing: without it Swift's postfix
+        // precedence attaches the .font to the LAST Text run only, and the
+        // before/accent runs render in the default body font (the green
+        // run's stage-08 bug: "Your Downloads" small sans over "folder is
+        // in order" serif, where the original shows one 34pt serif line —
+        // pixel bands 2×8px + 1×19px vs the original's single 28px line).
+        (Text(before)
             .foregroundStyle(Studio.ink)
         + Text(accent)
             .foregroundStyle(Studio.serif)
         + Text(after)
-            .foregroundStyle(Studio.ink)
-        // The shared font applies via the concatenation's parent (the
-        // composed Text keeps one run).
+            .foregroundStyle(Studio.ink))
         .font(.custom("HiraMinProN-W6", fixedSize: size * Studio.textScale))
     }
 }

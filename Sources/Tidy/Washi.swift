@@ -432,72 +432,109 @@ struct Seigaiha: View {
 
     /// The cached day tile (evidence: static var day: CGImageRef?).
     static var day: CGImage?
+
     /// The cached night tile (evidence: static var night: CGImageRef?).
     static var night: CGImage?
 
     /// Draws one 104×52 tile of the wave pattern in the given ring color.
-    /// Evidence: static func tile(ring: CGColorRef) -> CGImageRef?
-    /// (specialised @0x1003443e4) — 104×52 8bpp bitmap, base circles r=26 on
-    /// the 26px staggered grid, inner rings r 37.44 / 14.56 / 3.12.
+    /// Full decode, session 28 (tile(ring:) @0x1003443e4):
+    ///   • CGBitmapContextCreate(data: nil, width: 0x68 = 104, height:
+    ///     0x34 = 52, bitsPerComponent: 8, bytesPerRow: 0 — system-computed,
+    ///     space: sRGB, bitmapInfo: 1 = premultipliedLast). Our old copy
+    ///     passed bytesPerRow: 104, which makes the RGBA context creation
+    ///     FAIL, so nothing ever rendered (green run 52271160249: pattern
+    ///     std 0.45 vs the original's 1.94 — the arcs invisible).
+    ///   • CGContextSetStrokeColorWithColor(ring) + setLineWidth(1.6)
+    ///     (0x3FF999… at 0x10034446c).
+    ///   • Per fan: SetBlendMode(.clear) + FillEllipseInRect(box) — the
+    ///     cleared disc r 52 — then SetBlendMode(.normal) and four
+    ///     StrokeEllipseInRect calls on CGRectInset(box, inset) with the
+    ///     INSETS 3.12 / 14.56 / 26 / 37.44 (d9/d10/literal/d11 at
+    ///     0x1003444c8-500), i.e. the concentric RING RADII 48.88 / 37.44 /
+    ///     26 / 14.56 — evenly spaced 11.44 apart.
+    ///   • The fan grid: the loop walks the four indices [-2, -1, 0, 1]
+    ///     (the [4, -2, -1, 0] pack from __const 0x100617140 + count 4);
+    ///     even rows' fans at x = idx·26, odd rows' at x = 52 (fcsel at
+    ///     0x100344520), y = idx·26 − 52, the whole box one 104px tile left
+    ///     — which modulo the 104×52 tile is fans at (0,0), (52,0) on the
+    ///     bottom edge and (52,26) in the middle row.
+    ///   • The ring colors (CGColorCreateSRGB at 0x10033f5ac / 0x10033f618):
+    ///     DAY (0.6, 0.42, 0.2, 1) — warm brown; NIGHT (0.9, 0.76, 0.5, 1).
     static func tile(ring: CGColor) -> CGImage? {
-        let width = 104, height = 52
-        let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-        guard let context = CGContext(data: nil, width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: width,
-                                      space: space,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        let box = 104.0
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        guard let context = CGContext(data: nil, width: 104, height: 52,
+                                       bitsPerComponent: 8, bytesPerRow: 0,
+                                       space: space,
+                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return nil }
-        let paper = CGColor(srgbRed: 0.949, green: 0.922, blue: 0.878, alpha: 1)
-        context.setFillColor(paper)
-        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        // Base circles on a 26px staggered grid; the draw order is the
-        // disassembly's — r 26 (ring), 3.12 (paper), 14.56 (ring),
-        // 37.44 (paper, clipped to the tile) — so each scale reads as a
-        // paper circle with one ring-colored band and a paper center.
-        let radii: [CGFloat] = [26, 3.12, 14.56, 37.44]
-        for column in stride(from: -1, through: 2, by: 1) {
-            for row in stride(from: -1, through: 3, by: 1) {
-                let x = CGFloat(column) * 26.0 + (row.isMultiple(of: 2) ? 0 : 26.0) - 52
-                let y = CGFloat(row) * 26.0 - 52
-                for (index, radius) in radii.enumerated() {
-                    context.setFillColor(index.isMultiple(of: 2) ? ring : paper)
-                    let rect = CGRect(x: x - radius, y: y - radius,
-                                      width: radius * 2, height: radius * 2)
-                    context.fillEllipse(in: rect)
-                }
+        context.setStrokeColor(ring)
+        context.setLineWidth(1.6)
+        // The fan centres on the staggered grid (one 104px box left of the
+        // loop's centres — the tile wraps them back in): bottom edge (y 0)
+        // at x 0 and 52, middle row (y 26) at x 52.
+        let centres: [(CGFloat, CGFloat)] = [(0, 0), (52, 0), (52, 26)]
+        for (x, y) in centres {
+            let boxRect = CGRect(x: x - box / 2, y: y - box / 2, width: box, height: box)
+            // The clear disc that wipes each fan's background.
+            context.setBlendMode(.clear)
+            context.fillEllipse(in: boxRect)
+            // The four concentric rings, stroked via CGRectInset of the
+            // box (insets 37.44 / 26 / 14.56 / 3.12 → radii 14.56 / 26 /
+            // 37.44 / 48.88, evenly spaced 11.44 apart).
+            context.setBlendMode(.normal)
+            for inset in [37.44, 26.0, 14.56, 3.12] {
+                context.strokeEllipse(in: boxRect.insetBy(dx: inset, dy: inset))
             }
         }
         return context.makeImage()
     }
 
     var body: some View {
-        Canvas { context, size in
-            // Full contrast: the original's clean-paper region (stage-13,
-            // x 780-1010 y 620-700) samples arcs #ECE3D5 on paper #F2EBE0
-            // (std 3.16 — measured against our old 0.5-opacity wash-out's
-            // 0.75), so the tile paints at full strength, no opacity cut.
-            let ring = _colorScheme == .dark
-                ? CGColor(srgbRed: 0.176, green: 0.165, blue: 0.145, alpha: 1)
-                : CGColor(srgbRed: 0.925, green: 0.890, blue: 0.836, alpha: 1)
-            let image: CGImage?
-            if _colorScheme == .dark {
-                if let cached = Seigaiha.night { image = cached }
-                else { image = Seigaiha.tile(ring: ring); Seigaiha.night = image }
-            } else {
-                if let cached = Seigaiha.day { image = cached }
-                else { image = Seigaiha.tile(ring: ring); Seigaiha.day = image }
-            }
-            guard let tileImage = image else { return }
-            let tile = CGSize(width: tileImage.width, height: tileImage.height)
-            for y in stride(from: 0.0, to: size.height, by: tile.height) {
-                for x in stride(from: 0.0, to: size.width, by: tile.width) {
-                    context.draw(Image(decorative: tileImage, scale: 1),
-                                 in: CGRect(origin: CGPoint(x: x, y: y), size: tile))
-                }
-            }
+        // Full decode, session 28 — Seigaiha.body @0x10033f67c; the witness
+        // at 0x1003442d4 gives the exact modifier stack:
+        //   ModifiedContent<ModifiedContent<ModifiedContent<Image,
+        //   _OpacityEffect>, _MaskEffect<LinearGradient>>,
+        //   _AllowsHitTestingModifier>
+        //   • Image(decorative: tile, scale: 2, orientation: .up) — fmov
+        //     d0,#2.0 + w1=#0 at 0x10033f7f0-7f8, so the 104×52 bitmap tiles
+        //     at 52×26 points (the ~26px arc spacing the driven run
+        //     measures).
+        //   • .resizable(resizingMode: .tile) (GOT 0x1007555a0).
+        //   • .opacity(0.11 day / 0.07 night) — the fcsel d12 at
+        //     0x10033f8a0-8cc (0x3FBC… = 0.11, 0x3FB1… = 0.07).
+        //   • .mask(LinearGradient(stops: [.init(color: .clear, location:
+        //     0.62), .init(color: .black, location: 1.0)], .top, .bottom)) —
+        //     Gradient(stops:) at 0x1005f8eac with the two stops (0.62 at
+        //     0x10033f918, 1.0 at 0x10033f92c) + UnitPoint.top/.bottom: the
+        //     pattern fades in over the lower 38% of the window (the driven
+        //     run measures arcs only below y≈476 = 62% of 768).
+        //   • .allowsHitTesting(false).
+        let ring = _colorScheme == .dark
+            ? CGColor(srgbRed: 0.9, green: 0.76, blue: 0.5, alpha: 1)
+            : CGColor(srgbRed: 0.6, green: 0.42, blue: 0.2, alpha: 1)
+        let image: CGImage?
+        if _colorScheme == .dark {
+            if let cached = Seigaiha.night { image = cached }
+            else { image = Seigaiha.tile(ring: ring); Seigaiha.night = image }
+        } else {
+            if let cached = Seigaiha.day { image = cached }
+            else { image = Seigaiha.tile(ring: ring); Seigaiha.day = image }
         }
+        guard let tileImage = image else { return AnyView(EmptyView()) }
+        return AnyView(
+            Image(decorative: tileImage, scale: 2, orientation: .up)
+                .resizable(resizingMode: .tile)
+                .opacity(_colorScheme == .dark ? 0.07 : 0.11)
+                .mask(LinearGradient(stops: [
+                    .init(color: .clear, location: 0.62),
+                    .init(color: .black, location: 1.0)
+                ], startPoint: .top, endPoint: .bottom))
+                .allowsHitTesting(false)
+        )
     }
 }
+
 
 /// The grain of the washi paper itself.
 struct WashiGrain: View {

@@ -61,6 +61,30 @@ for item in AppIcon.icns Assets.car Confidence.mlmodelc ConfidenceRules.mlmodelc
             de.lproj en.lproj es.lproj hi.lproj ja.lproj; do
     cp -R "$REPO/Resources/$item" "$CONT/Resources/"
 done
+# The outer signature manifest the original ships at Contents/CodeResources
+# (a 1.8KB file — the pre-signature stub, distinct from
+# Contents/_CodeSignature/CodeResources the ad-hoc re-sign writes).
+cp "$REPO/Resources/CodeResources" "$CONT/CodeResources"
+
+# --- Sparkle's ar/da localizations (byte-parity, run-audit fix) ---
+# The original DMG's Sparkle carries ar.lproj + da.lproj Sparkle.strings that
+# the Linux pytsk3 extraction cannot read (damaged catalog records — hfs_
+# dir_open_meta nodesize errors on exactly these two dirs). On macOS, mount
+# the original DMG and copy the two lprojs across; skip elsewhere.
+if command -v hdiutil >/dev/null 2>&1 && [ -f "$REPO/upload/FileFlorist-1.0.0.dmg" ]; then
+    mkdir -p /tmp/ffparitymnt
+    if hdiutil attach "$REPO/upload/FileFlorist-1.0.0.dmg" -noverify -readonly -nobrowse \
+        -mountpoint /tmp/ffparitymnt >/dev/null 2>&1; then
+        ORIG_SPARKLE="/tmp/ffparitymnt/File Florist.app/Contents/Frameworks/Sparkle.framework/Versions/B/Resources"
+        for lproj in ar.lproj da.lproj; do
+            if [ -d "$ORIG_SPARKLE/$lproj" ]; then
+                cp -R "$ORIG_SPARKLE/$lproj" "$FRAMEWORK/Versions/B/Resources/"
+                echo "Sparkle: $lproj copied from the original (byte-parity)"
+            fi
+        done
+        hdiutil detach /tmp/ffparitymnt -force -quiet >/dev/null 2>&1 || true
+    fi
+fi
 
 echo "Assembled: $APP"
 du -sh "$APP"
