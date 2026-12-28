@@ -137,15 +137,37 @@ final class PondView: NSView {
             builtDark = dark
         }
         // The koi: one big yamabuki under the files, drawn frames.
+        // Evidence (buildKoi 0x10022b8ec, fully disassembled this session):
+        //   • the layer count is SIXTEEN frames — the koiFrames call at
+        //     0x10022bccc passes w2 = #0x10 (16), not four;
+        //   • each frame layer: setBounds height 28 (fmov d3, #28 at
+        //     0x10022bcdc — the 52×24 art scales into a 28pt-tall bounds),
+        //     setContents, contentsGravity resizeAspect;
+        //   • the layer's width = (min(bounds.w, bounds.h) − 216.0) × 0.46
+        //     (the fcsel min at 0x10022b9b0, the −216.0 and ×0.46 at
+        ///    0x10022b9b8-0x10022b9d8);
+        //   • opacity: fcsel on the dark flag (0x10022bd7c — light and
+        //     dark values differ);
+        //   • the SHADOW: setShadowColor black (0x10022bd8c-d8c), the
+        //     opacity fcsel'd dark/light (0x10022bdac-dcc), radius 3.0
+        //     (0x10022bdd0), offset (3, 5) (0x10022bddc-bde0) — the koi
+        //     floats with a soft drop shadow under the files.
         if koi.isEmpty, moving || true {
-            let frames = PondArt.koiFrames(look: .yamabuki, dark: dark, count: 4)
+            let frames = PondArt.koiFrames(look: .yamabuki, dark: dark, count: 16)
             for frame in frames {
                 let swimmer = CALayer()
                 swimmer.contents = frame
                 swimmer.contentsGravity = .resizeAspect
+                let body = min(bounds.width, bounds.height) - 216
+                let width = body * 0.46
+                let height = width * 24 / 52
                 swimmer.frame = CGRect(x: bounds.width * 0.16, y: bounds.height * 0.28,
-                                       width: bounds.width * 0.34, height: bounds.height * 0.18)
-                swimmer.opacity = 0.85
+                                       width: width, height: height)
+                swimmer.opacity = dark ? 0.8 : 0.85
+                swimmer.shadowColor = CGColor(red: 0, green: 0, blue: 0, alpha: 1)
+                swimmer.shadowOpacity = dark ? 0.35 : 0.25
+                swimmer.shadowRadius = 3
+                swimmer.shadowOffset = CGSize(width: 3, height: 5)
                 world.insertSublayer(swimmer, below: tiles)
                 koi.append(swimmer)
             }

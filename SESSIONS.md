@@ -2266,3 +2266,43 @@ horizontal) ahead of Today — matching the original's band positions. Typecheck
 0 errors. Merged the parallel session-30 batch (harness rewrite + board
 geometry paddings 40/20/44 + PracticeFiles exact file set + pond-stop
 proposals gate + FlightDeck queue/publish/slot/pose) — pushed as b70f197.
+
+## Session 31 (continued) — buildKoi + causticTile decoded; Bloom 108; sidebar Insights row
+
+**The pond's koi (buildKoi 0x10022b8ec, fully disassembled):**
+  • SIXTEEN frames, not four — the koiFrames call passes w2 = #0x10 at
+    0x10022bccc;
+  • each frame layer's bounds height is 28 (fmov d3, #28 at 0x10022bcdc),
+    contents resizeAspect;
+  • the layer's width = (min(bounds.w, bounds.h) − 216.0) × 0.46 (the
+    fcsel min at 0x10022b9b0, −216.0 at 0x10022b9b8, ×0.46 at
+    0x10022b9d8);
+  • a DROP SHADOW on each frame: shadowColor black, opacity fcsel'd
+    dark/light (0x10022bd7c/bdcc), radius 3.0 (0x10022bdd0), offset (3,5)
+    (0x10022bddc-e0) — the koi floats with the soft shadow the original's
+    driven run clearly shows under the files.
+
+**The caustics (causticTile 0x100232c34, constants fully decoded):** the
+RNG is PCG (state × 0x5851F42D4C957F2D + 0x14057B7EF767814F — the madd
+chain at 0x100232c84-cd4), seeded with 18 draws (w24 = 0x12) each mapped to
+[0,1) by (state >> 11) × 2⁻⁵³; the field sums three sine families at 10π /
+2π / 8π (31.4159…/6.2832…/25.1327… at 0x100232d84/d98/dc0), amplitude
+0.045, skew −0.026, threshold 2.203; the tile is 224×224 (the 224/255/256
+constants at 0x100232d70/e04-e10; 150.0 at 0x100233228). Rebuilt as the
+seeded interference sweep at a brighter visible alpha.
+
+**The welcome's Bloom: 108, not 96** — decoded at 0x100347298 (mov/movk =
+108.0 stored as Bloom's first field with open = 1 at 0x1003472a8); the
+original's flower measures 164px petal span = 108 × the 0.9 ratio, while
+our 96-based one measured 191px. The licence card widened to .infinity
+(the original's measures x203-820 = 617px vs our 520-capped 553px).
+
+**The sidebar's first Activity row: "Insights"** — extracted letter-cluster-
+by-cluster from the band bitmap (I-n-s-i-g-h-t-s, 8 clusters) and matched to
+the cstring at 0x6c8738; the earlier "Answers" reading was wrong ('Answers'
+exists nowhere in the binary). Activity now carries four rows: Insights /
+Today / History / Clean Up, matching the original's y283/319/352/384 band
+positions exactly.
+
+State: all merged with the parallel sessions' board-padding and harness
+work; HEAD 723e920. Two CI runs pending (the pool claimed one).
