@@ -99,8 +99,10 @@ struct MainView: View {
                 .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 320)
         } detail: {
             detail
+
                 .toolbar {
                     chrome
+
                 }
                 // The window wears the page's name, but the title item itself
                 // is removed from the toolbar. Evidence: the binary's
@@ -108,7 +110,12 @@ struct MainView: View {
                 // (ToolbarDefaultItemKind mangles); the driven run — the
                 // original's window is TITLED "Downloads" in AX yet draws NO
                 // title strip in the toolbar area.
-                .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
+                // The title ALWAYS follows the sidebar — the welcome
+                // stages 01-07 show "History – Every change File Florist
+                // made. Undo puts files back where they were." (AX ground
+                // truth; the sidebar default is .history), NOT "File
+                // Florist".
+                .navigationTitle(pageTitle)
                 .toolbar(removing: .title)
         }
     }
@@ -692,8 +699,13 @@ struct Sidebar: View {
                     // 'Naming with Apple Intelligence' = 0x1E for the text).
                     // VLM: the original shows a small gray flower-gear glyph —
                     // the apple.intelligence SF Symbol — on a PLAIN row (no
-                    // pill capsule, no border).
-                    StatusPill(symbol: "apple.intelligence", text: status, tint: nil)
+                    // pill capsule, no border). The tint is CONDITIONAL: the
+                    // construction's csel at 0x1001dec2c-0x1001deca0 picks a
+                    // colour (bl 0x1005f8b28 = the accent) when the model's
+                    // ready byte is 1, 0 (nil) otherwise — gray on this
+                    // runner (aiStatus .notSupported), accent once AI is on.
+                    StatusPill(symbol: "apple.intelligence", text: status,
+                               tint: _model.aiStatus == .ready ? Color(Studio.accent) : nil)
                 }
                 .buttonStyle(.plain)
                 .help(_model.namingStatusHelp)
@@ -782,6 +794,7 @@ struct StatusPill: View {
     /// at 0x1001e03b8); the .help tooltip and .buttonStyle(.plain) come
     /// from the caller (foot closure mangle: help{StatusPill}.plain).
     var body: some View {
+
         // A PLAIN row, not a capsule: the VLM diff on the stage-08 foot crop
         // shows the original's status as a small gray flower-gear icon + gray
         // text sitting directly on the sidebar material (no pill background,
@@ -795,6 +808,7 @@ struct StatusPill: View {
         }
         .font(.system(size: 12 * Studio.textScale))
         .foregroundStyle(tint ?? Studio.muted)
+
     }
 }
 
@@ -849,6 +863,8 @@ struct AutoSortSwitch: View {
             .controlSize(.mini)
             .toggleStyle(.switch)
         }
+        // (The tan inset card is applied by the sidebar foot's call site —
+        // not here, to avoid doubling it.)
         .help(isOn
               ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
               : "Off. New files wait in their folder until you sort them.")
