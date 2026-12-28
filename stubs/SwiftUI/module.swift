@@ -1323,6 +1323,7 @@ public struct NamedCoordinateSpace: Hashable, Sendable {
     public init(_ name: String) {}
 }
 public struct ScrollPosition: Hashable, Sendable {
+    public init() {}
     public init(id: (some Hashable)? = nil) {}
     public init(point: CGPoint) {}
     public var point: CGPoint? { fatalError() }
@@ -1676,4 +1677,11 @@ public protocol ListStyle {}
 public struct SidebarListStyle: ListStyle { public init() {} }
 extension ListStyle where Self == SidebarListStyle {
     public static var sidebar: SidebarListStyle { SidebarListStyle() }
+}
+
+// MARK: - Scroll edge effect (macOS 26)
+public enum ScrollEdgeEffectStyle { case automatic, hard }
+public struct ScrollEdgeEffect: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue } }
+extension View {
+    public func scrollEdgeEffectStyle(_ style: ScrollEdgeEffectStyle, for edges: ScrollEdgeEffect) -> some View { self }
 }

@@ -23,7 +23,13 @@ struct CheckSheet: View {
 struct FolderView: View {
     let folder: URL
     @Environment(AppModel.self) private var _model
-    @State private var scrollPosition: Int?
+    /// The board's scroll anchor. Evidence: the private State `scrollPosition`
+    /// (fieldmd 3174B0A1…) feeds .scrollPosition(_:anchor:) on the board's
+    /// ScrollView — the original's folder page scrolls as one column (the
+    /// driven stage-13 window shows the overlay scrollbar's thumb nearly
+    /// the full height along the right edge), typed as ScrollPosition per
+    /// the modifier's Binding<ScrollPosition> in the body mangle.
+    @State private var scrollPosition = ScrollPosition()
 
     /// Evidence: body 0x1001117bc = TupleView<(StudioCanvas, ….ignoresSafeArea,
     /// ….ignoresSafeArea, GeometryReader{….environment(…)}, FlightLayer,
@@ -82,14 +88,23 @@ struct FolderView: View {
         // original pins them: eyebrow y≈60, serif title y≈90-130, notice
         // banner y≈190-230 — stage-08 pixel ground truth).
         GeometryReader { _ in
-            VStack(alignment: .leading, spacing: 0) {
-                TopBar(phase: topBarPhase, title: { _ in "" }, folderName: folder.lastPathComponent, action: nil)
-                    .ignoresSafeArea(edges: .top)
-                header
-                notices
-                cards
+            // The whole column scrolls as one board: the original's body tree
+            // wraps this VStack in a ScrollView carrying .scrollPosition(
+            // $scrollPosition, anchor:) (the scrollPosition_/anchor mangle)
+            // plus scrollEdgeEffectStyle — the driven original shows the
+            // overlay scrollbar's dark thumb down the right edge at stage-13.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    TopBar(phase: topBarPhase, title: { _ in "" }, folderName: folder.lastPathComponent, action: nil)
+                        .ignoresSafeArea(edges: .top)
+                    header
+                    notices
+                    cards
+                }
+                .environment(\.textSize, _model.textSize)
             }
-            .environment(\.textSize, _model.textSize)
+            .scrollPosition($scrollPosition)
+            .scrollEdgeEffectStyle(.automatic, for: .top)
         }
         // The folder page's own toolbar item — the read toggle — rides on
         // the always-present board reader (NOT on the footer: the footer is
