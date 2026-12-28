@@ -2306,3 +2306,109 @@ positions exactly.
 
 State: all merged with the parallel sessions' board-padding and harness
 work; HEAD 723e920. Two CI runs pending (the pool claimed one).
+
+## Session 32 (Z.ai, 2026-12-29) — FolderView rebuilt from its 19 private types; the lesson card re-decoded (koi, copy, chrome)
+
+**Tooling.** `work/ff.py` (binary evidence over the original Mach-O: `sym`,
+`dis`, `tree`, `stubs`, `str`, `near`, `cstr`, `got`, `xrefs`; chained-fixup
+bind/rebase decoding, GOT-stub resolution, `___swift_instantiateConcreteType
+FromMangledNameV2` x1 → `__swift5_typeref` expansion with 0x01/0x02 symbolic
+refs resolved through context descriptors and a private-discriminator map).
+`work/nums.py <addr> [size]` (constants + layout calls), `work/seq.py`
+<substring> (function + suspend/resume parts), `work/pair.py <stage-suffix>
+x0 y0 x1 y1 [zoom] [out]` (side-by-side crop), `work/diffgrid.py`,
+`work/ink.py`. Note: `pair.py` takes the full stage suffix (e.g.
+`13-tour-pond`). The demangler cannot expand typeref chains once their
+symbolic refs are replaced — read those types from the *symbol* names
+(`closure #N () -> TupleView<…>`), which demangle cleanly.
+
+**Register conventions calibrated this session** (needed to read layout
+inits): `_FrameLayout.init` takes x0 = width bits, w1 = width-nil, x2 =
+height bits, w3 = height-nil, x4/x5 = alignment tags (d0/d1 values);
+calibrated on the known `frame(width: 66, height: 32)` at 0x10030d8c4.
+Double constants MUST be converted with `struct.unpack` — two hand
+conversions in the old Tour.swift notes were wrong (0x4080E0… = 540,
+0x407B80… = 440).
+
+**FolderView.swift — full rewrite (b10426e).** The original's folder page is
+19 private types (BoardView, FolderCard, GroupPanel, KeepsakeButton,
+LatelyRow, Notice, PondWater, PressableCardStyle, ProposalRow, SectionLabel,
+SortedBar, SortedRow, SphereStage, StageLabel, StatusLine, Stillness,
+TileButton, TilePeek, TopBar); our `CardView` does not exist in the binary.
+Decoded: `@Entry pondSize = 340`; board width 1440; paddings 40/20/44;
+`pondHeight = min(max((h − 300) × 0.62, 340), 480)`; BoardView's narrow
+threshold 736.015625, pond `min(max(width × 0.3, 304.375), 400)`, side
+columns `(width − pond − 80) / 2`; the notice's `Notice` chrome (13pt
+padding, 16pt continuous radius, `cardBorder` 1pt); TopBar's phases;
+`MixedTitle(before:accent:after:size: 34, localizesAccent: true)`.
+`Hanko.size` retyped to CGFloat (fieldmd). Stubs added to
+`stubs/SwiftUI/module.swift` (ScrollEdgeEffectStyle.soft, NamedCoordinateSpace,
+ControlActiveState, KeyEquivalent keys, Text.textCase, focusEffectDisabled,
+toolbarBackgroundVisibility).
+
+**MixedTitle.body (0x1002d7c1c):** the accent run is
+`Font.custom("HiraMinProN-W3", fixedSize: size)`; before/after runs are
+W6 — every run sizes at `size` with no textScale.
+
+**Tour card chrome (TourOverlay.card 0x100313394):** RoundedRectangle(22,
+continuous), fill `Studio.canvasTop` (the driven original measures
+(246,242,234) = F6F2EA; this is also why our "Back"/"Skip" pills looked
+outlined — a `Studio.card` fill is invisible on a `Studio.card` card),
+shadow black.opacity(0.2) radius 30 y 12, strokeBorder cardBorder 1.
+Call sites: bottom card `card(stop, width: 440, padding: 18)` (0x100313b38;
+measures 440×211 incl. border at x 292–731, y 472–684, centred on the
+WINDOW centre x=512), finish card `width: 540, padding: 24` (0x10031317c).
+
+**KoiMark.body (0x100317e64) — four corrections to the session-28 decode:**
+`Image(decorative:scale: 1).resizable().interpolation(.high)
+.aspectRatio(contentMode: .fit).frame(width: width, alignment: .center)`
+(the ratio is NIL — stores xzr + halfword 1 at +0x5e0/e8 — the old
+`aspectRatio(1)` squashed the 52×24 koi into the square blob the stills
+showed); shadow 1 `black.opacity(dark ? 0 : 0.22)` r0.6 y0.4; shadow 2 the
+WARM `Color(.sRGB, 0.45, 0.33, 0.2).opacity(dark ? 0 : 0.14)` r3 y1.5 (not
+black 0.22 — the 0.14 colour was wrongly read as a `Circle()` fallback;
+the nil branch at 0x1003188b4 is `storeEnumTagSinglePayload` = Optional
+nil, so there is no fallback view); `rotationEffect(__bob ? −9° : −4°)`,
+`offset(y: __bob ? −1.5 : 1.5)`; `onAppear` guarded by `swims &&
+!reduceMotion && !animationsOff` (closure 0x10031890c), duration 0.9 (not
+1.9), `__bob = true` (not toggle), `accessibilityHidden(true)`.
+
+**TourCard.body (0x10030c090) — corrections:** the title is a bare
+`Text(stop.title).font(custom W6, finish ? 22 : 18).foregroundStyle(ink)` —
+no lineSpacing / textScale / frame / fixedSize (the body's TupleView lists
+`SwiftUI.Text` as element 2). The step copy is ONE Text whose string is
+chosen first (`autoSort && automatic` → "It's on, as you chose…"
+0x1006ce1b0) then `.localized`, `Font.system(size: 13)`, fixedSize. The
+closure receives `stop | done<<8` in x0, so the gate `w & 0x100` is the
+`done` flag: `.intelligence` + `!done` + `aiStatus == .preparing` →
+"It’s on, and its model is downloading…" (0x1006ce0d0, typographic
+apostrophes) at 12.5 medium; `.finder` + `!done` → FinderSteps with
+`padding(.top, 2)` (not 12); `.finish` + `access == .unlicensed` → "Ready
+for your own folders? …" (0x1006ce130) at 13 medium — this line belongs to
+the FINISH card, not the start card. Task row: HStack(center, 8), 12.5
+semibold, `padding(.top, 2)`, `animation(_, value: done)`. Buttons row:
+`padding(.top, 6)`.
+
+**Original still facts (run 52295857508, stage 13):** a LEGACY always-visible
+scrollbar occupies ~18px on the right (content x 285–966 with 40pt padding
+→ the ScrollView spans 245–1006); its thumb (y 85–570 of a 85–700 track)
+implies page content ≈ 1.27× the viewport at 1024×768, so the original's
+folder page SCROLLS there while ours fit (no scroller in the rebuilt still).
+The pond bloom stays visible with "Nothing waiting" (practice folder in
+order) — the stage is unconditional. Headline ink y 134–160, notice y
+218–262, bloom centre ≈ (628, 445).
+
+**Open:** the practice folder's pond is empty at the pond stop in the
+original although the ten files were just made ("Nothing waiting", "0 of
+10" tile counter in the rebuilt): `startPractice` → `scan(folder, onlyNew:
+false, changed: nil)` → `read` (0x10001ddf4) reads `tidiedFiles` and
+filters — needs a dedicated decode. The stage-13 rebuilt still predates the
+FolderView rewrite (it shows 20pt padding, no pond, the square koi and stop
+"3 of 10"); all comparisons above are against the original only. CI runs
+after 52295857508 were cancelled by the macos-26 runner pool (both
+"failures" are job cancellations, not build errors). `StudioCard` in the
+original is a `ViewModifier { radius, highlighted }` (0x1002d8698), not a
+container with padding(18) — 15 call sites still to convert.
+
+Commits: b10426e (FolderView), c1054c5, 9e7af74 (merge), 9dab250 (MixedTitle
+W3 + tour chrome), a285fe5 (KoiMark + TourCard copy).
