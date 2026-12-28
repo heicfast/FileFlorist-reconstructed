@@ -153,14 +153,9 @@ enum PracticeFiles {
             "Term: 12 months",
         ], size: CGSize(width: 1216.5, height: 1539))
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
-<<<<<<< HEAD
-        if let context = CGContext(folder.appendingPathComponent("scan0001.pdf") as CFURL,
-                                   mediaBox: &page, nil) {
-=======
         // The Swift-facing form of the same C calls (CGPDFContextCreateWithURL
         // & co. are marked unavailable on the CI SDK).
         if let context = CGContext(folder.appendingPathComponent("scan0001.pdf") as CFURL, mediaBox: &page, nil) {
->>>>>>> origin/main
             context.beginPDFPage(nil)
             context.draw(scan, in: page, byTiling: false)
             context.endPDFPage()
