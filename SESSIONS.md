@@ -2108,3 +2108,29 @@ cancelled with zero steps). One run (52295410087) queued on the merged
 tree. Next session: pull its stills, verify the pond-stop page now shows
 "File Florist Practice" + "2 OF 10", the island's untitled window, and
 the FileMap/Browser pages reachable.
+
+## Session 29 close — GREEN on the merged tree, both headline fixes VERIFIED in the run
+
+**Run 52295857508 on 243e1db: GREEN** (the macos-26 pool claimed it after ~40
+minutes of churn). The driven stills verify BOTH session-29 root-cause fixes
+in the rebuilt app:
+  • "LESSON · 1 OF 10" — the rebuilt's lesson counter now matches the
+    original's AX ground truth (was "1 OF 11").
+  • The stage-13 window title is "File Florist Practice" — the phantom
+    `sidebar`/`selection` split is gone, so startPractice's page-walking
+    lands on the practice-folder page exactly like the original (was stuck
+    on "Downloads" showing the main UI).
+  • The stage-13 card's bounding box measures IDENTICAL to the original's
+    (x587-802, y725-737) — the card sits at the same foot-of-window
+    position with the same "3 OF 10" content, folder chip and counters
+    column (Sorted 10 / Renamed 10 / Copies 0 / Waiting 0).
+  • Overall per-stage mean pixel diff is now 10.82 (was 10.9+) with
+    stages 08-23 all ~11.3-11.5 — the biggest remaining contributors are
+    the pond's art (koi/water rendering density) and the welcome page's
+    logo lockup, the next deep-dive targets.
+
+State: everything pushed (HEAD 243e1db, green). The parallel sessions'
+session-28 batch (KoiMark decode, MixedTitle font fix, Seigaiha tile,
+toolbar pill, Sparkle code-signature parity) and the sort(_proposals:) +
+pond-Bloom work are merged into the same tree and covered by the same
+green run.
