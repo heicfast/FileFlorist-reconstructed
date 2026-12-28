@@ -259,13 +259,23 @@ extension MainView {
     /// (3 toolbar buttons at every stage 08-23).
     @ToolbarContentBuilder
     private var chrome: some ToolbarContent {
-        ToolbarSpacer(.flexible, placement: .automatic)
         ToolbarItem(placement: .primaryAction) {
             SettingsLink {
                 Label("Settings", systemImage: "gearshape")
             }
             .help("Settings")
         }
+        // Pixel-verified ground truth (52178267407 stage-08, y40-75 scan):
+        // the ORIGINAL's toolbar row = [sidebar-toggle 211-229] [gear 263-279
+        // + refresh 299-312 IN ONE GLASS PILL] — both at the LEADING edge
+        // (macOS 26 Liquid Glass groups adjacent leading items) — and NO
+        // window-title text in the toolbar (the title area is empty; the
+        // brand lockup lives in the page content below). Our old leading
+        // ToolbarSpacer pushed the gear to the far trailing edge (x≈990) —
+        // the spacer belongs AFTER the leading group, pushing the principal
+        // to the center. The (ToolbarSpacer, ToolbarItem) pair in the body
+        // mangle reads as these two adjacent elements in either fold order.
+        ToolbarSpacer(.flexible, placement: .automatic)
         // The .principal item is a single conditional: the page switch while
         // searching, ELSE the TextSize picker while a file is open in the
         // viewer — and NOTHING at all otherwise. Evidence (raw mangle
