@@ -138,3 +138,16 @@ public class AVAssetImageGenerator: @unchecked Sendable {
 
 public typealias AVFileType = String
 public let AVFileTypeMPEG4: AVFileType = "m4v"
+
+// MARK: - Playback (Viewer.swift's PlayerView evidence)
+public class AVPlayerItem: Sendable {
+    public var asset: AVAsset { get { fatalError() } }
+    public init(url: URL) { fatalError() }
+}
+public class AVPlayer: Sendable {
+    public var currentItem: AVPlayerItem? { get { fatalError() } }
+    public init(url: URL) { fatalError() }
+    public func play() { fatalError() }
+    public func pause() { fatalError() }
+    public func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime) { fatalError() }
+}

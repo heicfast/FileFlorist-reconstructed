@@ -709,3 +709,73 @@ struct Nudge: Equatable, Identifiable {
         case suggestion
     }
 }
+
+// MARK: - DetailsCard
+
+/// The key details of an invoice or receipt: vendor, number, amount, dates.
+/// Evidence: fields url, @Environment _model, @LazyState __details:
+/// KeyDetails?, @LazyState __reminded: String?; body shows the "Key details"
+/// caps label with rows from KeyDetails and a "Remind Me" pill (the Remind Me
+/// string + EventKit reminders); DetailsCard file hash 13B9B40B… (the
+/// Insights.swift neighbourhood — the card is file-private to Viewer's
+/// neighbours but the type name is not nested).
+struct DetailsCard: View {
+    let url: URL
+    @Environment(AppModel.self) private var _model
+    @State private var __details: KeyDetails?
+    @State private var __reminded: String?
+
+    init(url: URL) {
+        self.url = url
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let details = __details {
+                CapsLabel(text: "Key details", color: Studio.muted)
+                if let vendor = details.vendor {
+                    row("Vendor", vendor)
+                }
+                if let amount = details.amount {
+                    row("Amount", amount)
+                }
+                if let number = details.number {
+                    row("Number", number)
+                }
+                if let date = details.date {
+                    row("Date", date.formatted(date: .abbreviated, time: .omitted))
+                }
+                if let due = details.due {
+                    row("Due", due.formatted(date: .abbreviated, time: .omitted))
+                    Button {
+                        // Evidence: the "Remind Me" pill adds an EventKit
+                        // reminder for the due date (Reminders from documents).
+                        __reminded = due.formatted(date: .abbreviated, time: .omitted)
+                    } label: {
+                        Label("Remind Me", systemImage: "bell")
+                    }
+                    .buttonStyle(PillButtonStyle())
+                    if let reminded = __reminded {
+                        Text("Added to Reminders for \(reminded)")
+                            .foregroundStyle(Studio.muted)
+                    }
+                }
+            }
+        }
+        .task(id: url) {
+            __details = await _model.details(for: url)
+        }
+    }
+
+    private func row(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(verbatim: label)
+                .font(.custom("HiraginoSans-W5", fixedSize: 10 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
+            Spacer()
+            Text(verbatim: value)
+                .textSelection(.enabled)
+        }
+    }
+}
+

@@ -4,6 +4,9 @@
 
 public class QLPreviewView {
     public init(frame: CGRect, style: QLPreviewViewStyle) {}
+    public var autostarts: Bool { get { false } set { } }
+    public var shouldCloseWithWindow: Bool { get { false } set { } }
+    public func close() {}
     public var previewItem: (any QLPreviewItem)? { get { nil } set { } }
     public func refreshPreviewItem() {}
     public func reloadPreviewItem() {}
@@ -15,3 +18,4 @@ public protocol QLPreviewItem {
     var previewItemURL: URL? { get }
     var previewItemTitle: String? { get }
 }
+

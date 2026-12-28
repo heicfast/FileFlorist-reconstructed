@@ -420,7 +420,7 @@ struct TourCard: View {
     private var label: String {
         let stops = _model.tourStops.isEmpty ? TourStop.lesson(for: _model) : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        return "Lesson · \(index) of \(stops.count)"
+        return "Lesson \u{00b7} \(index) of \(stops.count)"
     }
 
     /// The state-aware task line (some steps change their task once done).
@@ -469,13 +469,17 @@ struct TourCard: View {
                 Button {
                     makePracticeFiles()
                 } label: {
+                    // Evidence (session 24, the big mangle at 19718):
+                    // HStack<(Bloom, Text.contentTransition)> — no DottedRing
+                    // (that was the VLM-flagged extra icon), plus the
+                    // PetalShower overlay + zIndex + TourMark applied by the
+                    // card. Single line: fixedSize keeps the pill from
+                    // wrapping to two rows (the VLM diff's other finding).
                     HStack {
-                        DottedRing(dots: 6, size: 11, spinning: false)
-                        Group {
-                            Bloom(size: 13, open: true)
-                            Text(String(localized: "Make Practice Files"))
-                        }
+                        Bloom(size: 13, open: true)
+                        Text(String(localized: "Make Practice Files"))
                     }
+                    .fixedSize()
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
                 // The default-action flavour: on the driven run the plain
@@ -484,6 +488,10 @@ struct TourCard: View {
                 // advanced our pages 04→07) always did — both send Return, so
                 // the default action is the robust registration.
                 .keyboardShortcut(.defaultAction)
+                .overlay {
+                    PetalShower(trigger: 0, style: .burst, count: 12)
+                        .frame(width: 160, height: 60)
+                }
             }
         } else if stop == .finish {
             HStack {

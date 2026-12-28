@@ -102,6 +102,9 @@ final class AppModel {
     var aiStatus: AppleIntelligence.Status = AppleIntelligence.status
     var opensAtLogin = false
     var loginItemNeedsApproval = false
+    /// Whether this launch came from the login item (AppDelegate's flag,
+    /// consulted by showWindow before activating — 0x100046454).
+    var launchedAtLogin = false
     var automaticSince: Date?
     var windowRequest = 0
     var settingsRequest = 0
@@ -264,6 +267,14 @@ extension AppModel {
     var access: Access { licence == nil ? .unlicensed : .licensed }
     var batches: [Batch] { batchCache ?? [] }
     var pendingCount: Int { states.values.reduce(0) { $0 + $1.pending.count } }
+    /// The week count the menu-bar pond card shows. Evidence: the pond's
+    /// week: Int parameter (MenuBarPond.pond(pending:week:) 0x1002f7b04) with
+    /// the -86400.0s (one day) clamp constant and the 'sorted this week'
+    /// strings — history entries within the trailing 7 days.
+    var sortedThisWeek: Int {
+        let weekAgo = Date().addingTimeInterval(-7 * 86400)
+        return history.filter { $0.date >= weekAgo && !$0.undone }.count
+    }
     var waitingCount: Int { states.values.reduce(0) { $0 + $1.waitingBeyond } }
     var nudgeCount: Int { nudgeCache?.count ?? 0 }
     var easyGoing: Bool { settings.timing == .arrival }
@@ -513,9 +524,22 @@ extension AppModel {
     func setNamesFromCalendar(_ on: Bool) { settings.namesFromCalendar = on }
 
     // Windows & UI
+    /// Opens (and un-hides) the main window, walking it to the page.
+    /// Evidence (showWindow 0x1000462c0): if an item came in, selection is set
+    /// first (the SidebarItem store at 0x10000a14c); then
+    /// NSApp.setActivationPolicy(.regular) (objc_msgSend$setActivationPolicy:
+    /// 0x1005fdcc0 — the app comes back from its accessory menu-bar-only
+    /// state), windowRequest ticks (the LazyState +1 dance at 0x1000463f4-8),
+    /// and when NOT launchedAtLogin (byte load + tbnz at 0x100046454) it calls
+    /// NSApp.activate (0x1005fb580) — the original re-activates itself so the
+    /// window fronts.
     func showWindow(_ item: SidebarItem?) {
         if let item { selection = item }
         windowRequest += 1
+        NSApp.setActivationPolicy(.regular)
+        if !launchedAtLogin {
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
     func showSettings(at pane: String?) {
         requestedSettingsPane = pane
