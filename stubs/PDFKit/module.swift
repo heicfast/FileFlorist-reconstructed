@@ -3,6 +3,7 @@
 // and PDFDocument.string are optional String properties.
 import Foundation
 @_exported import CoreGraphics
+@_exported import AppKit
 
 public class PDFDocument {
     public init?(url: URL) { fatalError() }
@@ -54,3 +55,14 @@ public class PDFSelection {
     public var string: String? { fatalError() }
     public func string(at index: Int) -> String? { fatalError() }
 }
+
+// MARK: - PDFView (Viewer.swift's PDFPages evidence)
+public class PDFView {
+    public var document: PDFDocument? { get { fatalError() } set { fatalError() } }
+    public var autoScales: Bool { get { fatalError() } set { fatalError() } }
+    public var displayMode: PDFDisplayMode { get { fatalError() } set { fatalError() } }
+    public var backgroundColor: AppKit.NSColor? { get { fatalError() } set { fatalError() } }
+    public init(frame: CGRect) {}
+    public convenience init() { self.init(frame: .zero) }
+}
+public enum PDFDisplayMode: Int { case singlePage = 0, singlePageContinuous = 1, twoUp = 2, twoUpContinuous = 3 }

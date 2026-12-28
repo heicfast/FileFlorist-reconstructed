@@ -379,8 +379,12 @@ struct LicenceField: View {
         // Evidence: placeholder string "Paste the key from your receipt email"
         // (de.lproj key, line 95); the trailing-space "Unlock " button label is
         // a distinct strings key (line 57) from the Settings "Unlock" (507).
+        // Pixel ground truth (stage-01/03 VLM): the field renders PLAIN text
+        // (the entered key is visible in the driven stage-03, so not a
+        // SecureField) in a MONOSPACE face, ~513px wide.
         HStack {
-            SecureField("Paste the key from your receipt email", text: $key)
+            TextField("Paste the key from your receipt email", text: $key)
+                .font(.system(size: 12.5, design: .monospaced))
                 .onSubmit(of: .text) {
                     Task { await unlock() }
                 }

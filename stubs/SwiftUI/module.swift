@@ -727,6 +727,13 @@ public struct Animation: Sendable, Equatable {
     public func delay(_ delay: TimeInterval) -> Animation { self }
     public func speed(_ speed: Double) -> Animation { self }
 }
+/// Stand-in for SwiftUI.BlurReplaceTransition (macOS 15+).
+public struct BlurReplaceTransition {
+    public struct Configuration {
+        public static let downUp = Configuration()
+    }
+}
+
 public struct AnyTransition: Sendable {
     public static let identity = AnyTransition()
     public static let opacity = AnyTransition()
@@ -736,7 +743,9 @@ public struct AnyTransition: Sendable {
     public static let move = AnyTransition()
     public static let offset = AnyTransition()
     public static let blur = AnyTransition()
-    public static let blurReplace = AnyTransition()
+    /// The real API is AnyTransition.blurReplace(_ config: BlurReplaceTransition.Configuration)
+    /// (macOS 15+); mirror it so sources compile identically here and on CI.
+    public static func blurReplace(_ config: BlurReplaceTransition.Configuration = .downUp) -> AnyTransition { AnyTransition() }
     public static func asymmetric(insertion: AnyTransition, removal: AnyTransition) -> AnyTransition { AnyTransition() }
     public static func modifier<M: ViewModifier>(active: M, identity: M) -> AnyTransition { AnyTransition() }
     public static func move(edge: Edge) -> AnyTransition { AnyTransition() }
@@ -1037,6 +1046,8 @@ public struct EveryMinuteTimelineSchedule {
 // MARK: - View modifiers (protocol extension surface)
 
 extension View {
+    // view modifiers
+    public func modifier<M: ViewModifier>(_ modifier: M) -> some View { self }
     // sizing & layout
     public func frame(width: CGFloat? = nil, height: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }
     public func frame(minWidth: CGFloat? = nil, idealWidth: CGFloat? = nil, maxWidth: CGFloat? = nil, minHeight: CGFloat? = nil, idealHeight: CGFloat? = nil, maxHeight: CGFloat? = nil, alignment: Alignment = .center) -> some View { self }

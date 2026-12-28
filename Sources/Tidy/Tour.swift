@@ -186,14 +186,14 @@ struct TourOverlay: View {
 
     /// The practice folder's live sorting state, if it's being shown.
     /// Evidence: folderState getter 0x100312ccc reads AppModel via the
-    /// Observation registrar and calls AppModel.state(for:) (0x100312e5c).
-    /// Driven-run ground truth (52178267407): at stage 08 the ORIGINAL dims
-    /// the whole window (veil over sidebar AND content: sidebar measured
-    /// 196,193,191 = the un-dimmed 240,237,234 × 0.82) and centres the start
-    /// card at 540 wide — so at stop 1 the practice folder has NO state yet
-    /// and the condition reads nil. AppModel.state(for:) returns a non-optional
-    /// FolderState (default for missing), so the discriminator here is the
-    /// states dictionary itself (nil until the folder is scanned).
+    /// Observation registrar and calls AppModel.state(for:) (0x100312e5c)
+    /// — the dictionary find at 0x100312e5c returns nil when the folder has
+    /// no state yet (the start card then renders centred with the veil; the
+    /// driven run's stage-08 original shows the 540px centred card over the
+    /// dimmed window: sidebar measured 196,193,191 = the un-dimmed
+    /// 240,237,234 × 0.82). Our old `states[url] ?? FolderState()` NEVER
+    /// returned nil, so the card always fell to the bottom branch — the
+    /// stage-08 rebuilt card sat at the foot of the page instead of centred.
     private var folderState: FolderState? {
         _model.states[PracticeFiles.folder(for: _model.profile)]
     }
@@ -327,6 +327,16 @@ struct TourCard: View {
     }
 
     var body: some View {
+        // The original's body is a TupleView of the same sections (body
+        // mangle at 0x10030c090: TupleView<(HStack<(KoiMark.frame,
+        // CapsLabel, Spacer, EndLesson?)>, Text.fixedSize, FinderSteps?,
+        // task-line?, buttons)>); the sections compose as one vertical
+        // stack inside the single card background. Wrapped here in an
+        // explicit leading VStack so the card can never render fragmented
+        // (the driven run's stage-08 rebuilt showed the sections as four
+        // separate panels) and the title/body stay left-aligned like the
+        // original card.
+        VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 9) {
             KoiMark(width: 14, swims: !done)
                 .frame(width: 14, height: 14, alignment: .center)
@@ -347,12 +357,18 @@ struct TourCard: View {
                 .foregroundStyle(Color(Studio.ink))
             }
         }
+        // The title: SERIF — Font.custom("HiraMinProN-W6", size: 18) with
+        // 22 on the finish card. Evidence (TourCard body 0x10030c3f0-42c):
+        // cmp w23, #0xa (finish); ccmp w23, #0; fmov d0, #18.0; d1, #22.0;
+        // fcsel d0, d1, d0, eq — then the font name small-string pair
+        // x0/x1 = 0x506e_694d_6172_6948 + 0xee00_3657_2d4e_6f72 =
+        // "HiraMinProN-W6" (count 0xEE→14). VLM (stage-13 zoom): the title
+        // is a classic bookish serif, ~2x the body height, dark, left.
         Text(stop.title)
-            // Stage-08/12 VLM: the card title is a LARGE SERIF (HiraMinProN
-            // per the mangle tree), dark ink, LEFT-aligned — not a centered
-            // semibold sans (the old code's look).
-            .font(.custom("HiraMinProN-W6", fixedSize: 22 * Studio.textScale))
+            .font(.custom("HiraMinProN-W6", fixedSize: (stop == .finish ? 22.0 : 18.0) * Studio.textScale))
             .foregroundStyle(Color(Studio.ink))
+            .lineSpacing((stop == .finish ? 26.0 : 22.0) / (stop == .finish ? 22.0 : 18.0) - 1)
+            // Stage-08/12 VLM: left-aligned, never centered.
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
         if stop == .autoSort, _model.settings.automatic {
@@ -410,25 +426,29 @@ struct TourCard: View {
             .animation(Studio.gentle, value: done)
         }
         buttons
+        }
     }
 
     /// "LESSON · 1 OF 10" — the header cap.
-    /// Evidence: the driven original run's AX static text reads
-    /// "LESSON · 1 OF 10" / "LESSON · 2 OF 10"; the ja strings table carries
-    /// the format key 'Tour · %lld of %lld' (with a '%@' variant) — so the
-    /// header is String(format: String(localized: "Tour · %lld of %lld"), i, n),
-    /// uppercased by CapsLabel. n = 10: every stop but the unnumbered finish
-    /// (11 cases, dropLast), with start counted as 1 and pond as 2 (proven:
-    /// the pond stage's card says "LESSON · 2 OF 10" while the practice window
-    /// exists).
+    /// Evidence (disassembly, 0x10030d900-0x10030db18): the label is a
+    /// LocalizationValue built with StringInterpolation(
+    /// literalCapacity: 2, interpolationCount: 2) — appendLiteral("Lesson · ")
+    /// (small-string, 10 bytes at 0x10030d908), appendInterpolation(index)
+    /// with the "%lld" specifier (0x10030da10), appendLiteral(" of ")
+    /// (0x10030da2c), appendInterpolation(total) with "%lld", then
+    /// String.localized(table: nil, bundle: nil, locale: current, ...) at
+    /// 0x10030db14. No table carries the key, so the fallback pattern
+    /// "Lesson · N of M" shows — uppercased by CapsLabel to "LESSON · N OF M".
+    /// The two interpolations read the model's tourStops (keyPath access at
+    /// 0x10030d940/0x10030da4c): index = firstIndex(of: stop) + 1 and
+    /// total = tourStops.count. AX ground truth: "1 OF 10" at .start,
+    /// "2 OF 10" at .pond with the practice window up — tourStops is the
+    /// ten-stop list (eleven cases minus intelligence, which lesson(for:)
+    /// drops when Apple Intelligence is off; finish stays and counts as 10).
     private var label: String {
-        let stops = _model.tourStops.isEmpty ? TourStop.allCases.dropLast() : _model.tourStops
+        let stops = _model.tourStops.isEmpty ? TourStop.lesson(for: _model) : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        // The finish card is the unnumbered closer: when the list still
-        // carries it the numbered total drops it; startTour's list already
-        // has (10 stops → "1 of 10", VLM stage-12).
-        let total = stops.contains(.finish) ? max(stops.count - 1, 1) : stops.count
-        return "Lesson · \(index) of \(total)"
+        return "Lesson \u{00b7} \(index) of \(stops.count)"
     }
 
     /// The state-aware task line (some steps change their task once done).
@@ -477,12 +497,15 @@ struct TourCard: View {
                 Button {
                     makePracticeFiles()
                 } label: {
+                    // Evidence (session 24, the big mangle at 19718):
+                    // HStack<(Bloom, Text.contentTransition)> — no DottedRing
+                    // (that was the VLM-flagged extra icon), plus the
+                    // PetalShower overlay + zIndex + TourMark applied by the
+                    // card. Single line: fixedSize keeps the pill from
+                    // wrapping to two rows (the VLM diff's other finding).
                     HStack {
-                        DottedRing(dots: 6, size: 11, spinning: false)
-                        Group {
-                            Bloom(size: 13, open: true)
-                            Text(String(localized: "Make Practice Files"))
-                        }
+                        Bloom(size: 13, open: true)
+                        Text(String(localized: "Make Practice Files"))
                     }
                     // Stage-08 VLM: the original's prominent button keeps its
                     // label on ONE line ("Make Practice Files", never wrapped
@@ -491,7 +514,16 @@ struct TourCard: View {
                     .fixedSize(horizontal: true, vertical: false)
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
-                .keyboardShortcut(.return)
+                // The default-action flavour: on the driven run the plain
+                // .return variant never fired from the overlay on the runner
+                // while the welcome's .defaultAction button (which provably
+                // advanced our pages 04→07) always did — both send Return, so
+                // the default action is the robust registration.
+                .keyboardShortcut(.defaultAction)
+                .overlay {
+                    PetalShower(trigger: 0, style: .burst, count: 12)
+                        .frame(width: 160, height: 60)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
         } else if stop == .finish {

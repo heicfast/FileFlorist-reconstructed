@@ -1456,3 +1456,250 @@ VLM-gap list (page dots, toolbar refresh, sidebar tint, notification banner).
 4. The point rows' icon alignment (ours ragged per VLM); "See It Work First" flow (practiseInTour).
 5. Begin/locked pill state at stage 01 (VLM saw our Begin enabled — verify against the locked state).
 6. The 50-target deep-dive list (Viewer bodies, GeneralPane, UpdatesToggle, Island const arrays, MenuBarPond window body, koi render).
+
+## Session 24 (2026-12-28, this session) — the menu-bar pond, the window that fronts, the search gate
+
+**Setup:** fresh sandbox; repo re-cloned (HEAD 3cc4bda); latest green run's
+artifacts pulled (52178267407: ui-screenshots + build-log + verification-evidence);
+original re-verified at analysis/original-bundle; new tooling persisted at
+scripts/addr_of.py (Mach-O symbol resolver) + scripts/disas.py (capstone
+disassembler with symbol annotation).
+
+**VLM diffs (stages 01/08/14, composites in analysis/runs/latest/composites):**
+- Stage 08: lesson card split into THREE stacked cards in rebuilt (single card
+  in original); background flower/branch too dominant; toolbar gear on the far
+  right (original: 3 pill icons grouped left); extra "Downloads" title strip.
+- Stage 14: rebuilt BLACK (the Task.detached deadlock — fix landed in 705ef12
+  after that run; the pending run on HEAD should confirm).
+- AX diffs (rebuilt vs original, stage 08): "TOUR · 1 OF 11" vs "LESSON · 1 OF
+  10" (fixed at HEAD f3288b2), toolbar 2 vs 3 buttons, trailing
+  AXStaticText role=text "Downloads" (rebuilt only), and the original opens a
+  SECOND window "File Florist Practice" at lesson 2 while rebuilt stays at
+  lesson 1 (drive.log: the original's Return advanced it; the rebuilt's
+  button-3 clicks never left the start card — lesson advance needs the
+  Return-key path, already wired via .keyboardShortcut(.return) at HEAD).
+
+**Decodes this session (all disassembly-based):**
+1. **MenuBarPond fully decoded** (body 0x1002f6eb0): padded VStack of
+   (MiniPond glass card, search TextField, autoSort Toggle, justSorted
+   FileTiles?, 3 MenuRows in a VStack) over a translucent backdrop; strings
+   'Nothing waiting for review'/'New files wait for you'/'New files, as they
+   arrive'/'sorted this week' at 0x1006cdff0-0x1006ce080; MenuRow(title:symbol:
+   action:__hovering) per fieldmd — HStack{Image,Text,Spacer} with font,
+   padding, RoundedRectangle background + strokeBorder, contentShape(eoFill:).
+   The 3 rows' actions decoded from their closures: reviewWaitingChanges
+   (0x10004d8fc), showWindow (0x1000462c0), showSettings(at:) (0x10004d768)
+   with the ⌘, keyboardShortcut on the last. MiniPond + GlassEffectContainer
+   + .glassEffect(.regular, in: RoundedRectangle) per the WOhTm mangles;
+   justSorted shows FileTile(url:size:truncationMode:) per entry with .help.
+2. **showWindow(_:) real body** (0x1000462c0): sets selection if item came,
+   NSApp.setActivationPolicy(.regular) (objc_msgSend$setActivationPolicy:),
+   ticks windowRequest, and when NOT launchedAtLogin (byte load + tbnz at
+   0x100046454) calls NSApp.activate (0x1005fb580). Reconstructed in
+   AppModel.showWindow + MainView's .onChange(of: windowRequest) activate.
+3. **AppModel.searching is a stored Bool** (getter 0x10000d5a8 ldrb), set from
+   the searchable field; searchText's setter spawns a search Task
+   (_TaskModifier witness 0x10000d0b4). Wired: MainView's
+   .onChange(of: _model.searchText) { searching = !text.isEmpty }.
+4. **AppModel.sortedThisWeek** added (history entries in trailing 7 days,
+   not undone) for the pond card's week line.
+5. **Title strip fix**: MainView keeps .navigationTitle but now pairs it with
+   .toolbar(removing: .title) — the binary's ToolbarDefaultItemKind mangle
+   shows the title item removed; VLM: the original draws NO title strip.
+6. **MenuBarPond/MenuRow/MiniPond/search/autoSort/justSorted** written into
+   TidyApp.swift (was a bare KoiMark stub).
+
+**Not finished / next-session checklist (in order):**
+1. Local typecheck was still running when the session ended (toolchain at
+   /tmp/toolchain was missing in this sandbox — the script needs the Swift
+   6.4.4 toolchain re-downloaded, or just let CI check). Commit pushed?
+   see git log. If red: MenuRow's contentShape(eoFill:) API spelling,
+   GlassEffectContainer availability, .toolbar(removing:) placement (must be
+   inside the detail chain, NOT after .toolbar { } content) are the risk
+   spots.
+2. Verify the pending CI run on this commit renders stage 14-22 (the
+   MainActor practice fix) and the toolbar now shows 3 buttons.
+3. The lesson card 3-cards-into-1 fix (TourCard background/padding shape) and
+   the SakuraBranch scale-down are still open (VLM stage-08 diff).
+4. Sidebar "Add Folder…" ellipsis is correct (0x1001de750 decode said 0xAD
+   count 13 = "Add Folder…" with U+2026); check the truncation of the search
+   field's placeholder (VLM saw "what it a" cut — likely column width).
+5. The second window at lesson 2 ("File Florist Practice" as window title =
+   the practice folder page selected + window retitled; the AX "2 window(s)"
+   with an empty-title window is the OPENED MenuBarExtra panel — now that
+   MenuBarPond is a real panel, the parity target is reachable).
+
+### Session 24 (continued, Z.ai) — branch/TopBar/Notice byte-decode + CRITICAL AppModel restore
+**Starting point:** merged 3cc4bda + 2a0f909; VLM-diff lists captured from run 52178267407's stage stills
+(01 welcome / 08 main / 13 pond / 23 ended + header zoom). Built the disassembly loop for this sandbox:
+`pip install capstone lief`, `scripts/build_demangle_map.py` (pairs ffmain_symbols.txt ↔
+ffmain_demangled.txt → analysis/mangled2demangled.json, 41,782 entries), `scripts/ffdis.py <addr>`
+(capstone disasm with bl-target demangling). Swift 6.0.3 toolchain at /tmp/toolchain (libtinfo→
+libncurses.so.6 symlink in /tmp/libs), typecheck via `SWIFTBIN=/tmp/toolchain/usr/bin`.
+
+**1. CRITICAL restore:** parallel commit c1b1041 zeroed Sources/Tidy/AppModel.swift (748→0 lines).
+Restored from 3cc4bda in f417b77; remote 98c475a restored its own 772-line version (with MenuBarPond
+showWindow etc.) which won the merge at bcb4fb2. AppKit stub gained setActivationPolicy.
+
+**2. SakuraBranch aspect frame (the giant-clothespin bug)** — closure #1 (GeometryProxy) 0x1001145b4
+fully disassembled: `width = min(proxy.size.width * 0.44, 560.0)` (0.44 = 0x3fdc28f5c28f5c29,
+cap 560 = 0x4081800000000000), `height = width * 130.0 / 560.0` (130 = 0x4060400000000000),
+`_FrameLayout(width:height:.center)` then `_FlexFrameLayout(maxWidth:.infinity, alignment:
+.topTrailing)` (Alignment.topTrailing stub 0x1005f8f60) then `.ignoresSafeArea()` — branch hugs the
+TOP-RIGHT at 560:130 aspect. Fixed in FolderView.swift.
+
+**3. TopBar re-decode** (0x10011a348/61c/b04c): `VStack(alignment:.leading, spacing:10){ HStack(
+alignment:.center, spacing:8){Bloom(17), Text("花屋").custom("HiraMinProN-W3", 12.5), CapsLabel}
+…title.id(phase).padding(.bottom,4)}.padding(.top,10)`. Phase is a SIX-case enum (fieldmd):
+reading/ready/sorting/sorted/tidy/failed; title(name:) = MixedTitle.around(name, size: 34
+= 0x4041000000000000) with cstrings: reading→'Reading your %@ folder' (0x1006c79d0), ready→'Your %@
+folder, ready to sort' (0x1006c79b0), sorting→'Sorting your %@ folder' (0x1006c7990), sorted→'Your %@
+folder is sorted' (0x1006c7970), tidy→'Your %@ folder is in order' (0x1006c7950), failed→'Can’t open…'
+small-string + 'Can’t read this folder' (0x1006c78f0). Header MixedTitle raised 24→34.
+
+**4. Notice view** (fieldmd: symbol/tint/text/actionTitle/action/dismiss; body 0x1001466c0, image
+closure 0x100147354): `HStack{Image(symbol).foregroundStyle(tint); Text; action?; dismiss?
+Button("xmark")}.padding(.all, 13)`, tint = Color.orange (stub 0x1005f8b04), wrapped in
+.blurReplace(.downUp) by the notices getter (0x1005f8144/0x1005f815c); dismiss writes AppModel.
+aiNoticeDismissed (fieldmd `_aiNoticeDismissed`).
+
+**5. Lesson label verified:** HEAD's `String(format: String(localized: "Tour · %lld of %lld"), i,
+stops.count-1)` renders "LESSON · 1 OF 10" (en keys are the text; CapsLabel uppercases) — matches the
+original's AX dumps. The "TOUR · 1 OF 11" screenshots came from the pre-fix commit 9a45289.
+
+**Not finished / next:** T3 sidebar footer (Auto-sort card container, Add Folder left-align — the
+VLM list), T4 welcome logo/watermark/dots (VLM stage-01 list: 6-petal flower vs star, wave texture,
+button states), the stage-13 pond AXImage art check, ~45 more deep-dive targets. CI runs
+52228106201 (bcb4fb2) + 2127832 pending on the macos-26 pool.
+
+## Session 25 (2026-12-28, this session) — Viewer.swift fully reconstructed; InsightDetailView to the decoded tree
+
+**Setup:** fresh sandbox — repo re-cloned (248 commits, HEAD 3cc4bda); original DMG re-extracted
+to /tmp/appbundle; Swift 6.4.4 toolchain at /tmp/tcdl/toolchain-pkg (+ /tmp/lib ncurses/tinfo
+shims; typecheck.sh now takes FF_LIBS/SWIFTBIN env overrides — the old hard-coded
+/tmp/toolchain paths were stale). Green-run artifacts pulled for 52178267407 (23 stage pairs,
+licence sim, resource parity).
+
+**VLM diff loop (stages 13/14 composites):** the 91% black-screen stages 14-22 and the 77% main
+window are from the run BEFORE commits 15437e3..3cc4bda landed (welcome wiring, black-render
+fix, toolbar, Bloom). The VLM's master gap list (sidebar items, brand row, MixedTitle hero,
+notice pill, lesson card) is largely covered by those commits + 51e1a46's TopBar/FolderView
+batch — the pending CI runs (52228879412 on 08ddd14, 52229733604 on 04dff99) will validate.
+
+**TARGET 1 — Viewer.swift (the file-peek overlay), DONE, pushed 08ddd14:**
+- File placement corrected per FF_FILE_SYMBOLS: FileView/PhotoView/PlayerView/PDFPages/
+  QuickLookView/Previewing/RecordingCard bodies live in **Tidy/Updates.swift**;
+  ViewerOverlay+InsightPanel in **Tidy/Viewer.swift**; **DetailsCard in OverviewView.swift**
+  (the Paperwork duplicate removed — Paperwork keeps the reminder writing).
+- **PlayerView.makeNSView** 0x10032c864 decoded: AVPlayerView() + setControlsStyle +
+  setShowsFullScreenToggleButton + AVPlayer(url:) + setPlayer + seekToTime:toleranceBefore:
+  toleranceAfter: (the `at` Double); updateNSView pauses the player (0x10032cde4).
+- **PDFPages.makeNSView** 0x100324b48: PDFView + autoScales + displayMode + clearColor
+  background + PDFDocument(url:) + document; updateNSView round-trips documentURL.
+- **QuickLookView.makeNSView** 0x100325128: QLPreviewView initWithFrame:style + autostarts +
+  shouldCloseWithWindow + previewItem; close on dismantle.
+- **PhotoView body** closure 0x10032419c: if image { Image(decorative).aspectRatio(nil,.fit)
+  .transition(.opacity) } else { DottedRing(dots: 10 (mov w27 #0xa), size: 22
+  (0x4036…), spinning: true) } — the async closure CGImageSourceCreateWithData decode.
+- **ViewerOverlay body** — the HStack card now present: FileView.id(url).transition.opacity
+  .clipShape(RoundedRectangle).padding + optional InsightPanel.frame(240/260/320).padding
+  .transition — per the demangled HStack<(IDView<FileView,URL>…, InsightPanel?)> tree.
+- **InsightPanel** full body: CapsLabel "Sum up and translate", reading HStack(DottedRing,
+  "Listening…"), three-points ForEach([String]) with offset+fixedSize rows, DetailsCard,
+  RecordingCard for audio files, Divider+translation stack (NLLanguageRecognizer dominant
+  language → Translator.translate → translated/needsLanguage/unsupported), footer "Read on
+  this Mac. Nothing is uploaded."; problem strings from cstrings 0x1006cec00/30/60.
+- **RecordingCard**: outline chapters ForEach (help = the minute), Copy Transcript →
+  NSPasteboard; Listening… row while SpeechReader.segments runs.
+- **TidyCore additions**: RecordingOutline{title?, chapters:[Chapter{start,title,text}]} with
+  Chapter: Identifiable (id = start, per the property descriptor + witness table) +
+  FileQuestions.summary(of:name:in:)/isQuestion/figures/keywords/passage real bodies (all in
+  the demangled list); stubs extended (AVKit module, Quartz re-export, AVPlayer/AVPlayerItem,
+  PDFView, QLPreviewView autostarts/close).
+
+**TARGET 2 — InsightDetailView (HistoryView.swift), DONE, pushed 04dff99:**
+- Body to the decoded tree (file hash 86CF2238…): frame{TupleView<(BackPill,
+  DashHeader<EmptyView>, VStack<(hero, _ConditionalContent<DashColumns<section(first),
+  VStack<ForEach sections.dropFirst()>>, ForEach sections>)>)>} — wide layout's first section
+  beside the rest; hero = wide HStack<(figure-frame 240/260/300, chart-frame 260/320/∞)> vs
+  narrow VStack<(VStack<(HeroFigure, MiniFigures?)>, InsightChart?)> fed from insight.
+  figure/figureLabel/minis/months; section = padding(14) + ForEach<[(offset, Row)], id:title>
+  TupleView<(RowRule?, contextMenu{reveal per file + Show in Finder})> + note tail.
+- Merged the parallel session's convergent TopBar/FolderView/AppModel restore (51e1a46).
+
+**Typecheck state:** TidyCore 0/0, Tidy 0 errors (12-14 Linux-stub warnings), all 6 modules pass.
+
+**Next session (in order):**
+1. Check CI 52229733604 (04dff99) + 52228879412 (08ddd14); pull artifacts, VLM the new
+   stages (expect 14-22 no longer black; folder page + lesson 2 card).
+2. Island.working(on:) const-array decode — the three array-literal calls at 0x1001a62bc
+   (0x100723128+0x28, 0x100723150+0x20, 0x100723178+0x28, all count 7) build the IslandItem
+   argument pack; the region is zeroed (runtime-initialised) — decode the closure shape next.
+3. Remaining deep-dive: GeneralPane/SettingsForm, UpdatesToggle, SakuraBranch draw calls,
+   SpendingView↔InsightDetailView page switch (SpendingView's conditional already found).
+
+## Session 26 (Z.ai, 2026-12-28) — tour label byte-decoded, MainView CI timeout fixed, black-screen root cause closed
+
+**Setup:** fresh sandbox — repo re-cloned; Swift 6.4.4 toolchain downloaded to
+/tmp/toolchain-pkg (+ libncurses shim at /tmp/lib); capstone installed for disassembly;
+z-ai VLM on the green run 52178267407's stage stills (downloaded artifacts 18003633328
++ 18003419207).
+
+**1. THE TOUR COUNTER, byte-decoded at last (TourCard label getter 0x10030d900-0x10030db18).**
+Disassembled the body closure: StringInterpolation(literalCapacity: 2, interpolationCount: 2) —
+appendLiteral("Lesson · ") (10-byte small-string, x0=0x506e…4c65 + x1 count 0xAA),
+appendInterpolation(idx) with "%lld" (the 0x6c25/0x646c mov pair), appendLiteral(" of "),
+appendInterpolation(total) "%lld", then String.localized(table:bundle:locale:comment:) at
+0x10030db14. NO table carries a "Lesson · %lld of %lld" key → the fallback pattern
+"Lesson · 1 of 10" is what renders (CapsLabel uppercases to "LESSON · 1 OF 10", the AX
+ground truth). The two interpolations read the model's tourStops via keyPath+
+Observation registrar (0x10030d940/0x10030da4c): index = firstIndex(of:stop)+1, total =
+tourStops.count → 10 on the AI-less runner (lesson(for:) drops intelligence; finish
+counts as the 10th). The old 'Tour · %lld of %lld' format theory is DEAD — that key
+belongs to the ja table for a different string. Also decoded 'End Lesson'
+LocalizedStringKey at 0x10030db80 (ea count 10).
+
+**2. THE START CARD'S Return that never fired** → .keyboardShortcut(.defaultAction)
+(the welcome's Begin uses defaultAction and provably advanced our pages 04→07 on the
+same runner; plain .return never fired from the overlay).
+
+**3. MainView CI timeout (run 52225345049, MainView.swift:39 "unable to type-check
+in reasonable time")** → body decomposed: split/Sheets/Overlays (ViewModifier) + kept
+the parallel session's .toolbar(removing:.title), searchText/windowRequest onChange.
+Tidy typechecks 0 errors with Swift 6.4.4 Linux.
+
+**4. THE BLACK SCREENS 14-22 — root cause was never the render:** the parallel
+session's harness fix: click_button_index's 'every button of w' returned only the
+window's three TRAFFIC LIGHTS — 'clicked button 3 of 3' MINIMIZED the app's only
+window on the runner's bare desktop (the original survived because its window 1 was
+the hidden menu-bar panel). Now enumerates the entire AX contents tree.
+
+**5. VLM diff loop on the green run's stills** (stages 01/05/07/08, both apps):
+- stage-08: the rebuild's giant window-filling brown chain = SakuraBranch stretched to
+  the whole pane → the parallel session's aspect-frame decode (width=min(w*0.44,560),
+  height=w*130/560, .center + flex .topTrailing) merged; the taper const pool
+  0x30→0.12 with sx scaling (their side, kept).
+- hero: brand row + MixedTitle serif headline confirmed present at HEAD (their TopBar
+  decode merged earlier).
+- notice icon: exclamationmark.triangle.fill is BINARY-PROVEN at 0x6c7190 (kept).
+- stage-05/07: GOOD TO KNOW panel exists; the dot row + radio check icons need the
+  next green run's stills to re-measure (the old run's app predated the current
+  welcome fixes).
+
+**6. Merged three waves of parallel-session work** (Viewer.swift full reconstruction,
+InsightDetailView, MenuBarPond, drive-harness fixes) — every merge conflict resolved
+keeping the disassembly-decoded side; Tidy 0 errors after each merge.
+
+**Pushed:** 09045fe + 3632f4f + 94cdbc1 + 9a90214 (HEAD). CI dispatched on the push.
+
+**Next session checklist (in order):**
+1. Check CI on 9a90214 — expect a green build + the harness's new full-tree clicks
+   to walk BOTH apps' tours through all stops (the original's stuck-at-lesson-2 was
+   the same traffic-light bug). The new evidence pack (frontmost log, post-Return
+   13a dump, practice-folder ls) will show whether the rebuilt's Return now creates
+   the practice files and advances.
+2. VLM the new run's stages 13-22 (pond card + practice folder page), then the
+   remaining welcome-page diffs (dots, radio check icons, GOOD TO KNOW overlap).
+3. Continue the 50-target list (PROGRESS.md): GeneralPane/UpdatesToggle bodies,
+   Island const arrays, FileView/PhotoView real bodies, Viewer.swift stubs now
+   largely done by the parallel session.
