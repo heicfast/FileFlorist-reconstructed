@@ -17,6 +17,7 @@
 // _Key_quietNumbers (file hash 7284AA88…) all default false.
 import SwiftUI
 import Sparkle
+import TidyCore
 
 /// Startup odds and ends.
 final class AppDelegate: NSObject, NSApplicationDelegate {

@@ -78,11 +78,11 @@ struct MainView: View {
             .task {
                 _ = await _model.searchableItems()
             }
-            .dropDestination(for: URL.self) { urls, _ in
+            .dropDestination(for: URL.self) { (urls: [URL], _: CGPoint?) -> Bool in
                 _model.draggingInside = .now
                 _model.receive(urls.filter(\.isFileURL))
                 return true
-            } isTargeted: { entering in
+            } isTargeted: { (entering: Bool) in
                 dropping = entering
             }
             .overlay { welcomeOverlay }
