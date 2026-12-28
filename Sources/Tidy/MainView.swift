@@ -39,6 +39,19 @@ struct MainView: View {
         // "unable to type-check this expression in reasonable time" at the
         // detail: slot). Semantics unchanged — the same modifiers in the
         // same order.
+        windowFurniture
+            .overlay { welcomeOverlay }
+            .overlay { tourOverlay }
+            .overlay { viewerOverlay }
+            .overlay { commandBarOverlay }
+            .overlay { dropHintOverlay }
+    }
+
+    /// The split view plus the window-level furniture (search, sheets, drag),
+    /// extracted from the body chain so the real SDK's type-checker stays
+    /// in budget (runs 52225345049/52231764957 both blew it on a 17-modifier
+    /// chain; the Linux stubs typecheck the same source fine).
+    private var windowFurniture: some View {
         splitView
             .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
                         placement: .sidebar,
@@ -85,11 +98,6 @@ struct MainView: View {
             } isTargeted: { (entering: Bool) in
                 dropping = entering
             }
-            .overlay { welcomeOverlay }
-            .overlay { tourOverlay }
-            .overlay { viewerOverlay }
-            .overlay { commandBarOverlay }
-            .overlay { dropHintOverlay }
     }
 
     /// The split itself — sidebar + detail, with the chrome and the title.

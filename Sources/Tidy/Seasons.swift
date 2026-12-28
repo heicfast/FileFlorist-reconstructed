@@ -15,6 +15,23 @@ enum Season: String, CaseIterable {
     case autumn
     case winter
 
+    /// The picker's line for each season (the settings pane's menu).
+    /// Evidence: the cstring cluster 0x6cb780-0x6cb870 — 'The branch
+    /// through the year: white plum blossom, green leaves, gold ginkgo
+    /// leaves or snow…', 'Spring: plum blossom' (0x6cb850), 'Summer:
+    /// fireflies' (0x6cb830), 'Autumn: golden leaves' (0x6cb810), and
+    /// 'Follow the calendar (now %@)' (0x6cb870 — the automatic line,
+    /// formatted with the resolved season).
+    var pickerTitle: String {
+        switch self {
+        case .automatic: return "Follow the calendar"
+        case .spring: return "Spring: plum blossom"
+        case .summer: return "Summer: fireflies"
+        case .autumn: return "Autumn: golden leaves"
+        case .winter: return "Winter: snow"
+        }
+    }
+
     /// The half of the world that reads the year upside-down.
     private static let southern: Set<String> = [
         "AU", "NZ", "ZA", "AR", "CL", "UY", "PY", "BO", "PE", "BR", "NA",
