@@ -1887,4 +1887,17 @@ spelling — Viewer.swift evidence line).
 **CI:** dispatched 52265978131 (2c966f6) — the job died at 15:01 min
 "cancelled" before any log (same 15-min wall as 52235783178; the repo is
 public so no quota ceiling — external cancellation or runner issue).
-Dispatched 52269328446 on 4fd4b91 with the complete fix set.
+Dispatched 52269328446 on 4fd4b91 — the build step now reached, with four
+NEW real-SDK failures (each closed in ea9ac20): MainView's invented
+.navigationSplitViewVisibility modifier (the original has NO such call —
+removed; the welcome hides the sidebar by overlay coverage, not column
+visibility), SettingsForm's synthesized init lacked @ViewBuilder (the
+nine-pane switch couldn't build), QLPreviewView(frame:style:) is FAILABLE
+on the real SDK (the original nil-checks and falls back to plain init —
+0x100325128-138; shouldCloseWithWindow also corrected to FALSE, w2=#0),
+and Viewer's translate(from:) restructured to the original's sync +
+Task-spawning shape (ffmain 6166-6167).
+
+**GREEN: run 52271160249 on ea9ac20 — success.** First fully green run
+since 52178267407: build (6 targets) + release + app bundle + DMG + licence
+simulation + drive harness + artifact uploads all pass.
