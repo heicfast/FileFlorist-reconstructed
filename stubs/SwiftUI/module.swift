@@ -212,6 +212,8 @@ public struct Text: View {
     public func underline(_ active: Bool = true, color: Color? = nil) -> Text { self }
     public func monospacedDigit() -> Text { self }
     public func tracking(_ tracking: CGFloat) -> Text { self }
+    public func textCase(_ value: TextCase?) -> Text { self }
+    public typealias Case = TextCase
     public func kerning(_ kerning: CGFloat) -> Text { self }
     public func italic(_ active: Bool = true) -> Text { self }
     public func bold(_ active: Bool = true) -> Text { self }
@@ -502,6 +504,7 @@ public struct EnvironmentValues {
     public var font: Font? { get { fatalError() } set { fatalError() } }
     public var foregroundColor: Color? { get { fatalError() } set { fatalError() } }
     public var colorScheme: ColorScheme { get { fatalError() } set { fatalError() } }
+    public var controlActiveState: ControlActiveState { get { fatalError() } set { fatalError() } }
     public var widgetFamily: WidgetFamily { get { fatalError() } set { fatalError() } }
     public var isEnabled: Bool { get { fatalError() } set { fatalError() } }
     public var lineLimit: Int? { get { fatalError() } set { fatalError() } }
@@ -1146,6 +1149,7 @@ extension View {
     public func onDrag(_ data: @escaping () -> NSItemProviderAlias) -> some View { self }
     public func onDrop(of supportedTypes: [UTTypeAlias], isTargeted: ((Bool) -> Void)? = nil, perform: ([NSItemProviderAlias]) -> Bool) -> some View { self }
     public func focusable(_ isFocusable: Bool = true, interactions: FocusInteractionsAlias = .automatic) -> some View { self }
+    public func focusEffectDisabled(_ disabled: Bool = true) -> some View { self }
     public func focused(_ condition: FocusStateAlias<Bool>.BindingAlias) -> some View { self }
     public func onSubmit(of triggers: SubmitTriggersAlias = .text, _ action: @escaping @MainActor () -> Void) -> some View { self }
     public func onSubmit(_ action: @escaping @MainActor () -> Void) -> some View { self }
@@ -1326,7 +1330,9 @@ public struct SafeAreaRegions: OptionSet, Sendable {
 }
 public struct NamedCoordinateSpace: Hashable, Sendable {
     public init(_ name: String) {}
+    public static func named(_ name: some Hashable) -> NamedCoordinateSpace { NamedCoordinateSpace("\(name)") }
 }
+public enum ControlActiveState: Sendable { case key, active, inactive }
 public struct ScrollPosition: Hashable, Sendable {
     public init() {}
     public init(id: (some Hashable)? = nil) {}
@@ -1357,6 +1363,7 @@ public struct ToolbarPlacementAlias: Sendable, Hashable {
     public static let automatic = ToolbarPlacementAlias()
     public static let principal = ToolbarPlacementAlias()
     public static let primaryAction = ToolbarPlacementAlias()
+    public static let windowToolbar = ToolbarPlacementAlias()
     public static let cancellationAction = ToolbarPlacementAlias()
     public static let confirmationAction = ToolbarPlacementAlias()
     public static let navigationBar = ToolbarPlacementAlias()
@@ -1376,6 +1383,7 @@ public struct PresentationDetent: Hashable, Sendable {
     public static func height(_ h: CGFloat) -> PresentationDetent { PresentationDetent() }
 }
 public struct KeyPress: Sendable {
+    public var key: KeyEquivalent { KeyEquivalent("a") }
     public struct Phases: OptionSet, Sendable {
         public let rawValue: Int
         public init(rawValue: Int) { self.rawValue = rawValue }
@@ -1394,6 +1402,12 @@ public struct KeyPress: Sendable {
 public struct KeyEquivalent: Hashable, Sendable {
     public static var downArrow: KeyEquivalent { KeyEquivalent("\u{2193}") }
     public static var upArrow: KeyEquivalent { KeyEquivalent("\u{2191}") }
+    public static var leftArrow: KeyEquivalent { KeyEquivalent("\u{2190}") }
+    public static var rightArrow: KeyEquivalent { KeyEquivalent("\u{2192}") }
+    public static var `return`: KeyEquivalent { KeyEquivalent("\r") }
+    public static var space: KeyEquivalent { KeyEquivalent(" ") }
+    public static var delete: KeyEquivalent { KeyEquivalent("\u{8}") }
+    public static var escape: KeyEquivalent { KeyEquivalent("\u{1b}") }
     public static let defaultAction = KeyEquivalent("\r")
     /// The Escape key. macOS shape: keyboardShortcut(.cancelAction).
     public static var cancelAction: KeyEquivalent { KeyEquivalent("\u{1b}") }
@@ -1690,7 +1704,7 @@ extension ListStyle where Self == SidebarListStyle {
 }
 
 // MARK: - Scroll edge effect (macOS 26)
-public enum ScrollEdgeEffectStyle { case automatic, hard }
+public enum ScrollEdgeEffectStyle { case automatic, hard, soft }
 public struct ScrollEdgeEffect: OptionSet {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -1700,6 +1714,7 @@ public struct ScrollEdgeEffect: OptionSet {
 }
 extension View {
     public func scrollEdgeEffectStyle(_ style: ScrollEdgeEffectStyle, for edges: ScrollEdgeEffect) -> some View { self }
+    public func toolbarBackgroundVisibility(_ visibility: Visibility, for placements: ToolbarPlacementAlias...) -> some View { self }
 }
 
 // Table (macOS): the FileMap page's spreadsheet.
@@ -1761,3 +1776,5 @@ public struct AnyTableStyle: TableStyle {}
 extension InsetTableStyle {
     public static var inset: InsetTableStyle { InsetTableStyle() }
 }
+
+public enum TextCase: Sendable { case uppercase, lowercase }

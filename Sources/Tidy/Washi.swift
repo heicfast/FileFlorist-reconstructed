@@ -566,10 +566,11 @@ struct SeededRandom {
 }
 
 struct Hanko: View {
+    // fieldmd: text: String, size: CoreGraphics.CGFloat, stamps: Bool
     let text: String
-    let size: String
+    let size: CGFloat
     let stamps: Bool
-    init(text: String, size: String, stamps: Bool) {
+    init(text: String, size: CGFloat, stamps: Bool) {
         self.text = text
         self.size = size
         self.stamps = stamps
