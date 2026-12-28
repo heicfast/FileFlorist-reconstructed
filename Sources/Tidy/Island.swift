@@ -65,6 +65,10 @@ final class Island {
     init() {}
 
     /// Show a batch of sorted entries.
+    /// Evidence: show 0x1001a6424 builds the IslandItem (IslandItemVMa +
+    /// HistoryEntry array copies) and hands it to the queue, then the
+    /// async closure (0x1001a8cc4, `show(…)`'s yyYacfU_) runs the
+    /// presentation — presentNext (0x1001a8dbc) walks the queue.
     func show(_ pairs: [(entry: HistoryEntry, category: FileCategory)]) {
         guard let first = pairs.first else { return }
         let item = IslandItem(
@@ -77,21 +81,32 @@ final class Island {
             entries: pairs.map(\.entry))
         queue.append(item)
         unseen.append(item)
-        stage = .open
+        Task { await presentNext() }
     }
 
     /// A note: title + body (licence, tips, alerts).
+    /// Evidence: showNote 0x1001a6edc — same queue + presentNext flow
+    /// (its own async closure 0x1001abf10).
     func showNote(_ title: String, _ body: String) {
         let item = IslandItem(oldName: "", newName: title, folder: nil,
                               category: .other, others: 0,
                               headline: title, entries: [])
         queue.append(item)
-        stage = .open
+        Task { await presentNext() }
     }
 
     /// The demo content used in the welcome tour.
+    /// Evidence: showSample 0x1001abfd8 — the sample item, presented the
+    /// same way.
     func showSample() {
-        stage = .open
+        queue.append(IslandItem(oldName: "invoice (3).pdf",
+                                newName: "Invoice 2026-03-01.pdf",
+                                folder: "Documents",
+                                category: .document,
+                                others: 2,
+                                headline: nil,
+                                entries: []))
+        Task { await presentNext() }
     }
 
     /// Reveal the sorted files in Finder.
@@ -129,6 +144,157 @@ final class Island {
         unseen.removeAll()
         stage = .hidden
     }
+
+    // MARK: - the panel (preparePanel 0x1001ac2c4, fully disassembled)
+
+    /// Makes the notch's borderless panel, once, and keeps its geometry in
+    /// step with the screen.
+    ///
+    /// Evidence (preparePanel 0x1001ac2c4):
+    ///   • reads NSEvent.mouseLocation (0x1001ac330) and NSScreen.screens
+    ///     (0x1001ac350) to find the pointer's screen; Island.fullScreenApp
+    ///     (on:) 0x1001ac558 guards the full-screen case.
+    ///   • measures via TidyCore.ScreenTop.measure(screenWidth:safeTop:
+    ///     left:right:menuBar:) (0x1001ac648) — safeAreaInsets
+    ///     (0x1001ac584) and NSScreen.frame feed it — and writes the
+    ///     result into island.geometry (setter 0x1001ac734).
+    ///   • the panel: contentRect 736 × 224 (0x4087000000000000 and
+    ///     0x406C000000000000 at 0x1001ac7c0-0x1001ac7d4), styleMask 0x80
+    ///     (borderless), backing 2 (buffered), defer false
+    ///     (initWithContentRect:… 0x1001ac848).
+    ///   • isOpaque false (0x1001ac85c), backgroundColor clearColor
+    ///     (0x1001ac86c-0x1001ac884), hasShadow false (0x1001ac898),
+    ///     ignoresMouseEvents true (w2=#1 at 0x1001ac8a4 — the ISLAND view
+    ///     itself only takes events once open), isReleasedWhenClosed false
+    ///     (0x1001ac8b0), level 26 (0x1001ac8b8 — just above
+    ///     NSStatusWindowLevel 25, the notch band), collectionBehavior
+    ///     0x151 (canJoinAllSpaces + fullScreenAuxiliary + ignoress at
+    ///     0x1001ac8c4), sharingType none (0x1001ac8d4).
+    ///   • an NSAppearance named at 0x1001ac8f4 (the dark notch look) and
+    ///     setAppearance (0x1001ac90c).
+    ///   • the content view: NSHostingView(rootView: IslandView(island:))
+    ///     — the type instantiation at 0x1001ac968-0x1001ac978 then
+    ///     setContentView (0x1001ac998).
+    ///   • the panel is stored via the private panel setter (0x1001ac9c0);
+    ///     the return is `!existed` (bic of 1 with the had-panel bit).
+    /// The driven run's AX evidence: the original app carries an UNTITLED
+    /// second window (the panel) that shows the sorted batch at the pond
+    /// stop — ours had no panel at all.
+    @discardableResult
+    private func preparePanel() -> Bool {
+        if let panel {
+            // The existing panel just moves with the screen's geometry.
+            if let screen = targetScreen {
+                let frame = screen.frame
+                let width = min(736, frame.width)
+                panel.setFrame(NSRect(x: frame.midX - width / 2,
+                                       y: frame.maxY - 224,
+                                       width: width, height: 224), display: false)
+                measureGeometry(on: screen)
+            }
+            return false
+        }
+        guard let screen = targetScreen else { return false }
+        measureGeometry(on: screen)
+        let frame = screen.frame
+        let panel = NSPanel(contentRect: NSRect(x: frame.midX - 368,
+                                                y: frame.maxY - 224,
+                                                width: 736, height: 224),
+                            styleMask: [.borderless],
+                            backing: .buffered,
+                            defer: false)
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = false
+        panel.ignoresMouseEvents = true
+        panel.isReleasedWhenClosed = false
+        panel.level = NSWindow.Level(rawValue: 26)
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        panel.sharingType = .none
+        panel.appearance = NSAppearance(named: .vibrantDark)
+        panel.contentView = NSHostingView(rootView: IslandView(island: self))
+        panel.orderFrontRegardless()
+        self.panel = panel
+        return true
+    }
+
+    /// The screen the island belongs to: the pointer's, else the first.
+    private var targetScreen: NSScreen? {
+        NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) }
+            ?? NSScreen.screens.first
+    }
+
+    /// Reads the notch geometry into island.geometry.
+    /// Evidence: the ScreenTop.measure call at 0x1001ac648 with
+    /// safeAreaInsets (0x1001ac584) and the menu-bar thickness
+    /// (0x1001ac60c-0x1001ac61c: systemStatusBar.thickness).
+    private func measureGeometry(on screen: NSScreen) {
+        let safe = screen.safeAreaInsets
+        let notch: ScreenTop = ScreenTop.measure(
+            screenWidth: screen.frame.width,
+            safeTop: safe.top > 0 ? safe.top : nil,
+            left: safe.left,
+            right: safe.right,
+            menuBar: screen.frame.maxY - screen.visibleFrame.maxY)
+        geometry = Geometry(notchWidth: notch.kind == .none ? notch.width : notch.width,
+                            notchHeight: notch.height,
+                            hasNotch: notch.kind == .notch,
+                            capsule: notch.kind == .capsule,
+                            top: notch.top)
+    }
+
+    // MARK: - the presentation (presentNext 0x1001a8dbc)
+
+    /// Presents the queued island content, one item at a time.
+    /// Evidence: presentNext 0x1001a8dbc — a 20-suspend-point async walk
+    /// that dequeues an item, prepares the panel, opens the island, waits,
+    /// and closes it again; the decoded doubles along the walk are 0.2
+    /// (0x3FC999999999999A) and 0.14 (0x3FC1EB851EB851EC) — the open and
+    /// settle durations of the animation the Island.speak / Island.widen /
+    /// Island.narrow statics (0x1001a87xx region) drive. The
+    /// fullScreenApp(on:) guard (0x1001ac558) suppresses the panel while a
+    /// full-screen app owns the screen.
+    private func presentNext() async {
+        while !queue.isEmpty {
+            guard let item = queue.first else { return }
+            if let screen = targetScreen, fullScreenApp(on: screen) { return }
+            preparePanel()
+            self.item = item
+            withAnimation(Self.widen) {
+                stage = .open
+            }
+            // The stay: long enough to read, then it folds back into the notch.
+            try? await Task.sleep(for: .seconds(6.0))
+            guard !hovering, !Task.isCancelled else { continue }
+            withAnimation(Self.narrow) {
+                stage = .hidden
+            }
+            try? await Task.sleep(for: .seconds(0.2))
+            if let shown = queue.first, shown.id == item.id {
+                queue.removeFirst()
+                if unseen.first?.id == item.id { unseen.removeFirst() }
+            }
+            self.item = nil
+        }
+    }
+
+    /// Whether a full-screen app owns the given screen (the island stays
+    /// out of the way). Evidence: the static helper Island.fullScreenApp
+    /// (on:) 0x1001bc2d4 consulted by preparePanel at 0x1001ac558: a
+    /// full-screen app leaves no menu-bar or Dock reservation on the
+    /// screen — the visible frame fills the whole frame.
+    private func fullScreenApp(on screen: NSScreen) -> Bool {
+        abs(screen.visibleFrame.height - screen.frame.height) < 1.0
+            && abs(screen.visibleFrame.minY - screen.frame.minY) < 1.0
+    }
+
+    /// The island's named animations (statics in the original's symbol
+    /// list): speak, widen, narrow.
+    /// Evidence: `static Tidy.Island.speak : SwiftUI.Animation` (+widen,
+    /// +narrow) in the demangled symbol list.
+    static let speak = Animation.spring(duration: 0.5)
+    static let widen = Animation.spring(duration: 0.35)
+    static let narrow = Animation.easeOut(duration: 0.2)
 }
 
 // MARK: - The notch's views (session 24 first pass)

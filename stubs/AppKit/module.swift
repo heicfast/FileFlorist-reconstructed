@@ -121,7 +121,7 @@ public class NSWorkspace {
     public func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootPath: String) -> Bool { false }
     public var notificationCenter: NotificationCenter { fatalError() }
     // real API: the file/folder icon (used as the pond tile's stand-in image)
-    public func icon(forFile path: String) -> NSImage { NSImage() }
+    public func icon(forFile path: String) -> NSImage { NSImage(size: NSSize(width: 1, height: 1)) }
 }
 public protocol NSApplicationDelegate: AnyObject {}
 public class NSApplicationDelegateAdaptorAlias {}
@@ -154,23 +154,52 @@ public class NSWindow {
         public static let titled = StyleMask(rawValue: 2)
         public static let nonactivatingPanel = StyleMask(rawValue: 64) }
     public struct BackingStoreType { public static let buffered = BackingStoreType() }
+    public struct Level: Hashable { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
+        public static let normal = Level(rawValue: 0) }
+    public struct CollectionBehavior: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
+        public static let canJoinAllSpaces = CollectionBehavior(rawValue: 1)
+        public static let fullScreenAuxiliary = CollectionBehavior(rawValue: 0x40)
+        public static let ignoresCycle = CollectionBehavior(rawValue: 0x10) }
+    public struct SharingType: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
+        public static let none = SharingType(rawValue: 0) }
     public init() {}
     public var isOpaque: Bool { get { false } set { } }
-    public var backgroundColor: Any? { get { nil } set { } }
+    public var backgroundColor: NSColor? { get { nil } set { } }
     public var ignoresMouseEvents: Bool { get { false } set { } }
     public var hasShadow: Bool { get { false } set { } }
+    public var isReleasedWhenClosed: Bool { get { true } set { } }
+    public var level: Level { get { Level(rawValue: 0) } set { } }
+    public var collectionBehavior: CollectionBehavior { get { CollectionBehavior(rawValue: 0) } set { } }
+    public var sharingType: SharingType { get { SharingType(rawValue: 0) } set { } }
+    public var appearance: NSAppearance? { get { nil } set { } }
     public var contentView: Any? { get { nil } set { } }
     public func makeKeyAndOrderFront(_ sender: Any?) {}
     public func orderFrontRegardless() {}
     public func orderOut(_ sender: Any?) {}
     public func close() {}
+    public func setFrame(_ frame: CGRect, display flag: Bool) {}
 }
 public class NSPanel: NSWindow {
     public init(contentRect: CGRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) { super.init() }
     public var isFloatingPanel: Bool { get { false } set { } }
-    public var level: Int { get { 0 } set { } }
-    public var collectionBehavior: Int { get { 0 } set { } }
-    public override func orderFrontRegardless() {}
+}
+
+/// The screens AppKit knows about (Island.preparePanel's geometry source).
+public class NSScreen {
+    public init() {}
+    public var frame: CGRect { CGRect(x: 0, y: 0, width: 1024, height: 768) }
+    public var visibleFrame: CGRect { CGRect(x: 0, y: 25, width: 1024, height: 743) }
+    public var safeAreaInsets: NSEdgeInsets { NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0) }
+    public static var screens: [NSScreen] { [NSScreen()] }
+    public static var mainScreen: NSScreen? { NSScreen() }
+}
+
+public struct NSEdgeInsets { public var top, left, bottom, right: CGFloat
+    public init(top: CGFloat, left: CGFloat, bottom: CGFloat, right: CGFloat) {
+        self.top = top; self.left = left; self.bottom = bottom; self.right = right } }
+
+public class NSEvent {
+    public static var mouseLocation: CGPoint { CGPoint(x: 0, y: 0) }
 }
 
 public class NSColor {
@@ -195,6 +224,7 @@ public class NSColor {
 }
 public class NSAppearance {
     public init() {}
+    public init?(named name: NSAppearance.Name) {}
     public func bestMatch(from names: [NSAppearance.Name]) -> NSAppearance.Name? { nil }
 }
 extension NSAppearance {
@@ -203,6 +233,7 @@ extension NSAppearance {
         public init(_ raw: String) { self.raw = raw }
         public static var aqua: NSAppearance.Name { NSAppearance.Name("aqua") }
         public static var darkAqua: NSAppearance.Name { NSAppearance.Name("darkAqua") }
+        public static var vibrantDark: NSAppearance.Name { NSAppearance.Name("vibrantDark") }
     }
 }
 public struct NSSize { public var width: CGFloat, height: CGFloat; public init(width: CGFloat, height: CGFloat) { self.width = width; self.height = height } }
@@ -267,4 +298,10 @@ public extension NSApplication {
 }
 public enum ActivationPolicyAlias {
     case regular, accessory, prohibited
+}
+
+/// SwiftUI's AppKit hosting view (the Island panel's content host).
+public class NSHostingView<Content>: NSView {
+    public required init(rootView: Content) { super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 0)) }
+    public required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 }

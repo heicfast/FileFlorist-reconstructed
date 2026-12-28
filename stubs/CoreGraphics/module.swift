@@ -40,6 +40,7 @@ public struct CGAffineTransform: Sendable {
     public func concatenating(_ t: CGAffineTransform) -> CGAffineTransform { self }
 }
 public class CGContext {
+    public init() {}
     public init?(data: UnsafeMutableRawPointer?, width: Int, height: Int,
                  bitsPerComponent: Int, bytesPerRow: Int, space: CGColorSpace?,
                  bitmapInfo: UInt32, releaseInfo: ((UnsafeMutableRawPointer?) -> Void)? = nil) { nil }
