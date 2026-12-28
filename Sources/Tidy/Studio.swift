@@ -161,6 +161,11 @@ struct StudioCanvas: View {
 /// The shop's serif headline: before + accent + after.
 /// Evidence: fields before/accent/after: String, size: CGFloat,
 /// localizesAccent/translated: Bool; font HiraMinProN-W6 (prior decode).
+/// The driven run's AX dumps list each MixedTitle as ONE AXStaticText
+/// ("A few permissions", "Your Downloads folder is in order") — one Text
+/// carrying styled runs (AttributedString), not three side-by-side Texts
+/// (our old HStack produced "A few " + "permissions" as separate AX
+/// static texts, flagged by the stage-05 VLM diff).
 struct MixedTitle: View, Equatable {
     let before: String
     let accent: String
@@ -169,16 +174,21 @@ struct MixedTitle: View, Equatable {
     let localizesAccent: Bool
     let translated: Bool
 
+    private var marked: AttributedString {
+        var whole = AttributedString(before)
+        whole.foregroundColor = Color(Studio.ink)
+        var accentRun = AttributedString(accent)
+        accentRun.foregroundColor = Color(Studio.serif)
+        whole += accentRun
+        var tail = AttributedString(after)
+        tail.foregroundColor = Color(Studio.ink)
+        whole += tail
+        return whole
+    }
+
     var body: some View {
-        HStack(spacing: 0) {
-            Text(before)
-                .foregroundStyle(Studio.ink)
-            Text(accent)
-                .foregroundStyle(Studio.serif)
-            Text(after)
-                .foregroundStyle(Studio.ink)
-        }
-        .font(.custom("HiraMinProN-W6", fixedSize: size * Studio.textScale))
+        Text(marked)
+            .font(.custom("HiraMinProN-W6", fixedSize: size * Studio.textScale))
     }
 }
 

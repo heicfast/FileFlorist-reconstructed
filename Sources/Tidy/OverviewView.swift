@@ -578,7 +578,7 @@ struct PermissionsPage: View {
                               // Stage-05 VLM: three description lines, then the
                               // bold gold warning as its own line — the note
                               // field carries the warning (string key in ja table).
-                              detail: "It names files with what they say, and the reading stays on this Mac.",
+                              detail: "Reads each file and names it, on this Mac only. Without it, File Florist still sorts and names your files with its own rules.",
                               answer: .none,
                               note: "This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.",
                               steps: nil,

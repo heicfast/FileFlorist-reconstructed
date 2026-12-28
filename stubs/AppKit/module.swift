@@ -49,6 +49,8 @@ public class NSStatusBar {
     public func statusItem(withLength length: CGFloat) -> NSStatusItem { NSStatusItem() }
 }
 open class NSView {
+    open var bounds: CGRect { get { fatalError() } }
+    open func setFrameSize(_ newSize: CGSize) {}
     open var frame: CGRect { get { fatalError() } set { fatalError() } }
     open var wantsLayer: Bool { get { fatalError() } set { fatalError() } }
     open var needsDisplay: Bool { get { fatalError() } set { fatalError() } }

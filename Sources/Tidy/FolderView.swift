@@ -227,18 +227,38 @@ struct FolderView: View {
         .padding(.horizontal, 24)
     }
 
-    /// The pond's cards (first pass: the pending files as a stack).
+    /// The pond: the files float as lily-pad tiles over drawn water, with the
+    /// big koi beneath and the caustic shimmer on top.
+    /// Evidence (session-24 decode of the _symbolic tree at the FileSphere
+    /// cluster): the folder page's pond = VStack { accessibilityElement{
+    /// ZStack { PondWater{.frame .offset .scaleEffect .opacity .transition},
+    /// FileSphere{.padding}, <geometry action?> } }, TourMark, Bloom+Text
+    /// watermark row } — the water is a plain SwiftUI view (PondArt.water +
+    /// caustics) entering with the page, and FileSphere is the
+    /// NSViewRepresentable pond (PondView: world/water/shimmer/tiles layers,
+    /// koi CALayers, per-file PondTiles with QLThumbnailGenerator — the
+    /// QLThumbnail symbols live in the original binary).
     private var cards: some View {
         let state = _model.states[folder]
-        let pending = state?.pending ?? []
-        return ScrollView {
-            LazyVStack(spacing: 12) {
-                ForEach(pending, id: \.self) { url in
-                    CardView(url: url)
-                }
-            }
-            .padding(24)
+        // FolderState.sphere is the pond's own file list (fieldmd) — the files
+        // floating on the water while they're read.
+        let floating = state?.sphere ?? []
+        return ZStack {
+            PondWater()
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .transition(.opacity)
+            FileSphere(deck: _model.deck(for: folder),
+                       files: floating,
+                       departed: [],
+                       unread: [],
+                       looseness: 0,
+                       epoch: state?.lastSorted ?? .distantPast,
+                       running: state?.scanning ?? false)
+                .padding(24)
         }
+        .accessibilityElement(children: .contain)
+        .animation(Studio.gentle, value: floating)
     }
 
     private var footer: some View {

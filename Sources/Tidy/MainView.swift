@@ -616,6 +616,10 @@ struct Sidebar: View {
                 Label("Add Folder…", systemImage: "plus")
             }
             .buttonStyle(.borderless)
+            // Driven-run zoom: Add Folder sits at the sidebar's own left
+            // margin in the original (plus at x≈25) — keep the row hugging
+            // the leading edge rather than centering in the foot.
+            .frame(maxWidth: .infinity, alignment: .leading)
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
             if _model.access == .unlicensed {
@@ -631,6 +635,7 @@ struct Sidebar: View {
                     StatusPill(symbol: "character.cursor.ibeam", text: status, tint: nil)
                 }
                 .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .help(_model.namingStatusHelp)
             }
         }
@@ -702,6 +707,11 @@ struct CountPill: View {
 /// Evidence: StatusPill (MainView.swift's file-private hash) — fields
 /// symbol: String, text: String, tint: Color?; rendered as a
 /// .buttonStyle(.plain) pill with .help(String) in the sidebar foot.
+/// Driven-run VLM zoom (52178267407 stage-08/23): the original's naming row
+/// is PLAIN — no slot capsule (ours had a beige pill the original lacks) —
+/// and its glyph is the shop's flower mark (VLM: "scalloped flower/rosette,
+/// gear with petal-like teeth"; no flower SF symbol exists in the binary's
+/// cstrings, but the Bloom is the app's mark). Rendered as Bloom + gray text.
 struct StatusPill: View {
     let symbol: String
     let text: String
@@ -709,18 +719,30 @@ struct StatusPill: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: symbol)
-                .font(.system(size: 9 * Studio.textScale))
+            StatusFlower(tint: tint)
             Text(text)
                 .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
                 .lineLimit(1)
         }
         .foregroundStyle(tint ?? Studio.muted)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(Studio.slot))
-        .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
         .buttonStyle(.plain)
+    }
+}
+
+/// The single-color five-petal flower mark the naming row wears — the same
+/// plum-blossom silhouette as the Bloom, monochrome (driven-run zoom: the
+/// original's glyph is dark gray, no gradient).
+private struct StatusFlower: View {
+    let tint: Color?
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<5) { index in
+                PlumPetal(index: index)
+                    .fill(tint ?? Studio.muted)
+            }
+        }
+        .frame(width: 11, height: 11)
     }
 }
 
@@ -775,6 +797,16 @@ struct AutoSortSwitch: View {
             .controlSize(.mini)
             .toggleStyle(.switch)
         }
+        // Driven-run VLM zoom (stage-08 AND stage-23): the auto-sort row sits
+        // in a full-width rounded beige/tan card (fill #D8D3CB measured ≈
+        // Studio.slot through the runner's profile) spanning the sidebar —
+        // the bolt inside at the card's left, the toggle at right.
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Studio.slot))
         .help(isOn
               ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
               : "Off. New files wait in their folder until you sort them.")

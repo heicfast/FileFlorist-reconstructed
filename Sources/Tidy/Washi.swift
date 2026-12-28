@@ -133,8 +133,14 @@ final class BranchView: NSView {
     /// Evidence: build() iterates the five limb metas (0x100723d60, stride
     /// 0x18) and normalizes each point by the 540×132 canvas before
     /// stroking; buds/petals come from the const quadruples/triples.
+    /// Driven-run pixel audit (52178267407 stage-23): the ORIGINAL's limbs
+    /// stroke 1–5 px wide (trunk ~4–5 px at 1024-wide, twigs 1–2 px) — the
+    /// old width formula (length × min-view × 0.03) blew the trunk up to
+    /// ~192 pt and painted the page in thick tan loops. The metas' own
+    /// (length, width) pairs (10→1.2, 3.4→0.9 …) are the taper endpoints in
+    /// points; the canvas stretch (view/540) rides on top of that.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        let scale = min(size.width, size.height)
+        let stretch = min(size.width / SakuraBranch.canvas.width, 2.0)
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
             for unit in limb.points {
@@ -143,18 +149,18 @@ final class BranchView: NSView {
             }
             let smoothed = SakuraBranch.smooth(points)
             let path = SakuraBranch.stroke(through: smoothed,
-                                           from: CGFloat(limb.length) * scale * 0.030,
-                                           to: CGFloat(limb.length) * scale * 0.008)
+                                           from: CGFloat(limb.length) * stretch * 0.5,
+                                           to: CGFloat(limb.width) * stretch)
             context.stroke(path,
                            with: .color(dark ? Studio.petalBase : Color(light: 0x977441, dark: 0x8F6B3B)),
-                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 0.02, 0.5), lineCap: .round))
+                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * stretch, 0.5), lineCap: .round))
         }
         for bud in SakuraBranch.buds {
             let point = CGPoint(x: bud.point.x / SakuraBranch.canvas.width * size.width,
                                  y: bud.point.y / SakuraBranch.canvas.height * size.height)
             context.translateBy(x: point.x, y: point.y)
             if season == .spring {
-                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 0.024,
+                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * 0.5,
                                          turn: bud.turn,
                                          in: &context,
                                          dark: dark)

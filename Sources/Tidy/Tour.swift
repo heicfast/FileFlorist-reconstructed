@@ -187,8 +187,15 @@ struct TourOverlay: View {
     /// The practice folder's live sorting state, if it's being shown.
     /// Evidence: folderState getter 0x100312ccc reads AppModel via the
     /// Observation registrar and calls AppModel.state(for:) (0x100312e5c).
+    /// Driven-run ground truth (52178267407): at stage 08 the ORIGINAL dims
+    /// the whole window (veil over sidebar AND content: sidebar measured
+    /// 196,193,191 = the un-dimmed 240,237,234 × 0.82) and centres the start
+    /// card at 540 wide — so at stop 1 the practice folder has NO state yet
+    /// and the condition reads nil. AppModel.state(for:) returns a non-optional
+    /// FolderState (default for missing), so the discriminator here is the
+    /// states dictionary itself (nil until the folder is scanned).
     private var folderState: FolderState? {
-        _model.state(for: PracticeFiles.folder(for: _model.profile))
+        _model.states[PracticeFiles.folder(for: _model.profile)]
     }
 
     var body: some View {
@@ -341,8 +348,12 @@ struct TourCard: View {
             }
         }
         Text(stop.title)
-            .font(.system(size: 18, weight: .semibold))
-            .lineSpacing(22.0 / 18.0 - 1)
+            // Stage-08/12 VLM: the card title is a LARGE SERIF (HiraMinProN
+            // per the mangle tree), dark ink, LEFT-aligned — not a centered
+            // semibold sans (the old code's look).
+            .font(.custom("HiraMinProN-W6", fixedSize: 22 * Studio.textScale))
+            .foregroundStyle(Color(Studio.ink))
+            .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
         if stop == .autoSort, _model.settings.automatic {
             // The already-on feedback, shown in place of the step copy.
@@ -473,10 +484,16 @@ struct TourCard: View {
                             Text(String(localized: "Make Practice Files"))
                         }
                     }
+                    // Stage-08 VLM: the original's prominent button keeps its
+                    // label on ONE line ("Make Practice Files", never wrapped
+                    // to two); fixedSize keeps the pill from wrapping inside
+                    // the 540-wide card.
+                    .fixedSize(horizontal: true, vertical: false)
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
                 .keyboardShortcut(.return)
             }
+            .fixedSize(horizontal: false, vertical: true)
         } else if stop == .finish {
             HStack {
                 Button(String(localized: "Remove Practice Folder")) { removePracticeFolder() }
