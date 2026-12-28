@@ -249,9 +249,10 @@ final class Island {
     /// Evidence: presentNext 0x1001a8dbc — a 20-suspend-point async walk
     /// that dequeues an item, prepares the panel, opens the island, waits,
     /// and closes it again; the decoded doubles along the walk are 0.2
-    /// (0x3FC999999999999A) and 0.14 (0x3FC1EB851EB851EC) — the open and
-    /// settle durations of the animation the Island.speak / Island.widen /
-    /// Island.narrow statics (0x1001a87xx region) drive. The
+    /// (0x3FC999999999999A) and 0.14 (0x3FC1EB851EB851EC) — NOT sleeps:
+    /// stub-resolved they feed SwiftUI.Animation.easeOut(duration: 0.2)
+    /// (GOT 0x1005f9a88) and Animation.easeIn(duration: 0.14) (GOT
+    /// 0x1005f8fd8), the close and reopen halves of the notch fold. The
     /// fullScreenApp(on:) guard (0x1001ac558) suppresses the panel while a
     /// full-screen app owns the screen.
     private func presentNext() async {
@@ -291,9 +292,12 @@ final class Island {
     /// The island's named animations (statics in the original's symbol
     /// list): speak, widen, narrow.
     /// Evidence: `static Tidy.Island.speak : SwiftUI.Animation` (+widen,
-    /// +narrow) in the demangled symbol list.
+    /// +narrow) in the demangled symbol list; the 0.2 and 0.14 doubles in
+    /// presentNext feed SwiftUI.Animation.easeOut(duration:) (0.2,
+    /// GOT 0x1005f9a88) and Animation.easeIn(duration:) (0.14, GOT
+    /// 0x1005f8fd8) — the close and reopen halves of the notch fold.
     static let speak = Animation.spring(duration: 0.5)
-    static let widen = Animation.spring(duration: 0.35)
+    static let widen = Animation.easeIn(duration: 0.14)
     static let narrow = Animation.easeOut(duration: 0.2)
 }
 
