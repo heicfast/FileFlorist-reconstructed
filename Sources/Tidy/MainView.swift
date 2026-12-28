@@ -43,10 +43,12 @@ struct MainView: View {
             }
             // The window wears the page's name. Evidence: the driven run's
             // AX dump — the window is titled "Downloads" on the folder page,
-            // and the pages carry .navigationTitle per the decoded modifier
-            // chains (title removed from the toolbar; .toolbar(removing: .title)
-            // not needed with the principal item customisation).
-            .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
+            // and "History – Every change File Florist made. Undo puts files
+            // back where they were." at EVERY welcome stage (01-07: the
+            // sidebar's default selection is .history and the title follows
+            // the sidebar even while the welcome overlay covers the page —
+            // NOT "File Florist").
+            .navigationTitle(pageTitle)
         }
         .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
                     placement: .sidebar,
@@ -616,6 +618,9 @@ struct Sidebar: View {
                 Label("Add Folder…", systemImage: "plus")
             }
             .buttonStyle(.borderless)
+            // Evidence (stage-08 zoom): "Add Folder…" sits at the sidebar's
+            // left edge (a plain tinted text action), not centred.
+            .frame(maxWidth: .infinity, alignment: .leading)
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
             if _model.access == .unlicensed {
@@ -628,7 +633,12 @@ struct Sidebar: View {
                     // Tidy.AppModel.showSettings(at: String?).
                     _model.showSettings(at: "naming")
                 } label: {
-                    StatusPill(symbol: "character.cursor.ibeam", text: status, tint: nil)
+                    // Symbol: "apple.intelligence" (18-char literal at
+                    // 0x1006c7210, stored into the pill's first field at
+                    // 0x1001dec68); tint: accent only when AI is ready
+                    // (the model-byte test at 0x1001dec2c), nil otherwise.
+                    StatusPill(symbol: "apple.intelligence", text: status,
+                               tint: _model.aiStatus == .ready ? Color(Studio.accent) : nil)
                 }
                 .buttonStyle(.plain)
                 .help(_model.namingStatusHelp)
@@ -708,19 +718,23 @@ struct StatusPill: View {
     let tint: Color?
 
     var body: some View {
+        // Evidence (construction at 0x1001dec4c-0x1001dec70): the naming
+        // pill's symbol String is the 18-char literal "apple.intelligence"
+        // (large-string ptr 0x1006c7210, count 0x12 | 0xD000 flags), the
+        // tint is Studio.accent when Apple Intelligence is ready (bl
+        // 0x1005f8b28 after the model byte test at 0x1001dec2c) and nil
+        // otherwise (mov x20, #0 at 0x1001deca0). Font: system 12 ×
+        // textScale (fmul with 12.0 at 0x1001e03b8). The driven run's
+        // stage-08 zoom: a PLAIN row — gray blossom glyph + gray text, no
+        // capsule background, no border.
         HStack(spacing: 5) {
             Image(systemName: symbol)
-                .font(.system(size: 9 * Studio.textScale))
+                .font(.system(size: 12 * Studio.textScale))
             Text(text)
-                .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
+                .font(.system(size: 12 * Studio.textScale))
                 .lineLimit(1)
         }
-        .foregroundStyle(tint ?? Studio.muted)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(Studio.slot))
-        .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-        .buttonStyle(.plain)
+        .foregroundStyle(tint ?? Color(Studio.muted))
     }
 }
 
@@ -775,6 +789,13 @@ struct AutoSortSwitch: View {
             .controlSize(.mini)
             .toggleStyle(.switch)
         }
+        // Evidence (stage-08 sidebar zoom): the auto-sort row wears an inset
+        // rounded tan fill (the darker slot colour) around the bolt, the
+        // stacked labels and the toggle.
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(Studio.slot.opacity(0.6)))
         .help(isOn
               ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
               : "Off. New files wait in their folder until you sort them.")

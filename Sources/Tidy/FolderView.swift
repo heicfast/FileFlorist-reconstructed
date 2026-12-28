@@ -31,15 +31,28 @@ struct FolderView: View {
     /// (fieldmd 3174B0A1…); private view `notices` (0x10011557c) — the Apple
     /// Intelligence status lines; header strings decoded at 0x10011b08c+.
     var body: some View {
+        Group {
         // Evidence: the canvas tree (StudioCanvas metadata mangle) —
         // GeometryReader{ ZStack{ SakuraBranch.frame.flexFrame.ignoresSafeArea,
         // DriftingPetals?, scroll-positioned board, FlightLayer, PetalShower?,
         // GroupPanel? } } over the paper: the branch is the page's own layer
         // (the brown limbs behind the cards in the driven screenshots).
         StudioCanvas()
-        GeometryReader { _ in
+        // Evidence (closure 0x1001145b4 disassembly): the branch frame is
+        // width = min(geo.width * 0.44, 540) [fmul by 0x3fdc28f5c28f5c29
+        // at 0x100114698, fminnm with 540.0 at 0x1001146ac] and height =
+        // width * 132 / 540 [132.0 const 0x4060400000000000 at 0x1001147fc,
+        // fmul/fdiv at 0x100114804/8], then .frame(maxWidth:.infinity) —
+        // the branch is a thin ink strip at the top of the page (driven-run
+        // stage-08: the sweep starts ~55% across the content and exits the
+        // right edge), NOT a full-window illustration.
+        GeometryReader { geo in
+            let branchWidth = min(geo.size.width * 0.44, 540)
             SakuraBranch(sway: swaying)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(width: branchWidth,
+                       height: branchWidth * 132 / 540)
+                .frame(maxWidth: .infinity, maxHeight: .infinity,
+                       alignment: .topTrailing)
                 .ignoresSafeArea(.all, edges: .all)
             DriftingPetals()
         }
@@ -69,38 +82,42 @@ struct FolderView: View {
         PetalShower(trigger: _model.states[folder]?.done ?? 0, style: .spill, count: 36)
         footer
             .ignoresSafeArea(edges: .bottom)
-            .toolbar {
-                // The folder page's own toolbar item — the read toggle.
-                // Evidence (closure #4 in FolderView.body, mangled
-                // ToolbarItem<(), Button<ModifiedContent<Label<Text,Image>,
-                // _EnvironmentKeyWritingModifier<ContentTransition>>>
-                // .help(...).keyboardShortcut(_:modifiers:)> at 0x1001168cc):
-                // the disassembled label closure builds "Read Again" /
-                // "Stop" (small-strings 0x100117058/0x10011702c) with
-                // systemImage "arrow.clockwise" / "stop.fill" (0x100117074/
-                // 0x10011703c); the help strings are the cstrings at
-                // 0x1006c7150 "Read the folder again" / 0x1006c7170 "Stop
-                // reading files"; the action calls AppModel.scan(_:onlyNew:
-                // changed:) (0x10001c018) or stopScanning(_:) (0x10002b020).
-                // Driven-run pixel ground truth: the second toolbar glyph
-                // is the clockwise arc arrow, icon-only in the unified pill.
-                ToolbarItem {
-                    let scanning = _model.states[folder]?.scanning ?? false
-                    Button {
-                        if scanning {
-                            _model.stopScanning(folder)
-                        } else {
-                            _model.scan(folder, onlyNew: false, changed: nil)
-                        }
-                    } label: {
-                        Label(scanning ? "Stop" : "Read Again",
-                              systemImage: scanning ? "stop.fill" : "arrow.clockwise")
-                            .contentTransition(.symbolEffect(.replace))
+        }
+        // The folder page's own toolbar item — the read toggle.
+        // Evidence (closure #4 in FolderView.body, mangled
+        // ToolbarItem<(), Button<ModifiedContent<Label<Text,Image>,
+        // _EnvironmentKeyWritingModifier<ContentTransition>>>
+        // .help(...).keyboardShortcut(_:modifiers:)> at 0x1001168cc):
+        // the disassembled label closure builds "Read Again" /
+        // "Stop" (small-strings 0x100117058/0x10011702c) with
+        // systemImage "arrow.clockwise" / "stop.fill" (0x100117074/
+        // 0x10011703c); the help strings are the cstrings at
+        // 0x1006c7150 "Read the folder again" / 0x1006c7170 "Stop
+        // reading files"; the action calls AppModel.scan(_:onlyNew:
+        // changed:) (0x10001c018) or stopScanning(_:) (0x10002b020).
+        // Driven-run pixel ground truth: the second toolbar glyph
+        // is the clockwise arc arrow, icon-only in the unified pill.
+        // (Attached at the body root, not the footer: the old attachment
+        // vanished whenever the footer's Group was empty — the stage-08
+        // AX dump showed only 2 toolbar buttons where the original has 3.)
+        .toolbar {
+            ToolbarItem {
+                let scanning = _model.states[folder]?.scanning ?? false
+                Button {
+                    if scanning {
+                        _model.stopScanning(folder)
+                    } else {
+                        _model.scan(folder, onlyNew: false, changed: nil)
                     }
-                    .help(scanning ? "Stop reading files" : "Read the folder again")
-                    .keyboardShortcut("r", modifiers: .command)
+                } label: {
+                    Label(scanning ? "Stop" : "Read Again",
+                          systemImage: scanning ? "stop.fill" : "arrow.clockwise")
+                        .contentTransition(.symbolEffect(.replace))
                 }
+                .help(scanning ? "Stop reading files" : "Read the folder again")
+                .keyboardShortcut("r", modifiers: .command)
             }
+        }
     }
 
     /// The branch's sway key: which gust is blowing (the clock ticks this).
@@ -204,12 +221,16 @@ struct FolderView: View {
     }
 
     private func notice(_ text: String) -> some View {
+        // Evidence (stage-08 banner zoom): the banner's leading glyph is the
+        // app's own blossom mark (a hollow 5-petal flower ~18px, ochre) —
+        // NOT the exclamation triangle (the Notice struct's symbol field
+        // 'exclamationmark.triangle.fill' at 0x1006c7190 is used elsewhere,
+        // e.g. the island echo). Text 11pt sans, ✕ close at the far right.
         HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(Studio.accent)
+            Bloom(size: 15, open: true)
             Text(text)
                 .font(.custom("HiraginoSans-W5", fixedSize: 11 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
+                .foregroundStyle(Studio.ink)
             Spacer(minLength: 4)
             Button {
                 noticeDismissed = true

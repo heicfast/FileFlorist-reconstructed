@@ -133,28 +133,42 @@ final class BranchView: NSView {
     /// Evidence: build() iterates the five limb metas (0x100723d60, stride
     /// 0x18) and normalizes each point by the 540×132 canvas before
     /// stroking; buds/petals come from the const quadruples/triples.
+    /// Stroke scale evidence (drawLimb 0x1002683f0): the taper factor is
+    /// 0.12 per unit [d13 = 0x3fbeb851eb851eb8 = 0.12 at 0x1002685dc] with
+    /// a sin(23·t) calligraphic wobble [fmov #23.0 + fmul + sin at
+    /// 0x100341400-8]; the ink color is Color(red:0.17, green:0.15,
+    /// blue:0.12) in light mode [the 0.17/0.15/0.12/1.0 quad at
+    /// 0x1002685ac-dc] and Color(red:0.618, green:0.505, blue:0.4) in dark
+    /// [0x3fe3d70a…/0x3fe08f5c…/0x3fd99999… at 0x10026855c-94]. Driven-run
+    /// ground truth: strokes 1-4pt, buds ~1pt dots, main stem boldest at
+    /// the right where it exits the frame.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        let scale = min(size.width, size.height)
+        let unit = size.height / SakuraBranch.canvas.height
+        let ink = dark ? Color(red: 0.618, green: 0.505, blue: 0.4)
+                       : Color(red: 0.17, green: 0.15, blue: 0.12)
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
-            for unit in limb.points {
-                points.append(CGPoint(x: unit.x / SakuraBranch.canvas.width * size.width,
-                                      y: unit.y / SakuraBranch.canvas.height * size.height))
+            for unitPt in limb.points {
+                points.append(CGPoint(x: unitPt.x / SakuraBranch.canvas.width * size.width,
+                                      y: unitPt.y / SakuraBranch.canvas.height * size.height))
             }
             let smoothed = SakuraBranch.smooth(points)
+            // The taper: from (length) at the branch's base down to
+            // (width) at its tip, scaled by the 0.12 half-width factor
+            // (×2 for the full stroke) and the frame's own scale.
             let path = SakuraBranch.stroke(through: smoothed,
-                                           from: CGFloat(limb.length) * scale * 0.030,
-                                           to: CGFloat(limb.length) * scale * 0.008)
+                                           from: CGFloat(limb.length) * 0.24 * unit,
+                                           to: CGFloat(limb.width) * 0.24 * unit)
             context.stroke(path,
-                           with: .color(dark ? Studio.petalBase : Color(light: 0x977441, dark: 0x8F6B3B)),
-                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 0.02, 0.5), lineCap: .round))
+                           with: .color(ink.opacity(0.75)),
+                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * 0.24 * unit, 0.5), lineCap: .round))
         }
         for bud in SakuraBranch.buds {
             let point = CGPoint(x: bud.point.x / SakuraBranch.canvas.width * size.width,
                                  y: bud.point.y / SakuraBranch.canvas.height * size.height)
             context.translateBy(x: point.x, y: point.y)
             if season == .spring {
-                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 0.024,
+                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * 0.14 * unit,
                                          turn: bud.turn,
                                          in: &context,
                                          dark: dark)
@@ -165,6 +179,17 @@ final class BranchView: NSView {
                                      season: season)
             }
             context.translateBy(x: -point.x, y: -point.y)
+        }
+        // The six drifting petals — small ink dots below the sweep (the
+        // const triples at 0x100724060; driven-run stage-08 shows them as
+        // scattered seeds under the branch).
+        for petal in SakuraBranch.petals {
+            let point = CGPoint(x: petal.point.x / SakuraBranch.canvas.width * size.width,
+                                 y: petal.point.y / SakuraBranch.canvas.height * size.height)
+            let dot = Path(ellipseIn: CGRect(x: point.x - 1.1 * unit,
+                                             y: point.y - 1.1 * unit,
+                                             width: 2.2 * unit, height: 2.2 * unit))
+            context.fill(dot, with: .color(ink.opacity(0.6)))
         }
     }
 }

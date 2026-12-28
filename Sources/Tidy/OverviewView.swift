@@ -573,12 +573,17 @@ struct PermissionsPage: View {
                               busy: "Opening…",
                               allowed: "On", ask: "Turn On…") {
                 }
-                PermissionRow(symbol: "apple.intelligence",
+                PermissionRow(symbol: "sparkles",
                               title: "Apple Intelligence",
-                              // Stage-05 VLM: three description lines, then the
-                              // bold gold warning as its own line — the note
-                              // field carries the warning (string key in ja table).
-                              detail: "It names files with what they say, and the reading stays on this Mac.",
+                              // Evidence: the detail is the cstring at
+                              // 0x1006c9a30 ('Reads each file and names it, on
+                              // this Mac only. Without it, File Florist still
+                              // sorts and names your files with its own
+                              // rules.') and the row's symbol is the small
+                              // string 'sparkles' (0x100220d10); the gold
+                              // warning note rides below as its own line
+                              // (stage-05 VLM).
+                              detail: "Reads each file and names it, on this Mac only. Without it, File Florist still sorts and names your files with its own rules.",
                               answer: .none,
                               note: "This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.",
                               steps: nil,

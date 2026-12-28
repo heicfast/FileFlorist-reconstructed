@@ -186,9 +186,15 @@ struct TourOverlay: View {
 
     /// The practice folder's live sorting state, if it's being shown.
     /// Evidence: folderState getter 0x100312ccc reads AppModel via the
-    /// Observation registrar and calls AppModel.state(for:) (0x100312e5c).
+    /// Observation registrar and calls AppModel.state(for:) (0x100312e5c)
+    /// — the dictionary find at 0x100312e5c returns nil when the folder has
+    /// no state yet (the start card then renders centred with the veil; the
+    /// driven run's stage-08 original shows the 540px centred card over the
+    /// dimmed window). Our old `states[url] ?? FolderState()` NEVER returned
+    /// nil, so the card always fell to the bottom branch — the stage-08
+    /// rebuilt card sat at the foot of the page instead of centred.
     private var folderState: FolderState? {
-        _model.state(for: PracticeFiles.folder(for: _model.profile))
+        _model.states[PracticeFiles.folder(for: _model.profile)]
     }
 
     var body: some View {
@@ -320,6 +326,16 @@ struct TourCard: View {
     }
 
     var body: some View {
+        // The original's body is a TupleView of the same sections (body
+        // mangle at 0x10030c090: TupleView<(HStack<(KoiMark.frame,
+        // CapsLabel, Spacer, EndLesson?)>, Text.fixedSize, FinderSteps?,
+        // task-line?, buttons)>); the sections compose as one vertical
+        // stack inside the single card background. Wrapped here in an
+        // explicit leading VStack so the card can never render fragmented
+        // (the driven run's stage-08 rebuilt showed the sections as four
+        // separate panels) and the title/body stay left-aligned like the
+        // original card.
+        VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 9) {
             KoiMark(width: 14, swims: !done)
                 .frame(width: 14, height: 14, alignment: .center)
@@ -341,7 +357,8 @@ struct TourCard: View {
             }
         }
         Text(stop.title)
-            .font(.system(size: 18, weight: .semibold))
+            .font(.custom("HiraMinProN-W6", fixedSize: 18 * Studio.textScale))
+            .foregroundStyle(Color(Studio.ink))
             .lineSpacing(22.0 / 18.0 - 1)
             .fixedSize(horizontal: false, vertical: true)
         if stop == .autoSort, _model.settings.automatic {
@@ -399,6 +416,7 @@ struct TourCard: View {
             .animation(Studio.gentle, value: done)
         }
         buttons
+        }
     }
 
     /// "LESSON · 1 OF 10" — the header cap.

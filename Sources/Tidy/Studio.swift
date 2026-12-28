@@ -170,14 +170,18 @@ struct MixedTitle: View, Equatable {
     let translated: Bool
 
     var body: some View {
-        HStack(spacing: 0) {
-            Text(before)
-                .foregroundStyle(Studio.ink)
-            Text(accent)
-                .foregroundStyle(Studio.serif)
-            Text(after)
-                .foregroundStyle(Studio.ink)
-        }
+        // Evidence (stage-05/06/07 AX dumps): the original's mixed headline
+        // is ONE AXStaticText ("A few permissions", "Which folders need
+        // care?") — Text concatenation (Text + Text), not an HStack of
+        // Texts (which AX reports as separate elements).
+        Text(before)
+            .foregroundStyle(Studio.ink)
+        + Text(accent)
+            .foregroundStyle(Studio.serif)
+        + Text(after)
+            .foregroundStyle(Studio.ink)
+        // The shared font applies via the concatenation's parent (the
+        // composed Text keeps one run).
         .font(.custom("HiraMinProN-W6", fixedSize: size * Studio.textScale))
     }
 }
