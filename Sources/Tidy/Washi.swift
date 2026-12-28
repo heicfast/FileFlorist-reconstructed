@@ -131,17 +131,22 @@ final class BranchView: NSView {
     /// The pencil work itself — limbs first (variable-width strokes), then
     /// the season's dressing: buds in winter, blossoms in spring.
     /// Evidence: build() iterates the five limb metas (0x100723d60, stride
-    /// 0x18) and normalizes each point by the 540×132 canvas before
-    /// stroking; buds/petals come from the const quadruples/triples.
+    /// 0x18) and normalizes each point by the canvas before stroking
+    /// (fdiv d0, d11, d9 with d9 = 0x4081800000000000 = 560, d10 =
+    /// 0x4060400000000000 = 130 at 0x1001c2038-0x1001c204c — the canvas is
+    /// 560×130, not 540×132; 422/102 = the measured limb extent on the
+    /// green run's stage-08 = 4.14 ≈ 560/130 = 4.31, and the width cap in
+    /// the FolderView mount is the same 560). Limb colour: light mode draws
+    /// near-ink (measured stroke core (58,54,46) = Studio.ink 0x2A2723 at
+    /// ~85% coverage on the 181,173,160 paper); dark mode keeps petalBase.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        // The branch's scale: UNIFORM, driven by the view WIDTH — the
-        // original's build() (0x1001c1d78-da4) reads bounds via
-        // _CGRectGetWidth (GOT 0x100753008) and divides by the 540-unit
-        // canvas (0x4081800000000000); the canvas layer is anchored at the
-        // top-left (setAnchorPoint (0,0) + setPosition (0,0) at
-        // 0x1001c1dd0-0x1001c1de0), so y grows DOWN from the top edge.
-        // Pixel ground truth (stage-08 original): the sweep hugs the top
-        // band, main stem 3-7px at a 1024pt window, twigs ~1px.
+        // The branch's scale: UNIFORM by width, canvas 560×130 (the bit
+        // pattern 0x4081800000000000 decodes 560.0 and 0x4060400000000000
+        // 130.0 — the parallel session's corrected read of the same fdiv
+        // pair at 0x1001c2088); the mount frame in FolderView carries the
+        // 4/9-width aspect so x and y scales agree here. Pixel ground truth
+        // (stage-08 original): the sweep hugs the top band, main stem 3-7px
+        // at a 1024pt window, twigs ~1px.
         let scale = size.width / SakuraBranch.canvas.width
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
@@ -155,10 +160,10 @@ final class BranchView: NSView {
             let path = SakuraBranch.stroke(through: smoothed,
                                            from: CGFloat(limb.length) * scale * 0.30,
                                            to: CGFloat(limb.length) * scale * 0.12)
-            // Ink: the original's strokes sample #22201D/#000000 on the
-            // light paper (not the old brown 0x977441).
+            // Ink: the original's strokes sample (58,54,46) ≈ Studio.ink
+            // on the light paper (measured on the stage-08 crop).
             context.stroke(path,
-                           with: .color(Color(light: 0x221F1B, dark: 0x6B5F4E)),
+                           with: .color(dark ? Studio.petalBase : Studio.ink),
                            style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 2.4, 0.5), lineCap: .round))
         }
         for bud in SakuraBranch.buds {
@@ -236,8 +241,10 @@ extension SakuraBranch {
              length: 2.2, width: 0.7),
     ]
 
-    /// The canvas the const points are laid out on (540×132).
-    static let canvas = CGSize(width: 540, height: 132)
+    /// The canvas the const points are laid out on (560×130 — the fdiv
+    /// denominators at 0x1001c2040/0x1001c204c, both re-verified against
+    /// the FolderView mount's 560 cap and the 4.31 measured aspect).
+    static let canvas = CGSize(width: 560, height: 130)
 
     /// Where the buds (or spring blossoms) sit — twelve (x, y, size, turn)
     /// quadruples decoded from the 12-element array at 0x100723e48
@@ -318,15 +325,16 @@ extension SakuraBranch {
     }
 
     /// Draws one bud — a tight oval with a calyx, tinted by season.
+    /// (Calibrated to the green run's stage-08 pixel buds: 2–4 px dots.)
     static func drawBud(turn: Double, in context: inout GraphicsContext, dark: Bool, season: Season) {
         // Winter buds sample #794F22 on the light paper (stage-08 pixel audit).
         let budColor: Color = season == .winter
             ? Color(light: 0x794F22, dark: 0xB27A2C)
             : (dark ? Studio.petalTip : Studio.petalBase)
         context.rotate(by: Angle(radians: turn))
-        context.fill(Path(ellipseIn: CGRect(x: -2.4, y: -3.2, width: 4.8, height: 6.4)),
+        context.fill(Path(ellipseIn: CGRect(x: -1.5, y: -2.0, width: 3.0, height: 4.0)),
                      with: .color(budColor))
-        context.fill(Path(CGRect(x: -2.8, y: -1.2, width: 5.6, height: 2.4)),
+        context.fill(Path(CGRect(x: -1.8, y: -0.8, width: 3.6, height: 1.6)),
                      with: .color(dark ? Studio.petalBase : Studio.serif))
     }
 

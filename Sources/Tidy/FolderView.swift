@@ -47,36 +47,72 @@ struct FolderView: View {
         // 560:130 aspect; it does NOT fill the pane (the stage-08 rebuilt
         // screenshot's giant "clothespin" was the missing aspect frame).
         StudioCanvas()
+        // The branch's own frame, byte-decoded this session from the
+        // FolderView body specialization at 0x1001145b4 (both sessions
+        // converged on the same read):
+        //   d0 = proxy.width; d1 = 0.4444 (4/9, mov/movk 0x3fdc28f5c28fc29b)
+        //   d9 = min(d0 * 4/9, 560.0)            (0x1001c6a0-0x1001c6ac,
+        //        fminnm against 0x4081800000000000)
+        //   height = d9 * 130 / 560               (0x1001c7f8-0x1001c808:
+        //        fmul by 0x4060400000000000 = 130; fdiv by 560)
+        // i.e. width = min(w * 4/9, 560), height = width * 130/560 — the
+        // 560×130 canvas kept aspect (the fixed frame's own alignment
+        // .center), capped at 560, then the flex frame (maxWidth only,
+        // .topTrailing per the Alignment stub 0x1005f8f60) pins it to the
+        // top-right corner flush under the toolbar (ignoresSafeArea) —
+        // measured on the green run's stage-08: the thin limb strokes
+        // occupy x 601–1023, y 7–109 (422/102 = 4.14 ≈ 560/130 = 4.31).
         GeometryReader { proxy in
             SakuraBranch(sway: swaying)
-                .frame(width: min(proxy.size.width * 0.44, 560),
-                       height: min(proxy.size.width * 0.44, 560) * 130 / 560,
+                .frame(width: min(proxy.size.width * 4 / 9, 560),
+                       height: min(proxy.size.width * 4 / 9, 560) * 130 / 560,
                        alignment: .center)
                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                 .ignoresSafeArea(.all, edges: .all)
             DriftingPetals()
         }
-        TopBar(phase: topBarPhase, title: { name in
-            // Evidence (cstring cluster 0x1006c7950-0x1006c79e0 + the
-            // title(name:) switch at 0x10011b04c): the six folder states
-            // the top bar's title cycles through, keyed by TopBar.Phase.
-            switch topBarPhase {
-            case .reading: return String(format: "Reading your %@ folder", name)
-            case .ready: return String(format: "Your %@ folder, ready to sort", name)
-            case .sorting: return String(format: "Sorting your %@ folder", name)
-            case .sorted: return String(format: "Your %@ folder is sorted", name)
-            case .failed: return String(format: "Can’t read this folder")
-            case .tidy: return String(format: "Your %@ folder is in order", name)
-            }
-        }, folderName: folder.lastPathComponent, action: nil)
-            .ignoresSafeArea(edges: .top)
-        header
-            .ignoresSafeArea(edges: .top)
-        notices
-            .ignoresSafeArea(edges: .top)
+        // The board's own GeometryReader carries the whole column: the
+        // brand eyebrow (the private TopBar view), the serif header, the
+        // AI notice, then the card board. Evidence — the body TupleView's
+        // seven children are ONLY (StudioCanvas, branch-stack, drift-stack,
+        // GeometryReader<environment…>, FlightLayer, ignoresSafeArea?,
+        // zIndex?) — no separate TopBar/header/notices children exist, so
+        // they all live inside the board's reader (which proposes the full
+        // column and lays the stack out from the top, where the driven
+        // original pins them: eyebrow y≈60, serif title y≈90-130, notice
+        // banner y≈190-230 — stage-08 pixel ground truth).
         GeometryReader { _ in
-            cards
-                .environment(\.textSize, _model.textSize)
+            VStack(alignment: .leading, spacing: 0) {
+                TopBar(phase: topBarPhase, title: { _ in "" }, folderName: folder.lastPathComponent, action: nil)
+                    .ignoresSafeArea(edges: .top)
+                header
+                notices
+                cards
+            }
+            .environment(\.textSize, _model.textSize)
+        }
+        // The folder page's own toolbar item — the read toggle — rides on
+        // the always-present board reader (NOT on the footer: the footer is
+        // an empty Group while total == 0 and an empty view's .toolbar
+        // never registers — the green run's AX dumps show 2 toolbar buttons
+        // where the original has 3 at every stage).
+        .toolbar {
+            ToolbarItem {
+                let scanning = _model.states[folder]?.scanning ?? false
+                Button {
+                    if scanning {
+                        _model.stopScanning(folder)
+                    } else {
+                        _model.scan(folder, onlyNew: false, changed: nil)
+                    }
+                } label: {
+                    Label(scanning ? "Stop" : "Read Again",
+                          systemImage: scanning ? "stop.fill" : "arrow.clockwise")
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .help(scanning ? "Stop reading files" : "Read the folder again")
+                .keyboardShortcut("r", modifiers: .command)
+            }
         }
         FlightLayer(deck: _model.deck(for: folder))
         // The petal spill over the pond when files fly to their folders.
@@ -85,38 +121,6 @@ struct FolderView: View {
         PetalShower(trigger: _model.states[folder]?.done ?? 0, style: .spill, count: 36)
         footer
             .ignoresSafeArea(edges: .bottom)
-            .toolbar {
-                // The folder page's own toolbar item — the read toggle.
-                // Evidence (closure #4 in FolderView.body, mangled
-                // ToolbarItem<(), Button<ModifiedContent<Label<Text,Image>,
-                // _EnvironmentKeyWritingModifier<ContentTransition>>>
-                // .help(...).keyboardShortcut(_:modifiers:)> at 0x1001168cc):
-                // the disassembled label closure builds "Read Again" /
-                // "Stop" (small-strings 0x100117058/0x10011702c) with
-                // systemImage "arrow.clockwise" / "stop.fill" (0x100117074/
-                // 0x10011703c); the help strings are the cstrings at
-                // 0x1006c7150 "Read the folder again" / 0x1006c7170 "Stop
-                // reading files"; the action calls AppModel.scan(_:onlyNew:
-                // changed:) (0x10001c018) or stopScanning(_:) (0x10002b020).
-                // Driven-run pixel ground truth: the second toolbar glyph
-                // is the clockwise arc arrow, icon-only in the unified pill.
-                ToolbarItem {
-                    let scanning = _model.states[folder]?.scanning ?? false
-                    Button {
-                        if scanning {
-                            _model.stopScanning(folder)
-                        } else {
-                            _model.scan(folder, onlyNew: false, changed: nil)
-                        }
-                    } label: {
-                        Label(scanning ? "Stop" : "Read Again",
-                              systemImage: scanning ? "stop.fill" : "arrow.clockwise")
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .help(scanning ? "Stop reading files" : "Read the folder again")
-                    .keyboardShortcut("r", modifiers: .command)
-                }
-            }
     }
 
     /// The branch's sway key: which gust is blowing (the clock ticks this).
@@ -149,21 +153,28 @@ struct FolderView: View {
     private var header: some View {
         let name = folder.lastPathComponent
         let state = _model.states[folder]
+        // The phase drives the serif headline (title(name:) switch at
+        // 0x10011b04c, cstrings 0x1006c7950-0x1006c79e0; the failed
+        // branch's literal is the small-string at 0x10011b24c).
         let title: String
         let detail: String
-        if state == nil {
+        switch topBarPhase {
+        case .ready:
             title = String(format: "Your %@ folder, ready to sort", name)
             detail = "New files that land here fly into the pond, and the folders they'll go into appear beside it."
-        } else if state?.scanning == true {
+        case .reading:
             title = String(format: "Reading your %@ folder", name)
             detail = "Looking through the folder…"
-        } else if let state, !state.proposals.isEmpty {
+        case .sorting:
             title = String(format: "Sorting your %@ folder", name)
             detail = "Arranging into folders…"
-        } else if let state, state.done > 0 {
+        case .sorted:
             title = String(format: "Your %@ folder is sorted", name)
             detail = "Every file here has a place now."
-        } else {
+        case .failed:
+            title = "Can’t read this folder"
+            detail = ""
+        case .tidy:
             title = String(format: "Your %@ folder is in order", name)
             detail = ""
         }
@@ -207,8 +218,9 @@ struct FolderView: View {
                 }
             }
         }
-        .padding(.top, 18)
-        .frame(maxWidth: .infinity)
+        .padding(.top, 10)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Evidence (session 24 decode of the notices getter 0x10011557c + the
@@ -253,12 +265,21 @@ struct FolderView: View {
                 }
             }
         }
+        .padding(.top, 12)
     }
 
     private func notice(_ text: String) -> some View {
         HStack {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+            // The icon, settled by three independent lines of evidence:
+            // (1) pixel zoom on the stage-08 original shows a hollow
+            // multi-petal rosette (NOT a solid warning triangle); (2) the
+            // "apple.intelligence" symbol string sits INSIDE the notice
+            // text cluster (0x1006c7210, between the five AI-status lines)
+            // while the triangle string at 0x1006c7190 belongs to the
+            // neighbouring view; (3) the tint decodes as the warm accent
+            // (the rosette renders orange-brown on the paper).
+            Image(systemName: "apple.intelligence")
+                .foregroundStyle(Studio.accent)
             Text(text)
                 .font(.custom("HiraginoSans-W5", fixedSize: 11 * Studio.textScale))
                 .foregroundStyle(Studio.muted)
@@ -477,33 +498,24 @@ struct TopBar: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 8) {
-                    Bloom(size: 17, open: true)
-                    Text("花屋")
-                        .font(.custom("HiraMinProN-W3", fixedSize: 12.5 * Studio.textScale))
-                        .foregroundStyle(Studio.accent)
-                    CapsLabel(text: "File Florist", color: Studio.muted)
-                }
-                StatusLine(text: title(folderName))
-                    .transition(.identity)
-                    .id(phase)
-                    .padding(.bottom, 4)
-            }
-            .padding(.top, 10)
-            Spacer()
-            if let action {
-                Button {
-                    action.run()
-                } label: {
-                    Text(action.text)
-                }
-                .buttonStyle(PillButtonStyle())
-                .help(action.help)
-                .padding(.bottom, 12)
-            }
+        // The eyebrow row only — the private top view that pins the brand
+        // (Bloom + 花屋 + FILE FLORIST caps) at the head of the board's
+        // column. Decode details from the parallel session's disassembly
+        // (Bloom 17pt, 花屋 HiraMinProN-W3 12.5pt, HStack .center
+        // spacing 8, padding .top 10). Pixel ground truth (stage-08 VLM
+        // zoom): NO small status line rides between the eyebrow and the
+        // serif headline — the phase title(name:) feeds the header's
+        // MixedTitle serif headline, not a StatusLine here; no Spacer —
+        // it rides the board's VStack directly.
+        HStack(alignment: .center, spacing: 8) {
+            Bloom(size: 17, open: true)
+            Text("花屋")
+                .font(.custom("HiraMinProN-W3", fixedSize: 12.5 * Studio.textScale))
+                .foregroundStyle(Studio.accent)
+            CapsLabel(text: "File Florist", color: Studio.muted)
         }
+        .padding(.top, 10)
+        .padding(.bottom, 4)
     }
 }
 
