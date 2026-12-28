@@ -466,16 +466,24 @@ struct TourCard: View {
                 Button {
                     makePracticeFiles()
                 } label: {
+                    // Evidence (session 24, the big mangle at 19718):
+                    // HStack<(Bloom, Text.contentTransition)> — no DottedRing
+                    // (that was the VLM-flagged extra icon), plus the
+                    // PetalShower overlay + zIndex + TourMark applied by the
+                    // card. Single line: fixedSize keeps the pill from
+                    // wrapping to two rows (the VLM diff's other finding).
                     HStack {
-                        DottedRing(dots: 6, size: 11, spinning: false)
-                        Group {
-                            Bloom(size: 13, open: true)
-                            Text(String(localized: "Make Practice Files"))
-                        }
+                        Bloom(size: 13, open: true)
+                        Text(String(localized: "Make Practice Files"))
                     }
+                    .fixedSize()
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
                 .keyboardShortcut(.return)
+                .overlay {
+                    PetalShower(trigger: 0, style: .burst, count: 12)
+                        .frame(width: 160, height: 60)
+                }
             }
         } else if stop == .finish {
             HStack {
