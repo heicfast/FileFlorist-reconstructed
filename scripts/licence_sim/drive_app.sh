@@ -413,12 +413,19 @@ click_button_index() {  # click_button_index <n> — click the n-th AXButton of 
   # titles/descriptions read "missing value"), so label matching can never
   # fire. The buttons ARE in the tree in view order — the card's buttons come
   # first, before the toolbar's. Click by position instead.
+  # Session-25 FIX: `every button of w` returns only the window's DIRECT
+  # children — the traffic lights (close/full-screen/minimize) — so
+  # "button 3 of 3" minimized the app's only window (the rebuilt stages
+  # 14-22 went black = the window was gone on the runner's bare desktop,
+  # and the original only survived because its window 1 was its hidden
+  # menu-bar panel). Enumerate the whole tree with `entire contents` so the
+  # card's real buttons (AXGroup's children) come first in tree order.
   cat > /tmp/click_btn_ix.applescript <<AS
 tell application "System Events"
   tell process "$PROC"
     set frontmost to true
     set w to window 1
-    set btns to (every button of w)
+    set btns to (every button of entire contents of w)
     if (count of btns) >= $1 then
       click (item $1 of btns)
       return "clicked button $1 of " & (count of btns)
