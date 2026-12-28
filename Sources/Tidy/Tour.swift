@@ -240,7 +240,16 @@ struct TourOverlay: View {
             }
         }
         .animation(Studio.bloom, value: _model.tour)
-        .task(id: _model.tour) { await run(stop: _model.tour) }
+        // Evidence (TourOverlay.body 0x100310a40-0x100310b70): the body first
+        // computes `hasProposals = (folderState?.proposals.count ?? 0) != 0`
+        // (folderState getter 0x100312ccc, array count at [ptr+0x10], cset ne
+        // at 0x100310b6c) and the first `.task` is keyed on that Bool — its
+        // synthesized name is "View.task @ Tidy/Tour.swift:<line>" + the id's
+        // description ("true"/"false", small-strings at 0x1003112a8-0x1003112d8).
+        // So the pond card NEVER polls `total`/`scanning`: it waits until the
+        // practice folder actually has proposals (the files were read and a
+        // plan exists), then gives the user 6 s to watch before moving on.
+        .task(id: hasProposals) { await run(hasProposals: hasProposals) }
         .onChange(of: __done) { _, done in
             // A finished step ticks itself and the lesson moves on
             // (closures #9/#13 are (Int, Int) onChange handlers on the
@@ -273,44 +282,44 @@ struct TourOverlay: View {
             )
     }
 
-    /// Marks a step done after a pause, then lets the model advance.
-    /// Evidence: finish(_:after:) 0x100313fac — a Double delay and an async
-    /// closure (yyYacfU0_ with 7 suspend points: the sleep + advance flow).
-    private func finish(_ stop: TourStop, after seconds: Double) async {
-        guard _model.tour == stop else { return }
-        try? await Task.sleep(for: .seconds(seconds))
-        guard !Task.isCancelled, _model.tour == stop else { return }
-        __done = stop
+    /// Whether the practice folder already has a sorting plan.
+    /// Evidence: body head 0x100310aac-0x100310b70 — `folderState` (optional
+    /// FolderState) is unwrapped and `proposals.count != 0` is stored as the
+    /// first `.task`'s id. This is the ONLY AppModel state the pond stop reads.
+    private var hasProposals: Bool {
+        (folderState?.proposals.count ?? 0) != 0
     }
 
-    /// The watchful part of the lesson: while a step's story plays out on the
-    /// pond, the card notices and ticks the step by itself.
-    /// Evidence: body's .task (closure #12, () async -> (), 0x1003179e0) and
-    /// the (Int, Int) onChange closures on the folder counters.
-    private func run(stop: TourStop?) async {
-        guard let stop else { return }
-        switch stop {
-        case .pond:
-            // "Watch them being read": wait for the read to finish.
-            while _model.tour == stop {
-                if let state = folderState, !state.scanning, state.total > 0 {
-                    await finish(stop, after: 1.2)
-                    return
-                }
-                try? await Task.sleep(for: .milliseconds(300))
-            }
-        case .sort:
-            // "Press Sort": the flight is the whole show — the batch lands
-            // in History when it's done.
-            while _model.tour == stop {
-                if !_model.history.isEmpty {
-                    await finish(stop, after: 2.4)
-                    return
-                }
-                try? await Task.sleep(for: .milliseconds(300))
-            }
-        default:
-            break
+    /// Marks a step done (animated with `snap`), then advances the lesson.
+    /// Evidence: finish(_:after:) 0x100313fac — `withAnimation(snap) { _done =
+    /// stop }` (closure #1 0x100317908: LazyState<TourStop?>.wrappedValue.setter
+    /// with the stop tag) then `Task { try? await Task.sleep(for: .seconds(after))
+    /// ; guard model.tour == stop else { return }; model.moveTour(by: 1) }`
+    /// (closure #2 0x1003179e0: ContinuousClock sleep, the `cmp #0xb / ccmp
+    /// w26` guard at 0x100317c34, moveTour(by:) with x0 = 1 at 0x100317c54).
+    /// The lesson therefore AUTO-ADVANCES once a step's task is complete — no
+    /// click is needed (the Skip/Next button only ever moves by one).
+    private func finish(_ stop: TourStop, after seconds: Double) async {
+        guard _model.tour == stop else { return }
+        withAnimation(.snap) { __done = stop }
+        try? await Task.sleep(for: .seconds(seconds))
+        guard !Task.isCancelled, _model.tour == stop else { return }
+        _model.moveTour(by: 1)
+    }
+
+    /// The watchful part of the lesson: each stop's own task notices when its
+    /// story has played out and ticks the step, then advances.
+    /// Evidence: closure #4 (0x100313e54, resume 0x100313ec4) is the body's
+    /// first `.task` action: `if model.tour == .pond && hasProposals { finish(
+    /// .pond, after: 6.0) }` — `cmp w20,#1; ccmp w24,#0,#4,eq` at 0x100313f68,
+    /// the 6.0 double 0x400199999999999A at 0x100313f78-0x100313f84.
+    /// Closures #5 (0x100314268) and #6 (0x100314ed8) are the finder and
+    /// intelligence watchers (poll every 1.5 s; intelligence calls finish(
+    /// .intelligence, after: 2.5) once aiStatus == .ready, 0x10031538c-0x100315400;
+    /// finder only sets `_done = .finder` under withAnimation(snap), 0x100314e08).
+    private func run(hasProposals: Bool) async {
+        if _model.tour == .pond, hasProposals {
+            await finish(.pond, after: 6.0)
         }
     }
 
