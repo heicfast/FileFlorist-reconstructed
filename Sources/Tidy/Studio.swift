@@ -188,13 +188,22 @@ struct MixedTitle: View, Equatable {
         // run's stage-08 bug: "Your Downloads" small sans over "folder is
         // in order" serif, where the original shows one 34pt serif line —
         // pixel bands 2×8px + 1×19px vs the original's single 28px line).
+        // Each run carries its own font (body 0x1002d7c1c: three Font.custom
+        // calls): the before/after runs are "HiraMinProN-W6" (0x6f72 2d4e
+        // 3657 'roN-W6' small-string pair at 0x1002d7d58-0x1002d7d64 and
+        // 0x1002d80d4-0x1002d80ec), the accent run is the LIGHTER
+        // "HiraMinProN-W3" (0x3357 'W3' at 0x1002d7f14-0x1002d7f1c) — the
+        // gold word reads lighter than the ink around it in the original's
+        // stills. Size = the `size` field ([x20+0x30] → d8) on every run.
         (Text(before)
+            .font(.custom("HiraMinProN-W6", fixedSize: size))
             .foregroundStyle(Studio.ink)
         + Text(accent)
+            .font(.custom("HiraMinProN-W3", fixedSize: size))
             .foregroundStyle(Studio.serif)
         + Text(after)
+            .font(.custom("HiraMinProN-W6", fixedSize: size))
             .foregroundStyle(Studio.ink))
-        .font(.custom("HiraMinProN-W6", fixedSize: size * Studio.textScale))
     }
 }
 

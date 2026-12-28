@@ -270,16 +270,26 @@ struct TourOverlay: View {
     private func card(_ stop: TourStop, width: CGFloat, padding: CGFloat) -> some View {
         TourCard(stop: stop, done: __done == stop || done(stop))
             .padding(padding)
-            .frame(width: width)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Studio.card)
-                    .shadow(color: Color.black.opacity(0.18), radius: 14, y: 5)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .frame(width: width, alignment: .center)
+            // Decoded from TourOverlay.card 0x100313394: RoundedRectangle(
+            // cornerRadius: 22, style: .continuous) (fmov 22 at 0x1003135d4,
+            // RoundedCornerStyle.continuous 0x1003135a8) filled with
+            // Studio.canvasTop (the once-token at 0x100313928 → one-time
+            // initialization function for canvasTop; the driven original's
+            // card measures (246,242,234) = F6F2EA), shadow black.opacity(0.2)
+            // (0x3FC999999999999A) radius 30 y 12 (the (30, 0) pair at
+            // 0x100616070 + 0x4028000000000000 at 0x10031367c), overlay
+            // strokeBorder(Studio.cardBorder, lineWidth: 1) (StrokeStyle init
+            // 0x1003137bc; cardBorder's once at 0x100313940).
+            .background(alignment: .center) {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(Studio.canvasTop)
+                    .shadow(color: Color.black.opacity(0.2), radius: 30, x: 0, y: 12)
+            }
+            .overlay(alignment: .center) {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .strokeBorder(Studio.cardBorder, lineWidth: 1)
-            )
+            }
     }
 
     /// Whether the practice folder already has a sorting plan.
@@ -357,7 +367,9 @@ struct TourCard: View {
         // separate panels) and the title/body stay left-aligned like the
         // original card.
         VStack(alignment: .leading, spacing: 10) {
-        HStack(spacing: 9) {
+        // HStack(alignment: .center, spacing: 10) — 0x10030c340 VerticalAlignment
+        // .center + 0x4024000000000000 = 10.0.
+        HStack(alignment: .center, spacing: 10) {
             // The koi beside the label: width 62 with the outer 66×32 frame —
             // both byte-decoded from the TourCard body closure (0x10030d808
             // mov x8,#0x404f…=62.0; the frame init at 0x10030d8c4-8dc passes
@@ -378,7 +390,6 @@ struct TourCard: View {
                     _model.tour = nil
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color(Studio.ink))
             }
         }
