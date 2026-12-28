@@ -186,9 +186,15 @@ struct TourOverlay: View {
 
     /// The practice folder's live sorting state, if it's being shown.
     /// Evidence: folderState getter 0x100312ccc reads AppModel via the
-    /// Observation registrar and calls AppModel.state(for:) (0x100312e5c).
+    /// Observation registrar and calls AppModel.state(for:) (0x100312e5c)
+    /// — the dictionary find at 0x100312e5c returns nil when the folder has
+    /// no state yet (the start card then renders centred with the veil; the
+    /// driven run's stage-08 original shows the 540px centred card over the
+    /// dimmed window). Our old `states[url] ?? FolderState()` NEVER returned
+    /// nil, so the card always fell to the bottom branch — the stage-08
+    /// rebuilt card sat at the foot of the page instead of centred.
     private var folderState: FolderState? {
-        _model.state(for: PracticeFiles.folder(for: _model.profile))
+        _model.states[PracticeFiles.folder(for: _model.profile)]
     }
 
     var body: some View {
@@ -320,6 +326,16 @@ struct TourCard: View {
     }
 
     var body: some View {
+        // The original's body is a TupleView of the same sections (body
+        // mangle at 0x10030c090: TupleView<(HStack<(KoiMark.frame,
+        // CapsLabel, Spacer, EndLesson?)>, Text.fixedSize, FinderSteps?,
+        // task-line?, buttons)>); the sections compose as one vertical
+        // stack inside the single card background. Wrapped here in an
+        // explicit leading VStack so the card can never render fragmented
+        // (the driven run's stage-08 rebuilt showed the sections as four
+        // separate panels) and the title/body stay left-aligned like the
+        // original card.
+        VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 9) {
             KoiMark(width: 14, swims: !done)
                 .frame(width: 14, height: 14, alignment: .center)
@@ -349,6 +365,7 @@ struct TourCard: View {
         // is a classic bookish serif, ~2x the body height, dark, left.
         Text(stop.title)
             .font(.custom("HiraMinProN-W6", fixedSize: (stop == .finish ? 22.0 : 18.0) * Studio.textScale))
+            .foregroundStyle(Color(Studio.ink))
             .lineSpacing((stop == .finish ? 26.0 : 22.0) / (stop == .finish ? 22.0 : 18.0) - 1)
             .fixedSize(horizontal: false, vertical: true)
         if stop == .autoSort, _model.settings.automatic {
@@ -406,25 +423,29 @@ struct TourCard: View {
             .animation(Studio.gentle, value: done)
         }
         buttons
+        }
     }
 
     /// "LESSON · 1 OF 10" — the header cap.
-    /// Evidence: the driven original run's AX static text reads
-    /// "LESSON · 1 OF 10" / "LESSON · 2 OF 10"; the ja strings table carries
-    /// the format key 'Tour · %lld of %lld' (with a '%@' variant) — so the
-    /// header is String(format: String(localized: "Tour · %lld of %lld"), i, n),
-    /// uppercased by CapsLabel. n = 10: every stop but the unnumbered finish
-    /// (11 cases, dropLast), with start counted as 1 and pond as 2 (proven:
-    /// the pond stage's card says "LESSON · 2 OF 10" while the practice window
-    /// exists).
+    /// Evidence (disassembly, 0x10030d900-0x10030db18): the label is a
+    /// LocalizationValue built with StringInterpolation(
+    /// literalCapacity: 2, interpolationCount: 2) — appendLiteral("Lesson · ")
+    /// (small-string, 10 bytes at 0x10030d908), appendInterpolation(index)
+    /// with the "%lld" specifier (0x10030da10), appendLiteral(" of ")
+    /// (0x10030da2c), appendInterpolation(total) with "%lld", then
+    /// String.localized(table: nil, bundle: nil, locale: current, ...) at
+    /// 0x10030db14. No table carries the key, so the fallback pattern
+    /// "Lesson · N of M" shows — uppercased by CapsLabel to "LESSON · N OF M".
+    /// The two interpolations read the model's tourStops (keyPath access at
+    /// 0x10030d940/0x10030da4c): index = firstIndex(of: stop) + 1 and
+    /// total = tourStops.count. AX ground truth: "1 OF 10" at .start,
+    /// "2 OF 10" at .pond with the practice window up — tourStops is the
+    /// ten-stop list (eleven cases minus intelligence, which lesson(for:)
+    /// drops when Apple Intelligence is off; finish stays and counts as 10).
     private var label: String {
-        // The stops list carries the unnumbered finish closer: the numbered
-        // total drops it (11 fieldmd cases → "1 of 10"; the original's AX
-        // text reads "LESSON · 1 OF 10" / "LESSON · 2 OF 10").
-        let stops = _model.tourStops.isEmpty ? TourStop.allCases : _model.tourStops
+        let stops = _model.tourStops.isEmpty ? TourStop.lesson(for: _model) : _model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
-        let total = max(stops.count - 1, 1)
-        return String(format: String(localized: "Tour · %lld of %lld"), Int64(index), Int64(total))
+        return "Lesson \u{00b7} \(index) of \(stops.count)"
     }
 
     /// The state-aware task line (some steps change their task once done).
@@ -486,7 +507,12 @@ struct TourCard: View {
                     .fixedSize()
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
-                .keyboardShortcut(.return)
+                // The default-action flavour: on the driven run the plain
+                // .return variant never fired from the overlay on the runner
+                // while the welcome's .defaultAction button (which provably
+                // advanced our pages 04→07) always did — both send Return, so
+                // the default action is the robust registration.
+                .keyboardShortcut(.defaultAction)
                 .overlay {
                     PetalShower(trigger: 0, style: .burst, count: 12)
                         .frame(width: 160, height: 60)

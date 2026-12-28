@@ -131,6 +131,7 @@ final class BranchView: NSView {
     /// The pencil work itself — limbs first (variable-width strokes), then
     /// the season's dressing: buds in winter, blossoms in spring.
     /// Evidence: build() iterates the five limb metas (0x100723d60, stride
+
     /// 0x18) and normalizes each point by the canvas before stroking
     /// (fdiv d0, d11, d9 with d9 = 0x4081800000000000 = 560, d10 =
     /// 0x4060400000000000 = 130 at 0x1001c2038-0x1001c204c — the canvas is
@@ -181,6 +182,16 @@ final class BranchView: NSView {
                                      season: season)
             }
             context.translateBy(x: -point.x, y: -point.y)
+        }
+        // The six drifting petals — small ink dots below the sweep (the
+        // const triples at 0x100724060; driven-run stage-08 shows them as
+        // scattered seeds under the branch).
+        for petal in SakuraBranch.petals {
+            let point = CGPoint(x: petal.point.x * scale, y: petal.point.y * scale)
+            let dot = Path(ellipseIn: CGRect(x: point.x - 1.1 * scale,
+                                             y: point.y - 1.1 * scale,
+                                             width: 2.2 * scale, height: 2.2 * scale))
+            context.fill(dot, with: .color((dark ? Studio.petalBase : Studio.ink).opacity(0.6)))
         }
     }
 }

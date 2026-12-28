@@ -12,7 +12,7 @@
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
 export LD_LIBRARY_PATH=${FF_LIBS:-/tmp/lib:/tmp/tc/usr/lib/swift/linux}
-SWIFT=${SWIFTBIN:-/tmp/tc/usr/bin}
+SWIFT=${SWIFTBIN:-$( [ -x /tmp/tc/usr/bin/swiftc ] && echo /tmp/tc/usr/bin || echo /tmp/toolchain/bin )}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 STUBS="$REPO/stubs"
 BUILD=/tmp/stubbuild

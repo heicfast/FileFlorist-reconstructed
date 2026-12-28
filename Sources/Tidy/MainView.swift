@@ -33,134 +33,162 @@ struct MainView: View {
     @State private var dropping = false
 
     var body: some View {
+        // The NavigationSplitView and each overlay were extracted into their
+        // own computed properties: one 15+-modifier chain on a single
+        // expression blew Xcode's type-checker budget (run 52225345049,
+        // "unable to type-check this expression in reasonable time" at the
+        // detail: slot). Semantics unchanged — the same modifiers in the
+        // same order.
+        splitView
+            .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
+                        placement: .sidebar,
+                        prompt: "Find a file by what it is")
+            // The search page shows while the field carries text. Evidence: the
+            // page conditional's `searching` gate (MainView body getter 0x1001cbe9c:
+            // locked → KeyPage, else searching → SearchView) against the stored
+            // AppModel.searching Bool (getter 0x10000d5a8 `ldrb [x0]`) — the
+            // field's own onChange is what flips it (the searchable text setter's
+            // Task at 0x10000d0b4 runs the search itself).
+            .onChange(of: _model.searchText) { _, text in
+                _model.searching = !text.isEmpty
+            }
+            // The window fronts when asked (Help › Open File Florist, the pond's
+            // row, the intents). Evidence: showWindow ticks windowRequest (the
+            // LazyState +1 at 0x1000463f4) after NSApp.setActivationPolicy(.regular);
+            // the count is what the view sees.
+            .onChange(of: _model.windowRequest) { _, _ in
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            // The welcome screens cover the window (VLM-verified: no sidebar is
+            // visible until the welcome flow finishes); the sidebar column stays
+            // collapsed while the welcome overlay is up.
+            .navigationSplitViewVisibility(_model.welcomed ? .all : .detailOnly)
+            .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
+                SplitSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
+                ImportSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
+                ProSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
+                WhySheet(why: why)
+            }
+            .task {
+                _ = await _model.searchableItems()
+            }
+            .dropDestination(for: URL.self) { urls, _ in
+                _model.draggingInside = .now
+                _model.receive(urls.filter(\.isFileURL))
+                return true
+            } isTargeted: { entering in
+                dropping = entering
+            }
+            .overlay { welcomeOverlay }
+            .overlay { tourOverlay }
+            .overlay { viewerOverlay }
+            .overlay { commandBarOverlay }
+            .overlay { dropHintOverlay }
+    }
+
+    /// The split itself — sidebar + detail, with the chrome and the title.
+    private var splitView: some View {
         NavigationSplitView {
             Sidebar()
                 .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 320)
         } detail: {
             detail
-            .toolbar {
-                chrome
-            }
-            // The window wears the page's name, but the title item itself is
-            // removed from the toolbar. Evidence: the binary's
-            // .navigationTitle + .toolbar(removing: .title) modifier pair
-            // (ToolbarDefaultItemKind mangles); the driven run — the
-            // original's window is TITLED "Downloads" in AX yet draws NO
-            // title strip in the toolbar area, while our plain
-            // .navigationTitle leaked a visible "Downloads" text strip
-            // (VLM stage-08 diff: "RIGHT shows a Downloads title strip at
-            // the top of the content area; LEFT has no such title text").
-            .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
-            .toolbar(removing: .title)
-        }
-        .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
-                    placement: .sidebar,
-                    prompt: "Find a file by what it is")
-        // The search page shows while the field carries text. Evidence: the
-        // page conditional's `searching` gate (MainView body getter 0x1001cbe9c:
-        // locked → KeyPage, else searching → SearchView) against the stored
-        // AppModel.searching Bool (getter 0x10000d5a8 `ldrb [x0]`) — the
-        // field's own onChange is what flips it (the searchable text setter's
-        // Task at 0x10000d0b4 runs the search itself).
-        .onChange(of: _model.searchText) { _, text in
-            _model.searching = !text.isEmpty
-        }
-        // The window fronts when asked (Help › Open File Florist, the pond's
-        // row, the intents). Evidence: showWindow ticks windowRequest (the
-        // LazyState +1 at 0x1000463f4) after NSApp.setActivationPolicy(.regular);
-        // the count is what the view sees.
-        .onChange(of: _model.windowRequest) { _, _ in
-            NSApp.activate(ignoringOtherApps: true)
-        }
-        // The welcome screens cover the window (VLM-verified: no sidebar is
-        // visible until the welcome flow finishes); the sidebar column stays
-        // collapsed while the welcome overlay is up.
-        .navigationSplitViewVisibility(_model.welcomed ? .all : .detailOnly)
-        .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
-            SplitSheet(offer: offer)
-        }
-        .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
-            ImportSheet(offer: offer)
-        }
-        .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
-            ProSheet(offer: offer)
-        }
-        .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
-            WhySheet(why: why)
-        }
-        .task {
-            _ = await _model.searchableItems()
-        }
-        .dropDestination(for: URL.self) { urls, _ in
-            _model.draggingInside = .now
-            _model.receive(urls.filter(\.isFileURL))
-            return true
-        } isTargeted: { entering in
-            dropping = entering
-        }
-        // Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
-        // an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
-        // content wrapped .transition(.opacity).zIndex(20):
-        //   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
-        .overlay {
-            if !_model.welcomed {
-                WelcomeView()
-                    .padding(24)
-                    .transition(.opacity)
-                    .zIndex(20)
-            }
-        }
-        // The lesson, over the main window once it's welcomed. Evidence:
-        // MainView's overlay tree (session 11 decode of the body mangle) has
-        // the TourOverlay branch alongside the welcome/viewer branches; the
-        // AX tree at the main window shows the lesson card OVER the split
-        // view (stage-08 elements dump).
-        .overlay {
-            if _model.welcomed, _model.tour != nil {
-                TourOverlay()
-                    .transition(.opacity)
-                    .zIndex(15)
-            }
-        }
-        // Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
-        // on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
-        // .transition(.opacity).zIndex(10).
-        .overlay {
-            if let previewing = _model.previewing {
-                ViewerOverlay(shown: previewing)
-                    .transition(.opacity)
-                    .zIndex(10)
-            }
-        }
-        // Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
-        // commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
-        // (Color.ignoresSafeArea.onTapGesture) and the padded bar:
-        //   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
-        //     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
-        .overlay {
-            if _model.commandBarShown {
-                ZStack {
-                    Color.clear
-                        .ignoresSafeArea()
-                        .onTapGesture {
-                            _model.commandBarShown = false
-                        }
-                    CommandBar()
-                        .padding(.vertical, 8)
-                        .transition(.opacity)
+
+                .toolbar {
+                    chrome
+
                 }
-                .transition(.opacity)
-            }
+                // The window wears the page's name, but the title item itself
+                // is removed from the toolbar. Evidence: the binary's
+                // .navigationTitle + .toolbar(removing: .title) modifier pair
+                // (ToolbarDefaultItemKind mangles); the driven run — the
+                // original's window is TITLED "Downloads" in AX yet draws NO
+                // title strip in the toolbar area.
+                // The title ALWAYS follows the sidebar — the welcome
+                // stages 01-07 show "History – Every change File Florist
+                // made. Undo puts files back where they were." (AX ground
+                // truth; the sidebar default is .history), NOT "File
+                // Florist".
+                .navigationTitle(pageTitle)
+                .toolbar(removing: .title)
         }
-        // Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
-        // overlay gated on `dropping` (@State from isTargeted), wrapped
-        // .transition(.scale(0.9?, .center).combined(.opacity)) with
-        // .allowsHitTesting(false) — ZStack{ (border rect padded 10,
-        // shadow{overlay{…pill…}}) } per the fU23_ mangling.
-        .overlay {
-            if dropping {
-                DropHint()
+    }
+
+    // The four overlays, extracted (checker-budget fix). Evidence per block
+    // unchanged from the single-chain version.
+
+    /// Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
+    /// an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
+    /// content wrapped .transition(.opacity).zIndex(20):
+    ///   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
+    @ViewBuilder private var welcomeOverlay: some View {
+        if !_model.welcomed {
+            WelcomeView()
+                .padding(24)
+                .transition(.opacity)
+                .zIndex(20)
+        }
+    }
+
+    /// The lesson, over the main window once it's welcomed. Evidence:
+    /// MainView's overlay tree (session 11 decode of the body mangle) has
+    /// the TourOverlay branch alongside the welcome/viewer branches; the
+    /// AX tree at the main window shows the lesson card OVER the split
+    /// view (stage-08 elements dump).
+    @ViewBuilder private var tourOverlay: some View {
+        if _model.welcomed, _model.tour != nil {
+            TourOverlay()
+                .transition(.opacity)
+                .zIndex(15)
+        }
+    }
+
+    /// Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
+    /// on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
+    /// .transition(.opacity).zIndex(10).
+    @ViewBuilder private var viewerOverlay: some View {
+        if let previewing = _model.previewing {
+            ViewerOverlay(shown: previewing)
+                .transition(.opacity)
+                .zIndex(10)
+        }
+    }
+
+    /// Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
+    /// commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
+    /// (Color.ignoresSafeArea.onTapGesture) and the padded bar:
+    ///   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
+    ///     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
+    @ViewBuilder private var commandBarOverlay: some View {
+        if _model.commandBarShown {
+            ZStack {
+                Color.clear
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        _model.commandBarShown = false
+                    }
+                CommandBar()
+                    .padding(.vertical, 8)
+                    .transition(.opacity)
             }
+            .transition(.opacity)
+        }
+    }
+
+    /// Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
+    /// overlay gated on `dropping` (@State from isTargeted), wrapped
+    /// .transition(.scale(0.9?, .center).combined(.opacity)) with
+    /// .allowsHitTesting(false) — ZStack{ (border rect padded 10,
+    /// shadow{overlay{…pill…}}) } per the fU23_ mangling.
+    @ViewBuilder private var dropHintOverlay: some View {
+        if dropping {
+            DropHint()
         }
     }
 }
@@ -671,8 +699,13 @@ struct Sidebar: View {
                     // 'Naming with Apple Intelligence' = 0x1E for the text).
                     // VLM: the original shows a small gray flower-gear glyph —
                     // the apple.intelligence SF Symbol — on a PLAIN row (no
-                    // pill capsule, no border).
-                    StatusPill(symbol: "apple.intelligence", text: status, tint: nil)
+                    // pill capsule, no border). The tint is CONDITIONAL: the
+                    // construction's csel at 0x1001dec2c-0x1001deca0 picks a
+                    // colour (bl 0x1005f8b28 = the accent) when the model's
+                    // ready byte is 1, 0 (nil) otherwise — gray on this
+                    // runner (aiStatus .notSupported), accent once AI is on.
+                    StatusPill(symbol: "apple.intelligence", text: status,
+                               tint: _model.aiStatus == .ready ? Color(Studio.accent) : nil)
                 }
                 .buttonStyle(.plain)
                 .help(_model.namingStatusHelp)
@@ -761,6 +794,7 @@ struct StatusPill: View {
     /// at 0x1001e03b8); the .help tooltip and .buttonStyle(.plain) come
     /// from the caller (foot closure mangle: help{StatusPill}.plain).
     var body: some View {
+
         // A PLAIN row, not a capsule: the VLM diff on the stage-08 foot crop
         // shows the original's status as a small gray flower-gear icon + gray
         // text sitting directly on the sidebar material (no pill background,
@@ -774,6 +808,7 @@ struct StatusPill: View {
         }
         .font(.system(size: 12 * Studio.textScale))
         .foregroundStyle(tint ?? Studio.muted)
+
     }
 }
 
@@ -828,6 +863,8 @@ struct AutoSortSwitch: View {
             .controlSize(.mini)
             .toggleStyle(.switch)
         }
+        // (The tan inset card is applied by the sidebar foot's call site —
+        // not here, to avoid doubling it.)
         .help(isOn
               ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
               : "Off. New files wait in their folder until you sort them.")
