@@ -214,12 +214,14 @@ struct TourOverlay: View {
     var body: some View {
         ZStack {
             if let stop = _model.tour {
-                // The centred card with the veil shows for the finish, and
-                // whenever the practice folder isn't in play yet (the start
-                // card sits centred at 540 wide over the dimmed window —
-                // measured on the driven run's stage 08: x 243-781, y 286-501,
-                // vertically centred, 538 px wide).
-                if stop == .finish || folderState == nil {
+                // The centred card with the veil shows for the START and
+                // FINISH stops only (TourOverlay.body 0x1003130b4-c4: the
+                // tour tag byte 0 (start) and 0xa (finish) take the veil
+                // branch, 0xb (nil) the empty branch, every other stop the
+                // bottom-anchored card). Stage 08 has Downloads selected
+                // (folderState non-nil) yet shows the start card centred at
+                // 540 wide (x 243-781, y 286-501) under the 0.18 veil.
+                if stop == .start || stop == .finish {
                     // The finish veil: 0.18 black over everything
                     // (Color.black.opacity(0.18), double 0x3FC70A3D70A3D70A).
                     Color.black.opacity(0.18)

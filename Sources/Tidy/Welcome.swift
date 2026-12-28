@@ -64,16 +64,31 @@ struct WelcomeView: View {
                     default: howToSort
                     }
                 }
-                .frame(minWidth: 600, idealWidth: 612, maxWidth: 615,
-                       minHeight: 540, idealHeight: 560, maxHeight: 580,
-                       alignment: .center)
-                .transition(.opacity)
+                // body closure 0x1003460ec: _FlexFrameLayout.init at
+                // 0x100346294 — x0/w1 = minWidth nil, x2/w3 = idealWidth nil,
+                // x4 = 0x4083060000000000 = 608.75 (maxWidth), w5 = 0, the
+                // height triple nil, alignment .center. No height terms: a
+                // page lays out from the top of the column (the driven
+                // original's "2 OF 3" sits at y ≈ 139 = content top 85 +
+                // padding 56; our 540/560/580 frame centred it ~70px lower).
+                .frame(maxWidth: 608.75, alignment: .center)
+                // .asymmetric(insertion: .opacity.combined(with:
+                // .offset(x: 30)), removal: .opacity.combined(with:
+                // .offset(x: -30))) — 0x1003462f4-0x100346364.
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .offset(x: 30)),
+                    removal: .opacity.combined(with: .offset(x: -30))))
                 .id(page)
                 Spacer()
                 footer
             }
+            // The same frame(maxWidth: 608.75, alignment: .center) at
+            // 0x100346444; paddings horizontal 48 / top 56 / bottom 32
+            // (0x100345f60 / 0x100345fb0 / 0x100346000).
+            .frame(maxWidth: 608.75, alignment: .center)
             .padding(.horizontal, 48)
-            .padding(56)
+            .padding(.top, 56)
+            .padding(.bottom, 32)
         }
     }
 
@@ -192,9 +207,24 @@ struct WelcomeView: View {
                 .foregroundStyle(Studio.muted)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+            // The rows (VStack(alignment: .center) { ForEach(offered) {
+            // FolderChoice } }, 0x10034a57c/0x10034a5fc) and then the
+            // "Add Another Folder…" Button<Label> (0x10034a410) as a direct
+            // child of the leading-aligned page stack — leading, not centred.
             FolderPicker(chosen: $chosen, extra: $extra, automatic: $automatic)
-                .frame(maxWidth: 620, alignment: .leading)
+            Button {
+                addFolder()
+            } label: {
+                Label("Add Another Folder…", systemImage: "plus")
+            }
+            .buttonStyle(PillButtonStyle())
         }
+    }
+
+    /// The page's "Add Another Folder…" action (0x10034b3a4 → the folder
+    /// chooser; our AppModel.addFolder opens the same panel).
+    private func addFolder() {
+        _model.addFolder()
     }
 
     // MARK: page four — how to sort
@@ -454,13 +484,6 @@ struct FolderPicker: View {
                 }
                 .buttonStyle(.plain)
             }
-            Button {
-                // The original opens the folder-choosing sheet here.
-                _model.addFolder()
-            } label: {
-                Label("Add Another Folder…", systemImage: "plus")
-            }
-            .buttonStyle(PillButtonStyle())
         }
     }
 }

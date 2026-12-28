@@ -52,7 +52,8 @@ public struct GridItem: Sendable {
     public enum Size { case flexible(minimum: CGFloat? = nil, maximum: CGFloat? = nil), fixed(CGFloat), adaptive(minimum: CGFloat, maximum: CGFloat? = nil) }
     public var size: Size
     public var spacing: CGFloat?
-    public init(_ size: Size = .flexible(), spacing: CGFloat? = nil) { self.size = size; self.spacing = spacing }
+    public var alignment: Alignment?
+    public init(_ size: Size = .flexible(), spacing: CGFloat? = nil, alignment: Alignment? = nil) { self.size = size; self.spacing = spacing; self.alignment = alignment }
     public static func adaptive(minimum: CGFloat, maximum: CGFloat? = nil) -> GridItem { GridItem(.adaptive(minimum: minimum, maximum: maximum)) }
     public static func fixed(_ value: CGFloat) -> GridItem { GridItem(.fixed(value)) }
     public static func flexible() -> GridItem { GridItem(.flexible()) }
@@ -772,6 +773,7 @@ extension AttributedString {
 }
 public struct ContentTransition: Sendable, Hashable {
     public static let identity = ContentTransition()
+    public static let opacity = ContentTransition()
     public static let numericTextCountsDown = ContentTransition()
     public static let interpolate = ContentTransition()
     public static func numericText(countsDown: Bool) -> ContentTransition { ContentTransition() }
