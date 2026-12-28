@@ -120,12 +120,6 @@ extension FlightDeck {
     var waiting: [(url: URL, group: String, slot: Int)] = []
     var publishing = false
     var landingClock: Task<(), Never>?
-    /// True while nothing floats on the sphere (FlightDeck.sphereIsEmpty.getter
-    /// 0x100333eb4 — read by SphereStage to open the bloom).
-    var sphereIsEmpty: Bool { sphereFiles.isEmpty }
-    /// How loose the tiles sit on the water (FlightDeck.looseness.getter :
-    /// Double 0x100333fe0).
-    var looseness: Double { publishing ? 1 : 0 }
 
     init() {
         // The original starts the landing clock from publish(), not here.
