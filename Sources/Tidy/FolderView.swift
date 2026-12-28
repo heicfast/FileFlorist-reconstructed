@@ -249,19 +249,19 @@ struct FolderView: View {
                 switch _model.aiStatus {
                 case .preparing:
                     notice("Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules.")
-                        .blurReplaceTransition()
+                        .transition(.blurReplace)
                 case .ready:
                     notice("Apple Intelligence is naming your files on this Mac.")
-                        .blurReplaceTransition()
+                        .transition(.blurReplace)
                 case .notSupported:
                     notice("This Mac can’t run Apple Intelligence, so File Florist names files with basic rules.")
-                        .blurReplaceTransition()
+                        .transition(.blurReplace)
                 case .unavailable:
                     notice("Apple Intelligence isn’t available right now, so File Florist uses basic rules.")
-                        .blurReplaceTransition()
+                        .transition(.blurReplace)
                 case .notEnabled:
                     notice("Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.")
-                        .blurReplaceTransition()
+                        .transition(.blurReplace)
                 }
             }
         }
