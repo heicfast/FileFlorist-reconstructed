@@ -153,42 +153,128 @@ enum PondArt {
     }
 
     /// One koi at one phase of its swim.
-    /// Evidence: (koi in _029…)(look:phase:dark:) -> CGImage? — a drawn
-    /// fish: body, tail and fins in ink on paper, white in the dark.
+    /// Evidence — (koi in _029A4BC38C58A9DD7A39CEFB52F72B97)(look:phase:dark:)
+    /// 0x10023353c, fully decoded from the disassembly this session:
+    ///   • canvas 52×24 at 2× (0x404b…=52.0, 24.0, fmov d2,#2 passed to
+    ///     context(size:scale:) 0x1002335b0-5c0);
+    ///   • the SPINE is a travelling sine: x(d) = 46 − 40·d, y(d) = 12 +
+    ///     4·d²·sin(phase − 4·d) with d = 1−t, t = i/28 over 29 samples
+    ///     (loop `cmp x24, #0x1d` at 0x100233908; fdiv d10, d0, #28 at
+    ///     0x10023372c-728; _sin GOT 0x1007524c0 called on
+    ///     phase − 4(1−t) at 0x10023373c, amplitude ×4 + 12 at
+    ///     0x10023383c-848);
+    ///   • the WIDTH profile rides a power curve — d ≥ 0.12:
+    ///     pow(max(0, 1−(d−0.12)/0.875), 0.7)·5.5 + 0.875 (pow GOT 0x100752498
+    ///     at 0x1002337e8, constants 0.12/-0.875/0.7/5.5/0.875 at
+    ///     0x100233680-718); d < 0.12: d·2.5/0.12 + 3.0 (the tail taper,
+    ///     constants 2.5/0.12/3.0) — widest just before the tail, pointed at
+    ///     both ends;
+    ///   • each edge point = spine ± width · perpendicular of the direction
+    ///     between the (t−0.02) and (t+0.02) samples (fsub/fmaxnm 0.001/
+    ///     fsqrt at 0x10023388c-8b8; the two side arrays are joined with
+    ///     append(contentsOf: ReversedCollection) at 0x1002339f4);
+    ///   • colors, decoded from the mov/movk quadruples at 0x100233a6c-c24:
+    ///     ogon body light (0.914, 0.510, 0.165, 1) = (233,130,42), ogon
+    ///     dark (0.949, 0.635, 0.227, 1) = (242,162,58); belly cream
+    ///     (0.957, 0.902, 0.769) = (244,230,196); the translucent fin
+    ///     (0.969, 0.761, 0.478, α 0.6) = (247,194,122) at 60%;
+    ///   • the tail FIN: a small polygon behind the tail tip riding
+    ///     sin(phase−4) (constants 7/−6/−1/0.5/−2/2/1/−1.75/−3.5/−2.875/
+    ///     −2.125/−0.90625 at 0x100233ca0-d10) — the VLM zoom sees the
+    ///     tour-card worm as "3 tan rounded segments + a tiny brown dot
+    ///     eye" (the belly stripe + the eye).
     static func koi(look: KoiLook, phase: Double, dark: Bool) -> CGImage? {
-        let length = look == .yamabuki ? 44.0 : 14.0
+        let size = CGSize(width: 52, height: 24)
         let scale = look == .yamabuki ? 2.0 : 3.0
-        let size = CGSize(width: length * 1.8, height: length)
         return drawImage(size: size, scale: scale) { context in
+            // Sample the fish's frame: for each of 29 stations along the
+            // spine, the centre, the unit direction (measured across the
+            // t±0.02 neighbours) and the half-width.
+            var stations: [(centre: CGPoint, unit: CGPoint, width: Double)] = []
+            for i in 0...28 {
+                let t = Double(i) / 28.0
+                let d = 1 - t
+                func point(at dt: Double) -> CGPoint {
+                    let dd = 1 - (t + dt)
+                    return CGPoint(x: 46 - 40 * dd,
+                                   y: 12 + 4 * dd * dd * sin(phase - 4 * dd))
+                }
+                let centre = point(at: 0)
+                let behind = point(at: -0.02)
+                let ahead = point(at: 0.02)
+                var dx = ahead.x - behind.x
+                var dy = ahead.y - behind.y
+                let run = max((dx * dx + dy * dy).squareRoot(), 0.001)
+                dx /= run
+                dy /= run
+                let width: Double = d >= 0.12
+                    ? pow(max(0, 1 - (d - 0.12) / 0.875), 0.7) * 5.5 + 0.875
+                    : d * 2.5 / 0.12 + 3.0
+                stations.append((centre, CGPoint(x: dx, y: dy), width))
+            }
+            // The full body: near edge out, far edge back (the original
+            // joins the two arrays with append(contentsOf: ReversedCollection)).
             let body = CGMutablePath()
-            let midY = size.height / 2
-            let bodyW = size.width * 0.62
-            let wag = sin((phase * 2 - 0.5) * .pi) * size.height * 0.10
-            body.move(to: CGPoint(x: size.width * 0.12, y: midY - size.height * 0.16))
-            body.addCurve(
-                to: CGPoint(x: size.width * 0.12, y: midY + size.height * 0.16),
-                control1: CGPoint(x: size.width * 0.40, y: midY - size.height * 0.42),
-                control2: CGPoint(x: size.width * 0.40, y: midY + size.height * 0.42))
-            body.addLine(to: CGPoint(x: size.width - bodyW * 0.18, y: midY + wag))
-            body.addCurve(
-                to: CGPoint(x: size.width * 0.30, y: midY),
-                control1: CGPoint(x: size.width * 0.72, y: midY - size.height * 0.30 + wag),
-                control2: CGPoint(x: size.width * 0.52, y: midY - size.height * 0.10))
+            for (index, station) in stations.enumerated() {
+                let edge = CGPoint(x: station.centre.x - station.width * station.unit.y,
+                                    y: station.centre.y + station.width * station.unit.x)
+                if index == 0 { body.move(to: edge) } else { body.addLine(to: edge) }
+            }
+            for station in stations.reversed() {
+                body.addLine(to: CGPoint(x: station.centre.x + station.width * station.unit.y,
+                                          y: station.centre.y - station.width * station.unit.x))
+            }
             body.closeSubpath()
-            let ink = dark ? CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.85)
-                           : CGColor(red: 0.12, green: 0.11, blue: 0.10, alpha: 0.8)
-            context.setFillColor(ink)
+            let bodyColor = dark ? CGColor(red: 0.949, green: 0.635, blue: 0.227, alpha: 1)
+                                : CGColor(red: 0.914, green: 0.510, blue: 0.165, alpha: 1)
+            context.setFillColor(bodyColor)
             context.addPath(body)
             context.fillPath()
-            // the tail, beating with the phase
-            let tail = CGMutablePath()
-            tail.move(to: CGPoint(x: size.width * 0.14, y: midY))
-            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY - size.height * 0.28 + wag * 2))
-            tail.addLine(to: CGPoint(x: size.width * 0.05, y: midY + wag * 2))
-            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY + size.height * 0.28 + wag * 2))
-            tail.closeSubpath()
-            context.setFillColor(ink.copy(alpha: 0.65) ?? ink)
-            context.addPath(tail)
+
+            // The belly stripe, cream, inset toward the near side.
+            let belly = CGMutablePath()
+            for (index, station) in stations.enumerated() {
+                let offset = station.width * 0.594
+                let edge = CGPoint(x: station.centre.x - offset * station.unit.y,
+                                    y: station.centre.y + offset * station.unit.x)
+                if index == 0 { belly.move(to: edge) } else { belly.addLine(to: edge) }
+            }
+            for station in stations.reversed() {
+                let offset = station.width * 0.875
+                belly.addLine(to: CGPoint(x: station.centre.x - offset * station.unit.y,
+                                           y: station.centre.y + offset * station.unit.x))
+            }
+            belly.closeSubpath()
+            context.setFillColor(CGColor(red: 0.957, green: 0.902, blue: 0.769, alpha: 1))
+            context.addPath(belly)
+            context.fillPath()
+
+            // The eye: a small dark dot near the head.
+            let headD = 0.06
+            let head = CGPoint(x: 46 - 40 * headD,
+                               y: 12 + 4 * headD * headD * sin(phase - 4 * headD))
+            let eye = CGMutablePath()
+            eye.addEllipse(in: CGRect(x: head.x - 3.5, y: head.y - 1.75 - 0.906,
+                                      width: 1.5, height: 1.5))
+            context.setFillColor(CGColor(red: 0.13, green: 0.11, blue: 0.10, alpha: 1))
+            context.addPath(eye)
+            context.fillPath()
+
+            // The tail fin: translucent, riding the phase-shifted wave.
+            let tailD = 1.0
+            let tail = CGPoint(x: 46 - 40 * tailD,
+                               y: 12 + 4 * tailD * tailD * sin(phase - 4 * tailD))
+            let beat = sin(phase - 4)
+            let fin = CGMutablePath()
+            fin.move(to: tail)
+            fin.addLine(to: CGPoint(x: tail.x + 7, y: tail.y - 6 * beat))
+            fin.addLine(to: CGPoint(x: tail.x - 1, y: tail.y - 1.75 * beat))
+            fin.addLine(to: CGPoint(x: tail.x - 2, y: tail.y + 2 * beat))
+            fin.addLine(to: CGPoint(x: tail.x + 1, y: tail.y + 1 * beat))
+            fin.addLine(to: CGPoint(x: tail.x + 7, y: tail.y + 2 * beat))
+            fin.closeSubpath()
+            context.setFillColor(CGColor(red: 0.969, green: 0.761, blue: 0.478, alpha: 0.6))
+            context.addPath(fin)
             context.fillPath()
         }
     }
