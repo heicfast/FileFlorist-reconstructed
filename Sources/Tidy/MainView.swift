@@ -627,12 +627,23 @@ struct Sidebar: View {
                 }
                 .tag(SidebarItem.browse, includeOptional: true)
             }
-            // Section 3 of 3 — the activity pages: exactly THREE tagged rows
-            // (TupleView of three .tag modifiers in closure #3). "Today" maps
-            // to the .overview page (no `today` case exists in SidebarItem);
+            // Section 3 of 3 — the activity pages: FOUR tagged rows
+            // (pixel-verified this session on the driven run's stage-08/23
+            // sidebar bands at y283/y319/y352/y384: "Insights" is the FIRST
+            // row — the label reads I-n-s-i-g-h-t-s in the band bitmap and
+            // the cstring 'Insights' sits at 0x6c8738; 'Today' maps to the
+            // .overview page (no `today` case exists in SidebarItem);
             // icons: sun.horizon (small string 0x1001dcbc8), clock.arrow.
             // circlepath (0x1006c6360), sparkles (small string 0x1001e8298).
             Section("Activity") {
+                Label {
+                    Text("Insights")
+                } icon: {
+                    SidebarIcon(symbol: "chart.bar.doc.horizontal",
+                                selected: _model.selection == .insights,
+                                tint: Studio.accent)
+                }
+                .tag(SidebarItem.insights, includeOptional: true)
                 Label {
                     Text("Today")
                 } icon: {
