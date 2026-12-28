@@ -140,30 +140,37 @@ final class BranchView: NSView {
     /// near-ink (measured stroke core (58,54,46) = Studio.ink 0x2A2723 at
     /// ~85% coverage on the 181,173,160 paper); dark mode keeps petalBase.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        let sx = size.width / SakuraBranch.canvas.width
+        // The branch's scale: UNIFORM by width, canvas 560×130 (the bit
+        // pattern 0x4081800000000000 decodes 560.0 and 0x4060400000000000
+        // 130.0 — the parallel session's corrected read of the same fdiv
+        // pair at 0x1001c2088); the mount frame in FolderView carries the
+        // 4/9-width aspect so x and y scales agree here. Pixel ground truth
+        // (stage-08 original): the sweep hugs the top band, main stem 3-7px
+        // at a 1024pt window, twigs ~1px.
+        let scale = size.width / SakuraBranch.canvas.width
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
             for unit in limb.points {
-                points.append(CGPoint(x: unit.x * sx, y: unit.y / SakuraBranch.canvas.height * size.height))
+                points.append(CGPoint(x: unit.x * scale, y: unit.y * scale))
             }
             let smoothed = SakuraBranch.smooth(points)
-            // VLM ground truth from the original's stage-08: the stem is a
-            // 2-3px ink stroke, the twigs 1-2px — so the taper is the limb
-            // length times a plain constant (no min-dimension scale): limb 1
-            // (length 10) tapers 3.0 → 0.8px, limb 2 (3.4) 1.0 → 0.27px.
+            // Taper 0.30 → 0.12: drawLimb's const pool (0x3FD3333333333333
+            // and 0x3FBE…) — 10×scale×0.30 ≈ 4.3pt main, 3.4×scale×0.30 ≈ 1.5pt
+            // twigs, thinning to ~0.6pt — the measured stage-08 strokes.
             let path = SakuraBranch.stroke(through: smoothed,
-                                           from: CGFloat(limb.length) * 0.30 * sx,
-                                           to: CGFloat(limb.length) * 0.10 * sx)
+                                           from: CGFloat(limb.length) * scale * 0.30,
+                                           to: CGFloat(limb.length) * scale * 0.12)
+            // Ink: the original's strokes sample (58,54,46) ≈ Studio.ink
+            // on the light paper (measured on the stage-08 crop).
             context.stroke(path,
                            with: .color(dark ? Studio.petalBase : Studio.ink),
-                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * sx * 1.6, 0.5), lineCap: .round))
+                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 2.4, 0.5), lineCap: .round))
         }
         for bud in SakuraBranch.buds {
-            let point = CGPoint(x: bud.point.x * sx,
-                                 y: bud.point.y / SakuraBranch.canvas.height * size.height)
+            let point = CGPoint(x: bud.point.x * scale, y: bud.point.y * scale)
             context.translateBy(x: point.x, y: point.y)
             if season == .spring {
-                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * 0.25 * sx,
+                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 1.9,
                                          turn: bud.turn,
                                          in: &context,
                                          dark: dark)
@@ -320,8 +327,9 @@ extension SakuraBranch {
     /// Draws one bud — a tight oval with a calyx, tinted by season.
     /// (Calibrated to the green run's stage-08 pixel buds: 2–4 px dots.)
     static func drawBud(turn: Double, in context: inout GraphicsContext, dark: Bool, season: Season) {
+        // Winter buds sample #794F22 on the light paper (stage-08 pixel audit).
         let budColor: Color = season == .winter
-            ? Color(light: 0x2A2723, dark: 0xB27A2C)
+            ? Color(light: 0x794F22, dark: 0xB27A2C)
             : (dark ? Studio.petalTip : Studio.petalBase)
         context.rotate(by: Angle(radians: turn))
         context.fill(Path(ellipseIn: CGRect(x: -1.5, y: -2.0, width: 3.0, height: 4.0)),

@@ -33,9 +33,48 @@ struct MainView: View {
     @State private var dropping = false
 
     var body: some View {
-        split
+        // The NavigationSplitView and each overlay were extracted into their
+        // own computed properties: one 15+-modifier chain on a single
+        // expression blew Xcode's type-checker budget (run 52225345049,
+        // "unable to type-check this expression in reasonable time" at the
+        // detail: slot). Semantics unchanged — the same modifiers in the
+        // same order.
+        splitView
+            .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
+                        placement: .sidebar,
+                        prompt: "Find a file by what it is")
+            // The search page shows while the field carries text. Evidence: the
+            // page conditional's `searching` gate (MainView body getter 0x1001cbe9c:
+            // locked → KeyPage, else searching → SearchView) against the stored
+            // AppModel.searching Bool (getter 0x10000d5a8 `ldrb [x0]`) — the
+            // field's own onChange is what flips it (the searchable text setter's
+            // Task at 0x10000d0b4 runs the search itself).
+            .onChange(of: _model.searchText) { _, text in
+                _model.searching = !text.isEmpty
+            }
+            // The window fronts when asked (Help › Open File Florist, the pond's
+            // row, the intents). Evidence: showWindow ticks windowRequest (the
+            // LazyState +1 at 0x1000463f4) after NSApp.setActivationPolicy(.regular);
+            // the count is what the view sees.
+            .onChange(of: _model.windowRequest) { _, _ in
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            // The welcome screens cover the window (VLM-verified: no sidebar is
+            // visible until the welcome flow finishes); the sidebar column stays
+            // collapsed while the welcome overlay is up.
             .navigationSplitViewVisibility(_model.welcomed ? .all : .detailOnly)
-            .modifier(Sheets(model: _model))
+            .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
+                SplitSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
+                ImportSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
+                ProSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
+                WhySheet(why: why)
+            }
             .task {
                 _ = await _model.searchableItems()
             }
@@ -46,12 +85,15 @@ struct MainView: View {
             } isTargeted: { entering in
                 dropping = entering
             }
-            .modifier(Overlays(model: _model, dropping: dropping))
+            .overlay { welcomeOverlay }
+            .overlay { tourOverlay }
+            .overlay { viewerOverlay }
+            .overlay { commandBarOverlay }
+            .overlay { dropHintOverlay }
     }
 
-    /// The split view with its detail column — its own expression so the
-    /// checker never has to walk the whole window tree at once.
-    private var split: some View {
+    /// The split itself — sidebar + detail, with the chrome and the title.
+    private var splitView: some View {
         NavigationSplitView {
             Sidebar()
                 .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 320)
@@ -69,124 +111,78 @@ struct MainView: View {
                 .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
                 .toolbar(removing: .title)
         }
-        .searchable(text: searchText,
-                    placement: .sidebar,
-                    prompt: "Find a file by what it is")
-        // The search page shows while the field carries text. Evidence: the
-        // page conditional's `searching` gate (MainView body getter 0x1001cbe9c:
-        // locked → KeyPage, else searching → SearchView) against the stored
-        // AppModel.searching Bool (getter 0x10000d5a8 `ldrb [x0]`) — the
-        // field's own onChange is what flips it (the searchable text setter's
-        // The window fronts when asked (Help › Open File Florist, the pond's
-        // row, the intents). Evidence: showWindow ticks windowRequest (the
-        // LazyState +1 at 0x1000463f4) after NSApp.setActivationPolicy(.regular);
-        // the count is what the view sees.
-        .onChange(of: _model.windowRequest) { _, _ in
-            NSApp.activate(ignoringOtherApps: true)
+    }
+
+    // The four overlays, extracted (checker-budget fix). Evidence per block
+    // unchanged from the single-chain version.
+
+    /// Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
+    /// an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
+    /// content wrapped .transition(.opacity).zIndex(20):
+    ///   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
+    @ViewBuilder private var welcomeOverlay: some View {
+        if !_model.welcomed {
+            WelcomeView()
+                .padding(24)
+                .transition(.opacity)
+                .zIndex(20)
         }
     }
 
-    private var searchText: Binding<String> {
-        Binding(get: { _model.searchText }, set: { _model.searchText = $0 })
+    /// The lesson, over the main window once it's welcomed. Evidence:
+    /// MainView's overlay tree (session 11 decode of the body mangle) has
+    /// the TourOverlay branch alongside the welcome/viewer branches; the
+    /// AX tree at the main window shows the lesson card OVER the split
+    /// view (stage-08 elements dump).
+    @ViewBuilder private var tourOverlay: some View {
+        if _model.welcomed, _model.tour != nil {
+            TourOverlay()
+                .transition(.opacity)
+                .zIndex(15)
+        }
     }
-}
 
-/// The four sheets the window can present, as a ViewModifier so the body's
-/// modifier chain stays shallow (the checker's expression depth was timing
-/// out on CI run 52225345049).
-private struct Sheets: ViewModifier {
-    let model: AppModel
-
-    func body(content: Content) -> some View {
-        content
-            .sheet(item: Binding(get: { model.splitOffer }, set: { model.splitOffer = $0 })) { offer in
-                SplitSheet(offer: offer)
-            }
-            .sheet(item: Binding(get: { model.importOffer2 }, set: { model.importOffer2 = $0 })) { offer in
-                ImportSheet(offer: offer)
-            }
-            .sheet(item: Binding(get: { model.proOffer }, set: { model.proOffer = $0 })) { offer in
-                ProSheet(offer: offer)
-            }
-            .sheet(item: Binding(get: { model.explaining }, set: { model.explaining = $0 })) { why in
-                WhySheet(why: why)
-            }
+    /// Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
+    /// on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
+    /// .transition(.opacity).zIndex(10).
+    @ViewBuilder private var viewerOverlay: some View {
+        if let previewing = _model.previewing {
+            ViewerOverlay(shown: previewing)
+                .transition(.opacity)
+                .zIndex(10)
+        }
     }
-}
 
-/// The five overlays — welcome, lesson, viewer, command bar, drag hint —
-/// each its own conditional, composed through a modifier to keep the main
-/// body one short chain.
-private struct Overlays: ViewModifier {
-    let model: AppModel
-    let dropping: Bool
-
-    func body(content: Content) -> some View {
-        content
-            // Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
-            // an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
-            // content wrapped .transition(.opacity).zIndex(20):
-            //   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
-            .overlay {
-                if !model.welcomed {
-                    WelcomeView()
-                        .padding(24)
-                        .transition(.opacity)
-                        .zIndex(20)
-                }
-            }
-            // The lesson, over the main window once it's welcomed. Evidence:
-            // MainView's overlay tree (session 11 decode of the body mangle) has
-            // the TourOverlay branch alongside the welcome/viewer branches; the
-            // AX tree at the main window shows the lesson card OVER the split
-            // view (stage-08 elements dump).
-            .overlay {
-                if model.welcomed, model.tour != nil {
-                    TourOverlay()
-                        .transition(.opacity)
-                        .zIndex(15)
-                }
-            }
-            // Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
-            // on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
-            // .transition(.opacity).zIndex(10).
-            .overlay {
-                if let previewing = model.previewing {
-                    ViewerOverlay(shown: previewing)
-                        .transition(.opacity)
-                        .zIndex(10)
-                }
-            }
-            // Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
-            // commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
-            // (Color.ignoresSafeArea.onTapGesture) and the padded bar:
-            //   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
-            //     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
-            .overlay {
-                if model.commandBarShown {
-                    ZStack {
-                        Color.clear
-                            .ignoresSafeArea()
-                            .onTapGesture {
-                                model.commandBarShown = false
-                            }
-                        CommandBar()
-                            .padding(.vertical, 8)
-                            .transition(.opacity)
+    /// Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
+    /// commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
+    /// (Color.ignoresSafeArea.onTapGesture) and the padded bar:
+    ///   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
+    ///     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
+    @ViewBuilder private var commandBarOverlay: some View {
+        if _model.commandBarShown {
+            ZStack {
+                Color.clear
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        _model.commandBarShown = false
                     }
+                CommandBar()
+                    .padding(.vertical, 8)
                     .transition(.opacity)
-                }
             }
-            // Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
-            // overlay gated on `dropping` (@State from isTargeted), wrapped
-            // .transition(.scale(0.9?, .center).combined(.opacity)) with
-            // .allowsHitTesting(false) — ZStack{ (border rect padded 10,
-            // shadow{overlay{…pill…}}) } per the fU23_ mangling.
-            .overlay {
-                if dropping {
-                    DropHint()
-                }
-            }
+            .transition(.opacity)
+        }
+    }
+
+    /// Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
+    /// overlay gated on `dropping` (@State from isTargeted), wrapped
+    /// .transition(.scale(0.9?, .center).combined(.opacity)) with
+    /// .allowsHitTesting(false) — ZStack{ (border rect padded 10,
+    /// shadow{overlay{…pill…}}) } per the fU23_ mangling.
+    @ViewBuilder private var dropHintOverlay: some View {
+        if dropping {
+            DropHint()
+        }
     }
 }
 
@@ -655,15 +651,29 @@ struct Sidebar: View {
     /// 0x1001de780), then the auto-sort switch wrapped in tourStop, then
     /// the trial pill or the naming-state pill.
     private var sidebarFoot: some View {
-        VStack(spacing: 8) {
+        // The foot's rows LEAD: the VLM diff on the stage-08 crops shows the
+        // original's "Add Folder…" left-aligned with the rows above (not
+        // centered), and the mangled frame(minWidth:idealWidth:maxWidth:
+        // alignment:) wrapper carries the leading alignment for the stack.
+        VStack(alignment: .leading, spacing: 8) {
             Button {
                 _model.addFolder()
             } label: {
                 Label("Add Folder…", systemImage: "plus")
+                    .foregroundStyle(Studio.accent)
             }
             .buttonStyle(.borderless)
+            // The auto-sort row rides on its own tan card, inset from the
+            // sidebar's material — sampled #C2BBB5 (light) in the stage-08
+            // original at x≈60 y≈620-680, a rounded rectangle with padding.
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Color(light: 0xC2BBB5, dark: 0x39352F))
+                )
             if _model.access == .unlicensed {
                 DemoPill()
             } else if let status = _model.statusPill {
@@ -674,7 +684,16 @@ struct Sidebar: View {
                     // Tidy.AppModel.showSettings(at: String?).
                     _model.showSettings(at: "naming")
                 } label: {
-                    StatusPill(symbol: "character.cursor.ibeam", text: status, tint: nil)
+                    // Evidence (0x1001dec4c-dec74): the symbol is the SHARED
+                    // 18-char cstring 'apple.intelligence' (0x1006c7210, the
+                    // same literal as the defaults key — count word 0x12,
+                    // pointer 0x1006c7210-0x20 immortal per the shared-string
+                    // encoding; the same -0x20/+count pattern decodes
+                    // 'Naming with Apple Intelligence' = 0x1E for the text).
+                    // VLM: the original shows a small gray flower-gear glyph —
+                    // the apple.intelligence SF Symbol — on a PLAIN row (no
+                    // pill capsule, no border).
+                    StatusPill(symbol: "apple.intelligence", text: status, tint: nil)
                 }
                 .buttonStyle(.plain)
                 .help(_model.namingStatusHelp)
@@ -763,6 +782,12 @@ struct StatusPill: View {
     /// at 0x1001e03b8); the .help tooltip and .buttonStyle(.plain) come
     /// from the caller (foot closure mangle: help{StatusPill}.plain).
     var body: some View {
+        // A PLAIN row, not a capsule: the VLM diff on the stage-08 foot crop
+        // shows the original's status as a small gray flower-gear icon + gray
+        // text sitting directly on the sidebar material (no pill background,
+        // no border), left-aligned with the other foot rows. One font on the
+        // whole row (12 × textScale); the .buttonStyle(.plain) comes from the
+        // foot's caller (help{StatusPill}.plain mangle).
         HStack(spacing: 5) {
             Image(systemName: symbol)
             Text(text)
