@@ -486,7 +486,7 @@ struct WhySheet: View {
                     DottedRing(dots: 8, size: 12, spinning: false)
                     Text(entry.to.lastPathComponent)
                 }
-                .transition(.blurReplace)
+                .transition(.blurReplace(.downUp))
             }
             HStack {
                 Button {
