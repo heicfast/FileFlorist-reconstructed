@@ -531,7 +531,7 @@ struct PermissionsPage: View {
                 // "3 of 3"; CapsLabel uppercases) above the mixed title
                 // "A few permissions" — not the old "A FEW KEYS, FIRST" eyebrow.
                 CapsLabel(text: "1 of 3", color: Studio.muted)
-                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 24,
+                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 30,
                            localizesAccent: true, translated: true)
                 Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
                     .font(.system(size: 12.5))
@@ -575,14 +575,16 @@ struct PermissionsPage: View {
                 }
                 PermissionRow(symbol: "sparkles",
                               title: "Apple Intelligence",
-                              // Evidence: the detail is the cstring at
-                              // 0x1006c9a30 ('Reads each file and names it, on
-                              // this Mac only. Without it, File Florist still
-                              // sorts and names your files with its own
-                              // rules.') and the row's symbol is the small
-                              // string 'sparkles' (0x100220d10); the gold
-                              // warning note rides below as its own line
+                              // Evidence: the detail is the localized string
+                              // from the ja table (ALL_UI_STRINGS key 24) =
+                              // the cstring at 0x1006c9a30: "Reads each file
+                              // and names it, on this Mac only. Without it,
+                              // File Florist still sorts and names your files
+                              // with its own rules."; the row's symbol is the
+                              // small string 'sparkles' (0x100220d10); the
+                              // gold warning note rides below as its own line
                               // (stage-05 VLM).
+
                               detail: "Reads each file and names it, on this Mac only. Without it, File Florist still sorts and names your files with its own rules.",
                               answer: .none,
                               note: "This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.",

@@ -64,8 +64,8 @@ struct WelcomeView: View {
                     default: howToSort
                     }
                 }
-                .frame(minWidth: 680, idealWidth: 720, maxWidth: 760,
-                       minHeight: 460, idealHeight: 500, maxHeight: 540,
+                .frame(minWidth: 600, idealWidth: 612, maxWidth: 615,
+                       minHeight: 540, idealHeight: 560, maxHeight: 580,
                        alignment: .center)
                 .transition(.opacity)
                 .id(page)
@@ -174,10 +174,10 @@ struct WelcomeView: View {
     private var folders: some View {
         VStack(alignment: .leading, spacing: 18) {
             CapsLabel(text: "2 of 3", color: Studio.muted)
-            MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 24,
+            MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 30,
                        localizesAccent: true, translated: true)
             Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
-                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                .font(.custom("HiraginoSans-W5", fixedSize: 12.5 * Studio.textScale))
                 .foregroundStyle(Studio.muted)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -197,7 +197,7 @@ struct WelcomeView: View {
     private var howToSort: some View {
         VStack(alignment: .leading, spacing: 18) {
             CapsLabel(text: "3 of 3", color: Studio.muted)
-            MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 24,
+            MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 30,
                        localizesAccent: true, translated: true)
             HStack(spacing: 14) {
                 SortChoice(title: "Ask me first",
