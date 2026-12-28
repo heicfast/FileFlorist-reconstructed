@@ -2412,3 +2412,27 @@ container with padding(18) — 15 call sites still to convert.
 
 Commits: b10426e (FolderView), c1054c5, 9e7af74 (merge), 9dab250 (MixedTitle
 W3 + tour chrome), a285fe5 (KoiMark + TourCard copy).
+
+## Session 31 close — the failing run's three real-SDK errors fixed, conflict resolved
+
+Run 52367491852 (on the merged a285fe5) failed with three real-SDK error
+classes — all fixed and pushed (61d728d after resolving the parallel
+session's identical-fix merge conflicts):
+  • PracticeFiles' CGPDFContextCreateWithURL / CGPDFContextBeginPage /
+    CGPDFContextEndPage / CGPDFContextClose — the C symbols are
+    unavailable on the real macOS SDK; replaced with the Swift-facing
+    CGContext(url, mediaBox:) / beginPDFPage / endPDFPage / closePDF.
+  • Tour's withAnimation(.snap) — Animation? has no `snap` member; the
+    parallel session added Studio.snap (spring 0.32/0.78) which their
+    decode attributes; kept theirs.
+  • FolderView.title's guard-return under @ViewBuilder — the real SDK
+    rejects `guard … else { return … }` followed by an implicit
+    MixedTitle expression in one builder; restructured as a plain func
+    returning Group{if/else} with the phase sentences extracted into
+    phaseText(_:).
+
+Also this session: buildKoi decoded (16 frames, shadow (3,5) r3,
+(min−216)×0.46 sizing, bounds height 28), causticTile's PCG + 10π/2π/8π
+field, Bloom 108, the sidebar Insights row, and the welcome licence
+card widened to .infinity. Local gate: Tidy 0 errors / 21 warnings,
+TidyCore 0/0.
