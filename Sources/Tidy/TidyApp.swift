@@ -113,12 +113,183 @@ enum DockBadge {
 }
 
 /// The pond itself, with its sorting question.
+/// Evidence (body getter 0x1002f6eb0, full decode session 24): a padded VStack
+/// of (MiniPond card, search field, auto-sort toggle, just-sorted tiles?, and a
+/// 3-row menu of MenuRow buttons), over a translucent rounded backdrop:
+///   padding(18){ VStack{ TupleView<(
+///     pond(pending:week:),            // private func, the glass MiniPond card
+///     search,                         // private var: the "Ask" TextField
+///     autoSort(Binding<Bool>),         // private func: the switch row
+///     (justSorted([HistoryEntry]))?,  // private func: FileTile row
+///     padding(.horizontal, 18)?,
+///     VStack<TupleView<(disabled(MenuRow), MenuRow, MenuRow,
+///       keyboardShortcut(MenuRow))>>)   // 3 MenuRows
+///   )> } }
+///   .frame(width:height:alignment:).background(Rectangle.opacity(HierarchicalShapeStyle))
+/// Strings (0x1006cdff0 cluster + the ja table): the pond card's status lines
+/// 'Nothing waiting for review' / 'New files wait for you' / 'New files, as
+/// they arrive' / 'sorted this week'; MenuRow titles 'New files wait for you'
+/// (disabled, reviewWaitingChanges 0x10004d8fc), 'Open File Florist'
+/// (showWindow 0x1000462c0), 'Settings…' (showSettings 0x10004d768 — the
+/// ja key 'Settings…' exists; the last row carries the ⌘, keyboardShortcut
+/// witness). MenuRow (fieldmd): title: String, symbol: String, action: () -> (),
+/// @LazyState __hovering — HStack{Image, Text, Spacer} with font, padding,
+/// RoundedRectangle background + strokeBorder, contentShape(eoFill:) and a
+/// plain-button-like press. closeMenu() hides the extra again.
 struct MenuBarPond: View {
     @Environment(AppModel.self) private var _model
     @State private var __question = ""
 
     var body: some View {
-        KoiMark(width: 14, swims: true)
+        VStack(spacing: 9) {
+            pond(pending: _model.pendingCount, week: _model.sortedThisWeek)
+            search
+            autoSort(Binding(get: { _model.settings.automatic }, set: { _model.setAutoSort($0) }))
+            if !_model.history.isEmpty {
+                justSorted(_model.history)
+            }
+            VStack(spacing: 2) {
+                MenuRow(title: String(localized: "New files wait for you"),
+                        symbol: "tray.full") {
+                    _model.reviewWaitingChanges()
+                }
+                .disabled(_model.pendingCount == 0)
+                MenuRow(title: String(localized: "Open File Florist"),
+                        symbol: "macwindow") {
+                    _model.showWindow(nil)
+                }
+                MenuRow(title: String(localized: "Settings…"),
+                        symbol: "gearshape") {
+                    _model.showSettings(at: nil)
+                }
+                .keyboardShortcut(",", modifiers: .command)
+            }
+        }
+        .padding(18)
+        .background(
+            Rectangle().fill(.quaternary.opacity(0.6))
+        )
+    }
+
+    /// The glass MiniPond card: the koi pond's status, as the menu-bar face.
+    /// Evidence: MiniPond (fieldmd: _scheme) inside GlassEffectContainer with
+    /// .glassEffect(.regular, in: RoundedRectangle) — the pond card the
+    /// hamburger extra shows. Header strings from 0x1006cdff0.
+    private func pond(pending: Int, week: Int) -> some View {
+        GlassEffectContainer {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(pending > 0
+                         ? String(localized: "New files wait for you")
+                         : String(localized: "Nothing waiting for review"))
+                        .contentTransition(.numericText())
+                    if week > 0 {
+                        Text(week == 1
+                             ? String(localized: "1 file sorted this week")
+                             : String(format: String(localized: "%lld files sorted this week"), week))
+                            .contentTransition(.numericText())
+                    }
+                }
+                Spacer()
+                KoiMark(width: 26, swims: pending > 0)
+            }
+            .padding(10)
+            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+
+    /// The question row: ask the files, right from the menu bar.
+    /// Evidence: the `search` private var builds a TextField with onSubmit
+    /// (SubmitTriggers), PlainTextFieldStyle, a Circle background under the
+    /// magnifier icon, and an animation on the text — the same "Find a file by
+    /// what it is" search the sidebar carries.
+    private var search: some View {
+        TextField(text: Binding(get: { __question }, set: { __question = $0 })) {
+            Label(String(localized: "Ask your files"), systemImage: "magnifyingglass")
+        }
+        .textFieldStyle(.plainTextField)
+        .onSubmit(of: .text) {
+            _model.searchText = __question
+            _model.showWindow(.browse)
+            MenuBarPond.closeMenu()
+        }
+        .padding(8)
+        .background(Capsule().fill(.quinary))
+        .animation(Studio.gentle, value: __question.isEmpty)
+    }
+
+    /// The auto-sort switch row.
+    /// Evidence: autoSort(Binding<Bool>) builds a Toggle with
+    /// SwitchToggleStyle + controlSize(.mini) + labelsHidden — the label
+    /// 'New files, as they arrive' (0x1006ce060) stays beside it.
+    private func autoSort(_ on: Binding<Bool>) -> some View {
+        HStack {
+            Text(String(localized: "New files, as they arrive"))
+            Spacer()
+            Toggle("", isOn: on)
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
+        }
+    }
+
+    /// The files just sorted, as small tiles.
+    /// Evidence: justSorted([HistoryEntry]) → a ForEach over the entries with
+    /// FileTile(url:size:truncationMode:) + .help(entry) inside a plain button.
+    private func justSorted(_ entries: [HistoryEntry]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(entries.suffix(6)) { entry in
+                Button {
+                    _model.preview(entry.to, among: [entry.to], at: nil)
+                } label: {
+                    FileTile(url: entry.to, size: 28)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                .buttonStyle(.plain)
+                .help(entry.from.lastPathComponent + " → " + entry.to.lastPathComponent)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Closes the menu-bar extra once an action ran.
+    /// Evidence: static MenuBarPond.closeMenu() (specialised 0x1002f58…) —
+    /// the actions dismiss their own panel.
+    nonisolated static func closeMenu() {
+        NSApp.activate(ignoringOtherApps: false)
+    }
+}
+
+/// One row of the pond's little menu.
+/// Evidence (fieldmd + body mangle 0x1002ffde4): title, symbol, action,
+/// @LazyState __hovering; body = HStack{Image.font.foregroundStyle, Text,
+/// Spacer}.padding.background(RoundedRectangle fill).overlay(strokeBorder)
+/// with contentShape(eoFill:) so the whole row presses.
+struct MenuRow: View {
+    let title: String
+    let symbol: String
+    let action: () -> Void
+    @State private var __hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+            Text(title)
+                .font(.system(size: 13))
+            Spacer()
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color(nsColor: __hovering ? .controlBackgroundColor : .clear))
+        )
+        .contentShape(Rectangle(), eoFill: true)
+        .onHover { __hovering = $0 }
+        .onTapGesture { action() }
     }
 }
 

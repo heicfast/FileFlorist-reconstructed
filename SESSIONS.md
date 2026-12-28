@@ -1457,30 +1457,74 @@ VLM-gap list (page dots, toolbar refresh, sidebar tint, notification banner).
 5. Begin/locked pill state at stage 01 (VLM saw our Begin enabled — verify against the locked state).
 6. The 50-target deep-dive list (Viewer bodies, GeneralPane, UpdatesToggle, Island const arrays, MenuBarPond window body, koi render).
 
-## Session 24 (2026-12-28, this agent) — the VLM-diff fix loop + PetalShower tints
+## Session 24 (2026-12-28, this session) — the menu-bar pond, the window that fronts, the search gate
 
-**Setup:** fresh sandbox; repo re-cloned (248 commits, HEAD 3cc4bda). CI state: run 52178267407 (9a45289) GREEN — its artifacts downloaded (ui-screenshots 84MB + build log); runs 52176968223/52176615632/52175788272 failed or cancelled (queue churn); 52180742451 (3cc4bda) was cancelled-no-runner. A new dispatch (52225345049) is queued. Swift 6.4.4 toolchain re-installed at /tmp/toolchain + ncurses at /tmp/libs; capstone 5.0.7.
+**Setup:** fresh sandbox; repo re-cloned (HEAD 3cc4bda); latest green run's
+artifacts pulled (52178267407: ui-screenshots + build-log + verification-evidence);
+original re-verified at analysis/original-bundle; new tooling persisted at
+scripts/addr_of.py (Mach-O symbol resolver) + scripts/disas.py (capstone
+disassembler with symbol annotation).
 
-**The VLM diff loop (z-ai vision, glm flash) on the green run's stage 08 + 14 composites + sidebar-foot crops — 30+ differences catalogued:**
+**VLM diffs (stages 01/08/14, composites in analysis/runs/latest/composites):**
+- Stage 08: lesson card split into THREE stacked cards in rebuilt (single card
+  in original); background flower/branch too dominant; toolbar gear on the far
+  right (original: 3 pill icons grouped left); extra "Downloads" title strip.
+- Stage 14: rebuilt BLACK (the Task.detached deadlock — fix landed in 705ef12
+  after that run; the pending run on HEAD should confirm).
+- AX diffs (rebuilt vs original, stage 08): "TOUR · 1 OF 11" vs "LESSON · 1 OF
+  10" (fixed at HEAD f3288b2), toolbar 2 vs 3 buttons, trailing
+  AXStaticText role=text "Downloads" (rebuilt only), and the original opens a
+  SECOND window "File Florist Practice" at lesson 2 while rebuilt stays at
+  lesson 1 (drive.log: the original's Return advanced it; the rebuilt's
+  button-3 clicks never left the start card — lesson advance needs the
+  Return-key path, already wired via .keyboardShortcut(.return) at HEAD).
 
-1. **THE LESSON LABEL REGRESSION (fixed)**: the rebuilt AX dump read "TOUR · 1 OF 11" vs the original's "LESSON · 1 OF 10". Parallel commit 3cc4bda had replaced the String(format: String(localized: "Tour · %lld of %lld")) version with a hand-rolled "Lesson · N of M" that counted all 11 stops. Restored the format-string version with total = stops.count - 1 (the unnumbered finish closer). The ja/hi tables' key 'Tour · %lld of %lld' (line 615) is the original's own format key.
-2. **StatusPill stripped to the disassembly body (fixed)**: the VLM flagged our beige capsule pill with the AI glyph; the original's foot shows plain grey text + gear, no background. Body evidence (0x1001e05f0): TupleView<(foregroundStyle{Image}, Text)> with ONE Font.system(size: 12 × textScale) on the row (fmul 12.0 at 0x1001e03b8, textScale 1.0 @0x10076b828) — no capsule, no padding, no border. The .help + .buttonStyle(.plain) come from the foot caller.
-3. **Make Practice Files label (fixed)**: HStack<(Bloom, Text.contentTransition)> per the big mangle at demangled line 19718 — DroppedRing removed (VLM-flagged double icon), .fixedSize() keeps one line, + PetalShower(trigger:style:.burst) overlay + frame (the original's petal-spill behind the prominent pill).
+**Decodes this session (all disassembly-based):**
+1. **MenuBarPond fully decoded** (body 0x1002f6eb0): padded VStack of
+   (MiniPond glass card, search TextField, autoSort Toggle, justSorted
+   FileTiles?, 3 MenuRows in a VStack) over a translucent backdrop; strings
+   'Nothing waiting for review'/'New files wait for you'/'New files, as they
+   arrive'/'sorted this week' at 0x1006cdff0-0x1006ce080; MenuRow(title:symbol:
+   action:__hovering) per fieldmd — HStack{Image,Text,Spacer} with font,
+   padding, RoundedRectangle background + strokeBorder, contentShape(eoFill:).
+   The 3 rows' actions decoded from their closures: reviewWaitingChanges
+   (0x10004d8fc), showWindow (0x1000462c0), showSettings(at:) (0x10004d768)
+   with the ⌘, keyboardShortcut on the last. MiniPond + GlassEffectContainer
+   + .glassEffect(.regular, in: RoundedRectangle) per the WOhTm mangles;
+   justSorted shows FileTile(url:size:truncationMode:) per entry with .help.
+2. **showWindow(_:) real body** (0x1000462c0): sets selection if item came,
+   NSApp.setActivationPolicy(.regular) (objc_msgSend$setActivationPolicy:),
+   ticks windowRequest, and when NOT launchedAtLogin (byte load + tbnz at
+   0x100046454) calls NSApp.activate (0x1005fb580). Reconstructed in
+   AppModel.showWindow + MainView's .onChange(of: windowRequest) activate.
+3. **AppModel.searching is a stored Bool** (getter 0x10000d5a8 ldrb), set from
+   the searchable field; searchText's setter spawns a search Task
+   (_TaskModifier witness 0x10000d0b4). Wired: MainView's
+   .onChange(of: _model.searchText) { searching = !text.isEmpty }.
+4. **AppModel.sortedThisWeek** added (history entries in trailing 7 days,
+   not undone) for the pond card's week line.
+5. **Title strip fix**: MainView keeps .navigationTitle but now pairs it with
+   .toolbar(removing: .title) — the binary's ToolbarDefaultItemKind mangle
+   shows the title item removed; VLM: the original draws NO title strip.
+6. **MenuBarPond/MenuRow/MiniPond/search/autoSort/justSorted** written into
+   TidyApp.swift (was a bare KoiMark stub).
 
-**New byte-level evidence (disassembly, committed):**
-- **PetalShower.dayTints** (_WZ 0x1000994d4): 7 colors — (0.773,0.565,0.212), (0.941,0.843,0.624), (0.698,0.478,0.173), (0.831,0.643,0.322), (0.961,0.886,0.714), (0.663,0.412,0.180), (0.902,0.745,0.471).
-- **PetalShower.nightTints** (_WZ 0x100099860): 7 colors — (0.914,0.761,0.478), (0.969,0.898,0.745), (0.839,0.631,0.369), (0.941,0.839,0.651), (0.941,0.816,0.557), (0.980,0.929,0.812), (0.788,0.565,0.314). (Watch the NEON alias pattern when decoding: fmov d8/d9 are temps moved to v0/v1 at the call — the register-reuse trap.)
-- **PetalShower.draw** specialization mangle: static func draw(_ petals: [AirbornePetal], elapsed: Double, length: Double, style: Style, season: Season, tints: [(Color, Color)], dark: Bool, in: inout GraphicsContext, size: CGSize) — at 0x10009bf04.
-- **PetalShower.body** = TimelineView(.everyMinute){ ctx in Canvas{ ctx, size in draw(...) } }.
-- **Sidebar-foot constants**: padding(10) [EdgeInsets 0x4024...], VStack spacing 8 (0x1001dee90), Auto-sort label font 12×textScale, bolt/bolt.fill csel (0x1001df5e4), Add Folder + "plus" small strings.
-
-**Known-open VLM gaps (next session's list):**
-1. Auto-sort row's highlighted tan card (~176×48 at x22-198, y612-657 in stage 08) — the tourStop card background.
-2. The sidebar foot left-alignment (rebuilt centered).
-3. The worm/koi mascot on the start card (KoiMark cut: [Bool: CGImage] koiFrames render).
-4. Lesson card: single continuous card vs our stacked fragments (card shell: one RoundedRectangle with padding).
-5. The window-title suffix "Rebuilt" is the harness rename — parity artifact, ignore.
-
-**Pushed:** c1b1041 + 323fc67 (button label + overlay). CI 52225345049 queued at session end (earlier dispatches were cancelled by the pool).
-
-**Deliverable:** download/VLM-DIFF-SESSION24.md (the full diff table + tints).
+**Not finished / next-session checklist (in order):**
+1. Local typecheck was still running when the session ended (toolchain at
+   /tmp/toolchain was missing in this sandbox — the script needs the Swift
+   6.4.4 toolchain re-downloaded, or just let CI check). Commit pushed?
+   see git log. If red: MenuRow's contentShape(eoFill:) API spelling,
+   GlassEffectContainer availability, .toolbar(removing:) placement (must be
+   inside the detail chain, NOT after .toolbar { } content) are the risk
+   spots.
+2. Verify the pending CI run on this commit renders stage 14-22 (the
+   MainActor practice fix) and the toolbar now shows 3 buttons.
+3. The lesson card 3-cards-into-1 fix (TourCard background/padding shape) and
+   the SakuraBranch scale-down are still open (VLM stage-08 diff).
+4. Sidebar "Add Folder…" ellipsis is correct (0x1001de750 decode said 0xAD
+   count 13 = "Add Folder…" with U+2026); check the truncation of the search
+   field's placeholder (VLM saw "what it a" cut — likely column width).
+5. The second window at lesson 2 ("File Florist Practice" as window title =
+   the practice folder page selected + window retitled; the AX "2 window(s)"
+   with an empty-title window is the OPENED MenuBarExtra panel — now that
+   MenuBarPond is a real panel, the parity target is reachable).
