@@ -304,16 +304,23 @@ struct FolderView: View {
 
     /// The pond's cards (first pass: the pending files as a stack).
     private var cards: some View {
+        // The board is the POND: the pending files float on the water as
+        // tiles while the koi swim beneath (FileSphere : NSViewRepresentable
+        // over PondView — makeNSView/updateNSView in the symbol table; the
+        // stage-08 original shows the pale water wash, the caustic light,
+        // and the koi gliding across the bottom of the pane).
         let state = _model.states[folder]
         let pending = state?.pending ?? []
-        return ScrollView {
-            LazyVStack(spacing: 12) {
-                ForEach(pending, id: \.self) { url in
-                    CardView(url: url)
-                }
-            }
-            .padding(24)
-        }
+        return FileSphere(
+            deck: _model.deck(for: folder),
+            files: pending,
+            departed: [],
+            unread: [],
+            looseness: 0,
+            epoch: Date.now,
+            running: true
+        )
+        .ignoresSafeArea(edges: .bottom)
     }
 
     private var footer: some View {

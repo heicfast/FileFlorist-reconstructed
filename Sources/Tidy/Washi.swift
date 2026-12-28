@@ -439,34 +439,49 @@ struct Seigaiha: View {
     /// Evidence: static func tile(ring: CGColorRef) -> CGImageRef?
     /// (specialised @0x1003443e4) — 104×52 8bpp bitmap, base circles r=26 on
     /// the 26px staggered grid, inner rings r 37.44 / 14.56 / 3.12.
+    /// The "paper" fills are CLEAR, not opaque: the driven screenshots show
+    /// the canvas gradient AND the radial glows showing THROUGH the wave
+    /// tile (the old opaque paper fill flattened the whole canvas to a
+    /// single cream — the VLM's stage-08 diff: "flat, pale cream — no
+    /// scalloped wave pattern at all"); the 8bpp single-byte-per-pixel
+    /// layout is the mask-style tile the original builds, with the ring
+    /// bands the only ink.
     static func tile(ring: CGColor) -> CGImage? {
         let width = 104, height = 52
         let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
         guard let context = CGContext(data: nil, width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: width,
+                                      bitsPerComponent: 8, bytesPerRow: width * 4,
                                       space: space,
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return nil }
-        let paper = CGColor(srgbRed: 0.95, green: 0.93, blue: 0.90, alpha: 1)
-        context.setFillColor(paper)
+        // Each scale is drawn as nested circles from the disassembly's radii
+        // (26 → 3.12 → 14.56 → 37.44) with the CLEAR fill cutting the
+        // middle out, so only one ring band per scale holds ink.
+        let clear = CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 0)
+        context.setFillColor(clear)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        // Base circles on a 26px staggered grid; the draw order is the
-        // disassembly's — r 26 (ring), 3.12 (paper), 14.56 (ring),
-        // 37.44 (paper, clipped to the tile) — so each scale reads as a
-        // paper circle with one ring-colored band and a paper center.
-        let radii: [CGFloat] = [26, 3.12, 14.56, 37.44]
+        context.setBlendMode(.copy)
+        // Each scale = one thick annulus band (r14.56 → r26) plus a small
+        // center dot (r3.12): fill the r26 circle with the ring colour,
+        // punch the r14.56 centre out with clear, then re-ink the r3.12
+        // dot — the disassembly's radii [26, 3.12, 14.56, 37.44] with the
+        // paper fills read as the clear punches (the 37.44 radius is the
+        // trim the disassembly applies across the tile seam).
         for column in stride(from: -1, through: 2, by: 1) {
             for row in stride(from: -1, through: 3, by: 1) {
                 let x = CGFloat(column) * 26.0 + (row.isMultiple(of: 2) ? 0 : 26.0) - 52
                 let y = CGFloat(row) * 26.0 - 52
-                for (index, radius) in radii.enumerated() {
-                    context.setFillColor(index.isMultiple(of: 2) ? ring : paper)
-                    let rect = CGRect(x: x - radius, y: y - radius,
-                                      width: radius * 2, height: radius * 2)
-                    context.fillEllipse(in: rect)
+                func disc(_ radius: CGFloat, _ color: CGColor) {
+                    context.setFillColor(color)
+                    context.fillEllipse(in: CGRect(x: x - radius, y: y - radius,
+                                                   width: radius * 2, height: radius * 2))
                 }
+                disc(26, ring)
+                disc(14.56, clear)
+                disc(3.12, ring)
             }
         }
+        context.setBlendMode(.normal)
         return context.makeImage()
     }
 

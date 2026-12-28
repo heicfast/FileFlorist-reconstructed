@@ -407,13 +407,18 @@ struct TourCard: View {
             // condition comes true — the checkmark.contentTransition witness
             // in the body mangle.
             HStack(spacing: 8) {
+                // Evidence (stage-13 AX dump): the ring renders as an
+                // AXImage — an SF-symbol Image, not a drawn Circle shape;
+                // the done state swaps to checkmark.circle.fill via
+                // contentTransition (the body mangle's Image.contentTransition).
                 if done {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(Studio.accent)
+                        .contentTransition(.symbolEffect(.replace))
                 } else {
-                    Circle()
-                        .strokeBorder(Studio.accent, lineWidth: 1.5)
-                        .frame(width: 12, height: 12)
+                    Image(systemName: "circle")
+                        .foregroundStyle(Studio.accent)
+                        .contentTransition(.symbolEffect(.replace))
                 }
                 Text(task)
                     .font(.system(size: 12.5, weight: .semibold))
