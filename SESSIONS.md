@@ -2134,3 +2134,135 @@ session-28 batch (KoiMark decode, MixedTitle font fix, Seigaiha tile,
 toolbar pill, Sparkle code-signature parity) and the sort(_proposals:) +
 pond-Bloom work are merged into the same tree and covered by the same
 green run.
+
+## Session 30 (Z.ai, 2026-12-29) — the slow-recording root causes, the board's real paddings, the practice file set, the pond stop's real gate, the flight deck decode
+
+**Setup:** fresh sandbox; repo re-cloned at 742e4c2 (session 29 close, green 52295857508); its
+artifacts pulled (drive.log, 2×24 stills, both session videos); Debian swiftlang 6.0.3 →
+/tmp/tc/libexec/swift (LD_LIBRARY_PATH /tmp/lib:/tmp/tc/libexec/swift/lib/swift/linux);
+capstone+lief; new analysis helpers (ff.py sym/dis/str with STUB/GOT/cstring/double annotation,
+strings_in.py = ordered CSTR/SMALL/DOUBLE/CALL listing, measure.py = pixel geometry of a stage pair).
+
+**The recording workflow (user-reported slowness) — root causes from the run's drive.log:**
+1. `dismiss_panels` ran 5 attempts × ~8.5 s per app and dismissed NOTHING (42 s of the ~190 s).
+2. Every tour-card click died: `Can't make every button of entire contents of window … (-1700)` —
+   macOS 26 cannot filter `entire contents` by class — so stages 14-23 were one frozen card.
+3. Sidebar clicks missed: SwiftUI rows label through AXStaticText VALUES, the matcher read
+   title/description only.
+4. Fixed sleeps everywhere (0.8 s per key, 5-6 s after Return, 9 s at launch).
+Fix (scripts/licence_sim/drive_app.sh rewritten + new scripts/licence_sim/axtool.swift): the
+harness compiles a tiny AX helper on the runner (full-tree dumps with frames in ms, label clicks
+matching title/description/value/help, `clickn` = n-th button in depth-first order, `settext`,
+`press` posted to the pid, `texts` for state polling) and waits for STATE ("YOUR LICENCE KEY" gone,
+"1 OF 3"/"2 OF 3"/"3 OF 3", the "LESSON · n OF m" counter) instead of sleeping; the dialog sweep
+runs once and only when a notification host process exists; each app starts from a clean slate
+(`defaults delete com.fileflorist.app` — both apps share the id — and the practice folder
+removed). AppleScript fallbacks fixed (recursive button collector, value matching). Expected
+~60-75 s per app. axtool is syntax-checked only (Linux here) — the next run's drive.log says
+"axtool trusted" or "AppleScript fallback".
+
+**Stage-13 evidence (original vs rebuilt):** original = "LESSON · 2 OF 10 / Files land in the
+pond", EMPTY pond + open bloom, ~1 changed frame / 5 s in the video; rebuilt = paper icons flying
+over the header, a "0 of 10" counter, "3 OF 10" after one second. Practice sets differed
+(original: a8f3e2b1c4d5e6f7a9b0.zip document.pdf Figma-125.2.dmg IMG_2834.jpg invoice (3).pdf
+invoice (4).pdf Quarterly report Q3 2026.pdf scan0001.pdf Screenshot 2026-10-21 at 4.32.11 PM.png
+untitled.txt).
+
+**Board geometry decoded (FolderView board content closure 0x100114d44; GeometryReader closure
+#2 0x10011491c):** `ScrollView(.vertical, showsIndicators: true) { VStack{TopBar, TupleView<
+(Notice?, Notice?)>, BoardView}.padding(.horizontal, 40).padding(.top, 20).padding(.bottom, 44)
+.frame(maxWidth: 1440, alignment: .center).frame(maxWidth: .infinity) }.scrollEdgeEffectStyle(
+…).scrollPosition(…)`. Constants: 40 = 0x4044000000000000 after Edge.Set.horizontal 0x100115338,
+20 = fmov 0x100115390 after Edge.Set.top, 44 = 0x4046000000000000 after Edge.Set.bottom, 1440 =
+0x4096800000000000, ∞ = 0x7ff0000000000000 (two _FlexFrameLayout.init calls 0x10011546c/4ec,
+each (nil,nil,max,nil,nil,nil,.center)). Pond height = min(max((proxy.size.height − 300)·0.62,
+336), 480) (0x100114c98-0x100114cd8); min(proxy.size.width, 1440) and an unexplained −80.0 at
+0x1001150d0 feed the board. Pixels agree: original eyebrow/headline/notice start at x=284 =
+244 + 40 (ours 268, TopBar clipped); notice x 286-965 (the 16 px scroller gutter). Applied, plus
+the status line leading-aligned under the headline (original dot x=287).
+
+**MixedTitle (0x1002d7c1c):** `Text(before).font(.custom("HiraMinProN-W6", fixedSize: size)) +
+Text(accent).font(.custom("HiraMinProN-W3", fixedSize: size * 1.0)) + Text(after)…W6` — three
+runs, the accent in W3. Open question: the original's headline measures 616 px wide at 34 pt,
+ours ~810 px and bolder on the SAME runner with the same call — a font-probe step
+(scripts/licence_sim/fontprobe.swift → verification-fontprobe.txt) now lists which faces the
+names resolve to and the headline's advance width per candidate.
+
+**PracticeFiles fully decoded (write(into:) 0x100237b48, make 0x100235f14, arrival 0x100235b24):**
+marker `.file-florist-practice` (empty; folder removed only when the marker is present, else
+CocoaError fileWriteFileExists with NSFilePathErrorKey); invoice (3).pdf (9 AWS lines, xattr
+kMDItemWhereFroms = ["https://console.aws.amazon.com/billing/"]); invoice (4).pdf = copyItem;
+scan0001.pdf (lease lines as a 1216×1539 image on a 612×792 page); Screenshot 2026-10-21 at
+4.32.11 PM.png (1347×896, kMDItemIsScreenCapture true); IMG_2834.jpg (896×1155 coffee receipt);
+untitled.txt (113-byte notes, atomic); Quarterly report Q3 2026.pdf; document.pdf (Air India
+boarding pass); Figma-125.2.dmg (4096 × 0x01); a8f3e2b1c4d5e6f7a9b0.zip (3072 × 0x02); every
+file back-dated to now − 60 s. arrival(in:) = receipt_8841.pdf (7 Uber lines). Sources/Tidy/
+PracticeFiles.swift rewritten to this (text PDFs via AppKit drawing, x=60, y=height−70, step
+1.6×pt; images via NSBitmapImageRep). NOT yet wired: AppModel.startPractice still `try?`s make
+and never sets the "There's already a folder called …" message (0x10023680c).
+
+**Lesson engine (lesson(for:) 0x100318b28, TourOverlay.body 0x100310aac):** the folder watcher
+reads exactly `(states[url]?.proposals.count ?? 0) != 0`; `finish(_:after:)` 0x100313fac marks the
+step done under withAnimation(snap), sleeps, then moveTour(by: 1) if still on that stop — the
+pond stop finishes 6.0 s after proposals appear (0x100313f78). That is why the driven original
+sits on stop 2 while nothing has been read. Our `.task` polled `!scanning && total > 0` and
+finished after 1.2 s — replaced by the proposals gate + 6 s. Undecoded: the other `.task`/
+onChange groups for stops 3-8 (closures #7-#13, task #12 at 0x100316cb8), the finder watcher's
+folded initial sleep, moveTour's settle animation. FolderState in the original has 19 fields
+(ours 9): listedCount, sorted, sorting, lastBatch, duplicates, groups, seen, error, celebrating,
+closerLeft, edited missing (see download/TOUR_ENGINE_NOTES.md).
+
+**Flight deck (Vortex.swift — the #file string 0x1006c7ec0):** launch(_:to:) 0x1003330bc only
+QUEUES (reserved slot + waiting) and debounces 33 ms into publish() 0x100335cc8, which builds
+each Flight from the pond tile (locate) to `slot(_:in:kind:)` 0x10033dde0 (row: 24 pt grid under a
+28 pt header, size 20; grid: 31 pt columns, size 26), gated by accessibilityDisplayShouldReduceMotion;
+flightTime 0.95 (not 0.55), sphereEpoch = .now; `scheduleLandings` runs a 50 ms clock only while
+flights exist (Sounds + Haptics per landing); `FlightLayer.pose` 0x10033eebc = cubic ease-out,
+quadratic Bézier with a lifted control, size × (1 + 0.25·sin(min(t·1.6,1)·π)), tilt bend
+±14°·sin(tπ); `FlightSky` (private NSViewRepresentable) hosts FlightView whose only state is
+`flying: [UUID: CALayer]` + CAAnimations (shadow 7, scale 1.25, preferred frame-rate range).
+The "N of M" counter has NO string in the binary — the only pond caption is SphereStage.caption
+(empty:) ("reading the mess…" / "all in order" / "N waiting to bloom"), and SortedBar (shown/
+hovering/remaining: Double) is a transient overlay while sorting. Vortex.swift rewritten to the
+queue/publish/slot/pose model (API kept); FolderView still needs: deck.cardFrames/cardKinds from
+each FolderCard's geometry, deck.locate from the pond's spot(of:), the SortedBar overlay instead
+of the always-on footer counter, FileSphere fed with departed/unread/looseness/epoch.
+Notes: download/flight-pond-notes.md.
+
+**Local gate:** TidyCore 0/0, Tidy 0 errors / 23 warnings (baseline). Pushed 273391d; CI
+52359436022 dispatched on it (the stale dispatch on 742e4c2 was cancelled).
+**Next:** read drive.log (axtool trusted? tour advanced? per-app seconds), verification-fontprobe
+.txt (headline face), the new stage stills (paddings, status alignment, practice files, stop 2);
+wire startPractice's error message; FolderState's 19 fields; the FolderView flight wiring above;
+stops 3-8 conditions; toolbar one-pill group; koi mark; bloom size; sidebar badge.
+
+## Session 31 (Z.ai, 2026-12-29) — the sidebar's missing Insights row (pixel + cstring evidence)
+
+**Method:** rebuilt the sandbox (toolchain 6.0.3 debs, original re-extracted,
+green-run 52295857508's 99 stills re-downloaded), then ran a 4×4 grid diff
+per stage to localize the residual differences: sidebar column (15-27 mean),
+pond art, welcome content. Zoomed the original's sidebar column and
+enumerated its content bands pixel-precisely (13 bands at stage 08, 14 at
+stage 23 — one extra folder row after the practice files are made).
+
+**Root cause found:** the Activity section's FIRST row. The original's
+sidebar shows FOUR Activity rows (bands y283/y319/y352/y384) — Insights /
+Today / History / Clean Up. Our reconstruction had only three; the
+SidebarItem.insights case existed but was unreachable from the sidebar.
+The band's label was extracted letter-cluster-by-cluster from the bitmap
+(I-n-s-i-g-h-t-s — 8 clusters; the earlier VLM "Answers" reading was
+wrong: 'Answers' exists nowhere in the binary, while 'Insights' is the
+cstring at 0x6c8738). Section headers re-confirmed from the disassembly's
+small-string loads: "Folders" (0x6f46…) / "Browse" (0x7242…) / "Activity"
+(0x6341…) — our three sections were already right.
+
+Also confirmed from the same disassembly sweep: sun.horizon (Today's icon,
+the 0x1001dcba8 mov/movk chain), History label (0x1001dcc48), Clean Up,
+sparkles, square.grid.2×2 (All Files), bolt.fill (Auto-sort), Add Fold(er…)
+— all already in place.
+
+**Fix:** the Activity section now carries the Insights row (chart.bar.doc.
+horizontal) ahead of Today — matching the original's band positions. Typecheck
+0 errors. Merged the parallel session-30 batch (harness rewrite + board
+geometry paddings 40/20/44 + PracticeFiles exact file set + pond-stop
+proposals gate + FlightDeck queue/publish/slot/pose) — pushed as b70f197.
