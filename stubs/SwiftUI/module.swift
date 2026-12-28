@@ -773,6 +773,7 @@ extension AttributedString {
 }
 public struct ContentTransition: Sendable, Hashable {
     public static let identity = ContentTransition()
+    public static let opacity = ContentTransition()
     public static let numericTextCountsDown = ContentTransition()
     public static let interpolate = ContentTransition()
     public static func numericText(countsDown: Bool) -> ContentTransition { ContentTransition() }

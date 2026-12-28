@@ -495,8 +495,27 @@ struct SphereStage: View {
                     .transition(.opacity)
             }
             .accessibilityElement(children: .contain)
+            // The caption under the pond (content closure 0x1001257a4:
+            // Text(caption(empty:)) at 0x100125db0-0x100125dc4,
+            // Font.custom("HiraMinProN-W3", fixedSize: 15) at 0x100125dfc,
+            // .contentTransition(.opacity) at 0x100125edc). caption
+            // (0x1001274e4): scanning → "reading the mess…" (0x1001275c0);
+            // sphere empty with nothing waiting → "" (0x1001276f8); else
+            // "1 waiting to bloom" / "%lld waiting to bloom" (0x10012762c).
+            Text(caption(empty: deck.sphereIsEmpty))
+                .font(.custom("HiraMinProN-W3", fixedSize: 15))
+                .foregroundStyle(Studio.muted)
+                .contentTransition(.opacity)
         }
         .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private func caption(empty: Bool) -> String {
+        if state.scanning { return "reading the mess…".localized }
+        guard !empty || !state.pending.isEmpty else { return "" }
+        let count = empty ? state.pending.count : state.sphere.count
+        return count == 1 ? "1 waiting to bloom".localized
+                          : String(format: "%lld waiting to bloom".localized, count)
     }
 }
 
