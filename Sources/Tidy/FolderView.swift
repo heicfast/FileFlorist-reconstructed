@@ -814,26 +814,32 @@ struct TopBar: View {
     ///   failed  → "Can’t open …" (small-string 0x10011b24c)
     /// with MixedTitle.around(name, size: 34) — 0x4041000000000000 = 34.0 in
     /// every phase branch.
-    @ViewBuilder
-    func title(_ name: String) -> some View {
-        let text: String
+    /// The phase's sentence, with the folder name interpolated.
+    private func phaseText(_ name: String) -> String {
         switch phase {
-        case .ready: text = String(format: "Your %@ folder, ready to sort", name)
-        case .reading: text = String(format: "Reading your %@ folder", name)
-        case .sorting: text = String(format: "Sorting your %@ folder", name)
-        case .sorted: text = String(format: "Your %@ folder is sorted", name)
-        case .failed: text = "Can’t read this folder"
-        case .tidy: text = String(format: "Your %@ folder is in order", name)
+        case .ready: return String(format: "Your %@ folder, ready to sort", name)
+        case .reading: return String(format: "Reading your %@ folder", name)
+        case .sorting: return String(format: "Sorting your %@ folder", name)
+        case .sorted: return String(format: "Your %@ folder is sorted", name)
+        case .failed: return "Can’t read this folder"
+        case .tidy: return String(format: "Your %@ folder is in order", name)
         }
+    }
+
+    func title(_ name: String) -> some View {
+        let text = phaseText(name)
         let split = text.split(separator: name, maxSplits: 1, omittingEmptySubsequences: false)
-        guard split.count > 1 else {
-            return Text(text)
-                .font(.custom("HiraMinProN-W6", fixedSize: 34 * Studio.textScale))
-                .foregroundStyle(Studio.ink)
+        return Group {
+            if split.count > 1 {
+                MixedTitle(before: String(split[0]), accent: name,
+                           after: String(split[1]), size: 34,
+                           localizesAccent: true, translated: false)
+            } else {
+                Text(text)
+                    .font(.custom("HiraMinProN-W6", fixedSize: 34 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+            }
         }
-        MixedTitle(before: String(split[0]), accent: name,
-                   after: String(split[1]), size: 34,
-                   localizesAccent: true, translated: false)
     }
 
     /// The one-line status under the headline.

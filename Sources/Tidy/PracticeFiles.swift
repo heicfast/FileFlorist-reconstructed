@@ -153,11 +153,12 @@ enum PracticeFiles {
             "Term: 12 months",
         ], size: CGSize(width: 1216.5, height: 1539))
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
-        if let context = CGPDFContextCreateWithURL(folder.appendingPathComponent("scan0001.pdf") as CFURL, &page, nil) {
-            CGPDFContextBeginPage(context, nil)
+        if let context = CGContext(folder.appendingPathComponent("scan0001.pdf") as CFURL,
+                                   mediaBox: &page, nil) {
+            context.beginPDFPage(nil)
             context.draw(scan, in: page, byTiling: false)
-            CGPDFContextEndPage(context)
-            CGPDFContextClose(context)
+            context.endPDFPage()
+            context.closePDF()
         }
 
         let screenshot = folder.appendingPathComponent("Screenshot 2026-10-21 at 4.32.11 PM.png")
@@ -217,13 +218,13 @@ enum PracticeFiles {
     /// draw() with font 13 (fmov 0x100237330).
     private static func pdf(_ url: URL, _ lines: [String]) throws {
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
-        guard let context = CGPDFContextCreateWithURL(url as CFURL, &page, nil) else {
+        guard let context = CGContext(url as CFURL, mediaBox: &page, nil) else {
             throw CocoaError(.fileWriteUnknown) as NSError
         }
-        CGPDFContextBeginPage(context, nil)
+        context.beginPDFPage(nil)
         draw(lines, size: page.size, font: 13, in: context)
-        CGPDFContextEndPage(context)
-        CGPDFContextClose(context)
+        context.endPDFPage()
+        context.closePDF()
     }
 
     /// A picture of the lines, as a camera might have taken it. Evidence
