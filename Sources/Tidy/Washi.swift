@@ -447,7 +447,7 @@ struct Seigaiha: View {
                                       space: space,
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return nil }
-        let paper = CGColor(srgbRed: 0.95, green: 0.93, blue: 0.90, alpha: 1)
+        let paper = CGColor(srgbRed: 0.949, green: 0.922, blue: 0.878, alpha: 1)
         context.setFillColor(paper)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         // Base circles on a 26px staggered grid; the draw order is the
@@ -472,9 +472,13 @@ struct Seigaiha: View {
 
     var body: some View {
         Canvas { context, size in
+            // Full contrast: the original's clean-paper region (stage-13,
+            // x 780-1010 y 620-700) samples arcs #ECE3D5 on paper #F2EBE0
+            // (std 3.16 — measured against our old 0.5-opacity wash-out's
+            // 0.75), so the tile paints at full strength, no opacity cut.
             let ring = _colorScheme == .dark
                 ? CGColor(srgbRed: 0.176, green: 0.165, blue: 0.145, alpha: 1)
-                : CGColor(srgbRed: 0.929, green: 0.902, blue: 0.843, alpha: 1)
+                : CGColor(srgbRed: 0.925, green: 0.890, blue: 0.836, alpha: 1)
             let image: CGImage?
             if _colorScheme == .dark {
                 if let cached = Seigaiha.night { image = cached }
@@ -492,7 +496,6 @@ struct Seigaiha: View {
                 }
             }
         }
-        .opacity(0.5)
     }
 }
 
