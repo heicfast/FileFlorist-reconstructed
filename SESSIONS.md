@@ -2061,3 +2061,50 @@ notification banner width/close-glyph size; branch thickness/position
 **CI:** my run 52288174691 (4c7d710) queued behind the parallel session's
 (a226d25, 52289248071); the two 'failures' 52282159119/52286727980 were
 runner cancellations, not code.
+
+## Session 29 (continued) — FileMapView + BrowserView built from their body mangles
+
+**FileMapView (0x1000fcaa8, was a 28-line stub):** the Every-File-Sorted
+page, complete — the "Where every file *went*" MixedTitle (the de table's
+SPLIT keys "Wo jede Datei " / "gelandet ist" prove the accent word), the
+subtitle " folders. Search, pick a folder, and put any file back where it
+was, one at a time or several at once.", the controls studio card (folder
+menu over [String: Int] counts, the "Show files put back" checkbox with
+its "Each goes back where it was, with its old name" help, the CSV export
+pill — header "File,Was,From,Now in,When,Vendor,Number,Amount,Value,
+Currency,Dated,Due,Runs out" + "File Florist file map.csv" save panel), and
+the Table itself (FileTile "New name" .truncationMode(.middle), "Now in",
+"Was", the "Put Back Where It Was" arrow.uturn.backward button column,
+the localized "When") with contextMenu(forSelectionType:) multi-put-back
+and the KeyPathComparator sortOrder. FileMapRow retyped to fieldmd:
+entry: HistoryEntry + name/was/from/nowIn, id = entry.id.
+
+**BrowserView (0x1000a3d00, was a 56-line stub):** the header HStack
+(chevron.left back / chevron.up enclosing-folder / arrow.clockwise reload,
+all borderless + help + disabled-on-empty-stacks; the "Find a file or
+folder" plain TextField with the FocusState; the order Menu with the
+segmented Picker), the places row (ForEach<[URL]> of folder chips —
+Image+Text.lineLimit(1) in capsule slot+strokeBorder, plain style), and
+the Browser class flow made real (go/goUp/reload with back/ahead stacks;
+list() reads contentsOfDirectory with the filter + four orders).
+
+**Column localization forensics:** in the de/ja tables ONLY "When",
+"Currency" and "New name" are localized keys — the other column titles are
+verbatim (unlocalized) Strings, matching TableColumn's two title forms.
+
+**Merged in parallel:** session 28's KoiMark/MixedTitle-font/Seigaiha/
+toolbar-pill + code-signature parity batch (identical intelligence-filter
+decode, independently derived — clean merge), and the sort(_proposals:)
+implementation + the pond's unconditional Bloom third child (the blossom
+behind the lesson card on the empty pond — stage-13's ~125×95px flower).
+
+**Local gate:** Tidy 0 errors / 23 warnings (Linux-stub artifacts),
+TidyCore 0/0. Stubs gained: Table/TableColumn/TableContentBuilder/
+contextMenu(forSelectionType:)/tableStyle(.inset), NSSavePanel,
+UTType.commaSeparatedText, NSHostingView moved to the AppKit stub.
+
+**CI:** the macos-26 pool kept cancelling (three runs claimed-then-
+cancelled with zero steps). One run (52295410087) queued on the merged
+tree. Next session: pull its stills, verify the pond-stop page now shows
+"File Florist Practice" + "2 OF 10", the island's untitled window, and
+the FileMap/Browser pages reachable.
