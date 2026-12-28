@@ -1774,3 +1774,62 @@ restructure). Typecheck: Tidy 0 hard errors, TidyCore 0/0.
 5. The notification banner z-order + the Downloads ⚠ alert badge.
 6. The remaining stage-06/07 welcome details (GOOD TO KNOW card, dots,
    hand/wand icons on the sorting page).
+
+## Session 26 (2026-12-28, this session) — SakuraBranch/StatusPill/serif-title/koi/Seigaiha decodes
+
+**Setup:** fresh sandbox — repo re-cloned; the green-run artifacts (52178267407 on
+9a45289) downloaded to /tmp/dl/extract (23 stage pairs + AX dumps + drive log);
+original DMG re-extracted to /tmp/appbundle (pytsk3+capstone installed); Swift
+6.4.4 Linux toolchain at /tmp/tc/usr/bin (ncurses shim at /tmp/lib); z-ai VLM
+used on every key crop; ~8 parallel-session merges coordinated.
+
+**The VLM diff loop this session (stage-08 full + sidebar zoom + foot zoom +
+topbar zoom + right-strip zoom + stage-13 full + card zoom + bottom band):**
+- The stage-08 original's dark sidebar/paper (#C8C6C5 vs the settled #F4F2F0)
+  was a TRANSIENT (mid-fade) frame — the settled stages (13/22/23) match our
+  colors exactly. The real sidebar material question was a false alarm.
+- The "giant clothesline" = SakuraBranch normalized x/540×width, y/132×height
+  (full-window stretch). The parallel session found the true mount (frame
+  min(w·4/9,560)×130, .topTrailing) and the 560×130 canvas re-read of the same
+  bit pattern; my drawBranch decode added the uniform scale, the ink strokes
+  (measured (58,54,46) = Studio.ink; the old 0x977441 brown), the 0.30→0.12
+  taper (measured 3-7px main stem), the #794F22 winter buds.
+- **StatusPill's symbol decoded by hand**: the shared-string construction at
+  0x1001dec4c-74 (count word 0x12=18, ptr 0x1006c7210−0x20|immortal) calibrates
+  on 'Naming with Apple Intelligence' (0x1E=30 at 0x1006c8bd0−0x20) — the symbol
+  is the SF Symbol 'apple.intelligence' (18 chars) — the gray flower-gear the
+  VLM sees. Also plain-row styling (no capsule) + 12pt single font + the
+  Auto-sort tan card #C2BBB5 (pixel-sampled) + Add Folder leading alignment.
+- **TourCard title = Font.custom("HiraMinProN-W6", 18 / 22 on finish)** — the
+  fmov 18/22 + fcsel at 0x10030c3fc-404 + the small-string pair
+  0x506e_694d_6172_6948 + 0xee00_3657_2d4e_6f72 (count 0xEE→14). Both sessions
+  converged on serif; this adds the finish-22 variant + the measured layout
+  (card 437×213 at stage-13; bands: header 498, title 534-551 cap≈18, body
+  563-591, task 605-617, buttons 645-655).
+- **PondArt.koi fully decoded from 0x10023353c**: the 29-station ribbon mesh —
+  spine x=46−40d, y=12+4d²·sin(phase−4d) (_sin GOT 0x1007524c0); width
+  pow(max(0,1−(d−0.12)/0.875),0.7)·5.5+0.875 for d≥0.12 else d·2.5/0.12+3.0;
+  edges ±width·perp(direction across t±0.02, fmaxnm 0.001); sides joined via
+  ReversedCollection append; canvas 52×24 @2×; colors: ogon (233,130,42) light /
+  (242,162,58) dark, belly cream (244,230,196), translucent fin (247,194,122)
+  60%, dark eye dot, tail fin riding sin(phase−4). Replaces the ink-dark guess.
+- **Seigaiha contrast**: the original's clean strip (x780-1010, y620-700) has
+  arcs #ECE3D5 on paper #F2EBE0, std 3.16, FFT period ≈25.6px; our 0.5-opacity
+  wash-out measured std 0.75 — fixed to full-strength + the measured colors.
+- **The board scrolls**: the original's folder page shows a nearly-full-height
+  overlay scrollbar thumb (the dark strip at x≈1018, y 120-696) — the whole
+  column (TopBar+header+notices+cards) is one ScrollView with .scrollPosition
+  (the scrollPosition_/anchor mangle) — added; state retyped ScrollPosition.
+- The stray bold "Downloads" toolbar text removed app-wide via
+  .toolbar(removing: .title) (the KeyPage tree's pattern).
+
+**CI fixes:** import TidyCore in TidyApp (HistoryEntry scope), typed
+dropDestination closures (the MainView:83 real-SDK timeout), IslandView
+@ObservedObject→@State (@Observable never compiled on the real SDK).
+
+**Typecheck:** Tidy 0 errors / 12 warnings (Linux artifacts), TidyCore 0/0.
+
+**Next:** verify the new run's stages 14-22 render the pond (FileSphere +
+MainActor fix in); then the GOOD TO KNOW panel, HistoryView rows, BrowserView,
+koi ribbons' visual check, WashiGrain fiber squiggles (ours: 160 muted dots
+vs the original's hairline scribbles), and the 50-target deep list.
