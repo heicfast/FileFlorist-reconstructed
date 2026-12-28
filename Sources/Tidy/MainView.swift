@@ -707,20 +707,23 @@ struct StatusPill: View {
     let text: String
     let tint: Color?
 
+    /// Body evidence (0x1001e05f0 closure): TupleView<(
+    /// foregroundStyle{ Image }, Text)> — a plain icon + caption row with
+    /// NO capsule background, NO padding, NO border (the sidebar renders it
+    /// as bare grey text on the material; VLM stage-08 confirmed the
+    /// original's foot shows "⚙ Naming by rules" as plain text — our old
+    /// capsule was the VLM-flagged pill). One font on the whole row:
+    /// Font.system(size: 12 × textScale) (ldr 1.0 @0x10076b828, fmul 12.0
+    /// at 0x1001e03b8); the .help tooltip and .buttonStyle(.plain) come
+    /// from the caller (foot closure mangle: help{StatusPill}.plain).
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: symbol)
-                .font(.system(size: 9 * Studio.textScale))
             Text(text)
-                .font(.custom("HiraginoSans-W6", fixedSize: 10.5 * Studio.textScale))
                 .lineLimit(1)
         }
+        .font(.system(size: 12 * Studio.textScale))
         .foregroundStyle(tint ?? Studio.muted)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(Studio.slot))
-        .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-        .buttonStyle(.plain)
     }
 }
 
