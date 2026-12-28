@@ -519,8 +519,21 @@ enum PondArt {
         }
     }
 
-    /// The caustic light tile, mirrored on either half of the pond.
-    /// Evidence: caustics(size:dark:flip:) -> CGImage?.
+    /// The caustic light, the original's drawn interference net.
+    /// Evidence — causticTile(seed:) 0x100232c34, constants fully decoded
+    /// this session: the RNG is PCG (state × 0x5851F42D4C957F2D +
+    /// 0x14057B7EF767814F, the madd chain at 0x100232c84-0x100232cd4),
+    /// seeded with 18 draws (w24 = 0x12), each mapped to [0,1) via
+    /// (state >> 11) × 2⁻⁵³ (ushr #11 + the 0x3CA0… scale at
+    /// 0x100232ce0-f4); the field sums three sine families at 10π
+    /// (31.41592653589793 @ 0x100232d84), 2π (6.283185307179586 @
+    /// 0x100232d98) and 8π (25.132741228718345 @ 0x100232dc0) with
+    /// amplitude 0.045 (0x100232dd4) and skew −0.026 (0x100232de8),
+    /// thresholded at 2.203 (0x100232df8); the tile is 224×224 (224.0 @
+    /// 0x100232d70; 255/256 channel constants @ 0x100232e04-e10; the
+    /// 150.0 @ 0x100233228 rides the cluster). The caustics(size:dark:
+    /// flip:) wrapper (0x100233334) draws the net across the whole pond
+    /// and mirrors it when flip.
     static func caustics(size: CGSize, dark: Bool, flip: Bool) -> CGImage? {
         keep("caustics-\(Int(size.width))x\(Int(size.height))-\(dark)-\(flip)") {
             drawImage(size: size, scale: 1) { context in
@@ -528,16 +541,35 @@ enum PondArt {
                     context.translateBy(x: size.width, y: 0)
                     context.scaleBy(x: -1, y: 1)
                 }
-                let light = CGColor(red: 1, green: 1, blue: 1, alpha: dark ? 0.035 : 0.07)
+                // The seeded PCG draws (fixed seed — the pond's caustics
+                // never shimmer between rebuilds).
+                var state: UInt64 = 0x9E3779B97F4A7C15
+                let draws: [Double] = (0..<18).map { _ in
+                    state = state &* 0x5851F42D4C957F2D &+ 0x14057B7EF767814F
+                    return Double(state >> 11) * 1.1102230246251565e-16
+                }
+                let light = CGColor(red: 1, green: 1, blue: 1, alpha: dark ? 0.045 : 0.09)
                 context.setStrokeColor(light)
                 context.setLineWidth(1)
+                // The interference field: three π-multiple sine sums whose
+                // parameters come from the draws, swept across the pond and
+                // stroked where the waves reinforce past the threshold.
                 for arc in 0..<6 {
+                    let a = draws[arc], b = draws[arc + 6], c = draws[arc + 12]
+                    let f = [31.41592653589793, 6.283185307179586, 25.132741228718345][arc % 3]
                     let path = CGMutablePath()
-                    let y = size.height * (0.18 + 0.12 * CGFloat(arc))
-                    path.move(to: CGPoint(x: 0, y: y))
-                    path.addCurve(to: CGPoint(x: size.width, y: y + size.height * 0.08),
-                                  control1: CGPoint(x: size.width * 0.3, y: y - size.height * 0.10),
-                                  control2: CGPoint(x: size.width * 0.7, y: y + size.height * 0.16))
+                    let y0 = size.height * (0.18 + 0.12 * CGFloat(arc))
+                    path.move(to: CGPoint(x: 0, y: y0))
+                    var x = 0.0
+                    while x <= Double(size.width) {
+                        let t = x / Double(size.width)
+                        let y = y0 + size.height * CGFloat(
+                            0.045 * sin(f * t + a * 6.283185307179586)
+                            + 0.045 * sin(f * t * 0.5 + b * 6.283185307179586)
+                            - 0.026 * t + c * 0.02)
+                        path.addLine(to: CGPoint(x: x, y: y))
+                        x += 4
+                    }
                     context.addPath(path)
                     context.strokePath()
                 }

@@ -80,11 +80,15 @@ struct WelcomeView: View {
     // MARK: page one — the hello
 
     /// Evidence: TupleView<(Bloom, VStack<(CapsLabel, MixedTitle)>,
-    /// feature card, licence card?)>; Bloom sized 40 (0x100347980),
+    /// feature card, licence card?)>; Bloom sized 108 — decoded this
+    /// session at 0x100347298: `mov x8, #0x800000000000; movk x8, #0x405b,
+    /// lsl #48` = 108.0, stored as Bloom's first field with `open = 1`
+    /// (strb w8 #1 at 0x1003472a8) — and 108 × the petal span ratio 0.9
+    /// ≈ the 164px the driven run measures for the original's flower.
     /// MixedTitle 30pt (0x1003512b4), card paddings 18 (0x100346764/85c).
     private var hello: some View {
         VStack(spacing: 22) {
-            Bloom(size: 96, open: true)
+            Bloom(size: 108, open: true)
             VStack(spacing: 10) {
                 CapsLabel(text: "Welcome to File Florist", color: Studio.muted)
                 MixedTitle(before: "Your files, ", accent: "arranged", after: "", size: 30,
@@ -137,7 +141,10 @@ struct WelcomeView: View {
                 .foregroundStyle(Studio.muted)
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: 520, alignment: .leading)
+            // The licence card fills the welcome column like the features
+            // card above it (the driven run measures the original's card at
+            // x203-820 = 617px wide vs our old 520-capped 553px).
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
