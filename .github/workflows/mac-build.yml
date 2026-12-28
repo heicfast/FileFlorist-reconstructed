@@ -1,0 +1,250 @@
+name: macOS Build & Test
+
+# Manual dispatch ONLY — pushes never auto-trigger (avoids the macos-26 queue
+# pile-up + auto-cancel churn). Start runs via workflow_dispatch and monitor.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: macos-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Select newest Xcode 26
+      run: |
+        ls /Applications/ | grep -i xcode || true
+        XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+        echo "Selecting $XC"
+        sudo xcode-select -s "$XC"
+
+    - name: Show toolchain
+      run: |
+        swift --version
+        xcodebuild -version
+        xcrun --show-sdk-path
+
+    - name: Parse-validate all sources
+      run: |
+        FAILS=0
+        for f in $(find Sources -name '*.swift'); do
+          swiftc -parse "$f" 2>&1 | grep -q error && { echo "PARSE FAIL: $f"; FAILS=$((FAILS+1)); } || true
+        done
+        echo "parse failures: $FAILS"
+
+    - name: Build package (all 6 targets)
+      run: |
+        swift build 2>&1 | tee build.log
+        rc=${PIPESTATUS[0]}
+        echo "BUILD_RC=$rc" >> $GITHUB_ENV
+        exit $rc
+
+    - name: Build release
+      if: success()
+      run: swift build -c release 2>&1 | tee -a build.log
+
+    - name: Warnings inventory (zero-warning goal)
+      if: always()
+      run: |
+        echo "== warnings in build.log ==" | tee warnings.txt
+        grep -c "warning:" build.log || echo "0" | tee -a warnings.txt
+        grep "warning:" build.log | sort -u | tee -a warnings.txt || true
+
+    - name: Dump built-module symbols (parity evidence)
+      if: always()
+      run: |
+        mkdir -p parity
+        for mod in Tidy TidyCore FloristWidgetFace FloristWidgets FloristBadges FloristReader; do
+          find .build -path "*$mod.build*" -name '*.o' 2>/dev/null | while read o; do
+            nm "$o" 2>/dev/null | grep ' T \| t \| S \| s \| D \| d \| B \| b ' | awk '{print $NF}' | xcrun swift-demangle 2>/dev/null
+          done | sort -u > "parity/$mod.symbols.txt"
+          wc -l "parity/$mod.symbols.txt" || true
+        done
+
+    - name: Assemble File Florist.app (original bundle layout)
+      if: success()
+      run: |
+        ./scripts/bundle_app.sh .build/release dist
+        codesign -dv dist/"File Florist.app" 2>&1 | head -5 || true
+
+    - name: Build the DMG (original volume furniture)
+      if: success()
+      run: ./scripts/bundle_dmg.sh dist dist/FileFlorist-1.0.0.dmg
+
+    # ============================================================
+    # LICENCE SIMULATION HARNESS (redesigned)
+    #  - the rebuilt app is renamed for screenshot differentiation
+    #  - BOTH apps are patched to a local Ed25519 keypair + local server
+    #  - each app is walked through its screens with stills + video +
+    #    accessibility element dumps ("screen understanding")
+    # ============================================================
+
+    - name: Grant screen-recording + accessibility to the shell (best effort)
+      run: |
+        for svc in kTCCServiceScreenCapture kTCCServiceAccessibility; do
+          for client in /bin/bash /usr/bin/osascript; do
+            sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
+              "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier_type, indirect_object_identifier, flags, last_modified)
+               VALUES ('$svc','$client',1,2,0,1,0,'UNUSED',0,CAST(strftime('%s','now') AS INTEGER));" \
+              || echo "TCC grant failed for $svc/$client (continuing)"
+          done
+        done || true
+
+    - name: Start the local licence server (fake Dodo)
+      run: |
+        nohup python3 scripts/licence_sim/fake_dodo.py 8765 > /tmp/fake_dodo.log 2>&1 &
+        sleep 1
+        curl -s http://127.0.0.1:8765/health || echo "server not answering yet"
+
+    - name: Generate the simulation licence key (deterministic)
+      run: |
+        python3 scripts/licence_sim/make_keys.py --seed 6606666666666666666666666666666666666666666666666666666666666666 \
+          --name "Sim Tester" --email sim@test.local --edition pro \
+          --issued 2026-01-01T09:00:00Z > /tmp/licence_sim.json
+        python3 - << 'EOF'
+        import json
+        d = json.load(open('/tmp/licence_sim.json'))
+        open('/tmp/SIM_KEY', 'w').write(d['licence_key'])
+        open('/tmp/SIM_PUB', 'w').write(d['public_key_b64url'])
+        print('pubkey :', d['public_key_b64url'])
+        print('key    :', d['licence_key'][:64] + '…')
+        assert len(d['public_key_b64url']) == 43
+        EOF
+
+    - name: Stage the ORIGINAL app (licence-simulated)
+      run: |
+        # deterministic mount point + visible errors (run 51793708436: the
+        # volume never appeared; -quiet was hiding hdiutil's message)
+        mkdir -p /tmp/fforigmnt
+        for i in 1 2 3 4 5; do
+          echo "--- attach attempt $i"
+          hdiutil attach upload/FileFlorist-1.0.0.dmg -noverify -readonly -nobrowse -mountpoint /tmp/fforigmnt && break
+          sleep 3
+        done
+        [ -d "/tmp/fforigmnt/File Florist.app" ] || { echo "DMG did not mount"; exit 1; }
+        mkdir -p /tmp/origsim /tmp/origapp
+        cp -R "/tmp/fforigmnt/File Florist.app" /tmp/origsim/
+        cp -R "/tmp/fforigmnt/File Florist.app" /tmp/origapp/
+        hdiutil detach /tmp/fforigmnt -force -quiet || true
+        python3 scripts/licence_sim/patch_licence.py \
+          "/tmp/origsim/File Florist.app" "$(cat /tmp/SIM_PUB)" "http://127.0.0.1:8765"
+        codesign -f -s - --deep "/tmp/origsim/File Florist.app" 2>&1 | tail -2
+
+    - name: Stage the REBUILT app (renamed + licence-simulated)
+      run: |
+        mkdir -p /tmp/rebuiltsim
+        cp -R "dist/File Florist.app" "/tmp/rebuiltsim/File Florist Rebuilt.app"
+        PB=/usr/libexec/PlistBuddy; PL="/tmp/rebuiltsim/File Florist Rebuilt.app/Contents/Info.plist"
+        $PB -c "Set :CFBundleName File Florist Rebuilt" "$PL" 2>/dev/null || $PB -c "Add :CFBundleName string File Florist Rebuilt" "$PL"
+        $PB -c "Set :CFBundleDisplayName File Florist Rebuilt" "$PL" 2>/dev/null || $PB -c "Add :CFBundleDisplayName string File Florist Rebuilt" "$PL"
+        python3 scripts/licence_sim/patch_licence.py \
+          "/tmp/rebuiltsim/File Florist Rebuilt.app" "$(cat /tmp/SIM_PUB)" "http://127.0.0.1:8765"
+        codesign -f -s - --deep "/tmp/rebuiltsim/File Florist Rebuilt.app" 2>&1 | tail -2
+        ls /tmp/rebuiltsim/
+
+    - name: Install DMG windows (both installers, still compared)
+      if: success()
+      run: |
+        mkdir -p screenshots
+        hdiutil attach dist/FileFlorist-1.0.0.dmg -noverify -quiet
+        sleep 2
+        open "/Volumes/File Florist" 2>/dev/null || true
+        sleep 4
+        screencapture -x screenshots/rebuilt-dmg-window.png || true
+        hdiutil detach "/Volumes/File Florist" -force -quiet || true
+
+    - name: Drive the ORIGINAL app through its screens
+      run: |
+        chmod +x scripts/licence_sim/drive_app.sh
+        bash scripts/licence_sim/drive_app.sh \
+          "/tmp/origsim/File Florist.app" "File Florist" \
+          "screenshots/stages/original" "$(cat /tmp/SIM_KEY)" 40 || true
+
+    - name: Drive the REBUILT app through its screens
+      run: |
+        bash scripts/licence_sim/drive_app.sh \
+          "/tmp/rebuiltsim/File Florist Rebuilt.app" "File Florist Rebuilt" \
+          "screenshots/stages/rebuilt" "$(cat /tmp/SIM_KEY)" 40 || true
+
+    - name: Collect crash reports (if any)
+      if: always()
+      run: |
+        mkdir -p screenshots/crashes
+        for u in "$HOME" /Users/runner; do
+          ls "$u/Library/Logs/DiagnosticReports/" 2>/dev/null | grep -i "File.*Florist\|Tidy" | while read r; do
+            cp "$u/Library/Logs/DiagnosticReports/$r" screenshots/crashes/ 2>/dev/null || true
+          done
+        done
+        cp /tmp/fake_dodo.log screenshots/ 2>/dev/null || true
+        cp /tmp/licence_sim.json screenshots/ 2>/dev/null || true
+        ls screenshots/crashes/ | head -5 || true
+
+    - name: Compare stage screenshots (original vs rebuilt)
+      if: always()
+      run: |
+        ( python3 -m pip install --break-system-packages --quiet pillow 2>/dev/null || \
+          python3 -m pip install --user --quiet pillow 2>/dev/null || true )
+        python3 .github/scripts/compare_stages.py screenshots/stages verification || \
+          echo "stage comparison failed" | tee verification/stage-compare-error.txt
+
+    - name: Resource byte-parity audit (original app vs rebuilt app)
+      if: success()
+      run: |
+        bash .github/scripts/resource_audit.sh "/tmp/origapp/File Florist.app" "dist/File Florist.app" 2>&1 | tee verification/resource-parity.txt || true
+
+    - name: Upload stage screenshots + videos + element dumps
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ui-screenshots
+        path: |
+          screenshots/
+          verification/drive.log
+          verification/*-sample.txt
+        retention-days: 14
+        if-no-files-found: warn
+
+    - name: Upload verification evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: verification-evidence
+        path: verification/
+        retention-days: 14
+        if-no-files-found: warn
+
+    - name: Upload build log + warnings
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-log
+        path: |
+          build.log
+          warnings.txt
+        retention-days: 7
+        if-no-files-found: warn
+
+    - name: Upload parity symbol dumps
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: parity-symbols
+        path: parity/
+        retention-days: 7
+        if-no-files-found: warn
+
+    - name: Upload assembled app bundle + DMG (installable build)
+      if: success()
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-bundle
+        path: |
+          dist/File Florist.app
+          dist/FileFlorist-1.0.0.dmg
+        retention-days: 14
+        if-no-files-found: ignore

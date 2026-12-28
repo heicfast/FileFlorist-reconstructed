@@ -1,0 +1,256 @@
+// AppKit stub (local typecheck harness only — never shipped) — just the surface Tidy uses.
+import Foundation
+@_exported import CoreGraphics
+@_exported import SwiftUI
+
+public class NSMenu {
+    public init(title: String) {}
+    public func addItem(_ item: NSMenuItem) {}
+    public func addItem(withTitle title: String, action: Selector?, keyEquivalent: String) -> NSMenuItem { NSMenuItem() }
+}
+public class NSMenuItem {
+    public init() {}
+    public init(title: String, action: Selector?, keyEquivalent: String) {}
+    public var target: AnyObject? { get { fatalError() } set { fatalError() } }
+    public var representedObject: Any? { get { fatalError() } set { fatalError() } }
+    public var isEnabled: Bool { get { fatalError() } set { fatalError() } }
+    public static func separator() -> NSMenuItem { NSMenuItem() }
+}
+public class NSApplication {
+    public static let shared = NSApplication()
+    public func terminate(_ sender: Any?) {}
+    public func orderFrontStandardAboutPanel(_ sender: Any?) {}
+    public func activate(ignoringOtherApps: Bool) {}
+    public func activate() {}
+    public var dockTile: NSDockTile { NSDockTile() }
+    public struct ModalResponse: ExpressibleByIntegerLiteral, Equatable {
+        public var rawValue: Int
+        public init(rawValue: Int) { self.rawValue = rawValue }
+        public init(integerLiteral value: Int) { self.rawValue = value }
+        public static let OK = ModalResponse(rawValue: 1)
+        public static let `continue` = ModalResponse(rawValue: 0)
+        public static let cancel = ModalResponse(rawValue: 0)
+    }
+}
+/// Local stub only — the dock badge surface (DockBadge.show uses badgeLabel).
+public class NSDockTile {
+    public var badgeLabel: String?
+}
+public class NSStatusItem {
+    public var button: NSStatusBarButton? { fatalError() }
+    public var menu: NSMenu? { get { fatalError() } set { fatalError() } }
+    public var isVisible: Bool { get { fatalError() } set { fatalError() } }
+    public var length: CGFloat { get { fatalError() } set { fatalError() } }
+    public func showMenu(_ menu: NSMenu) {}
+}
+public class NSStatusBarButton: NSView {}
+public class NSStatusBar {
+    public static let systemStatusBar = NSStatusBar()
+    public func statusItem(withLength length: CGFloat) -> NSStatusItem { NSStatusItem() }
+}
+open class NSView {
+    open var frame: CGRect { get { fatalError() } set { fatalError() } }
+    open var wantsLayer: Bool { get { fatalError() } set { fatalError() } }
+    open var needsDisplay: Bool { get { fatalError() } set { fatalError() } }
+    open var needsLayout: Bool { get { fatalError() } set { fatalError() } }
+    open var isFlipped: Bool { false }
+    public init(frame: CGRect) {}
+    public required init?(coder: NSCoder) { nil }
+    open func addSubview(_ view: NSView) {}
+    open func removeFromSuperview() {}
+    open func setNeedsDisplay(_ invalid: Bool) {}
+    open func lockFocus() {}
+    open func unlockFocus() {}
+    open func layout() {}
+    open func hitTest(_ point: CGPoint) -> NSView? { nil }
+    open func draw(_ dirtyRect: CGRect) {}
+}
+public class NSAffineTransform {
+    public init() {}
+    public func translateX(by delta: CGFloat, yBy delta2: CGFloat) {}
+    public func rotate(byDegrees angle: CGFloat) {}
+    public func concat() {}
+}
+public class NSGraphicsContext {
+    public static var current: NSGraphicsContext? { nil }
+    public init?(bitmapImageRep: NSBitmapImageRep) { nil }
+    public var cgContext: CGContext { CGContext() }
+    public func saveGraphicsState() {}
+    public func restoreGraphicsState() {}
+}
+public class NSImage {
+    public init?(contentsOf url: URL) { nil }
+    public init?(cgImage: CGImage, size: CGSize) { nil }
+    public init(size: NSSize) {}
+    public convenience init(cgImage: CGImage, size: NSSize) { self.init(size: size) }
+    public var size: CGSize { get { fatalError() } set { fatalError() } }
+    public func cgImage(forProposedRect: UnsafeMutablePointer<CGRect>?, context: UnsafeMutableRawPointer?, hints: [NSImageRep.Hint: Any]?) -> CGImage? { nil }
+    public func lockFocus() {}
+    public var isTemplate: Bool { get { false } set {} }
+    public func addRepresentation(_ rep: NSImageRep) {}
+    public func unlockFocus() {}
+    public func draw(in rect: CGRect) {}
+    public class NSImageRep {
+        public enum Hint: Hashable {}
+    }
+}
+public class NSPasteboard {
+    public static let general = NSPasteboard()
+    public func clearContents() {}
+    public func writeObjects(_ objects: [Any]) -> Bool { false }
+    public func declareTypes(_ types: [NSPasteboard.PasteboardType], owner: Any?) -> Int { 0 }
+    public func setString(_ string: String, forType type: NSPasteboard.PasteboardType) -> Bool { false }
+    public func readObjects(forClasses classes: [AnyObject], options: [AnyHashable: Any] = [:]) -> [Any]? { nil }
+    public struct PasteboardType: Hashable, Sendable, RawRepresentable {
+        public var rawValue: String
+        public init(rawValue: String) { self.rawValue = rawValue }
+        public static let fileURL = PasteboardType(rawValue: "fileURL")
+        public static let string = PasteboardType(rawValue: "string")
+        public static let URL = PasteboardType(rawValue: "URL")
+    }
+}
+public class NSWorkspace {
+    public func activate(ignoringOtherApps: Bool) {}
+    public static let shared = NSWorkspace()
+    public func open(_ url: URL) {}
+    public func activateFileViewerSelecting(_ urls: [URL]) {}
+    public func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootPath: String) -> Bool { false }
+    public var notificationCenter: NotificationCenter { fatalError() }
+}
+public protocol NSApplicationDelegate: AnyObject {}
+public class NSApplicationDelegateAdaptorAlias {}
+public typealias NSViewController = NSView
+/// Local stub only — mirrors the macOS API surface the app uses for the
+/// "Add Folder…" picker (NSOpenPanel.runModal + url).
+public class NSOpenPanel {
+    public init() {}
+    public var canChooseDirectories = false
+    public var canChooseFiles = false
+    public var allowsMultipleSelection = false
+    public var message = ""
+    public var url: URL?
+    public func runModal() -> NSApplication.ModalResponse { .OK }
+}
+public enum NSModalResponse {
+    public static let OK = 1
+    public static let cancel = 0
+}
+public class NSLayoutConstraint {
+    public class func activate(_ constraints: [NSLayoutConstraint]) {}
+    public class func constraints(withVisualFormat format: String, options: Int = 0, metrics: [String: Any]? = nil, views: [String: Any]) -> [NSLayoutConstraint] { [] }
+}
+public class NSClickGestureRecognizer {}
+public let NSApp = NSApplication.shared
+
+public class NSWindow {
+    public struct StyleMask: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
+        public static let borderless = StyleMask(rawValue: 1)
+        public static let titled = StyleMask(rawValue: 2)
+        public static let nonactivatingPanel = StyleMask(rawValue: 64) }
+    public struct BackingStoreType { public static let buffered = BackingStoreType() }
+    public init() {}
+    public var isOpaque: Bool { get { false } set { } }
+    public var backgroundColor: Any? { get { nil } set { } }
+    public var ignoresMouseEvents: Bool { get { false } set { } }
+    public var hasShadow: Bool { get { false } set { } }
+    public var contentView: Any? { get { nil } set { } }
+    public func makeKeyAndOrderFront(_ sender: Any?) {}
+    public func orderFrontRegardless() {}
+    public func orderOut(_ sender: Any?) {}
+    public func close() {}
+}
+public class NSPanel: NSWindow {
+    public init(contentRect: CGRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) { super.init() }
+    public var isFloatingPanel: Bool { get { false } set { } }
+    public var level: Int { get { 0 } set { } }
+    public var collectionBehavior: Int { get { 0 } set { } }
+    public override func orderFrontRegardless() {}
+}
+
+public class NSColor {
+    public static let systemPink = NSColor()
+    public static let systemYellow = NSColor()
+    public static let systemRed = NSColor()
+    public static let systemGreen = NSColor()
+    public static let systemBlue = NSColor()
+    public static let controlAccentColor = NSColor()
+    public static let white = NSColor()
+    public static let black = NSColor()
+    public init() {}
+    /// The dynamic colour the app's palette is built from.
+    public init(name: String?, dynamicProvider: @escaping (NSAppearance) -> NSColor) {}
+    /// Direct component init (the palette's hex unpacking target).
+    public init(srgbRed: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
+    public init(calibratedWhite: CGFloat, alpha: CGFloat) {}
+    public init(white: CGFloat, alpha: CGFloat) {}
+    public func setFill() {}
+    public func setStroke() {}
+}
+public class NSAppearance {
+    public init() {}
+    public func bestMatch(from names: [NSAppearance.Name]) -> NSAppearance.Name? { nil }
+}
+extension NSAppearance {
+    public struct Name: Hashable, Sendable {
+        public let raw: String
+        public init(_ raw: String) { self.raw = raw }
+        public static var aqua: NSAppearance.Name { NSAppearance.Name("aqua") }
+        public static var darkAqua: NSAppearance.Name { NSAppearance.Name("darkAqua") }
+    }
+}
+public struct NSSize { public var width: CGFloat, height: CGFloat; public init(width: CGFloat, height: CGFloat) { self.width = width; self.height = height } }
+public struct NSRect { public var origin: CGPoint, size: NSSize; public init(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) { origin = CGPoint(x: x, y: y); size = NSSize(width: width, height: height) } }
+public class NSBezierPath {
+    public init() {}
+    public init(ovalIn rect: NSRect) {}
+    public init(roundedRect rect: NSRect, xRadius: CGFloat, yRadius: CGFloat) {}
+    public var lineWidth: CGFloat { get { fatalError() } set { fatalError() } }
+    public func appendOval(in rect: NSRect) {}
+    public func transform(using transform: AffineTransform) {}
+    public func fill() {}
+    public func stroke() {}
+    public func move(to point: CGPoint) {}
+    public func line(to point: CGPoint) {}
+    public func close() {}
+}
+
+// Added session 20: attributed practice text.
+extension NSAttributedString.Key {
+    public static var font: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSFont") }
+    public static var foregroundColor: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSColor") }
+}
+
+/// A font, for NSAttributedString keys. macOS shape.
+public class NSFont: Sendable {
+    public static func systemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
+    public static func systemFont(ofSize fontSize: CGFloat, weight: NSFont.Weight) -> NSFont { NSFont() }
+    public static func boldSystemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
+    public let pointSize: CGFloat = 0
+    public struct Weight: Sendable, Hashable {
+        public static let regular = Weight()
+        public static let medium = Weight()
+        public static let semibold = Weight()
+        public static let bold = Weight()
+    }
+    private init() {}
+}
+
+extension NSPanel: Equatable, Hashable {
+    public static func == (lhs: NSPanel, rhs: NSPanel) -> Bool { lhs === rhs }
+    public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self).hashValue) }
+}
+
+/// SwiftUI's dynamic colour adoption: NSColor participates as a ShapeStyle
+/// (how the real macOS SwiftUI bridges dynamic AppKit colours).
+extension NSColor: ShapeStyle {}
+public typealias NSColorSpaceName = NSColorSpaceNameValue
+public struct NSColorSpaceNameValue: ExpressibleByStringLiteral, Sendable {
+    public var rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+    public static let deviceRGB = NSColorSpaceNameValue(rawValue: "NSDeviceRGBColorSpace")
+}
+public class NSBitmapImageRep: NSImage.NSImageRep {
+    public init?(bitmapDataPlanes: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, pixelsWide: Int, pixelsHigh: Int, bitsPerSample: Int, samplesPerPixel: Int, hasAlpha: Bool, isPlanar: Bool, colorSpaceName: NSColorSpaceName, bytesPerRow: Int, bitsPerPixel: Int) { nil }
+}
+

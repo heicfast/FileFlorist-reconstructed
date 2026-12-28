@@ -1,0 +1,748 @@
+import SwiftUI
+import AppKit
+import Observation
+import TidyCore
+import FloristWidgetFace
+
+// Tidy/AppModel.swift — the app's central model object.
+// Evidence: __swift5_fieldmd of the original binary (107 stored properties —
+// the `_`-prefixed ones are @Observable macro storage) plus the demangled
+// method signatures from the symbol table (see analysis/FF_FILE_SYMBOLS.json).
+// Nested types (from fieldmd): Batch, Explanation, ExtraPlace, Keepsake, TextSize.
+
+@Observable
+final class AppModel {
+
+    /// The one model the menu-bar face and the commands read — the original
+    /// exports exactly this symbol (static Tidy.AppModel.shared : Tidy.AppModel).
+    static var shared = AppModel()
+
+    // MARK: - Nested types (exact fieldmd shapes)
+
+    struct Batch: Equatable, Identifiable {
+        let id: UUID
+        let date: Date
+        var entries: [HistoryEntry]
+        init(id: UUID = UUID(), date: Date = .init(), entries: [HistoryEntry] = []) {
+            self.id = id; self.date = date; self.entries = entries
+        }
+    }
+
+    struct Explanation: Identifiable {
+        let id: UUID
+        let url: URL
+        var entry: HistoryEntry?
+        var proposal: Proposal?
+    }
+
+    struct ExtraPlace: Identifiable {
+        let id: String
+        let title: String
+        let detail: String
+        let url: URL
+    }
+
+    enum Keepsake {
+        case card, page
+    }
+
+    enum TextSize: String, CaseIterable {
+        case small, regular, large
+    }
+
+    // MARK: - Observable state (fieldmd `_`-prefixed storage)
+
+    var settings = TidySettings()
+    var folders: [URL] = []
+    var appearance: Appearance = .light
+    var aiNoticeDismissed = false
+    var showsIsland = true
+    var sendsNotifications = true
+    var motion: Motion = .full
+    var sortsStarted = 0
+    var sortsFinished = 0
+    var playsSounds = true
+    var soundVolume = 0.6
+    var textSize: TextSize = .regular
+    var soundVoice: SoundVoice = .mallet
+    var islandShowsNames = true
+    // Evidence (session 22): the original's _quietDuringFocus (private, hash
+    // 8EE52FBDAE984CEEAA6CC2EB11118D6C, AppModel.swift) carries a willSet
+    // observer (symbol …LLSbvW at 0x1000083e8) that calls FocusWatch.ask() —
+    // asking for Focus permission only when the setting flips, never at
+    // launch. (The other caller is NotificationsPane.body @0x1002924e8.)
+    var quietDuringFocus = true {
+        willSet { FocusWatch.ask() }
+    }
+    var islandGlowsUntilSeen = false
+    var trackpadTaps = false
+    var offersCameraImport = true
+    var importFolder: URL?
+    var importedFromCards: Set<String> = []
+    var importOffer: ImportOffer?
+    var importing: (done: Int, total: Int)?
+    var season: Season = .automatic
+    var weeklyNote = false
+    var states: [URL: FolderState] = [:]
+    var history: [HistoryEntry] = []
+    var previewing: Previewing?
+    var licence: Licence?
+    var storeLicence: StoreLicence?
+    var welcomePage = 0
+    var chooseFoldersAfterLesson = false
+    var earlyFriend = false
+    var tour: TourStop?
+    var tourStops: [TourStop] = []
+    var tourBusy = false
+    var proOffer: ProOffer?
+    /// Starts from the real availability (AppleIntelligence.status reads the
+    /// SystemLanguageModel): on a Mac that can't run Apple Intelligence the
+    /// driven run showed "Naming by rules" from the first frame — a .ready
+    /// default would have shown "Naming with Apple Intelligence" instead.
+    var aiStatus: AppleIntelligence.Status = AppleIntelligence.status
+    var opensAtLogin = false
+    var loginItemNeedsApproval = false
+    var automaticSince: Date?
+    var windowRequest = 0
+    var settingsRequest = 0
+    /// The default page is History: the driven run's very first window (the
+    /// welcome still up, nothing unlocked yet) carries the history page's
+    /// title "History – Every change File Florist made. Undo puts files back
+    /// where they were." — so the fresh-install sidebar selection is
+    /// `.history`, not the first folder (that only comes after the welcome's
+    /// Start Sorting: stage 08 shows the Downloads folder page).
+    var sidebar: SidebarItem = .history
+    var selection: SidebarItem = .history
+    var searchText = ""
+    var searchResults: [SearchHit] = []
+    var searchUnderstood: [String] = []
+    var searching = false
+    var answer: FileQuestions.Answer?
+    var answering = false
+    var command: FileCommand?
+    var searchStyle: SearchStyle = .smart
+    var searchReadsInsides = true
+    var welcomed = false
+    var indexing: (done: Int, total: Int)?
+    var indexedFiles = 0
+    var reviewing: URL?
+    var checking: URL?
+    var commandBarShown = false
+    var draggingInside: Date?
+    var importOffer2: ImportOffer?
+    var insightsChanged = 0
+    var openGroup: String?
+    var focusedCard: String?
+    var milestone: Int?
+    var explaining: Explanation?
+    var message: String?
+    var undoing: Set<UUID> = []
+    var lessons = Lessons()
+    var cleanup: [CleanupItem] = []
+    var lookingForCleanup = false
+    var similar: [SimilarPhotos] = []
+    var lookingForSimilar = false
+    var splitOffer: SplitOffer?
+    var lookingInside: URL?
+    var requestedSettingsPane: String?
+    var makingKeepsake: URL?
+
+    // MARK: - Plain stored properties (no `_` storage in fieldmd)
+
+    @ObservationIgnored private(set) var chosenSettings: Set<String> = []
+    @ObservationIgnored private var batchCache: [Batch]?
+    @ObservationIgnored private(set) var fileMapCache: [FileMapRow]?
+    @ObservationIgnored private var nudgeCache: (key: [Int], count: Int, made: Date)?
+    @ObservationIgnored private(set) var detailCache: [URL: KeyDetails] = [:]
+    @ObservationIgnored private(set) var kindCache: [URL: FileCategory?] = [:]
+    @ObservationIgnored let meaning = MeaningSearch()
+    @ObservationIgnored var indexTask: Task<(), Never>?
+    @ObservationIgnored private(set) var searchTask: Task<(), Never>?
+    @ObservationIgnored var hoveredFile: URL?
+    @ObservationIgnored private(set) var decks: [URL: FlightDeck] = [:]
+    @ObservationIgnored private(set) var closerLooks: [URL: [URL]] = [:]
+    @ObservationIgnored private(set) var lookingNow = 0
+    @ObservationIgnored private(set) var closerDone: [URL: [Proposal]] = [:]
+    @ObservationIgnored private(set) var closerFlush: Task<(), Never>?
+    @ObservationIgnored let profile: Profile
+    @ObservationIgnored private var ignored: Set<String> = []
+    @ObservationIgnored private var scans: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var lookAgain: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var pendingChanges: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private(set) var changedFiles: [URL: Set<URL>] = [:]
+    @ObservationIgnored private(set) var changedEverything: Set<URL> = []
+    @ObservationIgnored private var arrivalRuns: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var arrivalsAgain: Set<URL> = []
+    @ObservationIgnored private var handledArrivals: Set<URL> = []
+    let watcher = FolderWatcher()
+    /// The folders currently registered with the watcher (ours is stubbed;
+    /// the original's FSEvents stream feeds scan(_:onlyNew:changed:)).
+    @ObservationIgnored private var watched: Set<URL> = []
+    /// The naming engine, rebuilt when settings change. Evidence: AppModel
+    /// owns no Tidier field in fieldmd — the original passes a fresh Tidier
+    /// per read (Tidier.init(settings:lessons:) at the read call sites);
+    /// one lazily-refreshed instance carries the same behaviour.
+    @ObservationIgnored private var tidierStore: Tidier?
+    var tidier: Tidier {
+        if let tidierStore, tidierStore.settings == settings { return tidierStore }
+        let made = Tidier(settings: settings, lessons: lessons)
+        tidierStore = made
+        return made
+    }
+    @ObservationIgnored private var memoryWatch: DispatchSourceMemoryPressure?
+    @ObservationIgnored var indexWaitsForPower = false
+    @ObservationIgnored private(set) var keptTogether: Set<URL> = []
+
+    @ObservationIgnored lazy var browser: Browser? = nil
+    @ObservationIgnored private lazy var searchIndex: SearchIndex? = nil
+
+    init() {
+        profile = Profile(defaults: .standard,
+                          history: HistoryStore(fileURL: Profile.supportURL().appendingPathComponent("History.tidy")),
+                          searchIndex: Profile.searchIndexURL(),
+                          isTest: false)
+    }
+}
+
+// MARK: - Top-level types that live in AppModel.swift (per the original .o map)
+
+enum SidebarItem: Hashable {
+    case folder(URL)
+    case browse
+    case insights
+    case overview
+    case history
+    case fileMap
+    case cleanup
+
+    /// Evidence: init?(saved:f…) failable initializer symbol
+    /// SidebarItemO5saved7foldersACSgSSSg_Say10Foundation3URLVGtcfC — the
+    /// welcome flow hands over chosen folders; nil when they don't parse.
+    init?(saved name: String?, folders: [URL]) {
+        if let name { self = .folder(URL(fileURLWithPath: name)) }
+        else if let first = folders.first { self = .folder(first) }
+        else { return nil }
+    }
+}
+
+struct SortedFile: Equatable, Identifiable {
+    let id: UUID
+    let original: String
+    let group: String
+    init(id: UUID = UUID(), original: String, group: String) {
+        self.id = id
+        self.original = original
+        self.group = group
+    }
+}
+
+struct SplitOffer: Equatable, Identifiable {
+    let id: UUID
+    let url: URL
+    var parts: [PDFSplitter.Part]
+}
+
+struct FolderState {
+    var proposals: [Proposal] = []
+    var scanning = false
+    var done = 0
+    var total = 0
+    var alreadyTidy = 0
+    var pending: [URL] = []
+    var sphere: [URL] = []
+    var waitingBeyond = 0
+    /// When the folder was last sorted (the header bullet's
+    /// "Nothing waiting · last sorted %@" — 0x1006c7930).
+    var lastSorted: Date?
+}
+
+// MARK: - Actions (exact signatures from the demangled symbol table)
+
+extension AppModel {
+
+    // Computed
+    var access: Access { licence == nil ? .unlicensed : .licensed }
+    var batches: [Batch] { batchCache ?? [] }
+    var pendingCount: Int { states.values.reduce(0) { $0 + $1.pending.count } }
+    var waitingCount: Int { states.values.reduce(0) { $0 + $1.waitingBeyond } }
+    var nudgeCount: Int { nudgeCache?.count ?? 0 }
+    var easyGoing: Bool { settings.timing == .arrival }
+    static var buyURL: URL { URL(string: "https://fileflorist.app/buy")! }
+    static var extraPlaces: [ExtraPlace] { [] }
+
+    // Folders
+    /// The sidebar foot's "Add Folder…" — a folder picker. Evidence: the
+    /// button is Button<Label<Text, Image>>.borderless with the small-string
+    /// "Add Folder…" + systemImage "plus" (0x1001de750/0x1001de780); the
+    /// Welcome page 2 reuses the same flow via "Add Another Folder…"
+    /// (0x1006cefcc), so the picker is NSOpenPanel-based.
+    func addFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.message = "Choose a folder like Downloads or Desktop. Nothing moves until you say."
+        if panel.runModal() == .OK, let url = panel.url, !folders.contains(url) {
+            folders.append(url)
+            watch(url)
+            scan(url, onlyNew: false, changed: nil)
+        }
+    }
+    func removeFolder(_ url: URL) {
+        folders.removeAll { $0 == url }
+        states[url] = nil
+        watcher.stop(url)
+    }
+    func watch(_ url: URL) {
+        // The original registers every watched folder on the FolderWatcher
+        // (FolderWatcher.start(_:handler:) in the symbols); ours is a stub,
+        // so the watch list just records the folder.
+        watched.insert(url)
+    }
+    /// Reads a folder's files into its FolderState — the scan engine.
+    /// Evidence: scan(_:onlyNew:changed:) 0x10001c018 spawns a Task (the
+    /// _TaskModifier witness at 0x10001c250), looks the state up in
+    /// states[url] (dictionary find 0x10001c2a8), consults isBig, then the
+    /// async closure (0x10001d360) drives FileInspector.listing(of:newest:
+    /// now:) 0x100408fc8 → read(_:listed:onlyNew:arriving:) 0x10001d838,
+    /// which mutates state via state(for:) 0x10001e07c and the dictionary
+    /// subscript (0x10001e29c), ending in a TaskModifier + HistoryEntry.
+    func scan(_ url: URL, onlyNew: Bool, changed: Set<URL>?) {
+
+        Task { @MainActor in
+            guard folders.contains(url) || url.path.contains("File Florist Practice") else { return }
+            var state = states[url] ?? FolderState()
+            state.scanning = true
+            states[url] = state
+            let listing: Result<Listing, Error>
+            do {
+                listing = .success(try FileInspector.listing(of: url, newest: 400, now: Date()))
+            } catch {
+                listing = .failure(error)
+            }
+            await read(url, listed: listing, onlyNew: onlyNew, arriving: changed ?? [])
+        }
+    }
+
+    /// Folds a listing into the folder's state: total, scanning, pending.
+    /// The read(_:listed:onlyNew:arriving:) shape from the closure's calls
+    /// (Result unwrap 0x10001da90/0x10001dd10, state(for:) 0x10001e07c,
+    /// states subscript 0x10001e29c, HistoryEntry at the tail).
+    func read(_ url: URL, listed: Result<Listing, Error>?, onlyNew: Bool, arriving: Set<URL>) {
+        guard let listing = try? listed?.get() else {
+            states[url]?.scanning = false
+            return
+        }
+        var state = states[url] ?? FolderState()
+        state.total = listing.total
+        state.scanning = listing.unfinished
+        state.pending = listing.files
+        state.sphere = listing.files
+        states[url] = state
+    }
+
+    func stopScanning(_ url: URL) {
+        states[url]?.scanning = false
+    }
+    func state(for url: URL) -> FolderState { states[url] ?? FolderState() }
+    func tidyArrivals(in url: URL, changed: Set<URL>?) { }
+    func receive(_ urls: [URL]) {
+        for url in urls where !folders.contains(url) {
+            folders.append(url)
+            watch(url)
+            scan(url, onlyNew: false, changed: nil)
+        }
+    }
+    func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
+
+    // Sorting
+    func sort(_ proposals: [Proposal], in url: URL) { }
+    func sortNow(_ url: URL) async -> Int { 0 }
+    func sortNow(files: [URL]) async -> Int { 0 }
+    func skip(_ proposal: Proposal, in url: URL) {
+        states[url]?.proposals.removeAll { $0.id == proposal.id }
+    }
+    func rename(_ proposal: Proposal, to name: String, in url: URL) { }
+    func teach(_ proposal: Proposal, is category: FileCategory, in url: URL) { }
+    func move(_ urls: [URL], toCard card: String, in url: URL) -> Bool { false }
+    func tag(_ urls: [URL], as tag: String) { }
+    func untag(_ urls: [URL], tag: String) { }
+    func reveal(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        NSWorkspace.shared.activateFileViewerSelecting(urls)
+    }
+    func entry(sortedTo url: URL) -> HistoryEntry? {
+        history.last { $0.to == url }
+    }
+    func undo(_ batch: Batch, then completion: @MainActor @Sendable () -> ()) { }
+    func undo(_ entry: HistoryEntry) { }
+    func undoLastSort(in url: URL) { }
+    func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }
+    func clearHistory() { history.removeAll() }
+    func countTowardMilestones(_ count: Int) { sortsFinished += count }
+
+    // Cards & decks
+    func deck(for url: URL) -> FlightDeck { decks[url] ?? FlightDeck() }
+    func isWaiting(_ url: URL) -> Bool {
+        if let state = states[url] { return state.pending.contains(url) }
+        return false
+    }
+    func preview(_ url: URL, among urls: [URL], at time: Double?) {
+        previewing = Previewing(url: url, among: urls, at: time)
+    }
+    func stepPreview(by step: Int) {
+        guard let current = previewing, !current.among.isEmpty else { return }
+        let idx = current.among.firstIndex(of: current.url) ?? 0
+        let next = (idx + step + current.among.count) % current.among.count
+        previewing = Previewing(url: current.among[next], among: current.among, at: current.at)
+    }
+
+    // Search
+    func refreshSearchIndex(after delay: Double) { }
+    func rebuildSearchIndex() { }
+    func details(for url: URL) async -> KeyDetails {
+        KeyDetails(vendor: nil, number: nil, amount: nil, value: nil, currency: nil, date: nil, due: nil, expires: nil)
+    }
+    func currentKind(for url: URL) async -> FileCategory? { kindCache[url] ?? nil }
+    func searchableItems() async -> [SearchItem] { [] }
+    func ruleSuggestions() async -> [RuleSuggestion] { [] }
+    func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
+    func adopt(_ suggestion: RuleSuggestion) { }
+    func dismiss(_ suggestion: RuleSuggestion) { }
+
+    // Answers & commands
+    func explain(_ url: URL) { explaining = Explanation(id: UUID(), url: url, entry: nil, proposal: nil) }
+    func lookCloser(in url: URL) { }
+    func lookForDocuments(in url: URL) { }
+    /// Re-read the paperwork of the files sorted most recently.
+    /// Evidence: AppModel.readRecentPaperwork() async (0x100357dbc; async
+    /// continuation TY0 0x100357f0c): iterates HistoryEntry arrays
+    /// (HistoryEntry copy/release witnesses, a URL-keyed dictionary via
+    /// _RawDictionaryStorage.find to deduplicate files), reads KeyDetails
+    /// for each, then calls AppModel.updateWidgets() (0x100356954) — the
+    /// widget timeline refresh after paperwork lands.
+    func readRecentPaperwork() async {
+        let recent = history.suffix(100)
+        var seen: Set<URL> = []
+        for entry in recent where seen.insert(entry.from).inserted {
+            _ = await details(for: entry.from)
+        }
+        updateWidgets()
+    }
+    func learnFromYourChanges() { }
+
+    // Cleanup
+    func findCleanup() { }
+    func setAside(_ items: [CleanupItem], toTrash: Bool) { }
+    func findSimilarPhotos() { }
+    func keepBest(_ photos: SimilarPhotos) { }
+    func split(_ offer: SplitOffer) { }
+
+    // Licence
+    /// Evidence: 0x10023b704 — trim, hasPrefix("FF1-"); a key with the prefix
+    /// must verify locally against Licence.publicKey before anything else:
+    /// success saves the stripped key to defaults under "licenceKey"
+    /// (setObject:forKey: at 0x10023b9d8), sets `licence` and calls
+    /// keyArrived(), all offline. Keys without the prefix go straight to the
+    /// server (branch at 0x10023b798).
+    func enterLicence(_ key: String) async -> LicenceProblem? {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.hasPrefix("FF1-") {
+            guard let held = Licence.read(trimmed, publicKey: Licence.publicKey) else {
+                return .notFound
+            }
+            let stripped = String(trimmed.filter { !$0.isWhitespace })
+            profile.defaults.set(stripped, forKey: "licenceKey")
+            licence = held
+            keyArrived()
+            return nil
+        }
+        let result = await LicenceServer.activate(trimmed)
+        switch result {
+        case .success(let store):
+            storeLicence = store
+            licence = store.held
+            saveStoreLicence()
+            keyArrived()
+            return nil
+        case .failure(let problem):
+            return problem
+        }
+    }
+
+    func recheckLicence() async {
+        guard let store = storeLicence else { return }
+        guard let valid = await LicenceServer.validate(store) else { return }
+        if valid {
+            storeLicence = store
+            storeLicence?.checked = .now
+            saveStoreLicence()
+        } else {
+            licence = nil
+            storeLicence = nil
+            saveStoreLicence()
+        }
+    }
+
+    func removeLicence() async {
+        if let store = storeLicence {
+            _ = await LicenceServer.deactivate(store)
+        }
+        licence = nil
+        storeLicence = nil
+        saveStoreLicence()
+    }
+
+    func saveStoreLicence() {
+        guard let data = try? JSONEncoder().encode(storeLicence) else { return }
+        profile.defaults.set(data, forKey: "storeLicence")
+    }
+
+    static func loadStoreLicence(from defaults: UserDefaults) -> StoreLicence? {
+        guard let data = defaults.data(forKey: "storeLicence") else { return nil }
+        return try? JSONDecoder().decode(StoreLicence.self, from: data)
+    }
+
+    func needsPro(_ feature: Pro.Feature?) -> Bool { licence == nil }
+    func keyArrived() { }
+    func act(on nudge: Nudge) { }
+
+    // Import
+    func offerImport(from url: URL) { }
+    func importOffered(into url: URL) { }
+    func setNamesFromCalendar(_ on: Bool) { settings.namesFromCalendar = on }
+
+    // Windows & UI
+    func showWindow(_ item: SidebarItem?) {
+        if let item { selection = item }
+        windowRequest += 1
+    }
+    func showSettings(at pane: String?) {
+        requestedSettingsPane = pane
+        settingsRequest += 1
+    }
+    func setOpensAtLogin(_ on: Bool) { opensAtLogin = on }
+    func message(_ text: String) { message = text }
+
+    // Tour
+    /// The lesson begins at the start; the numbered stops run to ten (the
+    /// finish card is the unnumbered eleventh). Evidence: the driven run's AX
+    /// label "LESSON · 1 OF 10" against the eleven fieldmd cases, and the
+    /// lessonLabel interpolation's tourStops.count (session 20 decode).
+    func startTour() {
+        tour = .start
+        tourStops = TourStop.lesson(for: self)
+    }
+    func resumeTour() { if tour == nil { tour = .start } }
+    func endTour() { tour = nil }
+    /// Moves the lesson along its stops. Evidence (moveTour 0x10030a040):
+    /// the next index comes from TourStop.allCases; `next < 0 ||
+    /// next >= tourStops.count` calls endTour() (0x10030a8c8 branch) — the
+    /// tour ENDS at the edges, it does not clamp. Landing on a stop also
+    /// walks the sidebar to that stop's page (the SidebarItem comparisons
+    /// 0x10030a684-0x10030a7d8: .folder/.today/.history/.insights/.fileMap/
+    /// .cleanup by stop kind) and makes sure the practice folder is present
+    /// (PracticeFiles.folder + the scan at 0x10030a93c-0x10030a738).
+    func moveTour(by step: Int) {
+        guard let current = tour, let idx = tourStops.firstIndex(of: current) else { return }
+        let next = idx + step
+        guard next >= 0, next < tourStops.count else { endTour(); return }
+        tour = tourStops[next]
+        // The lesson's stage: the stop's own page (cmp #0/#1/#2 → folder,
+        // today/history…; the practice folder's page while it's in play).
+        let folder = PracticeFiles.folder(for: profile)
+        if !folders.contains(folder), tourStops[next] != .start {
+            receive([folder])
+        }
+        switch tourStops[next] {
+        case .insights: selection = .insights
+        case .search: selection = .browse
+        default: break
+        }
+    }
+    func advanceTour(by step: Int = 1) { moveTour(by: step) }
+    /// The welcome's "See It Work First": the demo practice run.
+    /// Evidence: practiseInTour 0x1003094c0 spawns an async closure
+    /// (its TaskModifier witness pair at 0x100309508/0x100309690).
+    func practiseInTour() {
+        Task { await startPractice() }
+    }
+    /// Makes the practice folder with its ten messy files and starts reading
+    /// them. Evidence (startPractice 0x1002362xx): PracticeFiles.folder(for:)
+    /// → append to _folders if missing (array buffer grow at 0x100236658) →
+    /// PracticeFiles.make → selection = .folder(practice) (setter
+    /// 0x10000a14c) → scan(folder, onlyNew: false, changed: nil)
+    /// (0x10001c018) — the practice folder becomes the shown page while its
+    /// files are read.
+    func startPractice() async {
+        let folder = PracticeFiles.folder(for: profile)
+        if !folders.contains(folder) {
+            folders.append(folder)
+            watch(folder)
+        }
+        try? await PracticeFiles.make(in: folder)
+        selection = .folder(folder)
+        scan(folder, onlyNew: false, changed: nil)
+        // Give the listing a beat to land in the state, so the pond card
+        // sees a live folder (the original's watcher races the same way).
+        try? await Task.sleep(for: .milliseconds(300))
+    }
+    func endPractice() { }
+
+    // Sidebar foot + folder rows (session 15; per the Sidebar closures)
+    /// Stops watching/sorting one folder (the sidebar row's context menu).
+    func stopSorting(_ folder: URL) {
+        folders.removeAll { $0 == folder }
+    }
+    /// Turns auto-sort on/off (AutoSortSwitch; automaticSince is the mark).
+    func setAutoSort(_ on: Bool) {
+        automaticSince = on ? Date() : nil
+    }
+    /// The one-line state pill in the sidebar foot (nil hides it).
+    /// Evidence: the pill's text is the naming mode — the small string
+    /// "Naming by rules" (15 bytes, mov/movk 0x1001de9a0) or "Naming with
+    /// Apple Intelligence" (0x1006c8bd0) — and the click opens Settings at
+    /// the "naming" pane (small string "naming" feeding
+    /// AppModel.showSettings(at:) at 0x1001de8ac).
+    var statusPill: String? {
+        switch aiStatus {
+        case .ready:
+            return "Naming with Apple Intelligence"
+        case .notEnabled, .notSupported, .preparing, .unavailable:
+            return "Naming by rules"
+        }
+    }
+
+    /// The pill's tooltip. Evidence: the naming-state strings paired in the
+    /// sidebar foot — " Click to choose how files are named." (0x1006c8ba0,
+    /// leading space) is appended to the state sentence:
+    /// ready → "Apple Intelligence is naming your files on this Mac."
+    /// (0x1006c7390); notEnabled → "Apple Intelligence is off in Settings."
+    /// (0x1006c8b70); preparing → "Apple Intelligence hasn't finished
+    /// downloading its model on this Mac. Until it does, File Florist names
+    /// files with basic rules." (0x1006c7230); notSupported → "This Mac
+    /// can't run Apple Intelligence, so File Florist names files with basic
+    /// rules." (0x1006c72c0); unavailable → "Apple Intelligence isn't
+    /// available right now, so File Florist uses basic rules." (0x1006c71b0).
+    var namingStatusHelp: String {
+        let state: String
+        switch aiStatus {
+        case .ready: state = "Apple Intelligence is naming your files on this Mac."
+        case .notEnabled: state = "Apple Intelligence is off in Settings."
+        case .preparing: state = "Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules."
+        case .notSupported: state = "This Mac can’t run Apple Intelligence, so File Florist names files with basic rules."
+        case .unavailable: state = "Apple Intelligence isn’t available right now, so File Florist uses basic rules."
+        }
+        return state + " Click to choose how files are named."
+    }
+    /// The free-trial label for the DemoPill.
+    /// Strings: "Free trial · 1 day left" / "Free trial · %lld days left" /
+    /// "Free trial ended" (de 101–103) — the week starts at first launch.
+    var trialLabel: String {
+        let days = trialDaysLeft
+        if days <= 0 { return "Free trial ended" }
+        if days == 1 { return "Free trial · 1 day left" }
+        return "Free trial · \(days) days left"
+    }
+    /// Days left in the free week. NOTE: no "trial" defaults key exists anywhere
+    /// in the original binary (defaults_keys.py scan: licenceKey, storeLicence,
+    /// appearance, showsIsland, playsSounds, soundVolume, soundVoice,
+    /// trackpadTaps, importFolder, weeklyNote, weeklyNoteShown, searchStyle,
+    /// sortedEver, carriedOverFrom, dismissedRules, browserOrder,
+    /// chosenSettings, welcomed, folders, earlyFriend, proIntroduced,
+    /// automaticSince, lastPage, lessons.lesson) — and the "Free trial · …"
+    /// strings appear ONLY in Localizable.strings, never in __cstring or as
+    /// small-strings. The week is therefore counted from the first thing the
+    /// app ever recorded — its own history.
+    private var trialDaysLeft: Int {
+        let start = history.map(\.date).min()
+            ?? storeLicence.map { $0.activated }  // hmm — need the real field
+            ?? Date()
+        let elapsed = Calendar.current.dateComponents([.day], from: start, to: Date()).day ?? 0
+        return max(7 - elapsed, 0)
+    }
+
+    // Welcome & nudges
+    /// The folders the welcome pre-checks on its second page — Downloads and
+    /// Desktop by default (stage-06 screenshot: both checked; Documents
+    /// unchecked). Each becomes watched the moment the welcome finishes.
+    var defaultFolders: [URL] {
+        [URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Downloads"),
+         URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Desktop")]
+    }
+
+    func finishWelcome(folders: [URL], automatic: Bool) {
+        self.folders = folders
+        settings.automatic = automatic
+        if automatic { automaticSince = Date() }
+        welcomed = true
+        // Watch and scan the chosen folders right away (stage-08's sidebar
+        // shows Downloads + Desktop with real counts under the lesson card).
+        for folder in folders {
+            watch(folder)
+            scan(folder, onlyNew: false, changed: nil)
+        }
+        // Finishing the welcome lands on the FIRST folder's page with the
+        // lesson already up. Evidence: the driven run's stage 08 — the
+        // window title flips from History's long title to "Downloads" at
+        // the same moment the "LESSON · 1 OF 10" card appears.
+        if let first = folders.first {
+            sidebar = .folder(first)
+            selection = .folder(first)
+        }
+        // The lesson begins with the main window. Evidence: the driven run's
+        // stage-08 AX dump shows the lesson card ("A one-minute lesson") over
+        // the freshly-welcomed window; the tour persists under the _tour key.
+        if tourStops.isEmpty {
+            startTour()
+        }
+    }
+    func nudges(rules: [RuleSuggestion]) -> [Nudge] { [] }
+    func showWeeklyNoteIfDue(now: Date, force: Bool) { }
+    func addBillingName(_ name: String) { }
+    func noteKeptName(_ category: FileCategory) { }
+    func make(_ keepsake: Keepsake, from url: URL, title: String) { }
+}
+
+// MARK: - Petals (AirbornePetal + PetalShower live in this file per the .o map)
+
+/// One petal in the air: where it is, how it moves, and how it looks.
+struct AirbornePetal: Equatable {
+    var x: Double
+    var y: Double
+    var size: Double
+    var speed: Double
+    var push: CGVector
+    var sway: Double
+    var swaySpeed: Double
+    var phase: Double
+    var spin: Double
+    var flip: Double
+    var delay: Double
+    var tint: Int
+}
+
+/// Petals falling (or bursting) across a view.
+struct PetalShower: View {
+    let trigger: Int
+    let style: Style
+    let count: Int
+
+    enum Style: String, CaseIterable {
+        case shower
+        case burst
+        case spill
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var animationsOff
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.season) private var season
+    @State private var petals: [AirbornePetal] = []
+    @State private var started = Date.distantPast
+    @State private var length = 0.0
+
+    var body: some View {
+        VStack { }
+    }
+}

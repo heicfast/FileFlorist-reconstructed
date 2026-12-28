@@ -1,0 +1,711 @@
+import SwiftUI
+import TidyCore
+
+// Tidy/OverviewView.swift — the shop's front desk.
+// Evidence (FF_FILE_MAP + session 15 decode of body 0x1001f5c20):
+//   OverviewView, Nudge(+Kind), NudgeRow, Reminders.Problem, DetailsCard,
+//   MacPermissions(+Answer), PermissionsPage, PermissionRow; plus the body
+//   tree's own members: firstSteps(wide:) 0x1001f7604 (Optional — Bloom +
+//   text + two optional Pill buttons + step rows), needs([Nudge]) 0x1001f8228,
+//   hero(_:before:wide:) 0x1001f839c (Digest, Int, Bool), recent (getter
+//   0x1001f8b9c — HistoryEntry grouped by day), kinds(of:) 0x1001f93d4 (by
+//   FileCategory), origins(of:) (by site hosts + count), DashHeader, DashColumns.
+//   Body: onGeometryChange(for:of:action:){ frame(9-param){ padding.padding {
+//   VStack { DashHeader<EmptyView>, _ConditionalContent<
+//     _ConditionalContent<firstSteps(wide:), needs([Nudge])>,
+//     _ConditionalContent<hero(before:wide:), DashColumns<recent, kinds,
+//     origins>>> } } } } — the wide/narrow switch drives the layout.
+// Strings (de.lproj 519-559, exact): "Overview", "Your week, " + "at a
+// glance", "Needs you", "Nothing needs you.", "Every file is in its place,
+// and nothing is due.", "Sorted/Renamed/Copies/Waiting this week" with
+// captions "given clear names", "gathered, none deleted", "auto-sort is on",
+// "for you to sort", "Sorted each day", "Busiest: %@, %lld files", "What came
+// in", "Nothing yet this week.", "Where they came from", "Downloads say which
+// site they came from; they'll be listed here.", "Lately", "All of History",
+// "When File Florist sorts files, each day appears here.", "Review",
+// "Let new files sort themselves", "With auto-sort, downloads and
+// screenshots are filed as they arrive. Undo is always in History."
+
+struct OverviewView: View {
+    @Environment(AppModel.self) private var _model
+    @State private var wide = true
+
+    var body: some View {
+        ScrollView {
+            let content = mainContent
+            VStack(spacing: 18) {
+                DashHeader(eyebrow: "Overview", before: "Your week, ",
+                           accent: "at a glance",
+                           line: "This page fills in as File Florist sorts: what came in, from where, and what needs you.")
+                content
+            }
+            .padding(28)
+            .frame(maxWidth: wide ? 900 : 640, alignment: .leading)
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width > 720
+        } action: { newValue in
+            wide = newValue
+        }
+        .task {
+            await loadOrigins()
+        }
+    }
+
+    /// The desk's body below the header (extracted so the body type-checks in time).
+    @ViewBuilder
+    private var mainContent: some View {
+        if _model.folders.isEmpty && _model.history.isEmpty {
+            firstSteps(wide: wide)
+        } else if let nudges = needs, !nudges.isEmpty {
+            needsView(nudges)
+        } else {
+            heroView(digest, before: 7, wide: wide)
+            DashColumns(wide: wide, trailingWidth: 260,
+                        leading: { latelyColumn(recent: recent) },
+                        trailing: {
+                            VStack(alignment: .leading, spacing: 14) {
+                                cameInColumn(kinds: kinds(of: digest))
+                                whereFromColumn(origins: whereFrom)
+                            }
+                        })
+        }
+    }
+
+    /// The where-froms panel loads in the view's task (the disk reads are
+    /// async — see origins(of:)).
+    @State private var whereFrom: [(site: String, hosts: Set<String>, count: Int)] = []
+
+    private func loadOrigins() async {
+        whereFrom = await Self.origins(of: _model.history)
+    }
+
+    // MARK: the empty desk (first run)
+
+    /// Evidence: 0x1001f7604 — Optional (only before anything is watched):
+    /// a framed VStack of Bloom + Text + two optional Pill buttons, then a
+    /// VStack of step(_: LocalizedStringKey) rows.
+    private func firstSteps(wide: Bool) -> some View {
+        VStack(spacing: 18) {
+            VStack(spacing: 10) {
+                Bloom(size: 40, open: true)
+                    .frame(width: 64, height: 64)
+                Text("Choose a folder to watch, then drop files anywhere.")
+                    .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12)
+                HStack(spacing: 12) {
+                    Button {
+                        _model.addFolder()
+                    } label: {
+                        Text("Add Folder…")
+                    }
+                    .buttonStyle(PillButtonStyle(prominent: true))
+                    if _model.access == .unlicensed {
+                        Button {
+                            _model.welcomed = true
+                            _model.practiseInTour()
+                        } label: {
+                            Text("See It Work First")
+                        }
+                        .buttonStyle(PillButtonStyle())
+                    }
+                }
+            }
+            .frame(maxWidth: 480)
+            StudioCard(radius: 14, highlighted: false) {
+                VStack(alignment: .leading, spacing: 12) {
+                    step("folder.fill", "Point File Florist at a folder")
+                    step("sparkle", "It names and files what lands there")
+                    step("clock.arrow.circlepath", "Everything it does is in History, undoable")
+                }
+            }
+        }
+    }
+
+    /// One numbered step of the first-run card.
+    /// Evidence: step(_: String, LocalizedStringKey) from the firstSteps tree.
+    private func step(_ icon: String, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 13))
+                .foregroundStyle(Studio.serif)
+                .frame(width: 18)
+            Text(title)
+                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
+        }
+    }
+
+    // MARK: needs you
+
+    /// The nudges the desk has for you this week.
+    private var needs: [Nudge]? {
+        let nudges = _model.nudges(rules: [])
+        return nudges.isEmpty ? nil : nudges
+    }
+
+    private func needsView(_ nudges: [Nudge]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CapsLabel(text: "Needs you", color: Studio.muted)
+            ForEach(nudges) { nudge in
+                NudgeRow(nudges: [nudge])
+            }
+        }
+        .frame(maxWidth: 640, alignment: .leading)
+    }
+
+    // MARK: the week's numbers
+
+    /// The week's digest (placeholder shape until the Digest type lands).
+    private var digest: Digest {
+        Digest(history: _model.history, days: 7, now: .now)
+    }
+
+    /// Evidence: hero(_:before:wide:) — the four counters with captions.
+    private func heroView(_ digest: Digest, before days: Int, wide: Bool) -> some View {
+        let autoOn = _model.automaticSince != nil
+        let sorted = stat("Sorted", _model.sortsFinished, "given clear names")
+        let renamed = stat("Renamed", _model.sortsFinished, "given clear names")
+        let copies = stat("Copies", _model.sortsFinished, "gathered, none deleted")
+        let waiting = stat("Waiting", _model.sortsFinished, autoOn ? "auto-sort is on" : "for you to sort")
+        return StudioCard(radius: 14, highlighted: false) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: wide ? 28 : 14) {
+                    sorted
+                    renamed
+                    copies
+                    waiting
+                }
+                .frame(maxWidth: .infinity)
+                Text(digest.sentence)
+                    .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func stat(_ title: String, _ value: Int, _ caption: String) -> some View {
+        VStack(spacing: 3) {
+            Text(title)
+                .font(.custom("HiraginoSans-W6", fixedSize: 11 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
+            Text("\(value)")
+                .font(.custom("HiraMinProN-W6", fixedSize: 26 * Studio.textScale))
+                .foregroundStyle(Studio.ink)
+            Text(caption)
+                .font(.system(size: 10.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: the columns
+
+    /// Evidence: recent getter — HistoryEntry values grouped/sorted by day.
+    private var recent: [(key: Date, value: [HistoryEntry])] {
+        Dictionary(grouping: _model.history, by: { Calendar.current.startOfDay(for: $0.date) })
+            .sorted { $0.key > $1.key }
+    }
+
+    /// Evidence: kinds(of:) — grouped by FileCategory as (kind, count) pairs.
+    /// DashColumns' ForEach evidence: ForEach<[(kind: TidyCore.FileCategory,
+    /// count: Swift.Int)], TidyCore.FileCategory, …> — the ID type is FileCategory.
+    private func kinds(of digest: Digest) -> [(kind: FileCategory, count: Int)] {
+        digest.kinds
+    }
+
+    /// Where files came from, by site, each with every host seen and a count.
+    /// Evidence: static Tidy.OverviewView.origins(of: [TidyCore.HistoryEntry])
+    /// async -> [(site: Swift.String, hosts: Swift.Set<Swift.String>, count:
+    /// Swift.Int)] — async because each entry's where-froms are read from disk
+    /// via TidyCore.FileInspector.origins(of:) (xattr kMDItemWhereFroms →
+    /// PropertyListSerialization), grouped with Dictionary(grouping:by:),
+    /// then .sorted(by:) on the (key, hosts, count) tuples (stableSortImpl
+    /// specializations 0x100208f60/0x100209250).
+    static func origins(of entries: [TidyCore.HistoryEntry]) async -> [(site: String, hosts: Set<String>, count: Int)] {
+        var groups: [String: (hosts: Set<String>, count: Int)] = [:]
+        for entry in entries {
+            let whereFroms = FileInspector.origins(of: entry.from)
+            guard !whereFroms.isEmpty else { continue }
+            let hosts = Set(whereFroms.compactMap { URL(string: $0)?.host ?? $0 })
+            let site = hosts.first ?? whereFroms.first ?? ""
+            if site.isEmpty { continue }
+            groups[site, default: ([], 0)].hosts.formUnion(hosts)
+            groups[site]!.count += 1
+        }
+        return groups
+            .map { (site: $0.key, hosts: $0.value.hosts, count: $0.value.count) }
+            .sorted { $0.count > $1.count }
+    }
+}
+
+/// The desk's title band.
+/// Evidence: DashHeader<EmptyView> generic (an optional leading slot).
+// DashHeader lives in CommandBar.swift (file-pool evidence: Tidy/CommandBar owns Tidy.DashHeader)
+
+/// The three column bodies of the desk (lately / what came in / where from),
+/// kept as functions so DashColumns' leading/trailing slots type-check fast.
+/// Column strings: "Lately", "What came in", "Where they came from" +
+/// empty states ("When File Florist sorts files, each day appears here.",
+/// "Nothing yet this week.", "Downloads say which site they came from; they'll be listed here.").
+func latelyColumn(recent: [(key: Date, value: [HistoryEntry])]) -> some View {
+    StudioCard(radius: 14, highlighted: false) {
+        VStack(alignment: .leading, spacing: 10) {
+            CardTitle(title: "Lately", note: nil)
+            if recent.isEmpty {
+                Text("When File Florist sorts files, each day appears here.")
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                ForEach(recent.prefix(5), id: \.key) { day in
+                    HStack {
+                        Text(day.key, format: .dateTime.month().day())
+                            .font(.system(size: 11.5, design: .serif))
+                            .foregroundStyle(Studio.muted)
+                        Spacer()
+                        Text("\(day.value.count)")
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private func cameInColumn(kinds: [(kind: FileCategory, count: Int)]) -> some View {
+    StudioCard(radius: 14, highlighted: false) {
+        VStack(alignment: .leading, spacing: 10) {
+            CardTitle(title: "What came in", note: nil)
+            if kinds.isEmpty {
+                Text("Nothing yet this week.")
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                ForEach(kinds.prefix(6), id: \.kind) { entry in
+                    HStack {
+                        Text(entry.kind.label)
+                            .font(.system(size: 11.5, design: .serif))
+                            .foregroundStyle(Studio.muted)
+                        Spacer()
+                        Text("\(entry.count)")
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private func whereFromColumn(origins: [(site: String, hosts: Set<String>, count: Int)]) -> some View {
+    StudioCard(radius: 14, highlighted: false) {
+        VStack(alignment: .leading, spacing: 10) {
+            CardTitle(title: "Where they came from", note: nil)
+            if origins.isEmpty {
+                Text("Downloads say which site they came from; they'll be listed here.")
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                ForEach(origins.prefix(6), id: \.site) { origin in
+                    HStack {
+                        Text(origin.site)
+                            .font(.system(size: 11.5, design: .serif))
+                            .foregroundStyle(Studio.muted)
+                        Spacer()
+                        Text("\(origin.count)")
+                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The three columns of the desk: lately, what came in, where from.
+/// Evidence: DashColumns<_ConditionalContent<(recent, kinds, origins)>> —
+/// each column optional (empty states have their own strings).
+struct DashColumns<Leading: View, Trailing: View>: View {
+    let wide: Bool
+    let trailingWidth: CGFloat
+    let leading: Leading
+    let trailing: Trailing
+
+    init(wide: Bool, trailingWidth: CGFloat,
+         @ViewBuilder leading: () -> Leading,
+         @ViewBuilder trailing: () -> Trailing) {
+        self.wide = wide
+        self.trailingWidth = trailingWidth
+        self.leading = leading()
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        if wide {
+            HStack(alignment: .top, spacing: 14) {
+                leading
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                trailing
+                    .frame(width: trailingWidth, alignment: .leading)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                leading
+                trailing
+            }
+        }
+    }
+}
+
+/// The week's shape (placeholder until the Digest type is decoded).
+/// The week's digest: what was sorted, how that compares with the week
+/// before, and what kind led.
+/// Evidence: Tidy.Digest.init(history: [TidyCore.HistoryEntry], days: Int,
+/// now: Date) -> Tidy.Digest (0x10020bef4; the init maps + groups entries
+/// by FileCategory into (kind, count) tuples and sorts them —
+/// stableSortImpl specializations) and Tidy.Digest.sentence.getter : String
+/// (0x10020d56c — composes the localized sentence via String.localized).
+/// Sentence strings (de 340–344): "%lld files sorted this week" /
+/// "%lld more than the week before" / "%lld fewer than the week before" /
+/// "Busiest: %@, %lld files" / "Nothing sorted this week yet. New files
+/// will show up here as File Florist sorts them.".
+struct Digest: Equatable {
+    var history: [TidyCore.HistoryEntry] = []
+    var days: Int = 7
+    var now: Date = .now
+
+    init(history: [TidyCore.HistoryEntry], days: Int, now: Date) {
+        self.history = history
+        self.days = days
+        self.now = now
+    }
+
+    init() { }
+
+    /// The entries inside the digest's window.
+    var window: [TidyCore.HistoryEntry] {
+        let start = Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now
+        return history.filter { $0.date > start }
+    }
+
+    /// The kinds the window sorted, most first.
+    /// Evidence: the init's Dictionary(grouping: FileCategory) →
+    /// (kind, count) tuples, .sorted(by:) — the same tuples the kinds
+    /// column's ForEach takes.
+    var kinds: [(kind: FileCategory, count: Int)] {
+        var counts: [FileCategory: Int] = [:]
+        for entry in window {
+            if let kind = entry.category {
+                counts[kind, default: 0] += 1
+            }
+        }
+        return counts
+            .map { (kind: $0.key, count: $0.value) }
+            .sorted { $0.count > $1.count }
+    }
+
+    /// The one line the hero shows under the figures.
+    /// Evidence: sentence.getter : String — localized composition.
+    var sentence: String {
+        let sorted = window.count
+        if sorted == 0 {
+            return "Nothing sorted this week yet. New files will show up here as File Florist sorts them.".localized
+        }
+        var line = "\(sorted) files sorted this week".localized
+        if let top = kinds.first {
+            line += ". " + ("Busiest: %@, %lld files".localized
+                             .replacingOccurrences(of: "%@", with: top.kind.label)
+                             .replacingOccurrences(of: "%lld", with: "\(top.count)"))
+        }
+        return line
+    }
+}
+
+/// One watched folder's summary.
+struct WatchedFolderCard: View {
+    @Environment(AppModel.self) private var _model
+    let folder: URL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "folder")
+                    .foregroundStyle(Studio.serif)
+                Text(folder.lastPathComponent)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Spacer()
+                Text(_model.state(for: folder).pending.count, format: .number)
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            }
+            NudgeRow(nudges: _model.nudges(rules: []))
+        }
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+    }
+}
+
+/// The little suggestions under a folder.
+struct NudgeRow: View {
+    let nudges: [Nudge]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(nudges) { nudge in
+                HStack(spacing: 8) {
+                    Image(systemName: nudge.symbol)
+                        .foregroundStyle(Studio.serif)
+                    Text(nudge.title)
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                }
+            }
+        }
+    }
+}
+
+/// What the shop knows about the permissions it needs.
+/// Evidence: value type with nested Answer (.some = "some folders allowed").
+struct MacPermissions: Equatable {
+    var folders: Answer = .none
+    var notifications: Bool = false
+    var calendar: Bool = false
+
+    enum Answer: Equatable {
+        case none
+        case some
+        case all
+    }
+}
+
+/// The welcome's permissions page.
+/// Evidence (closure #1 of PermissionsPage.body.getter, hash D10FBF4EC236157AA3E43F557267C36B):
+/// VStack<(VStack<(CapsLabel, MixedTitle, fixedSize)>,
+///         VStack<(PermissionRow ×4)>,
+///         VStack<(CapsLabel, PermissionRow)>)>
+/// — four rows in the first group (folders, notifications, Finder rename,
+/// calendar/contacts), then a second headed group (Apple Intelligence).
+/// PermissionRow fields (reflection): symbol, title, detail, answer: Answer,
+/// note: String?, steps: [String]?, busy: String, allowed: String, ask: String,
+/// onAsk: () -> () — a richer row than the old stub (states beyond allowed).
+/// Strings: "macOS keeps these private until you say so. Allow what you'd
+/// like; any of it can be changed later in System Settings."; folders detail
+/// "%@, so File Florist can read the loose files there and sort them. macOS
+/// asks once for each."; calendar "Not allowed. You can change that in System
+/// Settings." (opens x-apple.systempreferences:com.apple.preference.security?
+/// Privacy_Calendars); Finder "Right-click files in Finder and choose Rename
+/// with File Florist. Files it sorted wear a small blossom."
+/// (cursorarrow.click.2, "Under Extensions, click ⓘ beside File Florist.");
+/// notifications "A short note when new files are sorted as they arrive, with
+/// what each one became."; Apple Intelligence rows: on "Press Turn On…, and
+/// System Settings opens Apple Intelligence & Siri." / "Switch on Apple
+/// Intelligence. Its model then downloads: that takes a while, and needs
+/// several gigabytes free." / "No switch? Set your Mac and Siri to the same
+/// language, one Apple Intelligence supports." / "Its model is downloading.
+/// The tick appears once it's ready." / "Apple Intelligence isn't available
+/// right now. File Florist uses its own rules until it is." / "This Mac can't
+/// run Apple Intelligence. File Florist names your files with its own rules
+/// instead."
+struct PermissionsPage: View {
+    @Binding var access: MacPermissions
+    @Environment(AppModel.self) private var _model
+
+    var body: some View {
+        // Evidence (session 22, stage-05 VLM + pixel pass): the post-hello
+        // pages are LEFT-ALIGNED — counter, mixed title and intro all start
+        // at window x≈210 — and the permission cards span ≈x 200-820 (620pt).
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 10) {
+                // Evidence (session 22, st-05 VLM + pixel pass): the page header
+                // carries the step counter "1 OF 3" (localized keys "1 of 3"…
+                // "3 of 3"; CapsLabel uppercases) above the mixed title
+                // "A few permissions" — not the old "A FEW KEYS, FIRST" eyebrow.
+                CapsLabel(text: "1 of 3", color: Studio.muted)
+                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 24,
+                           localizesAccent: true, translated: true)
+                Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 560, alignment: .leading)
+            }
+            VStack(spacing: 10) {
+                PermissionRow(symbol: "folder",
+                              title: "Your folders",
+                              // The %@ placeholder resolves to the three default
+                              // folders — "Downloads, Desktop, and Documents"
+                              // (stage-05 screenshot; the literal %@ was a bug).
+                              detail: "\(macNames) so File Florist can read the loose files there and sort them. macOS asks once for each.",
+                              answer: access.folders,
+                              note: nil, steps: nil,
+                              busy: "Asking…",
+                              allowed: "Allowed", ask: "Allow…") {
+                    askFolders { answer in
+                        access.folders = answer
+                    }
+                }
+                PermissionRow(symbol: "bell",
+                              title: "Notifications",
+                              detail: "A short note when new files are sorted as they arrive, with what each one became.",
+                              answer: access.notifications ? .all : .none,
+                              note: nil, steps: nil,
+                              busy: "Asking…",
+                              allowed: "Allowed", ask: "Allow…") {
+                    askNotifications { granted in
+                        access.notifications = granted
+                    }
+                }
+                PermissionRow(symbol: "cursorarrow.click.2",
+                              title: "Rename in Finder",
+                              detail: "Right-click files in Finder and choose Rename with File Florist. Files it sorted wear a small blossom.",
+                              answer: .none,
+                              note: nil, steps: nil,
+                              busy: "Opening…",
+                              allowed: "On", ask: "Turn On…") {
+                }
+                PermissionRow(symbol: "apple.intelligence",
+                              title: "Apple Intelligence",
+                              // Stage-05 VLM: three description lines, then the
+                              // bold gold warning as its own line — the note
+                              // field carries the warning (string key in ja table).
+                              detail: "It names files with what they say, and the reading stays on this Mac.",
+                              answer: .none,
+                              note: "This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.",
+                              steps: nil,
+                              busy: "Opening…",
+                              allowed: "On", ask: "Not on this Mac") {
+                }
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                CapsLabel(text: "If you like", color: Studio.muted)
+                PermissionRow(symbol: "calendar",
+                              title: "Calendar and Contacts",
+                              detail: "Names photos after the day, like “Sam & Aisha’s wedding” or a birthday. Read on this Mac while sorting, never kept.",
+                              answer: access.calendar ? .all : .none,
+                              note: nil, steps: nil,
+                              busy: "Asking…",
+                              allowed: "Allowed", ask: "Allow…") {
+                    askCalendar { granted in
+                        access.calendar = granted
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: 620, alignment: .leading)
+    }
+
+    /// The folder names the first card interpolates: the three defaults.
+    private var macNames: String {
+        "Downloads, Desktop, and Documents,"
+    }
+}
+
+/// One permission's row on the page.
+/// Evidence fields: symbol, title, detail, answer, note: String?, steps:
+/// [String]?, busy: String, allowed: String, ask: String, onAsk: () -> ().
+struct PermissionRow: View {
+    let symbol: String
+    let title: String
+    let detail: String
+    let answer: MacPermissions.Answer
+    let note: String?
+    let steps: [String]?
+    let busy: String
+    let allowed: String
+    let ask: String
+    let onAsk: @MainActor () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Studio.serif)
+                .frame(width: 26, height: 26, alignment: .center)
+                .background(Circle().fill(Studio.accent.opacity(0.22)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 12.5 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Text(detail)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note {
+                    Text(note)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Studio.accent)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(steps ?? [], id: \.self) { step in
+                    Text(step)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Studio.muted)
+                }
+            }
+            Spacer()
+            trailing
+        }
+        .padding(14)
+        .frame(maxWidth: 620)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+    }
+
+    /// The row's right-hand state. Evidence: the trailing getter's closures
+    /// (0x1002241c8 = TupleView<(DottedRing, Text)> for the busy state,
+    /// 0x1002244e4 = foregroundStyle+Text for the allowed states); the
+    /// ask Button lives in the body's `.none` branch (switch w8: cmp #2 / #1 / cbz).
+    @ViewBuilder
+    private var trailing: some View {
+        switch answer {
+        case .all:
+            Text(allowed)
+                .font(.system(size: 11))
+                .foregroundStyle(Studio.done)
+        case .some:
+            Text(allowed)
+                .font(.system(size: 11))
+                .foregroundStyle(Studio.done)
+        case .none:
+            Button(ask, action: onAsk)
+                .buttonStyle(PillButtonStyle())
+        }
+    }
+}
+
+struct Nudge: Equatable, Identifiable {
+    let id: String
+    let kind: Kind
+    let symbol: String
+    let title: String
+    let detail: String
+    let action: String
+    let urgent: Bool
+    init(id: String, kind: Kind, symbol: String, title: String, detail: String, action: String, urgent: Bool) {
+        self.id = id
+        self.kind = kind
+        self.symbol = symbol
+        self.title = title
+        self.detail = detail
+        self.action = action
+        self.urgent = urgent
+    }
+
+    enum Kind: Equatable {
+        case folder
+        case reminder
+        case suggestion
+    }
+}

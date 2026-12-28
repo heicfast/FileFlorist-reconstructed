@@ -1,0 +1,11 @@
+static TidyCore.NameBuilder.fileName(for: TidyCore.FileDescription, facts: TidyCore.FileFacts, settings: TidyCore.TidySettings) -> Swift.String?
+static TidyCore.NameBuilder.dateInName(Swift.String) -> Foundation.Date?
+static TidyCore.NameBuilder.monthFormat : Foundation.Date.ISO8601FormatStyle
+static TidyCore.NameBuilder.withoutStamp(Swift.String) -> Swift.String
+static TidyCore.NameBuilder.reservedNames : Swift.Set<Swift.String>
+static TidyCore.NameBuilder.stamp(in: Swift.String) -> Swift.String?
+static TidyCore.NameBuilder.isSafe(_: Swift.String, keepingExtension: Swift.String) -> Swift.Bool
+static TidyCore.NameBuilder.example(settings: TidyCore.TidySettings) -> (before: Swift.String, after: Swift.String)
+static TidyCore.NameBuilder.sanitize(Swift.String) -> Swift.String
+static TidyCore.NameBuilder.dayFormat : Foundation.Date.ISO8601FormatStyle
+static TidyCore.NameBuilder.uniqueURL(for: Foundation.URL, ignoring: Foundation.URL?) -> Foundation.URL

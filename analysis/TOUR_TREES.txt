@@ -1,0 +1,415 @@
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvg...
+
+Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvg7SwiftUI19_ConditionalContentVyAE9TupleViewVyAE0J...
+
+closure #2 () -> SwiftUI._ConditionalContent<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.transition<A where A1: SwiftUI.Transition>(A1) -> some>>.0, <<opaque return type of (extension in SwiftUI):SwiftUI.View.id<A where A1: Swift.Hashable>(A1) -> some>>.0)>, SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.transition<A where A1: SwiftUI.Transition>(A1) -> some>>.0)>>>? in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvg7SwiftUI19_ConditionalContentVyAE9TupleViewVyAE0J...
+
+closure #1 () -> SwiftUI.TupleView<(SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.transition<A where A1: SwiftUI.Transition>(A1) -> some>>.0)> in closure #2 () -> SwiftUI._ConditionalContent<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.transition<A where A1: SwiftUI.Transition>(A1) -> some>>.0, <<opaque return type of (extension in SwiftUI):SwiftUI.View.id<A where A1: Swift.Hashable>(A1) -> some>>.0)>, SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.Spacer, <<opaque return type of (extension in SwiftUI):SwiftUI.View.transition<A where A1: SwiftUI.Transition>(A1) -> some>>.0)>>>? in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgySSSg_AEtcfU5_...
+
+closure #7 (Swift.String?, Swift.String?) -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgySSSg_AEtcfU5_TA...
+
+partial apply forwarder for closure #7 (Swift.String?, Swift.String?) -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgySi_SitcfU11_...
+
+closure #13 (Swift.Int, Swift.Int) -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgySi_SitcfU11_TA...
+
+partial apply forwarder for closure #13 (Swift.Int, Swift.Int) -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgySi_SitcfU7_...
+
+closure #9 (Swift.Int, Swift.Int) -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgySi_SitcfU7_TA...
+
+partial apply forwarder for closure #9 (Swift.Int, Swift.Int) -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgySi_SitcfU7_TATm...
+
+merged partial apply forwarder for closure #9 (Swift.Int, Swift.Int) -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_...
+
+closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TA...
+
+partial apply forwarder for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TATQ0_...
+
+(1) await resume partial function for partial apply forwarder for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TATu...
+
+async function pointer to partial apply forwarder for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TQ1_...
+
+(2) await resume partial function for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TQ4_...
+
+(5) await resume partial function for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TY0_...
+
+(1) suspend resume partial function for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TY2_...
+
+(3) suspend resume partial function for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TY3_...
+
+(4) suspend resume partial function for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TY5_...
+
+(6) suspend resume partial function for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_TY6_...
+
+(7) suspend resume partial function for closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU10_Tu...
+
+async function pointer to closure #12 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU2_...
+
+closure #4 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU2_TA...
+
+partial apply forwarder for closure #4 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU2_TATQ0_...
+
+(1) await resume partial function for partial apply forwarder for closure #4 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU2_TATu...
+
+async function pointer to partial apply forwarder for closure #4 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU2_TY0_...
+
+(1) suspend resume partial function for closure #4 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU2_Tu...
+
+async function pointer to closure #4 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_...
+
+closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TA...
+
+partial apply forwarder for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TATQ0_...
+
+(1) await resume partial function for partial apply forwarder for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TATu...
+
+async function pointer to partial apply forwarder for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TQ1_...
+
+(2) await resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TQ5_...
+
+(6) await resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TY0_...
+
+(1) suspend resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TY2_...
+
+(3) suspend resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TY3_...
+
+(4) suspend resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TY4_...
+
+(5) suspend resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TY6_...
+
+(7) suspend resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TY7_...
+
+(8) suspend resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_TY8_...
+
+(9) suspend resume partial function for closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_Tu...
+
+async function pointer to closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_yyXEfU_...
+
+closure #1 () -> () in closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU3_yyXEfU_TA...
+
+partial apply forwarder for closure #1 () -> () in closure #5 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_...
+
+closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TA...
+
+partial apply forwarder for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TATQ0_...
+
+(1) await resume partial function for partial apply forwarder for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TATu...
+
+async function pointer to partial apply forwarder for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TQ1_...
+
+(2) await resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TQ5_...
+
+(6) await resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TY0_...
+
+(1) suspend resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TY2_...
+
+(3) suspend resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TY3_...
+
+(4) suspend resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TY4_...
+
+(5) suspend resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TY6_...
+
+(7) suspend resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TY7_...
+
+(8) suspend resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_TY8_...
+
+(9) suspend resume partial function for closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyyYacfU4_Tu...
+
+async function pointer to closure #6 () async -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU1_...
+
+closure #3 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU1_TA...
+
+partial apply forwarder for closure #3 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU1_TATm...
+
+merged partial apply forwarder for closure #3 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU6_...
+
+closure #8 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU6_TA...
+
+partial apply forwarder for closure #8 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU8_...
+
+closure #10 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU8_TA...
+
+partial apply forwarder for closure #10 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_...
+
+closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_TA...
+
+partial apply forwarder for closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_...
+
+closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TA...
+
+partial apply forwarder for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TATQ0_...
+
+(1) await resume partial function for partial apply forwarder for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TATu...
+
+async function pointer to partial apply forwarder for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TQ1_...
+
+(2) await resume partial function for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TQ3_...
+
+(4) await resume partial function for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TY0_...
+
+(1) suspend resume partial function for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TY2_...
+
+(3) suspend resume partial function for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TY4_...
+
+(5) suspend resume partial function for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_TY5_...
+
+(6) suspend resume partial function for closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy11TourOverlayV4bodyQrvgyycfU9_yyYacfU_Tu...
+
+async function pointer to closure #1 () async -> () in closure #11 () -> () in Tidy.TourOverlay.body.getter : some
+
+====================================================================================================
+_$s4Tidy8TourCardV4bodyQrvg7SwiftUI9TupleViewVyAE6HStackVyAGyAE0H0PAEE5frame5wid...
+
+closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)>>, SwiftUI.Text, <<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0)?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0)?, SwiftUI._ConditionalContent<<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, <<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0>?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.animation<A where A1: Swift.Equatable>(_: SwiftUI.Animation?, value: A1) -> some>>.0)?, <<opaque return type of Tidy.TourCard.(buttons in _694D6D671FE6E76256F8DF23ECE9BD3B) : some>>.0)> in Tidy.TourCard.body.getter : some
+
+====================================================================================================
+_$s4Tidy8TourCardV4bodyQrvg7SwiftUI9TupleViewVyAE6HStackVyAGyAE0H0PAEE5frame5wid...
+
+closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)>>, SwiftUI.Text, <<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0)?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0)?, SwiftUI._ConditionalContent<<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, <<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0>?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.animation<A where A1: Swift.Equatable>(_: SwiftUI.Animation?, value: A1) -> some>>.0)?, <<opaque return type of Tidy.TourCard.(buttons in _694D6D671FE6E76256F8DF23ECE9BD3B) : some>>.0)> in Tidy.TourCard.body.getter : some
+
+====================================================================================================
+_$s4Tidy8TourCardV4bodyQrvg7SwiftUI9TupleViewVyAE6HStackVyAGyAE0H0PAEE5frame5wid...
+
+partial apply forwarder for closure #1 @Swift.MainActor () -> () in closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)>>, SwiftUI.Text, <<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0)?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0)?, SwiftUI._ConditionalContent<<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, <<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0>?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.animation<A where A1: Swift.Equatable>(_: SwiftUI.Animation?, value: A1) -> some>>.0)?, <<opaque return type of Tidy.TourCard.(buttons in _694D6D671FE6E76256F8DF23ECE9BD3B) : some>>.0)> in Tidy.TourCard.body.getter : some
+
+====================================================================================================
+_$s4Tidy8TourCardV4bodyQrvg7SwiftUI9TupleViewVyAE6HStackVyAGyAE0H0PAEE5frame5wid...
+
+merged closure #1 @Swift.MainActor () -> () in closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)>>, SwiftUI.Text, <<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0)?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0)?, SwiftUI._ConditionalContent<<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, <<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0>?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.animation<A where A1: Swift.Equatable>(_: SwiftUI.Animation?, value: A1) -> some>>.0)?, <<opaque return type of Tidy.TourCard.(buttons in _694D6D671FE6E76256F8DF23ECE9BD3B) : some>>.0)> in Tidy.TourCard.body.getter : some
+
+====================================================================================================
+_$s4Tidy8TourCardV4bodyQrvg7SwiftUI9TupleViewVyAE6HStackVyAGyAE0H0PAEE5frame5wid...
+
+closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0, SwiftUI.Text)> in closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI.View.frame(width: CoreGraphics.CGFloat?, height: CoreGraphics.CGFloat?, alignment: SwiftUI.Alignment) -> some>>.0, Tidy.CapsLabel, SwiftUI.Spacer, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.foregroundStyle<A where A1: SwiftUI.ShapeStyle>(A1) -> some>>.0)?)>>, SwiftUI.Text, <<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0)?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0)?, SwiftUI._ConditionalContent<<<opaque return type of (extension in SwiftUI):SwiftUI.View.fixedSize(horizontal: Swift.Bool, vertical: Swift.Bool) -> some>>.0, <<opaque return type of (extension in SwiftUI):SwiftUI.View.padding(SwiftUI.Edge.Set, CoreGraphics.CGFloat?) -> some>>.0>?, (<<opaque return type of (extension in SwiftUI):SwiftUI.View.animation<A where A1: Swift.Equatable>(_: SwiftUI.Animation?, value: A1) -> some>>.0)?, <<opaque return type of Tidy.TourCard.(buttons in _694D6D671FE6E76256F8DF23ECE9BD3B) : some>>.0)> in Tidy.TourCard.body.getter : some
+

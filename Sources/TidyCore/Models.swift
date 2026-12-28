@@ -1,0 +1,489 @@
+import Foundation
+import AVFoundation
+import CoreGraphics
+import FoundationModels
+import PDFKit
+import UniformTypeIdentifiers
+import Vision
+
+// TidyCore/AppleIntelligence.swift — the on-device model: is it there, and what it's asked
+// TidyCore/Codes.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd descriptors + demangled symbols
+// TidyCore/ContentReader.swift — reading what a file says inside: words, pictures, pages
+// TidyCore/Language.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// TidyCore/Mini.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// TidyCore/Models.swift — data structures reconstructed from field metadata
+// TidyCore/Profile.swift — reconstructed from binary reflection metadata
+// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+
+/// Why File Florist decided something: the kind of reason, and the line it adds.
+public struct Reason: Codable, Hashable, Sendable {
+    public let kind: Kind
+    public let text: String
+
+    public init(kind: Kind, text: String) {
+        self.kind = kind
+        self.text = text
+    }
+
+    /// The kinds of reasons: what was read, shown, heard, or taught.
+    public enum Kind: String, Codable, Hashable, Sendable {
+        case heard
+        case seen
+        case read
+        case from
+        case record
+        case learned
+    }
+}
+
+// MonthUnit: fields from field metadata
+enum AIKind {
+    case invoice
+    case receipt
+    case bankStatement
+    case taxDocument
+    case contract
+    case idDocument
+    case ticket
+    case resume
+    case studyMaterial
+    case otherDocument
+}
+
+struct AIDocument {
+    @Guide(description: "What the document is for, one short phrase")
+    let purpose: String
+    @Guide(description: "The kind of document it is")
+    let kind: AIKind
+    @Guide(description: "A clear name for it, title case, no date or extension")
+    let title: String
+    @Guide(description: "The date written in it, like 12 March 2026; empty if there is none")
+    let date: String
+    @Guide(description: "The amount it is for, like €12.40; empty if there is none")
+    let amount: String
+}
+
+struct AIVerdict {
+    @Guide(description: "What the document is for, one short phrase")
+    let purpose: String
+    @Guide(description: "The kind of document it is")
+    let kind: AIKind
+}
+
+enum AIPictureKind {
+    case photo
+    case graphic
+    case invoice
+    case receipt
+    case ticket
+    case idDocument
+    case otherDocument
+}
+
+enum AITheme {
+    case people
+    case food
+    case travel
+    case nature
+    case animals
+    case style
+    case spaces
+    case sport
+    case music
+    case work
+    case text
+    case none
+}
+
+struct AIPictureDetail {
+    @Guide(description: "The one thing the picture is of, a short phrase")
+    let subject: String
+}
+
+enum AIVideoKind {
+    case camera
+    case screenRecording
+    case meeting
+    case social
+    case music
+    case film
+    case tutorial
+    case gameplay
+    case other
+}
+
+/// The kinds of files File Florist sorts. Case names and order match the binary's
+/// field metadata; raw values reverse-engineered from classifier strings.
+public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
+    case invoice
+    case receipt
+    case bankStatement = "bank-statement"
+    case taxDocument = "tax"
+    case contract
+    case idDocument = "id"
+    case ticket
+    case resume
+    case studyMaterial = "study"
+    case document
+    case screenshot
+    case photo
+    case graphic
+    case spreadsheet
+    case presentation
+    case ebook
+    case installer
+    case archive
+    case audio
+    case video
+    case code
+    case other
+
+    public var label: String { rawValue }
+    public var plural: String {
+        switch self {
+        case .invoice: "Invoices"
+        case .receipt: "Receipts"
+        case .bankStatement: "Bank statements"
+        case .taxDocument: "Tax documents"
+        case .contract: "Contracts"
+        case .idDocument: "ID documents"
+        case .ticket: "Tickets and bookings"
+        case .resume: "Résumés"
+        case .studyMaterial: "Study material"
+        case .document: "Documents"
+        case .screenshot: "Screenshots"
+        case .photo: "Photos"
+        case .graphic: "Graphics"
+        case .spreadsheet: "Spreadsheets"
+        case .presentation: "Presentations"
+        case .ebook: "Books"
+        case .installer: "Installers"
+        case .archive: "Archives"
+        case .audio: "Audio"
+        case .video: "Videos"
+        case .code: "Code"
+        case .other: "Other"
+        }
+    }
+
+    /// Categories that carry an amount (invoices, receipts, statements, taxes).
+    public var carriesAmount: Bool {
+        switch self {
+        case .invoice, .receipt, .bankStatement, .taxDocument: true
+        default: false
+        }
+    }
+
+    /// Photos and videos are dated by creation, not by printed dates.
+    public var datedByCreation: Bool {
+        switch self {
+        case .photo, .video, .screenshot: true
+        default: false
+        }
+    }
+
+    /// The folder this category sorts into (nil keeps the loose top level).
+    public var folderName: String? {
+        switch self {
+        case .invoice, .receipt, .bankStatement, .taxDocument: "Finance"
+        case .contract, .document, .ebook, .studyMaterial: "Documents"
+        case .screenshot: "Screenshots"
+        case .photo, .graphic: "Images"
+        case .video: "Video"
+        case .installer: "Installers"
+        case .archive: "Archives"
+        case .audio: "Audio"
+        case .code: "Code"
+        default: nil
+        }
+    }
+}
+
+/// Everything a file's own facts say: name, extension, size, dates, origins.
+public struct FileFacts: Sendable {
+    public var url: URL
+    public var name: String
+    public var baseName: String
+    public var fileExtension: String
+    public var type: String
+    public var size: Int
+    public var created: Date
+    public var modified: Date
+    public var origins: [String]
+    public var isScreenshot: Bool
+
+    public init(url: URL, name: String, baseName: String, fileExtension: String,
+                type: String, size: Int, created: Date, modified: Date,
+                origins: [String], isScreenshot: Bool) {
+        self.url = url
+        self.name = name
+        self.baseName = baseName
+        self.fileExtension = fileExtension
+        self.type = type
+        self.size = size
+        self.created = created
+        self.modified = modified
+        self.origins = origins
+        self.isScreenshot = isScreenshot
+    }
+}
+
+extension FileContent {
+    /// The words one Vision reading found, joined for the text field.
+    var said: String {
+        spoken.map(\.text).joined(separator: " ")
+    }
+}
+
+/// What a recording sounds like: speech, music, quiet, and other named sounds.
+public struct Soundscape: Codable, Hashable, Sendable {
+    public var speech: Double
+    public var music: Double
+    public var quiet: Double
+    public var others: [String]
+
+    public init(speech: Double = 0, music: Double = 0, quiet: Double = 0, others: [String] = []) {
+        self.speech = speech
+        self.music = music
+        self.quiet = quiet
+        self.others = others
+    }
+}
+
+/// What File Florist could read from inside a file.
+public struct FileContent: Codable, Sendable {
+    public var text: String = ""
+    public var documentTitle: String?
+    public var imageLabels: [String] = []
+    public var imageHints: [String] = []
+    public var pageCount: Int?
+    public var duration: Double?
+    public var pictureSize: CGSize?
+    public var faceCount: Int = 0
+    public var largestFace: Double = 0
+    public var taken: Date?
+    public var latitude: Double?
+    public var longitude: Double?
+    public var scanned: Bool = false
+    public var headings: [String] = []
+    public var sender: String?
+    public var locked: Bool?
+    public var paper: Bool?
+    public var pageKind: String?
+    public var pageKindProbability: Double?
+    public var codes: [PrintedCode]?
+    public var wordsMissed: Bool = false
+    public var speechUnclear: Bool?
+    public var unopenable: Bool?
+    public var spoken: [SpokenPiece] = []
+    public var heard: Bool = false
+    public var heardAll: Bool = false
+    public var sounds: Soundscape?
+    public var goodFrames: [Double] = []
+    public var stillness: Double = 0
+    public var chapters: [String] = []
+    public var subtitles: String = ""
+    public var note: String?
+    public var artist: String?
+    public var camera: String?
+    public var software: String?
+    public init() { }
+}
+
+public struct Proposal: Sendable, Identifiable {
+    public let original: URL
+    public var newName: String
+    public var destinationFolder: URL?
+    public var category: FileCategory
+    public var summary: String
+    public var source: Proposal.Source
+    public var sure: Bool
+    public var why: [Reason]
+    public var doubts: [String]
+    public var sharpens: Bool
+    public var videoKind: VideoKind?
+    public var amount: String?
+    public var rule: String?
+    public var moment: Moment?
+    public var occasion: String?
+
+    public var id: URL { original }
+
+    public enum Source: String, Equatable, Sendable {
+        case appleIntelligence
+        case basicRules
+        case unchanged
+    }
+
+    public init(original: URL, newName: String, destinationFolder: URL? = nil,
+                category: FileCategory, summary: String = "", source: Proposal.Source = .basicRules,
+                sure: Bool = false, why: [Reason] = [], doubts: [String] = [],
+                sharpens: Bool = false, videoKind: VideoKind? = nil, amount: String? = nil,
+                rule: String? = nil, moment: Moment? = nil, occasion: String? = nil) {
+        self.original = original
+        self.newName = newName
+        self.destinationFolder = destinationFolder
+        self.category = category
+        self.summary = summary
+        self.source = source
+        self.sure = sure
+        self.why = why
+        self.doubts = doubts
+        self.sharpens = sharpens
+        self.videoKind = videoKind
+        self.amount = amount
+        self.rule = rule
+        self.moment = moment
+        self.occasion = occasion
+    }
+}
+
+// TidySettings: fields from field metadata
+public struct TidySettings: Equatable, Sendable {
+    public var renameFiles: Bool
+    public var tagsFiles: Bool
+    public var notesForSpotlight: Bool
+    public var folderNames: [String: String]
+    public var unsortedFolders: Set<String>
+    public var rules: [Rule]
+    public var gathersEvents: Bool
+    public var coversEvents: Bool
+    public var namesFromCalendar: Bool
+    public var dateStyle: DateStyle
+    public var datePosition: DatePosition
+    public var separator: Separator
+    public var includeAmount: Bool
+    public var sortIntoFolders: Bool
+    public var onlyUnclearNames: Bool
+    public var useAppleIntelligence: Bool
+    public var automatic: Bool
+    public var timing: Timing
+    public var sortByTheme: Bool
+    public var gatherDuplicates: Bool
+
+    public init(renameFiles: Bool = true, tagsFiles: Bool = true, notesForSpotlight: Bool = true,
+                folderNames: [String: String] = [:], unsortedFolders: Set<String> = [],
+                rules: [Rule] = [], gathersEvents: Bool = true, coversEvents: Bool = true,
+                namesFromCalendar: Bool = true, dateStyle: DateStyle = .day,
+                datePosition: DatePosition = .start, separator: Separator = .space,
+                includeAmount: Bool = true, sortIntoFolders: Bool = true,
+                onlyUnclearNames: Bool = false, useAppleIntelligence: Bool = true,
+                automatic: Bool = false, timing: Timing = .arrival, sortByTheme: Bool = true,
+                gatherDuplicates: Bool = true) {
+        self.renameFiles = renameFiles
+        self.tagsFiles = tagsFiles
+        self.notesForSpotlight = notesForSpotlight
+        self.folderNames = folderNames
+        self.unsortedFolders = unsortedFolders
+        self.rules = rules
+        self.gathersEvents = gathersEvents
+        self.coversEvents = coversEvents
+        self.namesFromCalendar = namesFromCalendar
+        self.dateStyle = dateStyle
+        self.datePosition = datePosition
+        self.separator = separator
+        self.includeAmount = includeAmount
+        self.sortIntoFolders = sortIntoFolders
+        self.onlyUnclearNames = onlyUnclearNames
+        self.useAppleIntelligence = useAppleIntelligence
+        self.automatic = automatic
+        self.timing = timing
+        self.sortByTheme = sortByTheme
+        self.gatherDuplicates = gatherDuplicates
+    }
+
+    public enum Timing: String, Codable, CaseIterable, Sendable {
+        case arrival, hourly, evening
+    }
+
+    public enum DateStyle: String, Codable, CaseIterable, Sendable {
+        case day, month, none
+    }
+
+    public enum DatePosition: String, Codable, CaseIterable, Sendable {
+        case start, end
+    }
+
+    public enum Separator: String, Codable, CaseIterable, Sendable {
+        case space, dash, underscore
+    }
+
+    /// The folder name you gave this kind, if you gave one.
+    public func folderName(for category: FileCategory) -> String? {
+        folderNames[category.rawValue]
+    }
+}
+
+
+
+/// What can go wrong while sorting.
+public enum TidyError: Error, Equatable, LocalizedError, Sendable {
+    case missing(URL)
+    case timedOut
+
+    public var errorDescription: String? {
+        switch self {
+        case .missing: "The file wasn't where File Florist left it."
+        case .timedOut: "File Florist ran out of time waiting for Apple Intelligence."
+        }
+    }
+}
+
+/// What a batch's put-back had to say about the files that fought back.
+/// Evidence: enum in TidyCore/Models.o — statics list([String]) -> String,
+/// summary(missing: [URL], failed: [(file: URL, error: Error)]) -> String?,
+/// notSorted([(file: URL, error: Error)]) -> String?. The message formats are
+/// the localized "%lld files couldn't be put back: %@. The first said: %@"
+/// and "%lld files couldn't be sorted: %@. The first said: %@".
+public enum UndoReport {
+
+    /// A joined list of names, for when only names were asked for.
+    public static func list(_ names: [String]) -> String {
+        names.joined(separator: ", ")
+    }
+
+    /// What to say after a put-back: nil when everything went quietly.
+    public static func summary(missing: [URL], failed: [(file: URL, error: Error)]) -> String? {
+        let trouble = missing + failed.map(\.file)
+        guard !trouble.isEmpty else { return nil }
+        let first = failed.first.map { "\($0.file.lastPathComponent): \($0.error.localizedDescription)" }
+            ?? missing.first?.lastPathComponent ?? ""
+        return String(format: "%lld files couldn't be put back: %@. The first said: %@",
+                      trouble.count, trouble.map(\.lastPathComponent).joined(separator: ", "), first)
+    }
+
+    /// What to say when a sort left files behind.
+    public static func notSorted(_ failed: [(file: URL, error: Error)]) -> String? {
+        guard !failed.isEmpty else { return nil }
+        let first = "\(failed[0].file.lastPathComponent): \(failed[0].error.localizedDescription)"
+        return String(format: "%lld files couldn't be sorted: %@. The first said: %@",
+                      failed.count, failed.map { $0.file.lastPathComponent }.joined(separator: ", "), first)
+    }
+}
+
+public struct FileDescription: Equatable, Sendable {
+    public var title: String
+    public var date: Date?
+    public var amount: String?
+    public var category: FileCategory
+    public var summary: String
+    public var undated: Bool
+    public var settled: Bool
+    public var theme: Theme?
+
+    public init(title: String, date: Date? = nil, amount: String? = nil,
+                category: FileCategory, summary: String = "", undated: Bool = false,
+                settled: Bool = false, theme: Theme? = nil) {
+        self.title = title
+        self.date = date
+        self.amount = amount
+        self.category = category
+        self.summary = summary
+        self.undated = undated
+        self.settled = settled
+        self.theme = theme
+    }
+}

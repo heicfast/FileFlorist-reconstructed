@@ -1,0 +1,6 @@
+static TidyCore.PictureWords.broad : Swift.Set<Swift.String>
+static TidyCore.PictureWords.hints([Swift.String]) -> [Swift.String]
+static TidyCore.PictureWords.vague : Swift.Set<Swift.String>
+static TidyCore.PictureWords.isList(Swift.String) -> Swift.Bool
+static TidyCore.PictureWords.subject([Swift.String]) -> Swift.String?
+static TidyCore.PictureWords.specific([Swift.String]) -> [Swift.String]

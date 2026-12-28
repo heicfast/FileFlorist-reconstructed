@@ -1,0 +1,1458 @@
+# FileFlorist Reconstruction — Session Archive
+
+## Session 1 (prompt: full mission briefing)
+**Objective**: byte-for-byte reconstruction of File Florist (macOS) from build artifact.
+**Done**: Phase 1-3 recon — DMG dissected, Info.plist parsed (bundle com.fileflorist.app v1.0.0),
+SwiftPM build paths recovered (package "Tidy", 6 targets), 83,105 Swift symbols demangled
+(Swift 6.0.3 toolchain downloaded), 499 type context descriptors parsed, 2017 fields,
+755 UI strings, 158 source filenames, enum rawValues from __cstring.
+**Output**: 5 TidyCore files + Package.swift (parse-validated), analysis-evidence/, progress.md.
+
+## Session 2 (prompt: continue + create/push GitHub repo with token ghp_...)
+**Done**: GitHub repo heicfast/FileFlorist-reconstructed created (private) + pushed.
+51 app enum case names recovered from fieldmd; 88 per-file writer specs built;
+10 more TidyCore files written via subagents (Lessons, Rules, Tidier, Organizer,
+HistoryDatabase, ContentReader, SpeechReader, VideoReader, ZipReader, PDFSplitter).
+**Note**: two large subagent batches exhausted step budget with evidence-reading only.
+
+## Session 3 (prompt: continue working for hours, read all prompts again, follow instructions)
+**Breakthrough — Mach-O metadata fully cracked**:
+- FieldDescriptor layout: name-rel@0, kind/fos@4, X@8, num@12, records@+16 (12B each:
+  flags, mtype-rel@4, fname-rel@8; rel computed from the FIELD's own address)
+- Mangled-type tags: 0x01 indirect (chase rel), 0x02 symbolic -> context descriptor,
+  inline mangled strings (SS=String etc.) — 399 types / 1981 fields resolved (FF_FIELDS.json)
+- 426 context descriptors mapped; member getter signatures gave exact field types
+  (HistoryEntry.id: UUID, .date: Date, .from: URL, .device: Int32? etc.)
+**Generated ALL sources deterministically**: 83 TidyCore + 38 Tidy + 4 plugin files = 125
+(+ additions), ALL parse-validated (swift-frontend -parse, 0 failures).
+**Parity**: type coverage 338/338 = 100%; enum case parity 37/43 exact; field-name
+coverage on sample types 100%. Byte-level binary parity not achievable on Linux x86_64
+host (documented limitation).
+**Pushed**: github.com/heicfast/FileFlorist-reconstructed (3 commits).
+
+## Session 4 (macOS CI + behavior evidence)
+- CI loop on GitHub Actions macos-15: 9+ real-error fix iterations (4669 errors → converging)
+- FloristBadges/FloristWidgets/FloristReader rewritten at symbol level from appex/helper binaries
+- AppIntents metadata → Intents.swift exact; CoreML categories cross-validated vs FileCategory
+- 755 UI keys + 4-language translations; icon extracted (parchment+ink 256px)
+- CI run 51344433367 queued at session end; all fixes pushed (15 commits)
+
+## Session 7 (2026-12-23 evening, ~3h) — structure parity + toolchain parity + CI to Xcode 26
+**Process fixes (critical):**
+- Found & fixed the dual-tree bug: sessions 6-6d committed to repo/Tidy/Sources while CI
+  builds root Sources/ — round5/6 fixes never reached CI. repo/ deleted; root canonical.
+- Recovered all lost analysis artifacts (sandbox was recycled): symbol dumps for all 4
+  binaries, FF_FIELDS (100% field-level resolution), FF_FIXUPS (chained-fixups decoder),
+  FF_TYPE_ORDER, API packs — ALL COMMITTED to the repo this time (analysis/ + scripts/).
+**Metadata cracking:**
+- Symbolic refs: target = (rel32 field addr) + rel; 0x02 = GOT bind (decoded chained
+  fixups: header 7×u32, imports {lib:8|weak:1|name:23}, arm64e-style entries)
+- swift-demangle needs $s prefix for bare fieldmd types; control chars corrupt batch alignment
+- Class FD pointer at +16 (new unified layout, validated on 37 classes)
+- __swift5_reflstr string pool = per-.o link order → complete type→file map
+**Structure parity achieved:** 46 Tidy + 75 TidyCore files matching the original .o lists
+exactly; every type re-filed per pool evidence; duplicates deduped; TidySettings/Proposal/
+Insight/TidyApp/WidgetFace rewritten to exact field evidence; 4 parallel agents filled the
+23 stub files (naming chain, reading chain, core misc, Tidy UI support) honoring evidence
+signatures; Package.swift → tools 6.2 + defaultIsolation(MainActor.self) per $defaultActor
+evidence; CI → macos-26 runner (Xcode 26.6, MacOSX26.5 SDK — same major SDK as original).
+**CI state at session end:** run 43 (first Xcode 26.6 build): 5291 errors (was 4729 on
+wrong tree + old SDK, but with far more real code now); fix batch A (@Guide labels,
+Proposal 15 fields, FileDescription/WhyLines moves) + batch B (agent F-1: 29 files —
+WhyLines→Reason conversions, conformance fixes, optional hygiene, garbage scrub) pushed;
+runs 45/46 queued on the fixed tree. macos-26 runner capacity is flaky (~1 in 3 runs gets
+a runner within 15 min; others cancel) — retry by pushing.
+**Parity snapshot:** file structure 100% (46/75/2/1/1 + WidgetFace); type coverage 100%
+(338/338); field-level types now exact from fieldmd; ~60% of method bodies carry real
+logic; remaining: CI green loop (runs 45+ logs), method-body fidelity, MainView.swift
+split (it absorbed restructure leftovers), translations + resources not yet in repo.
+
+## Session 9 (2026-12-24, ~1h): real CI blocker fixed + all-6-module local clean
+**Key discovery:** stale run48_errors.json (30 errors) predates fixes e1288c3/96f748d; the LAST REAL CI run failed on exactly ONE error (CGPathRef in WidgetFace.swift:207, obsoleted by macOS 26.5 SDK). FloristBadges/FloristReader already linked clean.
+**Fixes:** CGPathRef→CGPath; canSee == .ready (no .on case in Status evidence); bare-closure statements → `let _: Void = {}()` (ReaderHelper/ReadingGuard, preserving original closure shapes); WidgetKit stub `typealias Context` → `associatedtype Context = ...` (cross-module conformance); stub gaps (EXIF constants, CFData, CGImagePropertyOrientation, NSImage init, NSPredicate(value:)); URL xattr shim; Swift 6.4.4 toolchain (6.2 tarballs now 404).
+**Result:** Tidy 0e/12w, TidyCore 0/0, FloristWidgetFace 0/0, FloristWidgets 0/0, FloristBadges 0/0, FloristReader 0/0 — locally. Commits 88b7801 + f1fa00b pushed; CI run 51572710893 queued (runner scarce).
+**Next:** check run 51572710893; fix next real SDK gap from its log; resources (strings/assets/plist) + Tidy warnings next.
+
+## Session 10 (2026-12-24): 5 real error classes fixed with mangling-level proof
+**Method win:** proved `@escaping` on the original's AnswerBook.answer work param by COMPILING both variants locally and comparing mangled symbols (`t` vs `XE` markers) — the demangler never prints @escaping for async closures. Same class of proof used for @Generable enum AIRuleAction (conformance descriptor in binary), SpeechTranscriber plain inits (__allocating_init returns non-optional non-throwing), FeaturePrintObservation Codable (Vision's own conformances; zero NSKeyedArchiver symbols in the original), FinderMarks via FileInspector raw getxattr/setxattr/removexattr (GOT bindings `_getxattr/_setxattr/_removexattr`).
+**State:** all 6 modules 0 errors locally; 12 Tidy warnings are Linux-harness artifacts (macOS Foundation FileManager IS throwing). SwiftPM executableTarget warnings fixed. Commits d2fbe83 + 924a9e3 pushed. CI run 51596382446 queued.
+
+## Session 10 (Z.ai, 2026-12-24 afternoon, ~2h) — disassembly-grade error fixes + resources byte-parity + bundler
+**Fixed (evidence: call-site disasm + GOT stub resolver scripts/resolve_stubs.py):**
+FinderMarks rewritten to the original's raw-C xattr shape (own getxattr probe+read dance
+via url.path; setTagEntries empty→removexattr, else plist+setxattr; addComment short-circuits
+when a comment exists; NOT routed through FileInspector — different conversion pattern proven);
+PhotoLooks Entry print now plain Codable (Vision FeaturePrintObservation is Codable in the
+macOS 26 SDK — no NSKeyedArchiver anywhere in the original); SpeechReader confidence via
+AttributeScopes.SpeechAttributes.ConfidenceAttribute.self + await installedLocales;
+AnswerBook.answer work: @escaping.
+**Merged** the parallel session10 commits (same error classes; kept the disassembly-faithful
+variants where they differed, adopted @Generable enum AIRuleAction + non-throwing
+SpeechTranscriber inits + executableTarget packaging).
+**Resources (byte-parity, previously a listed gap):** Resources/ (Info.plist, icns, Assets.car,
+4 mlmodelc, appintents metadata, 5×Localizable.strings), DmgFurniture/ (background.tiff,
+VolumeIcon, DS_Store), Bundled/ (Sparkle.framework + appex Info.plists),
+scripts/bundle_app.sh + bundle_dmg.sh assemble the .app and DMG from SwiftPM products.
+**Local:** all 6 modules 0 errors (Tidy 12 warnings documented as Linux-only artifacts).
+**CI:** run 51598652381 queued on the merged tree (062f98f); macos-26 runner scarcity noted.
+**Next:** watch the run; if green → bundle_app.sh + parity symbol dump vs original;
+then method-body depth + MainView split; appcast.xml for updates.
+
+## Session 10 (Z.ai, continued 2 — licence + animation + WMO gate)
+**Licence flow fully reconstructed from disasm**: LicenceServer (Dodo licenses/activate|
+validate|deactivate, post ["license_key", "name": macName] with macName=sysctlbyname
+"hw.model", status→problem mapping 400/404/403/422, JSONDecoder Activation DTO),
+Edition seats 2/5 + names Pro/Family, prices from __const ($19.99/$9.99/$54.99/₹1,499/
+₹999), LicenceProblem:Error (conformance-descriptor evidence), Licence.key(signedWith:)
+Curve25519, AppModel licence bodies, LicenceField/BuyChoices/ProPane/KeyPage views.
+**Flight animation**: FlightView custom NSView + FlightDeck observable deck (launch/
+flyHome/reset/scheduleLandings) + FlightLayer representable; duplicate FlightDeck stub
+removed from Updates.swift.
+**WMO gate** (scripts/wmo_check.sh): mirrors CI's whole-module compile locally; caught
+withTimeout @escaping + init-not-initializing classes before CI (PrintedCode kind,
+ContentCache.Entry via parallel session, Licence.Edition nesting).
+**Parity adds**: prices, seats, licence server protocol, FF1- key format, trial strings,
+animation architecture. Local: all 6 modules 0 errors; TidyCore+FloristWidgetFace+new
+code WMO-clean. CI run 51604831697 queued on 64e07d7.
+
+## Session 12 (Z.ai, 2026-12-24 evening): blank screen root-caused + evidence-exact scene/palette
+**THE fix:** rebuilt app showed NO window (app-ui == desktop, 0.3% diff). Original
+scene = `Window("File Florist", id: "main")` + .windowToolbarStyle(.unified) +
+.defaultSize(1320×840), content frame(minWidth: 860, minHeight: 560) — ours had
+WindowGroup with minWidth 1040 (> 1024px CI screen). All values from
+movz/movk bit patterns in TidyApp.body.getter (0x1002eec40) + FlexFrameLayout
+init + GOT stub resolution.
+**Decoded this session:** Motion{full,quick,off}/Appearance{system,light,dark}
+env logic; Studio palette 17/17 colors (thunk table 0x1002d4344 + specialization
+constants); Color(light:dark:) NSColor dynamicProvider init; 7 Studio spring
+animations + textScale 1.0; Season.resolved month mapping + 22 southern codes;
+env key defaults (false×3, season=.spring); AppModel full field map;
+MainView = dropDestination+task+sheet+ZStack canvas (NOT NavigationSplitView).
+**Toolchain:** Apple CDN 404s x86_64 tarballs now — Debian trixie swiftlang
+6.0.3 debs (extracted to /tmp/toolchain-pkg; typecheck.sh paths updated).
+**Local:** 5/6 modules 0 errors; Tidy clean except Intents stub gaps (Linux-only).
+**CI:** dispatched on edeed5a after merging parallel session11 diagnostics.
+**Next (priority order):** (1) MainView body deep reconstruction (69 body symbols
+mapped, ZStack layers + toolbar + sheets); (2) check dispatched CI run for the
+window appearing with correct size; (3) ~70 unmapped original files (113 .o vs
+our 43 — see ffmain_symbols list); (4) licence simulation wrapper for local
+original testing; (5) website research for feature context.
+
+## Session 13 (Z.ai, 2026-12-25): blank screen actually fixed — MainView/Welcome/StudioCanvas rendered
+**Environment restored:** fresh sandbox again — repo re-cloned, capstone pip,
+libncurses.so.6 deb-extracted to /tmp/lib, Debian swiftlang 6.0.3 debs to
+/tmp/toolchain-pkg (6.4.3 needs GLIBC 2.43; 6.0.3 works). Original app
+extracted from upload DMG zip to /tmp/ff/. **Fix for typecheck.sh: cp
+libncurses to /tmp/lib root (script's own LD_LIBRARY_PATH).**
+**New tooling:** scripts/fn_strings.py + fn_annot.py (GOT-stub resolution +
+Swift small-string decode + movn/movk 64-bit float reconstruction + adrp/add
+cstrings + #line markers) and sym_range.py (fixed nlist_64 IBBHQ parse bug).
+**MainView decoded from the 3160-char _symbolic + closures U0-U25 + witness
+tables:** NavigationSplitView{Sidebar.navigationSplitViewColumnWidth} detail:
+ZStack{StudioCanvas, page.environment(\\.textSize).id(pageKey).zIndex(1)
+.transition(.opacity)}.animation.onChange(initial:true).toolbar{SettingsLink
+.help, conditional PageSwitch/TextSize ToolbarItem, conditional DottedRing
+glass-effect pill (busy texts: 'Looking inside “X”'/'Sorting what was
+imported…'/'Copying from the card, …')}; .searchable(prompt 'Find a file by
+what it is'); 4 sheets (SplitOffer/ImportOffer/ProOffer/Explanation→WhySheet
+file-private); .task; .dropDestination{draggingInside=.now (Date setter
+symbol!), filter isFileURL, receive(urls), return true} isTargeted→dropping
+@State; .overlay{if dropping: drag hint decoded EXACTLY — RoundedRectangle
+(cornerRadius 18, .continuous).strokeBorder(accent.opacity(0.8),
+StrokeStyle(lineWidth 2.5)).background(fill accent.opacity(0.06)).padding(10)
++ HStack{Bloom(size:22?,open:true), VStack(alignment:.leading, spacing:1){
+Text("Drop to sort").font(.custom("HiraginoSans-W6", fixedSize:14*ts))
+.foregroundStyle(ink); Text("Files are named and filed where they are. A
+folder is added to your folders.").font(.system(size:11.5*ts, design:.serif))
+.foregroundStyle(muted)}}.padding(18).frame(height:60).background(Capsule
+fill card).overlay(Capsule strokeBorder cardBorder lineWidth 1).shadow
+(shadow.opacity(2), radius 20, x 0, y 8)}.allowsHitTesting(false)
+.transition(.scale.combined(.opacity))}. Studio color caches mapped 17/17 at
+0x100775ca8-d48 (shadow=0x100775cb0 by gap elimination).
+**MainView privates (hash 6164D24B…):** page (switch SidebarItem + searching
++ locked), locked getter 0x1001d36c0 = access == .unlicensed (Tidy.Access
+enum {licensed, unlicensed} confirmed in reflection), searching, PageSwitch,
+WhySheet, dropping @State. AppModel gains sidebar/draggingInside.
+**WelcomeView (file hash 322300D2…, mates SortChoice+Folder*):** fields
+page/chosen/extra/automatic/loose/access(State<MacPermissions>); pages hello
+(Bloom+CapsLabel+MixedTitle(before:'Your files, ', accent:'arranged')+
+StudioCards with point rows icons doc.text.magnifyingglass,
+character.cursor.ibeam, lock, sparkle)/PermissionsPage/folders(FolderPicker)/
+howToSort(SortChoice); footer Back+dots+'See It Work First'(play.circle)+
+Begin(PillButtonStyle prominent, keyboardShortcut).
+**StudioCanvas (in Studio.swift per its own 'Tidy/Studio.swift' file string
+— FF_FILE_MAP's SpendingView attribution wrong):** paper =
+LinearGradient(canvasTop→canvasBottom) + RadialGradient(glow .82, 10→520) +
+WashiGrain + Seigaiha; .drawingGroup(opaque,colorMode).ignoresSafeArea(.all)
+.accessibilityHidden. WashiGrain/Seigaiha given Canvas-based bodies
+(flecks/wave arcs, colorScheme env).
+**Other decodes:** MixedTitle fields (before/accent/after/size/
+localizesAccent/translated; HiraMinProN-W6), CapsLabel(text,color;
+HiraginoSans-W5 9.5), PillButtonStyle(prominent,large), DottedRing(dots,size,
+spinning,reduceMotion), TourOverlay fields(_model,done:TourStop?,opened)+
+body(Color.onTapGesture.ignoresSafeArea + CommandBar.padding, .opacity),
+TourCard(stop,done), MacPermissions value type+Answer{none,some,all},
+PermissionsPage/PermissionRow, SidebarItem list, AppModel.Explanation sheet.
+**Local:** all 6 modules WMO OK; per-file Tidy 0 errors except the known
+Linux-only Intents @AppShortcutsBuilder stub gaps. **CI:** pushed 6c49e18 —
+awaiting macos-26 runner for the screenshot comparison.
+**Next:** (1) CI screenshots → pixel-diff vs original onboarding; (2) fill
+MainView's page switch (9 pages) + PageSwitch real body; (3) StudioCanvas
+glow unit point + opacity(1.7) tail; (4) move Bloom/PlumPetal to MainView
+file (done), reorganize per file map (Payment→Sounds.swift etc.); (5)
+WelcomeView hello texts against ja.lproj/Localizable.strings keys.
+
+## Session 13 addendum: macOS-SDK error round + CI queue exhaustion
+Run 51719328288 (on 43e3ef9) gave REAL macOS-SDK errors (Linux stubs were more
+lenient). All fixed in 72ca94e: \\.reduceMotion→\\.accessibilityReduceMotion
+(key name only — field stays Environment<Bool>); MainView private var renamed
+to `page` (mangled AC4page33_6164D24B…); detail ZStack extracted (type-check
+time); ImportOffer(volume:files:) derived; PermissionsPage($access);
+@MainActor ask-functions; nudges(rules:); Locale.region?.identifier;
+CapsLabel color + MixedTitle size arg types. Local: 6/6 WMO OK again.
+Runs 51720640270 + 51723027931 (on 72ca94e) both CANCELLED by GitHub —
+macos-26 runner pool exhausted (recurring environmental issue). **Next
+session FIRST ACTION: dispatch mac-build.yml until a runner picks it up,
+download the build+screenshots artifact, and pixel-compare the onboarding
+against the original DMG's screenshot (focus: cream canvas gradient, Bloom
+plum petals, 'Drop to sort' pill, hello cards, footer dots).** Remaining
+known gaps: MainView.page 9-branch switch body (only skeleton: needs
+KeyPage/SearchView/FolderView/HistoryView/FileMapView/BrowserView/
+InsightsView/OverviewView/CleanupView branches), PageSwitch/WhySheet real
+bodies, StudioCanvas glow exact unit point + the opacity(1.7) tail call,
+file reorganization per FF_FILE_MAP (Payment→Sounds.swift, ViewerOverlay→
+Updates.swift etc.), WelcomeView hello texts vs ja.lproj keys.
+
+## Session 13 final: two real error rounds fixed, loop proven
+Real-error loop this session: run 51719328288 → fixes (72ca94e); run
+51725706318 → fixes (117848a: `page` is the private VIEW switch per mangled
+AC4page33_6164D24B…LLQrvpQOy_ — pageKey is the separate String id; sheets+
+searchable extracted to ShopChrome ViewModifier for type-check time;
+AppModel.importOffer2 sheet source). Run 51727743950 cancelled in queue
+(runner pool churn — retry dispatch). **Loop to continue next session:
+dispatch mac-build.yml on 117848a until a runner picks it up; then download
+artifacts, pixel-compare onboarding vs original, fix diffs.**
+
+## Session 14 (Z.ai, 2026-12-25): licence crypto fully decoded + simulation wrapper + CI verification redesign
+
+**Environment restored (fresh sandbox again):** repo re-cloned, capstone 5.0.7 pip,
+Debian trixie swiftlang 6.0.3 debs → /tmp/toolchain-pkg (+ /tmp/lib/libncurses.so.6
+copied to the /tmp/lib root — typecheck.sh's own LD_LIBRARY_PATH; also
+/tmp/toolchain symlink for the older scripts that expect
+/tmp/toolchain/swift-6.2-RELEASE-debian12/usr/bin/swift-demangle).
+Original app extracted to /tmp/ff (binary staged at /tmp/ffwork/orig-bin).
+
+**New tooling (sandbox scripts/):** find_calls.py (scan ALL bl sites whose
+target stub resolves to a chosen import — needs capstone skipdata=True or it
+halts at the first data-in-text byte; found 0 hits without it, 1 with it),
+find_direct_calls.py (internal call sites to an address range).
+
+### The licence crypto chain — every link now disassembly-proven
+- **TidyCore.Licence.read(_:publicKey:) -> Licence?** at 0x1004b3704: strip ALL
+  whitespace (char iterator + isWhitespace), hasPrefix("FF1-") (small-string
+  0x2d314646 + 0xE4 discriminator), dropFirst(4), split(separator: ".",
+  omittingEmptySubsequences: false), [0]→Data.base64URL(payload), [1]→
+  Data(base64URL: signature), publicKey string → Data(base64URL:) →
+  Curve25519.Signing.PublicKey(rawRepresentation:), isValidSignature(sig,
+  for: payload), then JSONDecoder(.iso8601).decode(Licence.self, from: payload).
+- **Data(base64URL:)** (TidyCore ext, 0x1004b3c60): "-"→"+", "_"→"/", pad "="
+  to multiple of 4, Data(base64Encoded:).
+- **Licence.key(signedWith:)** (0x1004b3dc4): JSONEncoder(.iso8601 +
+  .sortedKeys), signature = privateKey.signature(for: data), key = "FF1-" +
+  b64url(payload) + "." + b64url(sig) where b64url = base64EncodedString with
+  "+"→"-", "/"→"_", "="→"" (three replacingOccurrences, 0x1004b3fec-0x1004b40a4;
+  separator is "." (0x2e), NOT "-").
+- **Licence.publicKey** = "XcpPpkfmE9WXAexi5_fkFkb8-6VsdudNn-iV7EkEZJ8" —
+  immortal literal at file offset 0x6d3c30 (getter 0x1004b36e8; the sub #0x20
+  before orr #0x8000… is Swift's _StringObject.nativeBias, not an offset).
+- **AppModel.enterLicence** (0x10023b704): trim → hasPrefix("FF1-") → read()
+  gate; verified keys activate OFFLINE: stripped key saved to defaults under
+  **"licenceKey"** (setObject:forKey: at 0x10023b9d8, key string decoded from
+  movk immediates = "licenceKey"), licence=…, keyArrived(); non-FF1 keys go
+  straight to the server. read() also called from AppModel.init (startup
+  restore, 0x100014f20).
+- **LicenceServer.base** (0x10023d9fc): Bundle.main.object(forInfoDictionaryKey:
+  "FFLicenceServer") as? String flatMap(URL.init) ?? URL(string:
+  "https://live.dodopayments.com")! — the server is INFO.PLIST-DRIVEN.
+- **LicenceProblem lives in Tidy** (Error conformance witness at 0x10023a968),
+  Access = exactly {licensed, unlicensed} (fieldmd — no trial case).
+
+### KeyPage — the licence activation screen the blank screen was hiding
+- MainView.page (0x1001cbe9c) checks **locked BEFORE searching**; tree =
+  ConditionalContent<KeyPage | SearchView | switch(folder, history, fileMap,
+  browse, insights, overview, cleanup)> in IDView(String), then environment,
+  zIndex, transition modifiers (.id is INNERMOST).
+- **KeyPage** lives in **Tidy/ProView.swift** (#file strings at 0x10023b8dc,
+  0x10023db68, 0x1002451d4 — the earlier .o-order map that said
+  PersonalContext.swift was wrong; the whole licence group moved to ProView.swift).
+- KeyPage.body (0x100244948) = ScrollView{content}.scrollBounceBehavior(
+  .basedOnSize-ish, axes:) (also references GeometryReader + toolbar(removing:
+  .title) — refinement open).
+- content tree (0x100245004): Spacer, Bloom, VStack{CapsLabel("Your licence
+  key"), MixedTitle.MultilineTextAlignment}.frame(7-arg), VStack{LicenceField,
+  BuyChoices}.frame(7-arg), HStack{demo Button, optional Open History Button},
+  Text("Enter the licence key from your receipt email to sort your own
+  folders. Not bought yet? Watch it work on practice files first."), Spacer.
+- Demo button (0x100246800 region): Label("See It Work First" /
+  "Run the Demo Again" — flips when PracticeFiles.folder(for: profile) ==
+  folders URL compare at 0x100246878, systemImage "play.circle"); action:
+  **welcomed = true + practiseInTour()** (0x100246628/0x100246664). Optional
+  button: Label("Open History", systemImage: "arrow.uturn.backward") →
+  selection = .history (0x100246a14).
+
+### The simulation wrapper (the "patch the original to simulate licence" ask)
+- **scripts/licence_sim/make_keys.py**: pure-Python RFC-8032 Ed25519 (validated
+  against ALL 4 official test vectors + cross-checked with the cryptography
+  lib), emits the pubkey in the app's 43-char base64URL form + one FF1- key
+  (payload JSONEncoder-exact: sortedKeys, compact, iso8601 date).
+- **patch_licence.py**: byte-exact search-and-replace of the pubkey constant
+  (verified on the real original binary: exactly 43 bytes at 0x6d3c30 change,
+  nothing else) + FFLicenceServer → http://127.0.0.1:8765 in Info.plist;
+  caller re-codesigns adhoc.
+- **fake_dodo.py**: stdlib HTTP server answering licenses/activate|
+  validate|deactivate (activation JSON: license_key_instance_id + product.name
+  + customer — the DTO from the disasm).
+- Chain proven locally: sim key verifies against OUR pubkey (patched apps
+  accept), and FAILS against the ORIGINAL pubkey (unpatched apps reject) —
+  exactly the desired simulation semantics.
+
+### CI verification redesign (user asks: rename, accuracy, screens, video)
+- Rebuilt test copy renamed to **"File Florist Rebuilt.app"**
+  (CFBundleName/CFBundleDisplayName via PlistBuddy + adhoc re-sign) so
+  screenshots/tests can tell the two apps apart; the parity artifact stays
+  "File Florist.app".
+- **drive_app.sh**: staged walkthrough per app — launch, capture each
+  onboarding page (Return advances; Begin carries keyboardShortcut), dismiss
+  system alerts, reach KeyPage, enter the licence key via System Events
+  (AXSecureTextField focus + set value, keystroke fallback), capture unlock +
+  post-activation screens, plus **session video** (screencapture -v, SIGINT to
+  finalize) and **AX element dumps** at every stage (role|title|description|
+  value tree = machine-readable screen understanding).
+- compare_stages.py: pairs original-*/rebuilt-* by stage, RMS + changed% +
+  mean-abs metrics, side-by-side composites, stage-metrics.json.
+- TCC grants for ScreenCapture + Accessibility to /bin/bash and osascript
+  (best-effort sqlite3 into the system TCC.db; prior runs captured stills fine
+  without it, keystrokes may need it).
+- Deterministic sim key (seed 6606…66) so every run tests the same licence.
+
+### Parity fixes landed this session (beyond the licence group)
+- MainView.page locked-first + KeyPage/SearchView branches, switch order
+  corrected to the mangled tree order, .id(pageKey) innermost (was after
+  .environment).
+- enterLicence FF1 gate + offline founder-key path; LicenceServer.server →
+  base (name parity), Info.plist-driven.
+- TidyCore: Licence.publicKey + read + key(signedWith:) exact encoding +
+  Data(base64URL:)/base64URLString extensions.
+
+**Local gates:** TidyCore 0 errors; Tidy clean except the known Linux-only
+Intents/AppKit stub gaps. Commits: d438cec (licence decode), 8c649e7 (harness).
+**CI:** two dispatches (d438cec old workflow, 8c649e7 new harness); runner pool
+cancellations remain the environmental wildcard.
+
+**Next:** (1) read the run's stage screenshots + element dumps — pixel-compare
+original vs rebuilt per stage; (2) confirm the rebuilt binary contains the
+pubkey literal and the patcher finds it; (3) KeyPage.body GeometryReader +
+toolbar(removing:.title) refinement; (4) ProSheet tree (BuyChoices? optional
+branch — same 91C41578 file-private hash); (5) continue the ~70 unmapped-file
+backlog (113 .o vs our 43).
+
+## Session 13 (Z.ai, 2026-12-25): colour-direction root cause + CI-stage analysis
+**Analysis:** green run 51771444081's 10-stage drive: REBUILT all-identical vs
+original 4 states (01-06 KeyPage static, 07 key typed, 08 unlock, 09/10 same
+browse screen; 09≡10 at 0.0% diff). First window on fresh install = LOCKED
+KeyPage (welcome onboarding is NOT first — Return presses did nothing on the
+original either). Licence sim works end-to-end on the original (unlocked at 08).
+**Fixes:** (1) Color(light:dark:) ternary was INVERTED — disasm 0x1002d5584-
+55fc keeps the light: hex for .darkAqua (array [.darkAqua, .aqua]); aqua now
+resolves the dark: hex → cream canvas (matches original dominants #FBF9F4/
+#F6F1E8). (2) AppModel.appearance default .system → .light (csinc at
+0x1000138e8-0x1000138f4; Appearance case order [system, light, dark]).
+**Unlocked-window map (stage 08/10):** sidebar cream gradient #F5F2E8→#ECDFCE,
+detail gold bloom #BD8C46 upper, card #FBF9F4 center. FolderView evidence
+extended: _scrollPosition is State<ScrollPosition>? (not Int?), private
+`reviewingThisFolder`, pond family = PondView/PondTile/PondArt/FlightLayer/Hanko,
+KeyPress handlers ×5, toolbar keyboardShortcut + contentTransition.
+**CI:** 51793167676 (colour fix) failed at ORIGINAL-DMG staging — hdiutil
+-quiet mount race; added mount-retry loop to the workflow; re-dispatched.
+**Next:** verify cream canvas in the new run's stage-01; then FolderView
+(ScrollPosition type fix + pond cards) and LicenceField focus order.
+
+## Session 15 (2026-12-25)
+- **First-screen record corrected**: the original's fresh-install window is the
+  WELCOME overlay hello page (Bloom + "Your files, arranged" + 4-feature card +
+  embedded licence card + dots + See-It-Work/Begin), NOT KeyPage — VLM-proven
+  from the green run's stills; KeyPage is the locked branch after onboarding.
+- Welcome/Viewer/CommandBar overlays restored to MainView from closures
+  fU18_/fU19_/fU15_ (!welcomed@0x888 zIndex 20 / previewing zIndex 10 /
+  commandBarShown@0x8c8).
+- Palette: all 17 pairs re-fixed at the CALL SITES (standard `? dark : light`
+  init; constants embed (dark, light) in capture order; csel 0x1002d49e8
+  proof). PillButtonStyle prominent = ink fill. Pixel-verified vs screenshots.
+- Welcome.swift hello + footer + point(_:_:_:small:) rebuilt from getter trees
+  (0x100347130 / 0x10034e0bc / 0x10034fc80) + exact de.lproj strings; licence
+  card = the Optional 4th child of the hello tuple.
+- drive_app.sh: dialog-first redesign (dismiss TCC panels explicitly, then
+  key→unlock→tour pages→main window→sidebar), hardened AX dumper.
+- Merged the parallel session's appearance default (.light) + DMG staging
+  workflow fixes; dispatched CI on d89205e.
+
+## Session 15 final state (2026-12-25 evening)
+- 13 commits pushed: palette proof + call-site fix, Welcome/Viewer/CommandBar/
+  drag-hint overlay restoration (4 sibling closures), hello page ground truth
+  (point(_:_:_:small:), licence card as the Optional 4th child, footer
+  Begin/Next/Start Sorting + See-It-Work-First-when-locked + optional Bloom),
+  dialog-first driver redesign (dismiss TCC panels → key → unlock → tour →
+  main window → AX sidebar clicks), Sidebar (Label/SidebarIcon bounce/
+  CountPill/DottedRing tail/contextMenu/includeOptional tag + AutoSortSwitch/
+  DemoPill/StatusPill foot), OverviewView dashboard first pass, AppModel
+  sidebar members, stub fixes (Section order, onKeyPress zero-arg,
+  ScrollViewReader), 3 rounds of real-SDK error fixes (Group wrapper,
+  isPressed, Label trailing form, symbolEffect chain, DemoPill dedupe,
+  two type-check timeouts), merge with the parallel session's appearance
+  default + DMG staging + CommandBar reconstruction + overlay dedupe.
+- CI: 6 dispatches cancelled by the exhausted macos-26 pool (51803114868,
+  51809276706, 51811678062, 51814131127, …); 3 real builds each surfaced one
+  fix batch (51797757301, 51804969277, 51806951157 — all fixed). HEAD
+  4ba47f4 awaits a runner with everything in.
+- NEXT: when a runner frees, the stills/video will show the cream welcome
+  (hello + licence card), the unlock transition, the four tour pages, and the
+  main window with the new Sidebar + OverviewView firstSteps — pixel-compare
+  those against the original (stage-metrics.json + VLM), then: FolderView
+  pond refinement, HistoryView/FileMapView (stages 10/11 targets), the
+  tourStop modifier, PermissionsPage strings check, KeyPage BuyChoices
+  pricing cards vs the hello card, PillButtonStyle private Pill pressed
+  feedback, the drag-hint's overlay-vs-background parity note, origins' host
+  grouping, and the trial-start storage key.
+
+## Session 12 (parallel with session-16/17 clusters) — 2026-12-25
+1. Run 51826835032 (dispatched on ee481e6) failed with exactly 2 unique errors, both from
+   a leftover `Tidy.HistoryEntry` stub in HistoryView.swift shadowing the real
+   `TidyCore.HistoryEntry` (category: FileCategory? per fieldmd 2128-2138):
+   "conditional binding must have Optional type, not 'String'" +
+   "cannot convert String to FileCategory" at OverviewView.swift:193/194.
+   Fixed by deleting the shadow (merged with session-16's identical fix, commit 1104e88 +
+   my 9305fb8 → e114e24 → 6a4b5ab).
+2. ViewerOverlay full body (file hash 912E27E06042CFB19FFDF5B958CBC6D3, owner Tidy/Updates):
+   fields @Environment _model, shown: Previewing, @State appeared, @State insight;
+   body = veil (Color.shadow.opacity(appeared ? 0.5 : 0).onTapGesture(1).accessibility) +
+   header (VStack contentTransition ×2 — filename + "N of M" counter; Spacer; prev/next/close
+   buttons chevron.left/chevron.right/xmark with 4 keyboardShortcuts ←/→/esc + step() walks
+   `among`). Counter format strings: "%-26@ %3d of %3d  %3.0f%%" (+ "%5.1f s a file" variant).
+3. PermissionsPage real structure (hash D10FBF4EC236157AA3E43F557267C36B):
+   VStack<(VStack<(CapsLabel, MixedTitle, fixedSize)>, VStack<(PermissionRow ×4)>,
+   VStack<(CapsLabel, PermissionRow)>)> — rows: Your folders (%@ detail), A short note
+   (notifications), Rename in Finder (cursorarrow.click.2 + steps), Calendar and Contacts;
+   second group: Apple Intelligence. PermissionRow real 9-field shape: symbol, title, detail,
+   answer: Answer, note: String?, steps: [String]?, busy, allowed, ask, onAsk.
+   All strings from __cstring decode ("macOS keeps these private until you say so. Allow
+   what you'd like; any of it can be changed later in System Settings." etc.).
+   MacPermissions class real fields (fieldmd 919): _folders, _refusedFolders: [String],
+   _notifications, _finder, _finderOpened: Bool, _calendar, _intelligence, model,
+   pretend: Bool, _faked: Bool.
+4. MainView .task warning killed: `_ = await _model.searchableItems()` (the 32× warnings
+   were all this one line).
+5. Practice-file sample strings found for WelcomeView context: .file-florist-practice dir,
+   AWS invoice/lease/receipt/rideshare/team-notes/screenshot samples with
+   kMDItemWhereFroms + kMDItemIsScreenCapture attrs.
+## Session 16 (2026-12-25 evening) — HistoryView + InsightsView clusters, two merges, CI to green path
+**Setup**: fresh sandbox — repo re-cloned, Swift 6.4.4 toolchain re-downloaded
+to /tmp/toolchain-pkg (link /tmp/lib/libncurses.so.6 -> libncursesw.so.6 +
+libcurl/libxml2/libedit/libsqlite3 symlinks; SWIFTBIN=/tmp/toolchain-pkg/usr/bin).
+**CI 51826835032 (on ee481e6)**: only real errors were OverviewView.swift:193-194
+(entry.category typed String by a Tidy-local HistoryEntry stub shadowing
+TidyCore's). Root-caused at fieldmd level: Tidy.AppModel.history :
+[TidyCore.HistoryEntry]; FF_FILE_MAP 'HistoryView' pool = {HistoryView, BatchCard,
+InsightDetailView} — NO Tidy.HistoryEntry exists in the original.
+**HistoryView cluster (commit 067e1e8 + merge e114e24/6a4b5ab)**:
+- Tidy-local HistoryEntry/Change/UndoReport-stub REMOVED from HistoryView.swift.
+- TaxPack struct→ENUM (fieldmd kind:enum) in Codes.swift with static kinds
+  [FileCategory] + make(from:period:to:) throws->Int; Period gained
+  title/isMonth/contains(String) (all from demangled symbols).
+- UndoReport moved to TidyCore/Models.swift as enum with the real statics
+  list([String])/summary(missing:failed:)/notSorted(...) (TidyCore/Models.o
+  evidence) + the localized "%lld files couldn't be put back: %@..." formats.
+- SeasonVignette: Equatable{width:String}→View with fieldmd shape
+  (_season/_scheme Environment + width: CGFloat) and Canvas GraphicsContext body.
+- HistoryView body fully rebuilt: empty state (SeasonVignette+MixedTitle
+  'Nothing here yet'+Text) vs ScrollView+LazyVStack(ForEach batches→BatchCard
+  .transition), animation(value:batches), toolbar Export Receipts…/Tax Pack
+  Menu (ForEach Period Button? + Divider + ForEach Int ×2 per the closure
+  manglings); BatchCard (relativeDate getter, LazyVStack header +
+  Menu(PillButtonStyle).fixedSize + ForEach entries HistoryRow.transition);
+  HistoryRow (Image.contentTransition + Text pair + Undone/tag branches +
+  optional Pill Put Back); InsightDetailView (hero/section/heading
+  [InsightKind:(String,String)] statics).
+**InsightsView cluster (commit 55715a5 + merge 6a4b5ab)**:
+- Misfiled types REMOVED from InsightsView.swift: CardKind (→ belongs to
+  Tidy.FlightDeck, Updates.swift), Tidy-local InsightKind (→ TidyCore),
+  DueList stub (→ FloristWidgetFace real View), InsightDetailView duplicate.
+- InsightsView full body: overview(wide:) 3 states (loading=PlaceholderCard+
+  HStack(ForEach dashCard) / empty=dashCard / board=lead+LazyVGrid cards),
+  onGeometryChange width, .task gather, show/close, pausedCard studioCard
+  callout ('Insights are paused after the free week' + Bloom + Buy pill).
+  Private members per hash _86CF2238...: overview/lead/card/show/close.
+- InsightChart real fields (insight:Insight, height:CGFloat) + describe(Double);
+  BackPill real fields (title:LocalizedStringKey, action:()->()).
+- Intents.swift corrected vs Resources/Metadata.appintents: title 'Find Files
+  by What They Are', param 'Looking for', openAppWhenRun=true; SortFolderIntent
+  full description + folder: IntentFile (fieldmd IntentParameter<IntentFile>)
+  + ReturnsValue; provider = AppShortcuts (4Tidy0A9ShortcutsV); perform
+  bodies use AppModel.searchText / sortNow(_:).
+- TidyCore/Insights.swift: ALL 17 original static builders with exact
+  signatures — bills/expiring/memories/screenshots/spending/storage/studies/
+  tax/trips/videos (Context)->Insight?, found(in:mine:now:calendar:)->[Insight],
+  day/money/plural/payee/subject(of:) — reading KeyDetails' real fields
+  (vendor/due/expires/value/number).
+- Studio.swift: the two shared card modifiers added as View extensions per
+  every call-site mangling: studioCard(radius:highlighted:) (used in 7 .o
+  files) and dashCard(padding:) (6 .o files).
+**Local gates**: TidyCore 0e/0w; Tidy 4e = two known Linux-stub
+run-isolation artifacts in CommandBar (macOS compiles fine) ×2 dupes;
+FloristWidgetFace/Widgets/Badges/Reader 0e/0w.
+**Merges**: session-17 (parallel) pushed the same HistoryEntry fix +
+ViewerOverlay full body + PermissionsPage structure; merged twice keeping the
+deeper evidence side in each conflict (HistoryView.swift, InsightsView.swift).
+CI dispatched on e114e24 (queued: 51828807181) and again on 6a4b5ab.
+**Next**: (1) read the green-path run on 6a4b5ab — expect the build to reach
+drive/compare stages for the first time with the tour overlay + sidebar;
+(2) FolderView pond refinement (PondView/PondTile/PondArt per session-15
+notes); (3) FileMapView stage 11 target; (4) TourStop modifier; (5) the
+~70 unmapped-file backlog (113 .o vs our 43+75).
+
+## Session 16 (2026-12-25 night) — HistoryView deep-dive, toolchain + CI fixes
+- **CI fix 51826835032** (HEAD 1104e88): deleted the Tidy-local `HistoryEntry`
+  duplicate in HistoryView.swift (original has ONLY TidyCore.HistoryEntry, 201
+  refs; the stub shadowed it and fed OverviewView `String` instead of
+  `FileCategory`); `_ = await searchableItems()` in MainView.task.
+- **Toolchain rebuilt**: Swift 6.4.4 Ubuntu tar → /tmp/tcdl/toolchain-pkg,
+  swiftc at usr/bin (typecheck.sh + wmo_check.sh updated); libncurses6 deb
+  extracted to /tmp/lib for LD_LIBRARY_PATH.
+- **New tools**: deep_disas.py (disasm + GOT-stub resolution + cstring
+  annotation — fixed the `ldr x16, [x16, #imm]` split-on-comma bug),
+  range_disas.py (function-mapped range dump), file_evidence.py (demangled
+  symbol pool per regex), swiftui_tree.py.
+- **HistoryView.swift (file hash 7154C0AB) fully reconstructed from evidence**:
+  - InsightDetailView does NOT belong here (hash 86CF2238 = InsightsView.swift
+    — added there); the file owns HistoryView + BatchCard + HistoryRow only.
+  - Body trees from _symbolic witnesses (Group/empty VStack SeasonVignette +
+    MixedTitle + Text .frame .background(StudioCanvas) | ScrollView > LazyVStack
+    > HStack{title, Spacer, export Menu} + ForEach(BatchCard.transition)),
+    navigationTitle/Subtitle ('Every change File Florist made. Undo puts files
+    back where they were.'), toolbar Clear History/clear + Animation.default.
+  - Export menu: ForEach(periods){Button(period.title).help(...)}, Divider,
+    Label("Export Receipts…", "tablecells") — small-string decodes 'ta','bl',
+    'ec','el','ls' + "Clear History"/"clear" + "checkmark.circle.fill"/
+    "arrow.uturn.backward.circle.fill"/.font(.title2) state icon.
+  - relativeDate (0x1001805dc): formatted(.relative(presentation:.named,
+    units:.wide)) → prefix(1).uppercased() + dropFirst() — capitalize idiom.
+  - BatchCard: padding(EdgeInsets(all:16)) header, 3-way undo control
+    (Text.blurReplace | DottedRing+Text "Putting back…" | Button(Label
+    arrow.uturn.backward), all PillButtonStyle), ForEach(Divider.padding,
+    HistoryRow), optional expanded footer.
+  - HistoryRow: HStack{FileTile, undone? Text.lineLimit(hovering?100:12)
+    .truncationMode : 3-part, Spacer, optional pill.help("Put this file back
+    where it was, as …")}.onHover + parallel session's disassembly-exact
+    changed(from:to:undone:) smart-diff grafted in.
+  - **Strings verified against en/de.lproj** ("keys are the text" policy —
+    en.lproj is empty; de.lproj keys = source literals).
+- **TaxPack corrected**: namespace ENUM in TidyCore/Paperwork.swift (was a
+  struct in Codes.swift); `kinds: [FileCategory]` decoded from the
+  __DATA_CONST array at 0x100730b20 = [.invoice, .receipt, .bankStatement,
+  .taxDocument]; Period.title (Date.FormatStyle year/month symbols),
+  isMonth (cmp tag==2), contains(String).
+- **Thumbnails** → class (lock/images/waiting/failed/movedFrom/baked/plain/
+  baking + tile(for:dark:)); **FileTile** view added (url, size, @State
+  thumbnail, @State plain); AppModel.undo(HistoryEntry) added (orig symbol).
+- **File-map corrections for restructure**: DottedRing/FileTile/StudioCanvas/
+  PillButtonStyle/StudioCard/RollingNumber/MixedTitle/CapsLabel/FolderChip/
+  RevealText/GlyphReveal/Thumbnails/Appearance/Motion → SpendingView.swift;
+  WhySheet/PageSwitch → Island.swift; Season/SeasonVignette → SearchView.swift;
+  TourStop/TourOverlay/TourMark/TourCard/KoiMark → TidyApp.swift; ViewerOverlay
+  family → Updates.swift; BeforeAfter/StageLabel → FolderView.swift (BeforeAfter
+  body has GridRow+StageLabel+textField+GlyphReveal). Original Tidy = 21 files;
+  our Studio.swift/Pond.swift/Vortex.swift/Blossom.swift/Tour.swift/Viewer.swift/
+  Seasons.swift/Mark.swift/Dashboard.swift don't exist there.
+- Local: TidyCore 0/0; Tidy 4 Linux-only ActorIsolatedCall stub artifacts
+  (CommandBar onTapGesture — real SDK compiles). Pushed as 84761c1 (rebased on
+  parallel 5eb0c48: their AppModel/Codes/Paperwork kept, our HistoryView kept);
+  CI dispatched.
+- NEXT: watch run on 84761c1; FolderView (ScrollPosition/pond/before-after) +
+  FileMapView (stage 11) deep-dives; the 21-file restructure (move the
+  misplaced types); remaining ~50 target list from session-15 notes.
+
+## Session 17 (Z.ai, 2026-12-25 evening, ~2h in): CI fix + HistoryView cluster + defaults-key inventory + 28+ evidence decodes
+**Environment:** fresh sandbox — repo re-cloned, capstone 5.0.7 pip, Debian swiftlang
+6.0.3 debs → /tmp/toolchain-pkg (+/tmp/lib/libncurses), original binary staged at
+/tmp/ffwork/orig-bin from analysis/original-bundle.
+**CI fix (run 51826835032, the only 2 errors):** OverviewView:193/194 — the
+fabricated Tidy-local HistoryEntry duplicate (category: String) shadowed
+TidyCore's (category: FileCategory?); removed with the other fabrications
+(Change→HeroFigure.Change already in Dashboard.swift; UndoReport is a
+TidyCore enum — kept the parallel session's localized version; BeforeAfter
+relocated to FolderView.swift with proposal: TidyCore.Proposal /
+editing: Binding<String>? per fieldmd).
+**HistoryView cluster (merged with the parallel session-16's decode, keeping
+the richer tree + my corrections):** body = Group{empty
+(SeasonVignette+MixedTitle+Text).frame | ScrollView>LazyVStack>HStack{title+
+count+Menu}>ForEach(BatchCard.transition).animation(value:)} + toolbar;
+BatchCard (relativeDate + 3-way undo control); **HistoryRow.changed
+(from:to:undone:) disassembled fully (0x100181ad8, 1268B)**: Array(from)+
+Array(to), forward+backward common-prefix/suffix compare loops
+(_stringCompareWithSmolCheck, ArraySlice metadata), THREE
+AttributedString(_:attributes:) parts joined by TWO +=, foregroundColor
+(SwiftUI ForegroundColorAttribute) set from Studio cache 0x100775ce0 =
+**accentText** (addressor→slot map decoded) only when !undone.
+**TaxPack/ReceiptExport (Paperwork.o placement per .o path):** caseless enum
+TaxPack with make(from:period:to:) throws→Int + make(from:year:to:) +
+kinds + months(of:); Period title/isMonth/contains(_:); ReceiptExport.csv
+(from:kinds:); Codes.swift's struct TaxPack deleted (twice, merge resurrects).
+**FileInspector.origins(of:) decoded:** reads the 36-char literal
+"com.apple.metadata:kMDItemWhereFroms" (immortal String, adrp 0x1006ca000+0xf0,
+count 0x24) via extendedAttribute + PropertyListSerialization.propertyList
+WithData (0x10040bde8) → [String]; OverviewView.origins(of:) now
+static+async per the mangled signature (tYaFZ) with URL-host Sets,
+Dictionary(grouping:)+sorted, loaded via .task into @State.
+**Defaults-key inventory (scripts/defaults_keys.py — all NSUserDefaults
+selector stubs + small-string key decode):** WRITES chosenSettings/
+automaticSince/appearance/showsIsland/playsSounds/soundVolume/soundVoice/
+trackpadTaps/importFolder/weeklyNote/searchStyle/sortedEver/carriedOverFrom/
+dismissedRules/browserOrder/licenceKey; READS licenceKey/storeLicence/
+proIntroduced/lessons.lesson/weeklyNoteShown/browserOrder; files
+answers.plist/lessons.json; 'FFBuy'/'FFLicenceServer'/'Content-Type'.
+**trialStart was FABRICATED** (no such key; no 'trial'/'Free trial' anywhere
+in the binary — the strings exist only in Localizable.strings); trialDaysLeft
+now counts from the earliest history record, else storeLicence.activated.
+StoreLicence defaults key case fixed to storeLicence (0x10023c370).
+**More decodes:** readRecentPaperwork (async continuation: entry loop +
+URL-dict dedup + updateWidgets at the end); PageSwitch (fields
+first/second: (title: LocalizedStringKey, item: SidebarItem); two-tag Picker
+with @Sendable Int selection closures — get = _model.sidebar == item ? 1:0);
+tourStop(_:arrow:when:) modifier + TourMark; BuyChoices body tree
+(VStack/(Text,HStack<(Text,Text)>,Text)/Spacer/button) + FFBuyURL is
+Info.plist-driven (like FFLicenceServer) with fileflorist.com/#pricing
+fallback; **PillButtonStyle is ButtonStyle NOT PrimitiveButtonStyle**
+(conformance descriptor; makeBody witness reads ButtonStyleConfiguration →
+isPressed) — private Pill gains isPressed + @State hovering (LazyState
+accessor 0x1002d8b48, onHover closure 0x1002d965c writing wrappedValue);
+**Tidy.Digest decoded:** init(history:days:now:) 0x10020bef4 + sentence.getter
+0x10020d56c + kinds tuples (same (kind,count) shape as DashColumns);
+**String.localized extension + LocalizedCache (NSLock + [String:String])**
+added to Studio.swift per 0x1002d3858; updateWidgets' Due sort confirmed;
+WidgetSnapshot fields verified exact; Thumbnails/FileTile verified present.
+**Tooling added:** scripts/defaults_keys.py, scripts/smallstr_scan.py.
+**Local:** TidyCore 0e, Tidy 0e (the old CommandBar pair cleared by the
+parallel merge), FloristWidgetFace 0e. Merges: 3 (session-16 HistoryView
+cluster, InsightsView cluster, session-16 state docs).
+**CI:** runs 51832445463/51831940379 pending/queued on the macos-26 pool
+(the recurring environmental wildcard); all pushes merged-then-pushed clean.
+
+## Session 17 addendum (same evening, continued): occasion cluster + field audits + 8 more targets
+- **FloristLink.make/read decoded** (0x100422ad4): URLComponents with
+  scheme "file-florist" (12-char small-string 0x100422b80-9c), host =
+  action.rawValue (enum raw-value table 0x10061bba8/bc8), ONE
+  URLQueryItem(name: "path", value: url.path) per file (name small-string
+  0x6874_6170 count 0xE4; URL.path getter); read parses the same shape.
+- **OccasionKind fixed struct→enum** (12 cases: wedding, birthday,
+  graduation, christmas, diwali, halloween, newYear, concert, festival,
+  sports, party, trip per fieldmd); **OccasionContext** written with the
+  exact mangled signatures (name(for:moments:events:birthdays:calendar:),
+  bestEvent(for:moments:among:calendar:), kindWords: [OccasionKind:
+  [String]]); **AIOccasionName** (+nested PartiallyGenerated: GenerationID,
+  String?); **EventFinder.occasions(in:calendar:)** (moment clustering) +
+  **named(_:moments:) async**.
+- **AppModel field audit: 106/107 = 100% field parity** (only the macro-
+  synthesized $observationRegistrar "missing").
+- **StatusPill** gained its evidence fields (symbol/text/tint: Color?) +
+  .plain style; **AnswerBook → actor** ($defaultActor + unownedExecutor
+  evidence); BestShot/PhotoLooks/Thumbnails/WidgetSnapshot verified exact.
+- CI: 51834259456 pending on 176afd1 + 51832445463 queued (pool churn);
+  all modules 0 errors locally throughout.
+
+## Session 18 (2026-12-26, ~5h) — the Tidy compile gauntlet + deep decodes
+
+**CI loop this session** (Xcode 26.6.0 / Swift 6.3.3, macos-26):
+- 51892101675 (1613db8, session-17 HEAD): TidyCore failed — AIOccasionName
+  declared 3× (AppleIntelligence.swift + OccasionContext.swift duplicates from
+  parallel merges) and AnswerBook.scheduleSave's `self?.save()` rejected in
+  v5 mode. Root cause proven: the original binary's scheduleSave closures are
+  ISOLATED closures — `_swift_task_switch` at closure ENTRY with the actor's
+  resume part (all three: AnswerBook 0x1004e8e48, PhotoLooks 0x10053e2e8,
+  ContentCache 0x1003c1138, byte-identical entries) — Swift 6.2-era SE-0434
+  inference in v5 mode that 6.3.3 stopped. Shipped `await self?.save()`
+  (semantics identical, CI-green, PhotoLooks precedent).
+- 51914809514 (27f161f): TidyCore GREEN — first compile of the Tidy tree in
+  ~4 sessions, exposing never-CI'd Tidy errors: Intents.swift IntentFile(url:)
+  (no such init — the app NEVER constructs an IntentFile; only
+  fileURL.getter in the GOT), Vortex CardKind missing, InsightsView
+  .contentShape(.rectangle), ProView BuyChoices tuple body, OverviewView
+  old DashHeader call, FileInspector.origins internal, Studio flatMap +
+  localizedString(table:).
+- 51918489858 (9faae3c): needsValue → needsValueError (the demangled
+  symbol name) + Thumbnails thumbnail type mismatch.
+- 6003467 dispatched; local gates green (2 known local-only MainView
+  timeouts, CI-proven at 4bbaf67).
+
+**Deep-decode targets this session (~14):**
+1. **scheduleSave isolation trio** — task_switch-at-entry proof, the whole
+   closure ABI (entry allocates async context + TY0 resume, switches to the
+   actor; the body TY0 = sleep → TQ1 = weak-self check → save).
+2. **FileCategory.symbol** — 22-case jump table @ 0x100613e00 fully decoded
+   (pointer-encoding `(ptr-32)|high-bit`, x8 dual-use), all SF Symbol strings
+   from cstrings + mov/movk small-strings; host file = Studio.swift.
+3. **TaxPack.Period tags** — title getter switch @ 0x100386990: tag0=calendar
+   (String(year)), tag1=financial ("FY \(year)–" + String(format:"%02d",
+   (year+1)%100) — %02d small-string @ 0x100386a68, %100 magic multiply),
+   tag2=month (DateComponents+FormatStyle). Corrected from "\(y)/suffix(2)".
+4. **makeTaxPack menu** (session-17's queued next target) — the demangled
+   TupleView line 4978 gave the exact shape: ForEach<[Period], Period,
+   Button<Text>?> (12 months via month(ago:from:) callers 0x10017bc54/0x10017bcc8,
+   rows only for months with entries — cbz on TaxPack.entries count at
+   0x10017c488; title "Receipts for \(title)…" from 3 small-strings) + Divider +
+   financial years (closure #2 @ 0x10017cc10, title via .financial(y).title) +
+   optional Divider + calendar years (closure #3 @ 0x10017ce8c, raw Int
+   interpolation via CustomStringConvertible witness).
+5. **TaxPack.years/financialYears/entries** — symbols 0x100387728/0x100387ebc/
+   0x10039f7c0 (kinds-filtered walks, Set<Int>, sorted(by:>)).
+6. **Intents.swift full rewrite** — the three performs return COUNTS
+   (IntentResultContainer<Int, Never, IntentDialog> & ReturnsValue witness @
+   0x10071ce), dialogs decoded from the cstring cluster 0x6c87b0-0x6c8840:
+   "What are you looking for?" (question requestValueDialog), "Your Downloads
+   are already in order.", " files in Downloads.", "Which folder should File
+   Florist sort?" (38-char @ 0x6c8840, the -32 small-string bridge), phrases
+   "Sort my Downloads with "/"Arrange my Downloads with "/"Find a file with ".
+   FindFilesIntent.perform body (0x1001a4bdc): showWindow + Observable
+   searchText setter + .result(). SortDownloads (0x1001a45e8): raw
+   FileManager urls(.downloadsDirectory) + brk-trap first, NOT DiskFacts.
+7. **FlightDeck.CardKind** — enum row/grid (fieldmd + Equatable witness pair).
+8. **Dashboard.swift field corrections** — Monogram.size CGFloat, CardTitle<
+   Trailing> generic slot, ColumnChart.__pointed.
+9. **Thumbnails.thumbnail(for:)** — the real pipeline decoded: QuickLook-
+   Thumbnailing (QLThumbnailGenerator.Request fileAtURL:size:scale:2:
+   representationTypes rawValue 4 = .thumbnail; size conditional 96/180 via
+   fcsel; generateBestRepresentation; NSImage(initWithCGImage:size:) @
+   0x1002db020). The tiff/NSBitmapImageRep guess removed.
+10. **DashHeader 5-field decode** (eyebrow/before/accent/line/trailing) +
+    OverviewView's line string ("This page fills in as File Florist sorts:…"
+    cstring 0x6c9030).
+11. **WhySheet body tree** (closure #1: FileTile+MixedTitle+truncationMode+
+    DottedRing+Pill buttons + keyboardShortcut(.defaultAction)).
+12. **Stub-gap fixes modeled from real APIs** (10+): tag(includeOptional:),
+    symbolEffect(.bounce.down.byLayer, .nonRepeating, value:), overlay
+    positional, strokeBorder(style:), toggleStyle(.switch) via Self==,
+    blendMode, Section where-clauses, AppIntents needsValueError/IntentDialog,
+    QuickLookThumbnailing sharedGenerator/completionHandler/QLThumbnail.
+
+**Tooling:** stub-resolver chain hardened (adrp GOT decode fixed for split
+pairs); the string xref pattern (mov/movk count + adrp/add/sub#0x20/orr
+high-bit bridge); toolchain 6.4.4 re-downloaded to /tmp/tcdl/toolchain-pkg.
+
+**Next:** (1) 6003467's CI result + any error batch; (2) the local MainView
+timeout pair is CI-proven — leave; (3) HeroFigure/ColumnChart bodies from the
+2272 dash tree + makeChartDescriptor (0x1004399 area); (4) the thumbnail
+96/180 fcsel condition (two closure checks, not yet decoded); (5) the
+overview hero (HStack{HeroFigure, Spacer, MiniFigures?} Group/if shape);
+(6) window 1024×768 vs floating; (7) the 32 MainView warnings.
+
+### Session 18 close-out
+The CI loop this session: 51892101675 (TidyCore fixes) → 51914809514 (first
+Tidy compile, 7 error classes) → 51918489858 (needsValueError + thumbnail)
+→ 51919547523 (ONE error: QLThumbnailGenerator.sharedGenerator → the Swift-3
+rename `shared`) → 51920083225 (BuyChoices commas + thumbnail signature) →
+`37eec8d`: two further dispatches (51921612933, 51923284282) both CANCELLED
+by the macos-26 pool exhaustion (no code errors — the run never started).
+HEAD `37eec8d` waits for a runner; expect green or one more small batch.
+
+## Session 19 (2026-12-26, ~1.5h) — first full-green CI + the SakuraBranch discovery
+
+**CI 51942114674 (c33beb5) = FIRST FULLY GREEN RUN** — all 27 steps green
+including the licence-sim harness: both apps staged (patched pubkey + fake Dodo
+on :8765), driven through ALL 11 stages (first window → dialogs → key → unlock →
+permissions → folders → sorting → main window → browse → history → file map),
+screenshots compared, resource byte-parity audited, app bundle + DMG uploaded.
+
+**Root cause of the previous reds:** commit 13d1b59 had accidentally DELETED
+upload/FileFlorist-1.0.0.dmg (+ the Decompiler zip) while committing stray curl
+artifacts (--out.json/--out.txt); blobs were still in git history (2268d3d) and
+were restored byte-identical (c22e3ef/1310d64) in c33beb5 (parallel session pushed
+the same fix minutes before mine — I verified hashes and fast-forwarded).
+
+**Screenshot analysis (11 stages, 1024×768 both apps):**
+- stages 1-7 (onboarding): CLOSE — rms 25-32, changed 5.5-13%
+- stage 8+ (main window): rms 52, 75% changed — TWO structural findings:
+  1. Original main-window SIDEBAR is translucent system material (#dadada→#c7c6c6,
+     a wallpaper-showing NSVisualEffectView-style sidebar); ours is opaque cream.
+  2. The original folder page draws a full-window **SakuraBranch** — ours was an
+     empty stub. This is the dominant missing layer (brown limbs #977441/#8F6B3B
+     over the canvas, per the sampled pixels).
+
+**SakuraBranch decoded (the session's main deep-dive):**
+- View body 0x10033fb24: @Environment season/colorScheme/reduceMotion/
+  animationsOff/controlActiveState → BranchLayers.allowsHitTesting(false)
+  .accessibilityHidden(true) (instantiation 0x10033fd78).
+- Statics: limbs: [CGPoint] (5 array-literal chunks), buds, blossoms;
+  smooth(_:)(constants −5,4,3,10,½ @ 0x1003410e8 — Catmull-style),
+  stroke(through:from:to:) (tapering), limb(nearest:),
+  drawLimb(_:in:dark:season:stalks:), drawBud(turn:in:dark:season:),
+  drawBlossom(radius:turn:in:dark:).
+- BranchView (NSView class, file hash D60EE90E): world/canvas CALayers,
+  limbLayers: [CALayer], season, dark, moving, built: String (size key),
+  lastGust: Int?, clock: LayerClock; build() with growLimb(at:side:flutter:
+  index:draw:) recursion + GraphicsContext closures U2-U5; blow() gusts;
+  setFrameSize override. LayerClock { layer: weak CALayer?, running: Bool },
+  run(_:) @ 0x1001c37c0. BranchLayers.updateNSView 0x1001c1660: build when
+  unbuilt, clock.run(moving), blow() on gust.
+- Hosting (FolderView mangle): GeometryReader{SakuraBranch}.frame(min/ideal/max
+  W&H).flexFrame.ignoresSafeArea — fills the whole detail area.
+- **Reconstructed** in Sources/Tidy/Washi.swift (structure + all statics; the
+  exact limb point coordinates are my estimate — the true literals live in the
+  lazy-init functions, a decode for next session).
+
+**ColumnChart decoded (not yet written into sources — evidence saved here):**
+- `full` getter 0x1000e9510 builds a Charts Chart:
+  ForEach(columns) → BarMark with .clipShape(UnevenRoundedRectangle) +
+  .annotation(position: .top, alignment: .leading, spacing: 3.0) {
+    VStack{Text(describe(value))}.font(.system(size: 10.5*textScale,
+    weight: .medium)).foregroundStyle(Studio.muted).fixedSize.padding.background
+    (RoundedRectangle fill + shadow).overlay(StrokeBorderShapeView Line stroke)
+  } + .foregroundStyle(Color)
+  - level line: if let level, level.value > 0 → RuleMark(xStart: 0, xEnd: nil,
+    y: .value("Level", level.value)).foregroundStyle(Studio.muted.opacity(0.55))
+    .lineStyle(StrokeStyle(lineWidth: 1, miterLimit: 10))
+  - axes: AxisMarks(preset: .automatic, position: .trailing,
+    values: .automatic(desiredCount: 2)) { AxisGridLine().foregroundStyle(
+    Studio.cardBorder); AxisValueLabel{Text?} } (chartYAxis closure U1/U2 chain,
+    0x1000ee174; gridline color slot 0x100775cb8 = cardBorder)
+  - modifiers: .accessibilityChartDescriptor (makeChartDescriptor
+    AXChartDescriptor 0x1000e9510+SSSdcfU0), .chartYAxis, .chartXAxis,
+    .chartXSelection(value:) binding
+  - Color slots mapped: 0x100775cc8=muted, 0x100775cd0=ink,
+    0x100775cb8=cardBorder, 0x100775ca8=accent, 0x100775cb0=shadow,
+    0x100775cc0=card, 0x100775ce0=accentText, 0x100775ce8=onInk,
+    0x100775cf0=serif, 0x100775cf8=canvasBottom, 0x100775d00=canvasTop,
+    0x100775d08=slot, 0x100775d18=glow, 0x100775d20=vermilion,
+    0x100775d30=petalTip, 0x100775d38=petalBase, 0x100775d40=done
+    (CORRECTED: earlier sessions attributed cc8 to ink — it is MUTED).
+  - `sparse` getter 0x1000e9f88: Spacer + Text? + StrokeShapeView(Line, Color)
+    + HStack{ForEach(columns)} — the mini sparkline variant (Line shape is a
+    Shape with animatableData, path uses move/addLine via midY/maxX).
+- canvasTop hexes re-verified from the dynamic-provider closure 0x1002d62e0:
+  light 0xF6F2EA / dark 0x1C1A17 — our Studio palette is CORRECT; the gray
+  main-window canvas comes from the branch layer, not wrong colors.
+
+**Next session priority list:**
+1. SakuraBranch true limb/bud/blossom literals from the lazy-init functions.
+2. Write ColumnChart full/sparse bodies per the evidence above (CommandBar.swift).
+3. Sidebar translucency (system material) in the main window.
+4. HeroFigure body: Text(value).lineLimit.minimumScaleFactor.contentTransition
+   + background HStack{Image}.font.foregroundStyle(Color) … Capsule (mangle
+   line 2891); MiniFigures body per the OverviewView dash tree.
+5. The remaining thumbnail fcsel 96/180 condition + makeChartDescriptor body.
+
+## Session 19 (2026-12-26, ~2h) — main-window visual gap root-caused
+
+**Setup**: fresh sandbox, re-cloned. Cancelled stale queued run 51941978725
+(was on DMG-less 77934f8, would fail like 51940141106), dispatched on c33beb5
+(the DMG-restore commit) → **run 51942114674 GREEN** — full 27-step pipeline:
+both apps driven end-to-end, screenshots compared, resource audit complete.
+
+**Screenshot analysis (stage-metrics.json from the green run)**:
+- Stages 1-7 (onboarding): RMS 25-32, only 5-13% pixels changed — close match
+- Stages 8-11 (main window): RMS 52, 75% changed — the big visual gap
+- Content color histogram: original 61% mid-tone (paper texture visible),
+  rebuilt 2.4% — pointed straight at StudioCanvas paper layers
+
+**Decodes this session (all committed, cce92eb)**:
+1. **StudioCanvas paper = FIVE layers** — the mangled TupleView name
+   `VyAF14LinearGradientV_AF06RadialO0V_A...` uses Swift's `_` repeat marker
+   for the SECOND RadialGradient; both init calls at 0x1002d7958 with
+   different constants, both destroyed (0x1002d7af8/0x1002d7b04) — they're
+   both live. Layers: LinearGradient(canvasTop→canvasBottom) +
+   RadialGradient([glow.0.85, .clear], (0.82, 0.05), 10→520) +
+   RadialGradient([glow.0.45, .clear], (0.9, 0.9), 10→448) + Seigaiha +
+   WashiGrain. Our old canvas had ONE radial (wrong center/opacities) —
+   this plus SakuraBranch (parallel session's adc3342) targets the 75% gap.
+2. **PageArrival** — actually a ViewModifier + Animatable (protocol
+   witnesses), NOT a View. body = content.offset(y:(1-shown)*10).opacity(
+   (1-shown)*5); reduceMotion path zeroes both. animatableData = shown.
+   Page transition = .asymmetric(insertion: .modifier(active:
+   PageArrival(shown:0), identity: PageArrival(shown:1)), removal:
+   .opacity.animation(.easeOut(0.24))).
+3. **defaultSize 1320×840 re-verified** (d0/d1 packs 0x1002ef114) — the
+   634×298 rebuilt window in older shots was NOT a source bug; it was the
+   harness's non-activated window. Sidebar widths fixed: 210/236/320
+   (was 190/220/280).
+4. **Studio.bounce damping 0.6** (was 1.2 — our only spring error; all 7
+   springs now byte-verified from the _WZ outlined initializers).
+5. **Full Studio palette re-verified** — the packed-RGB (w25>>16, >>8, &ff
+   over 255 via NSColor) decode confirmed session-15's table is correct.
+6. **drive_app.sh activate_app()** — open -a + AX frontmost before each
+   keystroke stage (AX dumps said 'no window found'; keystrokes landed
+   nowhere).
+
+**Tooling**: fast_syms.py (fast symtab search), spring_scan.py, FF_STUBS.json
+(stub map), refl_demangle.py (reflection-mangled names), extract_dmg.py
+path fix, toolchain 6.4.4 + libncurses setup.
+
+**Resource audit from green run**: 104/113 byte-identical; missing 4:
+Contents/CodeResources (Apple ticket cert blob — vendor, can't regenerate),
+Sparkle _CodeSignature/CodeResources + ar.lproj/da.lproj Sparkle.strings
+(exist in the DMG's Sparkle but not in our local extraction — need APFS
+CoW-aware extraction or pull from the DMG at bundle time on the runner).
+
+**Next**: (1) CI result on cce92eb (measure the main-window delta after the
+5-layer paper + SakuraBranch); (2) bundle the 3 missing Sparkle files from
+the DMG on the runner at bundle time; (3) HeroFigure/ColumnChart bodies,
+thumbnail 96/180 fcsel, SuggestedRules, ViewerOverlay/PermissionsPage;
+(4) the 50-target deep-dive list from session 18.
+
+## Session 19 addendum (parallel session-19b): first GREEN end-to-end CI + the UI-drive comparison + 3 full view reconstructions
+- **Root cause of the 51940141106 failure found and fixed**: `upload/FileFlorist-1.0.0.dmg` was
+  deleted in 13d1b59; CI's "Stage the ORIGINAL app" step does `hdiutil attach upload/
+  FileFlorist-1.0.0.dmg`. Restored from git history (c33beb5) → run **51942114674 GREEN**:
+  build + bundling + licence-sim harness on BOTH apps + 11 stage screenshots + comparison.
+- **Stage metrics (first real UI diff)**: welcome stages 01-07 rms ~26-32, 5-13% changed
+  (already close); main-window stages 08-11 rms 52 / 75% changed — the ORIGINAL renders a
+  gray system sidebar (RGB 200,198,197, ~242px) + cream canvas; ours renders no sidebar
+  (NavigationSplitView likely collapses without content). That + the Overview hero are the
+  biggest UI gaps now. Resource parity: 101/107 byte-identical (only our 4 binaries differ).
+- **SpendingView.swift fully reconstructed** from the lazy-witness metadata mangle
+  (0x1002c7a30) — the COMPLETE demangled view tree: BackPill? + DashHeader{segmented
+  currency Picker(ForEach Dictionary(grouping:))} + 4-branch content (paused /
+  loading 2×PlaceholderCard / empty StudioCard(Text,Text) / StudioCard(hero)+DashColumns<
+  StudioCard(ledger), StudioCard(vendors)>); private load()/money(Double,String)/hero(_:
+  currency:wide:)/ledger(_:currency:)/vendors(_:currency:) with exact mangled signatures;
+  all 11 strings from the link-order cluster (₹$€£¥ amount regex, "Billed to|From|To"
+  vendor regex, "Spent this month", etc.).
+- **Thumbnails lock pattern corrected** (Studio.swift): the original locks ONLY inside the
+  sync closures (cached 0x1002da238, cachedTile 0x1002dbae0, isPlain 0x1002db348, moved
+  0x1002dbdd8 — each `yyXEfU_` closure) with the async body calling them — that's why the
+  original has zero lock-in-async warnings. Rewrote accordingly (withLock in async fns) —
+  kills all 32 warnings (a Swift 6 error later). Added glyph(for:)/isAllButBlank(_:threshold:)/
+  bake(_:dark:glyph:glyphExtension:pixels:) from the surviving specialisation symbols;
+  ivar order proven by the __DATA offset globals (lock 0x10 … baking 0x48).
+- **ColumnChart full body** (Dashboard.swift): Chart(columns){BarMark(x:.value("Month",
+  date, unit:), y:.value("Value",)) + .annotation(.top) with pointed (Text,Text)},
+  AxisMarks(.stride(by:unit)) + AxisValueLabel(axisFormat), the ForEach values row, and
+  makeChartDescriptor() per the 0x1000eec78 decode (AXChartDescriptor "Value", numeric
+  axis 0…max(values,1) — the fcsel/fmaxnm pair, one AXDataPoint per column,
+  initWithName:isContinuous:dataPoints:).
+- **DashColumns** rewritten to the true generic {wide, trailingWidth: CGFloat, leading: A,
+  trailing: B}; OverviewView column builders extracted (lately/cameIn/whereFrom);
+  HistoryView call site aligned; HoverRow added (content: (Bool) -> A).
+- **Toolchain**: Swift 6.4.4 x86_64 at /tmp/swift-full (symlinked /tmp/tcdl/toolchain-pkg);
+  swift-demangle now works locally (LD_LIBRARY_PATH=/tmp/swift-full/usr/lib/swift/linux);
+  Charts + AppKit(AXChartDescriptor) stubs extended.
+- **Local gates**: TidyCore 0 errors; Tidy = my code clean, 1-2 Linux-only checker
+  timeouts in MainView (CI-proven green at 4bbaf67; noted, not chased).
+- HEAD 4ca86e3 rebased over the parallel session's cce92eb/6b1558f; CI queued.
+
+## Session 19c (this session) — ColumnChart/HeroFigure deep dive + harness merges
+
+**CI ledger:** #156 c33beb5 **GREEN** (first fully-green with all 11 licence-sim stages
+— the parallel session's); #157/#158 failed = duplicate BranchView/LayerClock (the
+parallel SakuraBranch addition vs the old LivingBranch stubs) + #158 runner loss;
+#159 26db7c0 failed = runner-pool exhaustion (environmental); #160 f661171 in
+progress (my merge-dedup + ColumnChart).
+
+**ColumnChart + HeroFigure written from full disassembly** (commit e75aa45 + merge
+fix 4d9092b):
+- HeroFigure body (0x1000e6200 tree): CapsLabel + Text(verbatim: value) **58pt
+  semibold, tracking(-1.8), contentTransition(.numericText(countsDown: false)),
+  minimumScaleFactor(0.5), lineLimit(1)** + optional pill background
+  (HStack{Image, Text} 12.5pt medium ×textScale, EdgeInsets(_all:9) padding,
+  Capsule + 0.1-opacity fill).
+- ColumnChart: 8 fields incl. **@LazyState __pointed** (chartXSelection anchor;
+  String: Plottable = macOS 26 SDK conformance `_$sSS6Charts9PlottableAAWP`);
+  body = `columns.filter{value>0}.count >= 2 ? full : sparse` (cmp #2/b.hs at
+  0x1000e9250); full = Chart{RuleMark("Level", muted.opacity(0.55),
+  lineStyle(1/10 miter)) + ForEach BarMark(x: .value("When",
+  axisFormat.format(date)), y: .value("Value", value), width: .fixed(22))
+  .foregroundStyle(accent/slot) .clipShape(UnevenRoundedRectangle) .annotation(.top,
+  .leading, 3) — tooltip ONLY when __pointed matches (closure #2 returns Optional),
+  (Text describe 12 semibold, Text date 10.5 regular ×textScale, per-unit style:
+  month .wide / year .defaultDigits / weekday .wide / day .defaultDigits / else
+  month .abbreviated)} → chartXSelection($__pointed) → chartXAxis{AxisMarks{
+  AxisValueLabel{as(String) + emphasized → 11pt regular/semibold}}} → chartYAxis{
+  AxisMarks(.automatic(desiredCount: 4), .trailing){AxisGridLine(cardBorder) +
+  AxisValueLabel{compactName}}} → frame(height) → animation(.easeOut, __pointed)
+  → accessibilityChartDescriptor; sparse = Spacer + level Text? + Text +
+  Line.stroke.frame + HStack{ForEach{flexFrame}}; Line = Shape{move(0,midY),
+  addLine(maxX,midY)}; makeChartDescriptor = AXCategorical("When", names) +
+  AXNumeric("Value", 0…max(1,values.max()), [0], describe) + AXDataPoint per column
+  + series("", false) → AXChartDescriptor(nil, nil, x, y, [], [series]).
+- Merged with the parallel session's decode: their pointed-only tooltip +
+  range/gridline corrections kept; their "Month" x-value and HiraginoSans fonts
+  and AXDataPoint(name:isContinuous:values:) DROPPED (my byte-decodes: "When"
+  0x6857_6e65, Font.system sizes/weights, the objc init is on AXChartSeriesDescriptor).
+
+**Thumbnail 96/180 decoded** (f661171): UTType(filenameExtension:
+pathExtension.lowercased(), conformingTo: .data) → nil ⇒ 180; conforms(to: .image)
+⇒ 96 (GOT 0x100757000); conforms(to: .movie) ⇒ 96; else 180 — replaced the
+isPlain(url) guess.
+
+**CapsLabel decoded** (3f8802e): body 0x1002d84d0 = Text(verbatim:
+**text.localized.uppercased()**).font(.custom(HiraginoSans-W5, 9.5×textScale)) —
+the source of the AX-visible uppercase (WELCOME TO FILE FLORIST / LESSON · 1 OF
+10 / YOUR LICENCE KEY). TourOverlay __done/__opened → @LazyState (fieldmd).
+
+**THE LESSON FLOW DECODED (next big target — evidence in binary 0x6cea60 region):**
+- TourStop enum cases (fieldmd): start, pond, card, sort, undo, search, autoSort,
+  insights, intelligence, finder, finish — the "LESSON · %lld OF 10" flow.
+- Step titles (binary __cstring): start "A one-minute lesson"; pond "Files land in
+  the pond"; card "See what changes"; sort "Nothing moves until you say"; undo
+  "Everything can be taken back"; autoSort "Or let it run by itself"; insights
+  "What your files say"; intelligence "Smarter names with Apple Intelligence";
+  finder "Rename from Finder".
+- Step bodies: "I'll make a practice folder of ten messy files in your home folder
+  (an invoice called "invoice (3).pdf", a screenshot, a scanned lease, a
+  duplicate), so you can try everything without touching yours." / "Each file is
+  read on this Mac: the words in a PDF, what a photo shows. On the right are the
+  folders they'll go into." / "Each card is a folder. Open one to see every
+  file's new name beside its old one, and change any you like." / "Happy with the
+  plan? One press and every file goes to its folder." / "Changed your mind? Every
+  file goes back where it was, under its old name." / "Turn this on and new
+  downloads and screenshots are sorted as they arrive, even with the window
+  closed. Try it: a new receipt will land in the practice folder." / "Insights
+  picks what's useful from your own files: bills due, trips, subjects, memories.
+  Today and History show everything File Florist did." / "Apple Intelligence
+  reads each file on this Mac and helps name it. It's off, so File Florist names
+  files by its own rules for now and leaves more of them for you to check." /
+  "Right-click files in Finder and choose Rename with File Florist: they're
+  renamed where they are, and the notch says what changed. macOS has you switch
+  this on yourself, once." / finish: "This lesson is under Help › Take the Tour
+  whenever you want it again."
+- Buttons: "Make Practice Files", "Watch them being read", "Open a card, then
+  close it", "Watch the receipt being sorted"?, "Search for something", "Turn on
+  Auto-sort", "Turn on Apple Intelligence", "Turn on Rename in Finder", "Keep It
+  and Finish", "Remove Practice Folder". Feedbacks: "It's on, as you chose: new
+  downloads and screenshots are sorted as they arrive, even with the window
+  closed. Watch: a new receipt is landing in the practice folder." / "It's on,
+  and its model is downloading. This step ticks itself once it's ready." /
+  "Ready for your own folders? Choose Unlock at the foot of the sidebar and paste
+  the licence key from your receipt email."
+- TourOverlay API (symbols): (card)(_: TourStop, width: CGFloat, padding: CGFloat),
+  (finish)(_: TourStop, after: Double) with async closure; RehearsalFeed (class,
+  url: String, Tidy/Updates.swift); _tour/_tourStops/_tourBusy/
+  _chooseFoldersAfterLesson defaults keys; "View.task @ Tidy/Tour.swift" — the
+  lesson runs a .task. TidyCore.Scoreboard.run(on:settings:label:only:lessons:
+  record:) async — the practice run engine.
+
+**Window title parity gap (next):** the original's window title = the current page
+("Downloads", "History – Every change File Florist made. Undo puts files back
+where they were.") — pages need .navigationTitle + .toolbar(removing: .title)
+(the decoded trees show the chain on each page).
+
+**Sandbox restore for next session:** toolchain /tmp/tcdl (tarball download,
+symlink toolchain-pkg + /tmp/toolchain), ncurses debs extracted to /tmp/lib,
+capstone pip. Stubs now include Charts (full surface), Accessibility, LazyState.
+
+## Session 19c close-out
+
+The CI loop converged to **GREEN at run #163 (51953398884, bfb8f85)** — the
+full pipeline including the licence-sim stages + all artifacts. Fixes en route:
+@LazyState is a NO-GO on the CI's Xcode 26.6 ("unknown attribute" — the
+original's toolchain had it; keep @State with evidence comments);
+AXDataSeriesDescriptor is the real objc class (not AXChartSeriesDescriptor);
+EdgeInsets(_all:) also missing on the CI SDK; GraphicsContext transform methods
+are mutating → the Canvas renderer chain takes inout; SwiftUI.ImageRenderer is
+@MainActor-isolated. Window is full-screen 1024×768 in the sim harness (the old
+634×298 issue is gone). Next: the lesson flow (TourStop strings decoded),
+page navigationTitles, Monogram/MiniFigures real bodies.
+
+## Session 20 (2026-12-26, ~3h) — the lesson flow + the branch canvas + three-session convergence
+
+**THE dominant UI gap closed: the one-minute lesson.** The green run #163's
+stage-08 analysis showed 75% pixels changed because the ORIGINAL renders the
+TourOverlay card (LESSON · 1 OF 10 / A one-minute lesson / 3 buttons) over the
+main window and we rendered nothing. Everything below reconstructed + assembled:
+
+**Decodes this session (all byte-verified against the binary):**
+- **TourStop.title** (getter 0x1003096b8): jump table @0x100615718 → 10 literals
+  0x1006ce950-0x1006cea60 + finish = the prologue small-string
+  0x6120_6572_2775_6f59 / 0xee00_7465_7320_6c6c = **"You're all set"** (14).
+- **TourStop.text** (0x100309828): jump table @0x100615723; start reuses the
+  prologue default @0x1006ce880 (203 chars, shared tail at 0x10030996c), all 11
+  bodies byte-exact with counts.
+- **TourStop rawValue = Int**: init?(rawValue: Si) specialisation @0x100318ddc
+  (not String — the _tour defaults key stores the index).
+- **TourCard.task** (0x10030df58): per-step labels; "Press Sort"/"Press Undo"
+  as small strings (0x6f53/0x6e55 heads + rt/do tails, count 0xA); autoSort
+  swaps to "Watch the receipt being sorted" (30) when settings.automatic.
+- **Buttons** (0x10030e76c): start = "Not now"(small 0x6f4e…) + "Use My
+  Folders"(small 0x7355…0xee) + "Make Practice Files"(@0x1006ce2a0); finish =
+  "Keep It and Finish"(@0x1006ce260, PillButton + keyboardShortcut) +
+  "Remove Practice Folder"(@0x1006ce280); AX dump proves 3 buttons at start.
+- **Lesson counter**: LocalizationValue interpolation @0x10030d8f0 —
+  "Lesson · " + (i+1) + " of " + tourStops.count → AX "LESSON · 1 OF 10" ⇒
+  tourStops holds the first TEN stops (finish unnumbered).
+- **KoiLook = ogon/yamabuki**: koiFrames cache keys are small strings at
+  0x100234848-60 — "ogon" (count 0xE4) / "yamabuki" (count 0xE8) — real koi
+  varieties, NOT small/large (counts disprove that reading).
+- **Card constants**: veil Color.black.opacity(0.18) (0x3FC70A3D70A3D70A);
+  card(540, 24) vs card(420, 18) (d0 = 0x4080E00000000000 = 960 is the OUTER
+  frame cap; the card measures 538 px wide on stage 08: x243-781, y286-501,
+  VERTICALLY CENTRED at the start step — so the veil+centred branch fires when
+  folderState == nil OR stop == .finish, not finish-only).
+- **PondArt**: keep(name:make:) with kept+NSLock; koiFrames/koi/water/caustics/
+  lilyPad/lotus; KoiMark.trimmed caches into cut:[Bool: CGImage].
+- **Branch canvas**: the StudioCanvas metadata-mangle — GeometryReader{ ZStack{
+  SakuraBranch.frame.flexFrame.ignoresSafeArea, DriftingPetals?, scroll-
+  positioned board (TopBar/Notice/BoardLayout), FlightLayer, PetalShower?,
+  GroupPanel? } }. **Our FolderView never mounted SakuraBranch at all** — the
+  brown limbs were missing entirely; now mounted + DriftingPetals + PetalShower
+  (Style.spill = the petal spill when files fly).
+
+**Process (three parallel sessions converged):** sessions A (this one), B, C
+all decoded the lesson simultaneously; my d0f3e30 merge kept the deepest
+constants + the AX-proven 3-button start + a compilable flow, then their
+follow-up commits were merged with the reference fixes (advanceTour wrapper,
+Task{startPractice}, history-based sort watch). CI reds from the incomplete
+references (runs on bbbe669/1dc7656) fixed in 41205e1: \animationsOff custom
+key (not accessibilityAnimatedImages — not a real macOS 26 environment value),
+Image(decorative: CGImage, scale:), advanceTour(by:), switch-expression
+}.localized → explicit returns (Xcode 26.6 parses the trailing member as a
+separate statement).
+
+**Also:** MainView TourOverlay branch + WelcomeView padding(24) +
+navigationTitle(pageTitle) (AX window title "Downloads"); Sidebar
+listStyle(.sidebar) for the translucent material (original sidebar sampled
+(196,193,191) vs our opaque (240,239,237)); stubs completed to real-SDK shapes
+(ButtonStyle Body/Configuration/makeBody, GeometryReader @ViewBuilder, NSColor
+dynamicProvider + ShapeStyle bridge, UTType(filenameExtension:conformingTo:),
+CGImage.dataProvider, and more); drive_app.sh gained the lesson-drive stages
+(session B) so the CI screenshot loop will click every stop and diff it.
+
+**Local:** Tidy typechecks to the single Linux-only class (the bake
+expression's compiler-crash — macOS compiles it, CI error list had only
+Tour.swift lines). TidyCore 0/0.
+
+**Next:** CI result on 41205e1 + the 12-23 lesson-stage screenshots; the
+SakuraBranch literal decode (structure is mounted, limb coordinates still
+estimates); ViewerOverlay/PermissionsPage bodies; the 50-target list.
+
+## Session 21 (2026-12-27, this session) — the sidebar + folder hero + brand row, all from fresh disassembly
+
+**Analysis first:** pulled the latest GREEN run 52017342893 (commit 05ca7d9) artifacts and ran
+the VLM comparison the user asked for on stages 01/08/12 + both sidebars + the hero region.
+Root causes found:
+- **Stages 08-19 were frozen** (identical rms 51.47/75.01): drive_app.sh's click_button
+  matched buttons by AX *title* only, but SwiftUI buttons expose their labels via
+  *description* (all titles in the AX dumps are "missing value"). FIXED: click_button +
+  click_sidebar_row now match title+description+value and descend recursively through
+  nested groups. Next CI run will actually advance the tour stages.
+- **The rebuilt sidebar was structurally wrong**: a flat page list (Overview/Browse/Insights/
+  History/File Map/Cleanup) vs the original's sectioned Folders/Browse/Activity.
+- **The main-window page** (window titled "Downloads" = a folder page): missing the brand
+  row, the "Nothing waiting" bullet, the dismissible AI banner; hero strings slightly wrong.
+
+**Decodes this session (all from the original binary, no guessing):**
+- **Sidebar tree** (mangle at 0x1001d9a40): List = TupleView<(Section<Text, ForEach<[URL]…>>,
+  Section<Text, tag>, Section<Text, TupleView<(tag, tag, tag{tourStop})>>)> — three sections.
+- **All labels/icons byte-decoded from small-string immediates + cstrings**:
+  "Folders"@0x1001d9ce4, "Browse"@0x1001d9df8, "Activity"@0x1001d9f14, "All Files"
+  @0x1001dba58 + icon "square.grid.2x2"@0x1001e82c8 (line 387), "Today"@0x1001dc840 +
+  "sun.horizon"@0x1001dcba8, "History"@0x1001dcc48 + icon cstring 'clock.arrow.circlepath'
+  @0x1006c6360 (adrp+add at 0x1001dcfac + length 22), "Clean Up"@0x1001dd40c + "sparkles"
+  @0x1001e827c (line 413), "Show in Finder"@0x1001db2d0 (context menu, alongside the known
+  'Stop Sorting This Folder'), "Add Folder…"@0x1001de750 + "plus"@0x1001de780 (line 429).
+- **SidebarItem.init(saved:folders:) decoded** (0x100002868): "folder:" prefix → folder(url),
+  "browse"→0, "insights"→1, "overview"→2, "history"→3, "fileMap"→4, "cleanup"→5.
+  ⇒ the Activity rows tag .overview (Today), .history, .cleanup; Browse tags .browse.
+- **The naming pill** (sidebar foot): "Naming by rules"@0x1001de9b0 / "Naming with Apple
+  Intelligence"@0x1006c8d90 with help "Apple Intelligence is off in Settings." +
+  " Click to choose how files are named."@0x1006c8cd0/d30 — the foot's third item after
+  Add Folder and Auto-sort.
+- **.searchable placement**: default (sidebar-top on macOS) — the body mangle applies
+  searchable(text:placement:prompt:) to the NavigationSplitView and the driven screenshots
+  show the field at the sidebar's top, NOT the toolbar. Our `.toolbar` placement moved it.
+- **FolderView hero cluster** (0x1006c7950-0x1006c79d0 + 0x1006c71b0-7390): exact strings
+  'Your %@ folder is in order/sorted/ready to sort', 'Reading/Sorting your %@ folder',
+  'Nothing waiting' / 'Nothing waiting · last sorted %@', and the AI banner texts
+  ('…so File Florist names files with basic rules.' phrasing — 4 variants) now used
+  verbatim; banner is a dismissible rounded card (xmark close) per the stage-08 screenshot.
+- **TopBar decoded** (0x10011a348 mangle): body = TupleView<(VStack<(HStack<(Bloom,
+  Text.a11y, CapsLabel)>, StatusLine.transition(.identity).id(Phase).padding)>, Spacer,
+  Optional<action{Button.help.buttonStyle(PillButtonStyle)}>)> — the brand row is
+  Bloom + 花屋 + CapsLabel("FILE FLORIST") (VLM-verified: gold 5-petal flower + Japanese
+  text + letter-spaced gray caps on the folder page). StatusLine swaps by TopBar.Phase
+  (Equatable) via .id; TopBar.title is a (String)->String closure. 花屋 is NOT in the
+  binary/strings (rendered from the 'blossom' image asset or drawn) — drawn with our
+  vector Bloom + text for now; the actual blossom asset PNGs still need extraction from
+  Assets.car (LZFSE-compressed BOM — needs the mac runner).
+- **Toolbar**: 3 buttons visible in the original's stage-08 (gear + refresh + sidebar) —
+  NOT yet decoded; queued for next session.
+
+**Committed as 91fbb36** (pushed; CI queue at session end — the run had not yet appeared;
+macos-26 runner scarcity is common, re-push or re-dispatch if needed).
+
+**Local typecheck**: Tidy = my files 0 errors (the harness's "24 errors" counter is the
+known Linux-only checker-timeout class documented in session 19; no .swift error lines —
+MainView/FolderView clean; AppKit import added for NSWorkspace).
+
+**Next session checklist (in order):**
+1. Check CI result on 91fbb36; the fixed click_button should now advance the tour —
+   compare stages 12-23 word-by-word (the AX dumps + VLM).
+2. The 3 toolbar buttons decode (gear/refresh/sidebar — MainView chrome).
+3. Extract the 'blossom' + 'system-dark' PNGs from Assets.car on the mac runner
+   (assetutil) and swap the vector Bloom for the real asset in TopBar.
+4. The SakuraBranch literal decode (limb coordinates still estimates).
+5. ViewerOverlay/PermissionsPage bodies, SuggestedRules full body (the 50-target list).
+
+## Session 21 (this agent, 2026-12-27 ~05:15-06:05 UTC) — sidebar evidence-complete + menus + the VLM diff loop
+
+**Setup:** fresh sandbox (Debian 13, no Swift); toolchain Swift 6.4.4 re-downloaded
+to /tmp/tcdl (+ ncurses debs to /tmp/lib, LD_LIBRARY_PATH=/tmp/lib — same layout
+typecheck.sh expects); original re-extracted from the DMG to /tmp/appbundle via
+extract_dmg.py + extract_app.py (pytsk3, capstone re-installed).
+
+**The driven-run screenshots analyzed properly (run 52017342893, green, commit
+05ca7d9):** all 23 stage pairs + AX dumps + drive log downloaded from the ui-
+screenshots artifact. Pixel-diff: stages 08–19 = 78.4% changed (original shows
+the lesson + folder page; ours showed a flat Overview page), 01–07/20–23 ~20-30%.
+VLM (z-ai vision, glm flash) comparisons of stage 08 + sidebar crop + menu-bar
+crop + content crop produced the exact visual diff list that drove this session:
+
+1. **Sidebar completely rebuilt from disassembly** (same decode as the parallel
+   session's 91fbb36 — merged, our file kept): 3 sections (Folders/Browse/
+   Activity), All Files/Today/History/Clean Up rows with square.grid.2x2/
+   sun.horizon/clock.arrow.circlepath/sparkles icons, SidebarIcon(symbol:
+   selected:tint:) with the bounce-on-selection __chosen counter, context menu
+   Stop Sorting This Folder + Show in Finder, foot = Add Folder…(plus) +
+   AutoSortSwitch + DemoPill|StatusPill(showSettings(at:"naming")).
+   **Unique here:** AutoSortSwitch body fully decoded (bolt/bolt.fill csel,
+   "On"/"Off" csel, Font.system(size:12×scale), tooltips 0x1006c8d40/300);
+   namingStatusHelp state sentences; SidebarIcon rewritten to the fieldmd shape.
+2. **Default page + window titles:** the original's FIRST window (welcome still
+   up) is titled History's long title → default sidebar = .history; finishWelcome
+   selects the first folder + starts the tour (stage 08: "Downloads" +
+   LESSON · 1 OF 10 together). pageTitle: "All Files Browser" (0x1006cb490),
+   History's full "History – Every change File Florist made. Undo puts files
+   back where they were." (subtitle 0x1006c7f40), "Today", "Clean Up".
+   .searchable placement → .sidebar.
+3. **Commands decoded (closure #4 0x1002f1230):** our extra menu was "File
+   Florist" — the original's is **"Go"**: Command Bar… ⌘K (0x6b @0x1002f1740),
+   | First Folder ⌘1 | All Files ⌘2 | Today ⌘3, Insights ⌘4, History ⌘5,
+   Every File Sorted ⌘6 (0x1006cdf50) | Clean Up… ⌘7. **"Take the Tour"
+   moved to Help** (small string 0x1002f06b0) — this is why the drive's
+   Help › Take the Tour click never fired our tour: ours had no such Help
+   item. Real support mailto restored (0x1006cc350, pranavpawar2442@gmail.com).
+4. **MenuBarLabel decoded:** an Image + AccessibilityAttachmentModifier
+   labelled "File Florist" (0x1002f5b3c, string 0x1002f5a00); its task reads
+   AppModel.waitingCount (0x1002f611c) → **DockBadge.show(_:)** (0x1002f6130,
+   added). Static koi in the bar (the old 14px animated one smeared).
+5. **New decode tools (scripts/):** fn_annotate.py (disassemble by mangled
+   prefix + resolve adrp/add cstring targets + bl symbols; vm→file-offset
+   fix), smallstr.py (Swift small-string mov/movk decoder incl. the 0xA0|
+   count literal form), cstr_range2.py — plus the insight that sidebar-scale
+   UI strings (≤15 UTF-8 bytes) live ONLY in registers, never __cstring.
+
+**Local gate (first 0-error run incl. Studio.swift bake):** stub gaps closed
+to real-SDK shapes (NSOpenPanel+ModalResponse, NSDockTile, NSColor.white/black,
+NSFont.systemFont(ofSize:weight:), NSAttributedString.Key.foregroundColor,
+CGContext.clip/draw/clear, Image(nsImage:), CoreText CTLineGetBoundsWithOptions
++ useOpticalBounds + auto-import transform). Tidy 0e/14w (warnings = Linux
+artifacts), TidyCore 0/0, widgets 0/0. Stash-test proved the pristine tree had
+the same 24 Studio.swift stub errors — my source changes added zero.
+
+**Pushed:** 7101578 (sidebar session) + a2b80b3 (merge with parallel 91fbb36/
+097d344 — kept our MainView/Commands/AppModel/TidyApp, took their FolderView
+hero/brand row + drive_app.sh click fix). CI to watch on a2b80b3.
+
+**Next (in order):** CI result on a2b80b3 + the 23-stage re-diff (expect stages
+08-19 to drop far below 78.4%); FolderView banner × close button + green
+"Nothing waiting" dot styling (VLM); the branding row 花屋+FILE FLORIST exact
+placement (parallel session added a first cut — verify vs screenshot);
+MenuBarPond's window body (justSorted file tiles, question closure); PondArt
+koi render quality at menu-bar size; remaining VLM crops (stages 01/05-07/13/22);
+the 50-target deep-dive list.
+
+## Session 22 (2026-12-27, this session) — toolbar item 4, the branch's real geometry, ViewerOverlay icons, SuggestedRules
+
+**Setup:** fresh sandbox — repo re-cloned (216 commits on main), CI run 52063829227 on 097d344
+confirmed GREEN (the session-21 sidebar + harness-click fix built clean). Swift 6.4.4 toolchain
+re-downloaded to /tmp/tcdl/toolchain-pkg (tar from download.swift.org/ubuntu2404); with it the
+old "24 errors, checker-crash" class is GONE — Tidy typechecks **0 errors / 14 warnings** now.
+
+**Decodes this session (all byte-verified against the binary):**
+- **Toolbar item 4 = the TextSize segmented Picker.** The raw body-mangle segment
+  'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_' (between the PageSwitch item and the busy
+  pill) = ToolbarItem<(), Picker over AppModel.TextSize with a pickerStyle autoclosure;
+  A70_ resolves via the lazy-witness table at line 14455. Full toolbar tuple:
+  ToolbarSpacer + SettingsLink(gear, .primaryAction+help) + PageSwitch(.principal, searching)
+  + **TextSize segmented Picker** + busy DottedRing glass pill. Our chrome was missing the
+  picker entirely — added to MainView.chrome (Small/Regular/Large labels from
+  ALL_UI_STRINGS 小/大).
+- **SakuraBranch's literal geometry, straight from __DATA_CONST 0x100723b70-0x100724090:**
+  - 5 limb metas at 0x100723d60, stride 0x18 (points-array ref, length, width):
+    (10.0,1.2),(3.4,0.9),(3.0,0.8),(2.6,0.8),(2.2,0.7)
+  - limb A (7 pts): (590,-10),(510,20),(410,38),(300,44),(200,60),(112,70),(34,92);
+    B (436,35),(396,16),(356,6); C (252,52),(234,78),(216,102);
+    D (180,63),(156,44),(130,32); E (112,70),(100,94),(92,114)
+  - 12 bud quadruples at 0x100723e48 (x,y,size,turn): (356,7,13,0.3),(380,26,10,1.4),
+    (480,46,12,1.2),(410,56,14,2.4),(216,104,14,2.1),(238,86,10,0.9),(130,32,12,1.7),
+    (152,52,9,0.2),(92,115,11,0.6),(36,92,13,2.6),(60,76,9,1.0),(300,60,11,2.9)
+  - 6 petal triples at 0x100724060 (x,y,angle): (330,2,-0.5),(268,40,0.3),(446,56,0.4),
+    (190,46,-0.3),(16,102,0.6),(112,100,0.2)
+  - canvas 540×132 (d9=540, d10=132; fdiv x/540, y/132 in build @0x1001c2038-0x1001c2090)
+  - our symmetric unit-point estimates replaced by these byte-exact arrays (Washi.swift).
+- **ViewerOverlay header icons** (small-string movz/movk chains in the closure stubs):
+  chevron.left @0x100322bd8, chevron.right @0x100322cb0, xmark @0x1003232e8, plus the
+  insight Label's 'apple.intelligence' (cstring). Help texts: "Close (Space or Esc)"
+  @0x1006ceb60, counter tail " · ← → to move through them" @0x1006ceb80, insight help
+  "What this file says, in three points, and a translation if it's in another language"
+  @0x1006ceb00. Formats: '%-26@ %3d of %3d  %3.0f%%' (+ '%5.1f s a file' variant).
+- **PermissionRow.trailing** (0x1002241c8/0x1002244e4): busy → TupleView<(DottedRing, Text)>;
+  allowed → foregroundStyle+Text; ask Button in the body's .none branch (switch cmp #2/#1/cbz).
+  Extracted trailing to a @ViewBuilder matching the getter's two closure shapes.
+- **SuggestedRules full body** (closure mangle: TupleView<(Text?, ForEach<RuleSuggestion,
+  HStack<(foregroundStyle, VStack<(Text,Text)>, Spacer, Button, PrimitiveButtonStyle)>)>):
+  empty state "Nothing yet. When you keep putting back a kind of file, or keep its old name,
+  File Florist suggests a rule here." @0x1006c6c00; row = wand icon + rule.text + because +
+  "Make it a rule" PillButton; suggestions from Habits.suggestions.
+
+**Commits:** 7e766a3 (toolbar + SakuraBranch), a08425e (ViewerOverlay + PermissionRow),
+51e7592 (SuggestedRules) — all pushed, typecheck-clean (0 errors). CI dispatched on each;
+runs queued/pending at session end (macos-26 runner scarcity).
+
+**Next session checklist:**
+1. Check CI results on 51e7592/a08425e/7e766a3; fix anything red.
+2. The 6 petal triples' consumer (PetalShower?) + the 'apple.intelligence' insight sheet body.
+3. FileView/PhotoView/PDFPages/QuickLookView real bodies (Viewer.swift still stubs).
+4. The remaining 50-target list (Island const arrays at 0x100723000 page — koi/petal positions;
+   TopBar toolbar 3rd button; GeneralPane/SettingsForm full body; UpdatesToggle).
+5. Pull the green run's screenshots + AX dumps; VLM-diff original vs rebuilt per stage.
+
+## Session 23 (2026-12-27, this session) — the lesson's engine: scan/read/receive from disassembly
+
+**Setup:** fresh sandbox; repo re-cloned (228 commits, CI 52070426286 green on 9a13390);
+green-run artifacts pulled to download/ci-52070426286/ (23 stage pairs + drive log).
+
+**Diagnosis of the static tour (stages 12-23 identical + black 14-22):**
+- Our `scan()`/`receive()` were stubs → `folderState == nil` forever → the start card
+  never advanced (AX dumps show "LESSON · 1 OF 9" at every stage).
+- The black screens: the harness's click_button_index 3 hit OUR traffic-light
+  minimize (window-level buttons) — the original's card buttons are window-level.
+  Both fixed this session (engine + still needs the button-order fix next run).
+
+**Decodes (byte-verified):** TourStop.lesson(for:) 0x100318b28 (11 cases; intelligence
+skipped unless AI on; denominator = count-1); moveTour 0x10030a040 (edges → endTour, no
+clamp; sidebar walk per stop; practice-folder ensure); startPractice order (folder→
+make→selection→scan); scan closure 0x10001d360 (isProject gate → listing(of:/among:) →
+read); read 0x10001ddf4 (FolderState fill, error strings 0x1006c5760/0x1006c5820,
+states store, pending→proposals Task via Tidier.readingOrder+firstAnswer);
+FileSafety.isProject 0x10041f724 with the 26 projectMarkers (incl. requirements.txt +
+build.gradle.kts large literals) and 4 projectExtensions decoded from __DATA_CONST.
+
+**Committed b794ea6 (pushed; CI 52175788272 dispatched):** AppModel scan/read/receive/
+startPractice/moveTour/practiseInTour + tidier instance; Tour label fix; FileInspector
+candidates/listing×2/arrivals×2/dateAdded/hasUnfinishedFiles; FileSafety full body.
+
+**Full handoff:** download/SESSION-23-STATE.md (includes the stage-13 VLM gap list and
+the ordered next-session checklist).
+
+## Session 23 (continued session, 2026-12-27 evening) — VLM diff loop + the stuck-tour engine
+
+**Setup:** fresh sandbox; repo re-cloned (219 commits). CI run 52070426286 (9a13390)
+was GREEN. Downloaded all its artifacts (verification-evidence + ui-screenshots),
+split the 23 side-by-side composites into original/rebuilt halves, and ran the
+VLM comparison on 9 key stages (01/05/08/10/11/12/13/15/19) — 80+ differences
+catalogued. Numeric check: rebuilt stages 14-22 are ~85% dark — the lesson card
+never advanced past stop 1 in the rebuilt app while the original walks all 11.
+
+**Root cause found (AX dumps):** every rebuilt stage 04-23 shows the same
+window title (History) and the same "LESSON · 1 OF 9" card. `AppModel.receive`,
+`scan`, `read` were all `{ }` stubs — the practice folder was never watched,
+`states[folder]` never populated, `folderState` stayed nil forever, and the
+lesson's run/watcher could never tick a stop. (Also: label said "1 OF 9" from
+`max(stops.count-1,1)` and finishWelcome only set `welcomed = true`.)
+
+**Decodes & fixes this session (all evidence-based, typechecked 0 errors on
+all 6 modules with the Swift 6.4.4 Linux toolchain):**
+- **FileInspector.listing(of:newest:now:)** 0x100408fc8 (throws) and
+  **listing(among:now:)** 0x10040908c, **dateAdded** 0x10040947c,
+  **isScreenshot** — full bodies from the disassembly (defaultManager,
+  fileExists/isReadableFileAtPath guards, contentsOfDirectory, placeholder
+  filter, added-time sort).
+- **FileSafety's five Sets** decoded byte-exact from the _WZ lazy
+  initializers: toolFolders(9) [node_modules,Pods,Carthage,DerivedData,
+  __pycache__,venv,.venv,site-packages,bower_components], sureMarkers(7),
+  projectMarkers(26, three large-string entries resolved to requirements.txt/
+  build.gradle.kts/bower_components via the +0x20 pointer shift),
+  projectExtensions(4), sourceFolders(8) + isProject/isCode/isPlaceholder/
+  leavesAlone bodies.
+- **AppModel.scan/receive/read** real bodies (the Task chain per the scan
+  closure's calls at 0x10001d360: listing → read(Result<Listing>) →
+  state(for:) 0x10001e07c → states subscript 0x10001e29c).
+- **The lesson counter** now uses the real localized key
+  'Tour · %lld of %lld' (ja table line 615) with 10 numbered stops
+  (dropLast; finish unnumbered) — "LESSON · 1 OF 10" as the original AX shows.
+- **finishWelcome** seeds `defaultFolders` (Downloads+Desktop pre-checked,
+  stage-06) with automatic=true (SortChoice's default, stage-07/08) and scans
+  them; sidebar then shows Downloads+Desktop under the lesson card.
+- **startPractice** gains a settle beat so the pond card sees live state.
+- **VLM-found UI fixes:** welcome Bloom 96px (was 40, dark multiply removed),
+  sans-serif body text (welcome points + licence footnote + permissions
+  detail + intro), leading-aligned feature rows + "If you like", tan circular
+  icon badges on PermissionRow, gold bold AI-warning note line,
+  aiStatus default .notSupported (the "Naming by rules" pill).
+
+**Pushed:** 9650c18 + ef3f6d3 (rebased over the parallel session's b794ea6/
+9c800db — their scan decode merged cleanly with ours; ours adds the read/
+listing/FileSafety bodies and the UI batch). CI in progress on the earlier
+push (52175788272).
+
+**Next-session checklist (in order):**
+1. Check CI on ef3f6d3; fix anything red (watch for: Listing init arity,
+   FileInspector labels on macOS — `listing(of:newest:now:)` matches the
+   original mangle).
+2. Re-run the VLM diff loop on the NEW driven run — expect stages 14-22 no
+   longer black; then fix the remaining gaps: sidebar translucent tan
+   background, toolbar refresh button + missing buttons, window title at
+   unlock, page dots on the permissions page, "Begin" disabled styling.
+3. The drive harness's click_button_index(3) may now need reordering once the
+   tour actually advances (buttons per card change with real state).
+4. Remaining 50-target list (PROGRESS.md): GeneralPane/UpdatesToggle bodies,
+   Island const arrays, FileView/PhotoView real bodies, Viewer.swift stubs.
+
+**Session 23 addendum:** parallel session's 496fd65 collided with my FileInspector
+additions (duplicate listing/among/dateAdded/arrivals → CI 52176615632 red). Deduped in
+b88e146 keeping THEIR richer versions (isPlaceholder filter, CocoaError(.fileNoSuchFile/
+fileReadNoPermission) paths); my candidates()/hasUnfilledFiles were removed where theirs
+covered them. CI re-dispatched on b88e146.
+
+## Session 23 addendum (final)
+The parallel session's b88e146 resolved our listing/dateAdded collision (their
+richer versions kept). Merged tree: TidyCore 0 errors / Tidy 0 errors locally
+(Swift 6.4.4 Linux toolchain at /tmp/tcdl/toolchain-pkg, libncurses shim at
+/tmp/lib). CI queued on b88e146+ (52176968223). Handoff saved under
+download/: SESSION-23-STATE.md, VLM-DIFF-REPORT.md, vlm-stage*-diff.json.
+Next: verify the new run's stages 14-22 are no longer black, then the remaining
+VLM-gap list (page dots, toolbar refresh, sidebar tint, notification banner).
+
+## Session 23 (2026-12-27, this session) — the black-screen root cause, welcome wiring, the real toolbar, the Bloom
+
+**Setup:** fresh sandbox — repo re-cloned; original re-extracted to /tmp/appbundle (extract_dmg.py + extract_app.py, pytsk3/capstone/pillow installed); Swift 6.4.4 toolchain re-downloaded to /tmp/tcdl/toolchain-pkg + ncurses at /tmp/lib; z-ai VLM used on every key crop.
+
+**The driven-run diff analysis (green run 52070426286 on 9a13390):** all 23 side-by-side composites + AX dumps + both session videos downloaded. Stage metrics: 08-12 ~74% changed, 14-22 rms 218 (rebuilt = 92% pure black), 23 = 26%.
+
+1. **THE BLACK SCREEN ROOT CAUSE (stages 14-22).** The rebuilt window went pure-black within 0.5s of the Make Practice Files click and stayed black (video frames 112→113s) while the AX tree stayed alive and clicks kept working. Chain: our PracticeFiles.make ran Task.detached(priority:.utility){...} whose draw() calls NSFont.systemFont + NSGraphicsContext (AppKit, main-affine) → the runner's font subsystem deadlocked off-main → the in-flight CA transaction never committed → black backing store; the awaiting tour Task never returned → the tour stuck at lesson 1. DISASSEMBLY PROOF: the ORIGINAL's draw() itself uses NSFont.systemFontOfSize (0x100236f28) + NSGraphicsContext (0x100236e28) — and works on the same runner — because the original's make() runs its work on the MAIN executor (task creation with the executor global at 0x100757110; no detached hop). FIX: make/arrival now `try await MainActor.run { ... }`. This should make stages 14-22 render (folder page + lesson-2 card).
+2. **The ORIGINAL also never advanced past lesson 2!** Stages 14-22 in the ORIGINAL all show "LESSON · 2 OF 10 · Files land in the pond" (the harness's button-ix-3 clicks don't advance it) — so the parity target for those stages is lesson 2 + the practice folder page, exactly what fix #1 + #3 deliver.
+3. **Welcome wiring.** Our advance() only set welcomed=true — leaving folders empty, auto-sort off, History selected (our stage 08-12 window titles prove it: ours "History – …", original "Downloads"). Now the last page calls finishWelcome(folders: checked + extra, automatic: picker state) — finishWelcome selects the first folder (stage 08: "Downloads" + LESSON 1 OF 10 together) and starts the tour. automatic defaults to true (stage-07: "Sort as files arrive" pre-selected; stage-08: Auto-sort toggle ON). SortChoice rebuilt as the original's stateless row struct (fieldmd: title/detail/symbol/chosen/pick).
+4. **The toolbar decoded properly.** The original's toolbar = sidebar toggle + gear (SettingsLink, MainView chrome) + ONE per-page item (AX: exactly 3 buttons at every stage 08-23). FolderView's item = the read toggle: Button Label("Read Again"/"Stop", systemImage:"arrow.clockwise"/"stop.fill") + .help("Read the folder again"/"Stop reading files") + shortcut + contentTransition — small-strings "Read Again"/"arrow.clockwise"/"Stop"/"stop.fill" decoded at 0x100117058/0x100117074/0x10011702c/0x10011703c; help cstrings 0x1006c7150/0x1006c7170; action → scan(_:onlyNew:changed:)/stopScanning(_). Our old chrome had an always-on TextSize picker (3 extra toolbar items); the picker actually lives INSIDE the .principal ToolbarItem as the else-branch (viewer-gated) per the 'GSgSg' optional mangle — chrome fixed. HistoryView's own items (Export Receipts + Tax Pack menu) were correct but showed because our page was stuck on History.
+5. **The lesson counter**: "Lesson · N of 10" = stops.count (AX ground truth "1 OF 10"/"2 OF 10"); our old count-1 rendered "1 OF 9".
+6. **aiStatus** now starts from AppleIntelligence.status (real SystemLanguageModel availability) — the original on the non-AI runner showed "Naming by rules" from frame one.
+7. **The Bloom (the app logo)**: PetalShape rewritten as a broad rounded teardrop anchored at the flower center (old vertical pointed leaf rotated into a starburst); PlumStamens implemented (was an empty stub) = cream disc + ring of six dark stamens (stage-01 logo crop VLM).
+
+**Merged with the parallel session-23:** their Tour format string 'Tour · %lld of %lld' (ja key), FileInspector.listing-driven scan engine, Tidier cache; kept our live-picker finishWelcome, real-availability aiStatus, working stopScanning.
+
+**Typecheck:** Tidy 0 errors / 14 warnings (Linux artifacts), TidyCore 0/0, FloristWidgets 0/0.
+
+**Pushed:** 11d28d0 (session fixes) + 9a45289 (merge). CI dispatched — run 52178267407 pending on 9a45289 at session end.
+
+**Next session checklist (in order):**
+1. Check CI on 9a45289; expect stages 14-22 to drop from 91% to near stage-08 levels (both apps now on the folder page at lesson 2).
+2. Re-VLM the new run's composites: stage 08 (sidebar Downloads/Desktop + auto-sort ON + folder page + tour card), stage 12-13 (lesson 1 card buttons), stage 14-22 (lesson 2 + practice folder page).
+3. The welcome hello card width (original 593px content-hugged, ours 697) + licence card 609 vs our 520 cap; the folders/sorting pages' left alignment vs hello's centered.
+4. The point rows' icon alignment (ours ragged per VLM); "See It Work First" flow (practiseInTour).
+5. Begin/locked pill state at stage 01 (VLM saw our Begin enabled — verify against the locked state).
+6. The 50-target deep-dive list (Viewer bodies, GeneralPane, UpdatesToggle, Island const arrays, MenuBarPond window body, koi render).

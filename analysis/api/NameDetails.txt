@@ -1,0 +1,2 @@
+closure #1 (Swift.String) -> Swift.Bool in static TidyCore.NameDetails.completed(_: Swift.String, _: TidyCore.FileFacts, _: TidyCore.FileContent, category: TidyCore.FileCategory) -> Swift.String
+static TidyCore.NameDetails.notPlaces : Swift.Set<Swift.String>

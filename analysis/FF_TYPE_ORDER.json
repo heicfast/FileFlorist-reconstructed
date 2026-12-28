@@ -1,0 +1,5083 @@
+[
+{
+"nameIndex": 0,
+"type": "Tidy.AppModel",
+"kind": "class",
+"fields": [
+"_settings",
+"_folders",
+"chosenSettings",
+"_appearance",
+"_aiNoticeDismissed",
+"_showsIsland",
+"_sendsNotifications",
+"_motion",
+"_sortsStarted",
+"_sortsFinished",
+"_playsSounds",
+"_soundVolume",
+"_textSize",
+"_soundVoice",
+"_islandShowsNames",
+"_quietDuringFocus",
+"_islandGlowsUntilSeen",
+"_trackpadTaps",
+"_offersCameraImport",
+"_importFolder",
+"_importedFromCards",
+"_importOffer",
+"_importing",
+"_season",
+"_weeklyNote",
+"_selection",
+"_states",
+"_history",
+"batchCache",
+"fileMapCache",
+"_previewing",
+"_licence",
+"_storeLicence",
+"_welcomePage",
+"_chooseFoldersAfterLesson",
+"_earlyFriend",
+"_tour",
+"_tourStops",
+"_tourBusy",
+"_proOffer",
+"nudgeCache",
+"detailCache",
+"kindCache",
+"$__lazy_storage_$_browser",
+"_aiStatus",
+"_opensAtLogin",
+"_loginItemNeedsApproval",
+"_automaticSince",
+"_windowRequest",
+"_settingsRequest",
+"_searchText",
+"_searchResults",
+"_searchUnderstood",
+"_searching",
+"_answer",
+"_answering",
+"_command",
+"meaning",
+"_searchStyle",
+"_searchReadsInsides",
+"_welcomed",
+"_indexing",
+"_indexedFiles",
+"indexTask",
+"$__lazy_storage_$_searchIndex",
+"searchTask",
+"_reviewing",
+"_checking",
+"_commandBarShown",
+"_draggingInside",
+"_insightsChanged",
+"_openGroup",
+"hoveredFile",
+"_focusedCard",
+"_milestone",
+"_explaining",
+"decks",
+"_message",
+"_undoing",
+"_lessons",
+"closerLooks",
+"lookingNow",
+"closerDone",
+"closerFlush",
+"profile",
+"_ignored",
+"_scans",
+"lookAgain",
+"_pendingChanges",
+"changedFiles",
+"changedEverything",
+"_arrivalRuns",
+"_arrivalsAgain",
+"_handledArrivals",
+"watcher",
+"memoryWatch",
+"indexWaitsForPower",
+"_requestedSettingsPane",
+"_makingKeepsake",
+"_cleanup",
+"_lookingForCleanup",
+"_similar",
+"_lookingForSimilar",
+"keptTogether",
+"_splitOffer",
+"_lookingInside",
+"_$observationRegistrar"
+]
+},
+{
+"nameIndex": 273,
+"type": "Tidy.SidebarItem",
+"kind": "enum",
+"fields": [
+"folder",
+"browse",
+"insights",
+"overview",
+"history",
+"fileMap",
+"cleanup"
+]
+},
+{
+"nameIndex": 280,
+"type": "Tidy.AppModel.Batch",
+"kind": "struct",
+"fields": [
+"id",
+"date",
+"entries"
+]
+},
+{
+"nameIndex": 280,
+"type": "Tidy.AppModel.Explanation",
+"kind": "struct",
+"fields": [
+"id",
+"url",
+"entry",
+"proposal"
+]
+},
+{
+"nameIndex": 280,
+"type": "Tidy.AppModel.ExtraPlace",
+"kind": "struct",
+"fields": [
+"id",
+"title",
+"detail",
+"url"
+]
+},
+{
+"nameIndex": 280,
+"type": "Tidy.SortedFile",
+"kind": "struct",
+"fields": [
+"id",
+"original",
+"group"
+]
+},
+{
+"nameIndex": 280,
+"type": "Tidy.SplitOffer",
+"kind": "struct",
+"fields": [
+"id",
+"url",
+"parts"
+]
+},
+{
+"nameIndex": 285,
+"type": "Tidy.AppModel.TextSize",
+"kind": "enum",
+"fields": [
+"small",
+"standard",
+"large"
+]
+},
+{
+"nameIndex": 288,
+"type": "Tidy.FolderState",
+"kind": "struct",
+"fields": [
+"proposals",
+"scanning",
+"done",
+"total",
+"alreadyTidy",
+"pending",
+"sphere",
+"waitingBeyond",
+"listedCount",
+"sorted",
+"sorting",
+"lastBatch",
+"duplicates",
+"groups",
+"seen",
+"error",
+"celebrating",
+"closerLeft",
+"edited"
+]
+},
+{
+"nameIndex": 337,
+"type": "Tidy.AppModel.Keepsake",
+"kind": "enum",
+"fields": [
+"reel",
+"journal"
+]
+},
+{
+"nameIndex": 339,
+"type": "Tidy.AirbornePetal",
+"kind": "struct",
+"fields": [
+"x",
+"y",
+"size",
+"speed",
+"push",
+"sway",
+"swaySpeed",
+"phase",
+"spin",
+"flip",
+"delay",
+"tint"
+]
+},
+{
+"nameIndex": 351,
+"type": "Tidy.PetalShower",
+"kind": "struct",
+"fields": [
+"trigger",
+"style",
+"count",
+"_reduceMotion",
+"_animationsOff",
+"_quick",
+"_colorScheme",
+"_season",
+"__petals",
+"__started",
+"__length"
+]
+},
+{
+"nameIndex": 363,
+"type": "Tidy.PetalShower.Style",
+"kind": "enum",
+"fields": [
+"shower",
+"burst",
+"spill"
+]
+},
+{
+"nameIndex": 371,
+"type": "Tidy.Browser",
+"kind": "class",
+"fields": [
+"_location",
+"_items",
+"_leftOut",
+"_loading",
+"_selection",
+"_filter",
+"_style",
+"_order",
+"defaults",
+"_back",
+"_ahead",
+"watcher",
+"reading",
+"_$observationRegistrar"
+]
+},
+{
+"nameIndex": 391,
+"type": "Tidy.BrowserItem",
+"kind": "struct",
+"fields": [
+"url",
+"isFolder",
+"modified",
+"size",
+"kind"
+]
+},
+{
+"nameIndex": 396,
+"type": "Tidy.Browser.Style",
+"kind": "enum",
+"fields": [
+"grid",
+"list"
+]
+},
+{
+"nameIndex": 398,
+"type": "Tidy.Browser.Order",
+"kind": "enum",
+"fields": [
+"name",
+"modified",
+"kind",
+"size"
+]
+},
+{
+"nameIndex": 402,
+"type": "Tidy.BrowserView",
+"kind": "struct",
+"fields": [
+"_model",
+"_focused"
+]
+},
+{
+"nameIndex": 405,
+"type": "Tidy.?.BrowserList",
+"kind": "struct",
+"fields": [
+"items",
+"_model"
+]
+},
+{
+"nameIndex": 405,
+"type": "Tidy.\ufffd\ufffd\ufffd\ufffd\u0003\ufffd\ufffd\ufffdB\ufffd\ufffd\ufffdx\t.BrowserGrid",
+"kind": "struct",
+"fields": [
+"items",
+"_model"
+]
+},
+{
+"nameIndex": 406,
+"type": "Tidy.AAyAAy\u0002\ufffd\u0014\u0012.BrowserIcon",
+"kind": "struct",
+"fields": [
+"item",
+"size"
+]
+},
+{
+"nameIndex": 406,
+"type": "Tidy.GG\u0002\ufffd\u0001\u0012.BrowserMenu",
+"kind": "struct",
+"fields": [
+"item",
+"all",
+"_model"
+]
+},
+{
+"nameIndex": 406,
+"type": "Tidy.ol_SS5titleSS6detailt7elementtGSiADyAAyAMyADyAAyAAyAAy\u0002\ufffd\u0014\u0012.Pickable",
+"kind": "struct",
+"fields": [
+"item",
+"all",
+"_model"
+]
+},
+{
+"nameIndex": 408,
+"type": "Tidy.ImportOffer",
+"kind": "struct",
+"fields": [
+"volume",
+"files"
+]
+},
+{
+"nameIndex": 411,
+"type": "Tidy.ImportSheet",
+"kind": "struct",
+"fields": [
+"_model",
+"offer",
+"__destination"
+]
+},
+{
+"nameIndex": 415,
+"type": "Tidy.CleanupView",
+"kind": "struct",
+"fields": [
+"_model",
+"__trashing"
+]
+},
+{
+"nameIndex": 418,
+"type": "Tidy.\u0012.CleanupRow",
+"kind": "struct",
+"fields": [
+"item",
+"trash",
+"_model",
+"__hovering"
+]
+},
+{
+"nameIndex": 421,
+"type": "Tidy.y\u0002\ufffd\u0014\u0012.SimilarRow",
+"kind": "struct",
+"fields": [
+"set",
+"_model",
+"__hovering"
+]
+},
+{
+"nameIndex": 422,
+"type": "Tidy.CommandBar",
+"kind": "struct",
+"fields": [
+"_model",
+"__text",
+"__chosen",
+"_typing"
+]
+},
+{
+"nameIndex": 427,
+"type": "Tidy.CommandBar.Command",
+"kind": "struct",
+"fields": [
+"id",
+"title",
+"detail",
+"symbol",
+"keys",
+"run"
+]
+},
+{
+"nameIndex": 434,
+"type": "Tidy.CommandCard",
+"kind": "struct",
+"fields": [
+"_model",
+"command",
+"hits"
+]
+},
+{
+"nameIndex": 434,
+"type": "Tidy.SuggestedRules",
+"kind": "struct",
+"fields": [
+"_model",
+"__suggestions"
+]
+},
+{
+"nameIndex": 439,
+"type": "Tidy.ColumnChart.Column",
+"kind": "struct",
+"fields": [
+"date",
+"value"
+]
+},
+{
+"nameIndex": 440,
+"type": "Tidy.MiniFigure",
+"kind": "struct",
+"fields": [
+"value",
+"label"
+]
+},
+{
+"nameIndex": 441,
+"type": "Tidy.ColumnChart",
+"kind": "struct",
+"fields": [
+"columns",
+"unit",
+"emphasised",
+"describe",
+"height",
+"level",
+"axisFormat",
+"__pointed"
+]
+},
+{
+"nameIndex": 452,
+"type": "Tidy.Monogram",
+"kind": "struct",
+"fields": [
+"name",
+"size"
+]
+},
+{
+"nameIndex": 454,
+"type": "Tidy.RankBar",
+"kind": "struct",
+"fields": [
+"fraction"
+]
+},
+{
+"nameIndex": 455,
+"type": "Tidy.HoverRow",
+"kind": "struct",
+"fields": [
+"content",
+"__hovering"
+]
+},
+{
+"nameIndex": 457,
+"type": "Tidy.DashColumns",
+"kind": "struct",
+"fields": [
+"wide",
+"trailingWidth",
+"leading",
+"trailing"
+]
+},
+{
+"nameIndex": 461,
+"type": "Tidy.RowRule",
+"kind": "struct",
+"fields": [
+"inset"
+]
+},
+{
+"nameIndex": 462,
+"type": "Tidy.CardTitle",
+"kind": "struct",
+"fields": [
+"title",
+"note",
+"trailing"
+]
+},
+{
+"nameIndex": 464,
+"type": "Tidy.MiniFigures",
+"kind": "struct",
+"fields": [
+"figures"
+]
+},
+{
+"nameIndex": 465,
+"type": "Tidy.HeroFigure",
+"kind": "struct",
+"fields": [
+"label",
+"value",
+"change"
+]
+},
+{
+"nameIndex": 467,
+"type": "Tidy.PlaceholderBar",
+"kind": "struct",
+"fields": [
+"width",
+"height",
+"_reduceMotion",
+"_animationsOff",
+"__sweep"
+]
+},
+{
+"nameIndex": 471,
+"type": "Tidy.PlaceholderCard",
+"kind": "struct",
+"fields": [
+"saying",
+"figure",
+"lines"
+]
+},
+{
+"nameIndex": 474,
+"type": "Tidy.DashHeader",
+"kind": "struct",
+"fields": [
+"eyebrow",
+"before",
+"accent",
+"line",
+"trailing"
+]
+},
+{
+"nameIndex": 478,
+"type": "Tidy.HeroFigure.Change",
+"kind": "struct",
+"fields": [
+"text",
+"direction",
+"upIsGood"
+]
+},
+{
+"nameIndex": 481,
+"type": "Tidy.RowButtonStyle",
+"kind": "struct",
+"fields": [
+"lit"
+]
+},
+{
+"nameIndex": 482,
+"type": "Tidy.FileMapRow",
+"kind": "struct",
+"fields": [
+"entry",
+"name",
+"was",
+"from",
+"nowIn"
+]
+},
+{
+"nameIndex": 483,
+"type": "Tidy.?.FolderPick",
+"kind": "struct",
+"fields": [
+"name",
+"count",
+"chosen",
+"pick"
+]
+},
+{
+"nameIndex": 488,
+"type": "Tidy.FileMapView",
+"kind": "struct",
+"fields": [
+"_model",
+"__search",
+"__folder",
+"__showsPutBack",
+"__selection",
+"__order",
+"__details"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.\u0002:\t\u0012.FolderCard",
+"kind": "struct",
+"fields": [
+"_model",
+"card",
+"kind",
+"deck",
+"sorting",
+"__hovering",
+"__width",
+"__bloomed",
+"__receiving",
+"_quietNumbers"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.28_A3_\u0002\u001c\u000b\u0012.TilePeek",
+"kind": "struct",
+"fields": [
+"_model",
+"url",
+"proposal",
+"__peeking",
+"__waiting"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.ACyALyACyAF_AFSg\u0002\u0016\f\u0012.SortedBar",
+"kind": "struct",
+"fields": [
+"_model",
+"folder",
+"state",
+"__shown",
+"__hovering",
+"__remaining"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.CheckSheet",
+"kind": "struct",
+"fields": [
+"_model",
+"_dismiss",
+"folder",
+"__passed",
+"__answered",
+"__began"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.FolderView",
+"kind": "struct",
+"fields": [
+"_model",
+"folder",
+"__scrollPosition"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.GG_AQySay\u0002\ufffd\ufffd\u0011.GroupPanel",
+"kind": "struct",
+"fields": [
+"_model",
+"folder",
+"group",
+"state",
+"deck",
+"__appeared",
+"__chosen",
+"__renaming",
+"_listening"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.ilt7elementtGSiACyAAyALyACyAAyAAyAAy\u0002\ufffd\b\u0012.KeepsakeButton",
+"kind": "struct",
+"fields": [
+"_model",
+"kind",
+"folder",
+"title"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.tGGtGGAJG_AAy\u0002U\u000b\u0012.ProposalRow",
+"kind": "struct",
+"fields": [
+"_model",
+"folder",
+"proposal",
+"among",
+"chosen",
+"_renaming",
+"__hovering",
+"__draft",
+"_typing"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.\u007f\ufffd\ufffd\ufffdA41_GGtGGA41_GGtGGAJGAJG.TopBar",
+"kind": "struct",
+"fields": [
+"_model",
+"folder",
+"state",
+"board"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.\ufffd\u0001\u0012.SortedRow",
+"kind": "struct",
+"fields": [
+"_model",
+"file",
+"among",
+"__hovering"
+]
+},
+{
+"nameIndex": 512,
+"type": "Tidy.\ufffd\u0011.SphereStage",
+"kind": "struct",
+"fields": [
+"_model",
+"_activeState",
+"_size",
+"state",
+"deck"
+]
+},
+{
+"nameIndex": 513,
+"type": "Tidy.aySSAT_SS6accentSay\u0002\ufffd\ufffd\u0011.BoardView",
+"kind": "struct",
+"fields": [
+"folder",
+"state",
+"deck",
+"board",
+"width"
+]
+},
+{
+"nameIndex": 518,
+"type": "Tidy.CardModel",
+"kind": "struct",
+"fields": [
+"id",
+"planned",
+"sorted"
+]
+},
+{
+"nameIndex": 521,
+"type": "Tidy.Board",
+"kind": "struct",
+"fields": [
+"photos",
+"others",
+"duplicates"
+]
+},
+{
+"nameIndex": 524,
+"type": "Tidy.WhyLines",
+"kind": "struct",
+"fields": [
+"reasons",
+"limit"
+]
+},
+{
+"nameIndex": 530,
+"type": "Tidy.ReviewSheet",
+"kind": "struct",
+"fields": [
+"proposals",
+"apply",
+"_dismiss",
+"__excluded"
+]
+},
+{
+"nameIndex": 533,
+"type": "Tidy.\ufffd\ufffd\u0011.Stillness",
+"kind": "struct",
+"fields": [
+"state",
+"folder",
+"_model"
+]
+},
+{
+"nameIndex": 545,
+"type": "Tidy.\ufffd\ufffd\ufffd\n(\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdht\t.Notice",
+"kind": "struct",
+"fields": [
+"symbol",
+"tint",
+"text",
+"actionTitle",
+"action",
+"dismiss"
+]
+},
+{
+"nameIndex": 545,
+"type": "Tidy.\ufffd\ufffd\ufffdQ.TileButton",
+"kind": "struct",
+"fields": [
+"symbol",
+"help",
+"action"
+]
+},
+{
+"nameIndex": 547,
+"type": "Tidy.A\ufffd\ufffd\u0010\ufffd\ufffd\ufffdv\t.StageLabel",
+"kind": "struct",
+"fields": [
+"text",
+"color"
+]
+},
+{
+"nameIndex": 547,
+"type": "Tidy.].StatusLine",
+"kind": "struct",
+"fields": [
+"text",
+"working",
+"_quiet"
+]
+},
+{
+"nameIndex": 547,
+"type": "Tidy.w\t.SectionLabel",
+"kind": "struct",
+"fields": [
+"text"
+]
+},
+{
+"nameIndex": 553,
+"type": "Tidy.BeforeAfter",
+"kind": "struct",
+"fields": [
+"proposal",
+"editing",
+"stage",
+"reveal"
+]
+},
+{
+"nameIndex": 575,
+"type": "Tidy.\u007f\ufffd\ufffd\ufffdA41_GGtGGA41_GGtGGAJGAJG.TopBar.Phase",
+"kind": "enum",
+"fields": [
+"reading",
+"ready",
+"sorting",
+"sorted",
+"tidy",
+"failed"
+]
+},
+{
+"nameIndex": 584,
+"type": "Tidy.GGtGGA41_GSgAQySaySSAT_SS6accentSay\u00027\ufffd\u0011.LatelyRow",
+"kind": "struct",
+"fields": [
+"entry",
+"__hovering"
+]
+},
+{
+"nameIndex": 585,
+"type": "Tidy.\u0011.HistoryRow",
+"kind": "struct",
+"fields": [
+"_model",
+"entry",
+"__hovering"
+]
+},
+{
+"nameIndex": 585,
+"type": "Tidy.HistoryView",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 585,
+"type": "Tidy.y\u0002\ufffd\u0002\u0012.BatchCard",
+"kind": "struct",
+"fields": [
+"_model",
+"batch",
+"__expanded"
+]
+},
+{
+"nameIndex": 591,
+"type": "Tidy.InsightDetailView",
+"kind": "struct",
+"fields": [
+"_model",
+"insight",
+"wide",
+"onBack"
+]
+},
+{
+"nameIndex": 591,
+"type": "Tidy.InsightsView",
+"kind": "struct",
+"fields": [
+"_model",
+"__insights",
+"__loading",
+"__open",
+"__width"
+]
+},
+{
+"nameIndex": 597,
+"type": "Tidy.InsightChart",
+"kind": "struct",
+"fields": [
+"insight",
+"height"
+]
+},
+{
+"nameIndex": 601,
+"type": "Tidy.BackPill",
+"kind": "struct",
+"fields": [
+"title",
+"action"
+]
+},
+{
+"nameIndex": 605,
+"type": "Tidy.FindFilesIntent",
+"kind": "struct",
+"fields": [
+"_question"
+]
+},
+{
+"nameIndex": 606,
+"type": "Tidy.SortFolderIntent",
+"kind": "struct",
+"fields": [
+"_folder"
+]
+},
+{
+"nameIndex": 621,
+"type": "Tidy.Island",
+"kind": "class",
+"fields": [
+"_item",
+"_stage",
+"_tall",
+"_speaking",
+"_geometry",
+"_workingOn",
+"_hovering",
+"_queue",
+"_dismissed",
+"_unseen",
+"_glowing",
+"_lookedAt",
+"_glowMonitors",
+"_glowWatch",
+"_panel",
+"_presenting",
+"_monitors",
+"_$observationRegistrar"
+]
+},
+{
+"nameIndex": 640,
+"type": "Tidy.\ufffd\ufffd\ufffd\ufffd[\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd0t\t.NotchGlow.GlowView",
+"kind": "class",
+"fields": [
+"edge",
+"halo",
+"shown"
+]
+},
+{
+"nameIndex": 643,
+"type": "Tidy.IslandItem",
+"kind": "struct",
+"fields": [
+"id",
+"oldName",
+"newName",
+"folder",
+"category",
+"others",
+"headline",
+"entries",
+"recalled"
+]
+},
+{
+"nameIndex": 652,
+"type": "Tidy.Island.Stage",
+"kind": "enum",
+"fields": [
+"hidden",
+"working",
+"open"
+]
+},
+{
+"nameIndex": 655,
+"type": "Tidy.Island.Geometry",
+"kind": "struct",
+"fields": [
+"notchWidth",
+"notchHeight",
+"hasNotch",
+"capsule",
+"top"
+]
+},
+{
+"nameIndex": 660,
+"type": "Tidy.NotchShape",
+"kind": "struct",
+"fields": [
+"width",
+"height",
+"bottomRadius",
+"shoulder",
+"top",
+"capsule"
+]
+},
+{
+"nameIndex": 660,
+"type": "Tidy.\ufffd\ufffd\ufffd\ufffd[\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd0t\t.NotchGlow",
+"kind": "struct",
+"fields": [
+"width",
+"height",
+"hasNotch",
+"top"
+]
+},
+{
+"nameIndex": 663,
+"type": "Tidy.IslandView",
+"kind": "struct",
+"fields": [
+"island",
+"__spills",
+"__pressed"
+]
+},
+{
+"nameIndex": 663,
+"type": "Tidy.nttGSiACyAAyADyACyAAyAAyAAy\u0002\ufffd\ufffd\u0011.IslandContent",
+"kind": "struct",
+"fields": [
+"island",
+"item",
+"speaking",
+"__crossedOut",
+"__thumbnails"
+]
+},
+{
+"nameIndex": 671,
+"type": "Tidy.\u001f\ufffd\u0011.WorkingEars",
+"kind": "struct",
+"fields": [
+"count",
+"notchWidth",
+"height",
+"_reduceMotion",
+"__spin"
+]
+},
+{
+"nameIndex": 679,
+"type": "Tidy.?.ThumbnailStack",
+"kind": "struct",
+"fields": [
+"thumbnails",
+"island"
+]
+},
+{
+"nameIndex": 680,
+"type": "Tidy.BranchView",
+"kind": "class",
+"fields": [
+"world",
+"canvas",
+"limbLayers",
+"season",
+"dark",
+"moving",
+"built",
+"lastGust",
+"clock"
+]
+},
+{
+"nameIndex": 680,
+"type": "Tidy.FallView",
+"kind": "class",
+"fields": [
+"world",
+"emitter",
+"built",
+"running",
+"season",
+"dark"
+]
+},
+{
+"nameIndex": 683,
+"type": "Tidy.AmbientFall",
+"kind": "struct",
+"fields": [
+"season",
+"dark",
+"running"
+]
+},
+{
+"nameIndex": 683,
+"type": "Tidy.BranchLayers",
+"kind": "struct",
+"fields": [
+"season",
+"dark",
+"moving",
+"running",
+"gust"
+]
+},
+{
+"nameIndex": 689,
+"type": "Tidy.LayerClock",
+"kind": "class",
+"fields": [
+"layer",
+"running"
+]
+},
+{
+"nameIndex": 692,
+"type": "Tidy.DriftingPetals",
+"kind": "struct",
+"fields": [
+"_season",
+"_colorScheme",
+"_reduceMotion",
+"_animationsOff",
+"_activeState"
+]
+},
+{
+"nameIndex": 701,
+"type": "Tidy.?.WhySheet",
+"kind": "struct",
+"fields": [
+"_model",
+"_dismiss",
+"explanation"
+]
+},
+{
+"nameIndex": 701,
+"type": "Tidy.AI\u0002\u0010\ufffd\u0011.PageSwitch",
+"kind": "struct",
+"fields": [
+"_model",
+"first",
+"second"
+]
+},
+{
+"nameIndex": 701,
+"type": "Tidy.MainView",
+"kind": "struct",
+"fields": [
+"_model",
+"__dropping"
+]
+},
+{
+"nameIndex": 701,
+"type": "Tidy.Sidebar",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 701,
+"type": "Tidy.o\ufffd\ufffd\\'\ufffd\ufffd\ufffdt\t.AutoSortSwitch",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 704,
+"type": "Tidy.PageArrival",
+"kind": "struct",
+"fields": [
+"shown",
+"_reduceMotion",
+"_animationsOff"
+]
+},
+{
+"nameIndex": 713,
+"type": "Tidy.?.SidebarIcon",
+"kind": "struct",
+"fields": [
+"symbol",
+"selected",
+"tint",
+"__chosen"
+]
+},
+{
+"nameIndex": 713,
+"type": "Tidy.o\ufffd\ufffd\ufffd9\ufffd\ufffd\ufffdt\t.StatusPill",
+"kind": "struct",
+"fields": [
+"symbol",
+"text",
+"tint"
+]
+},
+{
+"nameIndex": 716,
+"type": "Tidy.\ufffd\ufffd\ufffd\u0001.CountPill",
+"kind": "struct",
+"fields": [
+"count"
+]
+},
+{
+"nameIndex": 719,
+"type": "Tidy.Bloom",
+"kind": "struct",
+"fields": [
+"size",
+"open",
+"_reduceMotion",
+"_animationsOff",
+"_colorScheme"
+]
+},
+{
+"nameIndex": 725,
+"type": "Tidy.PlumPetal",
+"kind": "struct",
+"fields": [
+"index"
+]
+},
+{
+"nameIndex": 727,
+"type": "Tidy.OverviewView",
+"kind": "struct",
+"fields": [
+"_model",
+"__rules",
+"__sources",
+"__width",
+"__allNudges"
+]
+},
+{
+"nameIndex": 733,
+"type": "Tidy.Nudge.Kind",
+"kind": "enum",
+"fields": [
+"waiting",
+"due",
+"expires",
+"rule",
+"cleanup",
+"similar",
+"autoSort",
+"intelligence"
+]
+},
+{
+"nameIndex": 741,
+"type": "Tidy.gAPySaySSAS_SS6accentSay\u0002\u0002\ufffd\u0011.NudgeRow",
+"kind": "struct",
+"fields": [
+"nudge",
+"act"
+]
+},
+{
+"nameIndex": 743,
+"type": "Tidy.Nudge",
+"kind": "struct",
+"fields": [
+"id",
+"kind",
+"symbol",
+"title",
+"detail",
+"action",
+"urgent"
+]
+},
+{
+"nameIndex": 751,
+"type": "Tidy.Reminders.Problem",
+"kind": "enum",
+"fields": [
+"notAllowed",
+"noList"
+]
+},
+{
+"nameIndex": 753,
+"type": "Tidy.DetailsCard",
+"kind": "struct",
+"fields": [
+"url",
+"_model",
+"__details",
+"__reminded"
+]
+},
+{
+"nameIndex": 773,
+"type": "Tidy.MacPermissions",
+"kind": "class",
+"fields": [
+"_folders",
+"_refusedFolders",
+"_notifications",
+"_finder",
+"_finderOpened",
+"_calendar",
+"_intelligence",
+"model",
+"pretend",
+"_faked",
+"_$observationRegistrar"
+]
+},
+{
+"nameIndex": 789,
+"type": "Tidy.MacPermissions.Answer",
+"kind": "enum",
+"fields": [
+"unasked",
+"asking",
+"allowed",
+"some",
+"refused",
+"unavailable"
+]
+},
+{
+"nameIndex": 795,
+"type": "Tidy.PermissionsPage",
+"kind": "struct",
+"fields": [
+"access",
+"folders"
+]
+},
+{
+"nameIndex": 798,
+"type": "Tidy.?.PermissionRow",
+"kind": "struct",
+"fields": [
+"symbol",
+"title",
+"detail",
+"answer",
+"note",
+"steps",
+"busy",
+"allowed",
+"ask",
+"onAsk",
+"onSettings"
+]
+},
+{
+"nameIndex": 803,
+"type": "Tidy.NumberedSteps",
+"kind": "struct",
+"fields": [
+"steps"
+]
+},
+{
+"nameIndex": 808,
+"type": "Tidy.PersonalContext.Snapshot",
+"kind": "struct",
+"fields": [
+"events",
+"birthdays"
+]
+},
+{
+"nameIndex": 810,
+"type": "Tidy.PondView",
+"kind": "class",
+"fields": [
+"world",
+"water",
+"shimmer",
+"glints",
+"koi",
+"tiles",
+"layers",
+"order",
+"epoch",
+"dark",
+"moving",
+"running",
+"built",
+"builtDark",
+"tileTasks",
+"shownUnread",
+"shownDeparted",
+"shownSpread",
+"arriving",
+"koiPace",
+"isRunning"
+]
+},
+{
+"nameIndex": 831,
+"type": "Tidy.PondTile",
+"kind": "class",
+"fields": [
+"picture",
+"baseSize",
+"tilt",
+"gone"
+]
+},
+{
+"nameIndex": 835,
+"type": "Tidy.FileSphere",
+"kind": "struct",
+"fields": [
+"deck",
+"files",
+"departed",
+"unread",
+"looseness",
+"epoch",
+"running",
+"_colorScheme",
+"_reduceMotion",
+"_animationsOff"
+]
+},
+{
+"nameIndex": 846,
+"type": "Tidy.StoreLicence",
+"kind": "struct",
+"fields": [
+"key",
+"instance",
+"product",
+"name",
+"email",
+"activated",
+"checked"
+]
+},
+{
+"nameIndex": 846,
+"type": "Tidy.StoreLicence.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"key",
+"instance",
+"product",
+"name",
+"email",
+"activated",
+"checked"
+]
+},
+{
+"nameIndex": 849,
+"type": "Tidy.LicenceServer.?.Activation.Customer",
+"kind": "struct",
+"fields": [
+"name",
+"email"
+]
+},
+{
+"nameIndex": 849,
+"type": "Tidy.LicenceServer.?.Activation.Customer.CodingKeys",
+"kind": "enum",
+"fields": [
+"name",
+"email"
+]
+},
+{
+"nameIndex": 849,
+"type": "Tidy.LicenceServer.?.Activation.Product",
+"kind": "struct",
+"fields": [
+"name"
+]
+},
+{
+"nameIndex": 849,
+"type": "Tidy.LicenceServer.?.Activation.Product.CodingKeys",
+"kind": "enum",
+"fields": [
+"name"
+]
+},
+{
+"nameIndex": 853,
+"type": "Tidy.ProOffer",
+"kind": "struct",
+"fields": [
+"feature"
+]
+},
+{
+"nameIndex": 855,
+"type": "Tidy.LicenceServer.?.u\t.Answer",
+"kind": "struct",
+"fields": [
+"valid"
+]
+},
+{
+"nameIndex": 855,
+"type": "Tidy.LicenceServer.?.u\t.Answer.CodingKeys",
+"kind": "enum",
+"fields": [
+"valid"
+]
+},
+{
+"nameIndex": 856,
+"type": "Tidy.ProSheet",
+"kind": "struct",
+"fields": [
+"offer",
+"_model",
+"_dismiss"
+]
+},
+{
+"nameIndex": 857,
+"type": "Tidy.DemoPill",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 857,
+"type": "Tidy.KeyPage",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 857,
+"type": "Tidy.LicenceField",
+"kind": "struct",
+"fields": [
+"_model",
+"__key",
+"__problem",
+"__checking",
+"__moving"
+]
+},
+{
+"nameIndex": 857,
+"type": "Tidy.ProPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 860,
+"type": "Tidy.LicenceProblem",
+"kind": "enum",
+"fields": [
+"notFound",
+"turnedOff",
+"tooManyMacs",
+"offline",
+"server"
+]
+},
+{
+"nameIndex": 865,
+"type": "Tidy.Access",
+"kind": "enum",
+"fields": [
+"licensed",
+"unlicensed"
+]
+},
+{
+"nameIndex": 871,
+"type": "Tidy.LicenceServer.?.Activation",
+"kind": "struct",
+"fields": [
+"id",
+"product",
+"customer"
+]
+},
+{
+"nameIndex": 871,
+"type": "Tidy.LicenceServer.?.Activation.CodingKeys",
+"kind": "enum",
+"fields": [
+"id",
+"product",
+"customer"
+]
+},
+{
+"nameIndex": 873,
+"type": "Tidy.Profile",
+"kind": "struct",
+"fields": [
+"defaults",
+"history",
+"searchIndex",
+"isTest"
+]
+},
+{
+"nameIndex": 877,
+"type": "Tidy.RenameNow",
+"kind": "class",
+"fields": [
+"running"
+]
+},
+{
+"nameIndex": 878,
+"type": "Tidy.SpotlightSearch.?.Once",
+"kind": "class",
+"fields": [
+"continuation",
+"lock"
+]
+},
+{
+"nameIndex": 880,
+"type": "Tidy.SearchStyle",
+"kind": "enum",
+"fields": [
+"smart",
+"classic"
+]
+},
+{
+"nameIndex": 884,
+"type": "Tidy.SplitSheet",
+"kind": "struct",
+"fields": [
+"offer",
+"_model"
+]
+},
+{
+"nameIndex": 885,
+"type": "Tidy.?.AnswerCard",
+"kind": "struct",
+"fields": [
+"_model",
+"answer",
+"question"
+]
+},
+{
+"nameIndex": 885,
+"type": "Tidy.SearchView",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 885,
+"type": "Tidy.\ufffd\u0011.SearchRow",
+"kind": "struct",
+"fields": [
+"_model",
+"hit",
+"among",
+"__hovering"
+]
+},
+{
+"nameIndex": 892,
+"type": "Tidy.FileMenu",
+"kind": "struct",
+"fields": [
+"url",
+"among",
+"_model"
+]
+},
+{
+"nameIndex": 893,
+"type": "Tidy.Season",
+"kind": "enum",
+"fields": [
+"automatic",
+"spring",
+"summer",
+"autumn",
+"winter"
+]
+},
+{
+"nameIndex": 901,
+"type": "Tidy.SeasonVignette",
+"kind": "struct",
+"fields": [
+"_season",
+"_scheme",
+"width"
+]
+},
+{
+"nameIndex": 905,
+"type": "Tidy.SettingsView.Pane",
+"kind": "enum",
+"fields": [
+"general",
+"naming",
+"sorting",
+"folders",
+"rules",
+"search",
+"browser",
+"notifications",
+"pro",
+"about",
+"privacy"
+]
+},
+{
+"nameIndex": 916,
+"type": "Tidy.SettingsView",
+"kind": "struct",
+"fields": [
+"__pane",
+"_model"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.\u0002\ufffd\ufffd\u0011.RulesPane",
+"kind": "struct",
+"fields": [
+"_model",
+"__draft",
+"__reading",
+"__problem"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.?.FoldersPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.?.NamingPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.G.LearnedSection",
+"kind": "struct",
+"fields": [
+"_model",
+"__confirming"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.\ufffd\ufffd\ufffd0c\ufffd\ufffd\ufffdt\t.PrivacyPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.\ufffd\ufffd\ufffdQ.SearchPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.\ufffd\ufffd\ufffdQ.SortingPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.\ufffd\ufffd\ufffdp\ufffd\ufffd\ufffd\ufffdq\ufffd\ufffd8t\t.GeneralPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 917,
+"type": "Tidy.\ufffd\ufffd\ufffd\ufffda\ufffd\ufffd\ufffdt\t.NotificationsPane",
+"kind": "struct",
+"fields": [
+"_model"
+]
+},
+{
+"nameIndex": 921,
+"type": "Tidy.\u0011.BrowserPane",
+"kind": "struct",
+"fields": [
+"__answering"
+]
+},
+{
+"nameIndex": 925,
+"type": "Tidy.SettingsView.?.Parts",
+"kind": "struct",
+"fields": [
+"_pane",
+"parts",
+"content"
+]
+},
+{
+"nameIndex": 927,
+"type": "Tidy.G\ufffd\u0011.SettingsForm",
+"kind": "struct",
+"fields": [
+"content"
+]
+},
+{
+"nameIndex": 928,
+"type": "Tidy.'\ufffd\u0011.UpdatesToggle",
+"kind": "struct",
+"fields": [
+"__on"
+]
+},
+{
+"nameIndex": 929,
+"type": "Tidy.\ufffd\ufffd\ufffd\ufffd{\ufffd\ufffd8t\t.AppearanceTile",
+"kind": "struct",
+"fields": [
+"appearance",
+"selected",
+"choose"
+]
+},
+{
+"nameIndex": 932,
+"type": "Tidy.\ufffd\ufffd\ufffdQ.NamePreview",
+"kind": "struct",
+"fields": [
+"example",
+"renaming"
+]
+},
+{
+"nameIndex": 934,
+"type": "Tidy.\u0011.HearingSection",
+"kind": "struct",
+"fields": [
+"__languages",
+"__fetching",
+"__problem",
+"__showsAll"
+]
+},
+{
+"nameIndex": 937,
+"type": "Tidy.\u007f\ufffd\u0011.CommandRow",
+"kind": "struct",
+"fields": [
+"title",
+"command",
+"__copied"
+]
+},
+{
+"nameIndex": 940,
+"type": "Tidy.\u0011.FinderBadgesRow",
+"kind": "struct",
+"fields": [
+"__enabled"
+]
+},
+{
+"nameIndex": 942,
+"type": "Tidy.\u0002\ufffd\ufffd\u0011.RuleRow",
+"kind": "struct",
+"fields": [
+"rule",
+"_model",
+"__editing",
+"__words",
+"__extensions",
+"__places",
+"__folder"
+]
+},
+{
+"nameIndex": 948,
+"type": "Tidy.?.FolderRow",
+"kind": "struct",
+"fields": [
+"folder",
+"_model",
+"__draft",
+"_editing"
+]
+},
+{
+"nameIndex": 950,
+"type": "Tidy.?.MiniWindow",
+"kind": "struct",
+"fields": [
+"dark"
+]
+},
+{
+"nameIndex": 955,
+"type": "Tidy.RenameSession",
+"kind": "class",
+"fields": [
+"_items",
+"_finished",
+"_$observationRegistrar"
+]
+},
+{
+"nameIndex": 973,
+"type": "Tidy.SmartRename",
+"kind": "class",
+"fields": [
+"panel",
+"reading",
+"session"
+]
+},
+{
+"nameIndex": 975,
+"type": "Tidy.RenameWindow",
+"kind": "struct",
+"fields": [
+"session",
+"_model"
+]
+},
+{
+"nameIndex": 976,
+"type": "Tidy.RenameItem",
+"kind": "struct",
+"fields": [
+"original",
+"suggestion",
+"name",
+"proposal"
+]
+},
+{
+"nameIndex": 983,
+"type": "Tidy.AAyAAy\u0002 \ufffd\u0011.RenameRow",
+"kind": "struct",
+"fields": [
+"_item",
+"finished",
+"apply",
+"_focused"
+]
+},
+{
+"nameIndex": 987,
+"type": "Tidy.SoundVoice",
+"kind": "enum",
+"fields": [
+"mallet",
+"glass",
+"water"
+]
+},
+{
+"nameIndex": 992,
+"type": "Tidy.Sounds.Cue",
+"kind": "enum",
+"fields": [
+"brush",
+"land",
+"seal",
+"chime",
+"undo",
+"attention",
+"open",
+"close"
+]
+},
+{
+"nameIndex": 1000,
+"type": "Tidy.Payment",
+"kind": "struct",
+"fields": [
+"file",
+"name",
+"vendor",
+"amount",
+"value",
+"currency",
+"date"
+]
+},
+{
+"nameIndex": 1007,
+"type": "Tidy.SpendingView",
+"kind": "struct",
+"fields": [
+"_model",
+"__payments",
+"__loading",
+"__currency",
+"__width",
+"onBack"
+]
+},
+{
+"nameIndex": 1015,
+"type": "Tidy.Thumbnails",
+"kind": "class",
+"fields": [
+"lock",
+"images",
+"waiting",
+"failed",
+"movedFrom",
+"baked",
+"plain",
+"baking"
+]
+},
+{
+"nameIndex": 1023,
+"type": "Tidy.DottedRing",
+"kind": "struct",
+"fields": [
+"dots",
+"size",
+"spinning",
+"_reduceMotion"
+]
+},
+{
+"nameIndex": 1027,
+"type": "Tidy.FileTile",
+"kind": "struct",
+"fields": [
+"url",
+"size",
+"__thumbnail",
+"_plain"
+]
+},
+{
+"nameIndex": 1030,
+"type": "Tidy.StudioCanvas",
+"kind": "struct",
+"fields": [
+"_drawnBehind"
+]
+},
+{
+"nameIndex": 1031,
+"type": "Tidy.PillButtonStyle",
+"kind": "struct",
+"fields": [
+"prominent",
+"large"
+]
+},
+{
+"nameIndex": 1033,
+"type": "Tidy.MixedTitle",
+"kind": "struct",
+"fields": [
+"before",
+"accent",
+"after",
+"size",
+"localizesAccent",
+"translated"
+]
+},
+{
+"nameIndex": 1038,
+"type": "Tidy.CapsLabel",
+"kind": "struct",
+"fields": [
+"text",
+"color"
+]
+},
+{
+"nameIndex": 1042,
+"type": "Tidy.PillButtonStyle.FtGG\u0002\u0012\ufffd\u0011.Pill",
+"kind": "struct",
+"fields": [
+"configuration",
+"prominent",
+"large",
+"__hovering",
+"_enabled"
+]
+},
+{
+"nameIndex": 1045,
+"type": "Tidy.StudioCard",
+"kind": "struct",
+"fields": [
+"radius",
+"highlighted"
+]
+},
+{
+"nameIndex": 1047,
+"type": "Tidy.RollingNumber",
+"kind": "struct",
+"fields": [
+"value",
+"quiet"
+]
+},
+{
+"nameIndex": 1049,
+"type": "Tidy.Appearance",
+"kind": "enum",
+"fields": [
+"system",
+"light",
+"dark"
+]
+},
+{
+"nameIndex": 1052,
+"type": "Tidy.Motion",
+"kind": "enum",
+"fields": [
+"full",
+"quick",
+"off"
+]
+},
+{
+"nameIndex": 1058,
+"type": "Tidy.FolderChip",
+"kind": "struct",
+"fields": [
+"name",
+"category"
+]
+},
+{
+"nameIndex": 1060,
+"type": "Tidy.RevealText",
+"kind": "struct",
+"fields": [
+"text",
+"delay",
+"__progress"
+]
+},
+{
+"nameIndex": 1064,
+"type": "Tidy.GlyphReveal",
+"kind": "struct",
+"fields": [
+"progress"
+]
+},
+{
+"nameIndex": 1066,
+"type": "Tidy.AppDelegate",
+"kind": "class",
+"fields": [
+"launchedAtLogin"
+]
+},
+{
+"nameIndex": 1067,
+"type": "Tidy.TidyApp",
+"kind": "struct",
+"fields": [
+"_appDelegate",
+"__model"
+]
+},
+{
+"nameIndex": 1070,
+"type": "Tidy.MenuBarLabel",
+"kind": "struct",
+"fields": [
+"_model",
+"_openWindow",
+"_openSettings"
+]
+},
+{
+"nameIndex": 1070,
+"type": "Tidy.MenuBarPond",
+"kind": "struct",
+"fields": [
+"_model",
+"__question"
+]
+},
+{
+"nameIndex": 1074,
+"type": "Tidy.DockFace",
+"kind": "struct",
+"fields": [
+"count"
+]
+},
+{
+"nameIndex": 1075,
+"type": "Tidy.gtGGANtGG\u0002\ufffd\ufffd\u0011.MenuRow",
+"kind": "struct",
+"fields": [
+"title",
+"symbol",
+"action",
+"__hovering",
+"_enabled"
+]
+},
+{
+"nameIndex": 1080,
+"type": "Tidy._Qo_tGG\u0002g\ufffd\u0011.MiniPond",
+"kind": "struct",
+"fields": [
+"_scheme"
+]
+},
+{
+"nameIndex": 1083,
+"type": "Tidy.TourStop",
+"kind": "enum",
+"fields": [
+"start",
+"pond",
+"card",
+"sort",
+"undo",
+"search",
+"autoSort",
+"insights",
+"intelligence",
+"finder",
+"finish"
+]
+},
+{
+"nameIndex": 1096,
+"type": "Tidy.TourOverlay",
+"kind": "struct",
+"fields": [
+"_model",
+"__done",
+"__opened"
+]
+},
+{
+"nameIndex": 1100,
+"type": "Tidy.GGG_Qo__Qo__\u0002n\ufffd\u0011.TourMark",
+"kind": "struct",
+"fields": [
+"stop",
+"marked",
+"_model",
+"_reduceMotion",
+"__glow"
+]
+},
+{
+"nameIndex": 1100,
+"type": "Tidy.TourCard",
+"kind": "struct",
+"fields": [
+"stop",
+"done",
+"_model"
+]
+},
+{
+"nameIndex": 1105,
+"type": "Tidy.KoiMark",
+"kind": "struct",
+"fields": [
+"width",
+"swims",
+"_scheme",
+"_reduceMotion",
+"_animationsOff",
+"__bob"
+]
+},
+{
+"nameIndex": 1110,
+"type": "Tidy.Updates",
+"kind": "class",
+"fields": [
+"controller",
+"rehearsal"
+]
+},
+{
+"nameIndex": 1112,
+"type": "Tidy.RehearsalFeed",
+"kind": "class",
+"fields": [
+"url"
+]
+},
+{
+"nameIndex": 1113,
+"type": "Tidy.CheckForUpdatesButton",
+"kind": "struct",
+"fields": [
+"__canCheck"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.\u0002v\ufffd\u0011.RecordingCard",
+"kind": "struct",
+"fields": [
+"url",
+"__outline",
+"__listening"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.?.InsightPanel",
+"kind": "struct",
+"fields": [
+"url",
+"_model",
+"__text",
+"__points",
+"__reading",
+"__written",
+"__translating",
+"__translated",
+"__translationProblem"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.FileView",
+"kind": "struct",
+"fields": [
+"url",
+"at"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.G_Qo__SSQo_G_AMSgtGGAMtGG\u0002\ufffd\ufffd\u0011.PlayerView",
+"kind": "struct",
+"fields": [
+"url",
+"at"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.PDFPages",
+"kind": "struct",
+"fields": [
+"url"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.PhotoView",
+"kind": "struct",
+"fields": [
+"url",
+"__image"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.Previewing",
+"kind": "struct",
+"fields": [
+"url",
+"among",
+"at"
+]
+},
+{
+"nameIndex": 1116,
+"type": "Tidy.QuickLookView",
+"kind": "struct",
+"fields": [
+"url"
+]
+},
+{
+"nameIndex": 1119,
+"type": "Tidy.ViewerOverlay",
+"kind": "struct",
+"fields": [
+"_model",
+"shown",
+"__appeared",
+"__insight"
+]
+},
+{
+"nameIndex": 1155,
+"type": "Tidy.FlightDeck",
+"kind": "class",
+"fields": [
+"_flights",
+"tallies",
+"_sphereFiles",
+"_departed",
+"_unread",
+"_sphereEpoch",
+"cardFrames",
+"cardKinds",
+"sphereFrame",
+"locate",
+"flightTime",
+"reserved",
+"waiting",
+"publishing",
+"landingClock",
+"_$observationRegistrar"
+]
+},
+{
+"nameIndex": 1178,
+"type": "Tidy.FlightView",
+"kind": "class",
+"fields": [
+"flying"
+]
+},
+{
+"nameIndex": 1179,
+"type": "Tidy.CardTally",
+"kind": "class",
+"fields": [
+"_airborne",
+"_landings",
+"_$observationRegistrar"
+]
+},
+{
+"nameIndex": 1181,
+"type": "Tidy.FlightDeck.Flight",
+"kind": "struct",
+"fields": [
+"id",
+"url",
+"group",
+"start",
+"from",
+"to",
+"fromSize",
+"toSize",
+"fromTilt",
+"duration",
+"returning"
+]
+},
+{
+"nameIndex": 1192,
+"type": "Tidy.FlightDeck.CardKind",
+"kind": "enum",
+"fields": [
+"row",
+"grid"
+]
+},
+{
+"nameIndex": 1195,
+"type": "Tidy.FlightLayer",
+"kind": "struct",
+"fields": [
+"deck",
+"_colorScheme"
+]
+},
+{
+"nameIndex": 1198,
+"type": "Tidy.\ufffd\ufffd\ufffdHo\t.FlightSky",
+"kind": "struct",
+"fields": [
+"flights",
+"dark",
+"ripple"
+]
+},
+{
+"nameIndex": 1203,
+"type": "Tidy.SakuraBranch",
+"kind": "struct",
+"fields": [
+"sway",
+"_colorScheme",
+"_season",
+"_reduceMotion",
+"_animationsOff",
+"_activeState"
+]
+},
+{
+"nameIndex": 1204,
+"type": "Tidy.Seigaiha",
+"kind": "struct",
+"fields": [
+"_colorScheme"
+]
+},
+{
+"nameIndex": 1204,
+"type": "Tidy.WashiGrain",
+"kind": "struct",
+"fields": [
+"_colorScheme"
+]
+},
+{
+"nameIndex": 1209,
+"type": "Tidy.Hanko",
+"kind": "struct",
+"fields": [
+"text",
+"size",
+"stamps",
+"__pressed",
+"_reduceMotion",
+"_animationsOff",
+"_colorScheme"
+]
+},
+{
+"nameIndex": 1213,
+"type": "Tidy.InkReveal",
+"kind": "struct",
+"fields": [
+"__reach",
+"_reduceMotion",
+"_animationsOff"
+]
+},
+{
+"nameIndex": 1215,
+"type": "Tidy.WelcomeView",
+"kind": "struct",
+"fields": [
+"_model",
+"__page",
+"__chosen",
+"__extra",
+"__automatic",
+"__loose",
+"__access"
+]
+},
+{
+"nameIndex": 1223,
+"type": "Tidy.\ufffd\ufffd\ufffd\u0001.SortChoice",
+"kind": "struct",
+"fields": [
+"title",
+"detail",
+"symbol",
+"chosen",
+"pick"
+]
+},
+{
+"nameIndex": 1228,
+"type": "Tidy.A0_GA2_G_AAy\u0002\ufffd\ufffd\u0011.FolderChoice",
+"kind": "struct",
+"fields": [
+"folder",
+"loose",
+"_on"
+]
+},
+{
+"nameIndex": 1242,
+"type": "TidyCore.AppleIntelligence.Status",
+"kind": "enum",
+"fields": [
+"ready",
+"notEnabled",
+"notSupported",
+"preparing",
+"unavailable"
+]
+},
+{
+"nameIndex": 1247,
+"type": "TidyCore.Lane",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"free",
+"waiting"
+]
+},
+{
+"nameIndex": 1247,
+"type": "TidyCore.ModelHealth",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"missed",
+"timeouts",
+"restingUntil",
+"trouble",
+"failures"
+]
+},
+{
+"nameIndex": 1277,
+"type": "TidyCore.AIRuleAction",
+"kind": "enum",
+"fields": [
+"move",
+"leaveAlone",
+"keepName"
+]
+},
+{
+"nameIndex": 1280,
+"type": "TidyCore.AIOccasionName.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"name"
+]
+},
+{
+"nameIndex": 1280,
+"type": "TidyCore.AIRule.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"kinds",
+"words",
+"extensions",
+"places",
+"action",
+"folder"
+]
+},
+{
+"nameIndex": 1281,
+"type": "TidyCore.AIRule",
+"kind": "struct",
+"fields": [
+"kinds",
+"words",
+"extensions",
+"places",
+"action",
+"folder"
+]
+},
+{
+"nameIndex": 1287,
+"type": "TidyCore.AIOccasionName",
+"kind": "struct",
+"fields": [
+"name"
+]
+},
+{
+"nameIndex": 1290,
+"type": "TidyCore.SimilarPhotos",
+"kind": "struct",
+"fields": [
+"best",
+"others"
+]
+},
+{
+"nameIndex": 1292,
+"type": "TidyCore.PhotoLook",
+"kind": "struct",
+"fields": [
+"url",
+"taken",
+"print",
+"score",
+"utility",
+"bytes"
+]
+},
+{
+"nameIndex": 1298,
+"type": "TidyCore.Classifier.Certainty",
+"kind": "enum",
+"fields": [
+"weak",
+"likely",
+"certain"
+]
+},
+{
+"nameIndex": 1302,
+"type": "TidyCore.Classifier.Signs",
+"kind": "struct",
+"fields": [
+"category",
+"settling",
+"pointing",
+"headings"
+]
+},
+{
+"nameIndex": 1307,
+"type": "TidyCore.CleanupItem",
+"kind": "struct",
+"fields": [
+"url",
+"reason",
+"size"
+]
+},
+{
+"nameIndex": 1310,
+"type": "TidyCore.CleanupItem.Reason",
+"kind": "enum",
+"fields": [
+"installed",
+"untouched",
+"alike",
+"large"
+]
+},
+{
+"nameIndex": 1314,
+"type": "TidyCore.TaxPack.Period",
+"kind": "enum",
+"fields": [
+"calendar",
+"financial",
+"month"
+]
+},
+{
+"nameIndex": 1318,
+"type": "TidyCore.PrintedCode",
+"kind": "struct",
+"fields": [
+"kind",
+"payee",
+"amount",
+"currency",
+"reference",
+"from",
+"to",
+"flight",
+"dayOfYear",
+"date"
+]
+},
+{
+"nameIndex": 1318,
+"type": "TidyCore.PrintedCode.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"kind",
+"payee",
+"amount",
+"currency",
+"reference",
+"from",
+"to",
+"flight",
+"dayOfYear",
+"date"
+]
+},
+{
+"nameIndex": 1328,
+"type": "TidyCore.PrintedCode.Kind",
+"kind": "enum",
+"fields": [
+"boardingPass",
+"sepaTransfer",
+"swissBill",
+"upi",
+"pix",
+"gstInvoice",
+"eInvoice"
+]
+},
+{
+"nameIndex": 1336,
+"type": "TidyCore.FileCommand",
+"kind": "struct",
+"fields": [
+"files",
+"folder"
+]
+},
+{
+"nameIndex": 1338,
+"type": "TidyCore.RuleSuggestion",
+"kind": "struct",
+"fields": [
+"rule",
+"because"
+]
+},
+{
+"nameIndex": 1340,
+"type": "TidyCore.Confidence.Inputs",
+"kind": "struct",
+"fields": [
+"facts",
+"content",
+"category",
+"reading",
+"judged",
+"known",
+"headed",
+"formatKind",
+"pickedRules",
+"description",
+"newName",
+"evidenceDoubt",
+"nameDoubt"
+]
+},
+{
+"nameIndex": 1353,
+"type": "TidyCore.ContentCache",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"store",
+"entries",
+"loaded",
+"saving"
+]
+},
+{
+"nameIndex": 1358,
+"type": "TidyCore.ContentCache.Entry",
+"kind": "struct",
+"fields": [
+"size",
+"modified",
+"content"
+]
+},
+{
+"nameIndex": 1358,
+"type": "TidyCore.ContentCache.Entry.\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"size",
+"modified",
+"content"
+]
+},
+{
+"nameIndex": 1361,
+"type": "TidyCore.ContentCache.Saved",
+"kind": "struct",
+"fields": [
+"engine",
+"entries"
+]
+},
+{
+"nameIndex": 1361,
+"type": "TidyCore.ContentCache.Saved.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"engine",
+"entries"
+]
+},
+{
+"nameIndex": 1364,
+"type": "TidyCore.Moment",
+"kind": "struct",
+"fields": [
+"taken",
+"latitude",
+"longitude",
+"labels",
+"faces",
+"text"
+]
+},
+{
+"nameIndex": 1364,
+"type": "TidyCore.Moment.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"taken",
+"latitude",
+"longitude",
+"labels",
+"faces",
+"text"
+]
+},
+{
+"nameIndex": 1370,
+"type": "TidyCore.Occasion",
+"kind": "struct",
+"fields": [
+"kind",
+"name",
+"start",
+"end",
+"members"
+]
+},
+{
+"nameIndex": 1375,
+"type": "TidyCore.OccasionKind",
+"kind": "enum",
+"fields": [
+"wedding",
+"birthday",
+"graduation",
+"christmas",
+"diwali",
+"halloween",
+"newYear",
+"concert",
+"festival",
+"sports",
+"party",
+"trip"
+]
+},
+{
+"nameIndex": 1387,
+"type": "TidyCore.Turns",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"size",
+"taken",
+"waiting"
+]
+},
+{
+"nameIndex": 1387,
+"type": "TidyCore.Vigil",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"turns",
+"misses",
+"restingUntil",
+"hasAnswered",
+"silences"
+]
+},
+{
+"nameIndex": 1396,
+"type": "TidyCore.Eyes.?.Label",
+"kind": "struct",
+"fields": [
+"name",
+"confidence"
+]
+},
+{
+"nameIndex": 1398,
+"type": "TidyCore.Eyes.Reading",
+"kind": "struct",
+"fields": [
+"lines",
+"heights",
+"tops",
+"lefts",
+"rights",
+"confidence"
+]
+},
+{
+"nameIndex": 1403,
+"type": "TidyCore.Eyes.Shown",
+"kind": "struct",
+"fields": [
+"image"
+]
+},
+{
+"nameIndex": 1404,
+"type": "TidyCore.FileInspector.Listing",
+"kind": "struct",
+"fields": [
+"files",
+"unfinished",
+"removed",
+"total"
+]
+},
+{
+"nameIndex": 1409,
+"type": "TidyCore.FileQuestions.Source",
+"kind": "struct",
+"fields": [
+"url",
+"text"
+]
+},
+{
+"nameIndex": 1410,
+"type": "TidyCore.FileQuestions.Answer",
+"kind": "struct",
+"fields": [
+"text",
+"sources"
+]
+},
+{
+"nameIndex": 1412,
+"type": "TidyCore.Streamed.Progress",
+"kind": "class",
+"fields": [
+"lock",
+"value",
+"updated",
+"done"
+]
+},
+{
+"nameIndex": 1416,
+"type": "TidyCore.AIOutline",
+"kind": "struct",
+"fields": [
+"title",
+"parts"
+]
+},
+{
+"nameIndex": 1416,
+"type": "TidyCore.RecordingOutline",
+"kind": "struct",
+"fields": [
+"title",
+"chapters"
+]
+},
+{
+"nameIndex": 1418,
+"type": "TidyCore.RecordingOutline.Chapter",
+"kind": "struct",
+"fields": [
+"start",
+"title",
+"text"
+]
+},
+{
+"nameIndex": 1420,
+"type": "TidyCore.AIAnswer.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"answer",
+"files"
+]
+},
+{
+"nameIndex": 1420,
+"type": "TidyCore.AIOutline.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"title",
+"parts"
+]
+},
+{
+"nameIndex": 1420,
+"type": "TidyCore.AISummary.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"points"
+]
+},
+{
+"nameIndex": 1421,
+"type": "TidyCore.AISummary",
+"kind": "struct",
+"fields": [
+"points"
+]
+},
+{
+"nameIndex": 1438,
+"type": "TidyCore.AIAnswer",
+"kind": "struct",
+"fields": [
+"answer",
+"files"
+]
+},
+{
+"nameIndex": 1441,
+"type": "TidyCore.FloristLink.Action",
+"kind": "enum",
+"fields": [
+"rename",
+"renameNow",
+"sort",
+"why"
+]
+},
+{
+"nameIndex": 1445,
+"type": "TidyCore.FolderWatcher",
+"kind": "class",
+"fields": [
+"queue",
+"stream",
+"handler"
+]
+},
+{
+"nameIndex": 1448,
+"type": "TidyCore.FolderWatcher.Handler",
+"kind": "class",
+"fields": [
+"roots",
+"changes"
+]
+},
+{
+"nameIndex": 1450,
+"type": "TidyCore.Formats.?.?.Picture",
+"kind": "class",
+"fields": [
+"image"
+]
+},
+{
+"nameIndex": 1451,
+"type": "TidyCore.HistoryDatabase",
+"kind": "class",
+"fields": [
+"database",
+"queue",
+"written"
+]
+},
+{
+"nameIndex": 1454,
+"type": "TidyCore.IndexStore",
+"kind": "class",
+"fields": [
+"database"
+]
+},
+{
+"nameIndex": 1458,
+"type": "TidyCore.InsightFile",
+"kind": "struct",
+"fields": [
+"url",
+"category",
+"date",
+"size",
+"folder",
+"details",
+"suggestedName"
+]
+},
+{
+"nameIndex": 1465,
+"type": "TidyCore.InsightKind",
+"kind": "enum",
+"fields": [
+"bills",
+"expiring",
+"spending",
+"trips",
+"tax",
+"studies",
+"memories",
+"screenshots",
+"videos",
+"storage"
+]
+},
+{
+"nameIndex": 1475,
+"type": "TidyCore.Insight",
+"kind": "struct",
+"fields": [
+"kind",
+"relevance",
+"figure",
+"figureLabel",
+"line",
+"months",
+"monthUnit",
+"sections",
+"files",
+"minis"
+]
+},
+{
+"nameIndex": 1483,
+"type": "TidyCore.Insights.Context",
+"kind": "struct",
+"fields": [
+"files",
+"now",
+"calendar"
+]
+},
+{
+"nameIndex": 1485,
+"type": "TidyCore.Insight.Month",
+"kind": "struct",
+"fields": [
+"start",
+"value"
+]
+},
+{
+"nameIndex": 1486,
+"type": "TidyCore.Insight.Mini",
+"kind": "struct",
+"fields": [
+"value",
+"label"
+]
+},
+{
+"nameIndex": 1487,
+"type": "TidyCore.Insight.Row",
+"kind": "struct",
+"fields": [
+"title",
+"detail",
+"value",
+"fraction",
+"date",
+"urgent",
+"files"
+]
+},
+{
+"nameIndex": 1487,
+"type": "TidyCore.Insight.Section",
+"kind": "struct",
+"fields": [
+"title",
+"note",
+"rows"
+]
+},
+{
+"nameIndex": 1494,
+"type": "TidyCore.Insight.MonthUnit",
+"kind": "enum",
+"fields": [
+"money",
+"count",
+"bytes"
+]
+},
+{
+"nameIndex": 1499,
+"type": "TidyCore.Still",
+"kind": "struct",
+"fields": [
+"url",
+"image",
+"taken",
+"latitude",
+"longitude",
+"score"
+]
+},
+{
+"nameIndex": 1505,
+"type": "TidyCore.KeyDetails",
+"kind": "struct",
+"fields": [
+"vendor",
+"number",
+"amount",
+"value",
+"currency",
+"date",
+"due",
+"expires"
+]
+},
+{
+"nameIndex": 1505,
+"type": "TidyCore.KeyDetails.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"vendor",
+"number",
+"amount",
+"value",
+"currency",
+"date",
+"due",
+"expires"
+]
+},
+{
+"nameIndex": 1513,
+"type": "TidyCore.KnownDocuments.Known",
+"kind": "struct",
+"fields": [
+"category",
+"title",
+"undated",
+"amount",
+"date"
+]
+},
+{
+"nameIndex": 1518,
+"type": "TidyCore.Lessons",
+"kind": "struct",
+"fields": [
+"renamed",
+"taught",
+"placed"
+]
+},
+{
+"nameIndex": 1518,
+"type": "TidyCore.Lessons.CodingKeys",
+"kind": "enum",
+"fields": [
+"renamed",
+"taught",
+"placed"
+]
+},
+{
+"nameIndex": 1521,
+"type": "TidyCore.Lessons.Renamed",
+"kind": "struct",
+"fields": [
+"category",
+"suggested",
+"chosen"
+]
+},
+{
+"nameIndex": 1521,
+"type": "TidyCore.Lessons.Renamed.\ufffd\ufffd(r\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"category",
+"suggested",
+"chosen"
+]
+},
+{
+"nameIndex": 1524,
+"type": "TidyCore.Lessons.Placed",
+"kind": "struct",
+"fields": [
+"word",
+"category",
+"folder"
+]
+},
+{
+"nameIndex": 1524,
+"type": "TidyCore.Lessons.Placed.\ufffd\ufffdD\ufffd\ufffd\ufffd\\q\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"word",
+"category",
+"folder"
+]
+},
+{
+"nameIndex": 1524,
+"type": "TidyCore.Lessons.Taught",
+"kind": "struct",
+"fields": [
+"word",
+"category",
+"times"
+]
+},
+{
+"nameIndex": 1524,
+"type": "TidyCore.Lessons.Taught.\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"word",
+"category",
+"times"
+]
+},
+{
+"nameIndex": 1530,
+"type": "TidyCore.Licence",
+"kind": "struct",
+"fields": [
+"name",
+"email",
+"edition",
+"issued"
+]
+},
+{
+"nameIndex": 1530,
+"type": "TidyCore.Licence.\ufffd\ufffd\u001cs\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"name",
+"email",
+"edition",
+"issued"
+]
+},
+{
+"nameIndex": 1534,
+"type": "TidyCore.Licence.Edition",
+"kind": "enum",
+"fields": [
+"pro",
+"family"
+]
+},
+{
+"nameIndex": 1536,
+"type": "TidyCore.Pro.Feature",
+"kind": "enum",
+"fields": [
+"autoSort",
+"askFiles",
+"sumUp",
+"spending",
+"reminders",
+"commands"
+]
+},
+{
+"nameIndex": 1543,
+"type": "TidyCore.SearchItem",
+"kind": "struct",
+"fields": [
+"id",
+"summary",
+"category",
+"date",
+"folder",
+"labels",
+"faces",
+"largestFace",
+"text",
+"tags",
+"modified",
+"size",
+"vector",
+"spoken",
+"upcoming"
+]
+},
+{
+"nameIndex": 1543,
+"type": "TidyCore.SearchItem.CodingKeys",
+"kind": "enum",
+"fields": [
+"id",
+"summary",
+"category",
+"date",
+"folder",
+"labels",
+"faces",
+"largestFace",
+"text",
+"tags",
+"modified",
+"size",
+"spoken"
+]
+},
+{
+"nameIndex": 1558,
+"type": "TidyCore.SearchHit",
+"kind": "struct",
+"fields": [
+"item",
+"score",
+"reasons",
+"moment"
+]
+},
+{
+"nameIndex": 1562,
+"type": "TidyCore.MeaningSearch",
+"kind": "class",
+"fields": [
+"embedding",
+"vectors",
+"prepared",
+"lock"
+]
+},
+{
+"nameIndex": 1566,
+"type": "TidyCore.MeaningSearch.Prepared",
+"kind": "struct",
+"fields": [
+"signature",
+"fields",
+"unit"
+]
+},
+{
+"nameIndex": 1570,
+"type": "TidyCore.MeaningSearch.Field",
+"kind": "struct",
+"fields": [
+"name",
+"weight",
+"words",
+"ordered"
+]
+},
+{
+"nameIndex": 1577,
+"type": "TidyCore.Judgement",
+"kind": "struct",
+"fields": [
+"category",
+"title",
+"date",
+"amount",
+"summary",
+"theme",
+"videoKind",
+"saw",
+"heard",
+"whatItIs",
+"whichOne"
+]
+},
+{
+"nameIndex": 1577,
+"type": "TidyCore.Judgement.\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"category",
+"title",
+"date",
+"amount",
+"summary",
+"theme",
+"videoKind",
+"saw",
+"heard",
+"whatItIs",
+"whichOne"
+]
+},
+{
+"nameIndex": 1581,
+"type": "TidyCore.AIPicture",
+"kind": "struct",
+"fields": [
+"summary",
+"title",
+"kind",
+"theme"
+]
+},
+{
+"nameIndex": 1581,
+"type": "TidyCore.AIRecording",
+"kind": "struct",
+"fields": [
+"summary",
+"title"
+]
+},
+{
+"nameIndex": 1581,
+"type": "TidyCore.AIVideo",
+"kind": "struct",
+"fields": [
+"summary",
+"title",
+"kind",
+"theme"
+]
+},
+{
+"nameIndex": 1581,
+"type": "TidyCore.AIWrittenPicture",
+"kind": "struct",
+"fields": [
+"summary",
+"whatItIs",
+"whichOne",
+"title",
+"kind",
+"theme"
+]
+},
+{
+"nameIndex": 1581,
+"type": "TidyCore.PictureAnswer",
+"kind": "struct",
+"fields": [
+"summary",
+"title",
+"kind",
+"theme",
+"whatItIs",
+"whichOne"
+]
+},
+{
+"nameIndex": 1588,
+"type": "TidyCore.AnswerBook",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"store",
+"answers",
+"waiting",
+"loaded",
+"saving",
+"reused"
+]
+},
+{
+"nameIndex": 1595,
+"type": "TidyCore.AnswerBook.Saved",
+"kind": "struct",
+"fields": [
+"engine",
+"answers"
+]
+},
+{
+"nameIndex": 1595,
+"type": "TidyCore.AnswerBook.Saved.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"engine",
+"answers"
+]
+},
+{
+"nameIndex": 1600,
+"type": "TidyCore.AIKind",
+"kind": "enum",
+"fields": [
+"invoice",
+"receipt",
+"bankStatement",
+"taxDocument",
+"contract",
+"idDocument",
+"ticket",
+"resume",
+"studyMaterial",
+"otherDocument"
+]
+},
+{
+"nameIndex": 1610,
+"type": "TidyCore.AIDocument.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"purpose",
+"kind",
+"title",
+"date",
+"amount"
+]
+},
+{
+"nameIndex": 1610,
+"type": "TidyCore.AIPicture.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"summary",
+"title",
+"kind",
+"theme"
+]
+},
+{
+"nameIndex": 1610,
+"type": "TidyCore.AIPictureDetail.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"subject"
+]
+},
+{
+"nameIndex": 1610,
+"type": "TidyCore.AIRecording.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"summary",
+"title"
+]
+},
+{
+"nameIndex": 1610,
+"type": "TidyCore.AIVerdict.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"purpose",
+"kind"
+]
+},
+{
+"nameIndex": 1610,
+"type": "TidyCore.AIVideo.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"summary",
+"title",
+"kind",
+"theme"
+]
+},
+{
+"nameIndex": 1610,
+"type": "TidyCore.AIWrittenPicture.PartiallyGenerated",
+"kind": "struct",
+"fields": [
+"id",
+"summary",
+"whatItIs",
+"whichOne",
+"title",
+"kind",
+"theme"
+]
+},
+{
+"nameIndex": 1611,
+"type": "TidyCore.AIDocument",
+"kind": "struct",
+"fields": [
+"purpose",
+"kind",
+"title",
+"date",
+"amount"
+]
+},
+{
+"nameIndex": 1611,
+"type": "TidyCore.AIVerdict",
+"kind": "struct",
+"fields": [
+"purpose",
+"kind"
+]
+},
+{
+"nameIndex": 1612,
+"type": "TidyCore.AIPictureKind",
+"kind": "enum",
+"fields": [
+"photo",
+"graphic",
+"invoice",
+"receipt",
+"ticket",
+"idDocument",
+"otherDocument"
+]
+},
+{
+"nameIndex": 1614,
+"type": "TidyCore.AITheme",
+"kind": "enum",
+"fields": [
+"people",
+"food",
+"travel",
+"nature",
+"animals",
+"style",
+"spaces",
+"sport",
+"music",
+"work",
+"text",
+"none"
+]
+},
+{
+"nameIndex": 1626,
+"type": "TidyCore.AIPictureDetail",
+"kind": "struct",
+"fields": [
+"subject"
+]
+},
+{
+"nameIndex": 1627,
+"type": "TidyCore.AIVideoKind",
+"kind": "enum",
+"fields": [
+"camera",
+"screenRecording",
+"meeting",
+"social",
+"music",
+"film",
+"tutorial",
+"gameplay",
+"other"
+]
+},
+{
+"nameIndex": 1647,
+"type": "TidyCore.FileCategory",
+"kind": "enum",
+"fields": [
+"invoice",
+"receipt",
+"bankStatement",
+"taxDocument",
+"contract",
+"idDocument",
+"ticket",
+"resume",
+"studyMaterial",
+"document",
+"screenshot",
+"photo",
+"graphic",
+"spreadsheet",
+"presentation",
+"ebook",
+"installer",
+"archive",
+"audio",
+"video",
+"code",
+"other"
+]
+},
+{
+"nameIndex": 1669,
+"type": "TidyCore.FileFacts",
+"kind": "struct",
+"fields": [
+"url",
+"name",
+"baseName",
+"fileExtension",
+"type",
+"size",
+"created",
+"modified",
+"origins",
+"isScreenshot"
+]
+},
+{
+"nameIndex": 1679,
+"type": "TidyCore.FileContent",
+"kind": "struct",
+"fields": [
+"text",
+"documentTitle",
+"imageLabels",
+"imageHints",
+"pageCount",
+"duration",
+"pictureSize",
+"faceCount",
+"largestFace",
+"taken",
+"latitude",
+"longitude",
+"scanned",
+"headings",
+"sender",
+"locked",
+"paper",
+"pageKind",
+"pageKindProbability",
+"codes",
+"wordsMissed",
+"speechUnclear",
+"unopenable",
+"spoken",
+"heard",
+"heardAll",
+"sounds",
+"goodFrames",
+"stillness",
+"chapters",
+"subtitles",
+"note",
+"artist",
+"camera",
+"software"
+]
+},
+{
+"nameIndex": 1679,
+"type": "TidyCore.FileContent.\ufffd\ufffd\f.CodingKeys",
+"kind": "enum",
+"fields": [
+"text",
+"documentTitle",
+"imageLabels",
+"imageHints",
+"pageCount",
+"duration",
+"pictureSize",
+"faceCount",
+"largestFace",
+"taken",
+"latitude",
+"longitude",
+"scanned",
+"headings",
+"sender",
+"locked",
+"paper",
+"pageKind",
+"pageKindProbability",
+"codes",
+"wordsMissed",
+"speechUnclear",
+"unopenable",
+"spoken",
+"heard",
+"heardAll",
+"sounds",
+"goodFrames",
+"stillness",
+"chapters",
+"subtitles",
+"note",
+"artist",
+"camera",
+"software"
+]
+},
+{
+"nameIndex": 1704,
+"type": "TidyCore.Reason.Kind",
+"kind": "enum",
+"fields": [
+"heard",
+"seen",
+"read",
+"from",
+"record",
+"learned"
+]
+},
+{
+"nameIndex": 1715,
+"type": "TidyCore.Soundscape",
+"kind": "struct",
+"fields": [
+"speech",
+"music",
+"quiet",
+"others"
+]
+},
+{
+"nameIndex": 1715,
+"type": "TidyCore.Soundscape.\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"speech",
+"music",
+"quiet",
+"others"
+]
+},
+{
+"nameIndex": 1719,
+"type": "TidyCore.Reason",
+"kind": "struct",
+"fields": [
+"kind",
+"text"
+]
+},
+{
+"nameIndex": 1719,
+"type": "TidyCore.Reason.\ufffd\ufffdhO\ufffd\ufffd\ufffd|\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"kind",
+"text"
+]
+},
+{
+"nameIndex": 1725,
+"type": "TidyCore.FileDescription",
+"kind": "struct",
+"fields": [
+"title",
+"date",
+"amount",
+"category",
+"summary",
+"undated",
+"settled",
+"theme"
+]
+},
+{
+"nameIndex": 1733,
+"type": "TidyCore.Proposal",
+"kind": "struct",
+"fields": [
+"original",
+"newName",
+"destinationFolder",
+"category",
+"summary",
+"source",
+"sure",
+"why",
+"doubts",
+"sharpens",
+"videoKind",
+"amount",
+"rule",
+"moment",
+"occasion"
+]
+},
+{
+"nameIndex": 1769,
+"type": "TidyCore.Proposal.Source",
+"kind": "enum",
+"fields": [
+"appleIntelligence",
+"basicRules",
+"unchanged"
+]
+},
+{
+"nameIndex": 1772,
+"type": "TidyCore.TidySettings",
+"kind": "struct",
+"fields": [
+"renameFiles",
+"tagsFiles",
+"notesForSpotlight",
+"folderNames",
+"unsortedFolders",
+"rules",
+"gathersEvents",
+"coversEvents",
+"namesFromCalendar",
+"dateStyle",
+"datePosition",
+"separator",
+"includeAmount",
+"sortIntoFolders",
+"onlyUnclearNames",
+"useAppleIntelligence",
+"automatic",
+"timing",
+"sortByTheme",
+"gatherDuplicates"
+]
+},
+{
+"nameIndex": 1823,
+"type": "TidyCore.TidySettings.CodingKeys",
+"kind": "enum",
+"fields": [
+"timing",
+"gathersEvents",
+"coversEvents",
+"namesFromCalendar",
+"renameFiles",
+"tagsFiles",
+"notesForSpotlight",
+"folderNames",
+"unsortedFolders",
+"rules",
+"dateStyle",
+"datePosition",
+"separator",
+"includeAmount",
+"sortIntoFolders",
+"onlyUnclearNames",
+"useAppleIntelligence",
+"automatic",
+"sortByTheme",
+"gatherDuplicates"
+]
+},
+{
+"nameIndex": 1840,
+"type": "TidyCore.TidySettings.DateStyle",
+"kind": "enum",
+"fields": [
+"day",
+"month",
+"none"
+]
+},
+{
+"nameIndex": 1843,
+"type": "TidyCore.TidySettings.DatePosition",
+"kind": "enum",
+"fields": [
+"start",
+"end"
+]
+},
+{
+"nameIndex": 1845,
+"type": "TidyCore.TidySettings.Separator",
+"kind": "enum",
+"fields": [
+"space",
+"dash",
+"underscore"
+]
+},
+{
+"nameIndex": 1848,
+"type": "TidyCore.TidySettings.Timing",
+"kind": "enum",
+"fields": [
+"arrival",
+"hourly",
+"evening"
+]
+},
+{
+"nameIndex": 1851,
+"type": "TidyCore.TidyError",
+"kind": "enum",
+"fields": [
+"missing",
+"timedOut"
+]
+},
+{
+"nameIndex": 1853,
+"type": "TidyCore.MoveJournal",
+"kind": "class",
+"fields": [
+"url",
+"lock"
+]
+},
+{
+"nameIndex": 1855,
+"type": "TidyCore.MoveJournal.GG\u0002\f\ufffd\u0011.Line",
+"kind": "struct",
+"fields": [
+"made",
+"undone"
+]
+},
+{
+"nameIndex": 1855,
+"type": "TidyCore.MoveJournal.GG\u0002\f\ufffd\u0011.Line.CodingKeys",
+"kind": "enum",
+"fields": [
+"made",
+"undone"
+]
+},
+{
+"nameIndex": 1857,
+"type": "TidyCore.CalendarEvent",
+"kind": "struct",
+"fields": [
+"title",
+"start",
+"end",
+"allDay"
+]
+},
+{
+"nameIndex": 1861,
+"type": "TidyCore.Birthday",
+"kind": "struct",
+"fields": [
+"name",
+"month",
+"day"
+]
+},
+{
+"nameIndex": 1865,
+"type": "TidyCore.HistoryEntry",
+"kind": "struct",
+"fields": [
+"id",
+"batch",
+"date",
+"from",
+"to",
+"undone",
+"tag",
+"noted",
+"summary",
+"category",
+"amount",
+"fileID",
+"device"
+]
+},
+{
+"nameIndex": 1865,
+"type": "TidyCore.HistoryEntry.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"id",
+"batch",
+"date",
+"from",
+"to",
+"undone",
+"tag",
+"noted",
+"summary",
+"category",
+"amount",
+"fileID",
+"device"
+]
+},
+{
+"nameIndex": 1878,
+"type": "TidyCore.HistoryStore",
+"kind": "struct",
+"fields": [
+"fileURL",
+"database"
+]
+},
+{
+"nameIndex": 1880,
+"type": "TidyCore.PDFSplitter.Part",
+"kind": "struct",
+"fields": [
+"pages",
+"title"
+]
+},
+{
+"nameIndex": 1882,
+"type": "TidyCore.PaperFields",
+"kind": "struct",
+"fields": [
+"sender",
+"issued",
+"due",
+"total",
+"reference"
+]
+},
+{
+"nameIndex": 1887,
+"type": "TidyCore.PaperKinds.?.Held",
+"kind": "class",
+"fields": [
+"model"
+]
+},
+{
+"nameIndex": 1888,
+"type": "TidyCore.PaperPictures.?.Held",
+"kind": "class",
+"fields": [
+"model"
+]
+},
+{
+"nameIndex": 1889,
+"type": "TidyCore.PaperPictures.\ufffd\t.Guess",
+"kind": "struct",
+"fields": [
+"label",
+"probability"
+]
+},
+{
+"nameIndex": 1892,
+"type": "TidyCore.PhotoLooks",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"store",
+"entries",
+"loaded",
+"saving",
+"made",
+"reused"
+]
+},
+{
+"nameIndex": 1899,
+"type": "TidyCore.PhotoLooks.Entry",
+"kind": "struct",
+"fields": [
+"size",
+"modified",
+"taken",
+"print",
+"score",
+"utility",
+"bytes"
+]
+},
+{
+"nameIndex": 1899,
+"type": "TidyCore.PhotoLooks.Entry.\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"size",
+"modified",
+"taken",
+"print",
+"score",
+"utility",
+"bytes"
+]
+},
+{
+"nameIndex": 1906,
+"type": "TidyCore.PhotoLooks.Saved",
+"kind": "struct",
+"fields": [
+"version",
+"system",
+"entries"
+]
+},
+{
+"nameIndex": 1906,
+"type": "TidyCore.PhotoLooks.Saved.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"version",
+"system",
+"entries"
+]
+},
+{
+"nameIndex": 1908,
+"type": "TidyCore.ReaderHelper",
+"kind": "class",
+"fields": [
+"executable",
+"lock",
+"process",
+"input",
+"buffer",
+"pending",
+"nextID",
+"restartCount",
+"ready",
+"isReady",
+"folder"
+]
+},
+{
+"nameIndex": 1919,
+"type": "TidyCore.ReaderHelper.Answer",
+"kind": "struct",
+"fields": [
+"id",
+"lines",
+"heights",
+"tops",
+"lefts",
+"rights",
+"confidence",
+"error"
+]
+},
+{
+"nameIndex": 1919,
+"type": "TidyCore.ReaderHelper.Answer.\ufffd\ufffd\u000f.CodingKeys",
+"kind": "enum",
+"fields": [
+"id",
+"lines",
+"heights",
+"tops",
+"lefts",
+"rights",
+"confidence",
+"error"
+]
+},
+{
+"nameIndex": 1927,
+"type": "TidyCore.ReadingGuard",
+"kind": "class",
+"fields": [
+"log",
+"lock",
+"open",
+"handle",
+"suspects"
+]
+},
+{
+"nameIndex": 1935,
+"type": "TidyCore.Rule",
+"kind": "struct",
+"fields": [
+"id",
+"text",
+"isOn",
+"kinds",
+"words",
+"extensions",
+"places",
+"action",
+"folder"
+]
+},
+{
+"nameIndex": 1935,
+"type": "TidyCore.Rule.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"id",
+"text",
+"isOn",
+"kinds",
+"words",
+"extensions",
+"places",
+"action",
+"folder"
+]
+},
+{
+"nameIndex": 1944,
+"type": "TidyCore.Rule.Action",
+"kind": "enum",
+"fields": [
+"move",
+"leaveAlone",
+"keepName"
+]
+},
+{
+"nameIndex": 1947,
+"type": "TidyCore.Scoreboard.Golden",
+"kind": "struct",
+"fields": [
+"file",
+"name",
+"folder",
+"category",
+"kind",
+"sure",
+"summary",
+"why",
+"model",
+"seconds",
+"signals"
+]
+},
+{
+"nameIndex": 1947,
+"type": "TidyCore.Scoreboard.Golden.\ufffd\ufffd\ufffdx\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd|\ufffd\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"file",
+"name",
+"folder",
+"category",
+"kind",
+"sure",
+"summary",
+"why",
+"model",
+"seconds",
+"signals"
+]
+},
+{
+"nameIndex": 1947,
+"type": "TidyCore.Scoreboard.Truth",
+"kind": "struct",
+"fields": [
+"file",
+"group",
+"category",
+"videoKind",
+"theme",
+"nameHas",
+"nameAlsoHas",
+"nameAvoids",
+"amount",
+"copyOf",
+"datesInPaper",
+"sumsInPaper"
+]
+},
+{
+"nameIndex": 1947,
+"type": "TidyCore.Scoreboard.Truth.\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"file",
+"group",
+"category",
+"videoKind",
+"theme",
+"nameHas",
+"nameAlsoHas",
+"nameAvoids",
+"amount",
+"copyOf",
+"datesInPaper",
+"sumsInPaper"
+]
+},
+{
+"nameIndex": 1968,
+"type": "TidyCore.Scoreboard.Past",
+"kind": "struct",
+"fields": [
+"label",
+"date",
+"groups",
+"withModel"
+]
+},
+{
+"nameIndex": 1968,
+"type": "TidyCore.Scoreboard.Past.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"label",
+"date",
+"groups",
+"withModel"
+]
+},
+{
+"nameIndex": 1972,
+"type": "TidyCore.ScreenTop",
+"kind": "struct",
+"fields": [
+"kind",
+"width",
+"height",
+"top"
+]
+},
+{
+"nameIndex": 1976,
+"type": "TidyCore.ScreenTop.Kind",
+"kind": "enum",
+"fields": [
+"none",
+"notch",
+"capsule"
+]
+},
+{
+"nameIndex": 1979,
+"type": "TidyCore.SearchIndex",
+"kind": "class",
+"fields": [
+"$defaultActor",
+"store",
+"meaning",
+"items",
+"changed",
+"gone"
+]
+},
+{
+"nameIndex": 1985,
+"type": "TidyCore.SearchIndex.Listed",
+"kind": "struct",
+"fields": [
+"url",
+"root",
+"modified",
+"size"
+]
+},
+{
+"nameIndex": 1989,
+"type": "TidyCore.SearchQuery",
+"kind": "struct",
+"fields": [
+"text",
+"words",
+"kinds",
+"looseKinds",
+"looseWords",
+"narrowing",
+"themes",
+"askedKinds",
+"wordsCanAnswer",
+"extensions",
+"dates",
+"understood"
+]
+},
+{
+"nameIndex": 2002,
+"type": "TidyCore.SpokenPiece",
+"kind": "struct",
+"fields": [
+"start",
+"text"
+]
+},
+{
+"nameIndex": 2002,
+"type": "TidyCore.SpokenPiece.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"start",
+"text"
+]
+},
+{
+"nameIndex": 2004,
+"type": "TidyCore.SpeechLanguages.Language",
+"kind": "struct",
+"fields": [
+"locale",
+"name",
+"installed"
+]
+},
+{
+"nameIndex": 2007,
+"type": "TidyCore.Stopwatch",
+"kind": "class",
+"fields": [
+"lock",
+"totals",
+"order"
+]
+},
+{
+"nameIndex": 2012,
+"type": "TidyCore.Theme",
+"kind": "enum",
+"fields": [
+"people",
+"food",
+"travel",
+"nature",
+"animals",
+"style",
+"spaces",
+"sport",
+"music",
+"work",
+"text"
+]
+},
+{
+"nameIndex": 2023,
+"type": "TidyCore.VideoKind",
+"kind": "enum",
+"fields": [
+"camera",
+"screenRecording",
+"meeting",
+"social",
+"music",
+"film",
+"tutorial",
+"gameplay",
+"other"
+]
+},
+{
+"nameIndex": 2031,
+"type": "TidyCore.Duplicates.\u0002\u06b0\u0011.VideoLength",
+"kind": "struct",
+"fields": [
+"url",
+"seconds",
+"pixels",
+"bytes"
+]
+},
+{
+"nameIndex": 2035,
+"type": "TidyCore.Tidier",
+"kind": "struct",
+"fields": [
+"settings",
+"lessons"
+]
+},
+{
+"nameIndex": 2037,
+"type": "TidyCore.FirstAnswer",
+"kind": "class",
+"fields": [
+"lock",
+"continuation",
+"answered"
+]
+},
+{
+"nameIndex": 2037,
+"type": "TidyCore.Tidier.Trace",
+"kind": "class",
+"fields": [
+"lock",
+"noted",
+"answered",
+"kept"
+]
+},
+{
+"nameIndex": 2041,
+"type": "TidyCore.Tidier.ModelAnswer",
+"kind": "struct",
+"fields": [
+"judged",
+"said",
+"sure"
+]
+},
+{
+"nameIndex": 2041,
+"type": "TidyCore.Tidier.ModelAnswer.?.CodingKeys",
+"kind": "enum",
+"fields": [
+"judged",
+"said",
+"sure"
+]
+},
+{
+"nameIndex": 2044,
+"type": "TidyCore.Tidier.Replay",
+"kind": "class",
+"fields": [
+"answer",
+"modelOn"
+]
+},
+{
+"nameIndex": 2047,
+"type": "TidyCore.Translator.Outcome",
+"kind": "enum",
+"fields": [
+"translated",
+"needsLanguage",
+"unsupported"
+]
+},
+{
+"nameIndex": 2050,
+"type": "TidyCore.SoundReader.?.Hearing",
+"kind": "class",
+"fields": [
+"lock",
+"windows",
+"totals",
+"stopAt",
+"stop",
+"stopped"
+]
+},
+{
+"nameIndex": 2056,
+"type": "TidyCore.FramePicker.Sample",
+"kind": "struct",
+"fields": [
+"time",
+"brightness",
+"contrast",
+"detail",
+"small"
+]
+},
+{
+"nameIndex": 2061,
+"type": "TidyCore.VideoReader.FrameLook",
+"kind": "struct",
+"fields": [
+"close",
+"lines",
+"labels",
+"faces"
+]
+},
+{
+"nameIndex": 2065,
+"type": "TidyCore.VideoReader.?.Frame",
+"kind": "struct",
+"fields": [
+"sample",
+"image"
+]
+},
+{
+"nameIndex": 2067,
+"type": "TidyCore.WorldWords.Words",
+"kind": "struct",
+"fields": [
+"settling",
+"pointing",
+"headings"
+]
+},
+{
+"nameIndex": 2070,
+"type": "TidyCore.ZipReader.Entry",
+"kind": "struct",
+"fields": [
+"name",
+"method",
+"compressedSize",
+"size",
+"localOffset"
+]
+},
+{
+"nameIndex": 2075,
+"type": "TidyCore.ZipReader",
+"kind": "struct",
+"fields": [
+"data",
+"entries"
+]
+},
+{
+"nameIndex": 2079,
+"type": "FloristWidgetFace.WidgetSnapshot",
+"kind": "struct",
+"fields": [
+"waiting",
+"sortedToday",
+"sortedThisWeek",
+"comingUp"
+]
+},
+{
+"nameIndex": 2079,
+"type": "FloristWidgetFace.WidgetSnapshot.\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\\\ufffd\t.CodingKeys",
+"kind": "enum",
+"fields": [
+"waiting",
+"sortedToday",
+"sortedThisWeek",
+"comingUp"
+]
+},
+{
+"nameIndex": 2083,
+"type": "FloristWidgetFace.WidgetSnapshot.Due",
+"kind": "struct",
+"fields": [
+"title",
+"amount",
+"date"
+]
+},
+{
+"nameIndex": 2083,
+"type": "FloristWidgetFace.WidgetSnapshot.Due.0__.CodingKeys",
+"kind": "enum",
+"fields": [
+"title",
+"amount",
+"date"
+]
+},
+{
+"nameIndex": 2086,
+"type": "FloristWidgetFace.WidgetBloom",
+"kind": "struct",
+"fields": [
+"size",
+"_scheme"
+]
+},
+{
+"nameIndex": 2088,
+"type": "FloristWidgetFace.PondFace",
+"kind": "struct",
+"fields": [
+"snapshot",
+"wide",
+"_scheme"
+]
+},
+{
+"nameIndex": 2090,
+"type": "FloristWidgetFace.DueList",
+"kind": "struct",
+"fields": [
+"items",
+"title",
+"_scheme"
+]
+}
+]

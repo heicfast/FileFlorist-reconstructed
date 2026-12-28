@@ -1,0 +1,165 @@
+// CoreGraphics stub (local typecheck harness only — never shipped).
+import Foundation
+
+public typealias CFString = String
+public typealias CFData = Foundation.Data
+public typealias CFURL = URL
+public typealias CFIndex = Int
+public typealias CFBoolean = Bool
+public typealias CFNumber = NSNumber
+public typealias CFDictionary = [AnyHashable: Any]
+public typealias CFArray = [Any]
+public typealias CFMutableData = NSMutableData
+
+public class CGImage {
+    public var width: Int { fatalError() }
+    public var dataProvider: CGDataProvider? { nil }
+    public var height: Int { fatalError() }
+    public var bitsPerComponent: Int { fatalError() }
+    public var bitsPerPixel: Int { fatalError() }
+    public var bytesPerRow: Int { fatalError() }
+    public var colorSpace: Int? { fatalError() }
+    public var alphaInfo: CGImageAlphaInfo { fatalError() }
+    public func cropping(to rect: CGRect) -> CGImage? { fatalError() }
+}
+// CGSize, CGPoint, CGRect, CGFloat come from Foundation on this toolchain —
+// re-export them so qualified access (CoreGraphics.CGFloat) works too.
+public typealias CGFloat = Foundation.CGFloat
+public typealias CGSize = Foundation.CGSize
+public typealias CGPoint = Foundation.CGPoint
+public typealias CGRect = Foundation.CGRect
+public struct CGAffineTransform: Sendable {
+    public var a, b, c, d, tx, ty: CGFloat
+    public init(a: CGFloat, b: CGFloat, c: CGFloat, d: CGFloat, tx: CGFloat, ty: CGFloat) {
+        self.a = a; self.b = b; self.c = c; self.d = d; self.tx = tx; self.ty = ty
+    }
+    public static let identity = CGAffineTransform(a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0)
+    public func translatedBy(x: CGFloat, y: CGFloat) -> CGAffineTransform { self }
+    public func scaledBy(x: CGFloat, y: CGFloat) -> CGAffineTransform { self }
+    public func rotated(by angle: CGFloat) -> CGAffineTransform { self }
+    public func concatenating(_ t: CGAffineTransform) -> CGAffineTransform { self }
+}
+public class CGContext {
+    public init?(data: UnsafeMutableRawPointer?, width: Int, height: Int,
+                 bitsPerComponent: Int, bytesPerRow: Int, space: CGColorSpace?,
+                 bitmapInfo: UInt32, releaseInfo: ((UnsafeMutableRawPointer?) -> Void)? = nil) { nil }
+    public init?(_ url: CFURL, mediaBox: UnsafeMutablePointer<CGRect>, _ aux: Any?) { nil }
+    public func beginPDFPage(_ info: CFDictionary?) {}
+    public func endPDFPage() {}
+    public func closePDF() {}
+    public var textPosition: CGPoint { get { .zero } set { } }
+    public func showText(_ text: String) {}
+    public func setFillColor(_ color: CGColor) {}
+    public func setFillColor(gray: CGFloat, alpha: CGFloat) {}
+    public func setFillColor(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
+    public func fill(_ rect: CGRect) {}
+    public func makeImage() -> CGImage? { nil }
+    public func saveGState() {}
+    public func restoreGState() {}
+    public func translateBy(x: CGFloat, y: CGFloat) {}
+    public func scaleBy(x: CGFloat, y: CGFloat) {}
+    public func rotate(by angle: CGFloat) {}
+    public func setStrokeColor(_ color: CGColor) {}
+    public func setLineWidth(_ width: CGFloat) {}
+    public func addPath(_ path: CGPath) {}
+    public func fillPath() {}
+    public func fillPath(using rule: CGPathFillRule) {}
+    public func strokePath() {}
+    public func fillEllipse(in rect: CGRect) {}
+    public func strokeEllipse(in rect: CGRect) {}
+    public func drawPath(using mode: CGPathDrawingMode) {}
+    // macOS 26 CoreGraphics: clip() (current path) and draw(_:in:) (image).
+    public func clip() {}
+    public func draw(_ image: CGImage, in rect: CGRect) {}
+    public func clear(_ rect: CGRect) {}
+}
+public class CGColor {
+    public func copy(alpha: CGFloat) -> CGColor { CGColor(red: 0, green: 0, blue: 0, alpha: alpha) }
+    public init(gray: CGFloat, alpha: CGFloat) {}
+    public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
+    public init(srgbRed r: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
+    public static let black = CGColor(gray: 0, alpha: 1)
+    public static let white = CGColor(gray: 1, alpha: 1)
+}
+public class CGColorSpace {}
+public func CGColorSpaceCreateDeviceGray() -> CGColorSpace { CGColorSpace() }
+public func CGColorSpaceCreateDeviceRGB() -> CGColorSpace { CGColorSpace() }
+public enum CGImageAlphaInfo: UInt32 {
+    case none = 0, premultipliedLast = 1, premultipliedFirst = 2, last = 3, first = 4
+}
+public func CGContextCreate(_ rect: CGRect, _ space: CGColorSpace?, _ dict: Int?) -> CGContext? { nil }
+
+public typealias CGPathRef = CGPath
+public enum CGImagePropertyOrientation: UInt32 {
+    case up = 1, upMirrored = 2, down = 3, downMirrored = 4
+    case left = 5, leftMirrored = 6, right = 7, rightMirrored = 8
+}
+public enum CGPathFillRule: Sendable { case winding, evenOdd }
+public class CGPath {
+    public init() {}
+    public init(ellipseIn rect: CGRect, transform: CGAffineTransform? = nil) {}
+    public func subtracting(_ other: CGPath, using rule: CGPathFillRule) -> CGPath { self }
+    public static func __cgCreateMutable() -> CGPath { CGPath() }
+    public init(rect rect: CGRect, transform: CGAffineTransform? = nil) {}
+    public init(roundedRect rect: CGRect, cornerWidth: CGFloat, cornerHeight: CGFloat, transform: CGAffineTransform? = nil) {}
+    public static func ellipse(in rect: CGRect, transform: CGAffineTransform? = nil) -> CGPath { CGPath() }
+    public static func rect(_ rect: CGRect, transform: CGAffineTransform? = nil) -> CGPath { CGPath() }
+}
+public class CGMutablePath: CGPath {
+    public func move(to point: CGPoint) {}
+    public func addLine(to point: CGPoint) {}
+    public func addCurve(to point: CGPoint, control1: CGPoint, control2: CGPoint) {}
+    public func addQuadCurve(to point: CGPoint, control: CGPoint) {}
+    public func addEllipse(in rect: CGRect, transform: CGAffineTransform? = nil) {}
+    public func addArc(center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) {}
+    public func closeSubpath() {}
+}
+public enum CGPathDrawingMode: UInt32 { case fill = 0, eofFill = 1, stroke = 2, fillStroke = 3 }
+extension CGPath {
+    public func contains(_ point: CGPoint, using rule: Int = 0, transform: CGAffineTransform? = nil) -> Bool { false }
+    public var boundingBox: CGRect { fatalError() }
+}
+public func CGPathCreateMutable() -> CGMutablePathAlias { CGMutablePathAlias() }
+public class CGMutablePathAlias {}
+
+public struct CGVector: Sendable, Equatable {
+    public var dx: CGFloat, dy: CGFloat
+    public init(dx: CGFloat, dy: CGFloat) { self.dx = dx; self.dy = dy }
+}
+
+// QuartzCore surface (re-exported through CoreGraphics for the harness)
+public class CALayer {
+    public init() {}
+    public var frame: CGRect { get { .zero } set { } }
+    public var position: CGPoint { get { .zero } set { } }
+    public var bounds: CGRect { get { .zero } set { } }
+    public var opacity: Float { get { 1 } set { } }
+    public var contents: Any? { get { nil } set { } }
+    public var speed: Float { get { 1 } set { } }
+    public var timeOffset: CFTimeInterval { get { 0 } set { } }
+    public func add(_ a: Any, forKey key: String?) {}
+    public func removeAllAnimations() {}
+    public func setNeedsDisplay() {}
+    public func layoutIfNeeded() {}
+    public func addSublayer(_ l: CALayer) {}
+    public class func layer() -> CALayer { CALayer() }
+}
+public typealias CFTimeInterval = Double
+
+// CoreFoundation notification surface (harness)
+public struct CFNotificationName { public let rawValue: CFString; public init(_ rawValue: CFString) { self.rawValue = rawValue } }
+public class CFNotificationCenter {
+    public static func getDarwinNotifyCenter() -> CFNotificationCenter { CFNotificationCenter() }
+    public func postNotification(_ center: CFNotificationCenter, _ name: CFNotificationName,
+                                 _ object: Any?, _ userInfo: Any?, _ deliverImmediately: Bool) {}
+}
+public func CFNotificationCenterGetDarwinNotifyCenter() -> CFNotificationCenter { CFNotificationCenter() }
+public func CFNotificationCenterPostNotification(_ center: CFNotificationCenter, _ name: CFNotificationName,
+                                                 _ object: Any?, _ userInfo: Any?, _ deliverImmediately: Bool) {}
+
+public class CGDataProvider {
+    public var data: CFDataAlias? { nil }
+}
+/// CFData for the provider's bytes.
+public typealias CFDataAlias = Data
+public func CFDataGetBytePtr(_ data: CFDataAlias) -> UnsafePointer<UInt8>? { nil }

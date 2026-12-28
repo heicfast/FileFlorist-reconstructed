@@ -1,0 +1,5 @@
+static TidyCore.NameQuality.defaultNameWords : Swift.Set<Swift.String>
+static TidyCore.NameQuality.genericWords : Swift.Set<Swift.String>
+static TidyCore.NameQuality.unclearWords : Swift.Set<Swift.String>
+static TidyCore.NameQuality.isUnclear(Swift.String) -> Swift.Bool
+static TidyCore.NameQuality.toolWords : Swift.Set<Swift.String>

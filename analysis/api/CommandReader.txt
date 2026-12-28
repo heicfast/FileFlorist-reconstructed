@@ -1,0 +1,2 @@
+static TidyCore.CommandReader.read(Swift.String) -> TidyCore.FileCommand?
+static TidyCore.CommandReader.(pattern in _D840F806328A6227A3C69D9DEF7ACEF7) : _StringProcessing.Regex<(Swift.Substring, Swift.Substring, Swift.Substring)>

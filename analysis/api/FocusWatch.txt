@@ -1,0 +1,1 @@
+closure #1 @Sendable (__C.INFocusStatusAuthorizationStatus) -> () in static Tidy.FocusWatch.ask() -> ()

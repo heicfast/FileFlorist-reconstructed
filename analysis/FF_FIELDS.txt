@@ -1,0 +1,3070 @@
+struct FloristWidgetFace.DueList
+    let items: $sSay17FloristWidgetFace14WidgetSnapshot3DueVG
+    let title: Swift.String
+    let _scheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct FloristWidgetFace.PondFace
+    let snapshot: FloristWidgetFace.WidgetSnapshot
+    let wide: Swift.Bool
+    let _scheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct FloristWidgetFace.WidgetBloom
+    let size: CoreGraphics.CGFloat
+    let _scheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct FloristWidgetFace.WidgetBlossomShape
+
+enum FloristWidgetFace.WidgetPalette
+
+struct FloristWidgetFace.WidgetSnapshot
+    let waiting: Swift.Int
+    let sortedToday: Swift.Int
+    let sortedThisWeek: Swift.Int
+    let comingUp: $sSay17FloristWidgetFace14WidgetSnapshot3DueVG
+
+struct FloristWidgetFace.WidgetSnapshot.Due
+    let title: Swift.String
+    let amount: Swift.String?
+    let date: Foundation.Date
+
+enum FloristWidgetFace.WidgetSnapshot.Due.0__.CodingKeys
+    case title: 
+    case amount: 
+    case date: 
+
+enum FloristWidgetFace.WidgetSnapshot.���������\�	.CodingKeys
+    case waiting: 
+    case sortedToday: 
+    case sortedThisWeek: 
+    case comingUp: 
+
+struct Tidy.:	.FolderCard
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let card: Tidy.CardModel
+    let kind: TidyFlightDeck.CardKind
+    let deck: Tidy.FlightDeck
+    let sorting: Swift.Bool
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+    let __width: SwiftUI.LazyState<CoreGraphics.CGFloat>
+    let __bloomed: SwiftUI.LazyState<Swift.Int>
+    let __receiving: SwiftUI.LazyState<Swift.Bool>
+    let _quietNumbers: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.v�.RecordingCard
+    let url: Foundation.URL
+    let __outline: SwiftUI.LazyState<TidyCore.RecordingOutline?>
+    let __listening: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.�Z.?.__Key_canvasDrawnBehind
+
+struct Tidy.�Z.?.__Key_pondSize
+
+struct Tidy.�Z.?.__Key_quietNumbers
+
+struct Tidy.�Z.?.__Key_season
+
+struct Tidy.�Z.p	.__Key_animationsOff
+
+struct Tidy.�Z.�������p	.__Key_quickAnimations
+
+struct Tidy.�Z.���Q.__Key_pageKey
+
+struct Tidy.��.RuleRow
+    let rule: TidyCore.Rule
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __editing: SwiftUI.LazyState<Swift.Bool>
+    let __words: SwiftUI.LazyState<Swift.String>
+    let __extensions: SwiftUI.LazyState<Swift.String>
+    let __places: SwiftUI.LazyState<Swift.String>
+    let __folder: SwiftUI.LazyState<Swift.String>
+
+struct Tidy.��.RulesPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __draft: SwiftUI.LazyState<Swift.String>
+    let __reading: SwiftUI.LazyState<Swift.Bool>
+    let __problem: SwiftUI.LazyState<Swift.String?>
+
+struct Tidy..BrowserPane
+    let __answering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy..FinderBadgesRow
+    let __enabled: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy..HearingSection
+    let __languages: $s7SwiftUI9LazyStateVySay8TidyCore15SpeechLanguages8LanguageVGG
+    let __fetching: SwiftUI.LazyState<[Swift.String : Swift.Double]>
+    let __problem: SwiftUI.LazyState<Swift.String?>
+    let __showsAll: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy..HistoryRow
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let entry: TidyCore.HistoryEntry
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy..CleanupRow
+    let item: TidyCore.CleanupItem
+    let trash: () -> ()
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.�.WorkingEars
+    let count: Swift.Int
+    let notchWidth: CoreGraphics.CGFloat
+    let height: CoreGraphics.CGFloat
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let __spin: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.'�.UpdatesToggle
+    let __on: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.28_A3_.TilePeek
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let url: Foundation.URL
+    let proposal: TidyCore.Proposal?
+    let __peeking: SwiftUI.LazyState<Swift.Bool>
+    let __waiting: SwiftUI.LazyState<Swift.Task<(), Swift.Never>?>
+
+struct Tidy.?.AnswerCard
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let answer: TidyCoreFileQuestions.Answer?
+    let question: Swift.String
+
+struct Tidy.?.BrowserList
+    let items: [Tidy.BrowserItem]
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.?.BuyChoices
+
+struct Tidy.?.FolderPick
+    let name: Swift.String
+    let count: Swift.Int
+    let chosen: Swift.Bool
+    let pick: () -> ()
+
+struct Tidy.?.FolderRow
+    let folder: Swift.String
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __draft: SwiftUI.LazyState<Swift.String>
+    let _editing: SwiftUI.FocusState<Swift.Bool>
+
+struct Tidy.?.FoldersPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.?.InsightPanel
+    let url: Foundation.URL
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __text: SwiftUI.LazyState<Swift.String>
+    let __points: SwiftUI.LazyState<[Swift.String]?>
+    let __reading: SwiftUI.LazyState<Swift.Bool>
+    let __written: SwiftUI.LazyState<__C.NLLanguage?>
+    let __translating: SwiftUI.LazyState<Swift.Bool>
+    let __translated: SwiftUI.LazyState<Swift.String?>
+    let __translationProblem: SwiftUI.LazyState<Swift.String?>
+
+struct Tidy.?.MiniWindow
+    let dark: Swift.Bool
+
+struct Tidy.?.NamingPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.?.PermissionRow
+    let symbol: Swift.String
+    let title: Swift.String
+    let detail: Swift.String
+    let answer: TidyMacPermissions.Answer
+    let note: Swift.String?
+    let steps: [Swift.String]?
+    let busy: Swift.String
+    let allowed: Swift.String
+    let ask: Swift.String
+    let onAsk: () -> ()
+    let onSettings: () -> ()
+
+struct Tidy.?.PondWater
+
+struct Tidy.?.SidebarIcon
+    let symbol: Swift.String
+    let selected: Swift.Bool
+    let tint: SwiftUI.Color
+    let __chosen: SwiftUI.LazyState<Swift.Int>
+
+struct Tidy.?.ThumbnailStack
+    let thumbnails: [(url: Foundation.URL, image: __C.NSImage)]
+    let island: Tidy.Island
+
+struct Tidy.?.WhySheet
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let _dismiss: SwiftUI.Environment<SwiftUI.DismissAction>
+    let explanation: TidyAppModel.Explanation
+
+struct Tidy.A0_GA2_G_AAy��.FolderChoice
+    let folder: Foundation.URL
+    let loose: Swift.Int?
+    let _on: SwiftUI.Binding<Swift.Bool>
+
+struct Tidy.AAyAAy �.RenameRow
+    let _item: SwiftUI.Binding<Tidy.RenameItem>
+    let finished: Swift.Bool
+    let apply: () -> ()
+    let _focused: SwiftUI.FocusState<Swift.Bool>
+
+struct Tidy.AAyAAy�.BrowserIcon
+    let item: Tidy.BrowserItem
+    let size: CoreGraphics.CGFloat
+
+struct Tidy.ACyALyACyAF_AFSg.SortedBar
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let folder: Foundation.URL
+    let state: Tidy.FolderState
+    let __shown: SwiftUI.LazyState<Swift.Bool>
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+    let __remaining: SwiftUI.LazyState<Swift.Double>
+
+struct Tidy.AI�.PageSwitch
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let first: (title: SwiftUI.LocalizedStringKey, item: Tidy.SidebarItem)
+    let second: (title: SwiftUI.LocalizedStringKey, item: Tidy.SidebarItem)
+
+enum Tidy.Access
+    case licensed: 
+    case unlicensed: 
+
+struct Tidy.AirbornePetal
+    let x: Swift.Double
+    let y: Swift.Double
+    let size: Swift.Double
+    let speed: Swift.Double
+    let push: __C.CGVector
+    let sway: Swift.Double
+    let swaySpeed: Swift.Double
+    let phase: Swift.Double
+    let spin: Swift.Double
+    let flip: Swift.Double
+    let delay: Swift.Double
+    let tint: Swift.Int
+
+struct Tidy.AmbientFall
+    let season: Tidy.Season
+    let dark: Swift.Bool
+    let running: Swift.Bool
+
+class Tidy.AppDelegate
+    let launchedAtLogin: Swift.Bool
+
+class Tidy.AppModel
+    let _settings: TidyCore.TidySettings
+    let _folders: [Foundation.URL]
+    let chosenSettings: Swift.Set<Swift.String>
+    let _appearance: Tidy.Appearance
+    let _aiNoticeDismissed: Swift.Bool
+    let _showsIsland: Swift.Bool
+    let _sendsNotifications: Swift.Bool
+    let _motion: Tidy.Motion
+    let _sortsStarted: Swift.Int
+    let _sortsFinished: Swift.Int
+    let _playsSounds: Swift.Bool
+    let _soundVolume: Swift.Double
+    let _textSize: TidyAppModel.TextSize
+    let _soundVoice: Tidy.SoundVoice
+    let _islandShowsNames: Swift.Bool
+    let _quietDuringFocus: Swift.Bool
+    let _islandGlowsUntilSeen: Swift.Bool
+    let _trackpadTaps: Swift.Bool
+    let _offersCameraImport: Swift.Bool
+    let _importFolder: Foundation.URL?
+    let _importedFromCards: Swift.Set<Swift.String>
+    let _importOffer: Tidy.ImportOffer?
+    let _importing: (done: Swift.Int, total: Swift.Int)?
+    let _season: Tidy.Season
+    let _weeklyNote: Swift.Bool
+    let _selection: Tidy.SidebarItem
+    let _states: [Foundation.URL : Tidy.FolderState]
+    let _history: [TidyCore.HistoryEntry]
+    let batchCache: $sSay4Tidy8AppModel5BatchVGSg
+    let fileMapCache: [Tidy.FileMapRow]?
+    let _previewing: Tidy.Previewing?
+    let _licence: TidyCore.Licence?
+    let _storeLicence: Tidy.StoreLicence?
+    let _welcomePage: Swift.Int
+    let _chooseFoldersAfterLesson: Swift.Bool
+    let _earlyFriend: Swift.Bool
+    let _tour: Tidy.TourStop?
+    let _tourStops: [Tidy.TourStop]
+    let _tourBusy: Swift.Bool
+    let _proOffer: Tidy.ProOffer?
+    let nudgeCache: (key: [Swift.Int], count: Swift.Int, made: Foundation.Date)?
+    let detailCache: [Foundation.URL : TidyCore.KeyDetails]
+    let kindCache: [Foundation.URL : TidyCore.FileCategory?]
+    let $__lazy_storage_$_browser: Tidy.Browser?
+    let _aiStatus: TidyCoreAppleIntelligence.Status
+    let _opensAtLogin: Swift.Bool
+    let _loginItemNeedsApproval: Swift.Bool
+    let _automaticSince: Foundation.Date?
+    let _windowRequest: Swift.Int
+    let _settingsRequest: Swift.Int
+    let _searchText: Swift.String
+    let _searchResults: [TidyCore.SearchHit]
+    let _searchUnderstood: [Swift.String]
+    let _searching: Swift.Bool
+    let _answer: TidyCoreFileQuestions.Answer?
+    let _answering: Swift.Bool
+    let _command: TidyCore.FileCommand?
+    let meaning: TidyCore.MeaningSearch
+    let _searchStyle: Tidy.SearchStyle
+    let _searchReadsInsides: Swift.Bool
+    let _welcomed: Swift.Bool
+    let _indexing: (done: Swift.Int, total: Swift.Int)?
+    let _indexedFiles: Swift.Int
+    let indexTask: Swift.Task<(), Swift.Never>?
+    let $__lazy_storage_$_searchIndex: TidyCore.SearchIndex?
+    let searchTask: Swift.Task<(), Swift.Never>?
+    let _reviewing: Foundation.URL?
+    let _checking: Foundation.URL?
+    let _commandBarShown: Swift.Bool
+    let _draggingInside: Foundation.Date?
+    let _insightsChanged: Swift.Int
+    let _openGroup: Swift.String?
+    let hoveredFile: Foundation.URL?
+    let _focusedCard: Swift.String?
+    let _milestone: Swift.Int?
+    let _explaining: TidyAppModel.Explanation?
+    let decks: [Foundation.URL : Tidy.FlightDeck]
+    let _message: Swift.String?
+    let _undoing: Swift.Set<Foundation.UUID>
+    let _lessons: TidyCore.Lessons
+    let closerLooks: $sSDy10Foundation3URLVSayAAGG
+    let lookingNow: Swift.Int
+    let closerDone: [Foundation.URL : [TidyCore.Proposal]]
+    let closerFlush: Swift.Task<(), Swift.Never>?
+    let profile: Tidy.Profile
+    let _ignored: Swift.Set<Swift.String>
+    let _scans: [Foundation.URL : Swift.Task<(), Swift.Never>]
+    let lookAgain: [Foundation.URL : Swift.Task<(), Swift.Never>]
+    let _pendingChanges: [Foundation.URL : Swift.Task<(), Swift.Never>]
+    let changedFiles: $sSDy10Foundation3URLVShyAAGG
+    let changedEverything: Swift.Set<Foundation.URL>
+    let _arrivalRuns: [Foundation.URL : Swift.Task<(), Swift.Never>]
+    let _arrivalsAgain: Swift.Set<Foundation.URL>
+    let _handledArrivals: Swift.Set<Foundation.URL>
+    let watcher: TidyCore.FolderWatcher
+    let memoryWatch: ?
+    let indexWaitsForPower: Swift.Bool
+    let _requestedSettingsPane: Swift.String?
+    let _makingKeepsake: Foundation.URL?
+    let _cleanup: [TidyCore.CleanupItem]
+    let _lookingForCleanup: Swift.Bool
+    let _similar: [TidyCore.SimilarPhotos]
+    let _lookingForSimilar: Swift.Bool
+    let keptTogether: Swift.Set<Foundation.URL>
+    let _splitOffer: Tidy.SplitOffer?
+    let _lookingInside: Foundation.URL?
+    let _$observationRegistrar: Observation.ObservationRegistrar
+
+struct Tidy.AppModel.Batch
+    let id: Foundation.UUID
+    let date: Foundation.Date
+    let entries: [TidyCore.HistoryEntry]
+
+struct Tidy.AppModel.Explanation
+    let id: Foundation.UUID
+    let url: Foundation.URL
+    let entry: TidyCore.HistoryEntry?
+    let proposal: TidyCore.Proposal?
+
+struct Tidy.AppModel.ExtraPlace
+    let id: Swift.String
+    let title: Swift.String
+    let detail: Swift.String
+    let url: Foundation.URL
+
+enum Tidy.AppModel.Keepsake
+    case reel: 
+    case journal: 
+
+enum Tidy.AppModel.TextSize
+    case small: 
+    case standard: 
+    case large: 
+
+enum Tidy.Appearance
+    case system: 
+    case light: 
+    case dark: 
+
+struct Tidy.A�����v	.StageLabel
+    let text: Swift.String
+    let color: SwiftUI.Color
+
+struct Tidy.BackPill
+    let title: SwiftUI.LocalizedStringKey
+    let action: () -> ()
+
+struct Tidy.BeforeAfter
+    let proposal: TidyCore.Proposal
+    let editing: SwiftUI.Binding<Swift.String>?
+    let stage: Swift.Int
+    let reveal: Swift.Double
+
+struct Tidy.Bloom
+    let size: CoreGraphics.CGFloat
+    let open: Swift.Bool
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct Tidy.Board
+    let photos: [Tidy.CardModel]
+    let others: [Tidy.CardModel]
+    let duplicates: Tidy.CardModel?
+
+struct Tidy.BranchLayers
+    let season: Tidy.Season
+    let dark: Swift.Bool
+    let moving: Swift.Bool
+    let running: Swift.Bool
+    let gust: Swift.Int
+
+class Tidy.BranchView
+    let world: __C.CALayer
+    let canvas: __C.CALayer
+    let limbLayers: [__C.CALayer]
+    let season: Tidy.Season
+    let dark: Swift.Bool
+    let moving: Swift.Bool
+    let built: Swift.String
+    let lastGust: Swift.Int?
+    let clock: Tidy.LayerClock
+
+class Tidy.Browser
+    let _location: Foundation.URL
+    let _items: [Tidy.BrowserItem]
+    let _leftOut: Swift.Int
+    let _loading: Swift.Bool
+    let _selection: Swift.Set<Foundation.URL>
+    let _filter: Swift.String
+    let _style: TidyBrowser.Style
+    let _order: TidyBrowser.Order
+    let defaults: __C.NSUserDefaults
+    let _back: [Foundation.URL]
+    let _ahead: [Foundation.URL]
+    let watcher: ?
+    let reading: Swift.Task<(), Swift.Never>?
+    let _$observationRegistrar: Observation.ObservationRegistrar
+
+enum Tidy.Browser.Order
+    case name: 
+    case modified: 
+    case kind: 
+    case size: 
+
+enum Tidy.Browser.Style
+    case grid: 
+    case list: 
+
+struct Tidy.BrowserItem
+    let url: Foundation.URL
+    let isFolder: Swift.Bool
+    let modified: Foundation.Date
+    let size: Swift.Int64
+    let kind: Swift.String
+
+struct Tidy.BrowserView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let _focused: SwiftUI.FocusState<Swift.Bool>
+
+struct Tidy.CapsLabel
+    let text: Swift.String
+    let color: SwiftUI.Color
+
+struct Tidy.CardModel
+    let id: Swift.String
+    let planned: [TidyCore.Proposal]
+    let sorted: [Tidy.SortedFile]
+
+class Tidy.CardTally
+    let _airborne: Swift.Int
+    let _landings: Swift.Int
+    let _$observationRegistrar: Observation.ObservationRegistrar
+
+struct Tidy.CardTitle
+    let title: Swift.String
+    let note: Swift.String?
+    let trailing: A
+
+struct Tidy.CheckForUpdatesButton
+    let __canCheck: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.CheckSheet
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let _dismiss: SwiftUI.Environment<SwiftUI.DismissAction>
+    let folder: Foundation.URL
+    let __passed: SwiftUI.LazyState<Swift.Set<Foundation.URL>>
+    let __answered: SwiftUI.LazyState<Swift.Int>
+    let __began: SwiftUI.LazyState<Swift.Int>
+
+struct Tidy.CleanupView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __trashing: SwiftUI.LazyState<[TidyCore.CleanupItem]>
+
+struct Tidy.ColumnChart
+    let columns: $sSay4Tidy11ColumnChart6ColumnVG
+    let unit: Foundation.Calendar.Component
+    let emphasised: Foundation.Date?
+    let describe: (Swift.Double) -> Swift.String
+    let height: CoreGraphics.CGFloat
+    let level: (value: Swift.Double, label: Swift.String)?
+    let axisFormat: Foundation.Date.FormatStyle
+    let __pointed: SwiftUI.LazyState<Swift.String?>
+
+struct Tidy.ColumnChart.?.Line
+
+struct Tidy.ColumnChart.Column
+    let date: Foundation.Date
+    let value: Swift.Double
+
+struct Tidy.CommandBar
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __text: SwiftUI.LazyState<Swift.String>
+    let __chosen: SwiftUI.LazyState<Swift.Int>
+    let _typing: SwiftUI.FocusState<Swift.Bool>
+
+struct Tidy.CommandBar.Command
+    let id: Swift.String
+    let title: Swift.String
+    let detail: Swift.String
+    let symbol: Swift.String
+    let keys: Swift.String
+    let run: () -> ()
+
+struct Tidy.CommandCard
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let command: TidyCore.FileCommand
+    let hits: [TidyCore.SearchHit]
+
+struct Tidy.DashColumns
+    let wide: Swift.Bool
+    let trailingWidth: CoreGraphics.CGFloat
+    let leading: A
+    let trailing: B
+
+struct Tidy.DashHeader
+    let eyebrow: Swift.String
+    let before: Swift.String
+    let accent: Swift.String
+    let line: Swift.String
+    let trailing: A
+
+struct Tidy.DemoPill
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.DetailsCard
+    let url: Foundation.URL
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __details: SwiftUI.LazyState<TidyCore.KeyDetails?>
+    let __reminded: SwiftUI.LazyState<Swift.String?>
+
+struct Tidy.DockFace
+    let count: Swift.Int
+
+struct Tidy.DottedRing
+    let dots: Swift.Int
+    let size: CoreGraphics.CGFloat
+    let spinning: Swift.Bool
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.DriftingPetals
+    let _season: SwiftUI.Environment<Tidy.Season>
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+    let _activeState: SwiftUI.Environment<SwiftUI.ControlActiveState>
+
+class Tidy.FallView
+    let world: __C.CALayer
+    let emitter: __C.CAEmitterLayer
+    let built: Swift.String
+    let running: Swift.Bool
+    let season: Tidy.Season
+    let dark: Swift.Bool
+
+struct Tidy.FileMapRow
+    let entry: TidyCore.HistoryEntry
+    let name: Swift.String
+    let was: Swift.String
+    let from: Swift.String
+    let nowIn: Swift.String
+
+struct Tidy.FileMapView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __search: SwiftUI.LazyState<Swift.String>
+    let __folder: SwiftUI.LazyState<Swift.String?>
+    let __showsPutBack: SwiftUI.LazyState<Swift.Bool>
+    let __selection: SwiftUI.LazyState<Swift.Set<Foundation.UUID>>
+    let __order: SwiftUI.LazyState<[Foundation.KeyPathComparator<Tidy.FileMapRow>]>
+    let __details: SwiftUI.LazyState<[Foundation.URL : TidyCore.KeyDetails]>
+
+struct Tidy.FileMenu
+    let url: Foundation.URL
+    let among: [Foundation.URL]
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.FileSphere
+    let deck: Tidy.FlightDeck
+    let files: [Foundation.URL]
+    let departed: Swift.Set<Foundation.URL>
+    let unread: Swift.Set<Foundation.URL>
+    let looseness: Swift.Double
+    let epoch: Foundation.Date
+    let running: Swift.Bool
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.FileTile
+    let url: Foundation.URL
+    let size: CoreGraphics.CGFloat
+    let __thumbnail: SwiftUI.LazyState<__C.NSImage?>
+    let _plain: SwiftUI.State<Swift.Bool>
+
+struct Tidy.FileView
+    let url: Foundation.URL
+    let at: Swift.Double?
+
+struct Tidy.FindFilesIntent
+    let _question: AppIntents.IntentParameter<Swift.String>
+
+class Tidy.FinderService
+
+struct Tidy.FinderSteps
+
+class Tidy.FlightDeck
+    let _flights: $sSay4Tidy10FlightDeck6FlightVG
+    let tallies: [Swift.String : Tidy.CardTally]
+    let _sphereFiles: [Foundation.URL]
+    let _departed: Swift.Set<Foundation.URL>
+    let _unread: Swift.Set<Foundation.URL>
+    let _sphereEpoch: Foundation.Date
+    let cardFrames: [Swift.String : __C.CGRect]
+    let cardKinds: $sSDySS4Tidy10FlightDeck8CardKindOG
+    let sphereFrame: __C.CGRect
+    let locate: ((Foundation.URL) -> (point: __C.CGPoint, size: CoreGraphics.CGFloat, tilt: Swift.Double)?)?
+    let flightTime: Swift.Double
+    let reserved: [Swift.String : Swift.Int]
+    let waiting: [(url: Foundation.URL, group: Swift.String, slot: Swift.Int)]
+    let publishing: Swift.Bool
+    let landingClock: Swift.Task<(), Swift.Never>?
+    let _$observationRegistrar: Observation.ObservationRegistrar
+
+enum Tidy.FlightDeck.CardKind
+    case row: 
+    case grid: 
+
+struct Tidy.FlightDeck.Flight
+    let id: Foundation.UUID
+    let url: Foundation.URL
+    let group: Swift.String
+    let start: Foundation.Date
+    let from: __C.CGPoint
+    let to: __C.CGPoint
+    let fromSize: CoreGraphics.CGFloat
+    let toSize: CoreGraphics.CGFloat
+    let fromTilt: Swift.Double
+    let duration: Swift.Double
+    let returning: Swift.Bool
+
+struct Tidy.FlightLayer
+    let deck: Tidy.FlightDeck
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+class Tidy.FlightView
+    let flying: [Foundation.UUID : __C.CALayer]
+
+struct Tidy.FolderChip
+    let name: Swift.String
+    let category: TidyCore.FileCategory
+
+struct Tidy.FolderState
+    let proposals: [TidyCore.Proposal]
+    let scanning: Swift.Bool
+    let done: Swift.Int
+    let total: Swift.Int
+    let alreadyTidy: Swift.Int
+    let pending: [Foundation.URL]
+    let sphere: [Foundation.URL]
+    let waitingBeyond: Swift.Int
+    let listedCount: Swift.Int
+    let sorted: [Tidy.SortedFile]
+    let sorting: Swift.Bool
+    let lastBatch: Foundation.UUID?
+    let duplicates: Swift.Int
+    let groups: [Foundation.URL : Swift.String]
+    let seen: Swift.Set<Foundation.URL>
+    let error: Swift.String?
+    let celebrating: Swift.Set<Foundation.URL>
+    let closerLeft: Swift.Int
+    let edited: [Foundation.URL : Swift.String]
+
+struct Tidy.FolderView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let folder: Foundation.URL
+    let __scrollPosition: SwiftUI.LazyState<SwiftUI.ScrollPosition>
+
+struct Tidy.G.LearnedSection
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __confirming: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.GG�.BrowserMenu
+    let item: Tidy.BrowserItem
+    let all: [Tidy.BrowserItem]
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.GGG_Qo__Qo__n�.TourMark
+    let stop: Tidy.TourStop
+    let marked: Swift.Bool
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let __glow: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.GG_AQySay��.GroupPanel
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let folder: Foundation.URL
+    let group: Swift.String
+    let state: Tidy.FolderState
+    let deck: Tidy.FlightDeck
+    let __appeared: SwiftUI.LazyState<Swift.Bool>
+    let __chosen: SwiftUI.LazyState<Foundation.URL?>
+    let __renaming: SwiftUI.LazyState<Foundation.URL?>
+    let _listening: SwiftUI.FocusState<Swift.Bool>
+
+struct Tidy.GGtGGA41_GSgAQySaySSAT_SS6accentSay7�.LatelyRow
+    let entry: TidyCore.HistoryEntry
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.G_Qo__SSQo_G_AMSgtGGAMtGG��.PlayerView
+    let url: Foundation.URL
+    let at: Swift.Double?
+
+struct Tidy.GlyphReveal
+    let progress: Swift.Double
+
+struct Tidy.G�.SettingsForm
+    let content: A
+
+struct Tidy.Hanko
+    let text: Swift.String
+    let size: CoreGraphics.CGFloat
+    let stamps: Swift.Bool
+    let __pressed: SwiftUI.LazyState<Swift.Bool>
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct Tidy.HeroFigure
+    let label: Swift.String
+    let value: Swift.String
+    let change: TidyHeroFigure.Change?
+
+struct Tidy.HeroFigure.Change
+    let text: Swift.String
+    let direction: Swift.Int
+    let upIsGood: Swift.Bool?
+
+struct Tidy.HistoryView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.HoverRow
+    let content: (Swift.Bool) -> A
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.ImportOffer
+    let volume: Foundation.URL
+    let files: [Foundation.URL]
+
+struct Tidy.ImportSheet
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let offer: Tidy.ImportOffer
+    let __destination: SwiftUI.LazyState<Foundation.URL>
+
+struct Tidy.InkReveal
+    let __reach: SwiftUI.LazyState<Swift.Double>
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.InsightChart
+    let insight: TidyCore.Insight
+    let height: CoreGraphics.CGFloat
+
+struct Tidy.InsightDetailView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let insight: TidyCore.Insight
+    let wide: Swift.Bool
+    let onBack: () -> ()
+
+struct Tidy.InsightsView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __insights: SwiftUI.LazyState<[TidyCore.Insight]>
+    let __loading: SwiftUI.LazyState<Swift.Bool>
+    let __open: SwiftUI.LazyState<TidyCore.InsightKind?>
+    let __width: SwiftUI.LazyState<CoreGraphics.CGFloat>
+
+class Tidy.Island
+    let _item: Tidy.IslandItem?
+    let _stage: TidyIsland.Stage
+    let _tall: Swift.Bool
+    let _speaking: Swift.Bool
+    let _geometry: TidyIsland.Geometry
+    let _workingOn: Swift.Int
+    let _hovering: Swift.Bool
+    let _queue: [Tidy.IslandItem]
+    let _dismissed: Swift.Bool
+    let _unseen: [Tidy.IslandItem]
+    let _glowing: Swift.Bool
+    let _lookedAt: Swift.Bool
+    let _glowMonitors: [Any]
+    let _glowWatch: Swift.Task<(), Swift.Never>?
+    let _panel: __C.NSPanel?
+    let _presenting: Swift.Bool
+    let _monitors: [Any]
+    let _$observationRegistrar: Observation.ObservationRegistrar
+
+struct Tidy.Island.Geometry
+    let notchWidth: CoreGraphics.CGFloat
+    let notchHeight: CoreGraphics.CGFloat
+    let hasNotch: Swift.Bool
+    let capsule: Swift.Bool
+    let top: CoreGraphics.CGFloat
+
+enum Tidy.Island.Stage
+    case hidden: 
+    case working: 
+    case open: 
+
+struct Tidy.IslandItem
+    let id: Foundation.UUID
+    let oldName: Swift.String
+    let newName: Swift.String
+    let folder: Swift.String?
+    let category: TidyCore.FileCategory
+    let others: Swift.Int
+    let headline: Swift.String?
+    let entries: [TidyCore.HistoryEntry]
+    let recalled: Swift.Bool
+
+struct Tidy.IslandView
+    let island: Tidy.Island
+    let __spills: SwiftUI.LazyState<Swift.Int>
+    let __pressed: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.KeyPage
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.KoiMark
+    let width: CoreGraphics.CGFloat
+    let swims: Swift.Bool
+    let _scheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+    let __bob: SwiftUI.LazyState<Swift.Bool>
+
+class Tidy.LayerClock
+    let layer: weak __C.CALayer?
+    let running: Swift.Bool
+
+struct Tidy.LicenceField
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __key: SwiftUI.LazyState<Swift.String>
+    let __problem: SwiftUI.LazyState<Tidy.LicenceProblem?>
+    let __checking: SwiftUI.LazyState<Swift.Bool>
+    let __moving: SwiftUI.LazyState<Swift.Bool>
+
+enum Tidy.LicenceProblem
+    case notFound: 
+    case turnedOff: 
+    case tooManyMacs: 
+    case offline: 
+    case server: 
+
+enum Tidy.LicenceServer
+
+struct Tidy.LicenceServer.?.Activation
+    let id: Swift.String
+    let product: $s4Tidy13LicenceServer1?10Activation7ProductVSg
+    let customer: $s4Tidy13LicenceServer1?10Activation8CustomerVSg
+
+enum Tidy.LicenceServer.?.Activation.CodingKeys
+    case id: 
+    case product: 
+    case customer: 
+
+struct Tidy.LicenceServer.?.Activation.Customer
+    let name: Swift.String?
+    let email: Swift.String?
+
+enum Tidy.LicenceServer.?.Activation.Customer.CodingKeys
+    case name: 
+    case email: 
+
+struct Tidy.LicenceServer.?.Activation.Product
+    let name: Swift.String?
+
+enum Tidy.LicenceServer.?.Activation.Product.CodingKeys
+    case name: 
+
+struct Tidy.LicenceServer.?.u	.Answer
+    let valid: Swift.Bool
+
+enum Tidy.LicenceServer.?.u	.Answer.CodingKeys
+    case valid: 
+
+class Tidy.MacPermissions
+    let _folders: TidyMacPermissions.Answer
+    let _refusedFolders: [Swift.String]
+    let _notifications: TidyMacPermissions.Answer
+    let _finder: TidyMacPermissions.Answer
+    let _finderOpened: Swift.Bool
+    let _calendar: TidyMacPermissions.Answer
+    let _intelligence: TidyMacPermissions.Answer
+    let model: Tidy.AppModel
+    let pretend: Swift.Bool
+    let _faked: Swift.Bool
+    let _$observationRegistrar: Observation.ObservationRegistrar
+
+enum Tidy.MacPermissions.Answer
+    case unasked: 
+    case asking: 
+    case allowed: 
+    case some: 
+    case refused: 
+    case unavailable: 
+
+struct Tidy.MainView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __dropping: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.MenuBarLabel
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let _openWindow: SwiftUI.Environment<SwiftUI.OpenWindowAction>
+    let _openSettings: SwiftUI.Environment<SwiftUI.OpenSettingsAction>
+
+struct Tidy.MenuBarPond
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __question: SwiftUI.LazyState<Swift.String>
+
+struct Tidy.MiniFigure
+    let value: Swift.String
+    let label: Swift.String
+
+struct Tidy.MiniFigures
+    let figures: [(value: Swift.String, label: Swift.String)]
+
+struct Tidy.MixedTitle
+    let before: Swift.String
+    let accent: Swift.String
+    let after: Swift.String
+    let size: CoreGraphics.CGFloat
+    let localizesAccent: Swift.Bool
+    let translated: Swift.Bool
+
+struct Tidy.Monogram
+    let name: Swift.String
+    let size: CoreGraphics.CGFloat
+
+enum Tidy.Motion
+    case full: 
+    case quick: 
+    case off: 
+
+struct Tidy.NotSureChip
+
+struct Tidy.NotchShape
+    let width: CoreGraphics.CGFloat
+    let height: CoreGraphics.CGFloat
+    let bottomRadius: CoreGraphics.CGFloat
+    let shoulder: CoreGraphics.CGFloat
+    let top: CoreGraphics.CGFloat
+    let capsule: Swift.Bool
+
+struct Tidy.Nudge
+    let id: Swift.String
+    let kind: TidyNudge.Kind
+    let symbol: Swift.String
+    let title: Swift.String
+    let detail: Swift.String
+    let action: Swift.String
+    let urgent: Swift.Bool
+
+enum Tidy.Nudge.Kind
+    case waiting: Foundation.URL
+    case due: Foundation.URL
+    case expires: Foundation.URL
+    case rule: TidyCore.RuleSuggestion
+    case cleanup: 
+    case similar: 
+    case autoSort: 
+    case intelligence: 
+
+struct Tidy.NumberedSteps
+    let steps: [Swift.String]
+
+struct Tidy.OverviewView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __rules: SwiftUI.LazyState<[TidyCore.RuleSuggestion]>
+    let __sources: SwiftUI.LazyState<[(site: Swift.String, hosts: Swift.Set<Swift.String>, count: Swift.Int)]>
+    let __width: SwiftUI.LazyState<CoreGraphics.CGFloat>
+    let __allNudges: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.PDFPages
+    let url: Foundation.URL
+
+struct Tidy.PageArrival
+    let shown: Swift.Double
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.Payment
+    let file: Foundation.URL
+    let name: Swift.String
+    let vendor: Swift.String
+    let amount: Swift.String
+    let value: Swift.Double
+    let currency: Swift.String
+    let date: Foundation.Date
+
+struct Tidy.PermissionsPage
+    let access: Tidy.MacPermissions
+    let folders: [Foundation.URL]
+
+enum Tidy.PersonalContext
+
+struct Tidy.PersonalContext.Snapshot
+    let events: [TidyCore.CalendarEvent]
+    let birthdays: [TidyCore.Birthday]
+
+struct Tidy.PetalShower
+    let trigger: Swift.Int
+    let style: TidyPetalShower.Style
+    let count: Swift.Int
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+    let _quick: SwiftUI.Environment<Swift.Bool>
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+    let _season: SwiftUI.Environment<Tidy.Season>
+    let __petals: SwiftUI.LazyState<[Tidy.AirbornePetal]>
+    let __started: SwiftUI.LazyState<Foundation.Date>
+    let __length: SwiftUI.LazyState<Swift.Double>
+
+enum Tidy.PetalShower.Style
+    case shower: 
+    case burst: 
+    case spill: 
+
+struct Tidy.PhotoView
+    let url: Foundation.URL
+    let __image: SwiftUI.LazyState<__C.CGImage?>
+
+struct Tidy.PillButtonStyle
+    let prominent: Swift.Bool
+    let large: Swift.Bool
+
+struct Tidy.PillButtonStyle.FtGG�.Pill
+    let configuration: SwiftUI.ButtonStyleConfiguration
+    let prominent: Swift.Bool
+    let large: Swift.Bool
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+    let _enabled: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.PlaceholderBar
+    let width: CoreGraphics.CGFloat?
+    let height: CoreGraphics.CGFloat
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+    let __sweep: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.PlaceholderCard
+    let saying: SwiftUI.LocalizedStringKey
+    let figure: Swift.Bool
+    let lines: Swift.Int
+
+struct Tidy.PlumPetal
+    let index: Swift.Int
+
+struct Tidy.PlumStamens
+
+class Tidy.PondTile
+    let picture: __C.CALayer
+    let baseSize: CoreGraphics.CGFloat
+    let tilt: Swift.Double
+    let gone: Swift.Bool
+
+class Tidy.PondView
+    let world: __C.CALayer
+    let water: __C.CALayer
+    let shimmer: __C.CALayer
+    let glints: [__C.CALayer]
+    let koi: [__C.CALayer]
+    let tiles: __C.CALayer
+    let layers: [Foundation.URL : Tidy.PondTile]
+    let order: [Foundation.URL]
+    let epoch: Foundation.Date
+    let dark: Swift.Bool
+    let moving: Swift.Bool
+    let running: Swift.Bool
+    let built: __C.CGSize
+    let builtDark: Swift.Bool?
+    let tileTasks: [Foundation.URL : Swift.Task<(), Swift.Never>]
+    let shownUnread: Swift.Set<Foundation.URL>
+    let shownDeparted: Swift.Set<Foundation.URL>
+    let shownSpread: CoreGraphics.CGFloat
+    let arriving: [Foundation.URL]
+    let koiPace: Swift.Float
+    let isRunning: Swift.Bool
+
+struct Tidy.Previewing
+    let url: Foundation.URL
+    let among: [Foundation.URL]
+    let at: Swift.Double?
+
+struct Tidy.ProOffer
+    let feature: TidyCorePro.Feature?
+
+struct Tidy.ProPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.ProSheet
+    let offer: Tidy.ProOffer
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let _dismiss: SwiftUI.Environment<SwiftUI.DismissAction>
+
+struct Tidy.Profile
+    let defaults: __C.NSUserDefaults
+    let history: TidyCore.HistoryStore
+    let searchIndex: Foundation.URL
+    let isTest: Swift.Bool
+
+struct Tidy.QuickLookView
+    let url: Foundation.URL
+
+struct Tidy.RankBar
+    let fraction: Swift.Double
+
+class Tidy.RehearsalFeed
+    let url: Swift.String
+
+enum Tidy.Reminders
+
+enum Tidy.Reminders.Problem
+    case notAllowed: 
+    case noList: 
+
+struct Tidy.RenameItem
+    let original: Foundation.URL
+    let suggestion: Swift.String?
+    let name: Swift.String
+    let proposal: TidyCore.Proposal?
+
+class Tidy.RenameNow
+    let running: Swift.Task<(), Swift.Never>?
+
+class Tidy.RenameSession
+    let _items: [Tidy.RenameItem]
+    let _finished: Swift.Bool
+    let _$observationRegistrar: Observation.ObservationRegistrar
+
+struct Tidy.RenameWindow
+    let session: Tidy.RenameSession
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.RevealText
+    let text: Swift.String
+    let delay: Swift.Double
+    let __progress: SwiftUI.LazyState<Swift.Double>
+
+struct Tidy.ReviewSheet
+    let proposals: [TidyCore.Proposal]
+    let apply: ([TidyCore.Proposal]) -> ()
+    let _dismiss: SwiftUI.Environment<SwiftUI.DismissAction>
+    let __excluded: SwiftUI.LazyState<Swift.Set<Foundation.URL>>
+
+struct Tidy.RollingNumber
+    let value: Swift.Int
+    let quiet: Swift.Bool
+
+struct Tidy.RowButtonStyle
+    let lit: Swift.Bool
+
+struct Tidy.RowRule
+    let inset: CoreGraphics.CGFloat
+
+struct Tidy.SakuraBranch
+    let sway: Swift.Int
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+    let _season: SwiftUI.Environment<Tidy.Season>
+    let _reduceMotion: SwiftUI.Environment<Swift.Bool>
+    let _animationsOff: SwiftUI.Environment<Swift.Bool>
+    let _activeState: SwiftUI.Environment<SwiftUI.ControlActiveState>
+
+enum Tidy.SearchStyle
+    case smart: 
+    case classic: 
+
+struct Tidy.SearchView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+enum Tidy.Season
+    case automatic: 
+    case spring: 
+    case summer: 
+    case autumn: 
+    case winter: 
+
+struct Tidy.SeasonVignette
+    let _season: SwiftUI.Environment<Tidy.Season>
+    let _scheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+    let width: CoreGraphics.CGFloat
+
+struct Tidy.Seigaiha
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct Tidy.SettingsView
+    let __pane: $s7SwiftUI9LazyStateVy4Tidy12SettingsView4PaneOG
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.SettingsView.?.Parts
+    let _pane: $s7SwiftUI7BindingVy4Tidy12SettingsView4PaneOG
+    let parts: $sSay7SwiftUI18LocalizedStringKeyV5title_4Tidy12SettingsView4PaneO4panetG
+    let content: $sx4Tidy12SettingsView4PaneOc
+
+enum Tidy.SettingsView.Pane
+    case general: 
+    case naming: 
+    case sorting: 
+    case folders: 
+    case rules: 
+    case search: 
+    case browser: 
+    case notifications: 
+    case pro: 
+    case about: 
+    case privacy: 
+
+struct Tidy.Sidebar
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+enum Tidy.SidebarItem
+    case folder: Foundation.URL
+    case browse: 
+    case insights: 
+    case overview: 
+    case history: 
+    case fileMap: 
+    case cleanup: 
+
+class Tidy.SmartRename
+    let panel: __C.NSPanel?
+    let reading: Swift.Task<(), Swift.Never>?
+    let session: Tidy.RenameSession?
+
+struct Tidy.SortDownloadsIntent
+
+struct Tidy.SortFolderIntent
+    let _folder: AppIntents.IntentParameter<AppIntents.IntentFile>
+
+struct Tidy.SortedFile
+    let id: Foundation.URL
+    let original: Foundation.URL
+    let group: Swift.String
+
+enum Tidy.SoundVoice
+    case mallet: 
+    case glass: 
+    case water: 
+
+enum Tidy.Sounds
+
+enum Tidy.Sounds.Cue
+    case brush: 
+    case land: 
+    case seal: 
+    case chime: 
+    case undo: 
+    case attention: 
+    case open: 
+    case close: 
+
+struct Tidy.SpendingView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __payments: SwiftUI.LazyState<[Tidy.Payment]>
+    let __loading: SwiftUI.LazyState<Swift.Bool>
+    let __currency: SwiftUI.LazyState<Swift.String?>
+    let __width: SwiftUI.LazyState<CoreGraphics.CGFloat>
+    let onBack: (() -> ())?
+
+struct Tidy.SplitOffer
+    let id: Foundation.UUID
+    let url: Foundation.URL
+    let parts: $sSay8TidyCore11PDFSplitter4PartVG
+
+struct Tidy.SplitSheet
+    let offer: Tidy.SplitOffer
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+enum Tidy.SpotlightSearch
+
+class Tidy.SpotlightSearch.?.Once
+    let continuation: Swift.CheckedContinuation<A, Swift.Never>?
+    let lock: __C.NSLock
+
+struct Tidy.StoreLicence
+    let key: Swift.String
+    let instance: Swift.String
+    let product: Swift.String?
+    let name: Swift.String?
+    let email: Swift.String?
+    let activated: Foundation.Date
+    let checked: Foundation.Date
+
+enum Tidy.StoreLicence.?.CodingKeys
+    case key: 
+    case instance: 
+    case product: 
+    case name: 
+    case email: 
+    case activated: 
+    case checked: 
+
+struct Tidy.StudioCanvas
+    let _drawnBehind: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.StudioCard
+    let radius: CoreGraphics.CGFloat
+    let highlighted: Swift.Bool
+
+struct Tidy.SuggestedRules
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __suggestions: SwiftUI.LazyState<[TidyCore.RuleSuggestion]>
+
+class Tidy.Thumbnails
+    let lock: __C.NSLock
+    let images: [Foundation.URL : __C.NSImage]
+    let waiting: [Foundation.URL : [Swift.CheckedContinuation<__C.NSImage?, Swift.Never>]]
+    let failed: Swift.Set<Foundation.URL>
+    let movedFrom: $sSDy10Foundation3URLVAAG
+    let baked: [Swift.String : __C.CGImage]
+    let plain: Swift.Set<Foundation.URL>
+    let baking: __C.OS_dispatch_queue
+
+struct Tidy.TidyApp
+    let _appDelegate: SwiftUI.NSApplicationDelegateAdaptor<Tidy.AppDelegate>
+    let __model: SwiftUI.LazyState<Tidy.AppModel>
+
+struct Tidy.TidyShortcuts
+
+struct Tidy.TourCard
+    let stop: Tidy.TourStop
+    let done: Swift.Bool
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.TourOverlay
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __done: SwiftUI.LazyState<Tidy.TourStop?>
+    let __opened: SwiftUI.LazyState<Swift.Bool>
+
+enum Tidy.TourStop
+    case start: 
+    case pond: 
+    case card: 
+    case sort: 
+    case undo: 
+    case search: 
+    case autoSort: 
+    case insights: 
+    case intelligence: 
+    case finder: 
+    case finish: 
+
+class Tidy.Updates
+    let controller: __C.SPUStandardUpdaterController
+    let rehearsal: Tidy.RehearsalFeed?
+
+struct Tidy.ViewerOverlay
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let shown: Tidy.Previewing
+    let __appeared: SwiftUI.LazyState<Swift.Bool>
+    let __insight: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.WashiGrain
+    let _colorScheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct Tidy.WelcomeView
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __page: SwiftUI.LazyState<Swift.Int>
+    let __chosen: SwiftUI.LazyState<[Foundation.URL : Swift.Bool]>
+    let __extra: SwiftUI.LazyState<[Foundation.URL]>
+    let __automatic: SwiftUI.LazyState<Swift.Bool>
+    let __loose: SwiftUI.LazyState<[Foundation.URL : Swift.Int]>
+    let __access: SwiftUI.LazyState<Tidy.MacPermissions>
+
+struct Tidy.WhyLines
+    let reasons: [TidyCore.Reason]
+    let limit: Swift.Int
+
+struct Tidy.].StatusLine
+    let text: Swift.String
+    let working: Swift.Bool
+    let _quiet: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy._Qo_tGGg�.MiniPond
+    let _scheme: SwiftUI.Environment<SwiftUI.ColorScheme>
+
+struct Tidy.aySSAT_SS6accentSay��.BoardView
+    let folder: Foundation.URL
+    let state: Tidy.FolderState
+    let deck: Tidy.FlightDeck
+    let board: Tidy.Board
+    let width: CoreGraphics.CGFloat
+
+struct Tidy.gAPySaySSAS_SS6accentSay�.NudgeRow
+    let nudge: Tidy.Nudge
+    let act: () -> ()
+
+struct Tidy.gtGGANtGG��.MenuRow
+    let title: Swift.String
+    let symbol: Swift.String
+    let action: () -> ()
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+    let _enabled: SwiftUI.Environment<Swift.Bool>
+
+struct Tidy.ilt7elementtGSiACyAAyALyACyAAyAAyAAy�.KeepsakeButton
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let kind: TidyAppModel.Keepsake
+    let folder: Foundation.URL
+    let title: Swift.String
+
+struct Tidy.nttGSiACyAAyADyACyAAyAAyAAy��.IslandContent
+    let island: Tidy.Island
+    let item: Tidy.IslandItem
+    let speaking: Swift.Bool
+    let __crossedOut: SwiftUI.LazyState<Swift.Bool>
+    let __thumbnails: SwiftUI.LazyState<[(url: Foundation.URL, image: __C.NSImage)]>
+
+struct Tidy.ol_SS5titleSS6detailt7elementtGSiADyAAyAMyADyAAyAAyAAy�.Pickable
+    let item: Tidy.BrowserItem
+    let all: [Tidy.BrowserItem]
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.o��\'���t	.AutoSortSwitch
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.o���9���t	.StatusPill
+    let symbol: Swift.String
+    let text: Swift.String
+    let tint: SwiftUI.Color?
+
+struct Tidy.tGGtGGAJG_AAyU.ProposalRow
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let folder: Foundation.URL
+    let proposal: TidyCore.Proposal
+    let among: [Foundation.URL]
+    let chosen: Swift.Bool
+    let _renaming: SwiftUI.Binding<Swift.Bool>
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+    let __draft: SwiftUI.LazyState<Swift.String>
+    let _typing: SwiftUI.FocusState<Swift.Bool>
+
+struct Tidy.w	.SectionLabel
+    let text: Swift.String
+
+struct Tidy.y�.BatchCard
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let batch: TidyAppModel.Batch
+    let __expanded: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.y�.SimilarRow
+    let set: TidyCore.SimilarPhotos
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.�.CommandRow
+    let title: Swift.String
+    let command: Swift.String
+    let __copied: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.���A41_GGtGGA41_GGtGGAJGAJG.TopBar
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let folder: Foundation.URL
+    let state: Tidy.FolderState
+    let board: Tidy.Board
+
+enum Tidy.���A41_GGtGGA41_GGtGGAJGAJG.TopBar.Phase
+    case reading: 
+    case ready: 
+    case sorting: 
+    case sorted: 
+    case tidy: 
+    case failed: 
+
+struct Tidy.�.SortedRow
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let file: Tidy.SortedFile
+    let among: [Foundation.URL]
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.�.SearchRow
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let hit: TidyCore.SearchHit
+    let among: [Foundation.URL]
+    let __hovering: SwiftUI.LazyState<Swift.Bool>
+
+struct Tidy.�.SphereStage
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+    let _activeState: SwiftUI.Environment<SwiftUI.ControlActiveState>
+    let _size: SwiftUI.Environment<CoreGraphics.CGFloat>
+    let state: Tidy.FolderState
+    let deck: Tidy.FlightDeck
+
+struct Tidy.��.Stillness
+    let state: Tidy.FolderState
+    let folder: Foundation.URL
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.���.CountPill
+    let count: Swift.Int
+
+struct Tidy.���.SortChoice
+    let title: Swift.String
+    let detail: Swift.String
+    let symbol: Swift.String
+    let chosen: Swift.Bool
+    let pick: () -> ()
+
+struct Tidy.���
+(������ht	.Notice
+    let symbol: Swift.String
+    let tint: SwiftUI.Color
+    let text: Swift.String
+    let actionTitle: Swift.String?
+    let action: (() -> ())?
+    let dismiss: (() -> ())?
+
+struct Tidy.���c���t	.AboutPane
+
+struct Tidy.���0c���t	.PrivacyPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.���Ho	.FlightSky
+    let flights: $sSay4Tidy10FlightDeck6FlightVG
+    let dark: Swift.Bool
+    let ripple: __C.NSColor
+
+struct Tidy.���Q.NamePreview
+    let example: (before: Swift.String, after: Swift.String)
+    let renaming: Swift.Bool
+
+struct Tidy.���Q.PressableCardStyle
+
+struct Tidy.���Q.SearchPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.���Q.SortingPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.���Q.TileButton
+    let symbol: Swift.String
+    let help: Swift.String
+    let action: () -> ()
+
+struct Tidy.���p����q��8t	.GeneralPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.�������B���x	.BrowserGrid
+    let items: [Tidy.BrowserItem]
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.����[������0t	.NotchGlow
+    let width: CoreGraphics.CGFloat
+    let height: CoreGraphics.CGFloat
+    let hasNotch: Swift.Bool
+    let top: CoreGraphics.CGFloat?
+
+class Tidy.����[������0t	.NotchGlow.GlowView
+    let edge: __C.CAShapeLayer
+    let halo: __C.CAShapeLayer
+    let shown: $s12CoreGraphics7CGFloatV_AASbAASgtSg
+
+struct Tidy.����a���t	.NotificationsPane
+    let _model: SwiftUI.Environment<Tidy.AppModel>
+
+struct Tidy.����o	.SeeThroughWindow
+
+class Tidy.����o	.SeeThroughWindow.Clearer
+
+struct Tidy.����{��8t	.AppearanceTile
+    let appearance: Tidy.Appearance
+    let selected: Swift.Bool
+    let choose: () -> ()
+
+struct TidyCore.AIAnswer
+    let answer: Swift.String
+    let files: [Swift.Int]
+
+struct TidyCore.AIAnswer.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let answer: Swift.String?
+    let files: [Swift.Int]?
+
+struct TidyCore.AIDocument
+    let purpose: Swift.String
+    let kind: TidyCore.AIKind
+    let title: Swift.String
+    let date: Swift.String
+    let amount: Swift.String
+
+struct TidyCore.AIDocument.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let purpose: Swift.String?
+    let kind: TidyCore.AIKind?
+    let title: Swift.String?
+    let date: Swift.String?
+    let amount: Swift.String?
+
+enum TidyCore.AIKind
+    case invoice: 
+    case receipt: 
+    case bankStatement: 
+    case taxDocument: 
+    case contract: 
+    case idDocument: 
+    case ticket: 
+    case resume: 
+    case studyMaterial: 
+    case otherDocument: 
+
+struct TidyCore.AIOccasionName
+    let name: Swift.String
+
+struct TidyCore.AIOccasionName.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let name: Swift.String?
+
+struct TidyCore.AIOutline
+    let title: Swift.String
+    let parts: [Swift.String]
+
+struct TidyCore.AIOutline.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let title: Swift.String?
+    let parts: [Swift.String]?
+
+struct TidyCore.AIPicture
+    let summary: Swift.String
+    let title: Swift.String
+    let kind: TidyCore.AIPictureKind
+    let theme: TidyCore.AITheme
+
+struct TidyCore.AIPicture.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let summary: Swift.String?
+    let title: Swift.String?
+    let kind: TidyCore.AIPictureKind?
+    let theme: TidyCore.AITheme?
+
+struct TidyCore.AIPictureDetail
+    let subject: Swift.String
+
+struct TidyCore.AIPictureDetail.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let subject: Swift.String?
+
+enum TidyCore.AIPictureKind
+    case photo: 
+    case graphic: 
+    case invoice: 
+    case receipt: 
+    case ticket: 
+    case idDocument: 
+    case otherDocument: 
+
+struct TidyCore.AIRecording
+    let summary: Swift.String
+    let title: Swift.String
+
+struct TidyCore.AIRecording.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let summary: Swift.String?
+    let title: Swift.String?
+
+struct TidyCore.AIRule
+    let kinds: [Swift.String]
+    let words: [Swift.String]
+    let extensions: [Swift.String]
+    let places: [Swift.String]
+    let action: TidyCore.AIRuleAction
+    let folder: Swift.String
+
+struct TidyCore.AIRule.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let kinds: [Swift.String]?
+    let words: [Swift.String]?
+    let extensions: [Swift.String]?
+    let places: [Swift.String]?
+    let action: TidyCore.AIRuleAction?
+    let folder: Swift.String?
+
+enum TidyCore.AIRuleAction
+    case move: 
+    case leaveAlone: 
+    case keepName: 
+
+struct TidyCore.AISummary
+    let points: [Swift.String]
+
+struct TidyCore.AISummary.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let points: [Swift.String]?
+
+enum TidyCore.AITheme
+    case people: 
+    case food: 
+    case travel: 
+    case nature: 
+    case animals: 
+    case style: 
+    case spaces: 
+    case sport: 
+    case music: 
+    case work: 
+    case text: 
+    case none: 
+
+struct TidyCore.AIVerdict
+    let purpose: Swift.String
+    let kind: TidyCore.AIKind
+
+struct TidyCore.AIVerdict.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let purpose: Swift.String?
+    let kind: TidyCore.AIKind?
+
+struct TidyCore.AIVideo
+    let summary: Swift.String
+    let title: Swift.String
+    let kind: TidyCore.AIVideoKind
+    let theme: TidyCore.AITheme
+
+struct TidyCore.AIVideo.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let summary: Swift.String?
+    let title: Swift.String?
+    let kind: TidyCore.AIVideoKind?
+    let theme: TidyCore.AITheme?
+
+enum TidyCore.AIVideoKind
+    case camera: 
+    case screenRecording: 
+    case meeting: 
+    case social: 
+    case music: 
+    case film: 
+    case tutorial: 
+    case gameplay: 
+    case other: 
+
+struct TidyCore.AIWrittenPicture
+    let summary: Swift.String
+    let whatItIs: Swift.String
+    let whichOne: Swift.String
+    let title: Swift.String
+    let kind: TidyCore.AIPictureKind
+    let theme: TidyCore.AITheme
+
+struct TidyCore.AIWrittenPicture.PartiallyGenerated
+    let id: FoundationModels.GenerationID
+    let summary: Swift.String?
+    let whatItIs: Swift.String?
+    let whichOne: Swift.String?
+    let title: Swift.String?
+    let kind: TidyCore.AIPictureKind?
+    let theme: TidyCore.AITheme?
+
+class TidyCore.AnswerBook
+    let $defaultActor: Builtin.DefaultActorStorage
+    let store: Foundation.URL?
+    let answers: [Swift.String : TidyCore.Judgement]
+    let waiting: [Swift.String : Swift.Task<TidyCore.Judgement?, Swift.Never>]
+    let loaded: Swift.Bool
+    let saving: Swift.Task<(), Swift.Never>?
+    let reused: Swift.Int
+
+struct TidyCore.AnswerBook.Saved
+    let engine: Swift.Int
+    let answers: [Swift.String : TidyCore.Judgement]
+
+enum TidyCore.AnswerBook.Saved.?.CodingKeys
+    case engine: 
+    case answers: 
+
+enum TidyCore.AppleIntelligence
+
+enum TidyCore.AppleIntelligence.Status
+    case ready: 
+    case notEnabled: 
+    case notSupported: 
+    case preparing: 
+    case unavailable: 
+
+enum TidyCore.BestShot
+
+struct TidyCore.Birthday
+    let name: Swift.String
+    let month: Swift.Int
+    let day: Swift.Int
+
+struct TidyCore.CalendarEvent
+    let title: Swift.String
+    let start: Foundation.Date
+    let end: Foundation.Date
+    let allDay: Swift.Bool
+
+enum TidyCore.CameraCard
+
+enum TidyCore.Classifier
+
+enum TidyCore.Classifier.Certainty
+    case weak: 
+    case likely: 
+    case certain: 
+
+struct TidyCore.Classifier.Signs
+    let category: TidyCore.FileCategory
+    let settling: [Swift.String]
+    let pointing: [Swift.String]
+    let headings: [Swift.String]
+
+enum TidyCore.Cleanup
+
+struct TidyCore.CleanupItem
+    let url: Foundation.URL
+    let reason: TidyCoreCleanupItem.Reason
+    let size: Swift.Int64
+
+enum TidyCore.CleanupItem.Reason
+    case installed: (app: Swift.String)
+    case untouched: (days: Swift.Int)
+    case alike: (best: Swift.String)
+    case large: 
+
+enum TidyCore.CommandReader
+
+enum TidyCore.Confidence
+
+struct TidyCore.Confidence.Inputs
+    let facts: TidyCore.FileFacts
+    let content: TidyCore.FileContent
+    let category: TidyCore.FileCategory
+    let reading: $s8TidyCore12FileCategoryO8category_8TidyCore10Classifier9CertaintyO9certaintyt
+    let judged: TidyCore.Judgement?
+    let known: Swift.Bool
+    let headed: Swift.Bool
+    let formatKind: Swift.Bool
+    let pickedRules: Swift.Bool
+    let description: TidyCore.FileDescription?
+    let newName: Swift.String
+    let evidenceDoubt: Swift.Bool
+    let nameDoubt: Swift.Bool
+
+class TidyCore.ContentCache
+    let $defaultActor: Builtin.DefaultActorStorage
+    let store: Foundation.URL?
+    let entries: $sSDySS8TidyCore12ContentCache5EntryVG
+    let loaded: Swift.Bool
+    let saving: Swift.Task<(), Swift.Never>?
+
+struct TidyCore.ContentCache.Entry
+    let size: Swift.Int64
+    let modified: Foundation.Date
+    let content: TidyCore.FileContent
+
+enum TidyCore.ContentCache.Entry.	.CodingKeys
+    case size: 
+    case modified: 
+    case content: 
+
+struct TidyCore.ContentCache.Saved
+    let engine: Swift.Int
+    let entries: $sSDySS8TidyCore12ContentCache5EntryVG
+
+enum TidyCore.ContentCache.Saved.?.CodingKeys
+    case engine: 
+    case entries: 
+
+enum TidyCore.ContentReader
+
+enum TidyCore.DetailReader
+
+enum TidyCore.Duplicates
+
+struct TidyCore.Duplicates.ڰ.VideoLength
+    let url: Foundation.URL
+    let seconds: Swift.Double
+    let pixels: CoreGraphics.CGFloat
+    let bytes: Swift.Int
+
+enum TidyCore.Engine
+
+enum TidyCore.EventCover
+
+enum TidyCore.EventFinder
+
+enum TidyCore.Eyes
+
+struct TidyCore.Eyes.?.Label
+    let name: Swift.String
+    let confidence: Swift.Float
+
+struct TidyCore.Eyes.Reading
+    let lines: [Swift.String]
+    let heights: [Swift.Double]
+    let tops: [Swift.Double]
+    let lefts: [Swift.Double]
+    let rights: [Swift.Double]
+    let confidence: Swift.Double
+
+struct TidyCore.Eyes.Shown
+    let image: __C.CGImage
+
+enum TidyCore.FileCategory
+    case invoice: 
+    case receipt: 
+    case bankStatement: 
+    case taxDocument: 
+    case contract: 
+    case idDocument: 
+    case ticket: 
+    case resume: 
+    case studyMaterial: 
+    case document: 
+    case screenshot: 
+    case photo: 
+    case graphic: 
+    case spreadsheet: 
+    case presentation: 
+    case ebook: 
+    case installer: 
+    case archive: 
+    case audio: 
+    case video: 
+    case code: 
+    case other: 
+
+struct TidyCore.FileCommand
+    let files: Swift.String
+    let folder: Swift.String
+
+struct TidyCore.FileContent
+    let text: Swift.String
+    let documentTitle: Swift.String?
+    let imageLabels: [Swift.String]
+    let imageHints: [Swift.String]
+    let pageCount: Swift.Int?
+    let duration: Swift.Double?
+    let pictureSize: __C.CGSize?
+    let faceCount: Swift.Int
+    let largestFace: Swift.Double
+    let taken: Foundation.Date?
+    let latitude: Swift.Double?
+    let longitude: Swift.Double?
+    let scanned: Swift.Bool
+    let headings: [Swift.String]
+    let sender: Swift.String?
+    let locked: Swift.Bool?
+    let paper: Swift.Bool?
+    let pageKind: Swift.String?
+    let pageKindProbability: Swift.Double?
+    let codes: [TidyCore.PrintedCode]?
+    let wordsMissed: Swift.Bool
+    let speechUnclear: Swift.Bool?
+    let unopenable: Swift.Bool?
+    let spoken: [TidyCore.SpokenPiece]
+    let heard: Swift.Bool
+    let heardAll: Swift.Bool
+    let sounds: TidyCore.Soundscape?
+    let goodFrames: [Swift.Double]
+    let stillness: Swift.Double
+    let chapters: [Swift.String]
+    let subtitles: Swift.String
+    let note: Swift.String?
+    let artist: Swift.String?
+    let camera: Swift.String?
+    let software: Swift.String?
+
+enum TidyCore.FileContent.��.CodingKeys
+    case text: 
+    case documentTitle: 
+    case imageLabels: 
+    case imageHints: 
+    case pageCount: 
+    case duration: 
+    case pictureSize: 
+    case faceCount: 
+    case largestFace: 
+    case taken: 
+    case latitude: 
+    case longitude: 
+    case scanned: 
+    case headings: 
+    case sender: 
+    case locked: 
+    case paper: 
+    case pageKind: 
+    case pageKindProbability: 
+    case codes: 
+    case wordsMissed: 
+    case speechUnclear: 
+    case unopenable: 
+    case spoken: 
+    case heard: 
+    case heardAll: 
+    case sounds: 
+    case goodFrames: 
+    case stillness: 
+    case chapters: 
+    case subtitles: 
+    case note: 
+    case artist: 
+    case camera: 
+    case software: 
+
+struct TidyCore.FileDescription
+    let title: Swift.String
+    let date: Foundation.Date?
+    let amount: Swift.String?
+    let category: TidyCore.FileCategory
+    let summary: Swift.String
+    let undated: Swift.Bool
+    let settled: Swift.Bool
+    let theme: TidyCore.Theme?
+
+struct TidyCore.FileFacts
+    let url: Foundation.URL
+    let name: Swift.String
+    let baseName: Swift.String
+    let fileExtension: Swift.String
+    let type: UniformTypeIdentifiers.UTType?
+    let size: Swift.Int64
+    let created: Foundation.Date
+    let modified: Foundation.Date
+    let origins: [Swift.String]
+    let isScreenshot: Swift.Bool
+
+enum TidyCore.FileInspector
+
+struct TidyCore.FileInspector.Listing
+    let files: [Foundation.URL]
+    let unfinished: Swift.Bool
+    let removed: [Foundation.URL]?
+    let total: Swift.Int
+
+enum TidyCore.FileQuestions
+
+struct TidyCore.FileQuestions.Answer
+    let text: Swift.String
+    let sources: [Foundation.URL]
+
+struct TidyCore.FileQuestions.Source
+    let url: Foundation.URL
+    let text: Swift.String
+
+enum TidyCore.FileSafety
+
+enum TidyCore.FinderMarks
+
+class TidyCore.FirstAnswer
+    let lock: __C.NSLock
+    let continuation: Swift.CheckedContinuation empty-list A<sym?>_pGSg
+    let answered: Swift.Bool
+
+enum TidyCore.FloristLink
+
+enum TidyCore.FloristLink.Action
+    case rename: 
+    case renameNow: 
+    case sort: 
+    case why: 
+
+class TidyCore.FolderWatcher
+    let queue: __C.OS_dispatch_queue
+    let stream: Swift.OpaquePointer?
+    let handler: $ss9UnmanagedVy8TidyCore13FolderWatcher7HandlerCGSg
+
+class TidyCore.FolderWatcher.Handler
+    let roots: [(url: Foundation.URL, path: Swift.String)]
+    let changes: $sy10Foundation3URLV_ShyAAGSgtYbc
+
+enum TidyCore.Formats
+
+class TidyCore.Formats.?.?.Picture
+    let image: __C.CGImage
+
+enum TidyCore.FramePicker
+
+struct TidyCore.FramePicker.Sample
+    let time: Swift.Double
+    let brightness: Swift.Double
+    let contrast: Swift.Double
+    let detail: Swift.Double
+    let small: [Swift.UInt8]
+
+enum TidyCore.Fuzz
+
+enum TidyCore.Habits
+
+enum TidyCore.HighlightReel
+
+class TidyCore.HistoryDatabase
+    let database: Swift.OpaquePointer?
+    let queue: __C.OS_dispatch_queue
+    let written: [Foundation.UUID : TidyCore.HistoryEntry]
+
+struct TidyCore.HistoryEntry
+    let id: Foundation.UUID
+    let batch: Foundation.UUID
+    let date: Foundation.Date
+    let from: Foundation.URL
+    let to: Foundation.URL
+    let undone: Swift.Bool
+    let tag: Swift.String?
+    let noted: Swift.Bool?
+    let summary: Swift.String?
+    let category: TidyCore.FileCategory?
+    let amount: Swift.String?
+    let fileID: Swift.UInt64?
+    let device: Swift.Int32?
+
+enum TidyCore.HistoryEntry.?.CodingKeys
+    case id: 
+    case batch: 
+    case date: 
+    case from: 
+    case to: 
+    case undone: 
+    case tag: 
+    case noted: 
+    case summary: 
+    case category: 
+    case amount: 
+    case fileID: 
+    case device: 
+
+struct TidyCore.HistoryStore
+    let fileURL: Foundation.URL
+    let database: TidyCore.HistoryDatabase?
+
+class TidyCore.IndexStore
+    let database: Swift.OpaquePointer?
+
+struct TidyCore.Insight
+    let kind: TidyCore.InsightKind
+    let relevance: Swift.Double
+    let figure: Swift.String
+    let figureLabel: Swift.String
+    let line: Swift.String
+    let months: $sSay8TidyCore7Insight5MonthVG
+    let monthUnit: TidyCoreInsight.MonthUnit
+    let sections: $sSay8TidyCore7Insight7SectionVG
+    let files: [Foundation.URL]
+    let minis: $sSay8TidyCore7Insight4MiniVG
+
+struct TidyCore.Insight.Mini
+    let value: Swift.String
+    let label: Swift.String
+
+struct TidyCore.Insight.Month
+    let start: Foundation.Date
+    let value: Swift.Double
+
+enum TidyCore.Insight.MonthUnit
+    case money: Swift.String
+    case count: 
+    case bytes: 
+
+struct TidyCore.Insight.Row
+    let title: Swift.String
+    let detail: Swift.String
+    let value: Swift.String
+    let fraction: Swift.Double?
+    let date: Foundation.Date?
+    let urgent: Swift.Bool
+    let files: [Foundation.URL]
+
+struct TidyCore.Insight.Section
+    let title: Swift.String
+    let note: Swift.String?
+    let rows: $sSay8TidyCore7Insight3RowVG
+
+struct TidyCore.InsightFile
+    let url: Foundation.URL
+    let category: TidyCore.FileCategory?
+    let date: Foundation.Date
+    let size: Swift.Int64
+    let folder: Swift.String
+    let details: TidyCore.KeyDetails?
+    let suggestedName: Swift.String?
+
+enum TidyCore.InsightKind
+    case bills: 
+    case expiring: 
+    case spending: 
+    case trips: 
+    case tax: 
+    case studies: 
+    case memories: 
+    case screenshots: 
+    case videos: 
+    case storage: 
+
+enum TidyCore.Insights
+
+struct TidyCore.Insights.Context
+    let files: [TidyCore.InsightFile]
+    let now: Foundation.Date
+    let calendar: Foundation.Calendar
+
+enum TidyCore.Journal
+
+struct TidyCore.Judgement
+    let category: TidyCore.FileCategory?
+    let title: Swift.String?
+    let date: Foundation.Date?
+    let amount: Swift.String?
+    let summary: Swift.String
+    let theme: TidyCore.Theme?
+    let videoKind: TidyCore.VideoKind?
+    let saw: Swift.Bool
+    let heard: Swift.Bool?
+    let whatItIs: Swift.String?
+    let whichOne: Swift.String?
+
+enum TidyCore.Judgement.	.CodingKeys
+    case category: 
+    case title: 
+    case date: 
+    case amount: 
+    case summary: 
+    case theme: 
+    case videoKind: 
+    case saw: 
+    case heard: 
+    case whatItIs: 
+    case whichOne: 
+
+struct TidyCore.KeyDetails
+    let vendor: Swift.String?
+    let number: Swift.String?
+    let amount: Swift.String?
+    let value: Swift.Double?
+    let currency: Swift.String?
+    let date: Foundation.Date?
+    let due: Foundation.Date?
+    let expires: Foundation.Date?
+
+enum TidyCore.KeyDetails.?.CodingKeys
+    case vendor: 
+    case number: 
+    case amount: 
+    case value: 
+    case currency: 
+    case date: 
+    case due: 
+    case expires: 
+
+enum TidyCore.KnownDocuments
+
+struct TidyCore.KnownDocuments.Known
+    let category: TidyCore.FileCategory
+    let title: Swift.String
+    let undated: Swift.Bool
+    let amount: Swift.String?
+    let date: Foundation.Date?
+
+class TidyCore.Lane
+    let $defaultActor: Builtin.DefaultActorStorage
+    let free: Swift.Int
+    let waiting: [Swift.CheckedContinuation<(), Swift.Never>]
+
+struct TidyCore.Lessons
+    let renamed: $sSay8TidyCore7Lessons7RenamedVG
+    let taught: $sSay8TidyCore7Lessons6TaughtVG
+    let placed: $sSay8TidyCore7Lessons6PlacedVG
+
+enum TidyCore.Lessons.CodingKeys
+    case renamed: 
+    case taught: 
+    case placed: 
+
+struct TidyCore.Lessons.Placed
+    let word: Swift.String
+    let category: TidyCore.FileCategory
+    let folder: Swift.String
+
+enum TidyCore.Lessons.Placed.��D���\q	.CodingKeys
+    case word: 
+    case category: 
+    case folder: 
+
+struct TidyCore.Lessons.Renamed
+    let category: TidyCore.FileCategory
+    let suggested: Swift.String
+    let chosen: Swift.String
+
+enum TidyCore.Lessons.Renamed.��(r	.CodingKeys
+    case category: 
+    case suggested: 
+    case chosen: 
+
+struct TidyCore.Lessons.Taught
+    let word: Swift.String
+    let category: TidyCore.FileCategory
+    let times: Swift.Int?
+
+enum TidyCore.Lessons.Taught.	.CodingKeys
+    case word: 
+    case category: 
+    case times: 
+
+struct TidyCore.Licence
+    let name: Swift.String
+    let email: Swift.String
+    let edition: TidyCoreLicence.Edition
+    let issued: Foundation.Date
+
+enum TidyCore.Licence.Edition
+    case pro: 
+    case family: 
+
+enum TidyCore.Licence.��s	.CodingKeys
+    case name: 
+    case email: 
+    case edition: 
+    case issued: 
+
+class TidyCore.MeaningSearch
+    let embedding: __C.NLEmbedding?
+    let vectors: [Swift.String : [Swift.Double]]
+    let prepared: $sSDy10Foundation3URLV8TidyCore13MeaningSearch8PreparedVG
+    let lock: __C.NSLock
+
+struct TidyCore.MeaningSearch.Field
+    let name: Swift.String
+    let weight: Swift.Double
+    let words: Swift.Set<Swift.String>
+    let ordered: [Swift.String]
+
+struct TidyCore.MeaningSearch.Prepared
+    let signature: Swift.Int
+    let fields: $sSay8TidyCore13MeaningSearch5FieldVG
+    let unit: [Swift.Float]?
+
+class TidyCore.ModelHealth
+    let $defaultActor: Builtin.DefaultActorStorage
+    let missed: Swift.Int
+    let timeouts: Swift.Int
+    let restingUntil: Swift.ContinuousClock.Instant?
+    let trouble: Swift.Int
+    let failures: Swift.Int
+
+struct TidyCore.Moment
+    let taken: Foundation.Date?
+    let latitude: Swift.Double?
+    let longitude: Swift.Double?
+    let labels: [Swift.String]
+    let faces: Swift.Int
+    let text: Swift.String
+
+enum TidyCore.Moment.?.CodingKeys
+    case taken: 
+    case latitude: 
+    case longitude: 
+    case labels: 
+    case faces: 
+    case text: 
+
+class TidyCore.MoveJournal
+    let url: Foundation.URL
+    let lock: __C.NSLock
+
+struct TidyCore.MoveJournal.GG�.Line
+    let made: TidyCore.HistoryEntry?
+    let undone: Foundation.UUID?
+
+enum TidyCore.MoveJournal.GG�.Line.CodingKeys
+    case made: 
+    case undone: 
+
+enum TidyCore.NameBuilder
+
+enum TidyCore.NameQuality
+
+struct TidyCore.Occasion
+    let kind: TidyCore.OccasionKind
+    let name: Swift.String
+    let start: Foundation.Date
+    let end: Foundation.Date
+    let members: [Foundation.URL]
+
+enum TidyCore.OccasionContext
+
+enum TidyCore.OccasionKind
+    case wedding: 
+    case birthday: 
+    case graduation: 
+    case christmas: 
+    case diwali: 
+    case halloween: 
+    case newYear: 
+    case concert: 
+    case festival: 
+    case sports: 
+    case party: 
+    case trip: 
+
+enum TidyCore.Organizer
+
+enum TidyCore.PDFSplitter
+
+struct TidyCore.PDFSplitter.Part
+    let pages: Swift.ClosedRange<Swift.Int>
+    let title: Swift.String
+
+struct TidyCore.PaperFields
+    let sender: Swift.String?
+    let issued: Foundation.Date?
+    let due: Foundation.Date?
+    let total: Swift.String?
+    let reference: Swift.String?
+
+enum TidyCore.PaperKinds
+
+class TidyCore.PaperKinds.?.Held
+    let model: __C.NLModel
+
+enum TidyCore.PaperPictures
+
+class TidyCore.PaperPictures.?.Held
+    let model: __C.VNCoreMLModel
+
+struct TidyCore.PaperPictures.�	.Guess
+    let label: Swift.String
+    let probability: Swift.Double
+
+struct TidyCore.PhotoLook
+    let url: Foundation.URL
+    let taken: Foundation.Date?
+    let print: Vision.FeaturePrintObservation?
+    let score: Swift.Float
+    let utility: Swift.Bool
+    let bytes: Swift.Int
+
+class TidyCore.PhotoLooks
+    let $defaultActor: Builtin.DefaultActorStorage
+    let store: Foundation.URL?
+    let entries: $sSDySS8TidyCore10PhotoLooks5EntryVG
+    let loaded: Swift.Bool
+    let saving: Swift.Task<(), Swift.Never>?
+    let made: Swift.Int
+    let reused: Swift.Int
+
+struct TidyCore.PhotoLooks.Entry
+    let size: Swift.Int64
+    let modified: Foundation.Date
+    let taken: Foundation.Date?
+    let print: Vision.FeaturePrintObservation
+    let score: Swift.Float
+    let utility: Swift.Bool
+    let bytes: Swift.Int
+
+enum TidyCore.PhotoLooks.Entry.	.CodingKeys
+    case size: 
+    case modified: 
+    case taken: 
+    case print: 
+    case score: 
+    case utility: 
+    case bytes: 
+
+struct TidyCore.PhotoLooks.Saved
+    let version: Swift.Int
+    let system: Swift.String
+    let entries: $sSDySS8TidyCore10PhotoLooks5EntryVG
+
+enum TidyCore.PhotoLooks.Saved.?.CodingKeys
+    case version: 
+    case system: 
+    case entries: 
+
+struct TidyCore.PictureAnswer
+    let summary: Swift.String
+    let title: Swift.String
+    let kind: TidyCore.AIPictureKind
+    let theme: TidyCore.AITheme
+    let whatItIs: Swift.String
+    let whichOne: Swift.String
+
+enum TidyCore.PictureWords
+
+struct TidyCore.PrintedCode
+    let kind: TidyCorePrintedCode.Kind
+    let payee: Swift.String?
+    let amount: Swift.Double?
+    let currency: Swift.String?
+    let reference: Swift.String?
+    let from: Swift.String?
+    let to: Swift.String?
+    let flight: Swift.String?
+    let dayOfYear: Swift.Int?
+    let date: Swift.String?
+
+enum TidyCore.PrintedCode.?.CodingKeys
+    case kind: 
+    case payee: 
+    case amount: 
+    case currency: 
+    case reference: 
+    case from: 
+    case to: 
+    case flight: 
+    case dayOfYear: 
+    case date: 
+
+enum TidyCore.PrintedCode.Kind
+    case boardingPass: 
+    case sepaTransfer: 
+    case swissBill: 
+    case upi: 
+    case pix: 
+    case gstInvoice: 
+    case eInvoice: 
+
+enum TidyCore.Pro
+
+enum TidyCore.Pro.Feature
+    case autoSort: 
+    case askFiles: 
+    case sumUp: 
+    case spending: 
+    case reminders: 
+    case commands: 
+
+struct TidyCore.Proposal
+    let original: Foundation.URL
+    let newName: Swift.String
+    let destinationFolder: Foundation.URL?
+    let category: TidyCore.FileCategory
+    let summary: Swift.String
+    let source: TidyCoreProposal.Source
+    let sure: Swift.Bool
+    let why: [TidyCore.Reason]
+    let doubts: [Swift.String]
+    let sharpens: Swift.Bool
+    let videoKind: TidyCore.VideoKind?
+    let amount: Swift.String?
+    let rule: Swift.String?
+    let moment: TidyCore.Moment?
+    let occasion: Swift.String?
+
+enum TidyCore.Proposal.Source
+    case appleIntelligence: 
+    case basicRules: 
+    case unchanged: 
+
+enum TidyCore.QueryReader
+
+class TidyCore.ReaderHelper
+    let executable: Foundation.URL
+    let lock: __C.NSLock
+    let process: __C.NSTask?
+    let input: __C.NSFileHandle?
+    let buffer: Foundation.Data
+    let pending: $sSDySiScCy8TidyCore12ReaderHelper6AnswerVSgs5NeverOGG
+    let nextID: Swift.Int
+    let restartCount: Swift.Int
+    let ready: [Swift.CheckedContinuation<Swift.Bool, Swift.Never>]
+    let isReady: Swift.Bool
+    let folder: Foundation.URL
+
+struct TidyCore.ReaderHelper.Answer
+    let id: Swift.Int
+    let lines: [Swift.String]?
+    let heights: [Swift.Double]?
+    let tops: [Swift.Double]?
+    let lefts: [Swift.Double]?
+    let rights: [Swift.Double]?
+    let confidence: Swift.Double?
+    let error: Swift.String?
+
+enum TidyCore.ReaderHelper.Answer.��.CodingKeys
+    case id: 
+    case lines: 
+    case heights: 
+    case tops: 
+    case lefts: 
+    case rights: 
+    case confidence: 
+    case error: 
+
+class TidyCore.ReadingGuard
+    let log: Foundation.URL
+    let lock: __C.NSLock
+    let open: [Swift.String : Swift.Int]
+    let handle: __C.NSFileHandle?
+    let suspects: Swift.Set<Swift.String>
+
+enum TidyCore.ReadingHelperStatus
+
+struct TidyCore.Reason
+    let kind: TidyCoreReason.Kind
+    let text: Swift.String
+
+enum TidyCore.Reason.Kind
+    case heard: 
+    case seen: 
+    case read: 
+    case from: 
+    case record: 
+    case learned: 
+
+enum TidyCore.Reason.��hO���|	.CodingKeys
+    case kind: 
+    case text: 
+
+enum TidyCore.ReceiptExport
+
+struct TidyCore.RecordingOutline
+    let title: Swift.String?
+    let chapters: $sSay8TidyCore16RecordingOutline7ChapterVG
+
+struct TidyCore.RecordingOutline.Chapter
+    let start: Swift.Double
+    let title: Swift.String
+    let text: Swift.String
+
+struct TidyCore.Rule
+    let id: Foundation.UUID
+    let text: Swift.String
+    let isOn: Swift.Bool
+    let kinds: Swift.Set<TidyCore.FileCategory>
+    let words: [Swift.String]
+    let extensions: [Swift.String]
+    let places: [Swift.String]
+    let action: TidyCoreRule.Action
+    let folder: Swift.String
+
+enum TidyCore.Rule.?.CodingKeys
+    case id: 
+    case text: 
+    case isOn: 
+    case kinds: 
+    case words: 
+    case extensions: 
+    case places: 
+    case action: 
+    case folder: 
+
+enum TidyCore.Rule.Action
+    case move: 
+    case leaveAlone: 
+    case keepName: 
+
+enum TidyCore.RuleReader
+
+struct TidyCore.RuleSuggestion
+    let rule: TidyCore.Rule
+    let because: Swift.String
+
+enum TidyCore.Scoreboard
+
+struct TidyCore.Scoreboard.Golden
+    let file: Swift.String
+    let name: Swift.String
+    let folder: Swift.String
+    let category: Swift.String
+    let kind: Swift.String?
+    let sure: Swift.Bool
+    let summary: Swift.String
+    let why: [Swift.String]?
+    let model: TidyCoreTidier.ModelAnswer?
+    let seconds: Swift.Double?
+    let signals: [Swift.String : Swift.Double]?
+
+enum TidyCore.Scoreboard.Golden.���x������|�	.CodingKeys
+    case file: 
+    case name: 
+    case folder: 
+    case category: 
+    case kind: 
+    case sure: 
+    case summary: 
+    case why: 
+    case model: 
+    case seconds: 
+    case signals: 
+
+struct TidyCore.Scoreboard.Past
+    let label: Swift.String
+    let date: Foundation.Date
+    let groups: [Swift.String : [Swift.Int]]
+    let withModel: Swift.Bool?
+
+enum TidyCore.Scoreboard.Past.?.CodingKeys
+    case label: 
+    case date: 
+    case groups: 
+    case withModel: 
+
+struct TidyCore.Scoreboard.Truth
+    let file: Swift.String
+    let group: Swift.String
+    let category: Swift.String?
+    let videoKind: Swift.String?
+    let theme: Swift.String?
+    let nameHas: [Swift.String]?
+    let nameAlsoHas: [Swift.String]?
+    let nameAvoids: [Swift.String]?
+    let amount: Swift.String?
+    let copyOf: Swift.String?
+    let datesInPaper: [Swift.String]?
+    let sumsInPaper: [Swift.String]?
+
+enum TidyCore.Scoreboard.Truth.	.CodingKeys
+    case file: 
+    case group: 
+    case category: 
+    case videoKind: 
+    case theme: 
+    case nameHas: 
+    case nameAlsoHas: 
+    case nameAvoids: 
+    case amount: 
+    case copyOf: 
+    case datesInPaper: 
+    case sumsInPaper: 
+
+struct TidyCore.ScreenTop
+    let kind: TidyCoreScreenTop.Kind
+    let width: CoreGraphics.CGFloat
+    let height: CoreGraphics.CGFloat
+    let top: CoreGraphics.CGFloat
+
+enum TidyCore.ScreenTop.Kind
+    case none: 
+    case notch: 
+    case capsule: 
+
+struct TidyCore.SearchHit
+    let item: TidyCore.SearchItem
+    let score: Swift.Double
+    let reasons: [Swift.String]
+    let moment: Swift.Double?
+
+class TidyCore.SearchIndex
+    let $defaultActor: Builtin.DefaultActorStorage
+    let store: TidyCore.IndexStore?
+    let meaning: TidyCore.MeaningSearch?
+    let items: [Swift.String : TidyCore.SearchItem]
+    let changed: Swift.Set<Swift.String>
+    let gone: Swift.Set<Swift.String>
+
+struct TidyCore.SearchIndex.Listed
+    let url: Foundation.URL
+    let root: Foundation.URL
+    let modified: Foundation.Date
+    let size: Swift.Int64
+
+struct TidyCore.SearchItem
+    let id: Foundation.URL
+    let summary: Swift.String
+    let category: TidyCore.FileCategory?
+    let date: Foundation.Date
+    let folder: Swift.String
+    let labels: [Swift.String]
+    let faces: Swift.Int
+    let largestFace: Swift.Double
+    let text: Swift.String
+    let tags: [Swift.String]
+    let modified: Foundation.Date
+    let size: Swift.Int64
+    let vector: [Swift.Float]?
+    let spoken: [TidyCore.SpokenPiece]?
+    let upcoming: Swift.String
+
+enum TidyCore.SearchItem.CodingKeys
+    case id: 
+    case summary: 
+    case category: 
+    case date: 
+    case folder: 
+    case labels: 
+    case faces: 
+    case largestFace: 
+    case text: 
+    case tags: 
+    case modified: 
+    case size: 
+    case spoken: 
+
+struct TidyCore.SearchQuery
+    let text: Swift.String
+    let words: [Swift.String]
+    let kinds: Swift.Set<TidyCore.FileCategory>
+    let looseKinds: Swift.Set<TidyCore.FileCategory>
+    let looseWords: [Swift.String]
+    let narrowing: [Swift.String]
+    let themes: Swift.Set<TidyCore.Theme>
+    let askedKinds: Swift.Set<TidyCore.FileCategory>
+    let wordsCanAnswer: Swift.Bool
+    let extensions: Swift.Set<Swift.String>
+    let dates: Foundation.DateInterval?
+    let understood: [Swift.String]
+
+struct TidyCore.SimilarPhotos
+    let best: Foundation.URL
+    let others: [Foundation.URL]
+
+enum TidyCore.SiteNames
+
+enum TidyCore.SoundReader
+
+class TidyCore.SoundReader.?.Hearing
+    let lock: __C.NSLock
+    let windows: Swift.Int
+    let totals: [Swift.String : Swift.Int]
+    let stopAt: Swift.Double
+    let stop: @Sendable () -> ()
+    let stopped: Swift.Bool
+
+struct TidyCore.Soundscape
+    let speech: Swift.Double
+    let music: Swift.Double
+    let quiet: Swift.Double
+    let others: [Swift.String]
+
+enum TidyCore.Soundscape.	.CodingKeys
+    case speech: 
+    case music: 
+    case quiet: 
+    case others: 
+
+enum TidyCore.SpeechLanguages
+
+struct TidyCore.SpeechLanguages.Language
+    let locale: Foundation.Locale
+    let name: Swift.String
+    let installed: Swift.Bool
+
+enum TidyCore.SpeechReader
+
+struct TidyCore.SpokenPiece
+    let start: Swift.Double
+    let text: Swift.String
+
+enum TidyCore.SpokenPiece.?.CodingKeys
+    case start: 
+    case text: 
+
+enum TidyCore.SpokenTitle
+
+struct TidyCore.Still
+    let url: Foundation.URL
+    let image: __C.CGImage
+    let taken: Foundation.Date?
+    let latitude: Swift.Double?
+    let longitude: Swift.Double?
+    let score: Swift.Float
+
+class TidyCore.Stopwatch
+    let lock: __C.NSLock
+    let totals: [Swift.String : (seconds: Swift.Double, count: Swift.Int)]
+    let order: [Swift.String]
+
+enum TidyCore.Streamed
+
+class TidyCore.Streamed.Progress
+    let lock: __C.NSLock
+    let value: A?
+    let updated: Swift.ContinuousClock.Instant
+    let done: Swift.Bool
+
+enum TidyCore.TaxPack
+
+enum TidyCore.TaxPack.Period
+    case calendar: Swift.Int
+    case financial: Swift.Int
+    case month: (Swift.Int, Swift.Int)
+
+enum TidyCore.Theme
+    case people: 
+    case food: 
+    case travel: 
+    case nature: 
+    case animals: 
+    case style: 
+    case spaces: 
+    case sport: 
+    case music: 
+    case work: 
+    case text: 
+
+struct TidyCore.Tidier
+    let settings: TidyCore.TidySettings
+    let lessons: TidyCore.Lessons
+
+struct TidyCore.Tidier.ModelAnswer
+    let judged: TidyCore.Judgement?
+    let said: TidyCore.FileCategory?
+    let sure: Swift.Bool
+
+enum TidyCore.Tidier.ModelAnswer.?.CodingKeys
+    case judged: 
+    case said: 
+    case sure: 
+
+class TidyCore.Tidier.Replay
+    let answer: TidyCoreTidier.ModelAnswer?
+    let modelOn: Swift.Bool
+
+class TidyCore.Tidier.Trace
+    let lock: __C.NSLock
+    let noted: [Swift.String]
+    let answered: TidyCoreTidier.ModelAnswer?
+    let kept: [Swift.String : Swift.Double]?
+
+enum TidyCore.TidyError
+    case missing: Foundation.URL
+    case timedOut: 
+
+struct TidyCore.TidySettings
+    let renameFiles: Swift.Bool
+    let tagsFiles: Swift.Bool
+    let notesForSpotlight: Swift.Bool
+    let folderNames: [Swift.String : Swift.String]
+    let unsortedFolders: Swift.Set<Swift.String>
+    let rules: [TidyCore.Rule]
+    let gathersEvents: Swift.Bool
+    let coversEvents: Swift.Bool
+    let namesFromCalendar: Swift.Bool
+    let dateStyle: TidyCoreTidySettings.DateStyle
+    let datePosition: TidyCoreTidySettings.DatePosition
+    let separator: TidyCoreTidySettings.Separator
+    let includeAmount: Swift.Bool
+    let sortIntoFolders: Swift.Bool
+    let onlyUnclearNames: Swift.Bool
+    let useAppleIntelligence: Swift.Bool
+    let automatic: Swift.Bool
+    let timing: TidyCoreTidySettings.Timing
+    let sortByTheme: Swift.Bool
+    let gatherDuplicates: Swift.Bool
+
+enum TidyCore.TidySettings.CodingKeys
+    case timing: 
+    case gathersEvents: 
+    case coversEvents: 
+    case namesFromCalendar: 
+    case renameFiles: 
+    case tagsFiles: 
+    case notesForSpotlight: 
+    case folderNames: 
+    case unsortedFolders: 
+    case rules: 
+    case dateStyle: 
+    case datePosition: 
+    case separator: 
+    case includeAmount: 
+    case sortIntoFolders: 
+    case onlyUnclearNames: 
+    case useAppleIntelligence: 
+    case automatic: 
+    case sortByTheme: 
+    case gatherDuplicates: 
+
+enum TidyCore.TidySettings.DatePosition
+    case start: 
+    case end: 
+
+enum TidyCore.TidySettings.DateStyle
+    case day: 
+    case month: 
+    case none: 
+
+enum TidyCore.TidySettings.Separator
+    case space: 
+    case dash: 
+    case underscore: 
+
+enum TidyCore.TidySettings.Timing
+    case arrival: 
+    case hourly: 
+    case evening: 
+
+enum TidyCore.Translator
+
+enum TidyCore.Translator.Outcome
+    case translated: Swift.String
+    case needsLanguage: Swift.String
+    case unsupported: Swift.String
+
+class TidyCore.Turns
+    let $defaultActor: Builtin.DefaultActorStorage
+    let size: Swift.Int
+    let taken: Swift.Int
+    let waiting: [Swift.CheckedContinuation<(), Swift.Never>]
+
+enum TidyCore.UndoReport
+
+enum TidyCore.VideoKind
+    case camera: 
+    case screenRecording: 
+    case meeting: 
+    case social: 
+    case music: 
+    case film: 
+    case tutorial: 
+    case gameplay: 
+    case other: 
+
+enum TidyCore.VideoReader
+
+struct TidyCore.VideoReader.?.Frame
+    let sample: TidyCoreFramePicker.Sample
+    let image: __C.CGImage
+
+struct TidyCore.VideoReader.FrameLook
+    let close: Swift.Bool
+    let lines: [Swift.String]?
+    let labels: [Swift.String]
+    let faces: [Swift.Double]
+
+class TidyCore.Vigil
+    let $defaultActor: Builtin.DefaultActorStorage
+    let turns: TidyCore.Turns
+    let misses: Swift.Int
+    let restingUntil: Swift.ContinuousClock.Instant?
+    let hasAnswered: Swift.Bool
+    let silences: Swift.Int
+
+enum TidyCore.WorldWords
+
+struct TidyCore.WorldWords.Words
+    let settling: [Swift.String]
+    let pointing: [Swift.String]
+    let headings: [Swift.String]
+
+struct TidyCore.ZipReader
+    let data: Foundation.Data
+    let entries: $sSay8TidyCore9ZipReader5EntryVG
+
+struct TidyCore.ZipReader.Entry
+    let name: Swift.String
+    let method: Swift.UInt16
+    let compressedSize: Swift.Int
+    let size: Swift.Int
+    let localOffset: Swift.Int
+

@@ -1,0 +1,1 @@
+static TidyCore.Habits.suggestions(history: [TidyCore.HistoryEntry], keptNames: [TidyCore.FileCategory : Swift.Int], details: [Foundation.URL : TidyCore.KeyDetails], rules: [TidyCore.Rule], dismissed: Swift.Set<Swift.String>, lessons: TidyCore.Lessons, folderFor: (TidyCore.FileCategory) -> Swift.String?) -> [TidyCore.RuleSuggestion]

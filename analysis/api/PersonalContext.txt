@@ -1,0 +1,16 @@
+closure #1 () async -> Tidy.PersonalContext.Snapshot in static Tidy.PersonalContext.load(around: [TidyCore.Occasion]) async -> Tidy.PersonalContext.Snapshot
+closure #2 (__C.CNContact, Swift.UnsafeMutablePointer<ObjectiveC.ObjCBool>) -> () in closure #1 () async -> Tidy.PersonalContext.Snapshot in static Tidy.PersonalContext.load(around: [TidyCore.Occasion]) async -> Tidy.PersonalContext.Snapshot
+reflection metadata field descriptor Tidy.PersonalContext.Snapshot
+type metadata accessor for Tidy.PersonalContext.Snapshot
+full type metadata for Tidy.PersonalContext.Snapshot
+nominal type descriptor for Tidy.PersonalContext.Snapshot
+type metadata for Tidy.PersonalContext.Snapshot
+value witness table for Tidy.PersonalContext.Snapshot
+initializeBufferWithCopyOfBuffer value witness for Tidy.PersonalContext.Snapshot
+merged initializeBufferWithCopyOfBuffer value witness for Tidy.PersonalContext.Snapshot
+assignWithCopy value witness for Tidy.PersonalContext.Snapshot
+initializeWithCopy value witness for Tidy.PersonalContext.Snapshot
+getEnumTagSinglePayload value witness for Tidy.PersonalContext.Snapshot
+storeEnumTagSinglePayload value witness for Tidy.PersonalContext.Snapshot
+assignWithTake value witness for Tidy.PersonalContext.Snapshot
+destroy value witness for Tidy.PersonalContext.Snapshot

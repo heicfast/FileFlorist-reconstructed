@@ -1,0 +1,3 @@
+static TidyCore.Fuzz.run(_: Foundation.URL, settings: TidyCore.TidySettings, seconds: Swift.Double, verbose: Swift.Bool) async -> Swift.String
+static TidyCore.Fuzz.make(in: Foundation.URL) throws -> Swift.Int
+random #1 (Swift.Int) -> Foundation.Data in static TidyCore.Fuzz.make(in: Foundation.URL) throws -> Swift.Int

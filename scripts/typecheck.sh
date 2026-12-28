@@ -1,0 +1,211 @@
+#!/bin/bash
+# Local typecheck loop for File Florist reconstruction (Swift 6.2, Linux).
+# Stubs: /home/z/my-project/stubs/<Module>/module.swift (never shipped)
+# Sources are COPIED to /tmp/tc/<module> with purely mechanical transforms that
+# neutralize Linux-only stdlib gaps (macOS CI always builds the real sources):
+#   @Generable struct X  ->  struct X: Generable   (stub protocol, no macros)
+#   @Guide(...) lines    ->  removed
+#   static Regex lets    ->  nonisolated(unsafe)   (Linux Regex lacks Sendable)
+#   run[.speech.confidence] -> run[SpeechConfidenceAttribute.self]
+#   NSDataDetector       ->  FFDataDetector        (+ .date -> .ffDate)
+# plus a __linux_shim.swift companion file.
+# Usage: ./typecheck.sh [module] ; N=... controls head lines
+set -u
+export LD_LIBRARY_PATH=/tmp/toolchain/lib/swift/linux:/tmp/libs
+SWIFT=${SWIFTBIN:-/tmp/toolchain/bin}
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+STUBS="$REPO/stubs"
+BUILD=/tmp/stubbuild
+PROJ="$REPO"
+MOD=${1:-TidyCore}
+mkdir -p "$BUILD"
+
+# 1. build stub modules (two passes so stub-stub deps resolve)
+cd "$STUBS"
+for pass in 1 2 3; do
+for d in */; do
+  M="${d%/}"
+  if ! "$SWIFT/swiftc" -emit-module -module-name "$M" -swift-version 5 \
+       -I "$BUILD" -o "$BUILD/$M.swiftmodule" "$STUBS/$M/module.swift" 2>"$BUILD/$M.err"; then
+    [ "$pass" = 2 ] && echo "STUB BUILD FAIL: $M" && head -3 "$BUILD/$M.err"
+  fi
+done
+done
+
+# 2. copy + mechanically transform sources
+SRC="$PROJ/Sources/$MOD"
+TC="/tmp/tc/$MOD"
+rm -rf "$TC"; mkdir -p "$TC"
+python3 - "$SRC" "$TC" << 'PYEOF'
+import sys, re, os
+src, dst = sys.argv[1], sys.argv[2]
+for f in sorted(os.listdir(src)):
+    if not f.endswith('.swift'): continue
+    text = open(os.path.join(src, f), encoding='utf-8').read()
+    text = re.sub(r'@Generable[ \t]*\n([ \t]*)((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
+                  r'\1\2: Generable\3', text)
+    text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
+                  r'\1: Generable\2', text)
+    text = re.sub(r'[ \t]*@Guide\([^)]*\)[ \t]*\n', '', text)
+    text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
+                  r'\1nonisolated(unsafe) \2', text)
+    text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+
+    # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a
+    # computed property locally (typed and type-inferred forms both).
+    text = re.sub(r'@Entry var ([A-Za-z0-9_]+)(?:: ([^=\n]+))? = [^\n]+',
+                  (lambda m: 'var ' + m.group(1) + (': ' + m.group(2).strip() if m.group(2) else ': Bool') + '{ get { fatalError() } set { } }'), text)
+    # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
+    text = re.sub(r'@FocusState', '@FocusStateAlias', text)
+    text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
+    text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
+    if 'URLSession' in text and 'FoundationNetworking' not in text:
+        text = 'import FoundationNetworking\n' + text
+    if 'CTLine' in text and 'import CoreText' not in text:
+        text = 'import CoreText\n' + text
+    text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
+    text = text.replace("NSTextCheckingResult.CheckingType.date.rawValue", "NSTextCheckingResult.CheckingType.ffDateChecking.rawValue")
+    # Local-checker speedup only: spell `.font(.custom(...))`/`.font(.system(...))`
+    # as `Font.custom/Font.system` — same call, trivial overload resolution. The
+    # drop-hint and similar font chains are CI-proven (run 51771444081); the
+    # local checker just times out resolving `.custom`/`.system` members inside
+    # big expressions. Real source unchanged.
+    text = re.sub(r'\.font\(\.custom\(', '.font(Font.custom(', text)
+    text = re.sub(r'\.font\(\.system\(', '.font(Font.system(', text)
+    text = re.sub(r'\.font\(\.title\)', '.font(Font.title)', text)
+    text = re.sub(r'\.font\(\.headline\)', '.font(Font.headline)', text)
+    text = re.sub(r'\.font\(\.body\)', '.font(Font.body)', text)
+    text = re.sub(r'\.font\(\.caption\)', '.font(Font.caption)', text)
+    # Task-isolation history (superseded): the original binary's scheduleSave
+    # closures are isolated closures (swift_task_switch at ENTRY — the body
+    # runs on the actor). The original toolchain inferred that from a plain
+    # `self?.save()` (SE-0434, Swift 6.2-era, v5 mode). Xcode 26.6 (Swift
+    # 6.3.3) stopped inferring in v5 mode, so the shipped source spells the
+    # hop directly: `await self?.save()` — semantics identical, CI-green
+    # (PhotoLooks precedent). No transform needed anymore.
+    # The AppIntents stub models the REAL API surface (result(value:dialog:) on
+    # the ReturnsValue protocol extension, $parameter.needsValue) — matching
+    # the original's decoded perform() shapes. Xcode 26 resolves the contextual
+    # static `.result(…)` on `some IntentResult & ReturnsValue<Int>` opaque
+    # compositions; local swiftc 6.4.4 cannot (the known opaque-composition
+    # gap) — so locally the calls are spelled through the concrete stub type
+    # (transform only; the real source keeps the macOS-faithful form).
+    text = re.sub(r'\.result\(value: ([A-Za-z0-9_\.]+), dialog: ("(?:[^"\\]|\\.)*")\)',
+                  r'_ResultValue(value: \1)', text)
+    text = text.replace('some ReturnsValue<Int>', '_ResultValue<Int>')
+    open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
+PYEOF
+
+# 3. Linux-only Foundation shims (never part of the reconstruction)
+cat > "$TC/__linux_shim.swift" << 'SHIM'
+// LOCAL HARNESS ONLY: fills Foundation gaps on Linux (NSDataDetector + date).
+// The macOS build uses the real Foundation APIs; this file never ships.
+import Foundation
+
+final class FFDataDetector {
+    init?(types: UInt64) throws {}
+    func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,
+                          using block: (NSTextCheckingResult?, NSString.EnumerationOptions, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+}
+
+extension NSTextCheckingResult {
+    var ffDate: Date? { nil }
+}
+
+extension NSTextCheckingResult.CheckingType {
+    static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
+}
+final class FFMemoryPressureWatch {}
+@_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
+@_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int
+func getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_getxattr(path, name, value, size, position, options) }
+func setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_setxattr(path, name, value, size, position, options) }
+func removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int { ff_removexattr(path, name, options) }
+extension URL {
+    public func setResourceValue(_ value: Any?, forKey key: String) throws {}
+    public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
+}
+extension FileManager {
+    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
+}
+SHIM
+
+# 4. build in-repo dependency modules first (same transforms)
+declare -A DEPS=( [Tidy]="TidyCore FloristWidgetFace" [FloristWidgets]="FloristWidgetFace" )
+for dep in ${DEPS[$MOD]:-}; do
+  SRCDEP="$PROJ/Sources/$dep"
+  TCDEP="/tmp/tc/$dep"
+  if [ ! -f "$BUILD/$dep.swiftmodule" ] || [ "$SRCDEP" -nt "$BUILD/$dep.swiftmodule" ]; then
+    rm -rf "$TCDEP"; mkdir -p "$TCDEP"
+    python3 - "$SRCDEP" "$TCDEP" << 'PYDEP'
+import sys, re, os
+src, dst = sys.argv[1], sys.argv[2]
+for f in sorted(os.listdir(src)):
+    if not f.endswith('.swift'): continue
+    text = open(os.path.join(src, f), encoding='utf-8').read()
+    text = re.sub(r'@Generable[ \t]*\n([ \t]*)((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
+                  r'\1\2: Generable\3', text)
+    text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
+                  r'\1: Generable\2', text)
+    text = re.sub(r'[   ]*@Guide\([^)]*\)[      ]*\n', '', text)
+    text = re.sub(r'([  ]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
+                  r'\1nonisolated(unsafe) \2', text)
+    text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+    # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
+    text = re.sub(r'@FocusState', '@FocusStateAlias', text)
+    text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
+    text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
+    if 'URLSession' in text and 'FoundationNetworking' not in text:
+        text = 'import FoundationNetworking\n' + text
+    if 'CTLine' in text and 'import CoreText' not in text:
+        text = 'import CoreText\n' + text
+    text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
+    text = text.replace('NSTextCheckingResult.CheckingType.date.rawValue', 'NSTextCheckingResult.CheckingType.ffDateChecking.rawValue')
+    open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
+PYDEP
+    if [ "$dep" = "TidyCore" ]; then
+      cat > "$TCDEP/__linux_shim.swift" << 'SHIM'
+import Foundation
+final class FFDataDetector {
+    init?(types: UInt64) throws {}
+    func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,
+                          using block: (NSTextCheckingResult?, NSString.EnumerationOptions, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+}
+extension NSTextCheckingResult {
+    var ffDate: Date? { nil }
+}
+extension NSTextCheckingResult.CheckingType {
+    static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
+}
+final class FFMemoryPressureWatch {}
+@_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
+@_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
+@_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int
+func getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_getxattr(path, name, value, size, position, options) }
+func setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_setxattr(path, name, value, size, position, options) }
+func removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int { ff_removexattr(path, name, options) }
+extension URL {
+    public func setResourceValue(_ value: Any?, forKey key: String) throws {}
+    public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
+}
+extension FileManager {
+    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
+}
+SHIM
+    fi
+    "$SWIFT/swiftc" -emit-module -module-name "$dep" -swift-version 5 \
+      -I "$BUILD" -o "$BUILD/$dep.swiftmodule" "$TCDEP"/*.swift 2>/tmp/em_$$  || { echo "DEP BUILD FAIL: $dep"; head -5 /tmp/em_$$; }
+  fi
+done
+
+# 5. typecheck
+cd "$PROJ"
+FILES=("$TC"/*.swift)
+"$SWIFT/swiftc" -typecheck -parse-as-library -swift-version 5 \
+  -I "$BUILD" -module-name "$MOD" "${FILES[@]}" 2>&1 | tee /tmp/typecheck_$MOD.log | head -${N:-50}
+echo "=== $(grep -c 'error:' /tmp/typecheck_$MOD.log) errors, $(grep -c 'warning:' /tmp/typecheck_$MOD.log) warnings in $MOD ==="

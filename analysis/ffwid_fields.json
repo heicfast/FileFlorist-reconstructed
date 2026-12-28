@@ -1,0 +1,95 @@
+{
+ "FloristWidgets.ComingUpEntryView": {
+  "cases": [],
+  "fields": [
+   {
+    "mangled": "14FloristWidgets5EntryV",
+    "name": "entry",
+    "type": "FloristWidgets.Entry",
+    "var": false
+   },
+   {
+    "mangled": "<sym?>y<sym?>G",
+    "name": "_family",
+    "type": "$s<sym?>y<sym?>G",
+    "var": false
+   },
+   {
+    "mangled": "<sym?>y<sym?>G",
+    "name": "_scheme",
+    "type": "$s<sym?>y<sym?>G",
+    "var": false
+   }
+  ],
+  "kind": "struct",
+  "module": "FloristWidgets"
+ },
+ "FloristWidgets.ComingUpWidget": {
+  "cases": [],
+  "fields": [],
+  "kind": "struct",
+  "module": "FloristWidgets"
+ },
+ "FloristWidgets.Entry": {
+  "cases": [],
+  "fields": [
+   {
+    "mangled": "<sym?>",
+    "name": "date",
+    "type": "$s<sym?>",
+    "var": false
+   },
+   {
+    "mangled": "17FloristWidgetFace14WidgetSnapshotV",
+    "name": "snapshot",
+    "type": "FloristWidgetFace.WidgetSnapshot",
+    "var": false
+   }
+  ],
+  "kind": "struct",
+  "module": "FloristWidgets"
+ },
+ "FloristWidgets.FloristWidgets": {
+  "cases": [],
+  "fields": [],
+  "kind": "struct",
+  "module": "FloristWidgets"
+ },
+ "FloristWidgets.PondEntryView": {
+  "cases": [],
+  "fields": [
+   {
+    "mangled": "14FloristWidgets5EntryV",
+    "name": "entry",
+    "type": "FloristWidgets.Entry",
+    "var": false
+   },
+   {
+    "mangled": "<sym?>y<sym?>G",
+    "name": "_family",
+    "type": "$s<sym?>y<sym?>G",
+    "var": false
+   },
+   {
+    "mangled": "<sym?>y<sym?>G",
+    "name": "_scheme",
+    "type": "$s<sym?>y<sym?>G",
+    "var": false
+   }
+  ],
+  "kind": "struct",
+  "module": "FloristWidgets"
+ },
+ "FloristWidgets.PondWidget": {
+  "cases": [],
+  "fields": [],
+  "kind": "struct",
+  "module": "FloristWidgets"
+ },
+ "FloristWidgets.Provider": {
+  "cases": [],
+  "fields": [],
+  "kind": "struct",
+  "module": "FloristWidgets"
+ }
+}
