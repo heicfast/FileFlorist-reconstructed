@@ -39,8 +39,19 @@ struct FolderView: View {
         StudioCanvas()
         GeometryReader { _ in
             SakuraBranch(sway: swaying)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .ignoresSafeArea(.all, edges: .all)
+                // The branch draws on its NATIVE 540×132 const canvas (limbs/
+                // buds/blossoms are laid out in those coordinates), so the
+                // inner frame fixes the box to the canvas size and the outer
+                // flexible frame only positions that box — the mangle is
+                // _FrameLayout INNER, _FlexFrameLayout OUTER (ZStack symbol at
+                // 0x1001790c8: SakuraBranch.frame(_FrameLayout).frame(
+                // _FlexFrameLayout)). VLM ground truth from the original's
+                // stage-08: the branch occupies only the upper-right band
+                // (≈40% wide × ≈15% tall, entering from the right edge) as a
+                // thin 2-3px ink stroke — NOT stretched across the window
+                // (which rendered the giant chain-links in the rebuild).
+                .frame(width: 540, height: 132, alignment: .topTrailing)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             DriftingPetals()
         }
         TopBar(phase: 0, title: { name in

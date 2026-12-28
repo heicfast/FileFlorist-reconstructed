@@ -436,10 +436,16 @@ activate_app
 menu_click "Help" "Take the Tour"; sleep 3
 capture "12-tour-start"; dump_tree "12-tour-start"
 # Start card: buttons 1..3 = Not Now / Use My Folders / Make Practice Files,
-# and the prominent one carries .keyboardShortcut(.return) (buttons getter
+# and the prominent one carries the keyboard shortcut (buttons getter
 # 0x10030e76c — the DottedRing+Bloom-decorated button; the green run's stage
 # 19→20 proved Return advances the original AND creates the practice folder).
+# Session-24 evidence pack around the Return press: who is frontmost, and —
+# after the press — whether the practice folder materialized, so a failed
+# advance is diagnosable from the artifacts.
+log "frontmost before Return: $(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>/dev/null)"
 press 36 1; sleep 6
+log "practice folder after Return: $(ls "$HOME/File Florist Practice" 2>&1 | head -12 | tr '\n' ' ')"
+capture "13a-post-return"; dump_tree "13a-post-return"
 capture "13-tour-pond"; dump_tree "13-tour-pond"
 # Mid cards: buttons = End Lesson (1), Back (2), Skip (3) — the task line is
 # static text (an instruction, e.g. "Press Sort" refers to the main UI), so

@@ -33,114 +33,146 @@ struct MainView: View {
     @State private var dropping = false
 
     var body: some View {
+        split
+            .searchable(text: searchText,
+                        placement: .sidebar,
+                        prompt: "Find a file by what it is")
+            .navigationSplitViewVisibility(_model.welcomed ? .all : .detailOnly)
+            .modifier(Sheets(model: _model))
+            .task {
+                _ = await _model.searchableItems()
+            }
+            .dropDestination(for: URL.self) { urls, _ in
+                _model.draggingInside = .now
+                _model.receive(urls.filter(\.isFileURL))
+                return true
+            } isTargeted: { entering in
+                dropping = entering
+            }
+            .modifier(Overlays(model: _model, dropping: dropping))
+    }
+
+    /// The split view with its detail column — its own expression so the
+    /// checker never has to walk the whole window tree at once.
+    private var split: some View {
         NavigationSplitView {
             Sidebar()
                 .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 320)
         } detail: {
             detail
-            .toolbar {
-                chrome
-            }
-            // The window wears the page's name. Evidence: the driven run's
-            // AX dump — the window is titled "Downloads" on the folder page,
-            // and the pages carry .navigationTitle per the decoded modifier
-            // chains (title removed from the toolbar; .toolbar(removing: .title)
-            // not needed with the principal item customisation).
-            .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
-        }
-        .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
-                    placement: .sidebar,
-                    prompt: "Find a file by what it is")
-        // The welcome screens cover the window (VLM-verified: no sidebar is
-        // visible until the welcome flow finishes); the sidebar column stays
-        // collapsed while the welcome overlay is up.
-        .navigationSplitViewVisibility(_model.welcomed ? .all : .detailOnly)
-        .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
-            SplitSheet(offer: offer)
-        }
-        .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
-            ImportSheet(offer: offer)
-        }
-        .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
-            ProSheet(offer: offer)
-        }
-        .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
-            WhySheet(why: why)
-        }
-        .task {
-            _ = await _model.searchableItems()
-        }
-        .dropDestination(for: URL.self) { urls, _ in
-            _model.draggingInside = .now
-            _model.receive(urls.filter(\.isFileURL))
-            return true
-        } isTargeted: { entering in
-            dropping = entering
-        }
-        // Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
-        // an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
-        // content wrapped .transition(.opacity).zIndex(20):
-        //   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
-        .overlay {
-            if !_model.welcomed {
-                WelcomeView()
-                    .padding(24)
-                    .transition(.opacity)
-                    .zIndex(20)
-            }
-        }
-        // The lesson, over the main window once it's welcomed. Evidence:
-        // MainView's overlay tree (session 11 decode of the body mangle) has
-        // the TourOverlay branch alongside the welcome/viewer branches; the
-        // AX tree at the main window shows the lesson card OVER the split
-        // view (stage-08 elements dump).
-        .overlay {
-            if _model.welcomed, _model.tour != nil {
-                TourOverlay()
-                    .transition(.opacity)
-                    .zIndex(15)
-            }
-        }
-        // Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
-        // on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
-        // .transition(.opacity).zIndex(10).
-        .overlay {
-            if let previewing = _model.previewing {
-                ViewerOverlay(shown: previewing)
-                    .transition(.opacity)
-                    .zIndex(10)
-            }
-        }
-        // Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
-        // commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
-        // (Color.ignoresSafeArea.onTapGesture) and the padded bar:
-        //   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
-        //     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
-        .overlay {
-            if _model.commandBarShown {
-                ZStack {
-                    Color.clear
-                        .ignoresSafeArea()
-                        .onTapGesture {
-                            _model.commandBarShown = false
-                        }
-                    CommandBar()
-                        .padding(.vertical, 8)
-                        .transition(.opacity)
+                .toolbar {
+                    chrome
                 }
-                .transition(.opacity)
-            }
+                // The window wears the page's name. Evidence: the driven run's
+                // AX dump — the window is titled "Downloads" on the folder page,
+                // and the pages carry .navigationTitle per the decoded modifier
+                // chains (title removed from the toolbar; .toolbar(removing: .title)
+                // not needed with the principal item customisation).
+                .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
         }
-        // Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
-        // overlay gated on `dropping` (@State from isTargeted), wrapped
-        // .transition(.scale(0.9?, .center).combined(.opacity)) with
-        // .allowsHitTesting(false) — ZStack{ (border rect padded 10,
-        // shadow{overlay{…pill…}}) } per the fU23_ mangling.
-        .overlay {
-            if dropping {
-                DropHint()
+    }
+
+    private var searchText: Binding<String> {
+        Binding(get: { _model.searchText }, set: { _model.searchText = $0 })
+    }
+}
+
+/// The four sheets the window can present, as a ViewModifier so the body's
+/// modifier chain stays shallow (the checker's expression depth was timing
+/// out on CI run 52225345049).
+private struct Sheets: ViewModifier {
+    let model: AppModel
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: Binding(get: { model.splitOffer }, set: { model.splitOffer = $0 })) { offer in
+                SplitSheet(offer: offer)
             }
-        }
+            .sheet(item: Binding(get: { model.importOffer2 }, set: { model.importOffer2 = $0 })) { offer in
+                ImportSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { model.proOffer }, set: { model.proOffer = $0 })) { offer in
+                ProSheet(offer: offer)
+            }
+            .sheet(item: Binding(get: { model.explaining }, set: { model.explaining = $0 })) { why in
+                WhySheet(why: why)
+            }
+    }
+}
+
+/// The five overlays — welcome, lesson, viewer, command bar, drag hint —
+/// each its own conditional, composed through a modifier to keep the main
+/// body one short chain.
+private struct Overlays: ViewModifier {
+    let model: AppModel
+    let dropping: Bool
+
+    func body(content: Content) -> some View {
+        content
+            // Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
+            // an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
+            // content wrapped .transition(.opacity).zIndex(20):
+            //   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
+            .overlay {
+                if !model.welcomed {
+                    WelcomeView()
+                        .padding(24)
+                        .transition(.opacity)
+                        .zIndex(20)
+                }
+            }
+            // The lesson, over the main window once it's welcomed. Evidence:
+            // MainView's overlay tree (session 11 decode of the body mangle) has
+            // the TourOverlay branch alongside the welcome/viewer branches; the
+            // AX tree at the main window shows the lesson card OVER the split
+            // view (stage-08 elements dump).
+            .overlay {
+                if model.welcomed, model.tour != nil {
+                    TourOverlay()
+                        .transition(.opacity)
+                        .zIndex(15)
+                }
+            }
+            // Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
+            // on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
+            // .transition(.opacity).zIndex(10).
+            .overlay {
+                if let previewing = model.previewing {
+                    ViewerOverlay(shown: previewing)
+                        .transition(.opacity)
+                        .zIndex(10)
+                }
+            }
+            // Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
+            // commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
+            // (Color.ignoresSafeArea.onTapGesture) and the padded bar:
+            //   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
+            //     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
+            .overlay {
+                if model.commandBarShown {
+                    ZStack {
+                        Color.clear
+                            .ignoresSafeArea()
+                            .onTapGesture {
+                                model.commandBarShown = false
+                            }
+                        CommandBar()
+                            .padding(.vertical, 8)
+                            .transition(.opacity)
+                    }
+                    .transition(.opacity)
+                }
+            }
+            // Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
+            // overlay gated on `dropping` (@State from isTargeted), wrapped
+            // .transition(.scale(0.9?, .center).combined(.opacity)) with
+            // .allowsHitTesting(false) — ZStack{ (border rect padded 10,
+            // shadow{overlay{…pill…}}) } per the fU23_ mangling.
+            .overlay {
+                if dropping {
+                    DropHint()
+                }
+            }
     }
 }
 

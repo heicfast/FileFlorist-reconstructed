@@ -134,7 +134,6 @@ final class BranchView: NSView {
     /// 0x18) and normalizes each point by the 540×132 canvas before
     /// stroking; buds/petals come from the const quadruples/triples.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        let scale = min(size.width, size.height)
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
             for unit in limb.points {
@@ -142,19 +141,23 @@ final class BranchView: NSView {
                                       y: unit.y / SakuraBranch.canvas.height * size.height))
             }
             let smoothed = SakuraBranch.smooth(points)
+            // VLM ground truth from the original's stage-08: the stem is a
+            // 2-3px ink stroke, the twigs 1-2px — so the taper is the limb
+            // length times a plain constant (no min-dimension scale): limb 1
+            // (length 10) tapers 3.0 → 0.8px, limb 2 (3.4) 1.0 → 0.27px.
             let path = SakuraBranch.stroke(through: smoothed,
-                                           from: CGFloat(limb.length) * scale * 0.030,
-                                           to: CGFloat(limb.length) * scale * 0.008)
+                                           from: CGFloat(limb.length) * 0.30,
+                                           to: CGFloat(limb.length) * 0.08)
             context.stroke(path,
                            with: .color(dark ? Studio.petalBase : Color(light: 0x977441, dark: 0x8F6B3B)),
-                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 0.02, 0.5), lineCap: .round))
+                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width), 0.5), lineCap: .round))
         }
         for bud in SakuraBranch.buds {
             let point = CGPoint(x: bud.point.x / SakuraBranch.canvas.width * size.width,
                                  y: bud.point.y / SakuraBranch.canvas.height * size.height)
             context.translateBy(x: point.x, y: point.y)
             if season == .spring {
-                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 0.024,
+                SakuraBranch.drawBlossom(radius: CGFloat(bud.size),
                                          turn: bud.turn,
                                          in: &context,
                                          dark: dark)
