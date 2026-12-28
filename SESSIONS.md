@@ -1901,3 +1901,74 @@ Task-spawning shape (ffmain 6166-6167).
 **GREEN: run 52271160249 on ea9ac20 — success.** First fully green run
 since 52178267407: build (6 targets) + release + app bundle + DMG + licence
 simulation + drive harness + artifact uploads all pass.
+
+## Session 29 (Z.ai, 2026-12-28) — the page-walking fix, the Island panel, ScreenTop decoded
+
+**Setup:** fresh sandbox; repo re-cloned; toolchain rebuilt (swiftlang 6.0.3
+debs → /tmp/tc, ncurses at /tmp/lib); the original DMG re-extracted to
+/tmp/appbundle; the latest GREEN run's (52271160249) artifacts pulled and
+audited.
+
+**The headline bug (disassembly + fieldmd):** the tour never changed the
+page the app was showing. FF_FIELDS: the original AppModel has exactly ONE
+selection property — `_selection: SidebarItem` — while our reconstruction
+carried a phantom twin, `var sidebar` (+ `selection`), and every view read
+`sidebar` while startPractice/moveTour wrote `selection`. The driven runs'
+AX dumps prove the flow the original walks: at the pond stop the window
+title flips to "File Florist Practice" (the practice folder page selected),
+and a SECOND untitled window shows "Sorted 10 files / Residential Lease
+Agreement 2026-03-01 → Documents / scan0001" (the notch island). Sidebar
+renamed to selection everywhere (18 sites); the AppModel now has only the
+fieldmd type.
+
+**lesson(for:) — full filter decode (0x100318b28):** the intelligence stop
+appends only when BOTH checks pass: settings.useAppleIntelligence (model+0x39
+byte, defaults TRUE per the vpfi initializer at 0x10035db94: `mov w0,#1`) AND
+aiStatus ∈ {notEnabled=1, preparing=3} (the `orr w8,w20,#2; cmp w8,#3` trick
+at 0x10030ca0; Status case order from fieldmd). On the macos-26 runner (AI
+notSupported=2) the step drops → ten stops → "LESSON · 1 OF 10" matches the
+original's AX ground truth. (The parallel session derived the identical fix
+independently — merged cleanly.)
+
+**The Island panel (preparePanel 0x1001ac2c4, fully disassembled):** a
+borderless NSPanel 736×224 (0x4087…/0x406C… movk pairs), styleMask 0x80,
+buffered, no shadow, ignoresMouseEvents true (the island only takes events
+when open), isReleasedWhenClosed false, level 26, collectionBehavior 0x151
+(canJoinAllSpaces|fullScreenAuxiliary|ignoresCycle), sharingType none,
+vibrantDark appearance, contentView = NSHostingView(rootView:
+IslandView(island:)) — stored via the private `panel` setter (0x1001ac9c0).
+show/showNote/showSample now enqueue and presentNext (0x1001a8dbc) walks the
+queue: the 0.2/0.14 doubles resolved via GOT stubs are
+Animation.easeOut(0.2) (GOT 0x1005f9a88) / Animation.easeIn(0.14) (GOT
+0x1005f8fd8) — the notch-fold halves, NOT sleeps; Island.speak/widen/narrow
+statics kept as the symbol list shows them.
+
+**ScreenTop.measure (0x100585588) decoded into TidyCore:** none/notch/capsule
+(fieldmd Kind order); plain screens and nil insets → .none width 150 (NOT
+140 — the 0x4062C00000000000 pair = 150.0); the notch itself when
+screenWidth−left−right ≥ 3×safeTop (width = the measured span); a camera
+capsule otherwise: scale = clamp(safeTop/40, 0.8, 1.25), width =
+min(span+30, round(108×scale)), height = round(33×scale), top = 6.5×scale.
+The old ScreenKind grab-bag case list was fiction — dropped. Tidy/
+ScreenTop.swift DELETED (FF_FILE_MAP: ScreenTop is TidyCore-only; the
+Tidy-local phantom was shadowing the real type).
+
+**String forensics:** "eleven messy files" exists ONLY in Localizable.strings
+tables (all four languages) — NOT in the binary's __cstring at all. The
+tour's start text at 0x6ce88c reads "ten messy files" — the .strings "eleven"
+is an orphaned translation key; our tour text is the binary's, correct.
+
+**State:** commits 7116b22 (selection/lesson) → 5bf0f66 (Island+ScreenTop) →
+36a6872 (animations) → merge with the parallel session-28 batch
+(KoiMark full decode, MixedTitle font parenthesization, Seigaiha tile,
+toolbar glass pill, Sparkle code-signature parity) — all pushed. Two CI
+dispatches queued on the merged tree (macos-26 pool still slow). Local:
+Tidy 0 errors/21 warnings (Linux-stub artifacts), TidyCore 0/0.
+
+**Next:** (1) the queued runs' stage stills will re-verify the pond-stop
+page ("File Florist Practice" title + 2 OF 10) and the island's untitled
+second window; (2) the sidebar History/File Map clicks still fail in the
+DRIVER (both apps — the AX rows exist but the click helper targets the
+wrong process name); (3) HistoryView/BrowserView/FileMapView page bodies
+(the stage-10/11 stills are the main window unchanged); (4) the pond's
+koi/tiles visual check against stage-13's original.
