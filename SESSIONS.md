@@ -1703,3 +1703,74 @@ keeping the disassembly-decoded side; Tidy 0 errors after each merge.
 3. Continue the 50-target list (PROGRESS.md): GeneralPane/UpdatesToggle bodies,
    Island const arrays, FileView/PhotoView real bodies, Viewer.swift stubs now
    largely done by the parallel session.
+
+## Session 24 (2026-12-28, this session) — the VLM-diff harvest + the veil + the pond
+
+**Setup:** fresh sandbox; repo re-cloned (248 commits, HEAD 3cc4bda); the last
+GREEN run's artifacts pulled (52178267407 on 9a45289 — licence-sim drive with
+23 stage pairs + AX dumps + videos); original re-extracted to /tmp/appbundle;
+Swift 6.4.4 toolchain reinstalled (/tmp/toolchain + libncurses at /tmp/lib);
+typecheck.sh LD_LIBRARY_PATH extended to /tmp/lib.
+
+**The VLM-diff harvest (z-ai vision on 9 key stages + 8 zoomed crops):**
+- **THE VEIL REVELATION:** the ORIGINAL at stage-08 (tour start card) dims the
+  ENTIRE window — sidebar measured 196,193,191 = the un-dimmed 240,237,234
+  × 0.82 (the 0.18 veil covers sidebar AND content; the toolbar escapes it).
+  Our rebuilt never dimmed: `AppModel.state(for:)` returns a non-optional
+  FolderState, so the overlay's `folderState == nil` could never fire and the
+  start card ALWAYS rendered as the bottom-420 card. FIX: the overlay reads
+  `_model.states[practiceFolder]` (the dictionary subscript). This also
+  explains the earlier "sidebar gray vs white" reading — the gray was the veil.
+- **The toolbar, pixel-verified (y40-75 glyph scan):** the ORIGINAL's row =
+  [sidebar-toggle 211-229][gear 263-279 + refresh 299-312 in ONE glass pill]
+  — both at the LEADING edge, NO window-title text in the toolbar (the brand
+  lockup lives in the page content). Ours: title text at 265-341 + lone gear
+  at x≈990 (trailing). FIX: ToolbarSpacer moved AFTER the gear item;
+  .toolbar(removing: .title) already in HEAD.
+- **The lesson card:** title = large SERIF left-aligned (HiraMinProN-W6,
+  18pt / 22pt finish — the parallel session's csel decode); Make Practice
+  Files single-line (fixedSize); the badge icon is the koi.
+- **The sidebar foot (VLM zoom x2):** Add Folder leading-aligned; Auto-sort
+  row in the full-width rounded tan card (#C2BBB5 sampled by the parallel
+  session); naming row = plain flower glyph + gray text. The symbol decoded
+  by the parallel session = the SHARED cstring 'apple.intelligence'
+  (0x1006c7210 — the SF Symbol that reads as a flower-gear), tint conditional
+  on aiStatus == .ready.
+- **MixedTitle = ONE AXStaticText** (AX ground truth) — Text concatenation.
+- **The AI row text** corrected to the binary string ('Reads each file and
+  names it, on this Mac only…').
+- **The branch:** the parallel session's canvas re-read (560×130) + ink
+  color + taper 0.30→0.12 (const pool 0x3FD3…/0x3FBE…) replaces my first
+  pass; my old width formula (min-view × 0.03) had painted 15pt loops.
+- **THE POND (the big missing visual):** the stage-13/23 VLM zooms showed
+  the original's folder page carries the pond — drawn water, caustic
+  shimmer, the big yamabuki koi (the "otter/capybara" reading), files as
+  tilted floating tiles. Ours had `FileSphere { VStack{} }` — an empty stub.
+  BUILT: FileSphere as a real NSViewRepresentable over PondView (NSView with
+  world/water/shimmer/tiles CALayers, koi frame layers, per-file PondTiles
+  with QLThumbnailGenerator — QLThumbnail confirmed in the binary);
+  PondWater view = the water + caustics backdrop; FolderView.cards = the
+  pond per the decoded _symbolic tree (ZStack{PondWater, FileSphere.padded}
+  + TourMark + watermark row); FolderState.sphere feeds the floating files.
+- Lesson counter verified: lesson() = 10 stops on the runner (intelligence
+  filtered) → "LESSON · 1 OF 10" ✓ (the run's "TOUR · 1 OF 11" was the old
+  code).
+
+**Commits:** 3e9b989 (batch 1: veil + serif title + single-line button +
+MixedTitle + AI text + foot + branch + pond) + 1d02fce (merge with the
+parallel session's same-window fixes — theirs won on branch decode,
+apple.intelligence symbol, Text concat, title csel) + af25595 (toolbar
+restructure). Typecheck: Tidy 0 hard errors, TidyCore 0/0.
+
+**Next-session checklist:**
+1. Check CI on af25595 (queued at session end — macos-26 pool congested;
+   three runs cancelled around it). Pull the artifacts and re-VLM the key
+   stages: 08 (toolbar pill + veil + pond start), 13-19 (pond + lesson 2),
+   23 (undimmed state).
+2. The pond's polish: koi drift timing, tile layout vs the original's
+   golden-angle scatter, the lotus/lily-pad dressing.
+3. The KoiMark's koi glyph reads as a scribble at 14px — refine PondArt.koi.
+4. The menu-bar icon (malformed petal per VLM) — PageBloom.menuBar path.
+5. The notification banner z-order + the Downloads ⚠ alert badge.
+6. The remaining stage-06/07 welcome details (GOOD TO KNOW card, dots,
+   hand/wand icons on the sorting page).
