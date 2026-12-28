@@ -313,7 +313,11 @@ struct TourOverlay: View {
     /// click is needed (the Skip/Next button only ever moves by one).
     private func finish(_ stop: TourStop, after seconds: Double) async {
         guard _model.tour == stop else { return }
+<<<<<<< HEAD
         withAnimation(.snappy(duration: 0.15)) { __done = stop }
+=======
+        withAnimation(Studio.snap) { __done = stop }
+>>>>>>> origin/main
         try? await Task.sleep(for: .seconds(seconds))
         guard !Task.isCancelled, _model.tour == stop else { return }
         _model.moveTour(by: 1)

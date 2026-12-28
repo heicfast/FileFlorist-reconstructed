@@ -94,26 +94,28 @@ struct WelcomeView: View {
                 MixedTitle(before: "Your files, ", accent: "arranged", after: "", size: 30,
                            localizesAccent: true, translated: true)
             }
-            StudioCard(radius: 14, highlighted: false) {
-                VStack(alignment: .leading, spacing: 14) {
-                    point("doc.text.magnifyingglass",
-                          "It reads what's inside",
-                          "The words in a PDF, what a photo shows, what's said in a recording.",
-                          small: false)
-                    point("character.cursor.ibeam",
-                          "It names and sorts",
-                          "“IMG_4410.HEIC” becomes “Birthday dinner 2026-03-14”, filed with the rest of that day.",
-                          small: false)
-                    point("lock",
-                          "It all happens on this Mac",
-                          "Nothing is uploaded, ever. Every change can be undone, file by file.",
-                          small: false)
-                    point("sparkle",
-                          "It tells you softly",
-                          "A drop of sound when a sort is done, and a gold glow at the notch for anything sorted while you were away.",
-                          small: false)
-                }
+            // The original applies StudioCard as a modifier after the
+            // content's own padding (session 32): padding → frame → card.
+            VStack(alignment: .leading, spacing: 14) {
+                point("doc.text.magnifyingglass",
+                      "It reads what's inside",
+                      "The words in a PDF, what a photo shows, what's said in a recording.",
+                      small: false)
+                point("character.cursor.ibeam",
+                      "It names and sorts",
+                      "“IMG_4410.HEIC” becomes “Birthday dinner 2026-03-14”, filed with the rest of that day.",
+                      small: false)
+                point("lock",
+                      "It all happens on this Mac",
+                      "Nothing is uploaded, ever. Every change can be undone, file by file.",
+                      small: false)
+                point("sparkle",
+                      "It tells you softly",
+                      "A drop of sound when a sort is done, and a gold glow at the notch for anything sorted while you were away.",
+                      small: false)
             }
+                .padding(18)   // hello: studioCard{ padding(18){ VStack{ point ×4 } } }
+                .studioCard(radius: 16)
             if locked {
                 licenceCard
             }
@@ -124,28 +126,30 @@ struct WelcomeView: View {
     /// tuple). Ground truth: CapsLabel, the key field with its Unlock button,
     /// then the receipt footnote with the Buy link.
     private var licenceCard: some View {
-        StudioCard(radius: 14, highlighted: false) {
-            VStack(alignment: .leading, spacing: 8) {
-                CapsLabel(text: "Your licence key", color: Studio.muted)
-                LicenceField()
-                HStack(spacing: 0) {
-                    Text("It's in your receipt email. Not bought yet? ")
-                    Button("Buy File Florist") {
-                        NSWorkspace.shared.open(URL(string: "https://fileflorist.com/#pricing")!)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Studio.accentText)
-                    Text("(all sales are final, so try the demo first).")
+        // The original applies StudioCard as a modifier after the
+        // content's own padding (session 32): padding → frame → card.
+        VStack(alignment: .leading, spacing: 8) {
+            CapsLabel(text: "Your licence key", color: Studio.muted)
+            LicenceField()
+            HStack(spacing: 0) {
+                Text("It's in your receipt email. Not bought yet? ")
+                Button("Buy File Florist") {
+                    NSWorkspace.shared.open(URL(string: "https://fileflorist.com/#pricing")!)
                 }
-                .font(.system(size: 11.5 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
-                .fixedSize(horizontal: false, vertical: true)
+                .buttonStyle(.plain)
+                .foregroundStyle(Studio.accentText)
+                Text("(all sales are final, so try the demo first).")
             }
-            // The licence card fills the welcome column like the features
-            // card above it (the driven run measures the original's card at
-            // x203-820 = 617px wide vs our old 520-capped 553px).
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .font(.system(size: 11.5 * Studio.textScale))
+            .foregroundStyle(Studio.muted)
+            .fixedSize(horizontal: false, vertical: true)
         }
+        // The licence card fills the welcome column like the features
+        // card above it (the driven run measures the original's card at
+        // x203-820 = 617px wide vs our old 520-capped 553px).
+        .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .studioCard(radius: 16)
     }
 
     /// One feature row of the hello card.
@@ -229,18 +233,20 @@ struct WelcomeView: View {
             // page.
             VStack(alignment: .leading, spacing: 14) {
                 CapsLabel(text: "Good to know", color: Studio.muted)
-                StudioCard(radius: 14, highlighted: false) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        point("graduationcap.fill",
-                              "A one-minute lesson comes next",
-                              "With practice files, so nothing of yours is touched: open a card, sort, undo, search. Skip it any time.",
-                              small: true)
-                        point("questionmark.bubble",
-                              "Ask why",
-                              "Right-click any sorted file, here or in Finder, for “Why This Name?”: what File Florist read, and how it chose.",
-                              small: true)
-                    }
+                // The original applies StudioCard as a modifier after the
+                // content's own padding (session 32): padding → frame → card.
+                VStack(alignment: .leading, spacing: 14) {
+                    point("graduationcap.fill",
+                          "A one-minute lesson comes next",
+                          "With practice files, so nothing of yours is touched: open a card, sort, undo, search. Skip it any time.",
+                          small: true)
+                    point("questionmark.bubble",
+                          "Ask why",
+                          "Right-click any sorted file, here or in Finder, for “Why This Name?”: what File Florist read, and how it chose.",
+                          small: true)
                 }
+                    .padding(16)
+                    .studioCard(radius: 16)
                 .frame(maxWidth: 620, alignment: .leading)
             }
         }

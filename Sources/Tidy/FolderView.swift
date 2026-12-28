@@ -814,8 +814,14 @@ struct TopBar: View {
     ///   failed  → "Can’t open …" (small-string 0x10011b24c)
     /// with MixedTitle.around(name, size: 34) — 0x4041000000000000 = 34.0 in
     /// every phase branch.
+<<<<<<< HEAD
     /// The phase's sentence, with the folder name interpolated.
     private func phaseText(_ name: String) -> String {
+=======
+    /// The phase's sentence (the switch lives outside the ViewBuilder: a
+    /// switch whose branches only assign is read as a view-producing switch).
+    private func titleText(_ name: String) -> String {
+>>>>>>> origin/main
         switch phase {
         case .ready: return String(format: "Your %@ folder, ready to sort", name)
         case .reading: return String(format: "Reading your %@ folder", name)
@@ -826,6 +832,7 @@ struct TopBar: View {
         }
     }
 
+<<<<<<< HEAD
     func title(_ name: String) -> some View {
         let text = phaseText(name)
         let split = text.split(separator: name, maxSplits: 1, omittingEmptySubsequences: false)
@@ -839,6 +846,20 @@ struct TopBar: View {
                     .font(.custom("HiraMinProN-W6", fixedSize: 34 * Studio.textScale))
                     .foregroundStyle(Studio.ink)
             }
+=======
+    @ViewBuilder
+    func title(_ name: String) -> some View {
+        let text = titleText(name)
+        let split = text.split(separator: name, maxSplits: 1, omittingEmptySubsequences: false)
+        if split.count > 1 {
+            MixedTitle(before: String(split[0]), accent: name,
+                       after: String(split[1]), size: 34,
+                       localizesAccent: true, translated: false)
+        } else {
+            Text(text)
+                .font(.custom("HiraMinProN-W6", fixedSize: 34))
+                .foregroundStyle(Studio.ink)
+>>>>>>> origin/main
         }
     }
 

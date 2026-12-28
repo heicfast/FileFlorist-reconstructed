@@ -322,19 +322,44 @@ struct DottedRing: View {
 }
 
 /// A card on the canvas.
-struct StudioCard<Content: View>: View {
+/// The paper card chrome — a ViewModifier in the original (fieldmd: radius:
+/// CGFloat, highlighted: Bool; witness `Tidy.StudioCard : SwiftUI.ViewModifier`
+/// at 0x1002e1da8), applied by call sites as
+/// `content.padding(…).frame(…).modifier(StudioCard(radius:highlighted:))`.
+/// Body 0x1002d8698, decoded: background(alignment: .center) {
+/// RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Studio.card)
+///   .shadow(color: Studio.shadow, radius: highlighted ? 16 : 9, x: 0,
+///           y: highlighted ? 6 : 3) } (fmov pairs 3/6 and 9/16 at
+/// 0x1002d87d4-e4) then overlay(alignment: .center) { RoundedRectangle(…)
+///   .strokeBorder(highlighted ? Studio.accent.opacity(0.55) : Studio.cardBorder,
+///                  lineWidth: highlighted ? 1.5 : 1) } (0.55 at 0x1002d890c-18,
+/// 1.5/1 at 0x1002d8920/48).
+struct StudioCard: ViewModifier {
     let radius: CGFloat
     let highlighted: Bool
-    @ViewBuilder let content: Content
 
-    var body: some View {
+    func body(content: Content) -> some View {
         content
-            .padding(18)
-            .background(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Studio.card))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(highlighted ? Studio.accent.opacity(0.8) : Studio.cardBorder,
-                              style: StrokeStyle(lineWidth: 1)))
+            .background(alignment: .center) {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(Studio.card)
+                    .shadow(color: Studio.shadow, radius: highlighted ? 16 : 9, x: 0, y: highlighted ? 6 : 3)
+            }
+            .overlay(alignment: .center) {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(highlighted ? Studio.accent.opacity(0.55) : Studio.cardBorder,
+                                  lineWidth: highlighted ? 1.5 : 1)
+            }
+    }
+}
+
+extension View {
+    /// The usual unhighlighted card. Radii decoded per site: 16 for the dash
+    /// cards, the Welcome licence card, the Insights/Spending empty states,
+    /// BatchCard, FolderCard, AnswerCard, SplitSheet; 14 for PermissionRow;
+    /// 22 for GroupPanel.
+    func studioCard(radius: CGFloat = 16, highlighted: Bool = false) -> some View {
+        modifier(StudioCard(radius: radius, highlighted: highlighted))
     }
 }
 
@@ -690,23 +715,17 @@ struct GlyphReveal: View {
 // ---------------------------------------------------------------------------
 
 extension View {
-    /// A card on the canvas: paper fill, hairline rim, highlight when chosen.
-    func studioCard(radius: CGFloat, highlighted: Bool) -> some View {
-        padding(18)
-            .background(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Studio.card))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(highlighted ? Studio.accent.opacity(0.8) : Studio.cardBorder,
-                              style: StrokeStyle(lineWidth: 1)))
-    }
+    // studioCard(radius:highlighted:) lives above next to the StudioCard
+    // modifier (session 32): it adds NO padding — every original call site
+    // pads first (padding → frame → StudioCard in the mangles).
 
     /// A softer card for dashboards: less padding, no highlight, flat rim.
+    /// (extension in SwiftUI):View.dashCard(padding:) 0x1001efd08 — the
+    /// padding is the parameter, then StudioCard(radius: 16, highlighted:
+    /// false) (the 16.0 at 0x1001efd08/0x1001f08f0).
     func dashCard(padding: CGFloat) -> some View {
         self.padding(padding)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Studio.card))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+            .studioCard(radius: 16)
     }
 }
 
