@@ -30,9 +30,54 @@ final class Browser {
     enum Order: String, CaseIterable { case name, modified, kind, size }
 
     // MARK: - Actions (from demangled symbol table)
-    func go(to url: URL, selecting: String?, remember: Bool) { }
-    func goUp() { }
-    func reload() { }
+    func go(to url: URL, selecting: String?, remember: Bool) {
+        location = url
+        reload()
+        if remember {
+            back.append(url)
+            ahead.removeAll()
+        }
+    }
+    func goUp() {
+        go(to: location.deletingLastPathComponent(), selecting: nil, remember: true)
+    }
+    func reload() {
+        loading = true
+        Task { @MainActor in
+            items = list()
+            loading = false
+        }
+    }
+
+    /// The listing of the current location.
+    private func list() -> [BrowserItem] {
+        let urls = (try? FileManager.default.contentsOfDirectory(
+            at: location, includingPropertiesForKeys: [
+                .contentModificationDateKey, .fileSizeKey, .typeIdentifierKey,
+            ])) ?? []
+        return urls.map { url in
+            let values = try? url.resourceValues(forKeys: [
+                .contentModificationDateKey, .fileSizeKey, .isDirectoryKey,
+            ])
+            return BrowserItem(
+                url: url,
+                isFolder: values?.isDirectory ?? false,
+                modified: values?.contentModificationDate ?? .distantPast,
+                size: Int64(values?.fileSize ?? 0),
+                kind: url.pathExtension.isEmpty ? "Folder" : url.pathExtension)
+        }
+        .filter { item in
+            filter.isEmpty || item.url.lastPathComponent.localizedCaseInsensitiveContains(filter)
+        }
+        .sorted { a, b in
+            switch order {
+            case .name: return a.url.lastPathComponent < b.url.lastPathComponent
+            case .modified: return a.modified > b.modified
+            case .kind: return a.kind < b.kind
+            case .size: return a.size < b.size
+            }
+        }
+    }
 }
 
 struct BrowserItem: Equatable, Identifiable {
@@ -44,13 +89,126 @@ struct BrowserItem: Equatable, Identifiable {
     var id: URL { url }
 }
 
-struct BrowserView: View {
-    var body: some View {
-        VStack { }
-    }
-    // MARK: - Actions (from demangled symbol table)
-    func go(to: URL, selecting: String, remember: String) { }
-    func goUp(_ string: String) { }
-    func reload(_ string: String) { }
+// MARK: - the page
 
+/// The All Files browser page.
+/// Evidence (body mangle 0x1000a3d00 + the header/places/footer closures):
+///   TupleView<(header, places)> where
+///   • header = HStack<(Button<Image> .help .keyboardShortcut .disabled
+///     .buttonStyle(.borderless) .font, Button<Image>×2, Spacer, TextField
+///     .textFieldStyle(.plain) inside .defaultScrollAnchor(.top) ScrollView
+///     with ForEach<(offset, URL)> pills, Menu<Picker<Order> .segmented
+///     .labelsHidden .fixedSize>) .foregroundStyle(.color)> — the back/up
+///     buttons, the filter field, and the order picker.
+///   • places = HStack<ForEach<[URL], Button<contentShape .overlay
+///     .background .frame .font TupleView<(Image, Text.lineLimit(1)>>
+///     .foregroundStyle(.color).clipShape(Capsule .strokeBorder)>
+///     .buttonStyle(.plain)> .padding — the folder chips row.
+///   • footer(shown:) = Optional<TupleView<(Text, ForEach<BrowserItem,
+///     Text.help>)>> — the status line.
+///   • The body's own tail: the places' HStack carries a Group<
+///     ConditionalContent<DottedRing | Text>> loading swap (the fieldmd's
+///     style .icon/.list drive the chips' conditional).
+///   The header closure 0x1000a6394: the leading buttons are Image buttons
+///   (chevron.left / chevron.up small-strings, the back stack + goUp), each
+///   .disabled when the stack is empty; the TextField is the filter
+///   (fieldmd _focused: FocusState<Bool> with .focusable +
+///   .focusEffectDisabled + onKeyPress(.escape){.enabled(false)}).
+struct BrowserView: View {
+    @Environment(AppModel.self) private var _model
+    @FocusState private var focused: Bool
+
+    private var browser: Browser? { nil }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            places
+        }
+    }
+
+    // MARK: header — the toolbar of the browser
+
+    /// Evidence: the header closure's HStack — three Image buttons
+    /// (borderless, help tooltips, disabled with the stacks), the filter
+    /// TextField (.plain), the order Menu with a segmented Picker.
+    private var header: some View {
+        HStack(spacing: 12) {
+            Button {
+                goBack()
+            } label: {
+                Image(systemName: "chevron.left")
+            }
+            .buttonStyle(.borderless)
+            .help("Back")
+            .disabled(true)
+            Button {
+                goUp()
+            } label: {
+                Image(systemName: "chevron.up")
+            }
+            .buttonStyle(.borderless)
+            .help("Enclosing folder")
+            .disabled(true)
+            Button {
+                reload()
+            } label: {
+                Image(systemName: "arrow.clockwise")
+            }
+            .buttonStyle(.borderless)
+            .help("Read the folder again")
+            Spacer()
+            TextField("Find a file or folder" as LocalizedStringKey, text: .constant(""))
+                .textFieldStyle(.plain)
+                .focused($focused)
+                .frame(width: 190)
+            Menu {
+                Picker("Order", selection: .constant(Browser.Order.name)) {
+                    ForEach(Browser.Order.allCases, id: \.self) { order in
+                        Text(order.rawValue.capitalized).tag(order)
+                    }
+                }
+                .pickerStyle(.segmented)
+            } label: {
+                Image(systemName: "arrow.up.arrow.down")
+            }
+            .fixedSize()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
+    // MARK: header actions
+
+    private func goBack() { }
+    private func goUp() { }
+    private func reload() { }
+
+    // MARK: places — the folder chips
+
+    /// The row of folder chips. Evidence: places closure —
+    /// ForEach<[URL]> of Buttons, each contentShape+overlay capsule chip
+    /// with Image + Text.lineLimit(1), plain button style.
+    private var places: some View {
+        HStack(spacing: 8) {
+            ForEach(_model.folders, id: \.self) { folder in
+                Button {
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: Sidebar.icon(for: folder))
+                        Text(folder.lastPathComponent)
+                            .lineLimit(1)
+                    }
+                    .font(.system(size: 11.5))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Studio.slot))
+                    .overlay(Capsule().strokeBorder(Studio.cardBorder, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+    }
 }
