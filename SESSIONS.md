@@ -1528,3 +1528,46 @@ disassembler with symbol annotation).
    the practice folder page selected + window retitled; the AX "2 window(s)"
    with an empty-title window is the OPENED MenuBarExtra panel — now that
    MenuBarPond is a real panel, the parity target is reachable).
+
+### Session 24 (continued, Z.ai) — branch/TopBar/Notice byte-decode + CRITICAL AppModel restore
+**Starting point:** merged 3cc4bda + 2a0f909; VLM-diff lists captured from run 52178267407's stage stills
+(01 welcome / 08 main / 13 pond / 23 ended + header zoom). Built the disassembly loop for this sandbox:
+`pip install capstone lief`, `scripts/build_demangle_map.py` (pairs ffmain_symbols.txt ↔
+ffmain_demangled.txt → analysis/mangled2demangled.json, 41,782 entries), `scripts/ffdis.py <addr>`
+(capstone disasm with bl-target demangling). Swift 6.0.3 toolchain at /tmp/toolchain (libtinfo→
+libncurses.so.6 symlink in /tmp/libs), typecheck via `SWIFTBIN=/tmp/toolchain/usr/bin`.
+
+**1. CRITICAL restore:** parallel commit c1b1041 zeroed Sources/Tidy/AppModel.swift (748→0 lines).
+Restored from 3cc4bda in f417b77; remote 98c475a restored its own 772-line version (with MenuBarPond
+showWindow etc.) which won the merge at bcb4fb2. AppKit stub gained setActivationPolicy.
+
+**2. SakuraBranch aspect frame (the giant-clothespin bug)** — closure #1 (GeometryProxy) 0x1001145b4
+fully disassembled: `width = min(proxy.size.width * 0.44, 560.0)` (0.44 = 0x3fdc28f5c28f5c29,
+cap 560 = 0x4081800000000000), `height = width * 130.0 / 560.0` (130 = 0x4060400000000000),
+`_FrameLayout(width:height:.center)` then `_FlexFrameLayout(maxWidth:.infinity, alignment:
+.topTrailing)` (Alignment.topTrailing stub 0x1005f8f60) then `.ignoresSafeArea()` — branch hugs the
+TOP-RIGHT at 560:130 aspect. Fixed in FolderView.swift.
+
+**3. TopBar re-decode** (0x10011a348/61c/b04c): `VStack(alignment:.leading, spacing:10){ HStack(
+alignment:.center, spacing:8){Bloom(17), Text("花屋").custom("HiraMinProN-W3", 12.5), CapsLabel}
+…title.id(phase).padding(.bottom,4)}.padding(.top,10)`. Phase is a SIX-case enum (fieldmd):
+reading/ready/sorting/sorted/tidy/failed; title(name:) = MixedTitle.around(name, size: 34
+= 0x4041000000000000) with cstrings: reading→'Reading your %@ folder' (0x1006c79d0), ready→'Your %@
+folder, ready to sort' (0x1006c79b0), sorting→'Sorting your %@ folder' (0x1006c7990), sorted→'Your %@
+folder is sorted' (0x1006c7970), tidy→'Your %@ folder is in order' (0x1006c7950), failed→'Can’t open…'
+small-string + 'Can’t read this folder' (0x1006c78f0). Header MixedTitle raised 24→34.
+
+**4. Notice view** (fieldmd: symbol/tint/text/actionTitle/action/dismiss; body 0x1001466c0, image
+closure 0x100147354): `HStack{Image(symbol).foregroundStyle(tint); Text; action?; dismiss?
+Button("xmark")}.padding(.all, 13)`, tint = Color.orange (stub 0x1005f8b04), wrapped in
+.blurReplace(.downUp) by the notices getter (0x1005f8144/0x1005f815c); dismiss writes AppModel.
+aiNoticeDismissed (fieldmd `_aiNoticeDismissed`).
+
+**5. Lesson label verified:** HEAD's `String(format: String(localized: "Tour · %lld of %lld"), i,
+stops.count-1)` renders "LESSON · 1 OF 10" (en keys are the text; CapsLabel uppercases) — matches the
+original's AX dumps. The "TOUR · 1 OF 11" screenshots came from the pre-fix commit 9a45289.
+
+**Not finished / next:** T3 sidebar footer (Auto-sort card container, Add Folder left-align — the
+VLM list), T4 welcome logo/watermark/dots (VLM stage-01 list: 6-petal flower vs star, wave texture,
+button states), the stage-13 pond AXImage art check, ~45 more deep-dive targets. CI runs
+52228106201 (bcb4fb2) + 2127832 pending on the macos-26 pool.
