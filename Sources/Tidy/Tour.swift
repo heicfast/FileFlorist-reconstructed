@@ -25,13 +25,15 @@ import TidyCore
 //       .transition(.opacity)
 //     card(stop, width: 540, padding: 24)
 //       .transition(.scale(scale: 0.96, anchor: .center).combined(with: .opacity))
-//       .id(stop) } else { VStack { Spacer(); card(stop, width: 420, padding: 18)
+//       .id(stop) } else { VStack { Spacer(); card(stop, width: 440, padding: 18)
 //       .id(stop).transition(.move(edge: .bottom).combined(with: .opacity)) } } } }
 //     .animation(...)  — cmp w27,#0xa at 0x1003130c0 picks the veil branch;
 //     veil opacity 0.18 = double 0x3FC70A3D70A3D70A (0x1003130d0-e0); scale
 //     0.96 = 0x3FEEB851EB851EB8 (0x10031318c-9c); width 540 = 0x4080E00000000000
-//     and padding 24 (0x100313160-6c) for finish; width 420 = 0x407B800000000000
-//     and padding 18 (0x100313b1c-28) for the others; EdgeInsets(_all: 20) after
+//     and padding 24 (0x100313160-6c) for finish; width 440 = 0x407B800000000000
+//     and padding 18 (0x100313b1c-28) for the others (session 31 re-checked both
+//     doubles with struct.unpack; the driven original's bottom card measures
+//     440 px wide incl. the 1pt border at x 292-731, y 472-684); EdgeInsets(_all: 20) after
 //     the regular card (stub 0x1005f7520); MoveTransition edge .bottom.
 //   • card(_:width:padding:) (0x100313394) returns
 //     TourCard(stop:done:).padding(padding).frame(width: width)
@@ -230,7 +232,7 @@ struct TourOverlay: View {
                 } else {
                     VStack {
                         Spacer()
-                        card(stop, width: 420, padding: 18)
+                        card(stop, width: 440, padding: 18)
                             .animation(Studio.bloom, value: _model.tour)
                             .id(stop)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -400,41 +402,49 @@ struct TourCard: View {
         // x0/x1 = 0x506e_694d_6172_6948 + 0xee00_3657_2d4e_6f72 =
         // "HiraMinProN-W6" (count 0xEE→14). VLM (stage-13 zoom): the title
         // is a classic bookish serif, ~2x the body height, dark, left.
+        // The title is a bare Text (body mangle: element 2 is `SwiftUI.Text`
+        // — only Text-returning modifiers): Font.custom("HiraMinProN-W6",
+        // fixedSize: finish ? 22 : 18) (0x10030c3fc-0x10030c428) and
+        // foregroundStyle (0x10030c4ac). No frame/fixedSize/lineSpacing and
+        // no textScale (session 31 re-read of 0x10030c090-0x10030c690).
         Text(stop.title)
-            .font(.custom("HiraMinProN-W6", fixedSize: (stop == .finish ? 22.0 : 18.0) * Studio.textScale))
+            .font(.custom("HiraMinProN-W6", fixedSize: stop == .finish ? 22.0 : 18.0))
             .foregroundStyle(Color(Studio.ink))
-            .lineSpacing((stop == .finish ? 26.0 : 22.0) / (stop == .finish ? 22.0 : 18.0) - 1)
-            // Stage-08/12 VLM: left-aligned, never centered.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-        if stop == .autoSort, _model.settings.automatic {
-            // The already-on feedback, shown in place of the step copy.
-            Text(
-                "It's on, as you chose: new downloads and screenshots are sorted as they arrive, "
-                    + "even with the window closed. Watch: a new receipt is landing in the practice folder."
-            )
+        // One Text whose copy is chosen first (0x10030c568: cmp w20,#1 picks
+        // the "It's on, as you chose…" literal at 0x1006ce1b0 when auto-sort
+        // is already on, else TourStop.text), then String.localized
+        // (0x10030c5bc), Font.system(size: 13) (0x10030c64c) and
+        // .fixedSize(horizontal: false, vertical: true).
+        Text(copy.localized)
             .font(.system(size: 13))
+            .foregroundStyle(Color(Studio.muted))
             .fixedSize(horizontal: false, vertical: true)
-        } else {
-            Text(stop.text)
-                .font(.system(size: 13))
+        // Stop-specific extras (switch on the stop tag at 0x10030c72c; the
+        // gate byte `w & 0x100` at 0x10030c5ac is the `done` flag — the
+        // closure receives stop | done<<8 in x0):
+        //   .intelligence (8) + !done + aiStatus == 3 (.preparing):
+        //     "It’s on, and its model is downloading…" (0x1006ce0d0),
+        //     Font.system(size: 12.5, weight: .medium) (0x10030cb00-8).
+        //   .finish (10) + access == .unlicensed (cbz w19 skips licensed,
+        //     0x10030c780): "Ready for your own folders? …" (0x1006ce130),
+        //     Font.system(size: 13, weight: .medium) (0x10030c7f0-8).
+        //   .finder (9) + !done: FinderSteps().padding(.top, 2)
+        //     (Edge.Set.top + EdgeInsets._all(2) at 0x10030c98c-8).
+        if stop == .intelligence, !done, _model.aiStatus == .preparing {
+            Text("It\u{2019}s on, and its model is downloading. This step ticks itself once it\u{2019}s ready.")
+                .font(.system(size: 12.5, weight: .medium))
+                .foregroundStyle(Color(Studio.muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if _model.access == .unlicensed, stop == .start {
-            // Evidence: AppModel.access read at 0x10030c770; the demo notice
-            // carries its own 13pt Text block after the start copy.
+        if stop == .finish, _model.access == .unlicensed {
             Text("Ready for your own folders? Choose Unlock at the foot of the sidebar and paste the licence key from your receipt email.")
-                .font(.system(size: 13))
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Color(Studio.muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if stop == .intelligence, _model.aiStatus == .preparing {
-            Text("It's on, and its model is downloading. This step ticks itself once it's ready.")
-                .font(.system(size: 12.5))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        if stop == .finder {
+        if stop == .finder, !done {
             FinderSteps()
-                .padding(.top, 12)
+                .padding(.top, 2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let task, stop != .start, stop != .finish {
@@ -467,7 +477,18 @@ struct TourCard: View {
             .animation(Studio.gentle, value: done)
         }
         buttons
+            // Edge.Set.top + EdgeInsets._all(6) at 0x10030ce78-84.
+            .padding(.top, 6)
         }
+    }
+
+    /// The step copy, or the "already on" wording for a switched-on Auto-sort.
+    private var copy: String {
+        if stop == .autoSort, _model.settings.automatic {
+            return "It's on, as you chose: new downloads and screenshots are sorted as they arrive, "
+                + "even with the window closed. Watch: a new receipt is landing in the practice folder."
+        }
+        return stop.text
     }
 
     /// "LESSON · 1 OF 10" — the header cap.
@@ -721,59 +742,60 @@ struct KoiMark: View {
     }
 
     var body: some View {
-        // The full modifier stack, byte-decoded from the outlined body
-        // 0x100317e64 (session 28) — the witness at 0x10031c7a8 reads:
-        //   ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<
-        //     ModifiedContent<ModifiedContent<Image, _AspectRatioLayout>,
-        //     _FrameLayout>, _ShadowEffect>, _ShadowEffect>,
-        //     _RotationEffect>, _OffsetEffect>, _AppearanceActionModifier>
-        // Constants (mov/movk/fmov decodes at the noted addresses):
-        //   • Image(decorative: koi, scale: 1, orientation: .up)
-        //     (0x100318060 fmov d0,#1.0; w1=#0=up)
-        //   • .resizable(capInsets: .zero, mode: .stretch) + .interpolation(.high)
-        //     (GOT 0x1007555b8 Image.Interpolation.high)
-        //   • .aspectRatio(1, contentMode: .fit) then
-        //     .frame(width: self.width, height: nil, alignment: .center)
-        //     (_FrameLayout.init at 0x10031814c: w1=0 width-some, w3=1
-        //     height-NIL — the height is unconstrained; the caller passes
-        //     width 62 and frames the whole mark 66×32)
-        //   • TWO shadows: (color .black.opacity(0.22), radius 0.6, x 0.0,
-        //     y 0.4) — the {0.6, 0.0, 0.4} triple at 0x1003183b8-3ec — and a
-        //     second radius 1.5 layer (0x3ff8…=1.5 at 0x100318560).
-        //   • .rotationEffect(.degrees(bob ? -9 : -4), anchor: .center) —
-        //     radians -0.15707963/-0.06981317 at 0x10031847c-4a4 (9°/4°),
-        //     UnitPoint.center at 0x1003184a8.
-        //   • .offset(x: 0, y: bob ? -1.5 : 1.5) — xzr + fmov ±1.5 at
-        //     0x1003185dc-5e4.
-        //   • .onAppear { withAnimation(.easeInOut(duration: 1.9)
-        //     .repeatForever(autoreverses: true)) { bob flips } } — the
-        //     1.9-duration decode at 0x1003189dc (easeInOut) +
-        //     repeatForever(autoreverses: 0x1005f8fc0) + LazyState setter.
-        Group {
-            if let koi = Self.trimmed(dark: _scheme == .dark) {
-                Image(decorative: koi, scale: 1, orientation: .up)
-                    .resizable()
-                    .interpolation(.high)
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(width: width, alignment: .center)
-                    .shadow(color: Color.black.opacity(0.22), radius: 0.6, x: 0.0, y: 0.4)
-                    .shadow(color: Color.black.opacity(0.22), radius: 1.5, x: 0.0, y: 1.5)
-                    .rotationEffect(.degrees(__bob ? -9 : -4), anchor: .center)
-                    .offset(x: 0, y: __bob ? -1.5 : 1.5)
-            } else {
-                // The no-image fallback: a plain filled circle in the koi's
-                // body brown — Color(sRGBRed: 0.45, green: 0.33, blue: 0.2,
-                // opacity: 1) at 0x1003182b8-2ec — with its own softer shadow
-                // (opacity 0.14 at 0x100318344).
-                Circle()
-                    .fill(Color(.sRGB, red: 0.45, green: 0.33, blue: 0.2, opacity: 1))
-                    .shadow(color: Color.black.opacity(0.14), radius: 1.5, x: 0.0, y: 1.5)
-            }
-        }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.9).repeatForever(autoreverses: true)) {
-                __bob.toggle()
-            }
+        // Re-decoded 0x100317e64 (session 31) against the store layout; the
+        // body type is ModifiedContent<...,_AppearanceActionModifier>?
+        // (the nil branch at 0x1003188b4 only calls the value witness at
+        // VWT+0x38 = storeEnumTagSinglePayload, whichCase 1, emptyCases 1 —
+        // i.e. stores Optional's nil; there is no fallback view).
+        //
+        //   Image(decorative: image, scale: 1, orientation: .up)   0x100318068
+        //     .resizable(capInsets: .zero, resizingMode: .stretch)  0x1003180b4
+        //     .interpolation(.high)                                   0x100318104
+        //     .aspectRatio(contentMode: .fit)   — _AspectRatioLayout stores
+        //         xzr at +0x5e0 (value 0) and halfword 1 at +0x5e8: nil
+        //         flag = 1, contentMode raw = 0 (.fit).
+        //     .frame(width: width, alignment: .center) — _FrameLayout.init
+        //         0x10031814c: x0 = self.width (field offset [md+0x18]),
+        //         w1 = 0 (width some), w2 = 0, w3 = 1 (height nil).
+        //     .shadow(color: Color.black.opacity(dark ? 0 : 0.22), radius: 0.6,
+        //             x: 0, y: 0.4)  — fcsel at 0x1003181d0 (dark → 0), the
+        //         (0.6, 0.0) pair at 0x100616080 and 0.4 at 0x1003183e0.
+        //     .shadow(color: Color(.sRGB, red: 0.45, green: 0.33, blue: 0.2)
+        //             .opacity(dark ? 0 : 0.14), radius: 3, x: 0, y: 1.5)
+        //         — Color.init at 0x1003182f4 (d0..d3 = 0.45/0.33/0.2/1),
+        //         fcsel 0.14 at 0x100318358, stored as the second
+        //         _ShadowEffect at +0x448 with (3.0, 0.0) from 0x100603610
+        //         and 1.5 at 0x100318560.
+        //     .rotationEffect(.degrees(__bob ? -9 : -4), anchor: .center)
+        //         — fcsel at 0x1003184a4 (-0.15708 rad / -0.06981 rad).
+        //     .offset(x: 0, y: __bob ? -1.5 : 1.5)  — xzr + fcsel ±1.5.
+        //     .onAppear { ... } .accessibilityHidden(true)
+        if let koi = Self.trimmed(dark: _scheme == .dark) {
+            Image(decorative: koi, scale: 1, orientation: .up)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: width, alignment: .center)
+                .shadow(color: Color.black.opacity(_scheme == .dark ? 0 : 0.22),
+                        radius: 0.6, x: 0, y: 0.4)
+                .shadow(color: Color(.sRGB, red: 0.45, green: 0.33, blue: 0.2)
+                        .opacity(_scheme == .dark ? 0 : 0.14),
+                        radius: 3, x: 0, y: 1.5)
+                .rotationEffect(.degrees(__bob ? -9 : -4), anchor: .center)
+                .offset(x: 0, y: __bob ? -1.5 : 1.5)
+                .onAppear {
+                    // closure 0x10031890c: captured `swims` must be true
+                    // ([ctx+8] == 1), then _reduceMotion (field 3) and
+                    // _animationsOff (field 4) must both be false; duration
+                    // 0.9 (0x3FFE666666666666), autoreverses true; the inner
+                    // closure 0x100318a54 stores true (strb #1).
+                    if swims, !_reduceMotion, !_animationsOff {
+                        withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
+                            __bob = true
+                        }
+                    }
+                }
+                .accessibilityHidden(true)
         }
     }
 }
