@@ -214,7 +214,7 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         Pill(label: configuration.label, prominent: prominent, large: large,
-             isPressed: configuration.isPressed)
+             isPressed: configuration.isPressed, enabled: configuration.isEnabled)
     }
 
     /// The pill itself, with its hover and press feedback.
@@ -233,16 +233,24 @@ struct PillButtonStyle: ButtonStyle {
         let prominent: Bool
         let large: Bool
         let isPressed: Bool
+        let enabled: Bool
         @State private var hovering = false
 
         var body: some View {
+            // The body's two ink references (fieldmd): ink for the enabled
+            // text and ink-at-40 for the disabled one — pixel ground truth
+            // on the locked hello: Begin renders a light gray pill with
+            // gray text (0x6E675A-muted at ~60%), not the ink-on-card look.
             label
                 .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14 : 12) * Studio.textScale))
-                .foregroundStyle(prominent ? Studio.onInk : Studio.ink)
+                .foregroundStyle(enabled
+                                 ? (prominent ? Studio.onInk : Studio.ink)
+                                 : Studio.muted.opacity(0.6))
                 .padding(.horizontal, large ? 18 : 12)
                 .padding(.vertical, large ? 10 : 7)
-                .background(Capsule().fill(prominent ? Studio.ink : Studio.card))
-                .overlay(Capsule().strokeBorder(hovering ? Studio.accent : Studio.cardBorder,
+                .background(Capsule().fill(prominent ? Studio.ink : Studio.card)
+                    .opacity(enabled ? 1 : 0.5))
+                .overlay(Capsule().strokeBorder(hovering && enabled ? Studio.accent : Studio.cardBorder,
                                                 style: StrokeStyle(lineWidth: 1)))
                 .shadow(color: Studio.shadow.opacity(hovering ? 0.5 : 0), radius: 6, y: 2)
                 .scaleEffect(isPressed ? 0.97 : hovering ? 1.02 : 1)

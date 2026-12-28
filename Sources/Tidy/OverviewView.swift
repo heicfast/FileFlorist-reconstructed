@@ -531,7 +531,7 @@ struct PermissionsPage: View {
                 // "3 of 3"; CapsLabel uppercases) above the mixed title
                 // "A few permissions" — not the old "A FEW KEYS, FIRST" eyebrow.
                 CapsLabel(text: "1 of 3", color: Studio.muted)
-                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 24,
+                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 30,
                            localizesAccent: true, translated: true)
                 Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
                     .font(.system(size: 12.5))
@@ -575,10 +575,12 @@ struct PermissionsPage: View {
                 }
                 PermissionRow(symbol: "apple.intelligence",
                               title: "Apple Intelligence",
-                              // Stage-05 VLM: three description lines, then the
-                              // bold gold warning as its own line — the note
-                              // field carries the warning (string key in ja table).
-                              detail: "It names files with what they say, and the reading stays on this Mac.",
+                              // The detail is the localized string from the
+                              // ja table (ALL_UI_STRINGS key 24): "Reads each
+                              // file and names it, on this Mac only. Without
+                              // it, File Florist still sorts and names your
+                              // files with its own rules."
+                              detail: "Reads each file and names it, on this Mac only. Without it, File Florist still sorts and names your files with its own rules.",
                               answer: .none,
                               note: "This Mac can’t run Apple Intelligence. File Florist names your files with its own rules instead.",
                               steps: nil,
