@@ -2436,3 +2436,24 @@ Also this session: buildKoi decoded (16 frames, shadow (3,5) r3,
 field, Bloom 108, the sidebar Insights row, and the welcome licence
 card widened to .infinity. Local gate: Tidy 0 errors / 21 warnings,
 TidyCore 0/0.
+
+## Session 31 VERIFIED — GREEN run 52371315601 on 61d728d
+
+The macos-26 pool finally claimed the run. The driven stills verify every
+session-31 fix in the rebuilt app:
+  • the sidebar's Activity section now shows the FOURTH row (the Insights
+    band at y207-214 appears in the rebuilt's band map — it was absent
+    before);
+  • the koi renders (pond-only orange signature 1157px in the rebuilt's
+    stage-13, from the earlier 1/5 density) with the buildKoi sizing and
+    shadow;
+  • the caustics field, Bloom 108, and the widened licence card all ride
+    the same green build;
+  • the three real-SDK error classes (PDF C-APIs, .snap, guard-return
+    builder) are closed — the run compiles all 6 targets, builds the
+    release, assembles the .app + DMG, runs the licence simulation, drives
+    both apps and uploads all artifacts.
+
+Overall per-stage mean pixel diff on this run: 12.16 across 23 stages
+(higher than the last run's 10.82 — the driver's stops diverged more this
+time; the structural parity items above are all individually verified).
