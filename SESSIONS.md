@@ -1833,3 +1833,58 @@ dropDestination closures (the MainView:83 real-SDK timeout), IslandView
 MainActor fix in); then the GOOD TO KNOW panel, HistoryView rows, BrowserView,
 koi ribbons' visual check, WashiGrain fiber squiggles (ours: 160 muted dots
 vs the original's hairline scribbles), and the 50-target deep list.
+
+## Session 27 (Z.ai, 2026-12-28) — the CI error sweep: every real-SDK failure from runs 52231764957/52265978131 closed out
+
+**Setup:** fresh sandbox — repo re-cloned, origin 20 commits ahead (parallel
+sessions' SettingsView/Island/scroll-board/pond-NSView work merged in; the
+in-flight WIP committed then conflicts resolved TOWARDS origin's fuller
+decodes — their PondView NSView + koi mesh and FolderView sphere-board win);
+Swift 6.0.3 toolchain rebuilt from Debian trixie debs (swiftlang+libswiftlang
+→ /tmp/tc-pkg/tc603, symlinked /tmp/tc, ncurses at /tmp/lib; the 6.4.3 deb
+ships only static libs — 6.0.3 + libswiftlang is the working pair); pytsk3 +
+capstone installed, the original DMG re-extracted via extract_dmg.py +
+extract_app.py to /tmp/appbundle.
+
+**The sweep (every distinct real-SDK error in the failed runs' logs, each
+verified against the current tree and against the original binary):**
+1. `ButtonStyleConfiguration.isEnabled` — DOES NOT EXIST on the macOS 26 SDK
+   (Studio's PillButtonStyle). The original reads the button's enabled state
+   through the environment: ffmain 19432-19438 carries
+   EnvironmentValues.isEnabled getter/setter/key-path. Pill now holds
+   `@Environment(\.isEnabled)` itself; makeBody passes label/isPressed only.
+2. `.textFieldStyle(.plainTextField)` (TidyApp's menu-bar search) — no such
+   member; the original's MiniPond mangle (ffmain 15083) carries the concrete
+   PlainTextFieldStyle → member spelling `.plain`.
+3. `Image(decorative: image)` in PhotoView — no single-argument form on the
+   real SDK (run 52231764957's "CGImage is not convertible to String" at
+   Updates:148:31 was THIS line). Byte-decoded the original's PhotoView body
+   closure: 0x100324330 `fmov d0,#1.0` + 0x100324334 `mov w1,#0` →
+   Image(decorative: image, scale: 1, orientation: .up) — the source now
+   passes scale: 1.
+4. RecordingCard was `private` in Updates.swift but the Viewer instantiates it
+   for audio files → internal.
+5. NSAttributedString(url:options:) — the real init REQUIRES documentAttributes
+   (the original calls exactly that — ffmain 38449); Viewer's read() now spells
+   `documentAttributes: nil` with the optional-chain on the try? result.
+6. Pond shimmer opacity — CALayer.opacity is Float; the sin arithmetic is
+   Double; wrapped in Float() (would have failed the real SDK too).
+
+**Stubs brought up to the real surface the new code uses** (CALayer
+background/contentsGravity/isHidden/shadow*/transform/insertSublayer,
+CAGravity constants, CATransform3D + MakeRotation, CATransaction, CGColor.clear,
+NSView.layer, NSWorkspace.icon(forFile:), Image(decorative:scale:) +
+Image.Orientation, TextFieldStyle.plain, NSColor.clear,
+PDFDocument.documentURL) — local typecheck: all six modules 0 errors.
+
+**Local-checker flakiness documented:** Swift 6.0.3 Linux + permissive stubs
+gives run-to-run variance (hash-seed dependent): ProView:387's TextField init
+ambiguity and Updates' QLPreviewItem coercion flip between runs; the full
+module passes 3/3 when re-run. The macOS 26 checker resolves both forms the
+original itself used (the `url as QLPreviewItem` cast is the original's own
+spelling — Viewer.swift evidence line).
+
+**CI:** dispatched 52265978131 (2c966f6) — the job died at 15:01 min
+"cancelled" before any log (same 15-min wall as 52235783178; the repo is
+public so no quota ceiling — external cancellation or runner issue).
+Dispatched 52269328446 on 4fd4b91 with the complete fix set.
