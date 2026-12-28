@@ -30,6 +30,9 @@ struct FolderView: View {
     /// the full height along the right edge), typed as ScrollPosition per
     /// the modifier's Binding<ScrollPosition> in the body mangle.
     @State private var scrollPosition = ScrollPosition()
+    /// The pond's measured height — the bloom on the empty pond sizes off it
+    /// (× 190/340, the double pair at 0x1001271cc-1e8).
+    @State private var __pondSize: CGFloat = 224
 
     /// Evidence: body 0x1001117bc = TupleView<(StudioCanvas, ….ignoresSafeArea,
     /// ….ignoresSafeArea, GeometryReader{….environment(…)}, FlightLayer,
@@ -354,9 +357,21 @@ struct FolderView: View {
                        epoch: state?.lastSorted ?? .distantPast,
                        running: state?.scanning ?? false)
                 .padding(24)
+            // The blossom on the pond — the cards ZStack's UNCONDITIONAL third
+            // child (witness 0x100173374: ZStack<(PondWater…?, FileSphere…?,
+            // Bloom + _AllowsHitTestingModifier)>.frame). Size = the pond's
+            // measured dimension × 190/340 (the multiplier/divisor double pair
+            // 0x4067C…=190.0 / 0x40754…=340.0 at 0x1001271cc-1e8) — on the
+            // driven run's empty practice-folder pond the flower measures
+            // ~125×95px (stage-13/23). It blooms on the EMPTY pond; when
+            // files land they float over it (the driven stages show the open
+            // flower behind an otherwise empty pond).
+            Bloom(size: __pondSize * 190 / 340, open: floating.isEmpty)
+                .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
         .animation(Studio.gentle, value: floating)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { __pondSize = $0 }
     }
 
     private var footer: some View {

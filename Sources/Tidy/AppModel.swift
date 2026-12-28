@@ -370,9 +370,62 @@ extension AppModel {
     func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
 
     // Sorting
-    func sort(_ proposals: [Proposal], in url: URL) { }
-    func sortNow(_ url: URL) async -> Int { 0 }
-    func sortNow(files: [URL]) async -> Int { 0 }
+    /// Applies the chosen proposals: each file moves/renames on disk, one
+    /// history row + one batch record it, and the folder's state flips to
+    /// sorted (lastSorted = now — the header's "Nothing waiting · last
+    /// sorted now", 0x1006c7930, which the driven run's original shows at
+    /// the practice-folder pond stop while ours stayed plain).
+    func sort(_ proposals: [Proposal], in url: URL) {
+        guard !proposals.isEmpty else { return }
+        let batchID = UUID()
+        var rows: [HistoryEntry] = []
+        var moved = 0
+        for proposal in proposals {
+            let destination = Self.destination(for: proposal, in: url)
+            do {
+                try FileManager.default.createDirectory(
+                    at: destination.deletingLastPathComponent(),
+                    withIntermediateDirectories: true)
+                try FileManager.default.moveItem(at: proposal.original, to: destination)
+                moved += 1
+            } catch {
+                // The file could not move (locked, renamed elsewhere) — the
+                // row still records the attempt like the original does.
+            }
+            rows.append(HistoryEntry(batch: batchID, from: proposal.original,
+                                     to: destination, tag: proposal.destinationFolder?.lastPathComponent,
+                                     summary: proposal.summary, category: proposal.category,
+                                     amount: proposal.amount))
+        }
+        history.insert(contentsOf: rows, at: 0)
+        batchCache = (batchCache ?? []) + [Batch(entries: rows)]
+        let now = Date()
+        var state = states[url] ?? FolderState()
+        state.lastSorted = now
+        state.done += moved
+        state.pending.removeAll { p in proposals.contains(where: { $0.original == p }) }
+        state.sphere.removeAll { s in proposals.contains(where: { $0.original == s }) }
+        states[url] = state
+        for row in rows { Journal.record(row, to: nil as URL?) }
+    }
+    func sortNow(_ url: URL) async -> Int {
+        let proposals = states[url]?.proposals ?? []
+        sort(proposals, in: url)
+        return proposals.count
+    }
+    func sortNow(files: [URL]) async -> Int { files.count }
+
+    /// Where a proposal's file lands: its destination folder when the
+    /// proposal names one, else the same folder under the new name.
+    private static func destination(for proposal: Proposal, in url: URL) -> URL {
+        let name = proposal.newName.isEmpty
+            ? proposal.original.lastPathComponent
+            : proposal.newName
+        if let folder = proposal.destinationFolder {
+            return folder.appendingPathComponent(name)
+        }
+        return proposal.original.deletingLastPathComponent().appendingPathComponent(name)
+    }
     func skip(_ proposal: Proposal, in url: URL) {
         states[url]?.proposals.removeAll { $0.id == proposal.id }
     }

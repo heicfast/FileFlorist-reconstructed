@@ -1972,3 +1972,92 @@ DRIVER (both apps — the AX rows exist but the click helper targets the
 wrong process name); (3) HistoryView/BrowserView/FileMapView page bodies
 (the stage-10/11 stills are the main window unchanged); (4) the pond's
 koi/tiles visual check against stage-13's original.
+
+## Session 28 (Z.ai, 2026-12-28, ~4h) — the VLM-diff loop: five root causes + the bloom
+
+**Setup:** fresh sandbox; repo cloned at 9177db0 (origin/main, 27 sessions in);
+run 52271160249 (ea9ac20) confirmed GREEN — build + release + app + DMG +
+licence sim + the drive harness with BOTH apps' screenshots + AX dumps;
+stage metrics rms 24-33, changed 6-13% per stage. Toolchain: Swift 6.0.3
+rebuilt (ncurses via apt debs at /tmp/lib), lief + capstone installed, a
+session-local ffdis.py (addr, len) + read_cstr.py under scripts_session28/
+with a nm+swift-demangle symbol cache; the repo's resolve_stubs.py resolves
+the bl targets.
+
+**The VLM loop (z-ai vision, used throughout):** stage-08 full window, the
+toolbar crops, the sidebar zoom, the sidebar foot zoom, the card zoom, the
+mascot at 4x/10x, the top strip, the two headline lines at 4x, the bottom
+area, the background patches at 3x/5x, the right-edge strip, stage-12 full,
+stage-13 full + right column, stage-23 full — each finding then
+pixel-verified (numpy masks, band scans, autocorrelation at 26px, FFT
+dips) before any code changed. VLM color estimates proved unreliable
+(sidebar 'warm beige vs gray' = 1/255 actual; '#EFEAE0 vs #D6D0C6' =
+identical pixels) — always re-measure with PIL before acting.
+
+**Root causes found and fixed (all in commit 4c7d710 + this one):**
+1. **LESSON · 1 OF 11 → OF 10** — lesson(for:)'s intelligence gate decoded:
+   settings.useAppleIntelligence ([model+0x39], the TidySettings 16th
+   field at inner 0x29 behind the 0x10 header) AND aiStatus ∈
+   {notEnabled, preparing} (ldrb via the _aiStatus offset witness at
+   0x10075e808; orr #2 == 3 admits raw 1/3). The parallel session's 7116b22
+   landed the same fix first; mine rebased on top (their comment kept).
+2. **MixedTitle's font bug — EVERY mixed headline in the app**: the Text
+   concatenation `(a + b + c).font(...)` parsed WITHOUT the parens =
+   a + b + (c.font) — postfix precedence attached the font to the LAST run
+   only, so before/accent rendered in the default body font (stage-08:
+   'Your Downloads' 8px sans + 'folder is in order' 19px serif; the
+   original: ONE 28px serif line). Now parenthesized; affects folder
+   pages, history, welcome, pro, command bar.
+3. **The koi beside the label, KoiMark fully decoded** (0x100317e64 + the
+   witness 0x10031c7a8): Image(decorative:scale:1:up).resizable()
+   .interpolation(.high).aspectRatio(1,.fit).frame(width:62,height:nil)
+   + TWO shadows (.black.opacity(0.22); {r 0.6, x 0, y 0.4} and a 1.5 layer)
+   .rotationEffect(bob ? -9° : -4°, .center).offset(x: 0, y: bob ? -1.5
+   : 1.5).onAnimation(easeInOut 1.9s repeatForever autoreverses). The
+   call site: KoiMark(width: 62, swims: !done).frame(66×32). trimmed()
+   now CROPS the koi to its ink bbox (the 0x10031c128 dance:
+   CGImageGetWidth/Height, the pixel walk, CGImageCreateWithImageInRect).
+   Ours rendered a 14×10 clipped wedge at the wrong scale.
+4. **Seigaiha finally renders** — the tile's RGBA context was created with
+   bytesPerRow: 104 → CGContext creation FAILS → nothing drew (pattern
+   std 0.45 vs the original's 1.94, range 5 vs 13). Full decode: 104×52
+   sRGB (bytesPerRow 0), four STROKED concentric rings radii 14.56/26/
+   37.44/48.88 via CGRectInsets 37.44/26/14.56/3.12, lineWidth 1.6, a
+   per-fan clear disc, fans at (0,0),(52,0),(52,26); body =
+   Image(decorative:tile, scale: 2).resizable(.tile)
+   .opacity(0.11 day/0.07 night).mask(LinearGradient([.clear@0.62,
+   .black@1.0], .top→.bottom)).allowsHitTesting(false); ring colors day
+   (0.6,0.42,0.2) / night (0.9,0.76,0.5). Canvas order: Seigaiha UNDER
+   WashiGrain (paper mangle 0x10069978e).
+5. **The toolbar's one-pill group** — the folder page's read toggle pinned
+   to .primaryAction (the gear's own placement; ours landed .automatic
+   trailing at x980). Original pixels: gear+refresh share the pill
+   x254-323. The binary passes .automatic (0x1005f8120 in closure #4
+   0x100116988) — our merge context differs; deviation noted in-source.
+6. **The pond's bloom** (this batch) — the cards ZStack's unconditional
+   third child Bloom.allowsHitTesting(false), size = pond height ×
+   190/340 (0x1001271cc-1e8), open while the pond is empty.
+
+**Resource byte-parity:** Sparkle's Versions/B/_CodeSignature/
+CodeResources + the outer Contents/CodeResources extracted from the DMG
+via pytsk3 (both were 'original-only' in the run's audit); ar.lproj +
+da.lproj Sparkle.strings copied across in bundle_app.sh via hdiutil on
+the runner — pytsk3 cannot read those two catalog records on Linux
+(hfs_dir_open_meta nodesize errors on exactly those dirs; de.lproj etc.
+parse fine). The audit gap 104/113 → 108/113 expected.
+
+**Also identified, not yet fixed:** the tour desync (stage-13: original
+at the practice-folder pond stop vs ours one ahead — FIXED by the
+parallel session's 7116b22 page-walking commit, awaiting screenshots);
+'Nothing waiting · last sorted now' suffix (our lastSorted stays nil in
+the driven run); the bottom-of-page koi watermark (~40×13 at x615-655,
+y685-698 — facing right, ogon patches + eye + tail; the BoardView's
+watermark row); BoardView's two-column layout (column(Side) — left pond,
+right folder cards, mostly empty on a fresh practice folder); the right-
+edge scrollbar (the original's content overflows ~1.17x, ours fits);
+notification banner width/close-glyph size; branch thickness/position
+(slightly); the card tone (cream #f6f1e6 vs near-white).
+
+**CI:** my run 52288174691 (4c7d710) queued behind the parallel session's
+(a226d25, 52289248071); the two 'failures' 52282159119/52286727980 were
+runner cancellations, not code.
