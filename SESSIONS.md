@@ -1571,3 +1571,69 @@ original's AX dumps. The "TOUR · 1 OF 11" screenshots came from the pre-fix com
 VLM list), T4 welcome logo/watermark/dots (VLM stage-01 list: 6-petal flower vs star, wave texture,
 button states), the stage-13 pond AXImage art check, ~45 more deep-dive targets. CI runs
 52228106201 (bcb4fb2) + 2127832 pending on the macos-26 pool.
+
+## Session 25 (2026-12-28, this session) — Viewer.swift fully reconstructed; InsightDetailView to the decoded tree
+
+**Setup:** fresh sandbox — repo re-cloned (248 commits, HEAD 3cc4bda); original DMG re-extracted
+to /tmp/appbundle; Swift 6.4.4 toolchain at /tmp/tcdl/toolchain-pkg (+ /tmp/lib ncurses/tinfo
+shims; typecheck.sh now takes FF_LIBS/SWIFTBIN env overrides — the old hard-coded
+/tmp/toolchain paths were stale). Green-run artifacts pulled for 52178267407 (23 stage pairs,
+licence sim, resource parity).
+
+**VLM diff loop (stages 13/14 composites):** the 91% black-screen stages 14-22 and the 77% main
+window are from the run BEFORE commits 15437e3..3cc4bda landed (welcome wiring, black-render
+fix, toolbar, Bloom). The VLM's master gap list (sidebar items, brand row, MixedTitle hero,
+notice pill, lesson card) is largely covered by those commits + 51e1a46's TopBar/FolderView
+batch — the pending CI runs (52228879412 on 08ddd14, 52229733604 on 04dff99) will validate.
+
+**TARGET 1 — Viewer.swift (the file-peek overlay), DONE, pushed 08ddd14:**
+- File placement corrected per FF_FILE_SYMBOLS: FileView/PhotoView/PlayerView/PDFPages/
+  QuickLookView/Previewing/RecordingCard bodies live in **Tidy/Updates.swift**;
+  ViewerOverlay+InsightPanel in **Tidy/Viewer.swift**; **DetailsCard in OverviewView.swift**
+  (the Paperwork duplicate removed — Paperwork keeps the reminder writing).
+- **PlayerView.makeNSView** 0x10032c864 decoded: AVPlayerView() + setControlsStyle +
+  setShowsFullScreenToggleButton + AVPlayer(url:) + setPlayer + seekToTime:toleranceBefore:
+  toleranceAfter: (the `at` Double); updateNSView pauses the player (0x10032cde4).
+- **PDFPages.makeNSView** 0x100324b48: PDFView + autoScales + displayMode + clearColor
+  background + PDFDocument(url:) + document; updateNSView round-trips documentURL.
+- **QuickLookView.makeNSView** 0x100325128: QLPreviewView initWithFrame:style + autostarts +
+  shouldCloseWithWindow + previewItem; close on dismantle.
+- **PhotoView body** closure 0x10032419c: if image { Image(decorative).aspectRatio(nil,.fit)
+  .transition(.opacity) } else { DottedRing(dots: 10 (mov w27 #0xa), size: 22
+  (0x4036…), spinning: true) } — the async closure CGImageSourceCreateWithData decode.
+- **ViewerOverlay body** — the HStack card now present: FileView.id(url).transition.opacity
+  .clipShape(RoundedRectangle).padding + optional InsightPanel.frame(240/260/320).padding
+  .transition — per the demangled HStack<(IDView<FileView,URL>…, InsightPanel?)> tree.
+- **InsightPanel** full body: CapsLabel "Sum up and translate", reading HStack(DottedRing,
+  "Listening…"), three-points ForEach([String]) with offset+fixedSize rows, DetailsCard,
+  RecordingCard for audio files, Divider+translation stack (NLLanguageRecognizer dominant
+  language → Translator.translate → translated/needsLanguage/unsupported), footer "Read on
+  this Mac. Nothing is uploaded."; problem strings from cstrings 0x1006cec00/30/60.
+- **RecordingCard**: outline chapters ForEach (help = the minute), Copy Transcript →
+  NSPasteboard; Listening… row while SpeechReader.segments runs.
+- **TidyCore additions**: RecordingOutline{title?, chapters:[Chapter{start,title,text}]} with
+  Chapter: Identifiable (id = start, per the property descriptor + witness table) +
+  FileQuestions.summary(of:name:in:)/isQuestion/figures/keywords/passage real bodies (all in
+  the demangled list); stubs extended (AVKit module, Quartz re-export, AVPlayer/AVPlayerItem,
+  PDFView, QLPreviewView autostarts/close).
+
+**TARGET 2 — InsightDetailView (HistoryView.swift), DONE, pushed 04dff99:**
+- Body to the decoded tree (file hash 86CF2238…): frame{TupleView<(BackPill,
+  DashHeader<EmptyView>, VStack<(hero, _ConditionalContent<DashColumns<section(first),
+  VStack<ForEach sections.dropFirst()>>, ForEach sections>)>)>} — wide layout's first section
+  beside the rest; hero = wide HStack<(figure-frame 240/260/300, chart-frame 260/320/∞)> vs
+  narrow VStack<(VStack<(HeroFigure, MiniFigures?)>, InsightChart?)> fed from insight.
+  figure/figureLabel/minis/months; section = padding(14) + ForEach<[(offset, Row)], id:title>
+  TupleView<(RowRule?, contextMenu{reveal per file + Show in Finder})> + note tail.
+- Merged the parallel session's convergent TopBar/FolderView/AppModel restore (51e1a46).
+
+**Typecheck state:** TidyCore 0/0, Tidy 0 errors (12-14 Linux-stub warnings), all 6 modules pass.
+
+**Next session (in order):**
+1. Check CI 52229733604 (04dff99) + 52228879412 (08ddd14); pull artifacts, VLM the new
+   stages (expect 14-22 no longer black; folder page + lesson 2 card).
+2. Island.working(on:) const-array decode — the three array-literal calls at 0x1001a62bc
+   (0x100723128+0x28, 0x100723150+0x20, 0x100723178+0x28, all count 7) build the IslandItem
+   argument pack; the region is zeroed (runtime-initialised) — decode the closure shape next.
+3. Remaining deep-dive: GeneralPane/SettingsForm, UpdatesToggle, SakuraBranch draw calls,
+   SpendingView↔InsightDetailView page switch (SpendingView's conditional already found).
