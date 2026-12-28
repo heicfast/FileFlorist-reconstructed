@@ -379,20 +379,23 @@ enum PondArt {
         let scale = look == .yamabuki ? 2.0 : 3.0
         let size = CGSize(width: length * 1.8, height: length)
         return drawImage(size: size, scale: scale) { context in
-            let body = CGMutablePath()
+            // The koi's silhouette: a fat peanut body (head at the right) with
+            // a beating tail at the left. Driven-run zoom: the card's badge
+            // reads as a "peanut-shaped tan organic blob" at 14px — the body
+            // must stay convex and fat; the old concave curve pair read as a
+            // scribble at that size.
             let midY = size.height / 2
-            let bodyW = size.width * 0.62
-            let wag = sin((phase * 2 - 0.5) * .pi) * size.height * 0.10
-            body.move(to: CGPoint(x: size.width * 0.12, y: midY - size.height * 0.16))
+            let wag = sin((phase * 2 - 0.5) * .pi) * size.height * 0.08
+            let body = CGMutablePath()
+            body.move(to: CGPoint(x: size.width * 0.74, y: midY))
             body.addCurve(
-                to: CGPoint(x: size.width * 0.12, y: midY + size.height * 0.16),
-                control1: CGPoint(x: size.width * 0.40, y: midY - size.height * 0.42),
-                control2: CGPoint(x: size.width * 0.40, y: midY + size.height * 0.42))
-            body.addLine(to: CGPoint(x: size.width - bodyW * 0.18, y: midY + wag))
+                to: CGPoint(x: size.width * 0.28, y: midY),
+                control1: CGPoint(x: size.width * 0.68, y: midY - size.height * 0.44),
+                control2: CGPoint(x: size.width * 0.38, y: midY - size.height * 0.44))
             body.addCurve(
-                to: CGPoint(x: size.width * 0.30, y: midY),
-                control1: CGPoint(x: size.width * 0.72, y: midY - size.height * 0.30 + wag),
-                control2: CGPoint(x: size.width * 0.52, y: midY - size.height * 0.10))
+                to: CGPoint(x: size.width * 0.74, y: midY),
+                control1: CGPoint(x: size.width * 0.38, y: midY + size.height * 0.44),
+                control2: CGPoint(x: size.width * 0.68, y: midY + size.height * 0.44))
             body.closeSubpath()
             let ink = dark ? CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.85)
                            : CGColor(red: 0.12, green: 0.11, blue: 0.10, alpha: 0.8)
@@ -401,10 +404,10 @@ enum PondArt {
             context.fillPath()
             // the tail, beating with the phase
             let tail = CGMutablePath()
-            tail.move(to: CGPoint(x: size.width * 0.14, y: midY))
-            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY - size.height * 0.28 + wag * 2))
-            tail.addLine(to: CGPoint(x: size.width * 0.05, y: midY + wag * 2))
-            tail.addLine(to: CGPoint(x: size.width * 0.02, y: midY + size.height * 0.28 + wag * 2))
+            tail.move(to: CGPoint(x: size.width * 0.30, y: midY))
+            tail.addLine(to: CGPoint(x: size.width * 0.06, y: midY - size.height * 0.30 + wag * 2))
+            tail.addLine(to: CGPoint(x: size.width * 0.14, y: midY + wag * 2))
+            tail.addLine(to: CGPoint(x: size.width * 0.06, y: midY + size.height * 0.30 + wag * 2))
             tail.closeSubpath()
             context.setFillColor(ink.copy(alpha: 0.65) ?? ink)
             context.addPath(tail)
