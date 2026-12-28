@@ -11,7 +11,7 @@
 # plus a __linux_shim.swift companion file.
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
-export LD_LIBRARY_PATH=/tmp/lib:/tmp/tc/usr/lib/swift/linux
+export LD_LIBRARY_PATH=${FF_LIBS:-/tmp/lib:/tmp/tc/usr/lib/swift/linux}
 SWIFT=${SWIFTBIN:-/tmp/tc/usr/bin}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 STUBS="$REPO/stubs"

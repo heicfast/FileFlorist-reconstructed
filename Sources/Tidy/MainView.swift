@@ -41,20 +41,37 @@ struct MainView: View {
             .toolbar {
                 chrome
             }
-            // The window wears the page's name. Evidence: the driven run's
-            // AX dump — the window is titled "Downloads" on the folder page,
-            // and the pages carry .navigationTitle per the decoded modifier
-            // chains. The title is REMOVED from the toolbar (the KeyPage tree
-            // proves the app-wide pattern: .toolbar(removing: .title).
-            // navigationTitle(...)) — the VLM diff showed our rebuilt painting
-            // a stray bold "Downloads" label top-left of the content area,
-            // which the original does not have.
+            // The window wears the page's name, but the title item itself is
+            // removed from the toolbar. Evidence: the binary's
+            // .navigationTitle + .toolbar(removing: .title) modifier pair
+            // (ToolbarDefaultItemKind mangles); the driven run — the
+            // original's window is TITLED "Downloads" in AX yet draws NO
+            // title strip in the toolbar area, while our plain
+            // .navigationTitle leaked a visible "Downloads" text strip
+            // (VLM stage-08 diff: "RIGHT shows a Downloads title strip at
+            // the top of the content area; LEFT has no such title text").
             .navigationTitle(_model.welcomed ? pageTitle : "File Florist")
             .toolbar(removing: .title)
         }
         .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
                     placement: .sidebar,
                     prompt: "Find a file by what it is")
+        // The search page shows while the field carries text. Evidence: the
+        // page conditional's `searching` gate (MainView body getter 0x1001cbe9c:
+        // locked → KeyPage, else searching → SearchView) against the stored
+        // AppModel.searching Bool (getter 0x10000d5a8 `ldrb [x0]`) — the
+        // field's own onChange is what flips it (the searchable text setter's
+        // Task at 0x10000d0b4 runs the search itself).
+        .onChange(of: _model.searchText) { _, text in
+            _model.searching = !text.isEmpty
+        }
+        // The window fronts when asked (Help › Open File Florist, the pond's
+        // row, the intents). Evidence: showWindow ticks windowRequest (the
+        // LazyState +1 at 0x1000463f4) after NSApp.setActivationPolicy(.regular);
+        // the count is what the view sees.
+        .onChange(of: _model.windowRequest) { _, _ in
+            NSApp.activate(ignoringOtherApps: true)
+        }
         // The welcome screens cover the window (VLM-verified: no sidebar is
         // visible until the welcome flow finishes); the sidebar column stays
         // collapsed while the welcome overlay is up.
@@ -734,20 +751,29 @@ struct StatusPill: View {
     let text: String
     let tint: Color?
 
+    /// Body evidence (0x1001e05f0 closure): TupleView<(
+    /// foregroundStyle{ Image }, Text)> — a plain icon + caption row with
+    /// NO capsule background, NO padding, NO border (the sidebar renders it
+    /// as bare grey text on the material; VLM stage-08 confirmed the
+    /// original's foot shows "⚙ Naming by rules" as plain text — our old
+    /// capsule was the VLM-flagged pill). One font on the whole row:
+    /// Font.system(size: 12 × textScale) (ldr 1.0 @0x10076b828, fmul 12.0
+    /// at 0x1001e03b8); the .help tooltip and .buttonStyle(.plain) come
+    /// from the caller (foot closure mangle: help{StatusPill}.plain).
     var body: some View {
         // A PLAIN row, not a capsule: the VLM diff on the stage-08 foot crop
         // shows the original's status as a small gray flower-gear icon + gray
         // text sitting directly on the sidebar material (no pill background,
-        // no border), left-aligned with the other foot rows.
+        // no border), left-aligned with the other foot rows. One font on the
+        // whole row (12 × textScale); the .buttonStyle(.plain) comes from the
+        // foot's caller (help{StatusPill}.plain mangle).
         HStack(spacing: 5) {
             Image(systemName: symbol)
-                .font(.system(size: 11 * Studio.textScale))
             Text(text)
-                .font(.system(size: 12 * Studio.textScale))
                 .lineLimit(1)
         }
+        .font(.system(size: 12 * Studio.textScale))
         .foregroundStyle(tint ?? Studio.muted)
-        .buttonStyle(.plain)
     }
 }
 
