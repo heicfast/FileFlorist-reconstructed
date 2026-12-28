@@ -305,3 +305,8 @@ public class NSHostingView<Content>: NSView {
     public required init(rootView: Content) { super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 0)) }
     public required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 }
+
+public class NSSavePanel: NSOpenPanel {
+    public var nameFieldStringValue: String { get { "" } set { } }
+    public var allowedContentTypes: [Any] { get { [] } set { } }
+}

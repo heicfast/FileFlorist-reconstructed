@@ -1701,3 +1701,63 @@ public struct ScrollEdgeEffect: OptionSet {
 extension View {
     public func scrollEdgeEffectStyle(_ style: ScrollEdgeEffectStyle, for edges: ScrollEdgeEffect) -> some View { self }
 }
+
+// Table (macOS): the FileMap page's spreadsheet.
+public struct Table<RowValue, Content>: View where RowValue: Identifiable, Content: TableContent {
+    public init(_ data: [RowValue], selection: Binding<Set<RowValue.ID>>? = nil, sortOrder: Binding<[KeyPathComparator<RowValue>]>? = nil, @TableContentBuilder content: () -> Content) {
+        _data = State(wrappedValue: data)
+        _selection = selection
+        _sortOrder = sortOrder
+        _content = State(wrappedValue: content())
+    }
+    @State private var data: [RowValue]
+    @State private var content: Content?
+    private var _selection: Binding<Set<RowValue.ID>>?
+    private var _sortOrder: Binding<[KeyPathComparator<RowValue>]>?
+    public var body: some View { EmptyView() }
+}
+
+public protocol TableContent {}
+public struct TableColumnContent<RowValue, Sort>: TableContent {}
+public struct TableForEachContent<RowValue>: TableContent {}
+public struct TableHeaderContent: TableContent {}
+
+@resultBuilder public struct TableContentBuilder {
+    public static func buildBlock() -> TableHeaderContent { TableHeaderContent() }
+    public static func buildBlock<Content: TableContent>(_ content: Content) -> Content { content }
+    public static func buildBlock<C0: TableContent, C1: TableContent>(_ c0: C0, _ c1: C1) -> TableHeaderContent { TableHeaderContent() }
+    public static func buildBlock<C0: TableContent, C1: TableContent, C2: TableContent>(_ c0: C0, _ c1: C1, _ c2: C2) -> TableHeaderContent { TableHeaderContent() }
+    public static func buildBlock<C0: TableContent, C1: TableContent, C2: TableContent, C3: TableContent>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3) -> TableHeaderContent { TableHeaderContent() }
+    public static func buildBlock<C0: TableContent, C1: TableContent, C2: TableContent, C3: TableContent, C4: TableContent>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3, _ c4: C4) -> TableHeaderContent { TableHeaderContent() }
+}
+
+public struct TableColumn<RowValue, Content: View>: TableContent, TableColumnContentProtocol {
+    public init(_ title: String, @ViewBuilder content: @escaping (RowValue) -> Content) {
+        _title = title
+        _content = content
+    }
+    public init(_ title: String, value: KeyPath<RowValue, String>? = nil, @ViewBuilder content: @escaping (RowValue) -> Content) {
+        _title = title
+        _content = content
+    }
+
+    let _title: String
+    let _content: (RowValue) -> Content
+    public func width(min: CGFloat? = nil, max: CGFloat? = nil, ideal: CGFloat? = nil) -> some TableContent { self }
+}
+
+public protocol TableColumnContentProtocol {}
+
+extension View {
+    public func tableStyle(_ style: InsetTableStyle) -> some View { self }
+    public func contextMenu(forSelectionType type: UUID.Type, @ViewBuilder menu: @escaping (Set<UUID>) -> some View, primaryAction: ((Set<UUID>) -> Void)? = nil) -> some View { self }
+}
+
+public protocol TableStyle {}
+public struct InsetTableStyle: TableStyle {
+    public init() {}
+}
+public struct AnyTableStyle: TableStyle {}
+extension InsetTableStyle {
+    public static var inset: InsetTableStyle { InsetTableStyle() }
+}

@@ -65,3 +65,6 @@ public struct UTType: Hashable, Sendable {
     public var identifier: String { fatalError() }
     public var preferredFilenameExtension: String? { fatalError() }
 }
+extension UTType {
+    public static let commaSeparatedText = UTType()
+}
