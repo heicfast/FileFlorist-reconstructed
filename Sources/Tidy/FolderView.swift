@@ -37,30 +37,69 @@ struct FolderView: View {
         // GroupPanel? } } over the paper: the branch is the page's own layer
         // (the brown limbs behind the cards in the driven screenshots).
         StudioCanvas()
-        GeometryReader { _ in
+        // The branch's own frame, byte-decoded this session from the
+        // FolderView body specialization at 0x1001145b4:
+        //   d0 = proxy.width; d1 = 0.4444 (4/9, mov/movk 0x3fdc28f5c28fc29b)
+        //   d9 = min(d0 * 4/9, 560.0)            (0x1001c6a0-0x1001c6ac)
+        //   d8 = 560.0 (0x4081800000000000)
+        //   height = d9 * 130 / 560               (0x1001c7f8-0x1001c808:
+        //        d0 = 130.0 (0x4060400000000000); fmul; fdiv by 560)
+        // i.e. width = min(w * 4/9, 560), height = width * 130/560 — the
+        // 560×130 canvas kept aspect, capped at 560, riding the flex frame's
+        // top-trailing slot (measured on the green run's stage-08: the thin
+        // limb strokes occupy x 601–1023, y 7–109 — the window's top-right
+        // corner, flush under the toolbar via ignoresSafeArea; 422/102 =
+        // 4.14 = 560/130 = 4.31 within antialias tolerance).
+        GeometryReader { proxy in
             SakuraBranch(sway: swaying)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(width: min(proxy.size.width * 4 / 9, 560),
+                       height: min(proxy.size.width * 4 / 9, 560) * 130 / 560)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .ignoresSafeArea(.all, edges: .all)
             DriftingPetals()
         }
-        TopBar(phase: 0, title: { name in
-            // Evidence (cstring cluster 0x1006c7950-0x1006c79d0): the five
-            // folder states the top bar's status line cycles through.
-            let state = _model.states[folder]
-            if state == nil { return String(format: "Your %@ folder, ready to sort", name) }
-            if state?.scanning == true { return String(format: "Reading your %@ folder", name) }
-            if let state, !state.proposals.isEmpty { return String(format: "Sorting your %@ folder", name) }
-            if let state, state.done > 0 { return String(format: "Your %@ folder is sorted", name) }
-            return String(format: "Your %@ folder is in order", name)
-        }, folderName: folder.lastPathComponent, action: nil)
-            .ignoresSafeArea(edges: .top)
-        header
-            .ignoresSafeArea(edges: .top)
-        notices
-            .ignoresSafeArea(edges: .top)
+        // The board's own GeometryReader carries the whole column: the
+        // brand eyebrow (the private TopBar view), the serif header, the
+        // AI notice, then the card board. Evidence — the body TupleView's
+        // seven children are ONLY (StudioCanvas, branch-stack, drift-stack,
+        // GeometryReader<environment…>, FlightLayer, ignoresSafeArea?,
+        // zIndex?) — no separate TopBar/header/notices children exist, so
+        // they all live inside the board's reader (which proposes the full
+        // column and lays the stack out from the top, where the driven
+        // original pins them: eyebrow y≈60, serif title y≈90-130, notice
+        // banner y≈190-230 — stage-08 pixel ground truth).
         GeometryReader { _ in
-            cards
-                .environment(\.textSize, _model.textSize)
+            VStack(alignment: .leading, spacing: 0) {
+                TopBar(phase: 0, title: { _ in "" }, folderName: folder.lastPathComponent, action: nil)
+                    .ignoresSafeArea(edges: .top)
+                header
+                notices
+                cards
+            }
+            .environment(\.textSize, _model.textSize)
+        }
+        // The folder page's own toolbar item — the read toggle — rides on
+        // the always-present board reader (NOT on the footer: the footer is
+        // an empty Group while total == 0 and an empty view's .toolbar
+        // never registers — the green run's AX dumps show 2 toolbar buttons
+        // where the original has 3 at every stage).
+        .toolbar {
+            ToolbarItem {
+                let scanning = _model.states[folder]?.scanning ?? false
+                Button {
+                    if scanning {
+                        _model.stopScanning(folder)
+                    } else {
+                        _model.scan(folder, onlyNew: false, changed: nil)
+                    }
+                } label: {
+                    Label(scanning ? "Stop" : "Read Again",
+                          systemImage: scanning ? "stop.fill" : "arrow.clockwise")
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .help(scanning ? "Stop reading files" : "Read the folder again")
+                .keyboardShortcut("r", modifiers: .command)
+            }
         }
         FlightLayer(deck: _model.deck(for: folder))
         // The petal spill over the pond when files fly to their folders.
@@ -69,38 +108,6 @@ struct FolderView: View {
         PetalShower(trigger: _model.states[folder]?.done ?? 0, style: .spill, count: 36)
         footer
             .ignoresSafeArea(edges: .bottom)
-            .toolbar {
-                // The folder page's own toolbar item — the read toggle.
-                // Evidence (closure #4 in FolderView.body, mangled
-                // ToolbarItem<(), Button<ModifiedContent<Label<Text,Image>,
-                // _EnvironmentKeyWritingModifier<ContentTransition>>>
-                // .help(...).keyboardShortcut(_:modifiers:)> at 0x1001168cc):
-                // the disassembled label closure builds "Read Again" /
-                // "Stop" (small-strings 0x100117058/0x10011702c) with
-                // systemImage "arrow.clockwise" / "stop.fill" (0x100117074/
-                // 0x10011703c); the help strings are the cstrings at
-                // 0x1006c7150 "Read the folder again" / 0x1006c7170 "Stop
-                // reading files"; the action calls AppModel.scan(_:onlyNew:
-                // changed:) (0x10001c018) or stopScanning(_:) (0x10002b020).
-                // Driven-run pixel ground truth: the second toolbar glyph
-                // is the clockwise arc arrow, icon-only in the unified pill.
-                ToolbarItem {
-                    let scanning = _model.states[folder]?.scanning ?? false
-                    Button {
-                        if scanning {
-                            _model.stopScanning(folder)
-                        } else {
-                            _model.scan(folder, onlyNew: false, changed: nil)
-                        }
-                    } label: {
-                        Label(scanning ? "Stop" : "Read Again",
-                              systemImage: scanning ? "stop.fill" : "arrow.clockwise")
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .help(scanning ? "Stop reading files" : "Read the folder again")
-                    .keyboardShortcut("r", modifiers: .command)
-                }
-            }
     }
 
     /// The branch's sway key: which gust is blowing (the clock ticks this).
@@ -174,8 +181,9 @@ struct FolderView: View {
                 }
             }
         }
-        .padding(.top, 18)
-        .frame(maxWidth: .infinity)
+        .padding(.top, 10)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Evidence (0x10011557c notices getter + cstrings 0x1006c71b0-0x1006c7390):
@@ -201,11 +209,17 @@ struct FolderView: View {
                 }
             }
         }
+        .padding(.top, 12)
     }
 
     private func notice(_ text: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            // Pixel + VLM zoom on the stage-08 original: the banner's icon
+            // is the hollow Apple-Intelligence rosette (multi-petal ring
+            // outline, the accent orange-brown), NOT a warning triangle —
+            // and the binary carries the "apple.intelligence" symbol name
+            // in the same string cluster (ViewerOverlay's insight Label).
+            Image(systemName: "apple.intelligence")
                 .foregroundStyle(Studio.accent)
             Text(text)
                 .font(.custom("HiraginoSans-W5", fixedSize: 11 * Studio.textScale))
@@ -413,33 +427,19 @@ struct TopBar: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 10) {
-                HStack(spacing: 8) {
-                    Bloom(size: 18, open: true)
-                    Text("花屋")
-                        .font(.custom("HiraMinProN-W6", fixedSize: 15 * Studio.textScale))
-                        .foregroundStyle(Studio.accent)
-                    CapsLabel(text: "File Florist", color: Studio.muted)
-                }
-                StatusLine(text: title(folderName))
-                    .transition(.identity)
-                    .id(phase)
-                    .padding(.horizontal, 24)
-            }
-            .padding(.top, 18)
-            Spacer()
-            if let action {
-                Button {
-                    action.run()
-                } label: {
-                    Text(action.text)
-                }
-                .buttonStyle(PillButtonStyle())
-                .help(action.help)
-                .padding(.bottom, 12)
-            }
+        // The eyebrow row only — the private top view that pins the brand
+        // (Bloom + 花屋 + FILE FLORIST caps) at the head of the board's
+        // column. The state line and the pill action live in the header /
+        // the page's own machinery; this view no longer stretches (no
+        // Spacer) — it rides the board's VStack directly.
+        HStack(spacing: 8) {
+            Bloom(size: 18, open: true)
+            Text("花屋")
+                .font(.custom("HiraMinProN-W6", fixedSize: 15 * Studio.textScale))
+                .foregroundStyle(Studio.accent)
+            CapsLabel(text: "File Florist", color: Studio.muted)
         }
+        .padding(.top, 18)
     }
 }
 
