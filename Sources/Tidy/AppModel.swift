@@ -687,7 +687,7 @@ extension AppModel {
             selection = .folder(folder)
             scan(folder, onlyNew: false, changed: nil)
         } catch {
-            message = String(localized: "There's already a folder called “File Florist Practice” in your home folder that File Florist didn't make. Rename or move it, then try again.")
+            message = NSLocalizedString("There's already a folder called “File Florist Practice” in your home folder that File Florist didn't make. Rename or move it, then try again.", comment: "")
         }
     }
     func endPractice() { }
