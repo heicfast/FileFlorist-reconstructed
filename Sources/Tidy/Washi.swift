@@ -134,27 +134,38 @@ final class BranchView: NSView {
     /// 0x18) and normalizes each point by the 540×132 canvas before
     /// stroking; buds/petals come from the const quadruples/triples.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        let scale = min(size.width, size.height)
+        // The branch's scale: UNIFORM, driven by the view WIDTH — the
+        // original's build() (0x1001c1d78-da4) reads bounds via
+        // _CGRectGetWidth (GOT 0x100753008) and divides by the 540-unit
+        // canvas (0x4081800000000000); the canvas layer is anchored at the
+        // top-left (setAnchorPoint (0,0) + setPosition (0,0) at
+        // 0x1001c1dd0-0x1001c1de0), so y grows DOWN from the top edge.
+        // Pixel ground truth (stage-08 original): the sweep hugs the top
+        // band, main stem 3-7px at a 1024pt window, twigs ~1px.
+        let scale = size.width / SakuraBranch.canvas.width
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
             for unit in limb.points {
-                points.append(CGPoint(x: unit.x / SakuraBranch.canvas.width * size.width,
-                                      y: unit.y / SakuraBranch.canvas.height * size.height))
+                points.append(CGPoint(x: unit.x * scale, y: unit.y * scale))
             }
             let smoothed = SakuraBranch.smooth(points)
+            // Taper 0.30 → 0.12: drawLimb's const pool (0x3FD3333333333333
+            // and 0x3FBE…) — 10×scale×0.30 ≈ 4.3pt main, 3.4×scale×0.30 ≈ 1.5pt
+            // twigs, thinning to ~0.6pt — the measured stage-08 strokes.
             let path = SakuraBranch.stroke(through: smoothed,
-                                           from: CGFloat(limb.length) * scale * 0.030,
-                                           to: CGFloat(limb.length) * scale * 0.008)
+                                           from: CGFloat(limb.length) * scale * 0.30,
+                                           to: CGFloat(limb.length) * scale * 0.12)
+            // Ink: the original's strokes sample #22201D/#000000 on the
+            // light paper (not the old brown 0x977441).
             context.stroke(path,
-                           with: .color(dark ? Studio.petalBase : Color(light: 0x977441, dark: 0x8F6B3B)),
-                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 0.02, 0.5), lineCap: .round))
+                           with: .color(Color(light: 0x221F1B, dark: 0x6B5F4E)),
+                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 2.4, 0.5), lineCap: .round))
         }
         for bud in SakuraBranch.buds {
-            let point = CGPoint(x: bud.point.x / SakuraBranch.canvas.width * size.width,
-                                 y: bud.point.y / SakuraBranch.canvas.height * size.height)
+            let point = CGPoint(x: bud.point.x * scale, y: bud.point.y * scale)
             context.translateBy(x: point.x, y: point.y)
             if season == .spring {
-                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 0.024,
+                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 1.9,
                                          turn: bud.turn,
                                          in: &context,
                                          dark: dark)
@@ -308,8 +319,9 @@ extension SakuraBranch {
 
     /// Draws one bud — a tight oval with a calyx, tinted by season.
     static func drawBud(turn: Double, in context: inout GraphicsContext, dark: Bool, season: Season) {
+        // Winter buds sample #794F22 on the light paper (stage-08 pixel audit).
         let budColor: Color = season == .winter
-            ? Color(light: 0x8A5A22, dark: 0xB27A2C)
+            ? Color(light: 0x794F22, dark: 0xB27A2C)
             : (dark ? Studio.petalTip : Studio.petalBase)
         context.rotate(by: Angle(radians: turn))
         context.fill(Path(ellipseIn: CGRect(x: -2.4, y: -3.2, width: 4.8, height: 6.4)),
