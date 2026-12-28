@@ -20,6 +20,8 @@ public class PDFDocument {
     public var keywords: [String]? { fatalError() }
     public var isEncrypted: Bool { fatalError() }
     public var isLocked: Bool { get { fatalError() } set { fatalError() } }
+    /// The URL the document was opened from (the updateNSView round-trip check).
+    public var documentURL: URL? { fatalError() }
     public func unlock(withPassword password: String) -> Bool { fatalError() }
     public func page(at index: Int) -> PDFPage? { fatalError() }
     public func page(for string: String) -> PDFPage? { fatalError() }

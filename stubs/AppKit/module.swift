@@ -182,6 +182,7 @@ public class NSColor {
     public static let controlAccentColor = NSColor()
     public static let white = NSColor()
     public static let black = NSColor()
+    public static let clear = NSColor()
     public init() {}
     /// The dynamic colour the app's palette is built from.
     public init(name: String?, dynamicProvider: @escaping (NSAppearance) -> NSColor) {}

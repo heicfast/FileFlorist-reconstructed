@@ -145,7 +145,11 @@ struct PhotoView: View {
 
     var body: some View {
         if let image = __image {
-            Image(decorative: image)
+            // CI 52231764957: the real SDK has no single-argument
+            // Image(decorative:) — the original's PhotoView closure
+            // (0x100324330) materialises the call as fmov d0,#1.0 (scale 1)
+            // + mov w1,#0 (orientation .up): Image(decorative:scale:orientation:).
+            Image(decorative: image, scale: 1)
                 .resizable()
                 .aspectRatio(nil, contentMode: .fit)
                 .transition(.opacity)
