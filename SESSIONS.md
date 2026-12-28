@@ -2514,3 +2514,39 @@ ORIGINAL (System Events error -1700), so stages 14–23 are all the same
 stop-2 screen — the original's later lesson stops have no screenshots yet.
 (3) The practice folder never gains proposals in the original's driven run
 ("Nothing waiting" from stage 13 on) — still unexplained.
+
+## Session 32 (close) — Welcome page column, the pond caption, the scroll-height accounting
+
+**WelcomeView re-decoded** (body closure 0x1003460ec): both the page Group
+(0x100346294) and the outer column (0x100346444) are
+`frame(maxWidth: 608.75, alignment: .center)` — minWidth/idealWidth nil,
+maxWidth 0x4083060000000000 = 608.75, no height terms; paddings horizontal
+48 / top 56 / bottom 32 (0x100345f60 / fb0 / 0x100346000); the page
+transition is `.asymmetric(insertion: .opacity.combined(with:
+.offset(x: 30)), removal: .opacity.combined(with: .offset(x: -30)))`
+(0x1003462f4-0x100346364). Our 540/560/580-height frame centred pages ~70px
+too low (stage 06: "2 OF 3" at y≈211 vs the original's 139). The folders page
+(0x1003467f8, closure 0x10034a390) is `VStack(alignment: .leading, spacing:
+18) { header; VStack(center) { ForEach(offered) { FolderChoice } }; Button {
+addFolder() } label: { Label("Add Another Folder…") } }` — the button is a
+leading-aligned page child (ours sat centred inside FolderPicker). Commits
+549ced1.
+
+**SphereStage's caption** (content closure 0x1001257a4): `VStack(center, 6)
+{ ZStack{…}.accessibilityElement(children: .ignore)…; Text(caption(empty:))
+.font(.custom("HiraMinProN-W3", fixedSize: 15)).foregroundStyle(…)
+.contentTransition(.opacity) }.frame(maxWidth: .infinity)`. caption
+(0x1001274e4): scanning → "reading the mess…"; empty sphere and nothing
+waiting → "" (0x1001276f8); else "1 waiting to bloom" / "%lld waiting to
+bloom". The driven stills show no caption because the practice/Downloads
+folders sit in the "" state — but the empty Text still takes a line. Commit
+0a193d4.
+
+**Scroll-height accounting (open):** original content ≈ 761 px (knob 484 of
+a 607 px track) vs. our visible stack ≈ 655 px once the caption line and the
+opacity-0 "Folders" labels are counted; the remaining ~100 px is still
+unattributed (Stillness/FolderCard optionals with empty content are the
+likeliest). Needs a measurement of the rebuilt after CI, not more guessing.
+
+CI: runs 52370797564 / 52371315601 have been queued/pending on the macos-26
+pool since 19:40Z; no post-fix build has executed yet.
