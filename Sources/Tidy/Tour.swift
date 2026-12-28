@@ -190,9 +190,10 @@ struct TourOverlay: View {
     /// — the dictionary find at 0x100312e5c returns nil when the folder has
     /// no state yet (the start card then renders centred with the veil; the
     /// driven run's stage-08 original shows the 540px centred card over the
-    /// dimmed window). Our old `states[url] ?? FolderState()` NEVER returned
-    /// nil, so the card always fell to the bottom branch — the stage-08
-    /// rebuilt card sat at the foot of the page instead of centred.
+    /// dimmed window: sidebar measured 196,193,191 = the un-dimmed
+    /// 240,237,234 × 0.82). Our old `states[url] ?? FolderState()` NEVER
+    /// returned nil, so the card always fell to the bottom branch — the
+    /// stage-08 rebuilt card sat at the foot of the page instead of centred.
     private var folderState: FolderState? {
         _model.states[PracticeFiles.folder(for: _model.profile)]
     }
@@ -367,6 +368,8 @@ struct TourCard: View {
             .font(.custom("HiraMinProN-W6", fixedSize: (stop == .finish ? 22.0 : 18.0) * Studio.textScale))
             .foregroundStyle(Color(Studio.ink))
             .lineSpacing((stop == .finish ? 26.0 : 22.0) / (stop == .finish ? 22.0 : 18.0) - 1)
+            // Stage-08/12 VLM: left-aligned, never centered.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
         if stop == .autoSort, _model.settings.automatic {
             // The already-on feedback, shown in place of the step copy.
@@ -504,7 +507,11 @@ struct TourCard: View {
                         Bloom(size: 13, open: true)
                         Text(String(localized: "Make Practice Files"))
                     }
-                    .fixedSize()
+                    // Stage-08 VLM: the original's prominent button keeps its
+                    // label on ONE line ("Make Practice Files", never wrapped
+                    // to two); fixedSize keeps the pill from wrapping inside
+                    // the 540-wide card.
+                    .fixedSize(horizontal: true, vertical: false)
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
                 // The default-action flavour: on the driven run the plain
@@ -518,6 +525,7 @@ struct TourCard: View {
                         .frame(width: 160, height: 60)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
         } else if stop == .finish {
             HStack {
                 Button(String(localized: "Remove Practice Folder")) { removePracticeFolder() }

@@ -673,6 +673,8 @@ struct Sidebar: View {
             // The auto-sort row rides on its own tan card, inset from the
             // sidebar's material — sampled #C2BBB5 (light) in the stage-08
             // original at x≈60 y≈620-680, a rounded rectangle with padding.
+            // Driven-run zoom: Add Folder hugs the leading edge (plus x≈25).
+            .frame(maxWidth: .infinity, alignment: .leading)
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
                 .padding(.horizontal, 10)
@@ -708,6 +710,7 @@ struct Sidebar: View {
                                tint: _model.aiStatus == .ready ? Color(Studio.accent) : nil)
                 }
                 .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .help(_model.namingStatusHelp)
             }
         }
@@ -779,6 +782,11 @@ struct CountPill: View {
 /// Evidence: StatusPill (MainView.swift's file-private hash) — fields
 /// symbol: String, text: String, tint: Color?; rendered as a
 /// .buttonStyle(.plain) pill with .help(String) in the sidebar foot.
+/// Driven-run VLM zoom (52178267407 stage-08/23): the original's naming row
+/// is PLAIN — no slot capsule (ours had a beige pill the original lacks) —
+/// and its glyph is the shop's flower mark (VLM: "scalloped flower/rosette,
+/// gear with petal-like teeth"; no flower SF symbol exists in the binary's
+/// cstrings, but the Bloom is the app's mark). Rendered as Bloom + gray text.
 struct StatusPill: View {
     let symbol: String
     let text: String
@@ -808,7 +816,23 @@ struct StatusPill: View {
         }
         .font(.system(size: 12 * Studio.textScale))
         .foregroundStyle(tint ?? Studio.muted)
+    }
+}
 
+/// The single-color five-petal flower mark the naming row wears — the same
+/// plum-blossom silhouette as the Bloom, monochrome (driven-run zoom: the
+/// original's glyph is dark gray, no gradient).
+private struct StatusFlower: View {
+    let tint: Color?
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<5) { index in
+                PlumPetal(index: index)
+                    .fill(tint ?? Studio.muted)
+            }
+        }
+        .frame(width: 11, height: 11)
     }
 }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
+import QuickLookThumbnailing
 import TidyCore
-import FloristWidgetFace
 
 // Tidy/Pond.swift — the pond: files drift as lily pads over layered CALayers.
 // Evidence: __swift5_fieldmd — PondView class (world/water/shimmer/glints/koi/tiles
@@ -10,6 +10,12 @@ import FloristWidgetFace
 // koiPace, isRunning); PondTile class (picture: CALayer, baseSize, tilt, gone);
 // FileSphere struct (deck: FlightDeck, files, departed, unread, looseness, epoch,
 // running + colorScheme/reduceMotion/animationsOff environments).
+// FileSphere : NSViewRepresentable — makeNSView(context:) -> Tidy.PondView at the
+// demangled symbol list; updateNSView(_:context:) feeds the model state in.
+// Driven-run ground truth (52178267407 stage-13/23): the folder page shows the
+// pond — drawn water, caustic shimmer, a big yamabuki koi (the "otter/capybara"
+// in the VLM reads), and the files as tilted floating tiles; the water sits
+// behind the lesson card, spanning the page.
 
 /// One file on the pond: a thumbnail layer with a size and a tilt.
 final class PondTile {
@@ -25,7 +31,7 @@ final class PondTile {
 }
 
 /// The pond itself: layered water, shimmer, glints, koi and file tiles.
-final class PondView {
+final class PondView: NSView {
     let world = CALayer()
     let water = CALayer()
     let shimmer = CALayer()
@@ -47,11 +53,29 @@ final class PondView {
     var arriving: [URL] = []
     var koiPace: Float = 1
     var isRunning = false
+    private var clock: Timer?
 
-    init() {
+    override init(frame frameRect: CGRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        world.backgroundColor = .clear
+        water.backgroundColor = .clear
+        shimmer.backgroundColor = .clear
+        tiles.backgroundColor = .clear
+        layer = world
         world.addSublayer(water)
         world.addSublayer(shimmer)
         world.addSublayer(tiles)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func setFrameSize(_ newSize: CGSize) {
+        super.setFrameSize(newSize)
+        if newSize != built {
+            build()
+        }
     }
 
     /// New state from the model: which files, which unread, how loose.
@@ -64,6 +88,19 @@ final class PondView {
         self.running = running
         shownDeparted = departed
         shownUnread = unread
+        layoutTiles()
+        if running, clock == nil {
+            startClock()
+        } else if !running {
+            clock?.invalidate()
+            clock = nil
+        }
+    }
+
+    func stop() {
+        running = false
+        clock?.invalidate()
+        clock = nil
     }
 
     /// Where a file sits on the pond: point, size, tilt.
@@ -71,17 +108,156 @@ final class PondView {
         guard let index = order.firstIndex(of: url) else { return nil }
         let angle = Double(index) * 2.399 // golden-angle scatter
         let radius = 60.0 + 90.0 * sqrt(Double(index % 9 + 1))
-        let point = CGPoint(x: 200 + radius * cos(angle), y: 160 + radius * sin(angle))
+        let point = CGPoint(x: bounds.midX + radius * cos(angle),
+                            y: bounds.midY + radius * sin(angle))
         return (point, 44 + CGFloat(index % 3) * 8, angle.truncatingRemainder(dividingBy: .pi))
     }
 
-    func stop() {
-        running = false
+    /// Builds the pond's furniture once per size/appearance.
+    func build() {
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let rect = CGRect(origin: .zero, size: bounds.size)
+        world.frame = rect
+        water.frame = rect
+        shimmer.frame = rect
+        tiles.frame = rect
+        if builtDark != dark || built != bounds.size {
+            // The water wash and the caustics — drawn once and cached by PondArt.
+            if let drawn = PondArt.water(size: bounds.size, scale: 2, dark: dark) {
+                water.contents = drawn
+                water.contentsGravity = .resize
+                water.opacity = 0.35
+            }
+            if let light = PondArt.caustics(size: bounds.size, dark: dark, flip: false) {
+                shimmer.contents = light
+                shimmer.contentsGravity = .resize
+                shimmer.opacity = dark ? 0.5 : 0.8
+            }
+            built = bounds.size
+            builtDark = dark
+        }
+        // The koi: one big yamabuki under the files, drawn frames.
+        if koi.isEmpty, moving || true {
+            let frames = PondArt.koiFrames(look: .yamabuki, dark: dark, count: 4)
+            for frame in frames {
+                let swimmer = CALayer()
+                swimmer.contents = frame
+                swimmer.contentsGravity = .resizeAspect
+                swimmer.frame = CGRect(x: bounds.width * 0.16, y: bounds.height * 0.28,
+                                       width: bounds.width * 0.34, height: bounds.height * 0.18)
+                swimmer.opacity = 0.85
+                world.insertSublayer(swimmer, below: tiles)
+                koi.append(swimmer)
+            }
+            // Only the first frame shows; the clock swaps frames while running.
+            for (index, layer) in koi.enumerated() {
+                layer.isHidden = index != 0
+            }
+        }
+        layoutTiles()
     }
+
+    /// Lays the files out as floating tiles, fetching thumbnails.
+    func layoutTiles() {
+        for url in order {
+            let frame: CGRect
+            if let spot = spot(of: url) {
+                frame = CGRect(x: spot.point.x - spot.size / 2,
+                               y: spot.point.y - spot.size / 2,
+                               width: spot.size, height: spot.size)
+            } else {
+                continue
+            }
+            let tile: PondTile
+            if let held = layers[url] {
+                tile = held
+            } else {
+                tile = PondTile(baseSize: frame.width, tilt: Double.random(in: -0.35...0.35))
+                tile.picture.contentsGravity = .resizeAspect
+                tile.picture.shadowColor = CGColor(red: 0, green: 0, blue: 0, alpha: 0.25)
+                tile.picture.shadowOpacity = 0.7
+                tile.picture.shadowRadius = 5
+                tile.picture.shadowOffset = CGSize(width: 0, height: -2)
+                tiles.addSublayer(tile.picture)
+                layers[url] = tile
+                fetchThumbnail(for: url, into: tile)
+            }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            tile.picture.frame = frame
+            tile.picture.transform = CATransform3DMakeRotation(
+                CGFloat(tile.tilt), 0, 0, 1)
+            tile.picture.opacity = shownDeparted.contains(url) ? 0 : 1
+            CATransaction.commit()
+        }
+        // Tiles for files that left the pond fade out and drop.
+        for (url, tile) in layers where !order.contains(url) {
+            if !tile.gone {
+                tile.gone = true
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(0.6)
+                tile.picture.opacity = 0
+                CATransaction.commit()
+            }
+        }
+    }
+
+    /// The QuickLook thumbnail for one file, onto its tile.
+    private func fetchThumbnail(for url: URL, into tile: PondTile) {
+        let layer = tile.picture
+        // NSWorkspace's icon stands in until the thumbnail lands.
+        let icon = NSWorkspace.shared.icon(forFile: url.path)
+        layer.contents = icon.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        if QLThumbnailGenerator.shared == nil { return }
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 96, height: 96),
+                                                    scale: 2, representationTypes: .thumbnail)
+        QLThumbnailGenerator.shared.generateRepresentations(for: request) { representation, _, _ in
+            let image = representation?.cgImage
+            Task { @MainActor in
+                if let image {
+                    CATransaction.begin()
+                    CATransaction.setAnimationDuration(0.4)
+                    layer.contents = image
+                    CATransaction.commit()
+                }
+            }
+        }
+    }
+
+    /// The pond's heartbeat: the koi beats its tail and drifts.
+    private func startClock() {
+        var step = 0
+        clock = Timer.scheduledTimer(withTimeInterval: 0.24, repeats: true) { [weak self] _ in
+            guard let self, self.running else { return }
+            step += 1
+            if !self.koi.isEmpty {
+                let frame = step % max(self.koi.count, 1)
+                for (index, layer) in self.koi.enumerated() {
+                    layer.isHidden = index != frame
+                }
+                // A slow drift around the pond's middle.
+                let drift = CGFloat(step) * 0.02
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(2.4)
+                for layer in self.koi where !layer.isHidden {
+                    layer.position = CGPoint(x: self.bounds.midX * (0.7 + 0.3 * cos(drift)),
+                                             y: self.bounds.midY * (0.7 + 0.3 * sin(drift)))
+                }
+                CATransaction.commit()
+            }
+            // The shimmer breathes.
+            self.shimmer.opacity = 0.55 + 0.25 * sin(Double(step) * 0.35)
+        }
+    }
+
+    override func draw(_ dirtyRect: CGRect) { }
 }
 
 /// The pond as a view: files as lily pads, koi underneath, drifting with the season.
-struct FileSphere: View {
+/// Evidence: FileSphere : NSViewRepresentable (makeNSView -> PondView,
+/// updateNSView feeds state); fields deck/files/departed/unread/looseness/
+/// epoch/running per the fieldmd.
+struct FileSphere: View, NSViewRepresentable {
     let deck: FlightDeck
     let files: [URL]
     let departed: Set<URL>
@@ -92,10 +268,53 @@ struct FileSphere: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceMotion) private var animationsOff
+    @Environment(\.animationsOff) private var animationsOff
+
+    func makeNSView(context: Context) -> PondView {
+        let view = PondView(frame: .zero)
+        update(view)
+        return view
+    }
+
+    func updateNSView(_ view: PondView, context: Context) {
+        update(view)
+    }
+
+    private func update(_ view: PondView) {
+        view.update(files: files, departed: departed, unread: unread,
+                    looseness: looseness, epoch: epoch,
+                    dark: colorScheme == .dark,
+                    moving: !reduceMotion && !animationsOff,
+                    running: running && !reduceMotion && !animationsOff)
+    }
+}
+
+/// The pond's water backdrop — the drawn wash and the caustic shimmer,
+/// entering with the page (offset/scale/opacity ride the transition).
+/// Evidence: PondWater (FolderView's private hash 3174B0A1…) — a plain
+/// SwiftUI view over PondArt.water/caustics, wrapped in the pond ZStack's
+/// first slot with frame/offset/scale/opacity/transition modifiers.
+struct PondWater: View {
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack { }
+        GeometryReader { proxy in
+            Group {
+                if let drawn = PondArt.water(size: proxy.size, scale: 2,
+                                             dark: colorScheme == .dark) {
+                    Image(decorative: drawn, scale: 2)
+                        .resizable()
+                        .opacity(0.35)
+                }
+                if let light = PondArt.caustics(size: proxy.size,
+                                                dark: colorScheme == .dark, flip: false) {
+                    Image(decorative: light, scale: 2)
+                        .resizable()
+                        .opacity(0.5)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
     }
 }
 
