@@ -114,13 +114,15 @@ struct OverviewView: View {
                 }
             }
             .frame(maxWidth: 480)
-            StudioCard(radius: 14, highlighted: false) {
-                VStack(alignment: .leading, spacing: 12) {
-                    step("folder.fill", "Point File Florist at a folder")
-                    step("sparkle", "It names and files what lands there")
-                    step("clock.arrow.circlepath", "Everything it does is in History, undoable")
-                }
+            // The original applies StudioCard as a modifier after the
+            // content's own padding (session 32): padding → frame → card.
+            VStack(alignment: .leading, spacing: 12) {
+                step("folder.fill", "Point File Florist at a folder")
+                step("sparkle", "It names and files what lands there")
+                step("clock.arrow.circlepath", "Everything it does is in History, undoable")
             }
+                .padding(20)
+                .studioCard(radius: 16)
         }
     }
 
@@ -170,21 +172,23 @@ struct OverviewView: View {
         let renamed = stat("Renamed", _model.sortsFinished, "given clear names")
         let copies = stat("Copies", _model.sortsFinished, "gathered, none deleted")
         let waiting = stat("Waiting", _model.sortsFinished, autoOn ? "auto-sort is on" : "for you to sort")
-        return StudioCard(radius: 14, highlighted: false) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: wide ? 28 : 14) {
-                    sorted
-                    renamed
-                    copies
-                    waiting
-                }
-                .frame(maxWidth: .infinity)
-                Text(digest.sentence)
-                    .font(.system(size: 11.5 * Studio.textScale, design: .serif))
-                    .foregroundStyle(Studio.muted)
-                    .frame(maxWidth: .infinity)
+        // The original applies StudioCard as a modifier after the
+        // content's own padding (session 32): padding → frame → card.
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: wide ? 28 : 14) {
+                sorted
+                renamed
+                copies
+                waiting
             }
+            .frame(maxWidth: .infinity)
+            Text(digest.sentence)
+                .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                .foregroundStyle(Studio.muted)
+                .frame(maxWidth: .infinity)
         }
+            .padding(20)
+            .studioCard(radius: 16)
     }
 
     private func stat(_ title: String, _ value: Int, _ caption: String) -> some View {
@@ -252,81 +256,87 @@ struct OverviewView: View {
 /// empty states ("When File Florist sorts files, each day appears here.",
 /// "Nothing yet this week.", "Downloads say which site they came from; they'll be listed here.").
 func latelyColumn(recent: [(key: Date, value: [HistoryEntry])]) -> some View {
-    StudioCard(radius: 14, highlighted: false) {
-        VStack(alignment: .leading, spacing: 10) {
-            CardTitle(title: "Lately", note: nil)
-            if recent.isEmpty {
-                Text("When File Florist sorts files, each day appears here.")
-                    .font(.system(size: 11.5, design: .serif))
-                    .foregroundStyle(Studio.muted)
-            } else {
-                ForEach(recent.prefix(5), id: \.key) { day in
-                    HStack {
-                        Text(day.key, format: .dateTime.month().day())
-                            .font(.system(size: 11.5, design: .serif))
-                            .foregroundStyle(Studio.muted)
-                        Spacer()
-                        Text("\(day.value.count)")
-                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                            .foregroundStyle(Studio.ink)
-                    }
+    // The original applies StudioCard as a modifier after the
+    // content's own padding (session 32): padding → frame → card.
+    VStack(alignment: .leading, spacing: 10) {
+        CardTitle(title: "Lately", note: nil)
+        if recent.isEmpty {
+            Text("When File Florist sorts files, each day appears here.")
+                .font(.system(size: 11.5, design: .serif))
+                .foregroundStyle(Studio.muted)
+        } else {
+            ForEach(recent.prefix(5), id: \.key) { day in
+                HStack {
+                    Text(day.key, format: .dateTime.month().day())
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                    Spacer()
+                    Text("\(day.value.count)")
+                        .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.ink)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .studioCard(radius: 16)
 }
 
 private func cameInColumn(kinds: [(kind: FileCategory, count: Int)]) -> some View {
-    StudioCard(radius: 14, highlighted: false) {
-        VStack(alignment: .leading, spacing: 10) {
-            CardTitle(title: "What came in", note: nil)
-            if kinds.isEmpty {
-                Text("Nothing yet this week.")
-                    .font(.system(size: 11.5, design: .serif))
-                    .foregroundStyle(Studio.muted)
-            } else {
-                ForEach(kinds.prefix(6), id: \.kind) { entry in
-                    HStack {
-                        Text(entry.kind.label)
-                            .font(.system(size: 11.5, design: .serif))
-                            .foregroundStyle(Studio.muted)
-                        Spacer()
-                        Text("\(entry.count)")
-                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                            .foregroundStyle(Studio.ink)
-                    }
+    // The original applies StudioCard as a modifier after the
+    // content's own padding (session 32): padding → frame → card.
+    VStack(alignment: .leading, spacing: 10) {
+        CardTitle(title: "What came in", note: nil)
+        if kinds.isEmpty {
+            Text("Nothing yet this week.")
+                .font(.system(size: 11.5, design: .serif))
+                .foregroundStyle(Studio.muted)
+        } else {
+            ForEach(kinds.prefix(6), id: \.kind) { entry in
+                HStack {
+                    Text(entry.kind.label)
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                    Spacer()
+                    Text("\(entry.count)")
+                        .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.ink)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .studioCard(radius: 16)
 }
 
 private func whereFromColumn(origins: [(site: String, hosts: Set<String>, count: Int)]) -> some View {
-    StudioCard(radius: 14, highlighted: false) {
-        VStack(alignment: .leading, spacing: 10) {
-            CardTitle(title: "Where they came from", note: nil)
-            if origins.isEmpty {
-                Text("Downloads say which site they came from; they'll be listed here.")
-                    .font(.system(size: 11.5, design: .serif))
-                    .foregroundStyle(Studio.muted)
-            } else {
-                ForEach(origins.prefix(6), id: \.site) { origin in
-                    HStack {
-                        Text(origin.site)
-                            .font(.system(size: 11.5, design: .serif))
-                            .foregroundStyle(Studio.muted)
-                        Spacer()
-                        Text("\(origin.count)")
-                            .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                            .foregroundStyle(Studio.ink)
-                    }
+    // The original applies StudioCard as a modifier after the
+    // content's own padding (session 32): padding → frame → card.
+    VStack(alignment: .leading, spacing: 10) {
+        CardTitle(title: "Where they came from", note: nil)
+        if origins.isEmpty {
+            Text("Downloads say which site they came from; they'll be listed here.")
+                .font(.system(size: 11.5, design: .serif))
+                .foregroundStyle(Studio.muted)
+        } else {
+            ForEach(origins.prefix(6), id: \.site) { origin in
+                HStack {
+                    Text(origin.site)
+                        .font(.system(size: 11.5, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                    Spacer()
+                    Text("\(origin.count)")
+                        .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.ink)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .studioCard(radius: 16)
 }
 
 /// The three columns of the desk: lately, what came in, where from.

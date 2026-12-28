@@ -261,7 +261,9 @@ private struct BatchCard: View {
                     .transition(.opacity)
             }
         }
-        .background(StudioCard(radius: 14, highlighted: false) { EmptyView() })
+        // BatchCard 0x100181a04: StudioCard(radius: 16) after the content's own
+        // paddings (the 16.0 right after the ModifiedContent<…, StudioCard>).
+        .studioCard(radius: 16)
         .onTapGesture { withAnimation(Studio.snap) { __expanded.toggle() } }
     }
 }
@@ -373,7 +375,10 @@ private struct HistoryRow: View {
             Divider()
                 .padding(.leading, 16)
         }
-        .background(StudioCard(radius: 0, highlighted: false) { EmptyView() })
+        // Square group fill (not a StudioCard site in the original as far
+        // as decoded); kept as the plain card fill + hairline.
+        .background(RoundedRectangle(cornerRadius: 0, style: .continuous).fill(Studio.card))
+        .overlay(RoundedRectangle(cornerRadius: 0, style: .continuous).strokeBorder(Studio.cardBorder, lineWidth: 1))
     }
 }
 

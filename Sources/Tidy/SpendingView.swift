@@ -108,17 +108,20 @@ struct SpendingView: View {
                     PlaceholderCard(saying: "From the receipts and invoices in your folders, read on this Mac. Amounts are as printed; currencies are kept apart, never converted.", figure: false, lines: 3)
                 }
             } else if __payments.isEmpty {
-                StudioCard(radius: 14, highlighted: false) {
-                    VStack {
-                        Text("No receipts or invoices with an amount yet.")
-                        Text("They appear here once File Florist has read some.")
-                    }
+                // The original applies StudioCard as a modifier after the
+                // content's own padding (session 32): padding → frame → card.
+                VStack {
+                    Text("No receipts or invoices with an amount yet.")
+                    Text("They appear here once File Florist has read some.")
                 }
+                    .padding(34)
+                    .studioCard(radius: 16)
             } else {
-                StudioCard(radius: 14, highlighted: false) {
-                    hero(__payments, currency: __currency ?? __payments[0].currency, wide: __width > 700)
-                        .padding(18)
-                }
+                // The original applies StudioCard as a modifier after the
+                // content's own padding (session 32): padding → frame → card.
+                hero(__payments, currency: __currency ?? __payments[0].currency, wide: __width > 700)
+                    .padding(34)
+                    .studioCard(radius: 16)
                 DashColumns(wide: __width > 700, trailingWidth: 240,
                             leading: { ledger(__payments, currency: __currency ?? __payments[0].currency) },
                             trailing: { vendors(__payments, currency: __currency ?? __payments[0].currency) })
@@ -249,49 +252,51 @@ struct SpendingView: View {
     ///    ForEach<[(offset, Payment)], URL,
     ///      (RowRule?, help(HoverRow<FileTile row>))>)>)>>
     private func ledger(_ payments: [Payment], currency: String) -> some View {
-        StudioCard(radius: 14, highlighted: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                CardTitle(title: "Ledger", note: nil)
-                    .padding(.bottom, 6)
-                let months = Dictionary(grouping: payments) { payment in
-                    Calendar.current.dateInterval(of: .month, for: payment.date)?.start ?? payment.date
-                }.map { (key: $0.key, value: $0.value) }
-                    .sorted { $0.key < $1.key }
-                ForEach(months, id: \.key) { month in
-                    HStack {
-                        CapsLabel(text: month.key.formatted(.dateTime.month(.wide).year()), color: Studio.muted)
-                        Spacer()
-                        Text(month.value.reduce(0.0) { $0 + $1.value }.formatted(.number.precision(.fractionLength(0))))
-                            .font(.custom("HiraginoSans-W6", fixedSize: 11 * Studio.textScale))
-                            .foregroundStyle(Studio.ink)
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 4)
-                    ForEach(Array(month.value.enumerated()), id: \.element.file) { index, payment in
-                        if index > 0 { RowRule(inset: 34) }
-                        HoverRow { hovering in
-                            HStack {
-                                FileTile(url: payment.file, size: 22)
-                                VStack(alignment: .leading) {
-                                    Text(payment.name)
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                    Text(payment.vendor)
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                }
-                                Spacer()
-                                Text(money(payment.value, payment.currency))
+        // The original applies StudioCard as a modifier after the
+        // content's own padding (session 32): padding → frame → card.
+        VStack(alignment: .leading, spacing: 0) {
+            CardTitle(title: "Ledger", note: nil)
+                .padding(.bottom, 6)
+            let months = Dictionary(grouping: payments) { payment in
+                Calendar.current.dateInterval(of: .month, for: payment.date)?.start ?? payment.date
+            }.map { (key: $0.key, value: $0.value) }
+                .sorted { $0.key < $1.key }
+            ForEach(months, id: \.key) { month in
+                HStack {
+                    CapsLabel(text: month.key.formatted(.dateTime.month(.wide).year()), color: Studio.muted)
+                    Spacer()
+                    Text(month.value.reduce(0.0) { $0 + $1.value }.formatted(.number.precision(.fractionLength(0))))
+                        .font(.custom("HiraginoSans-W6", fixedSize: 11 * Studio.textScale))
+                        .foregroundStyle(Studio.ink)
+                }
+                .padding(.horizontal, 4)
+                .padding(.vertical, 4)
+                ForEach(Array(month.value.enumerated()), id: \.element.file) { index, payment in
+                    if index > 0 { RowRule(inset: 34) }
+                    HoverRow { hovering in
+                        HStack {
+                            FileTile(url: payment.file, size: 22)
+                            VStack(alignment: .leading) {
+                                Text(payment.name)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Text(payment.vendor)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
                             }
+                            Spacer()
+                            Text(money(payment.value, payment.currency))
+                                .lineLimit(1)
+                                .truncationMode(.middle)
                         }
-                        .help(payment.file.path)
                     }
+                    .help(payment.file.path)
                 }
             }
-            .padding(14)
         }
+        .padding(14)
+            .padding(20)
+            .studioCard(radius: 16)
     }
 
     /// vendors(_:currency:) — who was paid most.
@@ -300,27 +305,29 @@ struct SpendingView: View {
     ///   accessibilityElement(children: .ignore)
     ///     (HStack<(Monogram, HStack<(Text, Text)>)>, RankBar)>)>>
     private func vendors(_ payments: [Payment], currency: String) -> some View {
-        StudioCard(radius: 14, highlighted: false) {
-            VStack(alignment: .leading, spacing: 8) {
-                CardTitle(title: "Most paid", note: nil)
-                let totals = Dictionary(grouping: payments, by: \.vendor)
-                    .mapValues { list in list.reduce(0.0) { $0 + $1.value } }
-                    .sorted { $0.value > $1.value }
-                let top = totals.first?.value ?? 0
-                ForEach(totals, id: \.key) { vendor, total in
-                    HStack {
-                        Monogram(name: vendor, size: 18)
-                        VStack(alignment: .leading) {
-                            Text(vendor).lineLimit(1)
-                            Text(money(total, currency)).lineLimit(1)
-                        }
-                        RankBar(fraction: top > 0 ? total / top : 0)
+        // The original applies StudioCard as a modifier after the
+        // content's own padding (session 32): padding → frame → card.
+        VStack(alignment: .leading, spacing: 8) {
+            CardTitle(title: "Most paid", note: nil)
+            let totals = Dictionary(grouping: payments, by: \.vendor)
+                .mapValues { list in list.reduce(0.0) { $0 + $1.value } }
+                .sorted { $0.value > $1.value }
+            let top = totals.first?.value ?? 0
+            ForEach(totals, id: \.key) { vendor, total in
+                HStack {
+                    Monogram(name: vendor, size: 18)
+                    VStack(alignment: .leading) {
+                        Text(vendor).lineLimit(1)
+                        Text(money(total, currency)).lineLimit(1)
                     }
-                    .accessibilityElement(children: .ignore)
+                    RankBar(fraction: top > 0 ? total / top : 0)
                 }
+                .accessibilityElement(children: .ignore)
             }
-            .padding(14)
         }
+        .padding(14)
+            .padding(20)
+            .studioCard(radius: 16)
     }
 }
 
