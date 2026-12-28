@@ -668,18 +668,27 @@ extension AppModel {
     /// 0x10000a14c) → scan(folder, onlyNew: false, changed: nil)
     /// (0x10001c018) — the practice folder becomes the shown page while its
     /// files are read.
+    /// Evidence (startPractice 0x1002362e4 + resume partials 0x100236498/
+    /// 0x1002367dc): folder = PracticeFiles.folder(for: profile); the
+    /// await make(in:) runs FIRST; only on success does the folder join
+    /// `folders` (the contains check + append at 0x100236640-0x1002366a8),
+    /// then selection = .folder(folder) (0x100236728) and scan(_:onlyNew:
+    /// false, changed: nil) (0x100236738). A thrown error sets `message`
+    /// (0x100236854) to the localized "There's already a folder called
+    /// “File Florist Practice” …" line (0x1006c9f40) — nothing else runs.
     func startPractice() async {
         let folder = PracticeFiles.folder(for: profile)
-        if !folders.contains(folder) {
-            folders.append(folder)
-            watch(folder)
+        do {
+            try await PracticeFiles.make(in: folder)
+            if !folders.contains(folder) {
+                folders.append(folder)
+                watch(folder)
+            }
+            selection = .folder(folder)
+            scan(folder, onlyNew: false, changed: nil)
+        } catch {
+            message = String(localized: "There's already a folder called “File Florist Practice” in your home folder that File Florist didn't make. Rename or move it, then try again.")
         }
-        try? await PracticeFiles.make(in: folder)
-        selection = .folder(folder)
-        scan(folder, onlyNew: false, changed: nil)
-        // Give the listing a beat to land in the state, so the pond card
-        // sees a live folder (the original's watcher races the same way).
-        try? await Task.sleep(for: .milliseconds(300))
     }
     func endPractice() { }
 
