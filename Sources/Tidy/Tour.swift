@@ -356,10 +356,17 @@ struct TourCard: View {
                 .foregroundStyle(Color(Studio.ink))
             }
         }
+        // The title: SERIF — Font.custom("HiraMinProN-W6", size: 18) with
+        // 22 on the finish card. Evidence (TourCard body 0x10030c3f0-42c):
+        // cmp w23, #0xa (finish); ccmp w23, #0; fmov d0, #18.0; d1, #22.0;
+        // fcsel d0, d1, d0, eq — then the font name small-string pair
+        // x0/x1 = 0x506e_694d_6172_6948 + 0xee00_3657_2d4e_6f72 =
+        // "HiraMinProN-W6" (count 0xEE→14). VLM (stage-13 zoom): the title
+        // is a classic bookish serif, ~2x the body height, dark, left.
         Text(stop.title)
-            .font(.custom("HiraMinProN-W6", fixedSize: 18 * Studio.textScale))
+            .font(.custom("HiraMinProN-W6", fixedSize: (stop == .finish ? 22.0 : 18.0) * Studio.textScale))
             .foregroundStyle(Color(Studio.ink))
-            .lineSpacing(22.0 / 18.0 - 1)
+            .lineSpacing((stop == .finish ? 26.0 : 22.0) / (stop == .finish ? 22.0 : 18.0) - 1)
             .fixedSize(horizontal: false, vertical: true)
         if stop == .autoSort, _model.settings.automatic {
             // The already-on feedback, shown in place of the step copy.

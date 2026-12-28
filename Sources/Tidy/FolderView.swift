@@ -249,6 +249,7 @@ struct FolderView: View {
                 switch _model.aiStatus {
                 case .preparing:
                     notice("Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules.")
+
                         .transition(.blurReplace(.downUp))
                 case .ready:
                     notice("Apple Intelligence is naming your files on this Mac.")
@@ -262,6 +263,7 @@ struct FolderView: View {
                 case .notEnabled:
                     notice("Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.")
                         .transition(.blurReplace(.downUp))
+
                 }
             }
         }
