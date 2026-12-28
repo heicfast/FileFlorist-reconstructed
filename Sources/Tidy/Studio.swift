@@ -222,8 +222,14 @@ struct PillButtonStyle: ButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
+        // CI 52231764957: ButtonStyleConfiguration has NO isEnabled member
+        // on the macOS 26 SDK — the original reads the enabled state through
+        // the environment instead (SwiftUI.EnvironmentValues.isEnabled
+        // getter/setter/key-path all appear in its symbol table), so the Pill
+        // pulls @Environment(\.isEnabled) itself (the standard custom-style
+        // pattern — the nested view sees the button's environment).
         Pill(label: configuration.label, prominent: prominent, large: large,
-             isPressed: configuration.isPressed, enabled: configuration.isEnabled)
+             isPressed: configuration.isPressed)
     }
 
     /// The pill itself, with its hover and press feedback.
@@ -242,7 +248,10 @@ struct PillButtonStyle: ButtonStyle {
         let prominent: Bool
         let large: Bool
         let isPressed: Bool
-        let enabled: Bool
+        /// Evidence: EnvironmentValues.isEnabled getter/setter/key-path
+        /// (ffmain 19432-19438) — the original's Pill reads the button's
+        /// enabled state from the environment, not from the configuration.
+        @Environment(\.isEnabled) private var enabled
         @State private var hovering = false
 
         var body: some View {

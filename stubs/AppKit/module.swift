@@ -53,6 +53,8 @@ open class NSView {
     open func setFrameSize(_ newSize: CGSize) {}
     open var frame: CGRect { get { fatalError() } set { fatalError() } }
     open var wantsLayer: Bool { get { fatalError() } set { fatalError() } }
+    // real API: open var layer: CALayer? — the pond's world layer mounts here
+    open var layer: CALayer? { get { fatalError() } set { fatalError() } }
     open var needsDisplay: Bool { get { fatalError() } set { fatalError() } }
     open var needsLayout: Bool { get { fatalError() } set { fatalError() } }
     open var isFlipped: Bool { false }
@@ -118,6 +120,8 @@ public class NSWorkspace {
     public func activateFileViewerSelecting(_ urls: [URL]) {}
     public func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootPath: String) -> Bool { false }
     public var notificationCenter: NotificationCenter { fatalError() }
+    // real API: the file/folder icon (used as the pond tile's stand-in image)
+    public func icon(forFile path: String) -> NSImage { NSImage() }
 }
 public protocol NSApplicationDelegate: AnyObject {}
 public class NSApplicationDelegateAdaptorAlias {}

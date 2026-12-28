@@ -288,7 +288,10 @@ struct Previewing: Equatable {
 ///   Text)>; fields url, __outline: RecordingOutline?, __listening: Bool;
 ///   save(RecordingOutline) — the chapters jump the player (the ForEach rows
 ///   are Buttons with helps — the time as the help string).
-private struct RecordingCard: View {
+// CI 52231764957: RecordingCard was file-private here but the Viewer's
+// detail column instantiates it (audio files show the recording card) —
+// internal, matching the original's cross-file use.
+struct RecordingCard: View {
     let url: URL
     @State private var __outline: RecordingOutline?
     @State private var __listening = false

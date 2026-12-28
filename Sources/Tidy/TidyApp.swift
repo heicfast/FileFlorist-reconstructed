@@ -208,7 +208,11 @@ struct MenuBarPond: View {
         TextField(text: Binding(get: { __question }, set: { __question = $0 })) {
             Label(String(localized: "Ask your files"), systemImage: "magnifyingglass")
         }
-        .textFieldStyle(.plainTextField)
+        // CI 52231764957: TextFieldStyle has no `.plainTextField` member on
+        // the macOS 26 SDK — the original's MiniPond body mangle carries the
+        // concrete type SwiftUI.PlainTextFieldStyle (ffmain 15083), whose
+        // member spelling is `.plain`.
+        .textFieldStyle(.plain)
         .onSubmit(of: .text) {
             _model.searchText = __question
             _model.showWindow(.browse)

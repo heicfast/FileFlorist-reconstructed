@@ -231,6 +231,10 @@ public struct Image: View {
     public init(systemName: String) {}
     public init(uiImage: Any) {}
     public init(nsImage: Any) {}
+    // real API (macOS 12+): decorative CGImage with a scale factor
+    public init(decorative cgImage: CGImage, scale: CGFloat) {}
+    public init(decorative cgImage: CGImage, scale: CGFloat, orientation: Image.Orientation) {}
+    public enum Orientation { case up, down, left, right, upMirrored, downMirrored, leftMirrored, rightMirrored }
     public var body: EmptyView { EmptyView() }
     public func resizable() -> Image { self }
     public func renderingMode(_ mode: Image.TemplateRenderingMode?) -> Image { self }
@@ -1479,6 +1483,11 @@ public extension PickerStyle where Self == RadioGroupPickerStyle { static var ra
 public protocol TextFieldStyle {}
 public struct PlainTextFieldStyle: TextFieldStyle { public init() {} }
 public struct RoundedBorderTextFieldStyle: TextFieldStyle { public init() {} }
+extension TextFieldStyle where Self == PlainTextFieldStyle {
+    // the real SDK's member spelling of PlainTextFieldStyle (macOS 26 SDK
+    // has no `.plainTextField` — CI 52231764957)
+    public static var plain: PlainTextFieldStyle { PlainTextFieldStyle() }
+}
 extension TextFieldStyle where Self == RoundedBorderTextFieldStyle {
     public static var roundedBorder: RoundedBorderTextFieldStyle { RoundedBorderTextFieldStyle() }
 }

@@ -245,8 +245,9 @@ final class PondView: NSView {
                 }
                 CATransaction.commit()
             }
-            // The shimmer breathes.
-            self.shimmer.opacity = 0.55 + 0.25 * sin(Double(step) * 0.35)
+            // The shimmer breathes. (CALayer.opacity is Float — the sin
+            // arithmetic is Double; wrap the assignment.)
+            self.shimmer.opacity = Float(0.55 + 0.25 * sin(Double(step) * 0.35))
         }
     }
 

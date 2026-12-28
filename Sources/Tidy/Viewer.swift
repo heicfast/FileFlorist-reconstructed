@@ -318,7 +318,11 @@ private struct InsightPanel: View {
     private func read() async {
         __reading = true
         let text = (try? String(contentsOf: url, encoding: .utf8))
-            ?? (try? NSAttributedString(url: url, options: [:])?.string)
+            // CI 52231764957: the real SDK's NSAttributedString(url:options:)
+            // is the throwing init WITH documentAttributes (the original calls
+            // exactly that — ffmain 38449 init(url:options:documentAttributes:));
+            // spell the nil argument and optional-chain the try? result.
+            ?? (try? NSAttributedString(url: url, options: [:], documentAttributes: nil))?.string
             ?? ""
         let name = url.lastPathComponent
         __points = await FileQuestions.summary(of: text, name: name)

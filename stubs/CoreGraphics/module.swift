@@ -80,6 +80,7 @@ public class CGColor {
     public init(srgbRed r: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
     public static let black = CGColor(gray: 0, alpha: 1)
     public static let white = CGColor(gray: 1, alpha: 1)
+    public static let clear = CGColor(gray: 0, alpha: 0)
 }
 public class CGColorSpace {}
 public func CGColorSpaceCreateDeviceGray() -> CGColorSpace { CGColorSpace() }
@@ -137,12 +138,58 @@ public class CALayer {
     public var contents: Any? { get { nil } set { } }
     public var speed: Float { get { 1 } set { } }
     public var timeOffset: CFTimeInterval { get { 0 } set { } }
+    // real API surface (macOS 26 SDK): background/gravity/hidden/shadow/transform
+    public var backgroundColor: CGColor? { get { nil } set { } }
+    public var contentsGravity: CAGravity { get { CAGravity.resize } set { } }
+    public var isHidden: Bool { get { false } set { } }
+    public var shadowColor: CGColor? { get { nil } set { } }
+    public var shadowOpacity: Float { get { 0 } set { } }
+    public var shadowRadius: CGFloat { get { 3 } set { } }
+    public var shadowOffset: CGSize { get { .zero } set { } }
+    public var transform: CATransform3D { get { CATransform3DIdentity } set { } }
     public func add(_ a: Any, forKey key: String?) {}
     public func removeAllAnimations() {}
     public func setNeedsDisplay() {}
     public func layoutIfNeeded() {}
     public func addSublayer(_ l: CALayer) {}
+    public func insertSublayer(_ l: CALayer, below sibling: CALayer?) {}
+    public func insertSublayer(_ l: CALayer, above sibling: CALayer?) {}
     public class func layer() -> CALayer { CALayer() }
+}
+/// The real contentsGravity constants (kCAGravity…); the spellings the
+/// source uses must match the macOS SDK's member lookups.
+public struct CAGravity: Sendable, Equatable {
+    public let rawValue: String
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+    public static let center = CAGravity("center")
+    public static let top = CAGravity("top")
+    public static let bottom = CAGravity("bottom")
+    public static let left = CAGravity("left")
+    public static let right = CAGravity("right")
+    public static let topLeft = CAGravity("topLeft")
+    public static let topRight = CAGravity("topRight")
+    public static let bottomLeft = CAGravity("bottomLeft")
+    public static let bottomRight = CAGravity("bottomRight")
+    public static let resize = CAGravity("resize")
+    public static let resizeAspect = CAGravity("resizeAspect")
+    public static let resizeAspectFill = CAGravity("resizeAspectFill")
+}
+public struct CATransform3D: Sendable {
+    public var m11: CGFloat = 1, m12: CGFloat = 0, m13: CGFloat = 0, m14: CGFloat = 0
+    public var m21: CGFloat = 0, m22: CGFloat = 1, m23: CGFloat = 0, m24: CGFloat = 0
+    public var m31: CGFloat = 0, m32: CGFloat = 0, m33: CGFloat = 1, m34: CGFloat = 0
+    public var m41: CGFloat = 0, m42: CGFloat = 0, m43: CGFloat = 0, m44: CGFloat = 1
+    public init() {}
+}
+public let CATransform3DIdentity = CATransform3D()
+public func CATransform3DMakeRotation(_ angle: CGFloat, _ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CATransform3D { CATransform3D() }
+/// The real CATransaction (explicit transaction scoping around layer edits).
+public class CATransaction {
+    public class func begin() {}
+    public class func commit() {}
+    public class func setDisableActions(_ disable: Bool) {}
+    public class func setAnimationDuration(_ dur: CFTimeInterval) {}
+    public class func setCompletionHandler(_ handler: @escaping () -> Void) {}
 }
 public typealias CFTimeInterval = Double
 
