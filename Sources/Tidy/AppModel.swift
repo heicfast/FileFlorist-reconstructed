@@ -1151,9 +1151,44 @@ extension AppModel {
     /// lessonLabel interpolation's tourStops.count (session 20 decode).
     func startTour() {
         tour = .start
-        tourStops = TourStop.lesson(for: self)
+        tourStops = TourStop.lesson(self)
     }
-    func resumeTour() { if tour == nil { tour = .start } }
+    /// Called from the window's `.task` (MainView body closure #19 0x1001cf698 →
+    /// 0x1001cf730). Evidence (0x1003090c0–0x100309444): returns at once unless
+    /// `tour == nil` (tag 0xb at +0x30c) AND `welcomed` (0x100309184); then
+    /// `profile.defaults.bool(forKey: "tourSeen")` (0x1003091a4–0x1003091d8,
+    /// "tourSeen" 0x6f74/0x7275/0x6553/0x6e65) ends it, and
+    /// `object(forKey: "tourAt") as? Int` ("tourAt" 0x6f74/0x7275/0x7441) must
+    /// be in 1...10 (`sub x28, x8, #1; cmp x28, #9; b.hi` 0x100309274). Then
+    /// refreshAIStatus(), `tourStops = TourStop.lesson(self)`, and
+    /// withAnimation(Studio.settle) { closure #1 0x10030b2ac } which compares
+    /// the practice folder with `folders` and stores .start when it is there
+    /// or the list is non-empty, else nil (csel 0x10030b4c0). If a tour is set,
+    /// the first index whose stop's raw value is ≥ `at` (0x1003093c0 `cmp w24,
+    /// w28; b.hi`, w28 = at-1) — or 0 — goes to moveTour(by:).
+    func resumeTour() {
+        guard tour == nil, welcomed else { return }
+        if profile.defaults.bool(forKey: "tourSeen") { return }
+        let at = (profile.defaults.object(forKey: "tourAt") as? Int) ?? 0
+        guard (1...10).contains(at) else { return }
+        refreshAIStatus()
+        tourStops = TourStop.lesson(self)
+        withAnimation(Studio.settle) {
+            let practice = PracticeFiles.folder(for: profile)
+            tour = folders.contains(practice) || !folders.isEmpty ? .start : nil
+        }
+        if tour != nil {
+            let index = tourStops.firstIndex { $0.rawValue >= at } ?? 0
+            moveTour(by: index)
+        }
+    }
+    /// Evidence (0x10000c068, 252 bytes): reads AppleIntelligence.status, and
+    /// writes it to aiStatus only when it differs (`cmp w8, w21; b.eq` 0x1003090f0,
+    /// then withMutation(\.aiStatus) — the stored property's setter inlined).
+    func refreshAIStatus() {
+        let status = AppleIntelligence.status
+        if aiStatus != status { aiStatus = status }
+    }
     func endTour() { tour = nil }
     /// Moves the lesson along its stops. Evidence (moveTour 0x10030a040,
     /// session 35 re-decode):

@@ -174,9 +174,11 @@ struct MainView: View {
             // _TaskModifier2 (0x1001cac48-0x1001cae00) with priority
             // .userInitiated — the modifier's own default, so the source is
             // the plain `.task { }` (closure #19 0x1001cf698).
-            .task {
-                _ = await _model.searchableItems()
-            }
+            // The body's task resumes an interrupted lesson — closure #19
+            // (0x1001cf698) hops to the main actor (0x1001cf700 task_switch)
+            // and its resume (0x1001cf704) calls AppModel.resumeTour()
+            // (0x1003090c0); searchableItems() is not awaited here.
+            .task { _model.resumeTour() }
     }
 
     /// The split itself — sidebar + detail, with the chrome and the title.

@@ -173,7 +173,7 @@ return "Right-click files in Finder and choose Rename with File Florist: they're
     /// where AI is already ready, and on one that can't run it). The
     /// macos-26 runner's AI is ready → ten stops → the driven run's
     /// "LESSON · 1 OF 10" ✓ (our single-check version walked eleven).
-    static func lesson(for model: AppModel) -> [TourStop] {
+    static func lesson(_ model: AppModel) -> [TourStop] {
         allCases.filter { stop in
             if stop == .intelligence {
                 return model.settings.useAppleIntelligence
@@ -522,7 +522,7 @@ struct TourCard: View {
     /// ten-stop list (eleven cases minus intelligence, which lesson(for:)
     /// drops when Apple Intelligence is off; finish stays and counts as 10).
     private var label: String {
-        let stops = model.tourStops.isEmpty ? TourStop.lesson(for: model) : model.tourStops
+        let stops = model.tourStops.isEmpty ? TourStop.lesson(model) : model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
         return "Lesson \u{00b7} \(index) of \(stops.count)"
     }
