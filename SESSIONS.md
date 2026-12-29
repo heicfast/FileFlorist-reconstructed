@@ -2645,3 +2645,19 @@ stacks. Now the single-line inline form.
     File Map (AX ground truth).
 
 Local: Tidy 0 errors. Pushed through 18629b6.
+
+## Session 33 close — page-walking verified against the stop stills
+
+Audited the stages 10/11/14-21 (the tour's stop pages) side-by-side: the
+original walks its pages as the stops advance (insights page at the
+insights stop), while our rebuilt sat on the practice-folder page — the
+moveTour routing evidence re-checked and TRIMMED to the two cases the
+stills prove (insights→insights, search→browse; the finder stop's still
+shows the insights page retained, so no finder route). The "tourAt"
+defaults persistence stands (decoded setInteger:forKey: at 0x10030afe4).
+
+Also: two GREEN runs this session (52438527263 on d1cf2d5; earlier
+52371315601 on 61d728d). The pool continues to claim-then-cancel runs
+52370797564/52441279855 died logless; one run queued on 18629b6 awaits a
+runner. All session-33 changes typecheck 0 errors and ride the merged
+tree cfa5be4.
