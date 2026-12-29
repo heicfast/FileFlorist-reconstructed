@@ -397,10 +397,9 @@ struct WelcomeView: View {
                     Text("Back")
                 }
                 .buttonStyle(PillButtonStyle())
-                .padding(.trailing, 12)
             }
             Spacer()
-            HStack(spacing: 6) {
+            HStack(spacing: 7) {
                 ForEach(0..<pageCount, id: \.self) { index in
                     Circle()
                         .fill(index == page ? Studio.accent : Studio.muted.opacity(0.4))
@@ -419,7 +418,6 @@ struct WelcomeView: View {
                         .foregroundStyle(Studio.onInk)
                 }
                 .buttonStyle(PillButtonStyle(prominent: true))
-                .padding(.trailing, 12)
             }
             Button {
                 advance()
@@ -437,10 +435,11 @@ struct WelcomeView: View {
             .keyboardShortcut(.defaultAction)
             .disabled(page == 0 && locked)
         }
-        // Evidence: the footer's own centered column — its elements END at
-        // x≈790 on the 1024 runner window, not at the window edge, and the
-        // dots center within it (active dot measured at x≈366).
-        .frame(minWidth: 540, idealWidth: 556, maxWidth: 576)
+        // No frame, no padding in the footer getter (0x10034e0bc-0x10034f1e8
+        // has no _FlexFrameLayout/_FrameLayout/EdgeInsets call): the HStack
+        // fills the page column. The genuine 1.0.0 stage-06/07 stills agree —
+        // Back starts at the column's left edge (x≈203) and Next ends at its
+        // right edge (x≈820); the dots HStack spacing is 7 (0x10034e3d8).
     }
 
     /// What the advance button does: walk the pages, then hand the choices
