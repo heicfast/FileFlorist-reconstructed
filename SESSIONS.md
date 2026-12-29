@@ -4188,11 +4188,14 @@ field 4, offset 0x1c, 0x1000326dc) then the launch key: the static list at
 6, destroyed with _swift_arrayDestroy(…, 3) at 0x100032758) and
 `LaunchArguments.string("covers")` (small string 0x6576/0x7372/0x6f63, 0x1000326e8)
 — `.lowercased()` when non-nil, the empty string otherwise (0x10003271c: (0,
--0x2000…)) — `contains` at 0x100032738 returns early when found. Then it
-iterates the entries, takes `entry.to.deletingLastPathComponent()`
-twice (0x10003281c/0x10003294c) and keeps those whose lastPathComponent ==
-Proposal.eventsFolder (0x100032954-0x100032994), collecting the occasion
-folders as a `Set<URL>` → `[URL]` (0x100032aa0); then `Task(priority: .utility)`
+-0x2000…)) — `contains` at 0x100032738 returns early when found. Then (0x100032764-
+0x100032a74): a first pass over the entries (index descending, `subs` loop)
+builds `parents = entries.compactMap { $0.to?.deletingLastPathComponent() }`
+(field 4 of HistoryEntry, deletingLastPathComponent at 0x10003281c); a second
+pass over `parents` keeps those whose `deletingLastPathComponent().lastPath-
+Component == Proposal.eventsFolder` (0x10003294c-0x100032994) and appends the
+occasion folder to a `[URL]` only when `!folders.contains(folder)` (merged
+contains 0x100032aa0 — not a Set); empty → return (0x100032ab4); then `Task(priority: .utility)`
 (0x100032ac0-0x100032b8c) whose closure, per folder: `try FileManager.default
 .contentsOfDirectory(at:includingPropertiesForKeys:options:)` (msgSend
 0x100053be4), `await BestShot.best(of: files)` (0x100053900, `BestShot.swift`
