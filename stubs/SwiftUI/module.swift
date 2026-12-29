@@ -799,8 +799,13 @@ public struct BounceSymbolEffect: SymbolEffectMarker, Sendable, Hashable {
     public var byLayer: BounceSymbolEffect { self }
     public var wholeSymbol: BounceSymbolEffect { self }
 }
+// PulseSymbolEffect (macOS 14+), an indefinite effect driven by isActive.
+public struct PulseSymbolEffect: SymbolEffectMarker, Sendable, Hashable {
+    public static let pulse = PulseSymbolEffect()
+}
 public struct SymbolEffectOptions: Sendable, Hashable {
     public static let nonRepeating = SymbolEffectOptions()
+    public static let repeating = SymbolEffectOptions()
     public static let `default` = SymbolEffectOptions()
     public static func speed(_ speed: Double) -> SymbolEffectOptions { SymbolEffectOptions() }
 }
@@ -1296,6 +1301,7 @@ extension View {
     public func symbolRenderingMode(_ mode: Int) -> some View { self }
     public func symbolEffect() -> some View { self }
     public func symbolEffect(_ effect: BounceSymbolEffect, options: SymbolEffectOptions = .default, value: some Equatable & Sendable) -> some View { self }
+    public func symbolEffect(_ effect: PulseSymbolEffect, options: SymbolEffectOptions = .default, isActive: Bool = true) -> some View { self }
     public func indicatorVisibility() -> some View { self }
     public func badgeVisibility() -> some View { self }
     public func statusBarHidden(_ hidden: Bool = true) -> some View { self }

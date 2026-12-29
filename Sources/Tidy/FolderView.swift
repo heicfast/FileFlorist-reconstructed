@@ -849,9 +849,11 @@ struct TopBar: View {
                 title(folder.lastPathComponent)
                     .transition(.identity)
                 if !status.isEmpty {
-                    Text(status)
-                        .font(.custom("HiraginoSans-W5", fixedSize: 11.5 * Studio.textScale))
-                        .foregroundStyle(Studio.muted)
+                    // The status is the file's nested StatusLine (dot + text),
+                    // padded and transitioned here — TopBar body type
+                    // 0x10011aa4c: IDView<_ConditionalContent<…, ModifiedContent<
+                    // StatusLine, _PaddingLayout>>> with a transition trait.
+                    TopBarStatusLine(text: status, working: state.scanning || state.sorting)
                         .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
                         .padding(.top, 2)
                 }
@@ -927,5 +929,36 @@ struct StatusLine: View {
         Text(text)
             .font(.custom("HiraginoSans-W5", fixedSize: 11.5 * Studio.textScale))
             .foregroundStyle(Studio.muted)
+    }
+}
+
+/// The folder header's status line: a 6pt dot and the sentence.
+///
+/// Evidence (session 34, nested StatusLine body 0x100122464 + closure
+/// 0x100122600): HStack(alignment: .center, spacing: 7) { Image(systemName:
+/// "circle.fill").font(.system(size: 6 * textScale)).foregroundStyle(working ?
+/// Studio.accent : Studio.done).symbolEffect(.pulse, options: .repeating,
+/// isActive: working); Text(text).font(.system(size: 13.5 * textScale,
+/// weight: .medium)).foregroundStyle(Studio.muted).contentTransition(working ?
+/// .identity : .numericText(countsDown: false)).monospacedDigit() }
+/// .animation(Studio.snap, value: text).accessibilityElement(children: .combine).
+private struct TopBarStatusLine: View {
+    let text: String
+    let working: Bool
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "circle.fill")
+                .font(.system(size: 6 * Studio.textScale))
+                .foregroundStyle(working ? Studio.accent : Studio.done)
+                .symbolEffect(.pulse, options: .repeating, isActive: working)
+            Text(text)
+                .font(.system(size: 13.5 * Studio.textScale, weight: .medium))
+                .foregroundStyle(Studio.muted)
+                .contentTransition(working ? .identity : .numericText(countsDown: false))
+                .monospacedDigit()
+        }
+        .animation(Studio.snap, value: text)
+        .accessibilityElement(children: .combine)
     }
 }
