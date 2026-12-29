@@ -2661,3 +2661,79 @@ Also: two GREEN runs this session (52438527263 on d1cf2d5; earlier
 52370797564/52441279855 died logless; one run queued on 18629b6 awaits a
 runner. All session-33 changes typecheck 0 errors and ride the merged
 tree cfa5be4.
+
+## Session 34 — the welcome's floating panel, and the welcome pages decoded
+
+**MainView's welcome overlay (closure #20 @0x1001cf750, re-disassembled):** the
+instantiated body type at 0x1001cf8f4 is exactly
+`ModifiedContent<ModifiedContent<WelcomeView, _TraitWritingModifier<
+TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>` and the zIndex
+double at 0x1001cfae8 is 0x4034000000000000 = 20. There is NO padding in the
+chain — our `.padding(24)` was fabricated. That inset alone made the rebuilt
+welcome a floating panel (sidebar edge + History showing around it), pushed
+every page-3 row 23px low and the footer 24px high. Removed.
+
+**ff.py fix:** `mangled_at` masked the typeref relative pointer with `& ~3`;
+only bit 0 is the indirect flag, so every odd-offset typeref landed two bytes
+early (on the previous string's trailing "G"). Now `& ~1`; the symref
+resolver also tolerates nameless descriptors. After this the type chains of
+FolderChoice / hello / howToSort read in full.
+
+**Welcome pages (all from the disassembly, committed in 0fe1a23):**
+  • hello: MixedTitle size **40** (0x100347980); folders/howToSort 32
+    (0x10034ac58 / 0x10034ceac). Points card = VStack(.leading, 14){
+    point ×4 }.padding(22).studioCard(radius: 16) (0x100347394/0x1003473fc).
+    point(): icon .system(size: small ? 14 : 17, weight: .medium) in
+    Studio.serif, frame(width: 20); title W6 (small ? 13 : 14.5) × textScale
+    (fcsel @0x10034fd9c); description .system(size: small ? 12 : 13) (fcsel
+    @0x10034feb8, no scale).
+  • licence card: VStack(alignment: .leading, spacing: **10**) — the spacing
+    register x28 is set once (10.0 @0x100347310) for the header stack and
+    stored again at 0x1003474b0 with Optional tag 0 (= some), so it is NOT
+    the default nil. Modifier ORDER from the nested type chain
+    (0x100347508 → 0x100347580 → 0x1003475bc): MC<VStack, _PaddingLayout> →
+    MC<that, _FlexFrameLayout> → MC<that, StudioCard>, i.e.
+    `.padding(18).frame(maxWidth: .infinity, alignment: .leading)
+    .studioCard(radius: 16)` — the card is the LAST (outermost) modifier,
+    which is the only order that gives the full-column card the stage-01
+    still shows. (The parallel session's d5fabff had card-then-frame; this
+    commit keeps the type-chain order. Footnote: 12 × textScale, no
+    fixedSize, a space before "(all" — their decode, kept.)
+  • folders page (getter 0x1003467f8 + closure 0x10034a390):
+    VStack(.leading, 18) { header VStack(.leading, 8) { CapsLabel "2 of 3";
+    MixedTitle(32); explainer .system(size: 13.5 × scale) }; VStack(.center,
+    8) { ForEach(offered) { FolderChoice } }; Button<Label("Add Another
+    Folder…", plus)>.buttonStyle(PillButtonStyle()) }.task { await
+    count(offered) } (async fn pointer 0x100617850).
+  • FolderChoice (body 0x1003509a4): plain Button { chosen.toggle() }
+    label: HStack(.center, 12) { folder.fill .system(22 × scale)
+    accentText .frame(30×30); VStack(.leading, 2) { Text(url.lastPathComponent)
+    W5 14 × scale ink; Text(subtitle) .system(12 × scale) muted
+    .contentTransition(.opacity) }; Spacer(); Image(chosen ?
+    "checkmark.circle.fill" : "circle") .system(20 × scale) accent /
+    muted.opacity(0.5) .contentTransition(.symbolEffect(.replace, options:
+    .default)) }.padding(.horizontal, 14).padding(.vertical, 10)
+    .contentShape(.rect) }.buttonStyle(.plain).studioCard(radius: 16,
+    highlighted: chosen).animation(Studio.snap, value: chosen). Subtitle:
+    "Counting…" while the count is nil; n < 0 → "macOS hasn’t allowed this
+    folder yet", 1 → "1 loose file", 0 → "Already neat", n → "%lld loose
+    files" (closure 0x100351d1c).
+  • suggested (0x100345448) = AppModel.defaultFolders() + ~/Documents
+    ("Documents" appended straight-line @0x100345658) — three rows as the
+    stage-06 still shows; offered = suggested + extra, de-duplicated by
+    standardizedFileURL.path; `chosen` starts as defaultFolders → true (the
+    Binding getter is `chosen[url] ?? false`, 0x10034b0f4). defaultFolders is
+    a STATIC (urls(for: 0xf = downloads), urls(for: 0xc = desktop), plus the
+    com.apple.screencapture "location" when set and distinct).
+  • howToSort (0x10034c594): VStack(.leading, 18) { header VStack(.leading,
+    8) { CapsLabel; MixedTitle(32) }; HStack(.center, 12) { SortChoice ×2 };
+    VStack(.leading, 12) { CapsLabel "Good to know"; VStack(.leading, 14){
+    point(small) ×2 }.padding(20).frame(maxWidth: .infinity, alignment:
+    .leading).studioCard(radius: 16) } }.
+
+**Still open:** SortChoice's own geometry (0x10034cf6c), the loose-file
+counting rule inside WelcomeView.count (0x100350108 reads an AppModel
+collection — our stand-in counts plain top-level files), the per-site
+StudioCard paddings still provisional.
+
+Local: Tidy 0 errors. Pushed through 0fe1a23.
