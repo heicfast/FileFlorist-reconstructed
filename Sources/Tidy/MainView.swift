@@ -48,11 +48,29 @@ struct MainView: View {
         // detail: slot). Semantics unchanged — the same modifiers in the
         // same order.
         windowFurniture
-            .overlay { welcomeOverlay }
-            .overlay { tourOverlay }
-            .overlay { viewerOverlay }
             .overlay(alignment: .bottom) { busyOverlay }
-            .overlay { commandBarOverlay }
+            .dropDestination(for: URL.self) { (urls: [URL], _: CGPoint?) -> Bool in
+                // closure #23 (0x1001d1440-0x1001d17d0): `fromCard` is read
+                // BEFORE the key is cleared; isFileURL is checked first and the
+                // waiting filter only applies while a card drag is live
+                // (0x1005f635c isFileURL, then 0x100037d30 isWaiting); the
+                // result is receive(kept) only when kept is non-empty, and
+                // the Bool returned is `!kept.isEmpty` (cset ne at 0x1001d17a0).
+                let fromCard = if let until = _model.draggingInside, until > .now { true } else { false }
+                _model.draggingInside = nil
+                let kept = urls.filter { $0.isFileURL && !(fromCard && _model.isWaiting($0)) }
+                if !kept.isEmpty { _model.receive(kept) }
+                return !kept.isEmpty
+            } isTargeted: { (entering: Bool) in
+                // closure #24 (0x1001d17d8): the same `fromCard` flag, then
+                // withAnimation(Studio.snap) { dropping = entering && !fromCard }
+                // (inner closure 0x1001d1abc: `bic w20, w25, w24` = a & ~b,
+                // LazyState.wrappedValue.setter on MainView+0x14).
+                let fromCard = if let until = _model.draggingInside, until > .now { true } else { false }
+                withAnimation(Studio.snap) {
+                    dropping = entering && !fromCard
+                }
+            }
             .overlay { dropHintOverlay }
             // The window toolbar (closure #26 0x1001d2e00, a ToolbarContentBuilder
             // closure directly in body.getter, called LAST at 0x1001cb32c — it is
@@ -124,22 +142,14 @@ struct MainView: View {
             .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
                         placement: .sidebar,
                         prompt: "Find a file by what it is")
-            // The search page shows while the field carries text. Evidence: the
-            // page conditional's `searching` gate (MainView body getter 0x1001cbe9c:
-            // locked → KeyPage, else searching → SearchView) against the stored
-            // AppModel.searching Bool (getter 0x10000d5a8 `ldrb [x0]`) — the
-            // field's own onChange is what flips it (the searchable text setter's
-            // Task at 0x10000d0b4 runs the search itself).
-            .onChange(of: _model.searchText) { _, text in
-                _model.searching = !text.isEmpty
-            }
-            // The window fronts when asked (Help › Open File Florist, the pond's
-            // row, the intents). Evidence: showWindow ticks windowRequest (the
-            // LazyState +1 at 0x1000463f4) after NSApp.setActivationPolicy(.regular);
-            // the count is what the view sees.
-            .onChange(of: _model.windowRequest) { _, _ in
-                NSApp.activate(ignoringOtherApps: true)
-            }
+            // No onChange lives in this chain: the body getter's own closures
+            // are exactly #1-#26 (sidebar, detail, the searchable get/set pair,
+            // the four sheets' get/set/content, the command-bar overlay, the
+            // task, the welcome/viewer/busy overlays, the drop action and its
+            // isTargeted, the drop hint, the toolbar) — nothing observes
+            // searchText or windowRequest from the view (the windowRequest key
+            // path buffer 0x100601798 has no user outside its own accessors,
+            // and showWindow 0x1000462c0 activates NSApp itself).
             // The welcome screens cover the window (VLM-verified: no sidebar is
             // visible until the welcome flow finishes). NOTE: the original
             // has NO navigationSplitViewVisibility call — its NavigationSplitView
@@ -159,15 +169,13 @@ struct MainView: View {
             .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
                 WhySheet(why: why)
             }
+            .overlay { commandBarOverlay }
+            .overlay { tourOverlay }
+            // _TaskModifier2 (0x1001cac48-0x1001cae00) with priority
+            // .userInitiated — the modifier's own default, so the source is
+            // the plain `.task { }` (closure #19 0x1001cf698).
             .task {
                 _ = await _model.searchableItems()
-            }
-            .dropDestination(for: URL.self) { (urls: [URL], _: CGPoint?) -> Bool in
-                _model.draggingInside = .now
-                _model.receive(urls.filter(\.isFileURL))
-                return true
-            } isTargeted: { (entering: Bool) in
-                dropping = entering
             }
     }
 
@@ -241,32 +249,51 @@ struct MainView: View {
         }
     }
 
-    /// Evidence (closure fU15_ @ 0x1001e3d20): the command bar is gated on
-    /// commandBarShown (offset 0x8c8) and is a ZStack of a tap-away scrim
-    /// (Color.ignoresSafeArea.onTapGesture) and the padded bar:
-    ///   transition{ ZStack{ ( onTapGesture{ignoresSafeArea{Color}},
-    ///     transition(AnyTransition){ padding(Edge.Set?, CGFloat?){ CommandBar } } ) } } .transition(.opacity)
+    /// Evidence (closure #17 0x1001cecdc + its TupleView closure #1
+    /// 0x1001cef48): gated on commandBarShown (field offset 0x8c8), a
+    /// ZStack(alignment: .top) { onTapGesture{ ignoresSafeArea{
+    /// Color.black.opacity(0.12) } }, transition{ padding(Edge.Set.top,
+    /// 90.0){ CommandBar() } } } .transition(.opacity) — the scrim is
+    /// Color.black.opacity(0.12) (0x3fbe51eb851eb851eb at 0x1001cf118), the
+    /// tap-away runs withAnimation(Studio.snap) { commandBarShown = false }
+    /// (0x1001cf4e0-0x1001cf504, closure 0x1001cf53c stores 0), the bar sits
+    /// 90 below the top (Edge.Set.top + 0x4056… at 0x1001cf2bc-0x1001cf2d0)
+    /// and arrives with .scale(scale: 0.98, anchor: .top) (0x3fef70a3d70a3d71
+    /// + UnitPoint.top at 0x1001cf310-0x1001cf33c).combined(with: .opacity).
+    /// Lexically #17 — BEFORE the tour overlay and the .task (#19).
     @ViewBuilder private var commandBarOverlay: some View {
         if _model.commandBarShown {
-            ZStack {
-                Color.clear
+            ZStack(alignment: .top) {
+                Color.black.opacity(0.12)
                     .ignoresSafeArea()
                     .onTapGesture {
-                        _model.commandBarShown = false
+                        withAnimation(Studio.snap) {
+                            _model.commandBarShown = false
+                        }
                     }
                 CommandBar()
-                    .padding(.vertical, 8)
-                    .transition(.opacity)
+                    .padding(.top, 90)
+                    .transition(.scale(scale: 0.98, anchor: .top).combined(with: .opacity))
             }
             .transition(.opacity)
         }
     }
 
-    /// Evidence (closure fU23_ @ 0x1001d1ba0): the drag hint is its own
-    /// overlay gated on `dropping` (@State from isTargeted), wrapped
-    /// .transition(.scale(0.9?, .center).combined(.opacity)) with
-    /// .allowsHitTesting(false) — ZStack{ (border rect padded 10,
-    /// shadow{overlay{…pill…}}) } per the fU23_ mangling.
+    /// Evidence (closure #25 0x1001d1ba0): the drag hint is its own overlay
+    /// gated on `dropping` (the @State the isTargeted closure writes), wrapped
+    /// .transition(.scale(scale: 0.99, anchor: .center).combined(with:
+    /// .opacity)) — 0x3FEFAE147AE147AE = 0.99 at 0x1001d1cac (not 0.9),
+    /// UnitPoint.center, AnyTransition.scale/opacity/combined 0x1005f7754/
+    /// 0x1005f776c/0x1005f7778 — and .allowsHitTesting(false). The content
+    /// (closure #1 0x1001d1d70): ZStack{ (RoundedRectangle(cornerRadius: 18,
+    /// style: .continuous).strokeBorder(Studio.accent.opacity(0.8), lineWidth:
+    /// 2.5).background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+    /// .fill(Studio.accent.opacity(0.06))).padding(10)), (HStack(alignment:
+    /// .center, spacing: 10){ Bloom(size: 22, open: true); VStack(alignment:
+    /// .leading, spacing: 1){ … } }.padding(.horizontal, 18).frame(height: 60)
+    /// .background(Capsule().fill(Studio.card)).overlay(Capsule().strokeBorder(
+    /// Studio.cardBorder, lineWidth: 1)).shadow(color: Studio.shadow.opacity(2),
+    /// radius: 20, x: 0, y: 8)) }.
     @ViewBuilder private var dropHintOverlay: some View {
         if dropping {
             DropHint()
@@ -274,18 +301,24 @@ struct MainView: View {
     }
 }
 
-/// The border-and-pill drag hint.
-/// Evidence (closure fU23_ @ 0x1001d1ba0): ZStack{ (border rect padded 10,
-/// shadow{overlay{…pill…}}) } wrapped .allowsHitTesting(false) and
-/// .transition(.scale(0.9?, .center).combined(.opacity)).
+/// The border-and-pill drag hint (closure #1 0x1001d1d70: TupleView<(padding,
+/// shadow)>). Constants: 18/continuous corner (0x1001d1fc4), accent.opacity(0.8)
+/// (0x3fe9999a… at 0x1001d1ff8), lineWidth 2.5 (0x1001d201c), fill opacity 0.06
+/// (0x1001d217c), .padding(10) (Edge.Set.all at 0x1001d21e8); HStack spacing 10
+/// (0x4024… at 0x1001d221c), .padding(.horizontal, 18) (Edge.Set.horizontal at
+/// 0x1001d2248), frame(height: 60) (0x404d… at 0x1001d22ac), Capsule fill +
+/// strokeBorder(cardBorder, 1) (0x1001d23cc-0x1001d2410), shadow(Studio.shadow
+/// .opacity(2), radius 20, x 0, y 8) (0x1001d250c, 0x10060bc60 = (20, 0),
+/// 0x4020… = 8). Wrapped .allowsHitTesting(false) and .transition(.scale(scale:
+/// 0.99, anchor: .center).combined(with: .opacity)).
 private struct DropHint: View {
     var body: some View {
-        ZStack {
+        ZStack(alignment: .center) {
             dropBorder
             pill
         }
         .allowsHitTesting(false)
-        .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
+        .transition(.scale(scale: 0.99, anchor: .center).combined(with: .opacity))
     }
 
     private var dropBorder: some View {
@@ -299,7 +332,7 @@ private struct DropHint: View {
     }
 
     private var pill: some View {
-        HStack {
+        HStack(alignment: .center, spacing: 10) {
             Bloom(size: 22, open: true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Drop to sort")
@@ -310,11 +343,11 @@ private struct DropHint: View {
                     .foregroundStyle(Studio.muted)
             }
         }
-        .padding(18)
+        .padding(.horizontal, 18)
         .frame(height: 60)
         .background(Capsule().fill(Studio.card))
         .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-        .shadow(color: Studio.shadowInk, radius: 20, x: 0, y: 8)
+        .shadow(color: Studio.shadow.opacity(2), radius: 20, x: 0, y: 8)
     }
 }
 
@@ -476,8 +509,14 @@ extension MainView {
         _model.access == .unlicensed
     }
 
+    /// Computed, not stored: the getter (0x1001d356c) reads `_model.searchText`
+    /// through the \.searchText key path (buffer 0x10060c2a8 — the same one the
+    /// searchable setter writes), trims with CharacterSet.whitespacesAndNewlines
+    /// (0x1005f5dd4, trimmingCharacters(in:) 0x1005f9e78) and returns
+    /// `!trimmed.isEmpty` (count extraction + cset ne at 0x1001d3690-0x1001d36a4).
+    /// AppModel.searching is a different, stored flag (the running search).
     private var searching: Bool {
-        _model.searching
+        !_model.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var importOffer: ImportOffer? {
