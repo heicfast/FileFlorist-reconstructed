@@ -48,10 +48,16 @@ struct RenameItem: Identifiable {
 }
 
 struct RenameWindow: View {
-    @Bindable var session: RenameSession   // @Observable class: $session.items needs @Bindable (fieldmd records the wrapped type)
+    // fieldmd: `let session: RenameSession` (flags 0x0) — RenameSession is an
+    // @Observable class, so the view keeps a reference. The ForEach is
+    // ForEach<Binding<[RenameItem]>, URL, …> (0x1002b0000/0x1002b0a38) and the
+    // view has no _session storage, so the $session projection comes from a
+    // local @Bindable copy in body, not from a stored `var`.
+    let session: RenameSession
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        @Bindable var session = session
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 10) {
                 Bloom(size: 22, open: true)
@@ -212,6 +218,9 @@ final class SmartRename {
             .tint(Studio.accent)
             .preferredColorScheme(model.appearance == .system ? nil : model.appearance == .light ? .light : .dark)
         let host = NSHostingController(rootView: root)
+        // The binary sends windowWithContentViewController: (0x1002aaf6c) — the
+        // selector behind Swift's NSPanel(contentViewController:) (CI 52481939380
+        // rejected the ObjC label).
         let panel = NSPanel(contentViewController: host)
         panel.identifier = "smart Rename"
         panel.styleMask = [.titled, .closable, .fullSizeContentView]

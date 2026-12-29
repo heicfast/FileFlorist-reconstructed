@@ -1381,9 +1381,11 @@ extension View {
     // environment & values
     public func environmentObject(_ object: some ObservableObject) -> some View { self }
     public func environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>, _ value: V) -> some View { self }
+    // SDK: the optional-value form — nil resets the key to its default (CI
+    // 52481939380 showed there is NO one-argument key-path form).
+    public func environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>, _ value: V?) -> some View { self }
     // macOS 15+ one-argument form (no constraints here: the Linux toolchain's
     // Escapable needs an experimental flag)
-    public func environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>) -> some View { self }
     public func environment<V>(_ value: V) -> some View { self }
     public func environment<V: EnvironmentKey>(_ key: V.Type, _ value: V.Value) -> some View { self }
     public func preferredColorScheme(_ colorScheme: ColorScheme?) -> some View { self }

@@ -1154,3 +1154,14 @@ gates now report 0 errors. AppModel.occasions(among:) (0x100049ef4) decoded
 end to end — filter, compactMap, single addTask(priority: .userInitiated) +
 one group.next(), PersonalContext.load(around:) when namesFromCalendar, per-
 occasion naming and folderName(datePosition:) — and EventFinder made public.
+
+Session 35 (continued, 5): CI 52481939380 (8ec2258) failed on the parallel
+tree's newest commits — the invented one-argument `.environment(\.key)` (the
+stub had it, the SDK does not). The binary writes the key with a value: `true`
+for the page chain (value byte 1 at 0x1001cbb94) and `false` at the end of
+WhySheet (strb wzr at 0x1001d52a4) — neither the parallel fix's `false` on both
+nor a nil reset. Also the ObjC `windowWithContentViewController:` label (Swift:
+NSPanel(contentViewController:)), and `$session` on a plain `var` (the binary
+keeps `let session`; the projection is a local @Bindable copy — fieldmd has no
+_session storage). Shims for the parallel AppModel.init/watchMemory code; stubs
+on SDK shapes. Local gates: TidyCore 0 errors, Tidy 0 errors.

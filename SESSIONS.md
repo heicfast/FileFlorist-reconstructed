@@ -4199,3 +4199,34 @@ hops to MainActor (0x100053b28) for the state write; the function body then:
 (0x1000331f8). Its inverse `uncoverOccasions` is only a specialisation in the
 symbol table (0x100092db0, called from `undo(_:then:)` closure U3_ at
 0x100050804).
+
+## Session 35 (continued, 5) — CI 52481939380 (8ec2258): the environment value is `true`, not a reset; `RenameWindow.session` is a `let`
+
+**The run** failed on the parallel tree's newest commits (MainView d6ff342, SmartRename
+dff9d45, AppModel.init c676a72). The parallel session pushed its own fix (7955c57)
+while mine was being committed; both are in, with the binary arbitrating:
+
+| site | error | final spelling | evidence |
+|---|---|---|---|
+| MainView.swift:396 (detail) | `.environment(\.canvasDrawnBehind)`: "requires that 'KeyPath<Root, Value>' conform to 'Observable'" | `.environment(\.canvasDrawnBehind, true)` | the modifier is `_EnvironmentKeyWritingModifier<Bool>` (two-argument `environment(_:_:)`; the CI SDK has no one-argument key-path form — the stub had INVENTED one, which is how it compiled locally) and its value byte is 1 (`strb w9, [x8,#8]`, w9 = 1, 0x1001cbb94) = `.some(true)` — not 7955c57's `false`, not my first `nil` |
+| MainView.swift:566 (WhySheet) | same modifier | `.environment(\.canvasDrawnBehind, false)` (7955c57) | the value byte is 0 (`strb wzr, [x8,#8]` at 0x1001d52a4) = `.some(false)` |
+| SmartRename.swift:225 | `incorrect argument label (have 'windowWithContentViewController:'` (+ cascades) | `NSPanel(contentViewController: host)` (both sessions) | the binary sends `windowWithContentViewController:` at 0x1002aaf6c — the selector behind Swift's `init(contentViewController:)`; the AppKit stub carried the ObjC label, corrected |
+| SmartRename.swift:68 | `cannot find '$session' in scope` | `let session: RenameSession` + `@Bindable var session = session` at the top of `body` | fieldmd: `let session` (flags 0x0) and NO `_session` storage in RenameView — 7955c57's stored `@Bindable var session` would add one; RenameSession is an `@Observable` class and the ForEach is `ForEach<Binding<[RenameItem]>, URL, …>` (0x1002b0000/0x1002b0a38), so the `$` projection is the local `@Bindable` copy. var_parity flagged the `var` as the day's third let/var mismatch (PermissionsPage.access and PondView.koi keep their OPEN notes) |
+
+**Stub put on the SDK shape:** the invented `environment<V>(_ keyPath:)` one-argument
+form removed; the SDK's `environment(_:_, _ value: V?)` overload added next to the
+non-optional one.
+
+**Harness gaps filled for the parallel AppModel.init/`watchMemory` code (macOS-only
+APIs, CI-proven shapes):** `DispatchSource.makeMemoryPressureSource(eventMask:queue:)`
++ `MemoryPressureEvent` (.warning/.critical) + `setEventHandler`/`resume` on the
+`FFMemoryPressureWatch` shim, `NSArgumentDomain`, `NSWorkspaceVolumeURLKey`.
+Shim shapes follow the SDK too: `DispatchSource.MemoryPressureEvent` (not an
+invented *Mask name), `setEventHandler(_:)`/`setCancelHandler(_:)` labels.
+Both local gates: **TidyCore 0 errors, Tidy 0 errors**.
+
+**Lesson, third time today:** every harness invention (a shim member, a stub
+overload, an ObjC label) that the SDK does not have is a CI-red waiting to
+happen; the rule for stubs is now "SDK shape or nothing". Parallel code that
+only compiles locally is not evidence — `MainView`'s one-argument `.environment`
+was accepted by the stub for a whole commit before CI refused it.

@@ -201,15 +201,25 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {
-    func setEventHandler(handler: @escaping () -> Void) {}
-    func setCancelHandler(handler: @escaping () -> Void) {}
+    func setEventHandler(_ handler: @escaping @Sendable () -> Void) {}
+    func setCancelHandler(_ handler: @escaping @Sendable () -> Void) {}
     func cancel() {} ; func activate() {} ; func resume() {}
     var isCancelled: Bool { false }
 }
+// macOS-only DispatchSource.makeMemoryPressureSource (AppModel.watchMemory) and
+// the AppKit NSArgumentDomain constant (LaunchArguments) — both exist on macOS.
+// SDK shapes: DispatchSource.MemoryPressureEvent (not an invented *Mask name),
+// setEventHandler(_:) / setCancelHandler(_:) labels.
+let NSArgumentDomain: String = "NSArgumentDomain"
+let NSWorkspaceVolumeURLKey: URLResourceKey = URLResourceKey("volumeURLKey")  // AppKit global
 extension DispatchSource {
-    struct MemoryPressureEventMask: OptionSet { let rawValue: UInt; init(rawValue: UInt) { self.rawValue = rawValue }
-        static let warning = MemoryPressureEventMask(rawValue: 0x2); static let critical = MemoryPressureEventMask(rawValue: 0x4) }
-    static func makeMemoryPressureSource(eventMask: MemoryPressureEventMask, queue: DispatchQueue?) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
+    struct MemoryPressureEvent: OptionSet {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static let warning = MemoryPressureEvent(rawValue: 0x2)
+        public static let critical = MemoryPressureEvent(rawValue: 0x4)
+    }
+    static func makeMemoryPressureSource(eventMask: MemoryPressureEvent, queue: DispatchQueue? = nil) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
 }
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
@@ -314,15 +324,25 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {
-    func setEventHandler(handler: @escaping () -> Void) {}
-    func setCancelHandler(handler: @escaping () -> Void) {}
+    func setEventHandler(_ handler: @escaping @Sendable () -> Void) {}
+    func setCancelHandler(_ handler: @escaping @Sendable () -> Void) {}
     func cancel() {} ; func activate() {} ; func resume() {}
     var isCancelled: Bool { false }
 }
+// macOS-only DispatchSource.makeMemoryPressureSource (AppModel.watchMemory) and
+// the AppKit NSArgumentDomain constant (LaunchArguments) — both exist on macOS.
+// SDK shapes: DispatchSource.MemoryPressureEvent (not an invented *Mask name),
+// setEventHandler(_:) / setCancelHandler(_:) labels.
+let NSArgumentDomain: String = "NSArgumentDomain"
+let NSWorkspaceVolumeURLKey: URLResourceKey = URLResourceKey("volumeURLKey")  // AppKit global
 extension DispatchSource {
-    struct MemoryPressureEventMask: OptionSet { let rawValue: UInt; init(rawValue: UInt) { self.rawValue = rawValue }
-        static let warning = MemoryPressureEventMask(rawValue: 0x2); static let critical = MemoryPressureEventMask(rawValue: 0x4) }
-    static func makeMemoryPressureSource(eventMask: MemoryPressureEventMask, queue: DispatchQueue?) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
+    struct MemoryPressureEvent: OptionSet {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static let warning = MemoryPressureEvent(rawValue: 0x2)
+        public static let critical = MemoryPressureEvent(rawValue: 0x4)
+    }
+    static func makeMemoryPressureSource(eventMask: MemoryPressureEvent, queue: DispatchQueue? = nil) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
 }
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
