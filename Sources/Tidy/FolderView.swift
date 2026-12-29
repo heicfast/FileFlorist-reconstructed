@@ -63,9 +63,21 @@ struct FolderView: View {
                 //   fmov −300.0 (0xC072C…), fadd; fmul 0.62 (0x3FE3D70A…);
                 //   fmaxnm 340.0 (0x407540…); fminnm 480.0 (0x407E00…).
                 let pondHeight = min(max((proxy.size.height - 300) * 0.62, 340), 480)
-                // 0x100115098-0x1001150ac: board width = min(proxy.size.width, 1440)
-                // (0x4096800000000000 = 1440.0).
-                let boardWidth = min(proxy.size.width, 1440)
+                // 0x100115098-0x1001150e4: board width = min(proxy.size.width,
+                // 1440.0) − 80.0 — the fcmp/fcsel pair clamps to 1440
+                // (0x4096800000000000) and the NEXT instruction adds the
+                // −80 constant (0xC054000000000000 at 0x1001150d0, `fadd d0,
+                // d8, d0` at 0x1001150e4). Session 34: the −80 was missed,
+                // so a 781-wide detail area fed the board 781 (≥ 736 → the
+                // wide three-column layout, 781px wide) and the fixed-width
+                // HStack pushed the whole column past the ScrollView's
+                // viewport — the stage-08 rebuilt still showed the notice
+                // running to the window edge with its ✂ clipped. With the
+                // −80 the board is 701 → the NARROW layout (stage
+                // 0x10012355c: `fcmp d0, 736.0; b.ge wide`), exactly the
+                // genuine 1.0.0 still (Stillness koi centred at x≈633 =
+                // 244 + 40 + 701/2).
+                let boardWidth = min(proxy.size.width, 1440) - 80
                 // ScrollView(.vertical, showsIndicators: true) { content }
                 // (ScrollView.init stub 0x1005f7568 with Axis.Set.vertical and
                 // w1 = #1 at 0x100114b3c), content = closure #1 0x100114d44.
@@ -128,33 +140,15 @@ struct FolderView: View {
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         // .toolbar(removing: .title) — 0x100112500 ToolbarDefaultItemKind.title.
         .toolbar(removing: .title)
-        .toolbar {
-            // closure #4 0x1001168cc: ToolbarItem<(), Button<Label<Text?, Image>>
-            // .help.keyboardShortcut.contentTransition> — the "Read Again" item.
-            // Placement: the binary passes .automatic (0x1005f8120 in the item's
-            // closure #4) and the driven original groups it WITH the gear in
-            // one leading glass pill (stage-08 pixels: pill x254-323). In OUR
-            // tree an .automatic item lands at the trailing edge (x980), so it
-            // rides the gear's own .primaryAction to reproduce the grouping —
-            // a documented deviation pending the placement rule that makes
-            // .automatic leading in the original.
-            ToolbarItem(placement: .primaryAction) {
-                let scanning = _model.states[folder]?.scanning ?? false
-                Button {
-                    if scanning {
-                        _model.stopScanning(folder)
-                    } else {
-                        _model.scan(folder, onlyNew: false, changed: nil)
-                    }
-                } label: {
-                    Label(scanning ? "Stop" : "Read Again",
-                          systemImage: scanning ? "stop.fill" : "arrow.clockwise")
-                        .contentTransition(.symbolEffect(.replace))
-                }
-                .help(scanning ? "Stop reading files" : "Read the folder again")
-                .keyboardShortcut("r", modifiers: .command)
-            }
-        }
+        // The page's own toolbar item ("Read Again" / "Stop", closure #4
+        // 0x1001168cc: ToolbarItem<(), Button<Label<Text?, Image>>> with
+        // .help / .keyboardShortcut / .contentTransition, placement
+        // .automatic) is emitted by MainView.chrome RIGHT AFTER the gear and
+        // BEFORE the flexible ToolbarSpacer (see FolderView.readAgainItem).
+        // Declaring it here in the page's own .toolbar { } merges it AFTER
+        // MainView's spacer, and macOS 26 then parks it at the trailing
+        // edge (the 52442175948 rebuilt still: ↻ at x≈997) while the genuine
+        // 1.0.0 still shows it in the gear's own leading glass pill (x≈307).
         // .focusable(true) — 0x1001126b8 w0 = #1; .focusEffectDisabled(true) —
         // 0x100112714 w0 = #1 (the page takes arrow keys without a ring).
         .focusable(true)
@@ -222,6 +216,37 @@ struct FolderView: View {
 
     private func handleArrow(_ key: KeyEquivalent) -> KeyPress.Result {
         .ignored
+    }
+
+    /// The page's toolbar item — "Read Again" (arrow.clockwise) while idle,
+    /// "Stop" (stop.fill) while a scan runs. Evidence: closure #4 at
+    /// 0x1001168cc is `ToolbarItem<(), Button<Label<Text?, Image>>` with
+    /// .help, .keyboardShortcut("r", .command) and .contentTransition on the
+    /// label; the binary passes ToolbarPlacement.automatic (0x1005f8120).
+    /// Emitted from MainView.chrome before the flexible spacer so macOS 26
+    /// groups it with the gear in the leading glass pill (genuine 1.0.0
+    /// stage-08 still: gear x≈273 + ↻ x≈307, one pill 254–323, nothing at
+    /// the trailing edge). `.primaryAction` is used because that is the
+    /// placement the driven runs proved leading for the gear in our tree;
+    /// an `.automatic` item declared after the spacer went trailing.
+    @ToolbarContentBuilder
+    static func readAgainItem(model: AppModel, folder: URL) -> some ToolbarContent {
+        let scanning = model.states[folder]?.scanning ?? false
+        ToolbarItem(placement: .primaryAction) {
+            Button {
+                if scanning {
+                    model.stopScanning(folder)
+                } else {
+                    model.scan(folder, onlyNew: false, changed: nil)
+                }
+            } label: {
+                Label(scanning ? "Stop" : "Read Again",
+                      systemImage: scanning ? "stop.fill" : "arrow.clockwise")
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .help(scanning ? "Stop reading files" : "Read the folder again")
+            .keyboardShortcut("r", modifiers: .command)
+        }
     }
 
     /// The Apple Intelligence status lines.
@@ -354,12 +379,20 @@ struct BoardView: View {
     }
 
     var body: some View {
-        // 0x10012355c-0x10012356c: `fcmp d0, 740.0; b.ge` → the wide board
-        // (0x4087200000000000 = 740.0; the earlier 736.015625 note was a
-        // mis-conversion). Wide (0x1001236ac-0x1001239b0):
-        //   pond = min(max(width·0.3, 304.375), 400); side = (width − pond − 80)·0.5
+        // 0x100123560-0x10012356c: `fcmp d0, 736.0; b.ge wide` — 736.0 is
+        // 0x4087000000000000 (2^9 × 1 + 7/16 × 512; the earlier 740/736.015
+        // notes were mis-conversions). Wide (0x1001236b4-0x1001236f4):
+        //   pond = min(max(width·0.296875, 304), 400)
+        //     0.296875 = 0x3FD3000000000000 (19/64), 304 = 0x4073000000000000,
+        //     400 = 0x4079000000000000 (fmaxnm then fminnm);
+        //   side = (width − pond − 56)·0.5 — the fsub at 0x1001236e0 takes
+        //     the pond off, then fadd with 0xC04C000000000000 = −56.0 (the
+        //     two 28-pt HStack gaps) and fmul 0.5; so side·2 + pond + 56 =
+        //     width exactly (the wide board fills its width).
         //   HStack(alignment: .top, spacing: 28) { column(.photos).frame(width: side)
         //   stage.frame(width: pond); column(.others).frame(width: side) }
+        //   — fixed _FrameLayout(width:height:nil, .center) at 0x1001237e8 /
+        //   0x100123930.
         // Narrow (0x100123570-0x100123620, closure #2 0x100123df4):
         //   VStack(alignment: .center, spacing: 28) {
         //     stage.frame(maxWidth: 416, alignment: .center)   (0x407A000000000000 = 416)
@@ -367,9 +400,9 @@ struct BoardView: View {
         //   }.frame(maxWidth: .infinity, alignment: .center)
         // — the two card columns sit BELOW the pond on a narrow board (the
         // lesson's "On the right are the folders" describes the wide board).
-        if width >= 740 {
-            let pond = min(max(width * 0.3, 304.375), 400)
-            let side = (width - pond - 80) * 0.5
+        if width >= 736 {
+            let pond = min(max(width * 0.296875, 304), 400)
+            let side = (width - pond - 56) * 0.5
             HStack(alignment: .top, spacing: 28) {
                 column(.photos)
                     .frame(width: side, alignment: .center)

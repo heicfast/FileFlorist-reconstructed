@@ -283,6 +283,15 @@ extension MainView {
             }
             .help("Settings")
         }
+        // The folder page's "Read Again" item rides right after the gear —
+        // BEFORE the flexible spacer — so macOS 26 groups both into one
+        // leading glass pill (genuine 1.0.0 stage-08 still: pill x254-323,
+        // gear ≈273, ↻ ≈307, nothing at the trailing edge). Declared in the
+        // page's own .toolbar { } it merges after the spacer and lands at
+        // x≈997 (run 52442175948). See FolderView.readAgainItem.
+        if case .folder(let folder) = _model.selection {
+            FolderView.readAgainItem(model: _model, folder: folder)
+        }
         // Pixel-verified ground truth (52178267407 stage-08, y40-75 scan):
         // the ORIGINAL's toolbar row = [sidebar-toggle 211-229] [gear 263-279
         // + refresh 299-312 IN ONE GLASS PILL] — both at the LEADING edge
