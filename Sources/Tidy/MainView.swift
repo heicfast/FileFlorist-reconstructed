@@ -134,14 +134,21 @@ struct MainView: View {
     // The four overlays, extracted (checker-budget fix). Evidence per block
     // unchanged from the single-chain version.
 
-    /// Evidence (session 15, closure fU18_ @ 0x1001cf750): the welcome is
-    /// an overlay gated on !welcomed (field offset 0x888, tbz → nil), the
-    /// content wrapped .transition(.opacity).zIndex(20):
+    /// Evidence (session 15, closure fU18_ @ 0x1001cf750; re-disassembled in
+    /// session 34): the welcome is an overlay gated on !welcomed (field offset
+    /// 0x888, tbz → nil), the content wrapped .transition(.opacity).zIndex(20):
     ///   zIndex(Sd){ transition<A>(Opacity){ WelcomeView } }
+    /// The instantiated body type (0x1001cf8f4) is exactly
+    ///   ModifiedContent<ModifiedContent<WelcomeView, _TraitWritingModifier<
+    ///     TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>
+    /// and the zIndex double is 0x4034000000000000 = 20 (0x1001cfae8) — NO
+    /// padding anywhere in the chain. (Our earlier .padding(24) inset was what
+    /// made the rebuilt welcome a floating panel with the sidebar's edge
+    /// and the History page showing around it; the original's welcome covers
+    /// the whole window — the StudioCanvas inside ignores the safe area.)
     @ViewBuilder private var welcomeOverlay: some View {
         if !_model.welcomed {
             WelcomeView()
-                .padding(24)
                 .transition(.opacity)
                 .zIndex(20)
         }
