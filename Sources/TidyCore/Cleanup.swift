@@ -133,7 +133,7 @@ public enum Cleanup {
                 full += name
                 var info = stat()
                 guard lstat(full, &info) == 0 else { continue }
-                if info.st_flags & UF_HIDDEN != 0 { continue }
+                if info.st_flags & UInt32(UF_HIDDEN) != 0 { continue }
                 if info.st_mode & S_IFMT == S_IFDIR {
                     let child = URL(fileURLWithPath: full, isDirectory: true)
                     if (try? child.resourceValues(forKeys: [.isPackageKey]))?.isPackage == true {
