@@ -4716,3 +4716,9 @@ landed on the same tree and broke it three ways, all shown by the DI pass
 | dependency module | the same duplicate in the dep block — "DEP BUILD FAIL: TidyCore" | same removal |
 
 Gates from scratch after: Tidy 0 errors / 0 DI, TidyCore 0 errors / 0 DI.
+
+Gate follow-up (35, 11): bf4b6dd removed 4bedd94's CF typealiases and 03937f5
+removed 68c0daa's — two fixes of one duplication from opposite ends, merged
+into none (`FSEventStreamCreate` referenced an undefined `CFArray`). One set
+per shim block restored (CFArray = NSArray, CFTimeInterval = Double); gates
+from scratch: Tidy 0 errors / 0 DI, TidyCore 0 errors / 0 DI.
