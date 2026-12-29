@@ -5249,3 +5249,23 @@ inventions — airportRoute was a flight-number regex, trainRoute was
 String(text[to])`, explicit capture indices 1 and 2, nil ranges → nil);
 trainName, trainRoute, person, station, route and isGST still stand
 invented — decode them from the addresses in (21).
+
+### Session 35 (continued, 23) — airportRoute, trainRoute; run 52527310036 cancelled before start
+
+- Run 52527310036 (d6e1ef9) reports "failure" but its single job has ZERO
+  steps and conclusion cancelled — the runner never started it (no newer run
+  existed; infrastructure). Re-dispatched as 52530216148 on the same head.
+- `KnownDocuments.airportRoute(in:)` 0x1004a1b5c (d6e1ef9): the flight-number
+  regex replaced by `"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"` → explicit captures 1
+  and 2 → `String(text[from]) + " to " + String(text[to])`.
+- `KnownDocuments.trainRoute(in:)` 0x1004a0e18 (the invented
+  `station(route(in:))` replaced): three patterns — `from` by
+  `(?im)\bfrom\s*:?\s*([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*(?:\bto\b|$)`, `to` by
+  `(?im)\bto\s*:\s*(…)\s*$`, and only when that is nil by
+  `(?im)^\s*from\s*:?\s*[A-Za-z .]+?\s+to\s+(…)\s*$` — each through
+  firstMatch + `range(at: numberOfRanges > 1 ? 1 : 0)` + trim(.whitespaces);
+  then `station(from)` / `station(to)`, nil or the same station twice → nil,
+  otherwise `origin + " to " + destination` (0x1004a13e0-0x1004a1400).
+  `station(String?)` 0x1004a03e0 (2616 bytes: "NEW" 0x1004a0884, a station
+  table) is the next decode — the current `split(separator: "-")` body is an
+  invention. Gate: TidyCore 0 errors / 0 DI.

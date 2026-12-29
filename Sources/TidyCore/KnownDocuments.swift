@@ -157,9 +157,48 @@ public enum KnownDocuments {
         return String(text[range])
     }
 
-    /// The route a train ticket covers.
+    /// The route a train ticket covers: "NDLS to BCT". Evidence: function
+    /// signature specialization <Arg[1] = Dead> of trainRoute(in:) 0x1004a0e18.
+    /// - `from`: `try? NSRegularExpression(pattern: #"(?im)\bfrom\s*:?\s*([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*(?:\bto\b|$)"#,
+    ///   options: [])` (0x1004a0e8c/0x1004a0eb4), `firstMatch(in: text, options:
+    ///   [], range: NSRange(text.startIndex..., in: text))` (0x1004a0f80) and
+    ///   `Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: text)`
+    ///   (`cset w2, gt` feeds the index, 0x1004a0fa8) →
+    ///   `String(text[range]).trimmingCharacters(in: .whitespaces)` (0x1004a104c);
+    ///   no regex, match or range leaves it nil (0x1004a0ec4/0x1004a0ff0).
+    /// - `to`: the same with `"(?im)\bto\s*:\s*([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*$"`
+    ///   (0x1004a108c, match 0x1004a1230, trim 0x1004a1484); only when that
+    ///   leaves it nil, once more with
+    ///   `"(?im)^\s*from\s*:?\s*[A-Za-z .]+?\s+to\s+([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*$"`
+    ///   (0x1004a10c8, count 0x34+0x19 = 77, match 0x1004a134c, trim 0x1004a1508).
+    /// - `station(from)` (0x1004a1110) and `station(to)` (0x1004a1130); a nil
+    ///   station returns nil (0x1004a1298/0x1004a13b0), and so does the same
+    ///   station twice — the word compare then `_stringCompareWithSmolCheck`
+    ///   expecting .equal (0x1004a1148-0x1004a1170); otherwise
+    ///   `origin + " to " + destination` (append " to " 0x1004a13f4, append
+    ///   0x1004a1400), returned 0x1004a13c0.
     static func trainRoute(in text: String) -> String? {
-        station(route(in: text))
+        let fromPattern = try? NSRegularExpression(pattern: #"(?im)\bfrom\s*:?\s*([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*(?:\bto\b|$)"#)
+        var from: String? = nil
+        if let match = fromPattern?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+           let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: text) {
+            from = String(text[range]).trimmingCharacters(in: .whitespaces)
+        }
+        let toPattern = try? NSRegularExpression(pattern: #"(?im)\bto\s*:\s*([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*$"#)
+        var to: String? = nil
+        if let match = toPattern?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+           let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: text) {
+            to = String(text[range]).trimmingCharacters(in: .whitespaces)
+        }
+        if to == nil {
+            let pairedPattern = try? NSRegularExpression(pattern: #"(?im)^\s*from\s*:?\s*[A-Za-z .]+?\s+to\s+([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*$"#)
+            if let match = pairedPattern?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+               let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: text) {
+                to = String(text[range]).trimmingCharacters(in: .whitespaces)
+            }
+        }
+        guard let origin = station(from), let destination = station(to), origin != destination else { return nil }
+        return origin + " to " + destination
     }
 
     /// The flight route a document names: "DEL to BOM". Evidence: function
