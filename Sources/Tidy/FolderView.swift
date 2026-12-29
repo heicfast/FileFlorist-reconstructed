@@ -42,19 +42,30 @@ struct FolderView: View {
         // — closure #1's TupleView, 0x100113500.
         ZStack {
             StudioCanvas()
-            // Closure #1 (GeometryProxy) 0x1001145b4: width = min(w·4/9, 560),
-            // height = width·130/560, .frame(maxWidth: .infinity, alignment:
-            // .topTrailing) (Alignment.topTrailing stub 0x1005f8f60), then
-            // .ignoresSafeArea(_:edges:) — the branch hugs the top-right corner.
+            // Closure #1 (GeometryProxy) 0x1001145b4: width = min(w·7/16, 540),
+            // height = width·130/540 (0x3FDC000000000000 = 0.4375 at
+            // 0x100114694, 0x4081800000000000 = 540 at 0x1001146a4, fminnm;
+            // 0x4060400000000000 = 130 at 0x1001147fc, fdiv by 540 at
+            // 0x100114808), .frame(width:height:, .center) then
+            // .frame(maxWidth: .infinity, alignment: .topTrailing).
+            // The ZStack tuple (FolderView closure #1) types this child as
+            // `ignoresSafeArea(_:edges:) -> some` OUTERMOST — the modifier
+            // wraps the GeometryReader, not the frame inside it (only the
+            // board's reader is a bare `GeometryReader<environment<…>>`).
+            // Session 34: with the modifier inside, the reader stays the
+            // detail column's 781px and the limb spans ≈347px (rebuilt
+            // stage-08: tip at x≈700); the genuine 1.0.0 still's limb reaches
+            // x≈585 — a ≈448px frame = 1024·7/16, i.e. the reader ignores the
+            // macOS 26 floating-sidebar safe area and spans the window.
+            // (The earlier 4/9 · 560 · 130/560 note was a mis-conversion.)
             GeometryReader { proxy in
+                let width = min(proxy.size.width * 7 / 16, 540)
                 SakuraBranch(sway: swaying)
-                    .frame(width: min(proxy.size.width * 4 / 9, 560),
-                           height: min(proxy.size.width * 4 / 9, 560) * 130 / 560,
+                    .frame(width: width, height: width * 130 / 540,
                            alignment: .center)
                     .frame(maxWidth: .infinity, alignment: .topTrailing)
-                    .ignoresSafeArea(.all, edges: .all)
-                DriftingPetals()
             }
+            .ignoresSafeArea(.all, edges: .all)
             DriftingPetals()
                 .ignoresSafeArea(.all, edges: .all)
             GeometryReader { proxy in
