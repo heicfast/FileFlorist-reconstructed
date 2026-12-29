@@ -54,6 +54,8 @@ struct InsightsView: View {
                 _width = width
             }
             .task { await gather() }
+            // closure #7 (0x10018f55c) is an overlay on the page body
+            .overlay { pausedCard() }
         // Session 35: every page sets its OWN window title (navigationTitle
         // call sites: FolderView 0x100112398, HistoryView 0x100179b54 + the
         // subtitle 0x100179be8, FileMapView 0x1000fc3a4 "File Map", InsightsView
@@ -69,37 +71,94 @@ struct InsightsView: View {
         .navigationTitle("Insights")
     }
 
-    /// The whole board, with its three states.
+    /// The whole board, with its three states. Evidence (session 38, closure
+    /// 0x1001905b0 + 0x100190914): ScrollView { VStack(alignment: .leading,
+    /// spacing: 30) { DashHeader(eyebrow: "Insights" 0x100190b90, before:
+    /// "What your files " 0x1006c84d0, accent: "say", line: "Chosen from
+    /// what's in your folders, read on this Mac. A card appears once there's
+    /// enough to say something." 0x1006c84f0) … }.padding(.horizontal, wide ?
+    /// 40 : 28).padding(.top, 26).padding(.bottom, 45).frame(maxWidth:
+    /// .infinity, maxHeight: .infinity, alignment: .leading) }.frame(maxWidth:
+    /// .infinity, maxHeight: .infinity, alignment: .center) — the g28 stage-19
+    /// still has the eyebrow at x272 / y109 (page edge 232 + 40, page top 83 + 26).
     private func overview(wide: Bool) -> some View {
-        VStack(spacing: 16) {
-            DashHeader(eyebrow: "Insights", before: "What the files ", accent: "say",
-                        line: "Answered on this Mac by Apple Intelligence, only from what the files say. Figures are checked against them.")
-            if _loading {
-                VStack(spacing: 12) {
-                    PlaceholderCard(saying: "Asking…", figure: true, lines: 3)
-                    HStack(spacing: 12) {
-                        ForEach(0..<(wide ? 4 : 2), id: \.self) { _ in
-                            Text(" ").dashCard(padding: 12)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 30) {
+                DashHeader(eyebrow: "Insights", before: "What your files ", accent: "say",
+                           line: "Chosen from what's in your folders, read on this Mac. A card appears once there's enough to say something.")
+                if _loading {
+                    // closure #2 0x100191384: VStack(alignment: .top, spacing: 20)
+                    // { PlaceholderCard(saying: "Looking through your files…" 0x1006c8560,
+                    // figure: true, lines: 3); HStack { ForEach(0..<(wide ? 4 : 2)) {
+                    // _ in PlaceholderBar.dashCard(padding: 12) } } } — an HStack:
+                    // VerticalAlignment.top + 20 at 0x100191490.
+                    HStack(alignment: .top, spacing: 20) {
+                        PlaceholderCard(saying: "Looking through your files…", figure: true, lines: 3)
+                        HStack {
+                            ForEach(0..<(wide ? 4 : 2), id: \.self) { _ in
+                                PlaceholderBar(width: "2", height: "1")
+                                    .dashCard(padding: 12)
+                            }
                         }
                     }
-                }
-            } else if _insights.isEmpty {
-                Text("Nothing here needs you right now.")
-                    .dashCard(padding: 24)
-            } else {
-                VStack(spacing: 14) {
-                    lead(_insights[0], wide: wide)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-                        ForEach(_insights.dropFirst(), id: \.kind) { insight in
-                            card(insight)
+                } else if _insights.isEmpty {
+                    // 0x100191004: HStack(alignment: .top, spacing: 18) { closure #3
+                    // (0x100191b80, a TupleView of two children): the first is an
+                    // opaque `padding(...)` result — a helper whose body ends in
+                    // .frame(width: 72, height: 34) (0x100191d20-30) around a 64.0
+                    // constant (0x100191c68) with a multi-payload tag store, i.e. a
+                    // 64-point ornament in a 72×34 box; the second is VStack(alignment:
+                    // .leading, spacing: 6) { Text("Nothing to say yet" 0x1006c8580,
+                    // HiraMinProN-W3 20×scale); Text("Insights appear once your folders
+                    // hold a few bills, receipts, tickets, notes, papers or photos. As
+                    // File Florist reads them, cards show up here." 0x1006c85a0)
+                    // .fixedSize(…) }.padding(.top, 2) }.padding(.all, 28).frame(
+                    // maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    // .dashCard(padding: 16).
+                    HStack(alignment: .top, spacing: 18) {
+                        Bloom(size: 64, open: true)
+                            .frame(width: 72, height: 34)
+                            .padding(8)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Nothing to say yet")
+                                .font(.custom("HiraMinProN-W3", fixedSize: 20 * Studio.textScale))
+                            Text("Insights appear once your folders hold a few bills, receipts, tickets, notes, papers or photos. As File Florist reads them, cards show up here.")
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.top, 2)
+                    }
+                    .padding(28)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .dashCard(padding: 16)
+                } else {
+                    // closure #4 0x100192398: VStack(alignment: .leading, spacing: 20) {
+                    // lead(insights[0], wide); if count > 3 (cmp #3 at 0x100192738)
+                    // { LazyVGrid(ForEach(dropFirst, id: \.kind) { card }) } else {
+                    // HStack(alignment: .center, spacing: 14) { ForEach… { card } } } }
+                    VStack(alignment: .leading, spacing: 20) {
+                        lead(_insights[0], wide: wide)
+                        if _insights.count > 3 {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+                                ForEach(_insights.dropFirst(), id: \.kind) { insight in
+                                    card(insight)
+                                }
+                            }
+                        } else {
+                            HStack(alignment: .center, spacing: 14) {
+                                ForEach(_insights.dropFirst(), id: \.kind) { insight in
+                                    card(insight)
+                                }
+                            }
                         }
                     }
-                    .padding(.top, 2)
                 }
             }
-            pausedCard()
+            .padding(.horizontal, wide ? 40 : 28)
+            .padding(.top, 26)
+            .padding(.bottom, 45)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     /// The top insight: its figure large, its chart or rows beneath.
@@ -180,30 +239,45 @@ struct InsightsView: View {
         .onTapGesture { _open = insight.kind }
     }
 
-    /// The card that says insights are locked.
-    /// Evidence: closure #7 -> studioCard(radius:highlighted:)? wrapping
-    /// padding{ VStack(Bloom, Text) .frame.multilineTextAlignment } +
-    /// Button(PillButtonStyle) — the "Insights are paused after the free
-    /// week" callout with its Buy button.
+    /// The card that says insights are locked. Evidence (session 38, closure
+    /// #1 0x10018f8bc — TupleView<(Bloom, Text, frame.0, padding.0)> inside the
+    /// body's optional overlay closure #7 0x10018f55c, gated on _model.access
+    /// 0x10018f634 + a PracticeFiles.folder comparison 0x10018f6d0):
+    /// VStack(alignment: .center) { Bloom(size: 45); Text("Insights are paused
+    /// after the free week" 0x1006c83c0, HiraMinProN-W3 21×scale); Text("What
+    /// your files say, chosen from what's in your folders: bills due,
+    /// spending, trips, tax papers, subjects, memories and more." 0x1006c83f0,
+    /// system 13×scale); VStack { Button("Keep File Florist" 0x1006c8470) {
+    /// _model.needsPro(…) (0x1001903b0) }.buttonStyle(…) }.frame(maxWidth:
+    /// 350, 0x4076…).padding(.top, 4) }.padding(.all,
+    /// …).studioCard(radius: 16, highlighted: false).
     @ViewBuilder
     private func pausedCard() -> some View {
         if _model.access == .unlicensed, _model.trialLabel == "Free trial ended" {
             VStack(spacing: 10) {
-                Bloom(size: 40, open: true)
+                Bloom(size: 45, open: true)
                 Text("Insights are paused after the free week")
                     .multilineTextAlignment(.center)
-                    .font(.system(size: 11.5, design: .serif))
+                    .font(.custom("HiraMinProN-W3", fixedSize: 21 * Studio.textScale))
+                Text("What your files say, chosen from what's in your folders: bills due, spending, trips, tax papers, subjects, memories and more.")
+                    .multilineTextAlignment(.center)
+                    .font(.system(size: 13 * Studio.textScale))
                     .foregroundStyle(Studio.muted)
-                Button {
-                    _model.proOffer = ProOffer(feature: nil)
-                } label: {
-                    Text("Buy File Florist")
+                VStack {
+                    Button {
+                        // 0x1001903ac: needsPro(w0 = 3) = .spending
+                        _ = _model.needsPro(.spending)
+                    } label: {
+                        Text("Keep File Florist")
+                    }
+                    .buttonStyle(PillButtonStyle(prominent: true))
                 }
-                .buttonStyle(PillButtonStyle(prominent: true))
+                .frame(maxWidth: 350)
+                .padding(.top, 4)
             }
-            .frame(maxWidth: 320)
+            .frame(maxWidth: 350)
             .padding(18)
-            .studioCard(radius: 14, highlighted: false)
+            .studioCard(radius: 16, highlighted: false)
         }
     }
 
