@@ -115,15 +115,14 @@ for f in sorted(os.listdir(src)):
             text = text.replace(old_axis, new_axis)
         else:
             sys.stderr.write('NOTE: Washi.axis CGFloat transform no longer matches (source changed?)\n')
-        # The private ImageRenderer wrapper and BranchDrawHost are @MainActor in
-        # the source because the real NSView (hence BranchView.build()) is too;
-        # the stub NSView is not @MainActor (making it so cascades into Pond.swift
-        # Timer blocks the macOS SDK accepts) — drop the two annotations here only.
+    # The private ImageRenderer wrapper and BranchDrawHost (LivingBranch.swift;
+    # Tidy/LivingBranch.o holds BranchView) are @MainActor in the source because
+    # the real NSView (hence BranchView.build()) is too; the stub NSView is not
+    # @MainActor (making it so cascades into Pond.swift Timer blocks the macOS
+    # SDK accepts) — drop the two annotations, wherever they live.
+    if '@MainActor func render(into layer: CALayer)' in text or '@MainActor func makeImage()' in text:
         for m in ('@MainActor func render(into layer: CALayer)', '@MainActor func makeImage()'):
-            if m in text:
-                text = text.replace(m, m[len('@MainActor '):])
-            else:
-                sys.stderr.write('NOTE: Washi @MainActor transform no longer matches: ' + m + '\n')
+            text = text.replace(m, m[len('@MainActor '):])
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)

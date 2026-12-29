@@ -1,26 +1,16 @@
 import SwiftUI
 
-// Tidy/Seasons.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/Viewer.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-// Tidy/Washi.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
-
-// SakuraBranch decoded this session from symbols + fieldmd + disassembly:
-//   body (0x10033fb24) reads @Environment _season/_colorScheme/_reduceMotion/
-//   _animationsOff/_activeState and shows BranchLayers.allowsHitTesting(false)
-//   .accessibilityHidden(true) (0x10033fd78/0x1005f8924).
-//   Statics: limbs/buds/blossoms: [CGPoint] (5 literal chunks for limbs),
-//   smooth() (constants -5,4,3,10,0.5 @ 0x1003410e8), stroke(through:from:to:),
-//   limb(nearest:), drawLimb(_:in:dark:season:stalks:), drawBud(turn:in:dark:season:),
-//   drawBlossom(radius:turn:in:dark:).
-//   BranchView (class Tidy.BranchView: world/canvas: CALayer, limbLayers: [CALayer],
-//   season, dark, moving, built: String, lastGust: Int?, clock: LayerClock) with
-//   build()/blow()/setFrameSize; LayerClock { layer: weak CALayer?, running: Bool }
-//   run(_:) @ 0x1001c37c0; BranchLayers.updateNSView (0x1001c1660): build when
-//   unbuilt, clock.run(moving), blow() on gust.
-//   FolderView hosts it as GeometryReader{SakuraBranch}.frame.flex.ignoresSafeArea.
+// Tidy/Washi.swift — the paper the Studio draws on (Seigaiha, WashiPaper,
+// WashiGrain, Hanko, InkReveal) and the SakuraBranch view itself. Evidence:
+// the debug map compiles SakuraBranch.body.getter 0x10033fb24,
+// smooth([CGPoint]) 0x1003410c4 and stroke(through:from:to:) 0x10034130c
+// into Tidy/Washi.o; the branch's seasonal drawing (limb(nearest:), drawLimb,
+// drawBlossom, drawBud) is in Seasons.swift and its point tables plus the
+// NSView side (BranchLayers/BranchView/LayerClock, FallView, AmbientFall,
+// DriftingPetals) in LivingBranch.swift.
+// body: BranchLayers(season:, dark: colorScheme == .dark, moving: !reduceMotion
+// && !animationsOff, running: activeState != .inactive, gust: sway)
+// .allowsHitTesting(false) .accessibilityHidden(true) (0x10033fc14-0x10033fd90).
 
 struct SakuraBranch: View {
     var sway: Int
@@ -37,264 +27,15 @@ struct SakuraBranch: View {
     var body: some View {
         BranchLayers(season: _season,
                      dark: _colorScheme == .dark,
-                     moving: !_reduceMotion && !_animationsOff && _activeState == .active)
+                     moving: !_reduceMotion && !_animationsOff,
+                     running: _activeState != .inactive,
+                     gust: sway)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 }
 
-/// The clock that keeps the gusts ticking (class Tidy.LayerClock).
-final class LayerClock {
-    weak var layer: CALayer?
-    var running = false
-    private var timer: Timer?
-    func run(_ go: Bool, tick: @escaping () -> Void = {}) {
-        running = go
-        if go {
-            timer = Timer.scheduledTimer(withTimeInterval: 3.2, repeats: true) { _ in
-                tick()
-            }
-        } else {
-            timer?.invalidate()
-            timer = nil
-        }
-    }
-}
-
-/// The NSView that hosts the branch's CALayer tree (class Tidy.BranchView).
-final class BranchView: NSView {
-    let world = CALayer()
-    let canvas = CALayer()
-    var limbLayers: [CALayer] = []
-    var season: Season
-    var dark: Bool
-    var moving: Bool
-    var built = ""
-    var lastGust: Int?
-    let clock = LayerClock()
-
-    init(season: Season, dark: Bool, moving: Bool) {
-        self.season = season
-        self.dark = dark
-        self.moving = moving
-        super.init(frame: .zero)
-        wantsLayer = true
-        world.backgroundColor = .clear
-        canvas.backgroundColor = .clear
-        layer = world
-        world.addSublayer(canvas)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
-
-    override func setFrameSize(_ newSize: NSSize) {
-        super.setFrameSize(newSize)
-        let key = "\(Int(newSize.width))x\(Int(newSize.height))"
-        if key != built {
-            built = key
-            build()
-        }
-    }
-
-    /// Draws the branch into the canvas layer via a GraphicsContext.
-    func build() {
-        canvas.sublayers?.forEach { $0.removeFromSuperlayer() }
-        limbLayers.removeAll()
-        let size = bounds.size
-        guard size.width > 0, size.height > 0 else { return }
-        let content = CALayer()
-        content.frame = bounds
-        content.backgroundColor = .clear
-        canvas.addSublayer(content)
-        limbLayers = [content]
-        ImageRenderer(size: size, scale: 2) { context in
-            self.drawBranch(in: &context, size: size)
-        }.render(into: content)
-        if moving {
-            clock.run(true, tick: { [weak self] in self?.blow() })
-        }
-    }
-
-    /// One gust: nudges the limb layers around their anchor like wind.
-    func blow() {
-        let gust = Int.random(in: 0..<7)
-        guard gust != lastGust else { return }
-        lastGust = gust
-        CATransaction.begin()
-        CATransaction.setAnimationDuration(2.4)
-        let swayAngle = CGFloat(gust - 3) * 0.006
-        limbLayers.first?.setAffineTransform(CGAffineTransform(rotationAngle: swayAngle))
-        CATransaction.commit()
-    }
-
-    /// The pencil work itself — limbs first (variable-width strokes), then
-    /// the season's dressing: buds in winter, blossoms in spring.
-    /// Evidence: build() iterates the five limb metas (0x100723d60, stride
-
-    /// 0x18) and normalizes each point by the canvas before stroking
-    /// (fdiv d0, d11, d9 with d9 = 0x4081800000000000 = 560, d10 =
-    /// 0x4060400000000000 = 130 at 0x1001c2038-0x1001c204c — the canvas is
-    /// 560×130, not 540×132; 422/102 = the measured limb extent on the
-    /// green run's stage-08 = 4.14 ≈ 560/130 = 4.31, and the width cap in
-    /// the FolderView mount is the same 560). Limb colour: light mode draws
-    /// near-ink (measured stroke core (58,54,46) = Studio.ink 0x2A2723 at
-    /// ~85% coverage on the 181,173,160 paper); dark mode keeps petalBase.
-    private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        // The branch is drawn in its canvas space — 560×130 (the mount frame
-        // in FolderView is min(w·7/16, 560) × 130/560, and build() normalises
-        // the points x/560, y/130 before placing the limb layers: 0x1001c2088
-        // `fdiv d0, d11, d9` / 0x1001c208c `fdiv d1, d12, d10`). The limb
-        // metas' widths 10.0 → 1.2 etc. are consumed by drawLimb UNSCALED as
-        // the ribbon's from/to: meta[+0x28]/[+0x30] at 0x10026850c → d11/d12
-        // at 0x1002688b0 → stroke(through:from:to:) at 0x1002688bc), so the
-        // points are scaled uniformly by the view here through `scale` (the
-        // mount keeps the 130/560 aspect, so x and y scales agree).
-        let scale = size.width / 560
-        // drawLimb's light-mode ink: Color(.sRGB, red: 0.1640625,
-        // green: 0.1484375, blue: 0.1171875).opacity(0.84375) — the
-        // 0x3FC5…/0x3FC3…/0x3FBE… triple at 0x1002685b8-5e0 and the 0x3FEB…
-        // opacity at 0x1002685fc-604; filled (not stroked) at 0x1002688ec.
-        let ink = dark ? Studio.petalBase
-            : Color(.sRGB, red: 0.1640625, green: 0.1484375, blue: 0.1171875).opacity(0.84375)
-        for limb in SakuraBranch.limbs {
-            var points: [CGPoint] = []
-            for unit in limb.points {
-                points.append(CGPoint(x: unit.x * scale, y: unit.y * scale))
-            }
-            // from = the root width (meta 10.0 / 3.4 / 3.0 / 2.6 / 2.2),
-            // to = the tip width (1.2 / 0.9 / 0.8 / 0.8 / 0.7), both in
-            // canvas units.
-            let path = SakuraBranch.stroke(through: points,
-                                           from: CGFloat(limb.length) * scale,
-                                           to: CGFloat(limb.width) * scale)
-            context.fill(path, with: .color(ink))
-        }
-        for bud in SakuraBranch.buds {
-            let point = CGPoint(x: bud.point.x * scale, y: bud.point.y * scale)
-            context.translateBy(x: point.x, y: point.y)
-            if season == .spring {
-                SakuraBranch.drawBlossom(radius: CGFloat(bud.size) * scale * 1.9,
-                                         turn: bud.turn,
-                                         in: &context,
-                                         dark: dark)
-            } else {
-                SakuraBranch.drawBud(turn: bud.turn,
-                                     in: &context,
-                                     dark: dark,
-                                     season: season)
-            }
-            context.translateBy(x: -point.x, y: -point.y)
-        }
-        // The six drifting petals — small ink dots below the sweep (the
-        // const triples at 0x100724060; driven-run stage-08 shows them as
-        // scattered seeds under the branch).
-        for petal in SakuraBranch.petals {
-            let point = CGPoint(x: petal.point.x * scale, y: petal.point.y * scale)
-            let dot = Path(ellipseIn: CGRect(x: point.x - 1.1 * scale,
-                                             y: point.y - 1.1 * scale,
-                                             width: 2.2 * scale, height: 2.2 * scale))
-            context.fill(dot, with: .color((dark ? Studio.petalBase : Studio.ink).opacity(0.6)))
-        }
-    }
-}
-
-/// The SwiftUI bridge (BranchLayers : NSViewRepresentable, 0x1001c1660).
-struct BranchLayers: NSViewRepresentable {
-    let season: Season
-    let dark: Bool
-    let moving: Bool
-
-    func makeNSView(context: Context) -> BranchView {
-        BranchView(season: season, dark: dark, moving: moving)
-    }
-
-    func updateNSView(_ branch: BranchView, context: Context) {
-        if branch.built.isEmpty {
-            branch.build()
-        }
-        branch.clock.run(moving, tick: { [weak branch] in branch?.blow() })
-    }
-}
-
 extension SakuraBranch {
-    /// One limb of the branch: its polyline plus stroke meta.
-    /// Evidence (session 22, __DATA_CONST literal decode at 0x100723b70-0x100723dd0):
-    /// five separate array-literal chunks, each (descriptor, count, count*2,
-    /// CGPoints…), referenced by BranchView.build's loop `ldr x8, [x24], #0x18`
-    /// over the 24-byte meta entries at 0x100723d60 — (points-array ref,
-    /// length, width): (10.0, 1.2), (3.4, 0.9), (3.0, 0.8), (2.6, 0.8),
-    /// (2.2, 0.7). Pixel canvas 540×132 (d9 = 0x4081800000000000 = 540,
-    /// d10 = 0x4060400000000000 = 132 at 0x1001c2038-0x1001c204c), points
-    /// normalized x/540, y/132 (`fdiv d0, d11, d9; fdiv d1, d12, d10`).
-    struct Limb {
-        var points: [CGPoint]
-        var length: Double
-        var width: Double
-    }
-
-    /// The five limbs, byte-decoded from the const pool:
-    /// limb A = the main sweep (590,-10) → (34,92); B-E the side twigs.
-    static let limbs: [Limb] = [
-        Limb(points: [CGPoint(x: 590, y: -10), CGPoint(x: 510, y: 20),
-                      CGPoint(x: 410, y: 38), CGPoint(x: 300, y: 44),
-                      CGPoint(x: 200, y: 60), CGPoint(x: 112, y: 70),
-                      CGPoint(x: 34, y: 92)],
-             length: 10.0, width: 1.2),
-        Limb(points: [CGPoint(x: 436, y: 35), CGPoint(x: 396, y: 16),
-                      CGPoint(x: 356, y: 6)],
-             length: 3.4, width: 0.9),
-        Limb(points: [CGPoint(x: 252, y: 52), CGPoint(x: 234, y: 78),
-                      CGPoint(x: 216, y: 102)],
-             length: 3.0, width: 0.8),
-        Limb(points: [CGPoint(x: 180, y: 63), CGPoint(x: 156, y: 44),
-                      CGPoint(x: 130, y: 32)],
-             length: 2.6, width: 0.8),
-        Limb(points: [CGPoint(x: 112, y: 70), CGPoint(x: 100, y: 94),
-                      CGPoint(x: 92, y: 114)],
-             length: 2.2, width: 0.7),
-    ]
-
-    /// The canvas the const points are laid out on: 560×130 — BranchView.build
-    /// normalises every point with `fdiv d0, d11, d9` / `fdiv d1, d12, d10`
-    /// where d9 = `mov x8, #0x800000000000; movk x8, #0x4081, lsl #48` =
-    /// 0x4081800000000000 = 560.0 and d10 = 0x4060400000000000 = 130.0
-    /// (0x1001c2038-0x1001c208c; the same 560 is the FolderView mount's
-    /// fminnm cap at 0x1001146a4 and the divisor of its 130/560 aspect at
-    /// 0x100114808). Session 36: the "540" here was a decimal mis-conversion
-    /// of the correct hex.
-    static let canvas = CGSize(width: 560, height: 130)
-
-    /// Where the buds (or spring blossoms) sit — twelve (x, y, size, turn)
-    /// quadruples decoded from the 12-element array at 0x100723e48
-    /// (header 0x8010000000000002/0x8330000000000001/0xc/0x18).
-    static let buds: [(point: CGPoint, size: Double, turn: Double)] = [
-        (CGPoint(x: 356, y: 7), 13, 0.3),
-        (CGPoint(x: 380, y: 26), 10, 1.4),
-        (CGPoint(x: 480, y: 46), 12, 1.2),
-        (CGPoint(x: 410, y: 56), 14, 2.4),
-        (CGPoint(x: 216, y: 104), 14, 2.1),
-        (CGPoint(x: 238, y: 86), 10, 0.9),
-        (CGPoint(x: 130, y: 32), 12, 1.7),
-        (CGPoint(x: 152, y: 52), 9, 0.2),
-        (CGPoint(x: 92, y: 115), 11, 0.6),
-        (CGPoint(x: 36, y: 92), 13, 2.6),
-        (CGPoint(x: 60, y: 76), 9, 1.0),
-        (CGPoint(x: 300, y: 60), 11, 2.9),
-    ]
-
-    /// Six drifting petals — (x, y, angle) triples decoded from the
-    /// 6-element array at 0x100724060 (header 0x8010000000000002/
-    /// 0x8150000000000001/0x6/0xc).
-    static let petals: [(point: CGPoint, angle: Double)] = [
-        (CGPoint(x: 330, y: 2), -0.5),
-        (CGPoint(x: 268, y: 40), 0.3),
-        (CGPoint(x: 446, y: 56), 0.4),
-        (CGPoint(x: 190, y: 46), -0.3),
-        (CGPoint(x: 16, y: 102), 0.6),
-        (CGPoint(x: 112, y: 100), 0.2),
-    ]
-
     /// Smooths a polyline the way a brush would — a Catmull-Rom spline
     /// sampled at ten steps per segment. Full decode (session 34,
     /// smooth([CGPoint]) @0x1003410c4): for every segment i in 0..<n-1 the
@@ -339,10 +80,11 @@ extension SakuraBranch {
     /// that the caller fills. Full decode (session 34, stroke(through:
     /// from:to:) @0x10034130c): pts = smooth(points), last = n-1, for i in
     /// 0..<n: t = i/last; a = pts[i > 1 ? i-1 : 0], b = pts[min(last, i+1)]
-    /// (0x1003413e0-3f8); dx, dy = b - a; len = max(hypot, 1/1024)
-    /// (0x3F50624DD2F1A9FC); wobble = 1 + (1-t)·0.1171875·sin(23·t) (the
-    /// 23 at 0x100341400, 0x3FBE… at 0x1003413a8); halfWidth =
-    /// (from + (to-from)·t^0.78125)·0.5 — v15 = d0 = `from`, v9 = d1 = `to`
+    /// (0x1003413e0-3f8); dx, dy = b - a; len = max(hypot, 0.001)
+    /// (0x3F50624DD2F1A9FC = 0.001, fmaxnm at 0x100341454); wobble =
+    /// 1 + (1-t)·0.12·sin(23·t) (23 at 0x100341400, 0.12 = 0x3FBE_B851_EB85_1EB8
+    /// at 0x1003413a8); halfWidth = (from + (to-from)·t^0.8)·0.5 — v15 = d0 =
+    /// `from`, v9 = d1 = `to` (0x3FE999999999999A = 0.8 at 0x1003413b0)
     /// (0x10034133c/340), `fsub d0, d9, d15` = to-from, `fadd d3, d15, d3`
     /// (pow at 0x100341418 with the 0x3FE9… exponent, 0.5 at 0x100341478),
     /// so the FIRST point (the root, meta 10.0 at +0x28) is wide and the
@@ -367,9 +109,9 @@ extension SakuraBranch {
             let b = pts[min(last, i + 1)]
             let dx = b.x - a.x
             let dy = b.y - a.y
-            let len = max((dx * dx + dy * dy).squareRoot(), 0.0009765625)
-            let wobble = 1 + (1 - t) * 0.1171875 * sin(23 * t)
-            let halfWidth = (from + delta * CGFloat(pow(t, 0.78125))) * 0.5
+            let len = max((dx * dx + dy * dy).squareRoot(), 0.001)
+            let wobble = 1 + (1 - t) * 0.12 * sin(23 * t)
+            let halfWidth = (from + delta * CGFloat(pow(t, 0.8))) * 0.5
             let h = CGFloat(wobble) * halfWidth
             let ox = h * dy / len
             let oy = h * dx / len
@@ -383,115 +125,8 @@ extension SakuraBranch {
         path.closeSubpath()
         return path
     }
-
-    /// Which limb a point hangs nearest (the original's limb(nearest:)).
-    static func limb(nearest point: CGPoint) -> Int {
-        var best = 0
-        var bestDistance = CGFloat.greatestFiniteMagnitude
-        for (index, limb) in limbs.enumerated() {
-            for unit in limb.points {
-                let distance = hypot(unit.x - point.x, unit.y - point.y)
-                if distance < bestDistance {
-                    bestDistance = distance
-                    best = index
-                }
-            }
-        }
-        return best
-    }
-
-    /// Draws one bud — a tight oval with a calyx, tinted by season.
-    /// (Calibrated to the green run's stage-08 pixel buds: 2–4 px dots.)
-    static func drawBud(turn: Double, in context: inout GraphicsContext, dark: Bool, season: Season) {
-        // Winter buds sample #794F22 on the light paper (stage-08 pixel audit).
-        let budColor: Color = season == .winter
-            ? Color(light: 0x794F22, dark: 0xB27A2C)
-            : (dark ? Studio.petalTip : Studio.petalBase)
-        context.rotate(by: Angle(radians: turn))
-        context.fill(Path(ellipseIn: CGRect(x: -1.5, y: -2.0, width: 3.0, height: 4.0)),
-                     with: .color(budColor))
-        context.fill(Path(CGRect(x: -1.8, y: -0.8, width: 3.6, height: 1.6)),
-                     with: .color(dark ? Studio.petalBase : Studio.serif))
-    }
-
-    /// Draws one five-petal blossom.
-    static func drawBlossom(radius: CGFloat, turn: Double, in context: inout GraphicsContext, dark: Bool) {
-        context.rotate(by: Angle(radians: turn))
-        for petal in 0..<5 {
-            let petalTurn = Angle(radians: Double(petal) * 2 * Double.pi / 5)
-            context.rotate(by: petalTurn)
-            context.fill(Path(ellipseIn: CGRect(x: -radius * 0.4, y: -radius * 1.1,
-                                                 width: radius * 0.8, height: radius * 1.6)),
-                         with: .color(Color(light: 0xEED39A, dark: 0xE9C27A)))
-            context.rotate(by: -petalTurn)
-        }
-        context.fill(Path(ellipseIn: CGRect(x: -radius * 0.16, y: -radius * 0.16,
-                                            width: radius * 0.32, height: radius * 0.32)),
-                     with: .color(Studio.vermilion))
-    }
 }
 
-/// Renders the branch drawing into a CALayer via ImageGraphicsContext.
-private struct ImageRenderer {
-    let size: CGSize
-    let scale: CGFloat
-    let draw: (inout GraphicsContext) -> Void
-    @MainActor func render(into layer: CALayer) {
-        let host = BranchDrawHost(size: size, scale: scale, draw: draw)
-        layer.contents = host.makeImage()
-        layer.contentsGravity = .resizeAspect
-    }
-}
-
-/// Small NSView-less host that renders the branch drawing once into a CGImage
-/// using SwiftUI's ImageRenderer under the hood.
-private final class BranchDrawHost {
-    let size: CGSize
-    let scale: CGFloat
-    let draw: (inout GraphicsContext) -> Void
-    init(size: CGSize, scale: CGFloat, draw: @escaping (inout GraphicsContext) -> Void) {
-        self.size = size
-        self.scale = scale
-        self.draw = draw
-    }
-    @MainActor func makeImage() -> CGImage? {
-        let holder = BranchDrawView(size: size, scale: scale, draw: draw)
-        let renderer = SwiftUI.ImageRenderer(content: holder)
-        renderer.scale = scale
-        return renderer.cgImage
-    }
-}
-
-private struct BranchDrawView: View {
-    let size: CGSize
-    let scale: CGFloat
-    let draw: (inout GraphicsContext) -> Void
-    var body: some View {
-        Canvas { context, _ in
-            draw(&context)
-        }
-        .frame(width: size.width, height: size.height)
-    }
-}
-
-/// The quiet wave pattern behind the pond.
-// MARK: - Seigaiha (the shop's paper wave texture)
-//
-// Evidence (session 22, full decode of static func tile(ring:) @0x1003443e4):
-//   • the type caches TWO tiles — `static var day: CGImageRef?` /
-//     `static var night: CGImageRef?` (SeigaihaV3day/5night…vpZ + accessors);
-//   • tile(ring:) builds a 104×52 bitmap (CGBitmapContextCreate at
-//     0x100344428: width 0x68=104, height 0x34=52, 8bpp), fills the base
-//     circles (radius 26.0, the tile height's half) on a 26px staggered grid
-//     (columns -1…2, x = col·26 − 52, odd rows offset), then the concentric
-//     rings at radii 37.44 / 14.56 / 3.12 (= 0.72 / 0.28 / 0.06 × 52 — the
-//     d9/d10/d11 mov/movk doubles at 0x1003444c8-0x100344500), alternating
-//     the paper and the passed ring color so each arc reads as a wave scale;
-//   • the driven screenshots show the result: a faint wave/seigaiha texture
-//     across the cream canvas (VLM: "wave/seigaiha texture", "seigaiha beige"),
-//     NOT the geometric circle grid our old ellipse-stroke attempt drew
-//     (st-06/st-13/st-15 all flagged the reconstruction's pattern as a
-//     "triangular/geometric grid").
 struct Seigaiha: View {
     @Environment(\.colorScheme) private var _colorScheme
 

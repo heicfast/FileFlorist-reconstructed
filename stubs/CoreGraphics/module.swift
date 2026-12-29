@@ -255,6 +255,7 @@ public struct CATransform3D: Sendable {
 public let CATransform3DIdentity = CATransform3D()
 public func CATransform3DMakeRotation(_ angle: CGFloat, _ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CATransform3D { CATransform3D() }
 /// The real CATransaction (explicit transaction scoping around layer edits).
+public class CAEmitterLayer: CALayer {}  // FallView's emitter (Tidy/LivingBranch.o)
 public class CATransaction {
     public class func begin() {}
     public class func commit() {}

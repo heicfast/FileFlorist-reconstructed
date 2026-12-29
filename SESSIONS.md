@@ -4764,3 +4764,60 @@ Stubs in SDK shape: `kCGImagePropertyExifOffsetTimeOriginal` (ImageIO),
 `NSWorkspace.setIcon(_:forFile:options:) -> Bool` + `NSWorkspaceIconOptions`
 (AppKit). Gates from scratch: TidyCore 0 errors / 0 DI (the one pre-existing
 Cleanup.swift warning), Tidy 0 errors / 0 DI.
+
+
+## Session 37 (continued, 3) — SeasonVignette and SakuraBranch's Seasons.o half decoded; LivingBranch.o placement; three stroke constants corrected
+- **SeasonVignette** (body 0x100266e90, closure 0x100267090, line 236): Canvas with every
+  default, `.frame(width: width * 0.45)` (the `mov x8, #0xCCCC…` logical immediate + `movk #0xcccd`
+  + `movk #0x3fdc, lsl 48` is exactly 0.45 — grouping the printed `mov`/`movk` lines by hand went
+  wrong once; `ff_consts.py` reads it right), `.accessibilityHidden(true)`. Inside: ink = dark
+  ? 0.62/0.53/0.40 at 0.75 : 0.17/0.15/0.12 at 0.86; two inked contours (0.06w,0.82h → quad to
+  0.94w,0.28h c 0.48w,0.98h, width 2.4 round; 0.52w,0.8h → 0.64w,0.3h c 0.5,0.5, width 1.4); four
+  spots (0.64w,0.28h)(0.9w,0.26h)(0.3w,0.8h)(0.78w,0.52h); autumn: enumerated loop, rotate
+  .radians((i·47 − 30)·0.84), GinkgoLeaf over a (16 − 1.5i) square, tints 0.64/0.37/0.37,
+  0.77/0.56/0.21, 0.9/0.75/0.48 (i % 3); winter: drift quad (0.2w,0.84h → 0.8w,0.45h c 0.48w,0.88h)
+  stroked 3 round in Color(white: dark ? 0.92 : 1, opacity: dark ? 0.85 : 0.75) + four 4-pt flakes
+  at 0.4/0.2, 0.7/0.1, 0.2/0.4, 0.88/0.7 in Color(white: dark ? 0.7 : 0.75); summer: enumerated over
+  (0.3,0.3)(0.58,0.58)(0.82,0.82)(0.16w,0.7h), r = 10 − i, radial halo [1/0.88/0.5 at
+  dark ? 0.9 : 0.7, clear] 0…r, 3.2-pt core 1/0.85/0.4; default (spring/automatic): four
+  drawBlossom calls at the spots (9/0, 8/0.7, 7/1.4, 6/−2). Season.swift now carries the three
+  line anchors of the original file (min(by:) closure 132, snow map 148, Canvas 236).
+- **SakuraBranch split by .o** (debug map): struct + body + smooth + stroke(through:from:to:) in
+  Washi.o; limb(nearest:), drawLimb, drawBlossom, drawBud in Seasons.o; the limbs/blossoms/buds
+  storage objects, BranchLayers/BranchView/LayerClock, FallView/AmbientFall/DriftingPetals in
+  LivingBranch.o. The repo had the whole thing in Washi.swift — moved. `limbs` is five 24-byte
+  tuples (points buffer, from, to) at 0x100723d40 (widths, not the invented Limb.length/width);
+  `blossoms` (0x100723e28, 12 × (x, y, size, turn)) was named `buds` and `buds` (0x100724040,
+  6 × (x, y, turn), the 5th 0.7 not 0.6) was named `petals`; `canvas` never existed.
+- **drawLimb 0x1002683f0** decoded: ink as the vignette's; per stalk `line.min { hypot… }!` (line
+  132), twigs only when the nearest point is > 3 pt away (quad from it to the stalk, control =
+  mid ± 0.2·perpendicular, 0.3 round, ink 0.75); `fill(stroke(through: line, from: to))`; knots
+  (433,32.6), (249,49.6), (177,60.6) 6×4.8 on limb 0 only; winter and index ≤ 2 → snow =
+  `line.dropLast().map { y − 0.3·from }` (line 148), `stroke(through: snow, from: 0.62·from,
+  to: max(1.4·to, 1.2))` filled Color(white: dark ? 0.94 : 1) and edged 0.7 wide in
+  0.6/0.56/0.5 at dark ? 0.2 : 0.35. limb(nearest:) 0x100268130 measures smooth(limb.points).
+- **drawBlossom 0x100268db0**: petal 0.722/0.541/0.29 at dark ? 0.35 : 0.45; `var angle = turn`,
+  0..<5: `angle += Double(i) * 2 * .pi / 5; rotate(.radians(angle))`; SakuraPetal over
+  (−0.48r, −0.96, 0.96r, 1.02r) with a 3-stop linearGradient (1/0.992/0.973, 0.965/0.922/0.839,
+  0.914/0.827/0.659; (0,−0.96) → .zero), stroked 0.55 in petal; centre 0.4r disc 0.698/0.478/0.173;
+  0..<8: a = angle + Double(i) * 2 * .pi / 8, tip = (cos a, sin a)·0.36r, filament 0.5 wide in
+  0.612/0.416/0.165 at 0.8, 1.6-pt anther 0.92/0.7/0.3. **drawBud 0x1002695dc**: rotate(turn);
+  winter (cmp #4): 4.8×7 brown 0.42/0.325/0.251 at dark ? 0.8 : 0.9 + 5.2×3 cap Color(white: dark
+  ? 0.94 : 1); else 4.4×4 green 0.42/0.5/0.32 at dark ? 0.7 : 0.8 over 6.4×9 sepal 0.788/0.604/0.353.
+- **SakuraBranch.body 0x10033fb24** reads `_activeState == .inactive` (the repo had `== .active`)
+  and passes BranchLayers(season:, dark:, moving: !reduceMotion && !animationsOff, running:
+  activeState != .inactive, gust: sway) — fieldmd gives the five lets. **BranchLayers**:
+  makeNSView = `BranchView()`; updateNSView 0x1001c1660 = copy season/dark/moving, build(),
+  clock.run(moving && running), blow only when lastGust is set, differs from gust and moving
+  (cmp #1 tag / ccmp #0,#4,ne), then lastGust = gust. BranchView.init(frame:), build (7472 B),
+  blow, LayerClock.run, FallView.build, AmbientFall, DriftingPetals stay OPEN (their bodies are
+  the earlier approximation, now in LivingBranch.swift with fieldmd shapes — FallView is an NSView
+  with a CAEmitterLayer, AmbientFall an NSViewRepresentable).
+- **stroke(through:from:to:) 0x10034130c**: three constants of session 34 were binary-fraction
+  mis-reads — len floor 0.001 (0x3F50624DD2F1A9FC), wobble 0.12 (0x3FBE…), pow exponent 0.8
+  (0x3FE999999999999A); the repo had 1/1024, 0.1171875, 0.78125.
+- **Tools**: `ffclean.py` (session copy) drops the stack-allocation noise from a dump; the debug
+  map's GSYM rows name the .o that owns every static's outlined storage. Stubs: `Color(_:white:
+  opacity:)`, `CAEmitterLayer: CALayer`; harness: the two @MainActor drops now follow the text
+  into LivingBranch.swift. Gates: Tidy 0 errors, audit has no missing row for SakuraBranch,
+  SeasonVignette, PetalShower, SnowCrystal, Leaf, BranchLayers.

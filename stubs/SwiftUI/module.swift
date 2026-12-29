@@ -268,6 +268,7 @@ public struct Color: Hashable, Sendable {
     public enum RGBColorSpace: Sendable, Hashable { case sRGB, sRGBLinear, displayP3 }
     public init(_ colorSpace: Color.RGBColorSpace = .sRGB, red: Double, green: Double, blue: Double, opacity: Double = 1) {}
     public init(hue: Double, saturation: Double, brightness: Double, opacity: Double = 1) {}
+    public init(_ colorSpace: Color.RGBColorSpace = .sRGB, white: Double, opacity: Double = 1) {}  // SeasonVignette's snow (0x1002679e8: …5white7opacity…)
     public init(_ name: String, bundle: Bundle? = nil) {}
     /// macOS 26 SDK accepts any ShapeStyle (Color is one) — keeps
     /// `Color(Studio.x)` call sites compiling like the real SDK does.
