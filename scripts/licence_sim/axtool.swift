@@ -116,7 +116,13 @@ func findPid(_ key: String) -> Int32 {
 func frontmost(_ pid: Int32) {
     if let app = NSRunningApplication(processIdentifier: pid) {
         app.unhide()
-        app.activate(options: [.activateIgnoringOtherApps])
+        // activate(options:) went deprecated in macOS 14 (the note was the
+        // only line the old `tail -3` build step ever showed).
+        if #available(macOS 14.0, *) {
+            _ = app.activate(from: NSRunningApplication.current, options: [])
+        } else {
+            _ = app.activate(options: [.activateIgnoringOtherApps])
+        }
     }
 }
 
