@@ -816,59 +816,76 @@ struct KoiMark: View {
 
 // MARK: - The tour stop marker
 
-/// The little mark that flags a spot on the tour.
-/// Evidence: Tidy.TourMark (fieldmd: stop, marked, _model).
-struct TourMark: View {
+/// The glowing ring that marks a stop while the tour is on it.
+/// Evidence: Tidy.TourMark is a ViewModifier (fieldmd: stop, marked, _model,
+/// _reduceMotion: Environment<Bool>, __glow: LazyState<Bool>; conformance
+/// descriptor "TourMark : ViewModifier"; the sidebar rows' types read
+/// ModifiedContent<HStack<…>, TourMark<…>>, i.e. `.modifier(TourMark(…))`).
+/// body(content:) 0x10030b524 (Tour.swift ~140-157): the gate is
+///   marked && _model.tour == stop && _model.tour != .finish && _model.openGroup == nil
+/// (ldrb [self+1] == 1 @0x10030b590; keypath 0x100615898 → _tour, cmp #0xb
+/// .finish @0x10030b624, cmp tour == stop @0x10030b630; keypath 0x100615910 →
+/// _openGroup, nil → shown @0x10030b6a0); then
+///   content.overlay(alignment: .center) { ring? }.animation(Studio.settle, value: gate)
+/// (Alignment.center @0x10030b6bc; "one-time initialization token for settle"
+/// 0x10076b818; _AnimationModifier<Bool> in the opaque tree).
+/// The ring (closure #1 0x10030b7cc, Tour.swift 151-165):
+///   RoundedRectangle(cornerRadius: 14, style: .continuous)      — fmov 14.0 @0x10030b968, .continuous GOT
+///   .strokeBorder(Studio.accent.opacity(__glow ? 0.6 : 0.15), lineWidth: 2)
+///        StrokeStyle(lineWidth: 2.0, miterLimit: 10) @0x10030b994-9a8; fcsel 0.6/0.15 @0x10030bb40
+///   .padding(-6)                                               — EdgeInsets(_all: -6.0) @0x10030baac
+///   .shadow(color: <same colour>, radius: __glow ? 12 : 3)     — fcsel 3/12 @0x10030bb70, x/y 0
+///   .allowsHitTesting(false).transition(.opacity)
+///   .onAppear { reduceMotion ? __glow = true
+///                               : withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { __glow = true } }
+///   .onDisappear { __glow = false }                            — lines 159/161/163 (0x9f/0xa1/0xa3)
+/// (Environment<Bool> read @0x10030be50; easeInOut(1.1) @0x10030be7c-80; repeatForever @0x10030be90)
+struct TourMark: ViewModifier {
     let stop: TourStop
     let marked: Bool
     @Environment(AppModel.self) private var _model
+    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
+    @State private var __glow = false
 
-    init(stop: TourStop, marked: Bool) {
-        self.stop = stop
-        self.marked = marked
-    }
-
-    var body: some View {
-        Circle()
-            .fill(Color(Studio.accent))
-            .frame(width: 8, height: 8)
-            .overlay(Circle().strokeBorder(Color(Studio.card), lineWidth: 2))
+    func body(content: Content) -> some View {
+        let shown = marked && _model.tour == stop && _model.tour != .finish && _model.openGroup == nil
+        content
+            .overlay(alignment: .center) {
+                if shown {
+                    let ring = Studio.accent.opacity(__glow ? 0.6 : 0.15)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(ring, lineWidth: 2)
+                        .padding(-6)
+                        .shadow(color: ring, radius: __glow ? 12 : 3)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                        .onAppear {
+                            if _reduceMotion {
+                                __glow = true
+                            } else {
+                                withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
+                                    __glow = true
+                                }
+                            }
+                        }
+                        .onDisappear {
+                            __glow = false
+                        }
+                }
+            }
+            .animation(Studio.settle, value: shown)
     }
 }
 
 extension View {
     /// Flags this view as a stop on the first-run tour: while the tour is at
-    /// `stop` (and `when` holds), the view wears the mark on its `arrow` edge.
+    /// `stop` (and `when` holds), the view wears TourMark's glowing ring.
     /// Evidence: (extension in Tidy).SwiftUI.View.tourStop(_: Tidy.TourStop,
-    /// arrow: SwiftUI.Edge, when: Swift.Bool) -> some.
+    /// arrow: SwiftUI.Edge, when: Swift.Bool) -> some; the opaque result is
+    /// ModifiedContent<Self, TourMark> (sidebar rows 0x1007671b8), so the
+    /// modifier IS TourMark (the `arrow` parameter is not stored — TourMark has
+    /// no edge field and its overlay is centred).
     func tourStop(_ stop: TourStop, arrow: Edge, when: Bool = true) -> some View {
-        modifier(TourStopModifier(stop: stop, arrow: arrow, visible: when))
-    }
-}
-
-private struct TourStopModifier: ViewModifier {
-    @Environment(AppModel.self) private var _model
-    let stop: TourStop
-    let arrow: Edge
-    let visible: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .overlay(alignment: alignment) {
-                if _model.tour == stop && visible {
-                    TourMark(stop: stop, marked: true)
-                        .transition(.scale.combined(with: .opacity))
-                }
-            }
-            .animation(Studio.bloom, value: _model.tour)
-    }
-
-    private var alignment: Alignment {
-        switch arrow {
-        case .top: .top
-        case .bottom: .bottom
-        case .leading: .leading
-        case .trailing: .trailing
-        }
+        modifier(TourMark(stop: stop, marked: when))
     }
 }

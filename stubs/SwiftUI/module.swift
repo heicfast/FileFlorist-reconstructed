@@ -783,6 +783,9 @@ public struct ContentTransition: Sendable, Hashable {
     // macOS 26: ContentTransition.symbolEffect(_:options:isEnabled:) over
     // DiscreteSymbolEffect & Replaceable — the app uses .symbolEffect(.replace)
     public static func symbolEffect(_ effect: ReplaceEffect) -> ContentTransition { ContentTransition() }
+    // macOS 26: the binary's call is ContentTransition.symbolEffect(_:options:)
+    // (0x1005f7c1c) with SymbolEffectOptions.default (0x1001e0490).
+    public static func symbolEffect(_ effect: ReplaceEffect, options: SymbolEffectOptions = .default) -> ContentTransition { ContentTransition() }
     // the bolt's on/off swap animates through a bounce transition
     public static func symbolEffect(_ effect: BounceSymbolEffect) -> ContentTransition { ContentTransition() }
 }

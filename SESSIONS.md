@@ -2908,3 +2908,108 @@ counting rule, SortChoice badge colour confirmed (accent/muted 0.5).
 CI: 52446143131 (f4890cc) FAILED — `for (url, n) in group` without `await`
 (local typecheck missed it; fixed in 762def7 with `for await`). Dispatched
 52449430664 on cba6e89.
+## Session 33b (Z.ai, 2026-12-29, parallel) — the phantom "Insights" row reverted; the sidebar, TourMark, CountPill, StatusPill and AutoSortSwitch decoded to the call site; source line numbers recovered from the binary
+
+**New evidence tool (scripts/ff.py + ff wrapper, linemap.py, fn.py, kp.py, fields.py,
+names, tree.py):** symbols (41,782 demangled names cached in work/cache/demangle.json via
+a local swift-demangle — the `Md` metadata-cache suffix is undemanglable by 6.0.3, so the
+cache swaps it to `Ma`), disassembly with GOT/stub/cstring/double/small-string annotation,
+__swift5_fieldmd dumps, key-path descriptors, call-site xrefs.
+
+**KEY DISCOVERY — the original source line numbers survive:** every @MainActor closure's
+executor check is `_swift_task_reportUnexpectedExecutor(file, 19, 1, arg3 = <closure's #line>)`
+and every localized `Text("…")` literal tail-calls a merged Text closure with `w0 = <#line>`.
+Two independent number streams agree (e.g. MainView.swift: 357 Binding.get, 358 set, 359
+ForEach, 360 folder row, 363 Text(DiskFacts.displayName), 365 SidebarIcon, 378 contextMenu,
+379 "Show in Finder", 380 "Stop Sorting This Folder", 384 Browse row, 385 "All Files", 392
+Activity section, 393 "Today" row, 394 "Today", 396 its icon, 404 "History", 406 its icon,
+410 "Clean Up" row, 411 "Clean Up", 425 foot, 440 StatusPill, 476 AutoSortSwitch, 514
+StatusPill.body). `python3 -I scripts/linemap.py <fn> <n>` prints them for any function.
+
+**1. SIDEBAR "Insights" ROW = REGRESSION (reverted).** The original stills of runs
+52295857508 and 52271160249 (zoomed crop of y270-700) show Activity = Today / History /
+Clean Up only; closure #3 (0x1001dba78) is `Section<Text, TupleView<(tag, tag, tag)>,
+EmptyView>` — exactly three rows. Session 31 had misread the 8-letter header "Activity"
+as "Insights". Our row 1/3 shapes were also wrong.
+
+**2. Sidebar (MainView.swift 356-445) decoded from 0x1001d8d34 + closures:**
+`List(selection: Binding(get: { if selection == .insights → .overview; if == .fileMap →
+.history; else selection }, set: { selection = $0 }))` (closure #1 0x1001d9434:
+__derived_enum_equals tags 2→3, 5→4); `.listStyle(.sidebar)`; `.task(priority:
+.userInitiated) { _model.findCleanup() }` (TaskPriority.userInitiated @0x1001d9188,
+closure #4 → AppModel.findCleanup @0x1001dd8fc); `.safeAreaInset(edge: .bottom)`.
+Folder row = `HStack { Label { Text(DiskFacts.displayName(folder)) } icon: { SidebarIcon(
+Sidebar.icon(for:), selected: selection == .folder(folder), tint: accent) }; Spacer();
+if state.scanning { DottedRing(dots: 8, size: 12, spinning: true).transition(.opacity) }
+else { CountPill(count:) } }` (DiskFacts.displayName call @0x1001dadb4; DottedRing size
+0x4028… = 12 @0x1001da7a0; `ModifiedContent<DottedRing, _TraitWritingModifier<TransitionTraitKey>>`)
+`.contextMenu { Button("Show in Finder") { NSWorkspace.shared.open(folder) }   // objc_msgSend$openURL: @0x1001db5cc
+Button("Stop Sorting This Folder") { _model.removeFolder(folder) } }`   // @0x1001db6f8
+— the OLD decode had the actions swapped and `open` vs `activateFileViewerSelecting`.
+Browse row = bare `Label { Text("All Files") } icon: {…}.tag(.browse)`.
+Activity = `HStack { Label("Today" + icon "sun.horizon", selected: == .overview || ==
+.insights); Spacer; CountPill(_model.nudgeCount) }.tourStop(.insights)   // TourMark(stop 7, marked) strh 0x107 @0x1001dbbcc
+.tag(.overview)`; `Label { Text("History") } icon: { "clock.arrow.circlepath", selected: ==
+.history || == .fileMap }.tag(.history)` (a BARE Label, no HStack/CountPill/TourMark);
+`HStack { Label("Clean Up", "sparkles"); Spacer; CountPill(_model.cleanup.count) }.tag(.cleanup)`
+(no TourMark: HStack → _TagTraitWritingModifier directly; key path 0x10060c7c8 →
+[CleanupItem]).
+Foot (closure #5 0x1001dd928 / #1 0x1001ddb08): `VStack(alignment: .leading, spacing: 10)
+{ Button { addFolder() } label: { Label("Add Folder…", systemImage: "plus")
+}.buttonStyle(.borderless); AutoSortSwitch().tourStop(.autoSort)  // strh 0x106
+if _model.access == .unlicensed { DemoPill() } else { Button { showSettings(at: "naming") }
+label: { StatusPill(...).help(namingStatusHelp) }.buttonStyle(.plain) } }
+.padding(14).frame(maxWidth: .infinity, alignment: .leading)` — our old foot had spacing 8
+and padding 10.
+
+**3. TourMark is the ViewModifier itself (Tour.swift ~140-165), not a circle view:**
+fieldmd: stop, marked, _model, _reduceMotion (Environment<Bool>), __glow (LazyState<Bool>);
+conformance "TourMark : ViewModifier"; sidebar row types are `ModifiedContent<HStack<…>,
+TourMark<…>>` → `.tourStop` = `content.modifier(TourMark(stop:marked:))` (the opaque
+`tourStop(_:arrow:when:)` records the signature; `arrow` is not stored). body 0x10030b524:
+gate = `marked && _model.tour == stop && _model.tour != .finish && _model.openGroup == nil`
+(ldrb [self+1] @0x10030b590; cmp #0xb @0x10030b624; key path 0x100615910 → _openGroup);
+`content.overlay(alignment: .center) { ring? }.animation(Studio.settle, value: gate)`.
+Ring (closure #1 0x10030b7cc, Tour.swift 151): `RoundedRectangle(cornerRadius: 14,
+style: .continuous).strokeBorder(accent.opacity(__glow ? 0.6 : 0.15), lineWidth: 2)
+.padding(-6).shadow(color: <same>, radius: __glow ? 12 : 3).allowsHitTesting(false)
+.transition(.opacity).onAppear { reduceMotion ? __glow = true : withAnimation(.easeInOut(
+duration: 1.1).repeatForever(autoreverses: true)) { __glow = true } }.onDisappear { __glow =
+false }` (StrokeStyle(2, miterLimit 10) @0x10030b994; fcsel 0.6/0.15 @0x10030bb40; -6
+@0x10030baac; fcsel 3/12 @0x10030bb70; 1.1 = 0x3ff19999… @0x10030be7c; lines 0x9f/0xa1/0xa3).
+
+**4. CountPill (0x1001d3d48):** `if count > 0 { Text(count < 1000 ? "\(count)" : "99+")
+.font(.system(size: 10.5 × textScale, weight: .semibold)).monospacedDigit()
+.foregroundStyle(Studio.accentText).padding(.horizontal, 6).frame(minWidth: 18, minHeight: 16,
+alignment: .center).background(Capsule().fill(Studio.accent.opacity(0.15))) }` — our old
+pill was 11pt, muted, padded 7/2, slot-filled, no "99+" clamp.
+
+**5. StatusPill (body 0x1001e026c, closure 0x1001e05f0 @514):** `HStack(spacing: 6) {
+if let tint { Image(systemName:).foregroundStyle(tint) } else { Image(systemName:)
+.foregroundStyle(Studio.accentText) }; Text(text).foregroundStyle(.secondary) }
+.font(.system(size: 12 × textScale, weight: .medium)).contentTransition(.symbolEffect(
+.replace, options: .default))`; the foot builds it with symbol "apple.intelligence", text
+`(aiStatus == .ready ? "Naming with Apple Intelligence" : "Naming by rules").localized`,
+`tint: aiStatus == .ready ? nil : Color.secondary` (closure #4 0x1001de8dc). The
+invented `StatusFlower` does not exist in the binary — removed.
+
+**6. AutoSortSwitch (0x1001decb0 / 0x1001df200 @476):** the title is 12.5 × scale
+semibold (not 12), the subtitle `(isOn ? "On" : "Off").localized` at 11 (not 10.5 serif);
+the VStack carries `.padding(.vertical, 8).padding(.horizontal, 10)` ITSELF; the card is
+`.background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(isOn ?
+Studio.accent.opacity(0.1) : Color.primary.opacity(0.04)))` (ldrb [model + 0x3a] = the
+`some` tag of _automaticSince; fmov 10 @0x10030… 0x1001defb0; 0x3fb9… = 0.1, 0x3fa4… =
+0.04) — our old card was an outside radius-8 `Studio.slot` fill. `.help` + `.accessibilityElement(children: .combine)` confirmed.
+
+**Also:** AppModel's full stored-property order recovered from the "direct field offset"
+symbols (94 properties incl. keptTogether, memoryWatch, indexWaitsForPower,
+_$observationRegistrar, …) — a parity audit target. Stub: `ContentTransition.symbolEffect(
+_:options:)` added. Local gate: Tidy 0 errors / 21 warnings (all pre-existing in other
+files), TidyCore 0/0. Tooling note: the sandbox /tmp is shared with parallel sessions —
+use private paths (/tmp/tc33, /tmp/lib33, /tmp/stubbuild33, /tmp/tc33work).
+
+**Open:** the fresh run 52438527263 (d1cf2d5, green) drove NEITHER app past the welcome
+page (Sparkle's alert; the parallel session is fixing the harness), so the sidebar/lesson
+stills of this build are not yet comparable; next real-SDK risks to watch in the CI run
+on this commit: `Text(count < 1000 ? "\(count)" : "99+")` overload choice, `TourMark`
+as ViewModifier, `.task(priority:)`.
