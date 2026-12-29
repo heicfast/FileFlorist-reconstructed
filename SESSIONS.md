@@ -4951,3 +4951,57 @@ warning only), Tidy 0 errors / 0 DI / 9 warnings.
 
 New helper (workspace, not shipped): `scripts/consts_in_dis.py` decodes
 the mov/movk/fmov immediates of an ffdis2 listing to doubles.
+
+## Session 38 (continued, 4) — first green run after the streak (52505776825), the g29 regression, g30 deltas
+
+**Green again.** After 4687c17 (environment) and the parallel session's Darwin
+renames, run 52505776825 on 79123d8 completed **success** (build + tests +
+driven screenshots). The workflow is `workflow_dispatch` ONLY — pushes never
+trigger it; `python3 -I scripts/ci_artifacts.py dispatch [REF]` starts a run.
+
+**Regression found by the g29 stills and fixed (da14f6e):** the 2a69910 reorder
+of the body chain dropped `.overlay { welcomeOverlay }` and
+`.overlay { viewerOverlay }` — the rebuilt showed the key page and the sidebar
+at launch (stage 01/03/04 of run 52505776825) and the driver typed the licence
+key into the search field. Restored in the getter's order: task → overlay{welcome
+#20} → overlay{viewer #21} → overlay(.bottom){busy #22} → dropDestination →
+overlay{drop hint #25} → toolbar{#26}. g30 (52510813498 on cfcbe89) confirms the
+welcome is back.
+
+**g30 deltas (original vs rebuilt):**
+- Stage 08: the original's toolbar is [Hide Sidebar, Settings, **Read Again**
+  (289,31,41,52)]; the rebuilt had no "Read Again" — nothing included
+  `FolderView.readAgainItem` after the chrome rewrite. The binary puts it in
+  FolderView.body (closure #4 0x1001168cc `ToolbarItem<(), Button<Label<Text?,
+  Image>>>`, placement .automatic 0x1005f8120); MainView.chrome's witness stays
+  the two-item tuple. Re-declared in FolderView (b22d647) with .automatic; the
+  next run measures where macOS 26 parks it (an earlier rebuilt with the
+  spacer-first chrome parked it trailing at x≈997; the original has it in the
+  gear's leading pill).
+- Stage 19 (Insights): header ✓, page switch ✓, lesson card ✓ — but the
+  rebuilt board is EMPTY (two small pills only). Root cause chain: InsightsView's
+  gather (closure #6 0x10018e378, resume 0x10018e3e4, 1144 bytes) does
+  `_model.access` check, `PracticeFiles.folder(for:)` compared with `folders`,
+  `_model.scan(url, onlyNew:, changed:)`, then awaits **`AppModel.insightFiles
+  (withDetails:)`** (0x1001894d8, resume 0x10018968c 3236 bytes — it awaits
+  `searchableItems()` 0x100048930 and builds InsightFiles with KeyDetails from
+  the index items, `dictionaryLiteral` of folder names, Proposal), reads
+  `stringArrayForKey:` (the hidden-insight list → `mine`), then `Insights.found`.
+  Both `insightFiles(withDetails:)` and `searchableItems()` are `[]` stubs in
+  the repo (IndexStore/SearchIndex are stubs too) — the board cannot fill until
+  that chain is decoded. `Insights.found(in:mine:now:calendar:)` (0x100450734,
+  1956 bytes) already matches the repo: Context → bills/expiring/spending/trips/
+  tax/studies/memories/screenshots/videos/storage → compactMap → filter `mine`
+  → sort by relevance.
+- Stage 19 header: the original's line wraps after "enough to" (≈585 px wide);
+  the rebuilt's fits one line — the header's width/font is OPEN.
+- Sidebar: the rebuilt shows the "10" count pill on "File Florist Practice" at
+  stage 19, the original does not (known delta).
+
+**Sandbox note:** /tmp was recycled mid-session — the Linux toolchain
+(/tmp/tc/usr) and the /tmp/ci helper scripts were lost; re-extracted
+swift-6.0.3-RELEASE-ubuntu22.04 into /tmp/tc, with
+`ln -s /usr/lib/x86_64-linux-gnu/libtinfo.so.6 /tmp/tc/usr/lib/swift/linux/libncurses.so.6`
+(inside the toolchain — /tmp/lib gets wiped too). The repo tools (ff_fn.py,
+got.py, lit_parity.py) carry the analysis load now; `rm -rf /tmp/stubbuild`
+after a toolchain swap. CI artifacts: /tmp/ci/g30 (run 52510813498).
