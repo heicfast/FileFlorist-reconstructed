@@ -162,11 +162,26 @@ public enum KnownDocuments {
         station(route(in: text))
     }
 
-    /// The route a boarding pass covers, as a flight number.
+    /// The flight route a document names: "DEL to BOM". Evidence: function
+    /// signature specialization <Arg[1] = Dead> of airportRoute(in:) 0x1004a1b5c:
+    /// `try? NSRegularExpression(pattern: #"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"#,
+    /// options: [])` (0x1004a1b88/0x1004a1bb4, the nil path releases the error),
+    /// `firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text))`
+    /// (0x1004a1c90; nil → nil 0x1004a1ca8), then `Range(match.range(at: 1),
+    /// in: text)` and `Range(match.range(at: 2), in: text)` — the indices are
+    /// explicit here (`mov w2, #1` / `#2`), a nil range → nil (0x1004a1cfc/
+    /// 0x1004a1cf8) — and `String(text[from]) + " to " + String(text[to])`
+    /// (`String._fromSubstring` 0x1004a1d3c, `append(" to ")` 0x1004a1d64 —
+    /// 0x7420/0x206f, count 4 — the second `_fromSubstring` 0x1004a1d80,
+    /// append 0x1004a1d8c), returned at 0x1004a1db0.
     static func airportRoute(in text: String) -> String? {
-        guard let range = text.range(of: #"\b([A-Z]{2}|\d{1,2})\s?-?\s?\d{2,4}\b"#, options: .regularExpression) else { return nil }
-        return String(text[range])
+        let pattern = try? NSRegularExpression(pattern: #"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"#)
+        guard let match = pattern?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let from = Range(match.range(at: 1), in: text),
+              let to = Range(match.range(at: 2), in: text) else { return nil }
+        return String(text[from]) + " to " + String(text[to])
     }
+
 
     /// Joined non-empty parts, with the empty ones left out.
     static func join(_ parts: String?...) -> String {

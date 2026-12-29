@@ -5240,3 +5240,12 @@ the `KnownDocuments.sum(in:)` decode (17) and the `MainActor.assumeIsolated`
 form of `closeMenu` (18) compile and run on the real SDK. Green heads this
 stretch: 68ecf7c, c9235a7, 568b66a (this side) and 79123d8, cfcbe89 (the
 parallel dispatches).
+Correction to (21): KnownDocuments.swift already declares airportRoute,
+trainName, trainRoute and join (the missing ones are value(in:after:),
+labelledDate(in:labels:) and match(_:in:)); the existing bodies were
+inventions — airportRoute was a flight-number regex, trainRoute was
+`station(route(in:))`. airportRoute(in:) now carries the decode (0x1004a1b5c:
+`"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"` → `String(text[from]) + " to " +
+String(text[to])`, explicit capture indices 1 and 2, nil ranges → nil);
+trainName, trainRoute, person, station, route and isGST still stand
+invented — decode them from the addresses in (21).
