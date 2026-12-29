@@ -166,7 +166,7 @@ final class BranchView: NSView {
     /// ~85% coverage on the 181,173,160 paper); dark mode keeps petalBase.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
         // The branch is drawn in its canvas space — 560×130 (the mount frame
-        // in FolderView is min(w·7/16, 560) × 130/560, and build() normalises
+        // in FolderView is min(w·0.44, 560) × 130/560, and build() normalises
         // the points x/560, y/130 before placing the limb layers: 0x1001c2088
         // `fdiv d0, d11, d9` / 0x1001c208c `fdiv d1, d12, d10`). The limb
         // metas' widths 10.0 → 1.2 etc. are consumed by drawLimb UNSCALED as
@@ -175,12 +175,10 @@ final class BranchView: NSView {
         // points are scaled uniformly by the view here through `scale` (the
         // mount keeps the 130/560 aspect, so x and y scales agree).
         let scale = size.width / 560
-        // drawLimb's light-mode ink: Color(.sRGB, red: 0.1640625,
-        // green: 0.1484375, blue: 0.1171875).opacity(0.84375) — the
-        // 0x3FC5…/0x3FC3…/0x3FBE… triple at 0x1002685b8-5e0 and the 0x3FEB…
-        // opacity at 0x1002685fc-604; filled (not stroked) at 0x1002688ec.
-        let ink = dark ? Studio.petalBase
-            : Color(.sRGB, red: 0.1640625, green: 0.1484375, blue: 0.1171875).opacity(0.84375)
+        // drawLimb's ink (0x10026855c-604): dark 0.62/0.53/0.40 at 0.75, light
+        // 0.17/0.15/0.12 (0x3FC5…/0x3FC3…/0x3FBE…) at 0.86 (0x3FEB…); filled at 0x1002688ec.
+        let ink = dark ? Color(red: 0.62, green: 0.53, blue: 0.4).opacity(0.75)
+            : Color(red: 0.17, green: 0.15, blue: 0.12).opacity(0.86)
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
             for unit in limb.points {

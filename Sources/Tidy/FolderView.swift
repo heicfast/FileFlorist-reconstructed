@@ -43,9 +43,9 @@ struct FolderView: View {
         // — closure #1's TupleView, 0x100113500.
         ZStack {
             StudioCanvas()
-            // Closure #1 (GeometryProxy) 0x1001145b4: width = min(w·7/16, 560),
-            // height = width·130/560 (0x3FDC28F5C28F5C29 = 0.4375 at
-            // 0x100114694, `mov x8, #0x800000000000; movk x8, #0x4081, lsl #48`
+            // Closure #1 (GeometryProxy) 0x1001145b4: width = min(w·0.44, 560)
+            // (0x3FDC28F5C28F5C29 = 0.44, one `fmul d0, d0, d1` at
+            // 0x10011469c), height = width·130/560 (`mov x8, #0x800000000000; movk x8, #0x4081, lsl #48`
             // = 0x4081800000000000 = 560.0 at 0x1001146a0/a4 — session 36: the
             // hex was right, the decimal "540" was not — fminnm; 130 =
             // 0x4060400000000000 at 0x1001147fc, fdiv by the same 560 at
@@ -58,10 +58,10 @@ struct FolderView: View {
             // Session 34: with the modifier inside, the reader stays the
             // detail column's 781px and the limb spans ≈347px (rebuilt
             // stage-08: tip at x≈700); the genuine 1.0.0 still's limb reaches
-            // x≈585 — a ≈448px frame = 1024·7/16, i.e. the reader ignores the
+            // x≈585 — a ≈451px frame = 1024·0.44, i.e. the reader ignores the
             // macOS 26 floating-sidebar safe area and spans the window.
             GeometryReader { proxy in
-                let width = min(proxy.size.width * 7 / 16, 560)
+                let width = min(proxy.size.width * 0.44, 560)
                 SakuraBranch(sway: swaying)
                     .frame(width: width, height: width * 130 / 560,
                            alignment: .center)
