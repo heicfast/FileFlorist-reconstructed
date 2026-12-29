@@ -8,12 +8,12 @@ import AppKit
 let names = ["HiraMinProN-W6", "HiraMinProN-W3", "HiraginoSans-W5", "HiraginoSans-W6", "HiraginoSans-W3"]
 print("== available families containing Hira / Mincho")
 for f in NSFontManager.shared.availableFontFamilies where f.contains("Hira") || f.contains("Mincho") {
-    print("  family:", f, "→", NSFontManager.shared.availableMembers(ofFontFamily: f)?.compactMap { ($0 as? [String: Any])?["Name"] as? String } ?? [])
+    print("  family:", f, "→", (NSFontManager.shared.availableMembers(ofFontFamily: f) ?? []).compactMap { ($0 as? [Any])?.first as? String })
 }
 print("== PostScript-name resolution (NSFont(name:size:))")
 for n in names {
     if let font = NSFont(name: n, size: 34) {
-        print("  \(n) → \(font.fontName) / \(font.fullName) / family \(font.familyName ?? "?") weight \(font.weight)")
+        print("  \(n) → \(font.fontName) / \(font.fontDescriptor.object(forKey: .fullName) as? String ?? "?") / family \(font.familyName ?? "?") weight \(font.weight)")
     } else {
         print("  \(n) → NIL (not installed)")
     }
@@ -28,9 +28,8 @@ let sys = NSFont.systemFont(ofSize: 34)
 print(String(format: "  system 34: %.1f px", width(sys)))
 if let d = sys.fontDescriptor.withDesign(.serif), let serif = NSFont(descriptor: d, size: 34) {
     print(String(format: "  system serif 34 (%@): %.1f px", serif.fontName, width(serif)))
-    if let bd = NSFontManager.shared.convert(serif, toHaveTrait: .boldFontMask) {
-        print(String(format: "  system serif bold 34 (%@): %.1f px", bd.fontName, width(bd)))
-    }
+    let bd = NSFontManager.shared.convert(serif, toHaveTrait: .boldFontMask)
+    print(String(format: "  system serif bold 34 (%@): %.1f px", bd.fontName, width(bd)))
 }
 for n in ["TimesNewRomanPSMT", "TimesNewRomanPS-BoldMT", "Georgia-Bold", "Baskerville-SemiBold", "Didot-Bold", "Palatino-Bold"] {
     if let font = NSFont(name: n, size: 34) { print(String(format: "  %@: %.1f px", n, width(font))) }

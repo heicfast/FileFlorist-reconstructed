@@ -19,6 +19,30 @@ public enum Theme: String, Codable, Hashable, Sendable, CaseIterable {
     case music
     case work
     case text
+
+    /// The folder a theme's photos gather in.
+    /// Evidence: TidyCore.Theme.folderName.getter 0x1005aca84 — a switch whose
+    /// arms build these literals: "Selfies & people" (large, 0x1006d2740),
+    /// "Food & drinks" (default arm, 13), "Travel & places" (15),
+    /// "Nature" (6), "Pets & animals" (14), "Outfit style" (12),
+    /// "Spaces & interiors" (large, 0x1006d2720), "Sport & wellness" (large,
+    /// 0x1006d2700), "Music & hobbies" (15), "Work & desk" (11),
+    /// "Text & notes" (12).
+    public var folderName: String {
+        switch self {
+        case .people: return "Selfies & people"
+        case .food: return "Food & drinks"
+        case .travel: return "Travel & places"
+        case .nature: return "Nature"
+        case .animals: return "Pets & animals"
+        case .style: return "Outfit style"
+        case .spaces: return "Spaces & interiors"
+        case .sport: return "Sport & wellness"
+        case .music: return "Music & hobbies"
+        case .work: return "Work & desk"
+        case .text: return "Text & notes"
+        }
+    }
 }
 
 /// Kinds of video, named from what they show.

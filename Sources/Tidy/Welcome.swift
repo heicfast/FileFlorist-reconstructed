@@ -282,8 +282,9 @@ struct WelcomeView: View {
 
     /// Evidence (WelcomeView.count(_ urls:) async @0x10034baf8): for every
     /// offered folder a userInitiated child task (priority .userInitiated
-    /// @0x10034bd04, closure #1 () async -> Int @0x100350108) counts the loose
-    /// files at its top level; the result lands in `loose[url]` on the main
+    /// @0x10034bd04, closure #1 () async -> Int @0x100350108) counts the
+    /// folder's candidates (FileInspector.candidates(in:now:), see looseCount);
+    /// the result lands in `loose[url]` on the main
     /// actor (LazyState<[URL: Int]> set at 0x10034bf80). Until it lands the
     /// row reads "Counting…"; an unreadable folder stores -1.
     private func count(_ urls: [URL]) async {
@@ -300,18 +301,15 @@ struct WelcomeView: View {
         for (url, n) in results { loose[url] = n }
     }
 
-    /// The loose files at the top of a folder (files only — folders inside
-    /// are left alone, per the page's explainer); -1 when it cannot be read.
+    /// The loose files a folder holds, by the app's own rule.
+    /// Evidence (child-task body 0x100350120-0x100350204, reached through the
+    /// addTask thunk 0x100350108): `try FileInspector.candidates(in: url,
+    /// now: .now)` (0x10035019c) → the array's count (ldr x20, [x23, #0x10])
+    /// is the child's Int; a thrown error stores -1 (mov x20, #-1 @0x1003501c8
+    /// after swift_errorRelease). It is NOT a directory enumeration — the
+    /// welcome rows count exactly what the app would later offer to sort.
     nonisolated private static func looseCount(in url: URL) -> Int {
-        guard let names = try? FileManager.default.contentsOfDirectory(atPath: url.path) else { return -1 }
-        var n = 0
-        for name in names where !name.hasPrefix(".") {
-            var isDir: ObjCBool = false
-            if FileManager.default.fileExists(atPath: url.appendingPathComponent(name).path, isDirectory: &isDir), !isDir.boolValue {
-                n += 1
-            }
-        }
-        return n
+        (try? FileInspector.candidates(in: url, now: .now).count) ?? -1
     }
 
     /// The page's "Add Another Folder…" action (0x10034b3a4 → the folder

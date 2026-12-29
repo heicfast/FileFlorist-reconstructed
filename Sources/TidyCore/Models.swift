@@ -312,6 +312,37 @@ public struct Proposal: Sendable, Identifiable {
 
     public var id: URL { original }
 
+    /// Where events gather, by name.
+    /// Evidence: TidyCore.Proposal.eventsFolder.unsafeMutableAddressor —
+    /// the getter 0x1004fcc7c builds the small string "Events" (0x7374/0x6e65/
+    /// 0x7645, count 6).
+    public static let eventsFolder = "Events"
+
+    /// Where duplicates wait, by name.
+    /// Evidence: duplicatesFolder getter 0x1004fcc60 — "Duplicates" (count 10).
+    public static let duplicatesFolder = "Duplicates"
+
+    /// Whether the file would land in another folder.
+    /// Evidence: TidyCore.Proposal.moves.getter 0x1004fd3d0 — the optional
+    /// destinationFolder is unwrapped (nil → false, 0x1004fd480), both
+    /// standardizedFileURL (0x1004fd494/0x1004fd4ac) and compared with ==
+    /// through the Hashable witness (0x1004fd4f0); the result is inverted
+    /// (eor w8, w20, #1 @0x1004fd510).
+    public var moves: Bool {
+        destinationFolder.map {
+            $0.standardizedFileURL != original.deletingLastPathComponent().standardizedFileURL
+        } ?? false
+    }
+
+    /// Whether anything about the file would change: its name or its folder.
+    /// Evidence: TidyCore.Proposal.changesSomething.getter 0x1004fd534 —
+    /// newName against original.lastPathComponent (0x1004fd5d8, with the
+    /// slow string compare at 0x1004fd5fc), else the same standardized
+    /// destination comparison as moves (0x1004fd650-0x1004fd6ac).
+    public var changesSomething: Bool {
+        newName != original.lastPathComponent || moves
+    }
+
     public enum Source: String, Equatable, Sendable {
         case appleIntelligence
         case basicRules

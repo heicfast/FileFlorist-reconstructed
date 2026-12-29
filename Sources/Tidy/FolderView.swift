@@ -736,42 +736,99 @@ struct CardModel: Identifiable {
     var sorted: [SortedFile] = []
 }
 
-/// The cards a folder's state lays out.
-/// Evidence: Board.init(state: FolderState) 0x1001198xx groups the proposals by
-/// destination (rank #1 (String) -> (Int, String) 0x100119fec orders the groups;
-/// the stable sort closure #2 0x10011a1e0), Board.all 0x100117950.
+/// The cards a folder's state lays out (Board.all 0x100117950).
+/// The group a proposal belongs to, by folder name.
+/// Evidence: static (extension in Tidy) TidyCore.Proposal.group(of:) at
+/// 0x10008c0fc — nil → the large string "Renamed in place" (0x1006c58d0);
+/// otherwise the live folder-name map is read through an Observation
+/// keypath (Registrar.access 0x10008c1f0) and copied, the destination's
+/// parent (deletingLastPathComponent 0x10008c280 + lastPathComponent
+/// 0x10008c288) is mapped through it (find<String> 0x10008c2d0), and when
+/// that parent name is one of the category folders (a lazy Set<String>
+/// built from FileCategory.allCases at 0x100003bf0; contains 0x10008c314)
+/// and differs from the leaf, the group is "parent/leaf" (appends "/" then
+/// the leaf, 0x10008c3ec-0x10008c400); else the leaf is mapped through the
+/// same table (find 0x10008c350) or returned as is.
+extension Proposal {
+    /// The category folders, by name.
+    private static var categoryFolders: Set<String> {
+        Set(FileCategory.allCases.compactMap(\.folderName))
+    }
+
+    /// The board group this proposal's destination belongs to.
+    static func group(of destination: URL?) -> String {
+        guard let destination else { return "Renamed in place" }
+        let names = AppModel.shared.settings.folderNames
+        let parent = destination.deletingLastPathComponent().lastPathComponent
+        let name = destination.lastPathComponent
+        let parentName = names[parent] ?? parent
+        if categoryFolders.contains(parentName) && parent != name {
+            return parentName + "/" + name
+        }
+        return names[name] ?? name
+    }
+}
+
+/// Which cards stand on the board.
+/// Evidence: Tidy.Board{photos: [CardModel], others: [CardModel],
+/// duplicates: CardModel} (fieldmd — duplicates is a plain CardModel).
 struct Board {
     var photos: [CardModel] = []
     var others: [CardModel] = []
-    var duplicates: CardModel?
+    var duplicates = CardModel(id: "")
 
     init() { }
 
+    /// Evidence (Board.init(state:) 0x10015732c-0x100158410): a
+    /// [String: CardModel] is filled in two passes — state.proposals by
+    /// group name (the name is state.groups[proposal.original] when known
+    /// (find<URL> 0x1001574d0 over FolderState field 13), else
+    /// Proposal.group(of: proposal.moves ? destinationFolder : nil)
+    /// (moves 0x100157504, group 0x100157568); the proposal is appended to
+    /// the card's `planned` (value+0x10, 0x1001576dc)); then every
+    /// state.sorted file (field 9) is appended to its card's `sorted`
+    /// (value+0x18, 0x100157a60) under file.group. The cards are then
+    /// ranked by name against `names` = Theme.allCases.map { "Images/" +
+    /// folderName } (0x100157b50-0x100157c1c) + FileCategory.allCases
+    /// folderNames (0x100157cb8-0x100157cb0): events first (-1), a known
+    /// name by index, else (index of the part before "/" or 50) + 100
+    /// (rank 0x100119fec; split with the default maxSplits/omitting-empty
+    /// 0x10011a0e4, `?? 50` @0x10011a198, `+ 100` @0x10011a1a4) and
+    /// sorted stably by that (Int, String) (0x100157e08). photos = cards
+    /// whose id is "Images" or starts with "Images/" (0x100157e88-0x100157ee8);
+    /// others = the rest minus Events/, minus the duplicates card
+    /// (0x1001581f8-0x100158320); duplicates = groups[duplicatesFolder] or
+    /// an empty card (0x100158064-0x1001580fc).
     init(state: FolderState) {
         var groups: [String: CardModel] = [:]
         for proposal in state.proposals {
-            let name = proposal.destinationFolder?.lastPathComponent ?? "Loose"
-            let key = rank(name).1
-            groups[key, default: CardModel(id: key)].planned.append(proposal)
+            let name = state.groups[proposal.original]
+                ?? Proposal.group(of: proposal.moves ? proposal.destinationFolder : nil)
+            groups[name, default: CardModel(id: name)].planned.append(proposal)
         }
-        let ordered = groups.values.sorted { rank($0.id).0 < rank($1.id).0 }
-        photos = ordered.filter { $0.planned.first?.category == .photo }
-        others = ordered.filter { $0.planned.first?.category != .photo }
-        if state.duplicates > 0 {
-            duplicates = CardModel(id: "Duplicates")
+        for file in state.sorted {
+            groups[file.group, default: CardModel(id: file.group)].sorted.append(file)
         }
-    }
-
-    /// Where a destination ranks on the board.
-    /// Evidence: rank #1 (String) -> (Int, String) — the folder-name key keeps
-    /// its prefix before the first "/" (0x10011a02c-0x10011a0a8 hasPrefix "/").
-    private func rank(_ name: String) -> (Int, String) {
-        let parts = name.split(separator: "/", maxSplits: 1).map(String.init)
-        return (parts.count, parts.first ?? name)
+        let names = Theme.allCases.map { "Images/" + $0.folderName }
+            + FileCategory.allCases.compactMap { $0.folderName }
+        func rank(_ name: String) -> (Int, String) {
+            if name.hasPrefix(Proposal.eventsFolder + "/") { return (-1, name) }
+            if let index = names.firstIndex(of: name) { return (index, name) }
+            let head = String(name.split(separator: "/").first ?? "")
+            return ((names.firstIndex(of: head) ?? 50) + 100, name)
+        }
+        let cards = groups.values.sorted { rank($0.id) < rank($1.id) }
+        photos = cards.filter { $0.id == "Images" || $0.id.hasPrefix("Images/") }
+        others = cards.filter {
+            $0.id != "Images" && !$0.id.hasPrefix("Images/")
+                && !$0.id.hasPrefix(Proposal.eventsFolder + "/")
+                && $0.id != Proposal.duplicatesFolder
+        }
+        duplicates = groups[Proposal.duplicatesFolder] ?? CardModel(id: "")
     }
 
     var all: [CardModel] {
-        photos + others + (duplicates.map { [$0] } ?? [])
+        photos + others + (duplicates.id.isEmpty ? [] : [duplicates])
     }
 }
 
