@@ -833,10 +833,15 @@ extension AppModel {
     }
 
     // Welcome & nudges
-    /// The folders the welcome pre-checks on its second page — Downloads and
-    /// Desktop by default (stage-06 screenshot: both checked; Documents
-    /// unchecked). Each becomes watched the moment the welcome finishes.
-    var defaultFolders: [URL] {
+    /// Evidence (session 34, static Tidy.AppModel.defaultFolders() @0x10008aa38):
+    /// the original is a STATIC function reading
+    /// FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)
+    /// and the desktop search path (two NSArray→[URL] bridges at
+    /// 0x10008ab4c/0x10008aba8; directory 0xf = NSDownloadsDirectory at
+    /// 0x10008ab30), then the screenshot location from the
+    /// com.apple.screencapture defaults domain. The plain home-relative
+    /// paths are what those resolve to on a standard account.
+    static func defaultFolders() -> [URL] {
         [URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Downloads"),
          URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Desktop")]
     }

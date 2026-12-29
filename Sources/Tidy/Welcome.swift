@@ -41,7 +41,10 @@ import TidyCore
 struct WelcomeView: View {
     @Environment(AppModel.self) private var _model
     @State private var page = 0
-    @State private var chosen: [URL: Bool] = [:]
+    /// Evidence (session 34, initialiser closure 0x10034517c → 0x1003452b8):
+    /// the dictionary starts as AppModel.defaultFolders() mapped to true —
+    /// Downloads and Desktop pre-checked, nothing else (stage-06 still).
+    @State private var chosen: [URL: Bool] = Dictionary(uniqueKeysWithValues: AppModel.defaultFolders().map { ($0, true) })
     @State private var extra: [URL] = []
     /// Evidence (stage-07: the ARRIVE card is selected first, and the
     /// original's stage-08 Auto-sort toggle is ON): the welcome defaults to
@@ -106,11 +109,15 @@ struct WelcomeView: View {
             Bloom(size: 108, open: true)
             VStack(spacing: 10) {
                 CapsLabel(text: "Welcome to File Florist", color: Studio.muted)
+                // MixedTitle size 40 (0x100347980: mov x13, #0x4044000000000000);
+                // the folders/howToSort pages use 32 (0x10034ac58 / 0x10034ceac).
                 MixedTitle(before: "Your files, ", accent: "arranged", after: "", size: 40,
                            localizesAccent: true, translated: true)
             }
-            // The original applies StudioCard as a modifier after the
-            // content's own padding (session 32): padding → frame → card.
+            // Evidence (session 34, 0x10034732c-0x1003473fc): the four points
+            // sit in VStack(alignment: .leading, spacing: 14), then
+            // .padding(22) (EdgeInsets._all(22) @0x100347394), then
+            // StudioCard(radius: 16, highlighted: false) (0x1003473fc/0x100347404).
             VStack(alignment: .leading, spacing: 14) {
                 point("doc.text.magnifyingglass",
                       "It reads what's inside",
@@ -129,7 +136,7 @@ struct WelcomeView: View {
                       "A drop of sound when a sort is done, and a gold glow at the notch for anything sorted while you were away.",
                       small: false)
             }
-                .padding(18)   // hello: studioCard{ padding(18){ VStack{ point ×4 } } }
+                .padding(22)
                 .studioCard(radius: 16)
             if locked {
                 licenceCard
@@ -141,14 +148,20 @@ struct WelcomeView: View {
     /// tuple). Ground truth: CapsLabel, the key field with its Unlock button,
     /// then the receipt footnote with the Buy link.
     private var licenceCard: some View {
-        // The original applies StudioCard as a modifier after the
-        // content's own padding, and the frame last (hello closure
-        // 0x1003474a8-568): VStack(alignment: .leading) — HorizontalAlignment
-        // .leading at 0x1003474a8, the spacing byte nil (default) — then
-        // .padding(EdgeInsets(all: 18)) (0x1003474e0; session 32 read this
-        // as 16 — 16 is the card radius at 0x1003475cc), .studioCard(radius:
-        // 16), .frame(maxWidth: .infinity, alignment: .leading).
-        VStack(alignment: .leading) {
+        // Evidence (session 34, 0x1003474a8-0x1003475d0): VStack(alignment:
+        // .leading, spacing: 10) — the spacing is x28, set to 10.0 once at
+        // 0x100347310 for the header stack and stored again at 0x1003474b0
+        // (the Optional tag byte at +0x10 is 0 = some) — { CapsLabel;
+        // LicenceField; HStack{…} }, then .padding(18) (EdgeInsets._all(18)
+        // @0x1003474e0), then .frame(maxWidth: .infinity, alignment:
+        // .leading) (_FlexFrameLayout init @0x100347568: min/ideal nil,
+        // max +inf, heights nil, .leading), then StudioCard(radius: 16)
+        // LAST. Type chain (0x100347508 → 0x100347580 → 0x1003475bc):
+        // MC<VStack, _PaddingLayout> → MC<that, _FlexFrameLayout> →
+        // MC<that, StudioCard> — the outermost generic argument is the
+        // last-applied modifier; the stage-01 still shows the card full
+        // column width, which only a card applied AFTER the frame gives.
+        VStack(alignment: .leading, spacing: 10) {
             CapsLabel(text: "Your licence key", color: Studio.muted)
             LicenceField()
             HStack(spacing: 0) {
@@ -158,44 +171,33 @@ struct WelcomeView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Studio.accentText)
+                // The 1.0.0 still shows a space before "(all" (closure #3
+                // 0x10034972c: 12.0 × textScale at 0x100349bb8/bc, no fixedSize).
                 Text(" (all sales are final, so try the demo first).")
             }
-            // Closure #3 (0x10034972c): HStack(alignment: .leading, spacing:
-            // 0) { Text; Button("Buy File Florist").buttonStyle(.plain)
-            // .foregroundStyle }.font(.system(size: 12 * textScale))
-            // .foregroundStyle — 12.0 at 0x100349bb8, the ×textScale fmul at
-            // 0x100349bbc. The 1.0.0 still shows a space before "(all".
             .font(.system(size: 12 * Studio.textScale))
             .foregroundStyle(Studio.muted)
         }
-        // The licence card fills the welcome column like the features
-        // card above it (the driven run measures the original's card at
-        // x203-820 = 617px wide vs our old 520-capped 553px).
-        .padding(18)
-        .studioCard(radius: 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .studioCard(radius: 16)
     }
 
     /// One feature row of the hello card.
     /// Evidence: point(_:_:_:small:) — HStack(alignment: .top, spacing: 14)
     /// { icon (font + foregroundStyle + frame(width: 20));
     /// VStack(alignment: .leading, spacing: 3) { title; description } }.
-    /// One feature row. Evidence: the card closure (0x100347a38) builds
-    /// `HStack(alignment: .top, spacing: 14) { Image(systemName:).font(.system(
-    /// size: 17, weight: .medium)).frame(width: 20, alignment: .center);
-    /// VStack(alignment: .leading, spacing: 3) { … } }` — .top at
-    /// 0x100347b38, 14.0 at 0x100347b3c, Image(systemName:) + Weight.medium at
-    /// 0x100347bdc-be4, 17.0 at 0x100347c18, _FrameLayout(width: 20, height:
-    /// nil, .center) at 0x100347ca4-cb4, 3.0 at 0x100347cd4. The text closure
-    /// (0x10034fc80): title = Font.custom("HiraginoSans-W6", fixedSize:
-    /// (small ? 13 : 14.5) * Studio.textScale) — 14.5/13 at 0x10034fd94-9c,
-    /// the ×textScale fmul at 0x10034fda8 (textScale is the AppModel-driven
-    /// global at 0x10076b828); detail = Font.system(size: small ? 12 : 13)
-    /// (0x10034feb4-b8) + .fixedSize(horizontal: false, vertical: true).
     private func point(_ icon: String, _ title: String, _ description: String, small: Bool) -> some View {
+        // Evidence (session 34 + the parallel decode): the icon is
+        // .system(size: 17 [14 when small], weight: .medium) — no ×scale
+        // (0x100347c18 / 0x10034d5b8) — in Studio.serif with
+        // .frame(width: 20, alignment: .center) (0x100347ca4/0x10034d634);
+        // the title is HiraginoSans-W6 at (small ? 13 : 14.5) * textScale
+        // (fcsel @0x10034fd9c, fmul @0x10034fda8); the description is
+        // .system(size: small ? 12 : 13) (fcsel @0x10034feb8, no scale).
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .medium))
+                .font(.system(size: small ? 14 : 17, weight: .medium))
                 .foregroundStyle(Studio.serif)
                 .frame(width: 20, alignment: .center)
             VStack(alignment: .leading, spacing: 3) {
@@ -217,22 +219,37 @@ struct WelcomeView: View {
     /// Evidence (strings cluster + folders tree): the onboarding counter
     /// walks 1-3 (stage-06 screenshot: "2 OF 3" caps), MixedTitle
     /// “Which folders ” + “need care?”, the explainer line,
-    /// “Add Another Folder…” button, FolderPicker.
+    /// “Add Another Folder…” button, FolderChoice rows.
     private var folders: some View {
+        // Evidence (session 34): the page getter (0x1003467f8) is
+        // VStack(alignment: .leading, spacing: 18) of THREE children
+        // (0x10034a390): a header VStack(alignment: .leading, spacing: 8) {
+        // CapsLabel "2 of 3"; MixedTitle(size: 32); explainer Text }, then
+        // VStack(alignment: .center, spacing: 8) { ForEach(offered) {
+        // FolderChoice } }, then Button<Label("Add Another Folder…", plus)>
+        // .buttonStyle(PillButtonStyle()). The explainer is
+        // .font(.system(size: 13.5 * scale)) (0x10034ab18), not a custom font.
         VStack(alignment: .leading, spacing: 18) {
-            CapsLabel(text: "2 of 3", color: Studio.muted)
-            MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 32,
-                       localizesAccent: true, translated: true)
-            Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
-                .font(.custom("HiraginoSans-W5", fixedSize: 12.5 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            // The rows (VStack(alignment: .center) { ForEach(offered) {
-            // FolderChoice } }, 0x10034a57c/0x10034a5fc) and then the
-            // "Add Another Folder…" Button<Label> (0x10034a410) as a direct
-            // child of the leading-aligned page stack — leading, not centred.
-            FolderPicker(chosen: $chosen, extra: $extra, automatic: $automatic)
+            VStack(alignment: .leading, spacing: 8) {
+                CapsLabel(text: "2 of 3", color: Studio.muted)
+                MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 32,
+                           localizesAccent: true, translated: true)
+                Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
+                    .font(.system(size: 13.5 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(spacing: 8) {
+                ForEach(offered, id: \.self) { url in
+                    // Evidence (closure #1 () -> Bool @0x10034b0f4): the
+                    // getter is chosen[url] ?? false — no per-row default.
+                    FolderChoice(url: url,
+                                 chosen: Binding(get: { chosen[url] ?? false },
+                                                 set: { chosen[url] = $0 }),
+                                 count: loose[url])
+                }
+            }
             Button {
                 addFolder()
             } label: {
@@ -240,6 +257,58 @@ struct WelcomeView: View {
             }
             .buttonStyle(PillButtonStyle())
         }
+        // Evidence (closure #2 () async -> () in the folders getter, async
+        // function pointer 0x100617850): the page carries .task { await
+        // count(offered) }.
+        .task { await count(offered) }
+    }
+
+    /// Evidence (suggested getter 0x100345448 / offered getter 0x1003456c4):
+    /// outside the test profile `suggested` is AppModel.defaultFolders() plus
+    /// FileManager.default.homeDirectoryForCurrentUser/"Documents"
+    /// (0x100345658: "Documents" appended once, straight-line), i.e.
+    /// Downloads, Desktop, Documents on a standard account (stage-06 still);
+    /// `offered` is suggested + the extra picks, de-duplicated by
+    /// standardizedFileURL.path (a Set<String> of paths, 0x100345768-0x100345830).
+    private var offered: [URL] {
+        var seen: Set<String> = []
+        let documents = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents")
+        return (AppModel.defaultFolders() + [documents] + extra).filter { url in
+            seen.insert(url.standardizedFileURL.path).inserted
+        }
+    }
+
+    /// Evidence (WelcomeView.count(_ urls:) async @0x10034baf8): for every
+    /// offered folder a userInitiated child task (priority .userInitiated
+    /// @0x10034bd04, closure #1 () async -> Int @0x100350108) counts the loose
+    /// files at its top level; the result lands in `loose[url]` on the main
+    /// actor (LazyState<[URL: Int]> set at 0x10034bf80). Until it lands the
+    /// row reads "Counting…"; an unreadable folder stores -1.
+    private func count(_ urls: [URL]) async {
+        await withTaskGroup(of: (URL, Int).self) { group in
+            for url in urls {
+                group.addTask(priority: .userInitiated) {
+                    (url, Self.looseCount(in: url))
+                }
+            }
+            for (url, n) in group {
+                loose[url] = n
+            }
+        }
+    }
+
+    /// The loose files at the top of a folder (files only — folders inside
+    /// are left alone, per the page's explainer); -1 when it cannot be read.
+    nonisolated private static func looseCount(in url: URL) -> Int {
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: url.path) else { return -1 }
+        var n = 0
+        for name in names where !name.hasPrefix(".") {
+            var isDir: ObjCBool = false
+            if FileManager.default.fileExists(atPath: url.appendingPathComponent(name).path, isDirectory: &isDir), !isDir.boolValue {
+                n += 1
+            }
+        }
+        return n
     }
 
     /// The page's "Add Another Folder…" action (0x10034b3a4 → the folder
@@ -257,11 +326,23 @@ struct WelcomeView: View {
     /// rows come from the parent with chosen/pick bound to `automatic`
     /// (fieldmd: the row struct is stateless).
     private var howToSort: some View {
+        // Evidence (session 34, 0x10034c594-0x10034c9a0): the page is
+        // VStack(alignment: .leading, spacing: 18) { header
+        // VStack(alignment: .leading, spacing: 8) { CapsLabel "3 of 3";
+        // MixedTitle(size: 32) }; HStack(alignment: .center, spacing: 12)
+        // { SortChoice ×2 }; VStack(alignment: .leading, spacing: 12) {
+        // CapsLabel "Good to know"; card } } where card = VStack(alignment:
+        // .leading, spacing: 14) { point(small) ×2 }.padding(20)
+        // (EdgeInsets._all(20) @0x10034c844).frame(maxWidth: .infinity,
+        // alignment: .leading) (@0x10034c888-0x10034c908).studioCard(radius: 16)
+        // (0x10034c9a0).
         VStack(alignment: .leading, spacing: 18) {
-            CapsLabel(text: "3 of 3", color: Studio.muted)
-            MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 32,
-                       localizesAccent: true, translated: true)
-            HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                CapsLabel(text: "3 of 3", color: Studio.muted)
+                MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 32,
+                           localizesAccent: true, translated: true)
+            }
+            HStack(alignment: .center, spacing: 12) {
                 SortChoice(title: "Ask me first",
                            detail: "File Florist suggests a name and a folder for each file. You look them over and sort them when you like.",
                            symbol: "hand.draw",
@@ -273,19 +354,8 @@ struct WelcomeView: View {
                            chosen: automatic,
                            pick: { automatic = true })
             }
-            .fixedSize()
-            // Evidence (session 22, stage-07 VLM + cstrings): the panel's
-            // header reads "GOOD TO KNOW" (letter-spaced caps) and carries
-            // exactly two items — the upcoming lesson (graduationcap.fill,
-            // cstring-adjacent to "A one-minute lesson comes next" @0x6cf070,
-            // body @0x6cf090) and "Ask why" (questionmark.bubble @0x6cf110,
-            // body @0x6cf120). The old magnifier/smart-rename pair belonged
-            // elsewhere; both strings DO exist in the binary but not on this
-            // page.
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 CapsLabel(text: "Good to know", color: Studio.muted)
-                // The original applies StudioCard as a modifier after the
-                // content's own padding (session 32): padding → frame → card.
                 VStack(alignment: .leading, spacing: 14) {
                     point("graduationcap.fill",
                           "A one-minute lesson comes next",
@@ -296,9 +366,9 @@ struct WelcomeView: View {
                           "Right-click any sorted file, here or in Finder, for “Why This Name?”: what File Florist read, and how it chose.",
                           small: true)
                 }
-                    .padding(16)
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .studioCard(radius: 16)
-                .frame(maxWidth: 620, alignment: .leading)
             }
         }
     }
@@ -381,12 +451,9 @@ struct WelcomeView: View {
         if page < pageCount - 1 {
             withAnimation(Studio.pageIn) { page += 1 }
         } else {
-            let picked = FolderPicker.defaults.compactMap { entry -> URL? in
-                let url = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent(entry.name)
-                return (chosen[url] ?? entry.on) ? url : nil
-            }
+            let picked = offered.filter { chosen[$0] ?? false }
             withAnimation(Studio.pageIn) {
-                _model.finishWelcome(folders: picked + extra, automatic: automatic)
+                _model.finishWelcome(folders: picked, automatic: automatic)
             }
         }
     }
@@ -452,59 +519,76 @@ private struct SortChoice: View {
     }
 }
 
-/// The folder picker of the welcome (shares WelcomeView's file).
-struct FolderPicker: View {
-    @Binding var chosen: [URL: Bool]
-    @Binding var extra: [URL]
-    @Binding var automatic: Bool
-    @Environment(AppModel.self) private var _model
-
-    /// The three default folders the onboarding page offers, in card order
-    /// (stage-06 screenshot: Downloads, Desktop, Documents), with the first
-    /// two pre-checked — the filled check circles — and Documents unchosen.
-    static let defaults: [(name: String, on: Bool)] = [
-        ("Downloads", true), ("Desktop", true), ("Documents", false)
-    ]
+/// One folder row of the welcome's third page.
+///
+/// Evidence (session 34, body getter 0x1003509a4 + closures 0x100350e20 /
+/// 0x100350fdc / 0x100351734 / 0x100351d1c): the body type is
+///   ModifiedContent<ModifiedContent<Button<label>, PlainButtonStyle>,
+///     StudioCard>, _AnimationModifier<Bool>>
+/// i.e. Button { chosen.toggle() } label: { HStack(alignment: .center,
+/// spacing: 12) { folder.fill icon .font(.system(size: 22 * scale))
+/// .foregroundStyle(accentText).frame(width: 30, height: 30);
+/// VStack(alignment: .leading, spacing: 2) { Text(url.lastPathComponent)
+/// .font(.custom("HiraginoSans-W5", fixedSize: 14 * scale)).foregroundStyle(ink);
+/// Text(subtitle).font(.system(size: 12 * scale)).foregroundStyle(muted)
+/// .contentTransition(.opacity) }; Spacer(); Image(chosen ?
+/// "checkmark.circle.fill" : "circle").font(.system(size: 20 * scale))
+/// .foregroundStyle(chosen ? accent : muted.opacity(0.5))
+/// .contentTransition(.symbolEffect(.replace, options: .default)) }
+/// .padding(.horizontal, 14).padding(.vertical, 10).contentShape(.rect) }
+/// .buttonStyle(.plain).studioCard(radius: 16, highlighted: chosen)
+/// .animation(Studio.snap, value: chosen).
+/// The subtitle (texts closure 0x100351734 + 0x100351d1c): "Counting…" while
+/// the count is nil, else n < 0 → "macOS hasn’t allowed this folder yet",
+/// 1 → "1 loose file", 0 → "Already neat", n → "%lld loose files".
+private struct FolderChoice: View {
+    let url: URL
+    @Binding var chosen: Bool
+    let count: Int?
 
     var body: some View {
-        VStack(spacing: 12) {
-            ForEach(Self.defaults, id: \.name) { entry in
-                let url = URL(fileURLWithPath: NSHomeDirectory())
-                    .appendingPathComponent(entry.name)
-                Button {
-                    chosen[url] = !(chosen[url] ?? entry.on)
-                } label: {
-                    HStack(spacing: 12) {
-                        // Solid warm-brown folder glyph (stage-06: filled
-                        // rounded folder with tab, serif tone).
-                        Image(systemName: "folder.fill")
-                            .font(.system(size: 17))
-                            .foregroundStyle(Studio.serif)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(entry.name)
-                                .font(.custom("HiraginoSans-W6",
-                                              fixedSize: 13 * Studio.textScale))
-                                .foregroundStyle(Studio.ink)
-                            // Evidence: "Already neat" is a real localization
-                            // key (de/es/hi/ja carry translations; the English
-                            // build renders the key itself) — the subtitle a
-                            // folder wears when nothing loose is waiting.
-                            Text("Already neat")
-                                .font(.system(size: 10.5 * Studio.textScale, design: .serif))
-                                .foregroundStyle(Studio.muted)
-                        }
-                        Spacer()
-                        Image(systemName: (chosen[url] ?? entry.on) ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 15))
-                            .foregroundStyle((chosen[url] ?? entry.on) ? Studio.accent : Studio.muted.opacity(0.5))
-                    }
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+        Button {
+            chosen.toggle()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "folder.fill")
+                    .font(.system(size: 22 * Studio.textScale))
+                    .foregroundStyle(Studio.accentText)
+                    .frame(width: 30, height: 30, alignment: .center)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(url.lastPathComponent)
+                        .font(.custom("HiraginoSans-W5", fixedSize: 14 * Studio.textScale))
+                        .foregroundStyle(Studio.ink)
+                    Text(subtitle)
+                        .font(.system(size: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                        .contentTransition(.opacity)
                 }
-                .buttonStyle(.plain)
+                Spacer()
+                Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20 * Studio.textScale))
+                    .foregroundStyle(chosen ? Studio.accent : Studio.muted.opacity(0.5))
+                    .contentTransition(.symbolEffect(.replace, options: .default))
             }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .studioCard(radius: 16, highlighted: chosen)
+        .animation(Studio.snap, value: chosen)
+    }
+
+    private var subtitle: String {
+        guard let count else { return "Counting…".localized }
+        return Self.caption(count)
+    }
+
+    /// Evidence (closure #1 (Int) -> String @0x100351d1c).
+    static func caption(_ n: Int) -> String {
+        if n < 0 { return "macOS hasn’t allowed this folder yet".localized }
+        if n == 1 { return "1 loose file".localized }
+        if n == 0 { return "Already neat".localized }
+        return String(format: "%lld loose files".localized, n)
     }
 }
