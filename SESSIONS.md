@@ -3588,3 +3588,74 @@ binary and the stills of green run 52452897708 (d43d487), independently of the n
   parallel session's a17cee9 run failed on `trashItem(at:resultingItemURL:)`
   needing `AutoreleasingUnsafeMutablePointer<NSURL?>` (fixed 9a4f6a2; the
   Linux shim now has the macOS signature).
+
+## Session 36 (continued) — the mov/movk mis-merge class: Welcome 620, BoardView 420/14, branch 560; a frame-constant audit
+
+Root cause found three times in one session: a double materialised as
+`mov xN, #lo; movk xN, #hi, lsl #48` was read from only one of its halves.
+Every one of these was a visible layout error:
+- **Welcome column = 620**, not 608.75 (`mov x4, #0x600000000000; movk x4,
+  #0x4083, lsl #48` = 0x4083600000000000 at 0x100346280 and 0x100346430).
+  The still agrees exactly: licence card 202..821 = 620 px, the footer's
+  advance pill ends at 821; the feature card is content-driven (no frame —
+  its widest row, the "IMG_4410" line at 533 px, fits the 542 px of text
+  width a 620 column leaves) and so is 611 px; in our 608.75 column that row
+  wrapped (599 px card, one extra line, the licence card and footer pushed
+  down — the "5-6 px vertical offset" of the earlier notes).
+- **BoardView narrow layout** (closure #2 0x100123df4): `VStack(alignment:
+  .center, spacing: 14)` (`stp x0, x8, [x27]` with x8 = 0x402C000000000000 at
+  0x100123fbc — 28 is the WIDE HStack's spacing) and `stage.frame(maxWidth:
+  420)` (`mov x4, #0x400000000000; movk x4, #0x407a, lsl #48` =
+  0x407A400000000000 at 0x1001240c8; 416 dropped the low half).
+- **Branch canvas = 560×130**, not 540×130: FolderView's mount
+  `min(w·7/16, 560)` / `height = width·130/560` (0x1001146a0-a4 / 0x100114808)
+  and BranchView.build's `fdiv d0, d11, d9` / `fdiv d1, d12, d10` with d9 =
+  `mov x8, #0x800000000000; movk x8, #0x4081, lsl #48` = 560.0, d10 = 130.0
+  (0x1001c2038-0x1001c208c). The repo even quoted "0x4081800000000000 = 540"
+  — the hex was right, the decimal was not. The branch was drawn 560/540 too
+  large and the mount 130/540 too tall.
+- Also fixed on the way: `KeyDetails.dates` `NSDataDetector(types: .date)`
+  fails on macOS (NSTextCheckingTypes is UInt64) → `NSTextCheckingResult.
+  CheckingType.date.rawValue` (CI 52471375090 / 52473807907 were red on it;
+  the Linux corelibs harness accepted the old form).
+
+**Tools (workspace `scripts/`, not in the repo)**: `doubleconsts.py V…`
+scans __text for every mov/movk or single-movz double and lists the sites
+per value (608.75: 0 sites, 620: 5); `flexframes.py` decodes every one of the
+94 non-inlined `_FlexFrameLayout.init` call sites (min/ideal/max/minH with
+their nil tags) and groups them by value; `bodyconsts.py 0xADDR` /
+`rangeconsts.py START END [lo hi]` list a function's / range's double
+constants; `symaddr.py <demangled prefix>` and `fnname.py 0xADDR` map names
+to addresses. Rule when reading got.py output: a `mov xN, #0x…` followed by
+`movk xN, #0x…, lsl #48` must be merged as `hi<<48 | lo` (the exponent is
+the top 12 bits' low 11 — the 4th hex digit is mostly mantissa).
+
+**Binary frame constants per view (non-inlined sites + materialised doubles
+in the view's range)**: Insights/InsightDetail/Overview/Spending maxWidth
+1180; Cleanup/History/Search 980; Cleanup/KeyPage 520; DashHeader/Welcome 620;
+Stillness/Insights 360; FileMap 320; FolderView 1440; Spending 340;
+ViewerOverlay 1300; IslandView closure 780; BoardView narrow 420; CommandBar
+580/360/56; RenameWindow minWidth 520 minHeight 200; TidyApp 860×560;
+DockFace min 44×44; ProPane minHeight 420; CountPill minWidth 18 minHeight 16;
+Overview firstSteps `_FrameLayout(width: 330)` + padding 28 and a
+`width > 900` breakpoint (`fcmp d0, 900; cset gt` at 0x1001f5efc).
+**Repo frame literals with NO binary backing** (zero sites in the whole
+__text and not in the view's range — all need a per-view decode of the
+hero/section layout): OverviewView `maxWidth: 480` (:116), `640` (:158),
+`560` (:556); HistoryView hero `minWidth 240/ideal 260/max 300`,
+`min 260/ideal 320`, section `min 320/ideal 560/minH 240/idealH 460`, chart
+`height: 90` (HistoryView's range holds only 9/10/13/16/18/22/26/28/34/40/44,
+220 = a SeasonVignette field, 980); SpendingView `minWidth: 240`,
+`minWidth 320/ideal 560`; InsightsView `minWidth: 480`, `min 130/ideal 150`
+(900 exists); CommandBar `min 320/ideal 360/max 480` (binary: 580, 360, 56);
+FileMapView `maxWidth: 640`, `minHeight: 320` (binary: 320, 300, 200, 170,
+150, 120…); Viewer `min 240/ideal 260/max 320`; ProView `maxWidth: 460`,
+`min 220/ideal 320/max 360`, `min 300/ideal 440/max 520` (460 exists only as
+a StudioCanvas gradient constant).
+**Branch shape** (stage-08, ink centroid per column, x ≥ 780): original
+102/97/54/48 at x = 780/840/900/960 vs rebuilt 91/88/55/52 — the rebuilt's
+sweep sits ~10 px higher left of the buds and is thicker at x = 900-960;
+beyond the 560 fix this is the per-limb layer geometry (build() places one
+CALayer per limb via closure #2 → [CGPoint] grouped with `grouping(by:)`,
+scaled by `backingScaleFactor × 2`, sway = per-limb `setAffineTransform`,
+not the whole-canvas rotation our `blow()` does) — open.
