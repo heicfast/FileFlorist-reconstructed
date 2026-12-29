@@ -4612,3 +4612,25 @@ to the shim block inside typecheck.sh alone never rebuilt it (the first gate
 run of this session "passed" on a stale module). The condition now also
 compares typecheck.sh's own mtime. Gates from scratch: TidyCore 0 errors / 0
 DI, Tidy 0 errors / 0 DI.
+
+### Session 35 (continued, 10) — the DI pass catches a real one on the merged tree: spill's `y`
+
+Rebased onto 754d04e (the parallel session's `rehearsal = nil` default, 1f5f15e
+duplicate-stub drop and 68c0daa's `typealias CFArray = NSArray` /
+`CFTimeInterval = Double` in both shim blocks all landed first — this side's
+duplicates of the first two were dropped, and the dependency block's extra
+CF import with them). The new `-emit-module` pass then reported, on c43a3e8's
+PetalShower: `Blossom.swift:173: constant 'y' used before being initialized` —
+`petal(for:quick:)`'s `.spill` case assigned every field except `y`, and
+`-typecheck` had passed it. Disassembly of 0x10009cfe4 settles the value:
+`d8 = x`, `d11 = y`, `d10 = size`, `d9 = speed` throughout (the tail's
+`stp d8, d11, [x19]` / `stp d10, d9, [x19, #0x10]`; the shower paths fill
+`d11` from `random(8 ... 105)` 0x10009d2f0 and `random(-80 ... -10)`
+0x10009d560; the burst path zeroes `d8 = 0.5`, `v11`, `v9` at 0x10009d23c).
+The spill path (0x10009d308: `x = r·0.24 − 0.12` + `0.5` at 0x10009d4dc,
+`size = r·5 + 7` 0x10009d34c, `speed = r·40 + 40` 0x10009d37c, the push
+Ints `101 − 50` / `31 + 10` 0x10009d39c-0x10009d500, four vectorised
+randoms) ends with `movi v11.2d, #0` at **0x10009d50c** before the tail: `y = 0`.
+Added with the evidence. Gates from a fresh dependency module (the block now
+rebuilds when typecheck.sh itself is newer): TidyCore 0 errors / 0 DI, Tidy
+0 errors / 0 DI.

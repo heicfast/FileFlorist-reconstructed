@@ -339,9 +339,6 @@ PYDEP
     if [ "$dep" = "TidyCore" ]; then
       cat > "$TCDEP/__linux_shim.swift" << 'SHIM'
 import Foundation
-import CoreGraphics   // CFArray = [Any] + CFTimeInterval as the sources see them (CoreFoundation's
-                   // opaque CFArray is a different type: "cannot convert CoreGraphics.CFArray to
-                   // CoreFoundation.CFArray" in FolderWatcher)
 import UniformTypeIdentifiers
 final class FFDataDetector {
     init?(types: UInt64) throws {}

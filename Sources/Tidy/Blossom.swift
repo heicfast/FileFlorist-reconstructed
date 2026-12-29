@@ -159,6 +159,12 @@ struct PetalShower: View {
             delay = Double.random(in: 3 ... 6)
         case .spill:
             x = 0.5 + Double.random(in: -0.12 ... 0.12)
+            // y stays 0: movi v11.2d, #0 at 0x10009d50c right after the push
+            // Ints, and the tail's `stp d8, d11, [x19]` stores d11 at offset 8
+            // (y). Without it -typecheck passes but the build fails: "constant
+            // 'y' used before being initialized" (the DI pass, run on the
+            // merged tree).
+            y = 0
             size = Double.random(in: 7 ... 12)
             speed = Double.random(in: 40 ... 80)
             push = CGVector(dx: Double(Int.random(in: -50 ... 50)),
