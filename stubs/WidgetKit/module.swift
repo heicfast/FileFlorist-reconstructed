@@ -107,6 +107,7 @@ extension WidgetBundle {
 // MARK: - WidgetCenter (host-app side; Tidy/WidgetFeed.swift calls reloadAllTimelines)
 public class WidgetCenter {
     public static let shared = WidgetCenter()
+    public init() {}
     public func reloadTimelines(ofKind kind: String) {}
     public func reloadAllTimelines() {}
 }

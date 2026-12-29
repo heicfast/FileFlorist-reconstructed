@@ -1153,18 +1153,35 @@ extension Text {
         public struct DrawingOptions {}
     }
 }
-public struct TimelineView<Content: View, Schedule>: View {
+// TimelineView.Context is one concrete struct for every schedule in the SDK
+// (TimelineView<EveryMinuteTimelineSchedule, Never>.Context); spelled as a
+// standalone type here so a Canvas closure can capture it inside the generic
+// TimelineView's content closure.
+public struct TimelineViewContext {
+    public var date: Date { fatalError() }
+    public var cadence: TimelineViewCadence { fatalError() }
+}
+public enum TimelineViewCadence { case live, seconds, minutes }
+public struct TimelineView<Content: View, Schedule: TimelineSchedule>: View {
+    public typealias Context = TimelineViewContext
+    public typealias Cadence = TimelineViewCadence
     public init(schedule: Schedule, @ViewBuilder content: (TimelineView.Context) -> Content) {}
+    // real signature: init(_ schedule: Schedule, content: (TimelineView<..>.Context) -> Content)
+    public init(_ schedule: Schedule, @ViewBuilder content: @escaping (TimelineView.Context) -> Content) {}
     public var body: EmptyView { EmptyView() }
-    public struct Context {
-        public var date: Date { fatalError() }
-        public var cadence: TimelineView.Cadence { fatalError() }
-    }
-    public enum Cadence { case live, seconds, minutes }
 }
 public struct AnimationSchedule {}
-public struct EveryMinuteTimelineSchedule {
+public struct EveryMinuteTimelineSchedule: TimelineSchedule {
     public init(startingFrom: Date? = nil) {}
+}
+// real API: the schedule protocol EveryMinute/Periodic/EverySecond/Explicit/Animation conform to
+public protocol TimelineSchedule {}
+// macOS 14+: .animation(minimumInterval:paused:) — TimelineView(.animation(minimumInterval: 1 / 120, paused:)) in Blossom.swift
+public struct AnimationTimelineSchedule: TimelineSchedule {
+    public init(minimumInterval: Double?, paused: Bool = false) {}
+}
+public extension TimelineSchedule where Self == AnimationTimelineSchedule {
+    static func animation(minimumInterval: Double?, paused: Bool = false) -> AnimationTimelineSchedule { AnimationTimelineSchedule(minimumInterval: minimumInterval, paused: paused) }
 }
 
 // MARK: - View modifiers (protocol extension surface)

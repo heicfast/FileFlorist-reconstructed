@@ -63,6 +63,24 @@ enum Season: String, CaseIterable {
     }
 }
 
+/// The leaf colours of two seasons. Evidence: one-time initialisers
+/// `autumn` 0x100266acc (4 colours, array storage 0x40 bytes) and `summer`
+/// 0x100266ce4 (3 colours, 0x38 bytes) in Seasons.o; PetalShower.draw takes
+/// Leaf.autumn[tint % count] for the autumn leaves (0x10009c794-0x10009c7c4).
+enum Leaf {
+    static let autumn: [Color] = [
+        Color(red: 0.773, green: 0.565, blue: 0.212),
+        Color(red: 0.851, green: 0.682, blue: 0.341),
+        Color(red: 0.698, green: 0.682, blue: 0.173),
+        Color(red: 0.902, green: 0.753, blue: 0.173),
+    ]
+    static let summer: [Color] = [
+        Color(red: 0.42, green: 0.62, blue: 0.3),
+        Color(red: 0.52, green: 0.7, blue: 0.3),
+        Color(red: 0.52, green: 0.53, blue: 0.27),
+    ]
+}
+
 /// A wash of colour behind a page, painted for the season.
 /// Evidence: struct (View) with fields _season: Environment<Season>,
 /// _scheme: Environment<ColorScheme>, width: CGFloat; body draws via
@@ -88,6 +106,31 @@ struct SeasonVignette: View {
         }
         .frame(width: width)
         .accessibilityHidden(true)
+    }
+}
+
+/// A six-armed snow crystal: each arm runs from the centre to its tip at
+/// angle (arm + 1)·π/3, with two short forks at 56% of the way out, ±π/4
+/// from the arm and 5% of the radius long. Evidence: static path(radius:)
+/// 0x100268244 (Seasons.o): sincos per angle, 0x3fe199999999999a = 0.56,
+/// 0x3fd47ae147ae147b = 0.05, ±0x3fe921fb54442d18 = ±π/4, loop x21 == 6.
+enum SnowCrystal {
+    static func path(radius: CGFloat) -> Path {
+        var path = Path()
+        for arm in 0..<6 {
+            let angle = Double(arm + 1) * .pi / 3
+            let tip = CGPoint(x: radius * cos(angle), y: radius * sin(angle))
+            path.move(to: .zero)
+            path.addLine(to: tip)
+            let fork = CGPoint(x: tip.x * 0.56, y: tip.y * 0.56)
+            path.move(to: fork)
+            path.addLine(to: CGPoint(x: fork.x + radius * 0.05 * cos(angle - .pi / 4),
+                                     y: fork.y + radius * 0.05 * sin(angle - .pi / 4)))
+            path.move(to: fork)
+            path.addLine(to: CGPoint(x: fork.x + radius * 0.05 * cos(angle + .pi / 4),
+                                     y: fork.y + radius * 0.05 * sin(angle + .pi / 4)))
+        }
+        return path
     }
 }
 

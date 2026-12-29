@@ -597,7 +597,7 @@ def main():
     mode = "dump"
     if argv[0] in ("--lines", "--strings", "--calls", "--list", "--files"):
         mode = argv[0][2:]; argv = argv[1:]
-    if argv[0] == "--offsets":
+    if argv and argv[0] == "--offsets":
         # stored-property offsets of an @Observable class: each macro getter loads its "direct field
         # offset" global through a GOT slot (rebased); read that global's value.
         typ = argv[1]
