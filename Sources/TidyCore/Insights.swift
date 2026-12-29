@@ -103,6 +103,48 @@ public struct Insight: Identifiable, Equatable, Sendable {
         }
     }
 
+    /// The card's name. Evidence: TidyCore.Insight.title.getter 0x1004504fc —
+    /// a jump table over `kind` (0x10061c0f6); "Bills" is set before the
+    /// switch (the default arm) and the other nine return their own strings:
+    /// expiring → "IDs & expiry dates" (0x1006d2480, 18), spending "Spending",
+    /// trips "Trips", tax "Tax paperwork", studies "Studies", memories
+    /// "Memories", screenshots "Screenshots", videos "Videos", storage "Storage".
+    public var title: String {
+        switch kind {
+        case .bills: return "Bills"
+        case .expiring: return "IDs & expiry dates"
+        case .spending: return "Spending"
+        case .trips: return "Trips"
+        case .tax: return "Tax paperwork"
+        case .studies: return "Studies"
+        case .memories: return "Memories"
+        case .screenshots: return "Screenshots"
+        case .videos: return "Videos"
+        case .storage: return "Storage"
+        }
+    }
+
+    /// The SF Symbol the card wears. Evidence: TidyCore.Insight.symbol.getter
+    /// 0x100450604 — jump table 0x10061c100; "doc.text" is the default (bills),
+    /// expiring "hourglass", spending "chart.bar.xaxis", trips "airplane",
+    /// tax "building.columns" (0x1006d24c0, 16), studies "book", memories
+    /// "photo.on.rectangle" (0x1006d24a0, 18 — `orr x0, x8, #2` at 0x100450710),
+    /// screenshots "camera.viewfinder", videos "film", storage "interval".
+    public var symbol: String {
+        switch kind {
+        case .bills: return "doc.text"
+        case .expiring: return "hourglass"
+        case .spending: return "chart.bar.xaxis"
+        case .trips: return "airplane"
+        case .tax: return "building.columns"
+        case .studies: return "book"
+        case .memories: return "photo.on.rectangle"
+        case .screenshots: return "camera.viewfinder"
+        case .videos: return "film"
+        case .storage: return "interval"
+        }
+    }
+
     public init(kind: InsightKind, relevance: Double, figure: String, figureLabel: String,
                 line: String, months: [Insight.Month], monthUnit: Insight.MonthUnit,
                 sections: [Insight.Section], files: [URL], minis: [Insight.Mini]) {

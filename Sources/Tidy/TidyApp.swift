@@ -24,11 +24,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var launchedAtLogin = false
 }
 
-/// Motion and look switches that flow through the environment.
-extension EnvironmentValues {
-    /// How large the shop writes.
-    @Entry var textSize: AppModel.TextSize = .standard
-}
+// Environment keys: animationsOff / quickAnimations / quietNumbers live in
+// Theme.swift, season in Seasons.swift, pondSize in FolderView.swift,
+// canvasDrawnBehind in Studio.swift, pageKey in MainView.swift. There is NO
+// textSize key in the binary (session 35): text size flows through
+// AppModel.textSize and the split view's .id(_model.textSize).
 
 /// File Florist.
 @main

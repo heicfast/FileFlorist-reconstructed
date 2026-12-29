@@ -125,6 +125,21 @@ struct BrowserView: View {
             header
             places
         }
+        // Session 35: every page sets its OWN window title (navigationTitle
+        // call sites: FolderView 0x100112398, HistoryView 0x100179b54 + the
+        // subtitle 0x100179be8, FileMapView 0x1000fc3a4 "File Map", InsightsView
+        // 0x10018d478 "Insights", OverviewView 0x1001f63f8 "Today", BrowserView
+        // 0x1000a3c00 FileManager.displayName(atPath: location.path), KeyPage
+        // 0x100244b30 "File Florist", SpendingView 0x1002bf7e8 "Spending",
+        // InsightDetailView 0x10019e0f8 insight.title; each preceded by
+        // toolbarBackgroundVisibility(.hidden, for: .windowToolbar) [0x100179a38
+        // etc., Visibility 2] then toolbar(removing: .title) [0x100179ab8 etc.]).
+        // MainView sets no title itself (navscan over all 147k symbols).
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .toolbar(removing: .title)
+        // 0x1000a3aa4 NSFileManager.defaultManager, then displayNameAtPath:
+        // with Browser.location.path (0x1000a3b40 URL.path, bridged to NSString).
+        .navigationTitle(FileManager.default.displayName(atPath: browser?.location.path ?? ""))
     }
 
     // MARK: header — the toolbar of the browser

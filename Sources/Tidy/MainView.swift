@@ -9,28 +9,30 @@ extension EnvironmentValues {
 }
 
 // Tidy/MainView.swift — the shop window: split view, canvas, drag-drop.
-// Evidence: the 3160-char _symbolic type + closures U0-U25 of body.getter
-// (0x1001c93d0) + witness tables + GOT stub resolution:
+// Evidence (session 35 re-decode: the 147k-symbol table, the body.getter call
+// sequence 0x1001c93d0–0x1001cb384, the witness caches at 0x100766b88–0x100766cd0
+// and the body's closures):
 //   NavigationSplitView { Sidebar().navigationSplitViewColumnWidth(min:ideal:max:) }
-//   detail: ZStack { StudioCanvas(); page.environment(\.textSize,...).id(...).zIndex(1)
-//                      .transition(.opacity) }
-//     .animation(Studio.x, value: <page key>) .onChange(of:, initial:) {}
-//     .toolbar { ToolbarSpacer...; SettingsLink; conditional PageSwitch/TextSize;
-//                conditional DottedRing glass pill }
+//     detail: { ZStack { StudioCanvas(); page.environment(\.canvasDrawnBehind)
+//                .id(pageKey).zIndex(1).transition(…) }
+//              .animation(Studio.pageIn, value: pageKey)
+//              .onChange(of: pageKey) { history/fileMap → Island.markSeen() }
+//              .toolbar { ToolbarItem(placement: .principal) { page switch } } }
+//     .environment(\.pageKey, pageKey) .id(_model.textSize)
 //   .searchable(text:prompt:"Find a file by what it is")
-//   .sheet(item: splitOffer/importOffer/proOffer/explaining)
-//   .task { ... } .dropDestination(for: URL.self) { ... } isTargeted: { ... }
-//   .overlay { if dropping { drag hint (RoundedRectangle 18/.continuous
-//     strokeBorder accent.opacity(0.8) lineWidth 2.5 / background fill
-//     accent.opacity(0.06) / padding 10) + pill (HStack(Bloom, VStack
-//     {Text("Drop to sort") custom HiraginoSans-W6 14*scale ink; Text("Files are
-//     named and filed where they are. A folder is added to your folders.")
-//     system 11.5*scale serif muted}) .padding(18) .frame(height: 60)
-//     .background(Capsule fill card) .overlay(Capsule strokeBorder cardBorder
-//     lineWidth 1) .shadow(shadow.opacity(2), r: 20, x: 0, y: 8))}
-//     .allowsHitTesting(false) .transition(.scale(0.32?, .center).combined(.opacity)) }
+//   .sheet(item: splitOffer/importOffer/proOffer/explaining) .task { … }
+//   .dropDestination(for: URL.self) { … } isTargeted: { … }
+//   overlays: command bar, tour, welcome, viewer, busy pill (bottom), drop hint
+//   .toolbar { ToolbarSpacer(.flexible); SettingsLink gear (help "Settings") }
+//   — the chrome toolbar is the OUTERMOST modifier (called last, 0x1001cb32c).
+// Each PAGE sets its own .navigationTitle / .toolbar(removing: .title)
+// (FolderView 0x100112398/0x100112500, HistoryView 0x100179b54 + subtitle
+// 0x100179be8, FileMapView 0x1000fc3a4 "File Map", InsightsView 0x10018d478
+// "Insights", OverviewView 0x1001f63f8 "Today", BrowserView 0x1000a3c00 String,
+// KeyPage 0x100244b30 "File Florist", SpendingView 0x1002bf7e8 "Spending");
+// MainView itself sets no title.
 // Private helpers in this file (discriminator 6164D24B…): dropping @State,
-// page, locked, searching, PageSwitch, WhySheet.
+// page, locked, searching, PageSwitch, WhySheet, EnvironmentValues.pageKey.
 // File also owns (per FF_FILE_MAP): Sidebar, AutoSortSwitch, PageArrival,
 // SidebarIcon, StatusPill, CountPill, Bloom, PlumPetal.
 
@@ -49,8 +51,68 @@ struct MainView: View {
             .overlay { welcomeOverlay }
             .overlay { tourOverlay }
             .overlay { viewerOverlay }
+            .overlay(alignment: .bottom) { busyOverlay }
             .overlay { commandBarOverlay }
             .overlay { dropHintOverlay }
+            // The window toolbar (closure #26 0x1001d2e00, a ToolbarContentBuilder
+            // closure directly in body.getter, called LAST at 0x1001cb32c — it is
+            // the outermost modifier of the body chain). TupleToolbarContent<
+            // (ToolbarSpacer, ToolbarItem<(), help<SettingsLink<Label<Text,
+            // Image>>>>)> is the ONLY TupleToolbarContent witness in the binary
+            // (0x100766cd0): two items, nothing else.
+            .toolbar { chrome }
+    }
+
+    /// The busy pill along the window's bottom edge (closure #22 0x1001cff0c,
+    /// overlay(alignment: .bottom) — Alignment.bottom at 0x1001cb0ac). It is
+    /// an OVERLAY, not a toolbar item. Two branches, identical chrome:
+    ///   HStack(alignment: .center, spacing: 8) { … }
+    ///     .padding(.horizontal, 14)            (Edge.Set.horizontal, 14.0)
+    ///     .padding(.vertical, 8)               (Edge.Set.vertical, 8.0)
+    ///     .glassEffect(.regular, in: DefaultGlassEffectShape())  — Glass.regular
+    ///       + the DEFAULT shape argument (DefaultGlassEffectShape.init() stub
+    ///       0x1005f827c is called at the site: a default argument, so the
+    ///       source says `.glassEffect(.regular)`), NOT Capsule and NOT
+    ///       .interactive()
+    ///     .padding(.bottom, 18)
+    ///     .transition(.move(edge: .bottom).combined(with: .opacity))
+    ///       (MoveTransition.init(edge: 2) + OpacityTransition + Transition.combined)
+    ///   importing (x0x778 tag ≠ nil, 0x1001d02c4) → DottedRing(dots: 8,
+    ///     size: 13, spinning: true) + Text(...).contentTransition(.numericText
+    ///     (countsDown: false)).font(.system(size: 12.5 * Studio.textScale));
+    ///     the key: if done < total (0x1001d0bc4) "Copying from the card,
+    ///     \(done) of \(total)…" (literalCapacity 30, two %lld) else "Sorting
+    ///     what was imported…" (0x1006c8ad0).
+    ///   else if lookingInside != nil → ProgressView().controlSize(.small)
+    ///     + Text("Looking inside “\(url.lastPathComponent)”…" + the same font.
+    @ViewBuilder private var busyOverlay: some View {
+        if let importing = _model.importing {
+            HStack(alignment: .center, spacing: 8) {
+                DottedRing(dots: 8, size: 13, spinning: true)
+                Text(importing.done < importing.total
+                     ? "Copying from the card, \(importing.done) of \(importing.total)…"
+                     : "Sorting what was imported…")
+                    .contentTransition(.numericText(countsDown: false))
+                    .font(.system(size: 12.5 * Studio.textScale))
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .glassEffect(.regular)
+            .padding(.bottom, 18)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        } else if let folder = _model.lookingInside {
+            HStack(alignment: .center, spacing: 8) {
+                ProgressView()
+                    .controlSize(.small)
+                Text("Looking inside “\(folder.lastPathComponent)”…")
+                    .font(.system(size: 12.5 * Studio.textScale))
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .glassEffect(.regular)
+            .padding(.bottom, 18)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
     }
 
     /// The split view plus the window-level furniture (search, sheets, drag),
@@ -116,25 +178,20 @@ struct MainView: View {
                 .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 320)
         } detail: {
             detail
-
-                .toolbar {
-                    chrome
-
-                }
-                // The window wears the page's name, but the title item itself
-                // is removed from the toolbar. Evidence: the binary's
-                // .navigationTitle + .toolbar(removing: .title) modifier pair
-                // (ToolbarDefaultItemKind mangles); the driven run — the
-                // original's window is TITLED "Downloads" in AX yet draws NO
-                // title strip in the toolbar area.
-                // The title ALWAYS follows the sidebar — the welcome
-                // stages 01-07 show "History – Every change File Florist
-                // made. Undo puts files back where they were." (AX ground
-                // truth; the sidebar default is .history), NOT "File
-                // Florist".
-                .navigationTitle(pageTitle)
-                .toolbar(removing: .title)
         }
+        // Evidence (session 35, body.getter 0x1001c97b4–0x1001c9900 + the
+        // IDView<ModifiedContent<NavigationSplitView<…>, _EnvironmentKeyWriting
+        // Modifier<String>>, AppModel.TextSize> witness at 0x100766b88): the
+        // split view carries exactly two modifiers — .environment(\.pageKey,
+        // pageKey) (the WritableKeyPath buffer 0x10060bd58, root Environment
+        // / String, referenced at 0x1001c97bc) and .id(_model.textSize) (the
+        // IDView is keyed by TextSize; there is NO textSize environment key
+        // in the binary — the seven Tidy keys are animationsOff,
+        // canvasDrawnBehind, pageKey, pondSize, quickAnimations, quietNumbers
+        // and season). Every page reads its size from the model directly; the
+        // whole split view is rebuilt when the setting changes.
+        .environment(\.pageKey, pageKey)
+        .id(_model.textSize)
     }
 
     // The four overlays, extracted (checker-budget fix). Evidence per block
@@ -264,23 +321,17 @@ private struct DropHint: View {
 extension MainView {
     // MARK: private helpers (all file-private in the original, hash 6164D24B…)
 
-    /// The toolbar's items, extracted so the body type-checks in time.
-    /// Evidence (session 22 + session 23 re-decode of the raw body-mangle
-    /// segment at 0x10066c2ec): the toolbar tuple is
-    ///   TupleToolbarContent<(ToolbarSpacer,
-    ///     ToolbarItem<(), ModifiedContent<SettingsLink<Label<Text,Image>>,
-    ///       help(LocalizedStringKey)>>,        // 0x10066e4fa symbolic
-    ///     ToolbarItem<(), _ConditionalContent<PageSwitch…, Picker<TextSize>?>?>,
-    ///     conditional DottedRing glass pill)>
-    /// ToolbarSpacer(SpacerSizing.flexible, placement: .automatic) at
-    /// 0x1001d3010; SettingsLink ToolbarItem at .primaryAction (0x1001d3018
-    /// + 0x1001d30ac); ONE .principal ToolbarItem whose content is the
-    /// _ConditionalContent<PageSwitch, Optional<Optional<Picker>>> form
-    /// ('GSgSg' + 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_' — the picker
-    /// lives INSIDE the principal item, not in its own item); busy glass
-    /// pill item from the body tree. The driven run's AX dumps prove the
-    /// principal slot renders EMPTY when not searching and no viewer is up
-    /// (3 toolbar buttons at every stage 08-23).
+    /// The window toolbar (closure #26 0x1001d2e00 in MainView.body.getter —
+    /// the LAST modifier of the body chain, 0x1001cb32c). Its TupleToolbarContent
+    /// witness (0x100766cd0) is `(ToolbarSpacer, ToolbarItem<(), help<SettingsLink<
+    /// Label<Text, Image>>>)>` and it is the ONLY TupleToolbarContent in the
+    /// binary: exactly two items. ToolbarSpacer(SpacerSizing.flexible, placement:
+    /// .automatic) at 0x1001d3010 pushes the gear to the trailing edge; the
+    /// SettingsLink item sits at .primaryAction (0x1001d3018/0x1001d30ac), its
+    /// content closure #1 (0x1001d3188 = .help(LocalizedStringKey)) wrapping
+    /// closure #1 (0x1001d3360 = Label<Text, Image>): `.help("Settings")`.
+    /// Nothing else lives here — the page switch is the detail's own principal
+    /// item (principalSwitch) and the busy pill is a bottom overlay (busyOverlay).
     @ToolbarContentBuilder
     private var chrome: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
@@ -289,60 +340,38 @@ extension MainView {
             }
             .help("Settings")
         }
-        // The folder page's "Read Again" item rides right after the gear —
-        // BEFORE the flexible spacer — so macOS 26 groups both into one
-        // leading glass pill (genuine 1.0.0 stage-08 still: pill x254-323,
-        // gear ≈273, ↻ ≈307, nothing at the trailing edge). Declared in the
-        // page's own .toolbar { } it merges after the spacer and lands at
-        // x≈997 (run 52442175948). See FolderView.readAgainItem.
-        if case .folder(let folder) = _model.selection {
-            FolderView.readAgainItem(model: _model, folder: folder)
-        }
-        // Pixel-verified ground truth (52178267407 stage-08, y40-75 scan):
-        // the ORIGINAL's toolbar row = [sidebar-toggle 211-229] [gear 263-279
-        // + refresh 299-312 IN ONE GLASS PILL] — both at the LEADING edge
-        // (macOS 26 Liquid Glass groups adjacent leading items) — and NO
-        // window-title text in the toolbar (the title area is empty; the
-        // brand lockup lives in the page content below). Our old leading
-        // ToolbarSpacer pushed the gear to the far trailing edge (x≈990) —
-        // the spacer belongs AFTER the leading group, pushing the principal
-        // to the center. The (ToolbarSpacer, ToolbarItem) pair in the body
-        // mangle reads as these two adjacent elements in either fold order.
+        // The (ToolbarSpacer, ToolbarItem) pair in the body mangle reads as
+        // these two elements; the spacer AFTER the gear pushes everything to
+        // the trailing edge (genuine 1.0.0 stills: gear ≈ x997 at the trailing
+        // edge of the title bar when the folder page's own item is absent).
         ToolbarSpacer(.flexible, placement: .automatic)
-        // The .principal item is a single conditional: the page switch while
-        // searching, ELSE the TextSize picker while a file is open in the
-        // viewer — and NOTHING at all otherwise. Evidence (raw mangle
-        // 'GQo_GA70_ySSGGA24_8AppModelC8TextSizeOG_Qo_'): the picker rides
-        // INSIDE the same ToolbarItem's _ConditionalContent as PageSwitch,
-        // wrapped in Optionals ('GSgSg'). Driven-run AX ground truth: at
-        // stages 08-23 (not searching, no viewer open) the original's
-        // toolbar holds exactly three buttons — sidebar toggle + gear + the
-        // folder page's own item — so the principal slot renders EMPTY there.
+    }
+
+    /// The page switch in the DETAIL toolbar — one .principal ToolbarItem.
+    /// Evidence (closure #1 0x1001cd17c, disassembled session 35): three
+    /// observation reads — _welcomed (field 0x888, `cmp #1`), _searchText
+    /// (0x838) then String.isEmpty, _selection (0x790) through
+    /// storeEnumTagSinglePayload(whichCase: 3 = .overview, then 2 = .insights;
+    /// 4 = .history, then 5 = .fileMap — SidebarItem's tags are its declaration
+    /// indices) into __derived_enum_equals. The first optional (pattern
+    /// 0x100766ed0) is stored NONE when `!welcomed` or when the search field
+    /// has text, the second (0x100766ee0) when the selection matches none of
+    /// the four — i.e. the nested shape below, whose ViewBuilder type is
+    /// `CC<PageSwitch, PageSwitch>??` (the probe compile of `if a, b { if c ||
+    /// d {A} else if e || f {B} }` gives exactly `SgSg`). The "Needs You |
+    /// Insights" branch fires on .overview AND .insights (hence the radio group
+    /// "View" on the Insights page, stages 19/20 of run 52452897708).
+    /// Small strings: "Needs You" 0x1001cd5e8, "Insights" 0x1001cd65c,
+    /// "By Day" 0x1001cd8e4, "Every File" 0x1001cd954.
+    @ToolbarContentBuilder
+    private var principalSwitch: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            if _model.searching {
-                PageSwitch(first: ("Files", .browse), second: ("Answers", .insights))
-            } else if _model.previewing != nil {
-                Picker("Text size", selection: Binding(
-                    get: { _model.textSize },
-                    set: { _model.textSize = $0 }
-                )) {
-                    ForEach(AppModel.TextSize.allCases, id: \.self) { size in
-                        Text(size.title).tag(size)
-                    }
+            if _model.welcomed, _model.searchText.isEmpty {
+                if _model.selection == .overview || _model.selection == .insights {
+                    PageSwitch(first: ("Needs You", .overview), second: ("Insights", .insights))
+                } else if _model.selection == .history || _model.selection == .fileMap {
+                    PageSwitch(first: ("By Day", .history), second: ("Every File", .fileMap))
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
-        }
-        if let busy = busyText {
-            ToolbarItem {
-                HStack {
-                    DottedRing(dots: 8, size: 12, spinning: true)
-                    Text(busy)
-                }
-                .padding(.horizontal, 10)
-                .glassEffect(.regular.interactive(), in: Capsule())
-                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
     }
@@ -351,38 +380,18 @@ extension MainView {
     /// Evidence: the ZStack's second child chains (outermost first, from the
     /// 0x1001cb49c mangling) transition → zIndex → id → environment → page,
     /// so the source order is environment, id, zIndex, transition.
-    /// The window's title. Driven-run AX evidence: stages 01–07 (fresh launch,
-    /// locked, welcome overlay up) the window is titled "History – Every
-    /// change File Florist made. Undo puts files back where they were." — so
-    /// (a) the sidebar's DEFAULT selection is .history, (b) the title follows
-    /// the sidebar, not the visible page (KeyPage was showing underneath).
-    /// Stage 08+ with the Downloads folder selected: the window is "Downloads"
-    /// (folder.lastPathComponent). The " – " composition is runtime-built (no
-    /// composed cstring exists; the History subtitle is the 69-char cstring at
-    /// 0x1006c7f40, referenced by HistoryView.body @0x100179b80; count 0x45
-    /// decoded from the 0xD000-literal form at 0x100179b8c).
-    private var pageTitle: String {
-        switch _model.selection {
-        // Evidence: the driven run's window titles — "Downloads" on a folder
-        // page, "History – Every change File Florist made. Undo puts files
-        // back where they were." on the history page (the subtitle literal is
-        // 0x1006c7f40; "History" rides along as the page's own small string),
-        // and the browser page is "All Files Browser" (0x1006cb490).
-        case .overview: return "Today"
-        case .browse: return "All Files Browser"
-        case .insights: return "Insights"
-        case .history: return "History – Every change File Florist made. Undo puts files back where they were."
-        case .fileMap: return "File Map"
-        case .cleanup: return "Clean Up"
-        case .folder(let url): return url.lastPathComponent
-        }
-    }
-
     private var detail: some View {
+        // ZStack(alignment: .center) — Alignment.center getter 0x1001cb614 is
+        // the default argument, so the source is the plain `ZStack { }`.
         ZStack {
             StudioCanvas()
             page
-                .environment(\.textSize, _model.textSize)
+                // _EnvironmentKeyWritingModifier<Bool> with .keyPath content
+                // (0x1001cbb44: the buffer 0x10060c310 whose getter thunk
+                // 0x1001e3e30 reads __Key_canvasDrawnBehind) — the one-
+                // argument `environment(_:)` form, which resets the key for
+                // the page subtree. Same modifier ends WhySheet (0x1001d523c).
+                .environment(\.canvasDrawnBehind)
                 .id(pageKey)
                 .zIndex(1)
                 // Evidence (body disasm 0x1001cbd30–0x1001cbe00): the page
@@ -394,8 +403,23 @@ extension MainView {
                     insertion: .modifier(active: PageArrival(shown: 0), identity: PageArrival(shown: 1)),
                     removal: .opacity.animation(.easeOut(duration: 0.24))))
         }
-        .animation(Studio.gentle, value: pageKey)
-        .onChange(of: pageKey, initial: true) { }
+        // _AnimationModifier<String>(Studio.pageIn) — 0x1001cb640 loads the
+        // static at 0x100775cd8 ("static Tidy.Studio.pageIn"), value: pageKey.
+        .animation(Studio.pageIn, value: pageKey)
+        // onChange(of: String, initial: false) — closure 0x1001ccd58 (the
+        // `() -> ()` form, 0x1001cb920 passes initial = 0): when the page
+        // key changes it re-reads _selection and, for .history (tag 4) or
+        // .fileMap (tag 5), calls Island.shared.markSeen() (0x1001cd004).
+        .onChange(of: pageKey) {
+            if _model.selection == .history || _model.selection == .fileMap {
+                Island.shared.markSeen()
+            }
+        }
+        // The page switch rides in the DETAIL's own toolbar: a single
+        // .principal ToolbarItem (closure #3 0x1001cd048 -> ToolbarItem<(), _
+        // _ConditionalContent<PageSwitch, PageSwitch>??>, content closure #1
+        // 0x1001cd17c). See principalSwitch for the exact control flow.
+        .toolbar { principalSwitch }
     }
 
     /// The current page (private computed view, mangled AC4page33_6164D24B…).
@@ -431,21 +455,17 @@ extension MainView {
         }
     }
 
-    /// The key the detail area swaps on. Evidence: the .id(String) on the
-    /// page; "key"/"search" from the small-string decode, the sidebar cases
-    /// spelled out (the original SidebarItem has payloads, so no rawValue).
+    /// The key the pages swap on (computed in-line at every use: 0x1001cb670,
+    /// 0x1001cb798 and 0x1001c97cc — `searching` first, then the small string
+    /// "search" 0x6573/0x7261/0x6863, else DefaultStringInterpolation +
+    /// _print_unlocked of the 9-byte SidebarItem: `\(_model.selection)` —
+    /// Swift's default enum description, e.g. "Tidy.SidebarItem.history").
+    /// There is no `locked` branch in the key: the KeyPage shares the page's
+    /// key. The same String feeds .id, .animation(value:), .onChange(of:) and
+    /// the \.pageKey environment value.
     private var pageKey: String {
-        if locked { return "key" }
         if searching { return "search" }
-        switch _model.selection {
-        case .folder(let url): return "folder-\(url.absoluteString)"
-        case .browse: return "browse"
-        case .insights: return "insights"
-        case .overview: return "overview"
-        case .history: return "history"
-        case .fileMap: return "fileMap"
-        case .cleanup: return "cleanup"
-        }
+        return "\(_model.selection)"
     }
 
     /// Whether the florist still needs a licence (Access.unlicensed == case 1
@@ -463,16 +483,6 @@ extension MainView {
         return _model.importing != nil ? ImportOffer(volume: volume, files: []) : nil
     }
 
-    /// What the glass pill in the toolbar says while work happens.
-    private var busyText: String? {
-        if let folder = _model.lookingInside {
-            return "Looking inside “\(folder.lastPathComponent)”"
-        }
-        if _model.importing != nil {
-            return "Sorting what was imported…"
-        }
-        return nil
-    }
 }
 
 // MARK: - the shop front's own sheets and switches (private to this file)
@@ -548,10 +558,15 @@ struct WhySheet: View {
         }
         .padding(24)
         .studioCard(radius: 16, highlighted: false)
+        // WhySheet.body's outermost modifier (0x1001d523c: the \.canvasDrawnBehind
+        // key path buffer, one-argument environment(_:) form) — same key the
+        // page chain resets (MainView.detail).
+        .environment(\.canvasDrawnBehind)
     }
 }
 
-/// The two-page switch the toolbar shows while searching.
+/// The two-page switch the detail toolbar shows (Needs You | Insights on the
+/// Today and Insights pages, By Day | Every File on History and File Map).
 /// Evidence: Tidy.(PageSwitch in _6164D24B…) — fields _model:
 /// Environment<AppModel>, first/second: (title: LocalizedStringKey,
 /// item: SidebarItem). body closure #3 = TupleView<(tag.0, tag.0)> —
@@ -566,7 +581,7 @@ struct PageSwitch: View {
     let second: (title: LocalizedStringKey, item: SidebarItem)
 
     var body: some View {
-        Picker("", selection: Binding(
+        Picker("View", selection: Binding(
             get: { _model.selection == second.item ? 1 : 0 },
             set: { _model.selection = $0 == 1 ? second.item : first.item }
         )) {

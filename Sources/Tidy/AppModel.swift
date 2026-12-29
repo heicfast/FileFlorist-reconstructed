@@ -857,34 +857,73 @@ extension AppModel {
     }
     func resumeTour() { if tour == nil { tour = .start } }
     func endTour() { tour = nil }
-    /// Moves the lesson along its stops. Evidence (moveTour 0x10030a040):
-    /// the next index comes from TourStop.allCases; `next < 0 ||
-    /// next >= tourStops.count` calls endTour() (0x10030a8c8 branch) — the
-    /// tour ENDS at the edges, it does not clamp. Landing on a stop also
-    /// walks the sidebar to that stop's page (the SidebarItem comparisons
-    /// 0x10030a684-0x10030a7d8: .folder/.today/.history/.insights/.fileMap/
-    /// .cleanup by stop kind) and makes sure the practice folder is present
-    /// (PracticeFiles.folder + the scan at 0x10030a93c-0x10030a738).
-    /// The stop index is ALSO persisted to the "tourAt" defaults key (the
-    /// setInteger:forKey: at 0x10030afe4 with the small-string "tourAt"
-    /// at 0x10030afc0), so the lesson resumes where it left off.
+    /// Moves the lesson along its stops. Evidence (moveTour 0x10030a040,
+    /// session 35 re-decode):
+    ///   • the next index comes from the stop's own raw value + step
+    ///     (0x10030a424 `adds` — overflow is a trap, a negative index calls
+    ///     endTour() at 0x10030a8c4-8c8); `next >= tourStops.count` ends
+    ///     the lesson too (0x10030a488-48c) — it does not clamp.
+    ///   • the stop's raw value then steers the stage (0x10030a494-4a8:
+    ///     `sub w8, w27, #1; cmp w8, #3; b.hi`): pond/card/sort/undo walk the
+    ///     sidebar to the practice folder's page; insights selects .insights
+    ///     (storeEnumTagSinglePayload whichCase 2, 0x10030ac70); finish does
+    ///     the same walk (0x10030ad04-0x10030af28, whichCase 0 = .folder);
+    ///     every other stop (undo, search, autoSort, intelligence, finder,
+    ///     start) leaves the page alone — the old `case .search:
+    ///     selection = .browse` was a misread (the driven original shows
+    ///     "File Florist Practice" through stops 6 and 7, g28 stages 17/18).
+    ///   • no receive(): the practice folder is appended by startDemo, not
+    ///     here (moveTour calls only selection.setter, PracticeFiles.folder
+    ///     and endTour — its whole `bl` list).
+    ///   • the walk (0x10030a4b4-0x10030ac4c): a `.folder(url)` selection
+    ///     whose url is no longer among `folders` goes to `folders.first`
+    ///     (0x10030a8d0-0x10030aa44); otherwise the common block —
+    ///     `folders.contains(PracticeFiles.folder(for: profile))` picks the
+    ///     practice page (0x10030ae90-0x10030af28), else `folders.first`
+    ///     (0x10030ade4-0x10030ae8c), else nothing (an empty list,
+    ///     0x10030aae0 stores the nil Optional).
+    ///   • then lookingInside = nil (0x10030af40), the stop's RAW VALUE goes
+    ///     to the "tourAt" default (setInteger:forKey: on profile.defaults at
+    ///     0x10030afe4 — not the index), and the stop itself is assigned
+    ///     inside withAnimation(Studio.settle) (closure #2 0x10030b048 →
+    ///     tour.setter) — the card animates onto the stage AFTER the page
+    ///     has been walked.
     func moveTour(by step: Int) {
         guard let current = tour, let idx = tourStops.firstIndex(of: current) else { return }
         let next = idx + step
         guard next >= 0, next < tourStops.count else { endTour(); return }
-        tour = tourStops[next]
-        // The persisted stop: "tourAt" carries the raw index.
-        UserDefaults.standard.set(next, forKey: "tourAt")
-        // The lesson's stage: the stop's own page (the __derived_enum_equals
-        // switch over the SidebarItem the stop maps to, values 0-6).
-        let folder = PracticeFiles.folder(for: profile)
-        if !folders.contains(folder), tourStops[next] != .start {
-            receive([folder])
+        let stop = tourStops[next]
+        switch stop {
+        case .pond, .card, .sort, .undo:
+            stagePractice()
+        case .insights:
+            selection = .insights
+        case .finish:
+            showPracticePage()
+        default:
+            break
         }
-        switch tourStops[next] {
-        case .insights: selection = .insights
-        case .search: selection = .browse
-        default: break
+        lookingInside = nil
+        profile.defaults.set(stop.rawValue, forKey: "tourAt")
+        withAnimation(Studio.settle) { tour = stop }
+    }
+    /// A `.folder(url)` selection whose folder is gone falls back to the first
+    /// folder; anything else walks to the practice page.
+    private func stagePractice() {
+        if case .folder(let url) = selection, !folders.contains(url) {
+            if let first = folders.first { selection = .folder(first) }
+            return
+        }
+        showPracticePage()
+    }
+    /// The lesson's stage: the practice folder's page when it is one of the
+    /// folders, else the first folder's, else nothing.
+    private func showPracticePage() {
+        let practice = PracticeFiles.folder(for: profile)
+        if folders.contains(practice) {
+            selection = .folder(practice)
+        } else if let first = folders.first {
+            selection = .folder(first)
         }
     }
     func advanceTour(by step: Int = 1) { moveTour(by: step) }
