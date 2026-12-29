@@ -397,28 +397,33 @@ struct TourCard: View {
                 .foregroundStyle(Color(Studio.ink))
             }
         }
-        // The title: SERIF — Font.custom("HiraMinProN-W6", size: 18) with
-        // 22 on the finish card. Evidence (TourCard body 0x10030c3f0-42c):
-        // cmp w23, #0xa (finish); ccmp w23, #0; fmov d0, #18.0; d1, #22.0;
-        // fcsel d0, d1, d0, eq — then the font name small-string pair
-        // x0/x1 = 0x506e_694d_6172_6948 + 0xee00_3657_2d4e_6f72 =
-        // "HiraMinProN-W6" (count 0xEE→14). VLM (stage-13 zoom): the title
-        // is a classic bookish serif, ~2x the body height, dark, left.
-        // The title is a bare Text (body mangle: element 2 is `SwiftUI.Text`
-        // — only Text-returning modifiers): Font.custom("HiraMinProN-W6",
-        // fixedSize: finish ? 22 : 18) (0x10030c3fc-0x10030c428) and
-        // foregroundStyle (0x10030c4ac). No frame/fixedSize/lineSpacing and
-        // no textScale (session 31 re-read of 0x10030c090-0x10030c690).
+        // The title: SERIF — Font.custom("HiraMinProN-W6", size:) with
+        // 22 on the start (0) AND finish (10) cards, 18 on the rest.
+        // Evidence (TourCard body 0x10030c3f0-404): cmp w23, #0xa;
+        // ccmp w23, #0, #4, ne; fmov d0, #18.0; d1, #22.0;
+        // fcsel d0, d1, d0, eq — eq holds for 10 (finish) and for 0
+        // (start) via the ccmp; no textScale multiply on this one.
+        // Then the font name small-string pair x0/x1 =
+        // 0x506e_694d_6172_6948 + 0xee00_3657_2d4e_6f72 =
+        // "HiraMinProN-W6" (count 0xEE→14). VLM (stage-13 zoom): the
+        // title is a classic bookish serif, ~2x the body height, dark,
+        // left. The title is a bare Text (body mangle: element 2 is
+        // `SwiftUI.Text` — only Text-returning modifiers):
+        // Font.custom("HiraMinProN-W6", fixedSize: start||finish ? 22
+        // : 18) (0x10030c3fc-0x10030c428) and foregroundStyle
+        // (0x10030c4ac). No frame/fixedSize/lineSpacing.
         Text(stop.title)
-            .font(.custom("HiraMinProN-W6", fixedSize: stop == .finish ? 22.0 : 18.0))
+            .font(.custom("HiraMinProN-W6", fixedSize: (stop == .start || stop == .finish) ? 22.0 : 18.0))
             .foregroundStyle(Color(Studio.ink))
         // One Text whose copy is chosen first (0x10030c568: cmp w20,#1 picks
         // the "It's on, as you chose…" literal at 0x1006ce1b0 when auto-sort
         // is already on, else TourStop.text), then String.localized
-        // (0x10030c5bc), Font.system(size: 13) (0x10030c64c) and
+        // (0x10030c5bc), Font.system(size: 13 × textScale, weight: nil)
+        // (0x10030c5fc-64c: ldr d0,[0x10076b828]; fmov d1,#13; fmul;
+        // mov x0,#0 for the weight) and
         // .fixedSize(horizontal: false, vertical: true).
         Text(copy.localized)
-            .font(.system(size: 13))
+            .font(.system(size: 13 * Studio.textScale))
             .foregroundStyle(Color(Studio.muted))
             .fixedSize(horizontal: false, vertical: true)
         // Stop-specific extras (switch on the stop tag at 0x10030c72c; the
@@ -426,21 +431,24 @@ struct TourCard: View {
         // closure receives stop | done<<8 in x0):
         //   .intelligence (8) + !done + aiStatus == 3 (.preparing):
         //     "It’s on, and its model is downloading…" (0x1006ce0d0),
-        //     Font.system(size: 12.5, weight: .medium) (0x10030cb00-8).
+        //     Font.system(size: 12.5 × textScale, weight: .medium)
+        //     (0x10030cafc: ldr d0,[0x10076b828]; fmov d1,#12.5; fmul;
+        //     bl Font.Weight.medium.getter at 0x10030cb08).
         //   .finish (10) + access == .unlicensed (cbz w19 skips licensed,
         //     0x10030c780): "Ready for your own folders? …" (0x1006ce130),
-        //     Font.system(size: 13, weight: .medium) (0x10030c7f0-8).
+        //     Font.system(size: 13 × textScale, weight: .medium)
+        //     (0x10030c7ec-7f8).
         //   .finder (9) + !done: FinderSteps().padding(.top, 2)
         //     (Edge.Set.top + EdgeInsets._all(2) at 0x10030c98c-8).
         if stop == .intelligence, !done, _model.aiStatus == .preparing {
             Text("It\u{2019}s on, and its model is downloading. This step ticks itself once it\u{2019}s ready.")
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.system(size: 12.5 * Studio.textScale, weight: .medium))
                 .foregroundStyle(Color(Studio.muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
         if stop == .finish, _model.access == .unlicensed {
             Text("Ready for your own folders? Choose Unlock at the foot of the sidebar and paste the licence key from your receipt email.")
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13 * Studio.textScale, weight: .medium))
                 .foregroundStyle(Color(Studio.muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -457,6 +465,10 @@ struct TourCard: View {
             // checkmark.circle.fill (cstring 0x6c8320) once the step's own
             // condition comes true — the checkmark.contentTransition witness
             // in the body mangle.
+            // The task-line closure (0x10030e164): its Text font is
+            // Font.system(size: 12.5 × textScale, weight: .semibold) —
+            // ldr d0,[0x10076b828]; fmov d1,#12.5; fmul at 0x10030e49c-4a4
+            // followed by bl Font.Weight.semibold.getter (0x1005f84c8).
             HStack(spacing: 8) {
                 // Evidence (stage-13 AX dump): the ring renders as an
                 // AXImage — an SF-symbol Image, not a drawn Circle shape;
@@ -472,7 +484,7 @@ struct TourCard: View {
                         .contentTransition(.symbolEffect(.replace))
                 }
                 Text(task)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.system(size: 12.5 * Studio.textScale, weight: .semibold))
                     .foregroundStyle(done ? Studio.muted : Studio.accent)
             }
             .padding(.top, 2)
