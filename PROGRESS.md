@@ -1187,3 +1187,17 @@ bodies undecoded (OPEN). FSEvents shims put on the SDK callback shape and the
 NSWorkspace.volumeURLUserInfoKey stub declaration removed. Local gates:
 TidyCore 0 errors / 0 DI, Tidy 0 errors / 0 DI. macOS confirmation pending on
 this head.
+Session 35 (continued, 15-16): macOS CI green on 79123d8 (52505776825, parallel
+dispatch) and cfcbe89 (52510813498) — all 29 steps. EventCover.icon(from:side:)
+decoded in full (0x1003e0d18; interpolationQuality = .high, the SDK's raw 3;
+per-petal colour; ring (unit·cos)·0.9); Capture.video decoded (0x1003e7b1c,
+resumes 1-13: .creationDate → .dateValue for taken; .commonMetadata → the
+commonIdentifierLocation item → .stringValue → matches(of: /[+-]\d+(?:\.\d+)?/)
+→ numbers[0]/[1] when count > 1); KnownDocuments.sum(in:) decoded
+(0x1004a1db8; three keyword groups × lines, two NSRegularExpressions, "₹" +
+trimmed group). Finding: every regex string in the original is a bare `/…/`
+literal (ten in __cstring, none `#/…/#`), which Swift 5 mode only accepts with
+-enable-bare-slash-regex — TidyCore now passes it (root package) and
+CommandReader/KeyDetails literals are spelled bare as in the binary.
+Gates: TidyCore 0 errors / 0 DI; Tidy 0 errors / 0 DI / 9 warnings. CI on
+c9235a7 pending at the time of writing.

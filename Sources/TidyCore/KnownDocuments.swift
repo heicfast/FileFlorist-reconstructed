@@ -71,12 +71,55 @@ public enum KnownDocuments {
         text.contains("paid") || text.contains("payment received")
     }
 
-    /// The first money amount in the text, as written.
+    /// The money amount a document names, as written: the first amount on a
+    /// line that carries one of the words, with "₹" put in front. Evidence:
+    /// function signature specialization <Arg[1] = Dead> of sum(in:) 0x1004a1db8.
+    /// - `text.split(separator: "\n").map { String($0) }` — the merged split
+    ///   specialization 0x1004983c0 (maxSplits Int.max, omittingEmptySubsequences
+    ///   true, the separator closure), then `String._fromSubstring` per element
+    ///   (0x1004a1e8c) into a fresh [String].
+    /// - three nested loops: over the outlined `[[String]]` at 0x100738518
+    ///   (`cmp x23, #3` 0x1004a2354), over each group's words (x9), over the
+    ///   lines (x28); `line.lowercased().contains(keyword)` (0x1004a2014 /
+    ///   0x1004a2048 — the line is the receiver, the word the argument); a line
+    ///   that fails goes on to the next line (0x1004a2058).
+    /// - `try? NSRegularExpression(pattern:…, options: [])` twice per hit line
+    ///   (initWithPattern:options:error: 0x1004a2098 / 0x1004a222c, the nil
+    ///   path converts and releases the NSError); `firstMatch(in: line, options:
+    ///   [], range: NSRange(line.startIndex..., in: line))` (`_NSRange.init(_:in:)`
+    ///   0x1004a213c, options 0) and `Range(match.range(at: match.numberOfRanges
+    ///   > 1 ? 1 : 0), in: line)` — `cset w2, gt` feeds the index in x2 of
+    ///   `rangeAtIndex:` (0x1004a217c/0x1004a2310); a nil range falls through to
+    ///   the second pattern (0x1004a21a0) and a non-hit line to the next line.
+    /// - the hit: `String(line[range]).trimmingCharacters(in: .whitespaces)`
+    ///   (subscript 0x1004a2394, `CharacterSet.whitespaces` 0x1004a23bc) and
+    ///   `String.append` of it onto the small string "₹" (0x1004a24a4-0x1004a24bc),
+    ///   returned at 0x1004a24f4; nothing hit → nil (0x1004a251c).
     static func sum(in text: String) -> String? {
-        let money = #/(?:₹|€|£|\$|Rs\.?|INR|USD|EUR)\s?\d[\d,]*\.?\d*/#
-        let matches = text.matches(of: money)
-        guard let first = matches.first else { return nil }
-        return String(first.0)
+        let lines = text.split(separator: "\n").map { String($0) }
+        let groups = [
+            ["paid via", "paid with", "paid using", "amount paid", "total paid"],
+            ["net payable", "amount payable", "total payable", "total amount due", "amount due", "bill amount", "payable"],
+            ["grand total", "total fare", "total amount", "order total", "amount", "total"]
+        ]
+        for group in groups {
+            for keyword in group {
+                for line in lines {
+                    guard line.lowercased().contains(keyword) else { continue }
+                    let rupee = try? NSRegularExpression(pattern: #"(?i)(?:₹|\bRs\.?|\bINR)\s?(\d[\d,]*(?:\.\d{1,2})?)"#)
+                    if let match = rupee?.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
+                       let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: line) {
+                        return "₹" + String(line[range]).trimmingCharacters(in: .whitespaces)
+                    }
+                    let labelled = try? NSRegularExpression(pattern: #"(?i)(?:amount|payable|due|paid|total|fare)\s*:?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?)\s*$"#)
+                    if let match = labelled?.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
+                       let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: line) {
+                        return "₹" + String(line[range]).trimmingCharacters(in: .whitespaces)
+                    }
+                }
+            }
+        }
+        return nil
     }
 
     /// The company in the text, from a "from X" or "X pvt ltd" line.

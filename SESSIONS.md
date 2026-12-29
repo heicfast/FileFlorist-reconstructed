@@ -5058,3 +5058,41 @@ and its stored pattern (0x6d2440) is `\s*(?:[₹$€£]|\bRs\.?|\bINR)\s?\d[\d,]
 Stubs: `AVAsyncProperty<AVAsset, AVMetadataItem?>.creationDate`, `.commonMetadata`,
 `AVMetadataIdentifier` (struct, `.commonIdentifierLocation`), `AVMetadataItem.metadataItems(from:filteredByIdentifier:)`.
 Gates: TidyCore 0 errors / 0 DI.
+
+### Session 35 (continued, 17) — KnownDocuments.sum(in:) decoded
+
+The invented Swift-Regex `sum` replaced. `sum(in:)` (function signature
+specialization <Arg[1] = Dead> 0x1004a1db8, 1928 bytes):
+- `lines = text.split(separator: "\n").map { String($0) }` (merged split
+  specialization 0x1004983c0: maxSplits Int.max, omittingEmptySubsequences
+  true; `String._fromSubstring` per element 0x1004a1e8c).
+- three nested loops — `for group in groups` over the outlined `[[String]]`
+  at 0x100738518 (`cmp x23, #3` 0x1004a2354; the groups are 32-byte-header
+  array literals: #0 0x100738398 "paid via", "paid with", "paid using",
+  "amount paid", "total paid"; #1 0x100738408 "net payable", "amount
+  payable", "total payable", "total amount due" (the 16-byte large string at
+  0x1006d2dd0), "amount due", "bill amount", "payable"; #2 0x100738498 "grand
+  total", "total fare", "total amount", "order total", "amount", "total"),
+  `for keyword in group` (x9), `for line in lines` (x28); the hit test is
+  `line.lowercased().contains(keyword)` — `lowercased()` on the line
+  (0x1004a2014), `contains` with the line as self (x20) and the word as the
+  argument (x0, 0x1004a2048).
+- per hit line, two `try? NSRegularExpression(pattern:options:[])`
+  (initWithPattern:options:error: 0x1004a2098 / 0x1004a222c; the nil path
+  converts and releases the NSError 0x1004a1fc0) and
+  `firstMatch(in: line, options: [], range: NSRange(line.startIndex..., in: line))`
+  (`_NSRange.init(_:in:)` 0x1004a213c — a one-word PartialRangeFrom), with
+  `Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: line)`: the
+  `cset w2, gt` after `numberOfRanges` is the *index argument* of
+  `rangeAtIndex:` (x2), so the index is the comparison itself, not a guard.
+  Patterns: `(?i)(?:₹|\bRs\.?|\bINR)\s?(\d[\d,]*(?:\.\d{1,2})?)` (0x1006d2df0,
+  non-ASCII flags 0x10, count 52 bytes) then
+  `(?i)(?:amount|payable|due|paid|total|fare)\s*:?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?)\s*$`
+  (0x1006d2e30, 90). A nil range from the first falls to the second
+  (0x1004a21a0); a non-hit line goes on.
+- the hit: `String(line[range]).trimmingCharacters(in: .whitespaces)`
+  (0x1004a2394/0x1004a2420, CharacterSet.whitespaces 0x1004a23bc) appended
+  onto the small string "₹" (0x00B982E2 / 0xA300000000000000 — E2 82 B9,
+  non-ASCII small string, count 3; `String.append` 0x1004a24bc) and returned
+  (0x1004a24f4); no hit → nil (0x1004a251c).
+Gate: TidyCore 0 errors / 0 DI.
