@@ -5131,3 +5131,32 @@ keypath accesses into settings, `FileManager.default.fileExists` 0x10001e95c,
 `Dictionary(grouping: [SortedFile], by: \.String)` 0x10001e948, `Tidier`
 0x10001fc14, a Task with a priority and a weak capture 0x10001fd00-0x10001fd24.
 The current body is a partial decode.
+
+### Session 35 (continued, 19) — HistoryView.swift is substantially invented (strings evidence)
+
+A literal audit of Sources/Tidy/HistoryView.swift against the original
+`__cstring`: 34 of its 53 string literals do not occur anywhere in the
+original bundle (binary or resources) — "Tax Pack", "Tax Pack \(period.title)",
+"Receipts for \(period.title)…", "\(batch.entries.count) files", "Undone",
+the whole `heading` table ("Bills that came due" … "Where the space went."),
+"HiraginoSans-W5/W6", SF symbols "archivebox" and "arrow.right", and the
+"History – " prefix (the binary's string is "Every change File Florist made.
+Undo puts files back where they were." without it). The `head` warning is
+this: `head` (and the `heading` static) are inventions with no counterpart.
+What the binary's History functions do reference (adrp/add strings in
+Tidy.HistoryView.body.getter 0x100179780, closure #1 0x100179cbc …
+HistoryView.exportReceipts 0x10017d24c and their children through
+0x10017dd00): "When File Florist renames or moves a file, it shows up here,
+with a way to undo it.", "Every change File Florist made. Undo puts files back
+where they were.", "Undo puts files back where they were, with their old
+names.", "Forget past changes. Files stay where they are.", "Every invoice
+and receipt File Florist has filed, with its date and total…", "A year's
+invoices, receipts, statements and tax papers in one zip, with a spread…",
+"Once File Florist has filed invoices or receipts, you can bundle a year's
+for you…" (all help texts), "…le map.csv", and — elsewhere in the binary —
+"Export Receipts…" (0x1006c8180, U+2026), "File Florist couldn’t make the tax
+pack: " (0x1006c8290). The closures keep the real structure
+(_ConditionalContent, TupleView<(SeasonVignette, MixedTitle, Text)>,
+ForEach<[TaxPack.Period]>, ForEach<[Batch]>, exportReceipts(), makeTaxPack()),
+so the frame is right and the labels are not. A full decode of the body and
+closures is the open item; it must replace the invented strings wholesale.
