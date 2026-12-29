@@ -56,6 +56,9 @@ final class Updates {
     init() {
         controller = SPUStandardUpdaterController(
             startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        // shared's one-time initialisation stores nil (xzr) at 0x10031ce70 —
+        // and CI 52495037892: a `let` with no default must be assigned here.
+        rehearsal = nil
     }
 
     /// The Sparkle updater itself.

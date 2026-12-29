@@ -223,6 +223,9 @@ extension DispatchSource {
 }
 // CoreServices FSEvents (macOS-only C API; FolderWatcher.watch(_:changes:) and
 // stop()). Types as the SDK declares them: FSEventStreamRef = OpaquePointer.
+typealias CFArray = NSArray  // Darwin CFArray toll-free bridged
+typealias CFIndex = Int  // Darwin CFIndex (Linux corelibs has no CoreFoundation typealias)
+typealias CFTimeInterval = Double
 typealias FSEventStreamEventId = UInt64
 typealias FSEventStreamCreateFlags = UInt32
 let kFSEventStreamEventIdSinceNow: FSEventStreamEventId = 0xFFFF_FFFF_FFFF_FFFF
@@ -374,6 +377,9 @@ extension DispatchSource {
 }
 // CoreServices FSEvents (macOS-only C API; FolderWatcher.watch(_:changes:) and
 // stop()). Types as the SDK declares them: FSEventStreamRef = OpaquePointer.
+typealias CFArray = NSArray  // Darwin CFArray toll-free bridged
+typealias CFIndex = Int  // Darwin CFIndex (Linux corelibs has no CoreFoundation typealias)
+typealias CFTimeInterval = Double
 typealias FSEventStreamEventId = UInt64
 typealias FSEventStreamCreateFlags = UInt32
 let kFSEventStreamEventIdSinceNow: FSEventStreamEventId = 0xFFFF_FFFF_FFFF_FFFF

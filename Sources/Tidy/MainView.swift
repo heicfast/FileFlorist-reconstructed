@@ -225,17 +225,16 @@ struct MainView: View {
         }
     }
 
-    /// The lesson, over the main window once it's welcomed. Evidence:
-    /// MainView's overlay tree (session 11 decode of the body mangle) has
-    /// the TourOverlay branch alongside the welcome/viewer branches; the
-    /// AX tree at the main window shows the lesson card OVER the split
-    /// view (stage-08 elements dump).
-    @ViewBuilder private var tourOverlay: some View {
-        if _model.welcomed, _model.tour != nil {
-            TourOverlay()
-                .transition(.opacity)
-                .zIndex(15)
-        }
+    /// The lesson, over the main window — plain: the getter builds
+    /// `TourOverlay()` unconditionally inside this overlay (metadata
+    /// 0x1001ca8dc, its @Environment(AppModel.self) 0x1001ca930; no
+    /// `welcomed`/`tour` read, no transition and no zIndex constant in
+    /// 0x1001ca868–0x1001cac48). The gate and the transitions live in
+    /// TourOverlay.body (`if let stop = model.tour`), which is why the
+    /// overlay body inlined into the getter leaves no closure symbol.
+    /// Lexically between the command-bar overlay (#17) and the task (#19).
+    private var tourOverlay: some View {
+        TourOverlay()
     }
 
     /// Evidence (closure fU19_ @ 0x1001cfb30): the viewer overlay is gated
