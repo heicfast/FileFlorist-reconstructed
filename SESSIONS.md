@@ -2737,3 +2737,122 @@ collection — our stand-in counts plain top-level files), the per-site
 StudioCard paddings still provisional.
 
 Local: Tidy 0 errors. Pushed through 0fe1a23.
+## Session 34 (Z.ai, 2026-12-29) — the 1.0.0 ground truth recovered; MixedTitle/InkReveal, textScale, CapsLabel, point(), licence card, Pill, Bloom all re-decoded
+
+**The measurement baseline was contaminated (independently of session 33).**
+Run 52371315601's "original" stills are v1.1.0 from stage 05 onward: the
+driver's `dismiss_panels` pressed Sparkle's "Install Update", the Return at
+stage 04 landed on "Install and Relaunch", and Sparkle installed the real
+1.1.0 feed over the patched copy and relaunched. Evidence: the session video
+— t=3s shows the 1.0.0 welcome (4 feature rows, "It tells you softly",
+sidebar toggle + gear in the title bar), t=14-16s "Updating File Florist /
+Ready to Install" over the same, t=18-19s black (quit + relaunch), t=20s+ a
+3-row card, no toolbar icons, window at x=0 (1.1.0). The fake Dodo log also
+held a single `license_key: ''` POST — the key was never typed (the old
+AppleScript search only probed top-level UI elements) and the accept-anything
+fake unlocked the REBUILT on a bare Return. Consequences for prior notes:
+every "original" pixel reading taken from stage 05+ of that run (the welcome
+pages' geometry, the 70px title offset, the folder page's scroll height, the
+"no toolbar during welcome" reading) describes 1.1.0 and must be re-verified
+against a 1.0.0 run; the toolbar icons ARE present in 1.0.0 (t=3s). Only
+the t=3s frame is a clean 1.0.0 reference in that run. Session 33's harness
+commit d85f463 (auto-checks off in the sim copies, fake store rejects empty
+keys, deep key search, full axtool log) covers the harness side; the app-side
+gaps below were read from the t=3s frame against the rebuilt's stage 05.
+
+**Tooling.** `scripts/ffdis2.py <addr> [len]` (self-contained Mach-O load +
+symbol table + capstone; resolves bl targets to demangled names via the
+line-parallel ffmain_symbols/ffmain_demangled pair, annotates adrp+add
+cstring loads and double immediates) and `scripts/ffsym.py <regex>` (symbol
+lookup over demangled names). Linux gate: Swift 6.2 at
+/tmp/toolchain-pkg/swift-6.2-RELEASE-ubuntu22.04 (+ libncurses6 unpacked
+locally), `typecheck.sh` now builds stubs in 5 passes (the AppKit →
+QuickLook → PDFKit/Quartz chain needed more than 3). Tidy 0 errors.
+
+**MixedTitle.body (0x1002d7c1c) — full chain.** Accent run font is
+`size * 1.04` (`fmul d0, d8, d0` with 1.04 @0x1002d7ef8-0c). The concatenated
+Text then carries `.tracking(-0.3)` (Text.tracking via stub 0x1005f86c0,
+-0.3 @0x1002d8230), `.lineLimit(1)` (Int? some(1) @0x1002d82b4),
+`.minimumScaleFactor(0.6)` (@0x1002d82c0) and `.modifier(InkReveal())`
+(@0x1002d82e4-308); type chain ModifiedContent<ModifiedContent<ModifiedContent<
+Text, _EnvironmentKeyWritingModifier<Int?>>, _EnvironmentKeyWritingModifier<
+CGFloat>>, Tidy.InkReveal> (witness 0x1002e10a4). On the 1024 runner the hello
+title measures 228px = 0.6 × its 40pt width — it sits at the minimum scale.
+Per-site sizes (each closure's double literals): WelcomeView hello 40
+(0x100347980), folders 32 (0x10034acf4), howToSort 32 (0x10034cf18);
+PermissionsPage 32 (0x1002201f0); DashHeader 36 (0x1000e543c); FileMapView 34
+(0x1000fdd1c); WhySheet 24 (0x1001d639c); HistoryView empty 26 (0x10017a400)
+/ header 34 (0x10017ba34); KeyPage 34 (0x100245c34); SplitSheet 40
+(0x10025d25c); RenameWindow 22 (0x1002b066c); ImportSheet 24 (0x1000c00e4);
+CleanupView 34 (0x1000c6a8c); ReviewSheet's size is not a literal. Ours were
+30/30/30/30/26/30/15/22/22/28.
+
+**InkReveal (Washi.swift:16 in the original) is a ViewModifier.** fieldmd
+`__reach: LazyState<Double>`, `_reduceMotion`, `_animationsOff`. reach starts
+at -0.2 (0xbfc999999999999a @0x100340ac0); body = `content.mask(alignment:
+.center) { LinearGradient(gradient: Gradient(stops: [.init(color: .black,
+location: reach), .init(color: .clear, location: still ? 1.2 : reach +
+0.18)]), startPoint: .leading, endPoint: .trailing) }.onAppear { reach = -0.2;
+withAnimation(.easeOut(duration: 0.75)) { reach = 1 } }`, still = reduceMotion
+|| animationsOff (+0.18 @0x100340e24, 1.2 @0x100340de4, 0.75 @0x100340f90,
+the inner 1.0 @0x100341064). Every MixedTitle inks in left-to-right over
+0.75 s.
+
+**Studio.textScale is a setting, not a constant.** It is the global at
+0x10076b828, read at 274 sites, written by AppModel.init() (0x100013e2c) and
+AppModel._textSize.didSet (0x100007b54) from the three-double table at
+0x1006034f8 = [0.92, 1.0, 1.12] indexed by TextSize's raw value (fieldmd:
+small / standard / large — a plain enum). Stored as a one-character string
+under "textSize" (string(forKey:) @0x100013dbc, setObject:forKey:
+@0x100007afc); unset or out-of-range → .standard. Picker titles are the
+neighbouring Localizable keys (de.lproj 146-148: Small / Default / Large, under
+"Text size" / "Everything but the headlines, for long reading."). Rebuilt as
+`nonisolated(unsafe) static var` fed by the didSet + init. Also from init():
+the model's only Double, _soundVolume, defaults to 0.7 (0x3fe6666666666666
+@0x100013d88; ours said 0.6). AppModel's `animationsOff` property read
+\.accessibilityReduceMotion twice — now \.animationsOff.
+
+**CapsLabel** carries `Text.tracking(1.6)` after the font (0x1002d858c) —
+the letter-spacing that spreads "WELCOME TO FILE FLORIST" to 175px (ours 140).
+
+**point(_:_:_:small:)** (card closure 0x100347a38, text closure 0x10034fc80):
+icon `.system(size: 17, weight: .medium)` framed `width: 20, alignment:
+.center`; title HiraginoSans-W6 at `(small ? 13 : 14.5) * textScale`; detail
+`.system(size: small ? 12 : 13)`; HStack(alignment: .top, spacing: 14), inner
+VStack spacing 3. Ours had 16 / 14 / 12.5.
+
+**Licence card** (hello closure 0x1003474a8-568): `VStack(alignment:
+.leading)` with the DEFAULT spacing, `.padding(EdgeInsets(all: 18))`
+(0x1003474e0 — session 32's "16" is the card radius at 0x1003475cc),
+`.studioCard(radius: 16)`, and `.frame(maxWidth: .infinity, alignment:
+.leading)` LAST. Footnote (closure #3 0x10034972c): `.font(.system(size: 12
+* textScale))`, no fixedSize, and a space before "(all sales are final…".
+**LicenceField's TextField** chain is onSubmit(of: .text) → font →
+textFieldStyle(RoundedBorderTextFieldStyle()) → disabled, font `system(size:
+12 * textScale, design: .monospaced)`. **Pill** (0x1002d8bd0): font
+HiraginoSans-W6 at `(large ? 14.5 : 13) * textScale`, `.padding(.horizontal,
+large ? 22 : 16)`, `.frame(height: large ? 40 : 32)` — the still measures
+"See It Work First" at 174×33px (ours rendered 155×29 at 12pt / 12 / 7).
+
+**Bloom** (0x1001ec098): tip = size < 40 ? 0.98 : 0.95, base = size < 40 ?
+0.98 : 0.92 (0x3fed70a3d70a3d71), dark 1.0/1.0 — the old 0.58 base rendered
+pale tan (207,172,120) where the still samples (195,146,82); radii are
+size × 0.1 / size × 0.9. Stamens: gated on size >= 40 only, filled with
+`Studio.ink.opacity(0.8)` (one-time initializer "ink" at 0x1002d4384 — the
+still's dots are dark (76,67,56), ours were petalBase), scale open ? 1 : 0.4,
+opacity open ? 1 : 0.4, bloom.delay(0.25). Petals: closed rotation -π/5
+(0xbfe41b2f769cf0e0), `bloom.delay(Double(index) * 0.05)`. Geometry was
+already right (gold-only bounds 101×100 vs 100×98; the 111px height was the
+shadow).
+
+**Open after this session.** (1) CI on 52444824140 (d5fabff + this) will give
+the first clean 1.0.0-vs-rebuilt comparison of the welcome page — re-measure
+the footer/column offsets (original footer y=666 vs ours 637 before these
+fixes) and the feature-card height (237 vs 220) against it. (2) ReviewSheet's
+MixedTitle size. (3) The Sparkle framework in the rebuilt bundle is flat (no
+Versions/ symlinks, XPC services?) — the rebuilt shows "Update Error" when an
+update is installed; check Bundled/Sparkle.xcframework against the original's
+Sparkle.framework. (4) `___swift_instantiateConcreteTypeFromMangledNameV2`
+cname buffers at 0x10076b…/0x10076e… read as zeros from BOTH the analysis
+bundle and the DMG-extracted binary (md5-identical) — unresolved; the type
+chains were read from the symbol table instead.
