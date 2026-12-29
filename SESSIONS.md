@@ -5160,3 +5160,27 @@ pack: " (0x1006c8290). The closures keep the real structure
 ForEach<[TaxPack.Period]>, ForEach<[Batch]>, exportReceipts(), makeTaxPack()),
 so the frame is right and the labels are not. A full decode of the body and
 closures is the open item; it must replace the invented strings wholesale.
+
+### Session 35 (continued, 20) — string-literal audit of every source file
+
+`scripts/lit_audit.py` (run with FF_REPO set) checks every string literal
+outside comments in Sources/*/*.swift against the original Mach-O's bytes
+(interpolations by their literal segments of 4+ chars; literals under 4
+chars skipped). The full table is `analysis/LIT_AUDIT.txt`: per file
+`missing/total`, then the missing literals. Headlines: files whose literals
+are all invented — TidyCore/ModelJudge (12/12: the @Generable guides), VideoReader
+(4/4: its regexes), Tidy/Pond (4/4: the cache keys "koi-…", "caustics-…",
+"water-…"), Tidy/Paperwork (2/2), Translator, Stopwatch ('%@ — %.2fs (%d)'),
+SearchIndex ('tidy.search'), FloristWidgets/main (6/6: 'ComingUpWidget',
+'PondWidget', 'file-florist://open' …); mostly invented — Truth 10/11, Fuzz
+28/31, Past 8/9, TidyCore/Paperwork 11/13, NameBuilder 18/25, HistoryView
+32/51, Licence 12/20, Themes 9/15, Models 21/41, Formats 25/69, OverviewView
+30/76, Welcome 22/59, Studio 12/28, ProView 14/46, CommandBar 12/37 …
+(None of these files is compiled out of the release build: no `#if DEBUG`
+anywhere, so the strings would be in the original's __cstring if real.)
+Caveats: a literal legitimately absent is rare — LocalizedStringKey keys and
+SF symbol names are C strings too; a few are standard messages whose
+original wording differs ('init(coder:) is not used').
+This is the to-do map for the "minor inconsistencies and differences" work:
+each missing literal is a label, a key or a prompt the original spells
+differently or never had. Fix file by file from the binary, not wholesale.
