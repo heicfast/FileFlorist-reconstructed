@@ -152,17 +152,25 @@ final class PondView: NSView {
         //     opacity fcsel'd dark/light (0x10022bdac-dcc), radius 3.0
         //     (0x10022bdd0), offset (3, 5) (0x10022bddc-bde0) — the koi
         //     floats with a soft drop shadow under the files.
-        if koi.isEmpty, moving || true {
+        // Session 34: the frame arithmetic must follow EVERY size — the
+        // layers were created once at the first setFrameSize, while the view
+        // still carried a provisional size, and then kept that geometry
+        // (the 10230f0 rebuilt still showed a ≈120px koi under the stones;
+        // the genuine 1.0.0 still has none visible: with the 400×224 water
+        // of this window size (min − 216) × 0.46 ≈ 3.7pt). The layers are
+        // still built once; their frame is re-derived on every build().
+        let body = min(bounds.width, bounds.height) - 216
+        let width = body * 0.46
+        let height = width * 24 / 52
+        let koiFrame = CGRect(x: bounds.width * 0.16, y: bounds.height * 0.28,
+                              width: width, height: height)
+        if koi.isEmpty {
             let frames = PondArt.koiFrames(look: .yamabuki, dark: dark, count: 16)
             for frame in frames {
                 let swimmer = CALayer()
                 swimmer.contents = frame
                 swimmer.contentsGravity = .resizeAspect
-                let body = min(bounds.width, bounds.height) - 216
-                let width = body * 0.46
-                let height = width * 24 / 52
-                swimmer.frame = CGRect(x: bounds.width * 0.16, y: bounds.height * 0.28,
-                                       width: width, height: height)
+                swimmer.frame = koiFrame
                 swimmer.opacity = dark ? 0.8 : 0.85
                 swimmer.shadowColor = CGColor(red: 0, green: 0, blue: 0, alpha: 1)
                 swimmer.shadowOpacity = dark ? 0.35 : 0.25
@@ -174,6 +182,12 @@ final class PondView: NSView {
             // Only the first frame shows; the clock swaps frames while running.
             for (index, layer) in koi.enumerated() {
                 layer.isHidden = index != 0
+            }
+        } else {
+            for layer in koi {
+                layer.frame = koiFrame
+                layer.opacity = dark ? 0.8 : 0.85
+                layer.shadowOpacity = dark ? 0.35 : 0.25
             }
         }
         layoutTiles()
