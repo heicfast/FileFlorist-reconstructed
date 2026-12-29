@@ -499,7 +499,7 @@ struct WhySheet: View {
             HStack(spacing: 10) {
                 FileTile(url: why.url, size: 34)
                 VStack(alignment: .leading, spacing: 2) {
-                    MixedTitle(before: "Should ", accent: "this file", after: " go here?", size: 15,
+                    MixedTitle(before: "Should ", accent: "this file", after: " go here?", size: 24,
                                localizesAccent: true, translated: true)
                     Text(why.url.lastPathComponent)
                         .truncationMode(.middle)

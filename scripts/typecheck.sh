@@ -22,7 +22,7 @@ mkdir -p "$BUILD"
 
 # 1. build stub modules (two passes so stub-stub deps resolve)
 cd "$STUBS"
-for pass in 1 2 3; do
+for pass in 1 2 3 4 5; do
 for d in */; do
   M="${d%/}"
   if ! "$SWIFT/swiftc" -emit-module -module-name "$M" -swift-version 5 \

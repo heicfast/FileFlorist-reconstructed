@@ -86,7 +86,7 @@ struct FileMapView: View {
         VStack(spacing: 18) {
             VStack(alignment: .leading, spacing: 10) {
                 MixedTitle(before: "Where every file ", accent: "went", after: "",
-                           size: 30, localizesAccent: true, translated: true)
+                           size: 34, localizesAccent: true, translated: true)
                 Text(" folders. Search, pick a folder, and put any file back where it was, one at a time or several at once.")
                     .font(.custom("HiraginoSans-W5", fixedSize: 12.5 * Studio.textScale))
                     .foregroundStyle(Studio.muted)

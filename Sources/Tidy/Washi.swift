@@ -580,8 +580,43 @@ struct Hanko: View {
     }
 }
 
-struct InkReveal: View {
-    var body: some View {
-        VStack { }
+/// The ink-sweep that brings a headline in: a leading-to-trailing mask whose
+/// black stop rides `reach`; on appear `reach` restarts at -0.2 and eases to
+/// 1 over 0.75 s, so the words read left to right like brush strokes.
+///
+/// Evidence (0x100340ae0, #file "Tidy/Washi.swift" line 16 at 0x100340a9c):
+/// fieldmd `__reach: LazyState<Double>`, `_reduceMotion`, `_animationsOff`
+/// (both Environment<Bool>); init closure stores -0.2 (0xbfc999999999999a at
+/// 0x100340ac0). body = `content.mask(alignment: .center) { LinearGradient
+/// (gradient: Gradient(stops: [.init(color: .black, location: reach), .init(
+/// color: .clear, location: flag ? 1.2 : reach + 0.18)]), startPoint:
+/// .leading, endPoint: .trailing) }.onAppear { reach = -0.2;
+/// withAnimation(.easeOut(duration: 0.75)) { reach = 1 } }` — flag =
+/// reduceMotion || animationsOff (0x100340b90-bb4); +0.18 = 0x3fc70a3d70a3d70a3
+/// at 0x100340e24; 1.2 = 0x3ff3333333333333 at 0x100340de4 (the still form:
+/// the clear stop parks past the trailing edge so nothing is hidden);
+/// .easeOut(duration: 0.75) at 0x100340f90; the inner closure stores 1.0
+/// (0x3ff0cccccccccccd at 0x100341064).
+struct InkReveal: ViewModifier {
+    @State private var reach = -0.2
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.animationsOff) private var animationsOff
+
+    func body(content: Content) -> some View {
+        let still = reduceMotion || animationsOff
+        content
+            .mask(alignment: .center) {
+                LinearGradient(
+                    gradient: Gradient(stops: [
+                        .init(color: .black, location: reach),
+                        .init(color: .clear, location: still ? 1.2 : reach + 0.18),
+                    ]),
+                    startPoint: .leading,
+                    endPoint: .trailing)
+            }
+            .onAppear {
+                reach = -0.2
+                withAnimation(.easeOut(duration: 0.75)) { reach = 1 }
+            }
     }
 }

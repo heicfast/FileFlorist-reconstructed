@@ -541,7 +541,7 @@ struct PermissionsPage: View {
                 // "3 of 3"; CapsLabel uppercases) above the mixed title
                 // "A few permissions" — not the old "A FEW KEYS, FIRST" eyebrow.
                 CapsLabel(text: "1 of 3", color: Studio.muted)
-                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 30,
+                MixedTitle(before: "A few ", accent: "permissions", after: "", size: 32,
                            localizesAccent: true, translated: true)
                 Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
                     .font(.system(size: 12.5))
