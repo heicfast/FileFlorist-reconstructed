@@ -163,21 +163,34 @@ struct Bloom: View {
 
     var body: some View {
         ZStack {
+            // Petal closure (0x1001ec848): scale = open ? 1 : 0.2
+            // (0x3fc999999999999a at 0x1001ec9d0-dc), rotation = open ? 0 :
+            // -π/5 (0xbfe41b2f769cf0e0 = -0.6283185307179586 at
+            // 0x1001ec9e8-f4 — not the -0.6468 noted before), opacity = open
+            // ? 1 : 0, and the animation is Studio.bloom.delay(Double(
+            // index) * 0.05) (scvtf + fmul with 0x3fa999999999999a at
+            // 0x1001eca98-ac) — the petals unfold in a 50 ms stagger.
             ForEach(0..<5) { index in
                 PlumPetal(index: index)
                     .fill(gradient)
                     .blendMode(.multiply)
-                    .scaleEffect(open ? 1 : 0.2)                    // 0x3fc999999999999a
-                    .rotationEffect(.radians(open ? 0 : -0.6468464914318888))
+                    .scaleEffect(open ? 1 : 0.2)
+                    .rotationEffect(.radians(open ? 0 : -.pi / 5))
                     .opacity(open ? 1 : 0)
-                    .animation(_reduceMotion || _animationsOff ? nil : Studio.bloom, value: open)
+                    .animation(_reduceMotion || _animationsOff ? nil : Studio.bloom.delay(Double(index) * 0.05), value: open)
             }
-            if _colorScheme != nil, size >= 40 {
+            // Stamens (0x1001ec4f8-598): gated on size >= 40 alone; filled
+            // with Studio.ink.opacity(0.8) (the lazy static whose one-time
+            // initializer is "ink" at 0x1002d4384, opacity 0.8 at
+            // 0x1001ec534 — the 1.0.0 still shows dark dots on the cream
+            // disc, not petal-coloured ones), scale open ? 1 : 0.4, opacity
+            // open ? 1 : 0.4 (0x3fd999999999999a), Studio.bloom.delay(0.25).
+            if size >= 40 {
                 PlumStamens()
-                    .fill(Studio.petalBase)
-                    .scaleEffect(open ? 1 : 0.1)
-                    .opacity(open ? 1 : 0.9)
-                    .animation(_reduceMotion || _animationsOff ? nil : Studio.bloom, value: open)
+                    .fill(Studio.ink.opacity(0.8))
+                    .scaleEffect(open ? 1 : 0.4)
+                    .opacity(open ? 1 : 0.4)
+                    .animation(_reduceMotion || _animationsOff ? nil : Studio.bloom.delay(0.25), value: open)
             }
         }
         .compositingGroup()
@@ -185,16 +198,23 @@ struct Bloom: View {
     }
 
     /// petalTip at the heart, petalBase at the rim — opacities stepped by
-    /// size (40pt threshold @0x1001ec29c) and color scheme:
-    /// light+big 0.95/0.58, light+small 0.99/0.99, dark 1.0/1.0.
+    /// size (40pt threshold @0x1001ec29c) and color scheme. The two selects
+    /// at 0x1001ec2c0-c8 read tip = size < 40 ? 0.98 : 0.95 and base =
+    /// size < 40 ? 0.98 : 0.92 (0x3fed70a3d70a3d71); dark mode forces both
+    /// to 1.0 (0x1001ec2dc-e8). The radii scale with the flower:
+    /// startRadius = size * 0.1, endRadius = size * 0.9 (fmul at
+    /// 0x1001ec374 / 0x1001ec388). With base at 0.92 the petals render the
+    /// saturated gold the 1.0.0 still samples at (195,146,82).
     private var gradient: RadialGradient {
         let big = size >= 40
-        let lightTip = _colorScheme == .dark ? 1.0 : (big ? 0.95 : 0.99)
-        let lightBase = _colorScheme == .dark ? 1.0 : (big ? 0.58 : 0.99)
-        return RadialGradient(gradient: Gradient(colors: [Studio.petalTip.opacity(lightTip),
-                                                           Studio.petalBase.opacity(lightBase)]),
+        let lightTip = big ? 0.95 : 0.98
+        let lightBase = big ? 0.92 : 0.98
+        let tip = _colorScheme == .dark ? 1.0 : lightTip
+        let base = _colorScheme == .dark ? 1.0 : lightBase
+        return RadialGradient(gradient: Gradient(colors: [Studio.petalTip.opacity(tip),
+                                                           Studio.petalBase.opacity(base)]),
                               center: UnitPoint(x: 0.5, y: 0.526),
-                              startRadius: 0.1,
-                              endRadius: 0.9)
+                              startRadius: size * 0.1,
+                              endRadius: size * 0.9)
     }
 }
