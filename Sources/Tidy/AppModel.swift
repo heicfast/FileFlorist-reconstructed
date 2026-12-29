@@ -670,8 +670,6 @@ extension AppModel {
         switch tourStops[next] {
         case .insights: selection = .insights
         case .search: selection = .browse
-        case .undo, .finish: selection = .history
-        case .finder: selection = .fileMap
         default: break
         }
     }
