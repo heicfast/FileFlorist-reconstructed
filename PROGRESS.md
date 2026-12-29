@@ -1117,3 +1117,18 @@ tail checks take the literal as the receiver; dates drop matches without a digit
 regexes are `#/…/#` because the package never enables BareSlashRegexLiteral). Open:
 the missing stored properties list in SESSIONS.md (SearchIndex, Still, Turns, Vigil, the
 AI types' `PartiallyGenerated` structs, …) and the `_model`/`model` storage naming.
+
+**Session 36 (parallel, 2026-12-29) — WashiPaper/WashiGrain decoded; welcome card shadow and pills re-measured.**
+`Studio.shadow` carries `.opacity(0.07)` (280a4b5) and the Pill body / welcome footer
+buttons were re-decoded against the genuine 1.0.0 stills (the locked Begin button is ink
+at 0.45, not a muted pill). The canvas fibre texture is now the binary's own
+`WashiPaper.tile(fibre:)` (0x100343ee0, emulated instruction by instruction and matched
+to 1e-9 by an independent model): 320×320 sRGB tile, Knuth LCG seeded 0x7E4328BC0F7DFB8A,
+2600 specks + 150 quad-curve fibres, `day` gray 0.35 / `night` gray 1, tiled at scale 2
+with `.opacity(dark ? 0.5 : 0.85).blendMode(dark ? .screen : .multiply)` (652d157);
+Seigaiha also ends with `.accessibilityHidden(true)`. Offline grain statistics match the
+original (σ 1.16 vs 1.00, x-lag autocorrelation 0.29 vs 0.30). Harness: run the typecheck
+with `SWIFTBIN=/tmp/s35/tc/usr/bin FF_LIBS=/tmp/s35/lib:/tmp/s35/tc/usr/lib/swift/linux`
+(see SESSIONS.md). Open: the welcome column is 620 px wide in the original vs 608.75 in
+ours, footer dots x 362 vs 354, a ~5 px vertical offset, Bloom colour/geometry, the
+canvas gradient falloff — listed with evidence in SESSIONS.md.

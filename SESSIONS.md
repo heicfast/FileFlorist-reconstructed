@@ -3376,3 +3376,96 @@ Measured on the runs' `rebuilt-08-main-window.png` against `original-08-main-win
 - **Harness** (`scripts/typecheck.sh`, merged with upstream's Int32 UF_HIDDEN
   / UInt32 st_flags): `SF_DATALESS: UInt32`, `FFDataDetector.init?(types:
   NSTextCheckingResult.CheckingType)` and `matches(in:options:range:)`.
+
+## Session 36 (Z.ai, 2026-12-29, parallel) — welcome card shadow + pills re-measured on the genuine 1.0.0 stills; WashiPaper/WashiGrain decoded end to end
+
+Scope: "focus on minor inconsistencies". Everything below was re-derived from the
+binary and the stills of green run 52452897708 (d43d487), independently of the notes.
+
+- **Card shadow is `Studio.shadow.opacity(0.07)`** (280a4b5). The standalone
+  once-function behind the `shadow` static is the only one of the Studio colours
+  that ends in `.opacity` (`/tmp/s35/all_once.py` scan: every other colour closure
+  is a bare `Color(light:dark:)` or `Color(.sRGB, …)`); pixel falloff profiles
+  from `original-01-first-window.png` agree (σ at 9/16 px radius).
+- **Pill body** (PillButtonStyle.Pill, 280a4b5): label.font(HiraginoSans-W6,
+  (large ? 14.5 : 13)·textScale).foregroundStyle(prominent ? onInk : ink)
+  .padding(.horizontal, large ? 22 : 16).frame(height: large ? 40 : 32)
+  .background(Capsule().fill(prominent ? ink : card))
+  .overlay(Capsule().strokeBorder(prominent ? clear : (hovering ? accent·0.5 : cardBorder), 1))
+  .shadow(Studio.shadow, radius pressed ? 2 : hovering ? 10 : 6, y hovering ? 4 : 2)
+  .opacity(enabled ? 1 : 0.45).scaleEffect(pressed ? 0.95 : 1)
+  .offset(y: hovering && enabled && !pressed ? -1 : 0).animation(snap, pressed)
+  .animation(snap, hovering).onHover. The welcome footer: "See It Work First" is
+  a NON-prominent pill with no foregroundStyle; the advance button is always
+  `PillButtonStyle(prominent: true)` (small) — the locked state shows ink at 0.45
+  (`.disabled`), which is what the still shows (not a muted light pill).
+- **WashiPaper / WashiGrain** (652d157) — the canvas fibre texture, decoded from
+  the specialization `static Tidy.WashiPaper.tile(fibre:)` 0x100343ee0–0x1003442cc
+  by a byte-driven ARM64 emulation (`scripts/emulate_washi.py` in the workspace:
+  capstone decode + a ~30-opcode interpreter; CGContext calls recorded as events)
+  and cross-checked against an independent hand model (all 2600 specks and 150
+  fibres equal to 1e-9). Result: a 320×320 sRGB premultipliedLast bitmap; an
+  inlined Knuth LCG (`state = state &* 6364136223846793005 &+ 1442695040888963407`,
+  seed 0x7E4328BC0F7DFB8A, draw = `Double(state >> 11) / 2^53` — `ucvtf d, x, #53`);
+  2600 specks (x, y = r·320; alpha = r·0.05 + 0.025; size = r·0.9 + 0.4;
+  `fillEllipse(in: CGRect(x: x, y: y, width: size, height: size))` — the random
+  point is the rect's ORIGIN, not its centre); `setLineCap(.round)`; 150 fibres
+  (x, y; drift = (r − 0.5)·1.6; turn = r < 0.7 ? 0 : π/2 — the `movi v1.2d, #0`
+  before `fcsel d1, d1, d13, mi` makes the taken branch ZERO and d13 is
+  0x3FF921FB54442D18 = π/2, not π; length = r·46 + 10; bend = (r − 0.5)·14;
+  alpha = r·0.07 + 0.05; width = r·0.6 + 0.35; angle = drift + turn;
+  end = start + (cos, sin)·length; control = middle ∓ (sin, −cos)·bend).
+  `day = tile(fibre: CGColor(gray: 0.35, alpha: 1))`, `night = … gray: 1 …`
+  (once-functions 0x10033f134 / 0x10033f17c → CGColorCreateGenericGray).
+  `WashiGrain.body` (0x10033f1bc; witness 0x100343d40 =
+  ModifiedContent<ModifiedContent<ModifiedContent<Image, _OpacityEffect>,
+  _BlendMode>, _AllowsHitTestingModifier>): `if let image = dark ? night : day
+  { Image(decorative: image, scale: 2, orientation: .up)
+  .resizable(capInsets: .zero, resizingMode: .tile)        // GOT 0x1007555a0 = ResizingMode.tile
+  .opacity(dark ? 0.5 : 0.85)                               // fcsel d8 @0x10033f428
+  .blendMode(dark ? .screen : .multiply)                    // csel GOT 0x100755aa8 / 0x100755ab0
+  .allowsHitTesting(false).accessibilityHidden(true) }`.
+  Offline check (`scripts/render_washi.py`, 4× supersampled tile → 160 screen px,
+  multiply at 0.85): high-pass σ 1.16 vs the original crop's 1.00, x-lag
+  autocorrelation 0.29/0.01 vs 0.30/0.09 — the same 1-px hairline grain; the old
+  160-dot Canvas gave σ 0.54 with the wrong autocorrelation shape. The still also
+  settles the mode: a `.stretch` copy would show 60–350 px strokes, the crop shows
+  ~5–25 px ones.
+- **Seigaiha.body** ends `.allowsHitTesting(false).accessibilityHidden(true)`
+  (`sturb wzr` @0x10033f974, then `accessibilityHidden` @0x10033f9d0 with w0 = 1);
+  ours lacked the last modifier. Opacity 0.07/0.11, mask stops 0.62/1.0 and
+  `scale: 2` re-confirmed at 0x10033f7f0–0x10033f96c.
+- **Emulation lessons (cost hours, record them)**: capstone's `op_str` does NOT
+  include the mnemonic (`startswith('fmov v')` silently took the scalar path);
+  `Dn` is `Vn.D[0]` — there is no `V4.D[1] == D9` aliasing; `mov vD.16b, vN.16b`
+  is a full 128-bit copy; scalar FP ops take vector ELEMENT operands (`fmul d1,
+  d1, v2.d[1]` — read the lane from the operand text, the `.reg` only names V2);
+  CGRect/CGPoint are homogeneous aggregates passed one Double per v register's
+  LOW half (d0…d3), so `mov v3.16b, v2.16b` before FillEllipseInRect passes
+  `d3 = D2` (height = width), not a 128-bit pair; `movi` between `fcmp` and
+  `fcsel` leaves the flags alone and zeroes the selected operand on purpose.
+- **Harness**: `scripts/typecheck.sh` overrides `LD_LIBRARY_PATH` from `FF_LIBS`
+  (default `/tmp/lib:/tmp/tc/usr/lib/swift/linux`); with the toolchain under
+  `/tmp/s35/tc` run `SWIFTBIN=/tmp/s35/tc/usr/bin
+  FF_LIBS=/tmp/s35/lib:/tmp/s35/tc/usr/lib/swift/linux bash scripts/typecheck.sh
+  Tidy` — `/tmp/s35/lib/libncurses.so.6 → /lib/x86_64-linux-gnu/libtinfo.so.6`
+  is required or swiftc does not even load and the harness reports a hollow
+  "0 errors" (the full swiftc log is `/tmp/typecheck_Tidy.log`; always check it).
+  Real local result: 0 errors except `Vortex.swift:422` ("unable to type-check
+  this expression in reasonable time", from 273391d — Linux swiftc 6.0.3 only,
+  the macOS runs caa2ef3 build it), 15 warnings in other files.
+  Host quirk: `grep` is ugrep — patterns starting with `-` need `grep -E -e`.
+- **Open pixel differences (welcome, run 52452897708, 1024×768 stills)**:
+  original feature card interior 208..816 (609 px) and licence card 202..821
+  (620 px incl. border) vs rebuilt 214..810 / 208..815 — the original column is
+  ~12 px wider than our `frame(maxWidth: 608.75)` allows (needs the real
+  width/overlay decode of `studioCard(radius:)`, 0x1001e0b70 region); the row-2
+  description wraps in the rebuilt still only; footer dots at x = 362 (orig) vs
+  354 (rebuilt); welcome content sits ~5 px lower in the original; the canvas
+  gradient darkens faster in the original (#E6DACA vs #EBE4D8 at y = 690).
+  Bloom: rebuilt #DCBB7F vs original #CA9D5D, petal outline/centre disc differ,
+  rebuilt ~5 px higher and ~2 px smaller. Other open items: branch white top
+  highlight / bud stalks / dark-mode ink / orange ribbon, FolderCard body
+  (0x10012b954), Board.init per-Theme cards (0x100157b34), notice y-offset,
+  ReviewSheet MixedTitle size, Sparkle flat layout, dayTints/nightTints/autumn/
+  summer colour arrays (0x1000994d4 / 0x100099860 / 0x100266acc / 0x100266ce4).
