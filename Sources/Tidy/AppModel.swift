@@ -46,9 +46,35 @@ final class AppModel {
         case card, page
     }
 
-    enum TextSize: String, CaseIterable {
-        case small, regular, large
+    /// fieldmd: a plain three-case enum (small / standard / large). Each
+    /// case maps to a text scale through `textScales` — the original's table
+    /// at 0x1006034f8 reads [0.92, 1.0, 1.12] (three doubles) and is indexed
+    /// by the case's raw value in init() (0x100013e20-e30) and in
+    /// _textSize.didSet (0x100007b44-b54); an unset or out-of-range stored
+    /// value lands on .standard (the `cmp w8, #3 / mov w8, #1` clamp).
+    enum TextSize: Int, CaseIterable {
+        case small, standard, large
+
+        /// The scale each size applies to every Studio text size.
+        var scale: CGFloat {
+            AppModel.textScales[rawValue]
+        }
+
+        /// The picker's segment titles — the three neighbouring keys in the
+        /// Localizable table (de.lproj lines 146-148: "Small", "Default",
+        /// "Large", under "Text size" with the caption "Everything but the
+        /// headlines, for long reading.").
+        var title: LocalizedStringKey {
+            switch self {
+            case .small: "Small"
+            case .standard: "Default"
+            case .large: "Large"
+            }
+        }
     }
+
+    /// 0.92 / 1.0 / 1.12 — the three doubles at 0x1006034f8.
+    static let textScales: [CGFloat] = [0.92, 1.0, 1.12]
 
     // MARK: - Observable state (fieldmd `_`-prefixed storage)
 
@@ -62,8 +88,19 @@ final class AppModel {
     var sortsStarted = 0
     var sortsFinished = 0
     var playsSounds = true
-    var soundVolume = 0.6
-    var textSize: TextSize = .regular
+    /// AppModel.init() stores 0.7 (0x3fe6666666666666 at 0x100013d88) into
+    /// the model's only Double field.
+    var soundVolume = 0.7
+    var textSize: TextSize = .standard {
+        // _textSize.didSet (0x100007aa8-b54): the raw value is written back
+        // as a one-character string under "textSize" (the csel'd small
+        // strings bridged to NSString, `setObject:forKey:` at 0x100007afc),
+        // then the scale table is published into Studio.textScale.
+        didSet {
+            profile.defaults.set(String(textSize.rawValue), forKey: "textSize")
+            Studio.textScale = textSize.scale
+        }
+    }
     var soundVoice: SoundVoice = .mallet
     var islandShowsNames = true
     // Evidence (session 22): the original's _quietDuringFocus (private, hash
@@ -207,6 +244,17 @@ final class AppModel {
                           history: HistoryStore(fileURL: Profile.supportURL().appendingPathComponent("History.tidy")),
                           searchIndex: Profile.searchIndexURL(),
                           isTest: false)
+        // AppModel.init() (0x100013d98-e30): the stored text size is a
+        // STRING under "textSize" (the small-string 0x6574 0x7478 0x6953
+        // 0x657a at 0x100013d98, `string(forKey:)` at 0x100013dbc), parsed
+        // to the case's raw value; an unset or out-of-range value is
+        // .standard (`cmp w8, #3` / `mov w8, #1` at 0x100013e00-08). The
+        // scale table is then published into Studio.textScale (0x100013e2c).
+        if let stored = profile.defaults.string(forKey: "textSize"),
+           let size = TextSize(rawValue: Int(stored) ?? -1) {
+            textSize = size
+        }
+        Studio.textScale = textSize.scale
     }
 }
 

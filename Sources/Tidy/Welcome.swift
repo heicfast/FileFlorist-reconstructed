@@ -171,18 +171,30 @@ struct WelcomeView: View {
     /// Evidence: point(_:_:_:small:) — HStack(alignment: .top, spacing: 14)
     /// { icon (font + foregroundStyle + frame(width: 20));
     /// VStack(alignment: .leading, spacing: 3) { title; description } }.
+    /// One feature row. Evidence: the card closure (0x100347a38) builds
+    /// `HStack(alignment: .top, spacing: 14) { Image(systemName:).font(.system(
+    /// size: 17, weight: .medium)).frame(width: 20, alignment: .center);
+    /// VStack(alignment: .leading, spacing: 3) { … } }` — .top at
+    /// 0x100347b38, 14.0 at 0x100347b3c, Image(systemName:) + Weight.medium at
+    /// 0x100347bdc-be4, 17.0 at 0x100347c18, _FrameLayout(width: 20, height:
+    /// nil, .center) at 0x100347ca4-cb4, 3.0 at 0x100347cd4. The text closure
+    /// (0x10034fc80): title = Font.custom("HiraginoSans-W6", fixedSize:
+    /// (small ? 13 : 14.5) * Studio.textScale) — 14.5/13 at 0x10034fd94-9c,
+    /// the ×textScale fmul at 0x10034fda8 (textScale is the AppModel-driven
+    /// global at 0x10076b828); detail = Font.system(size: small ? 12 : 13)
+    /// (0x10034feb4-b8) + .fixedSize(horizontal: false, vertical: true).
     private func point(_ icon: String, _ title: String, _ description: String, small: Bool) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: (small ? 11 : 16) * Studio.textScale))
+                .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(Studio.serif)
-                .frame(width: small ? 14 : 20)
+                .frame(width: 20, alignment: .center)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.custom("HiraginoSans-W6", fixedSize: (small ? 11 : 14) * Studio.textScale))
+                    .font(.custom("HiraginoSans-W6", fixedSize: (small ? 13 : 14.5) * Studio.textScale))
                     .foregroundStyle(Studio.ink)
                 Text(description)
-                    .font(.system(size: (small ? 10 : 12.5) * Studio.textScale))
+                    .font(.system(size: small ? 12 : 13))
                     .foregroundStyle(Studio.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -312,7 +312,7 @@ extension MainView {
                     set: { _model.textSize = $0 }
                 )) {
                     ForEach(AppModel.TextSize.allCases, id: \.self) { size in
-                        Text(size.rawValue.capitalized).tag(size)
+                        Text(size.title).tag(size)
                     }
                 }
                 .pickerStyle(.segmented)

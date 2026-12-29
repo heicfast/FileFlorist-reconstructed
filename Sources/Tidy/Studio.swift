@@ -87,8 +87,12 @@ enum Studio {
     /// A job the florist has tied off.
     static let done = Color(light: 0x186A45, dark: 0x6BCF95)
 
-    /// Text scales against this mark.
-    static let textScale: CGFloat = 1.0
+    /// Text scales against this mark. Not a constant in the original: it is
+    /// the global at 0x10076b828, read by 274 sites (every Studio font size
+    /// multiplies it) and written by AppModel.init() and AppModel._textSize
+    /// .didSet from the [0.92, 1.0, 1.12] table at 0x1006034f8 — the user's
+    /// text-size setting. .standard (the default) leaves it at 1.0.
+    nonisolated(unsafe) static var textScale: CGFloat = 1.0
 
     /// A quick settle, like paper landing.
     static let snap = Animation.spring(response: 0.32, dampingFraction: 0.78)
@@ -235,6 +239,12 @@ struct CapsLabel: View {
     var body: some View {
         Text(verbatim: text.localized.uppercased())
             .font(.custom("HiraginoSans-W5", fixedSize: 9.5 * Studio.textScale))
+            // CapsLabel.body (0x1002d84ac): Font.custom(fixedSize: 9.5) →
+            // Text.font → Text.tracking(1.6) (stub 0x1005f86c0, the value
+            // 0x3ff999999999999a at 0x1002d858c) → foregroundStyle. The
+            // letter-spacing is what spreads "WELCOME TO FILE FLORIST" to
+            // 175px on the runner (ours measured 140px without it).
+            .tracking(1.6)
             .foregroundStyle(color)
     }
 }
