@@ -141,31 +141,33 @@ final class BranchView: NSView {
     /// near-ink (measured stroke core (58,54,46) = Studio.ink 0x2A2723 at
     /// ~85% coverage on the 181,173,160 paper); dark mode keeps petalBase.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        // The branch's scale: UNIFORM by width, canvas 560×130 (the bit
-        // pattern 0x4081800000000000 decodes 560.0 and 0x4060400000000000
-        // 130.0 — the parallel session's corrected read of the same fdiv
-        // pair at 0x1001c2088); the mount frame in FolderView carries the
-        // 4/9-width aspect so x and y scales agree here. Pixel ground truth
-        // (stage-08 original): the sweep hugs the top band, main stem 3-7px
-        // at a 1024pt window, twigs ~1px.
-        let scale = size.width / SakuraBranch.canvas.width
+        // The branch is drawn in its canvas space — 540×130 (the mount frame
+        // in FolderView is min(w·7/16, 540) × 130/540, and the limb metas'
+        // widths 10.0 → 1.2 etc. are consumed by drawLimb UNSCALED as the
+        // ribbon's from/to: meta[+0x28]/[+0x30] at 0x10026850c → d11/d12 at
+        // 0x1002688b0 → stroke(through:from:to:) at 0x1002688bc). So the
+        // points and widths are scaled uniformly by the view, here through
+        // `scale`; the earlier 560 canvas and the ×0.30/×0.12 taper were
+        // calibrations, not the binary.
+        let scale = size.width / 540
+        // drawLimb's light-mode ink: Color(.sRGB, red: 0.1640625,
+        // green: 0.1484375, blue: 0.1171875).opacity(0.84375) — the
+        // 0x3FC5…/0x3FC3…/0x3FBE… triple at 0x1002685b8-5e0 and the 0x3FEB…
+        // opacity at 0x1002685fc-604; filled (not stroked) at 0x1002688ec.
+        let ink = dark ? Studio.petalBase
+            : Color(.sRGB, red: 0.1640625, green: 0.1484375, blue: 0.1171875).opacity(0.84375)
         for limb in SakuraBranch.limbs {
             var points: [CGPoint] = []
             for unit in limb.points {
                 points.append(CGPoint(x: unit.x * scale, y: unit.y * scale))
             }
-            let smoothed = SakuraBranch.smooth(points)
-            // Taper 0.30 → 0.12: drawLimb's const pool (0x3FD3333333333333
-            // and 0x3FBE…) — 10×scale×0.30 ≈ 4.3pt main, 3.4×scale×0.30 ≈ 1.5pt
-            // twigs, thinning to ~0.6pt — the measured stage-08 strokes.
-            let path = SakuraBranch.stroke(through: smoothed,
-                                           from: CGFloat(limb.length) * scale * 0.30,
-                                           to: CGFloat(limb.length) * scale * 0.12)
-            // Ink: the original's strokes sample (58,54,46) ≈ Studio.ink
-            // on the light paper (measured on the stage-08 crop).
-            context.stroke(path,
-                           with: .color(dark ? Studio.petalBase : Studio.ink),
-                           style: StrokeStyle(lineWidth: max(CGFloat(limb.width) * scale * 2.4, 0.5), lineCap: .round))
+            // from = the root width (meta 10.0 / 3.4 / 3.0 / 2.6 / 2.2),
+            // to = the tip width (1.2 / 0.9 / 0.8 / 0.8 / 0.7), both in
+            // canvas units.
+            let path = SakuraBranch.stroke(through: points,
+                                           from: CGFloat(limb.length) * scale,
+                                           to: CGFloat(limb.width) * scale)
+            context.fill(path, with: .color(ink))
         }
         for bud in SakuraBranch.buds {
             let point = CGPoint(x: bud.point.x * scale, y: bud.point.y * scale)
@@ -252,10 +254,11 @@ extension SakuraBranch {
              length: 2.2, width: 0.7),
     ]
 
-    /// The canvas the const points are laid out on (560×130 — the fdiv
-    /// denominators at 0x1001c2040/0x1001c204c, both re-verified against
-    /// the FolderView mount's 560 cap and the 4.31 measured aspect).
-    static let canvas = CGSize(width: 560, height: 130)
+    /// The canvas the const points are laid out on: 540×130 (the FolderView
+    /// mount's fminnm cap 0x4081800000000000 = 540 at 0x1001146a4 and the
+    /// 130/540 aspect at 0x1001147fc-808; the earlier 560 note was a
+    /// mis-conversion).
+    static let canvas = CGSize(width: 540, height: 130)
 
     /// Where the buds (or spring blossoms) sit — twelve (x, y, size, turn)
     /// quadruples decoded from the 12-element array at 0x100723e48
@@ -287,35 +290,92 @@ extension SakuraBranch {
         (CGPoint(x: 112, y: 100), 0.2),
     ]
 
-    /// Smooths a polyline the way a brush would (original constants
-    /// -5, 4, 3, 10, 1/2 at 0x1003410e8 imply a Catmull-style blend).
+    /// Smooths a polyline the way a brush would — a Catmull-Rom spline
+    /// sampled at ten steps per segment. Full decode (session 34,
+    /// smooth([CGPoint]) @0x1003410c4): for every segment i in 0..<n-1 the
+    /// control points are p0 = points[i > 1 ? i-1 : 0] (csinc at
+    /// 0x100341154), p1 = points[i], p2 = points[i+1], p3 =
+    /// points[min(n-1, i+2)] (csel at 0x100341174); for k in 0..<10
+    /// (`cmp x27, #0xa` at 0x10034120c) with t = k/10 the point is
+    ///   0.5 · (2p1 + (p2-p0)·t + (2p0-5p1+4p2-p3)·t² + (-p0+3p1-3p2+p3)·t³)
+    /// (the -5/4/3/0.5 vector constants at 0x100341124-134, the 10 at
+    /// 0x100341130); the final point points[n-1] is appended afterwards
+    /// (0x100341260-294). n == 0 → [], n == 1 → [points[0]].
     static func smooth(_ points: [CGPoint]) -> [CGPoint] {
-        guard points.count > 2 else { return points }
-        var result: [CGPoint] = [points[0]]
-        for index in 1..<(points.count - 1) {
-            let previous = points[index - 1]
-            let current = points[index]
-            let next = points[index + 1]
-            result.append(CGPoint(x: (previous.x + current.x * 4 + next.x) / 6,
-                                  y: (previous.y + current.y * 4 + next.y) / 6))
+        let n = points.count
+        if n == 0 { return [] }
+        if n == 1 { return [points[0]] }
+        var out: [CGPoint] = []
+        out.reserveCapacity((n - 1) * 10 + 1)
+        for i in 0..<(n - 1) {
+            let p0 = points[i > 1 ? i - 1 : 0]
+            let p1 = points[i]
+            let p2 = points[i + 1]
+            let p3 = points[min(n - 1, i + 2)]
+            for k in 0..<10 {
+                let t = Double(k) / 10
+                let t2 = t * t
+                let t3 = t2 * t
+                func axis(_ p0: CGFloat, _ p1: CGFloat, _ p2: CGFloat, _ p3: CGFloat) -> CGFloat {
+                    CGFloat(0.5 * (2 * p1 + (p2 - p0) * t
+                                   + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                                   + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+                }
+                out.append(CGPoint(x: axis(p0.x, p1.x, p2.x, p3.x),
+                                   y: axis(p0.y, p1.y, p2.y, p3.y)))
+            }
         }
-        result.append(points[points.count - 1])
-        return result
+        out.append(points[n - 1])
+        return out
     }
 
-    /// A stroke that tapers from `from` wide to `to` thin.
+    /// A tapered ribbon: the smoothed polyline widened into a CLOSED
+    /// polygon — left edge forward, right edge reversed, closeSubpath —
+    /// that the caller fills. Full decode (session 34, stroke(through:
+    /// from:to:) @0x10034130c): pts = smooth(points), last = n-1, for i in
+    /// 0..<n: t = i/last; a = pts[i > 1 ? i-1 : 0], b = pts[min(last, i+1)]
+    /// (0x1003413e0-3f8); dx, dy = b - a; len = max(hypot, 1/1024)
+    /// (0x3F50624DD2F1A9FC); wobble = 1 + (1-t)·0.1171875·sin(23·t) (the
+    /// 23 at 0x100341400, 0x3FBE… at 0x1003413a8); halfWidth =
+    /// (from + (to-from)·t^0.78125)·0.5 — v15 = d0 = `from`, v9 = d1 = `to`
+    /// (0x10034133c/340), `fsub d0, d9, d15` = to-from, `fadd d3, d15, d3`
+    /// (pow at 0x100341418 with the 0x3FE9… exponent, 0.5 at 0x100341478),
+    /// so the FIRST point (the root, meta 10.0 at +0x28) is wide and the
+    /// LAST (the tip, 1.2 at +0x30) is thin; h = wobble·halfWidth;
+    /// offsets ±(h·dy/len, -h·dx/len); left[i] = (x - ox, y + oy),
+    /// right[i] = (x + ox, y - oy) (0x100341490-4dc). Path: move(left[0]),
+    /// addLine(left[1...]), addLine(right reversed) (the ReversedCollection
+    /// closure 0x100231b6c), closeSubpath.
     static func stroke(through points: [CGPoint], from: CGFloat, to: CGFloat) -> Path {
-        guard points.count > 1 else { return Path() }
-        var path = Path()
-        for index in 1..<points.count {
-            let fraction = CGFloat(index) / CGFloat(points.count - 1)
-            let width = from + (to - from) * fraction
-            var line = Path()
-            line.move(to: points[index - 1])
-            line.addLine(to: points[index])
-            path.addPath(line.strokedPath(StrokeStyle(lineWidth: max(width, 0.5),
-                                                      lineCap: .round)))
+        let pts = smooth(points)
+        let n = pts.count
+        guard n > 1 else { return Path() }
+        let last = n - 1
+        let delta = to - from
+        var left: [CGPoint] = []
+        var right: [CGPoint] = []
+        left.reserveCapacity(n)
+        right.reserveCapacity(n)
+        for i in 0..<n {
+            let t = Double(i) / Double(last)
+            let a = pts[i > 1 ? i - 1 : 0]
+            let b = pts[min(last, i + 1)]
+            let dx = b.x - a.x
+            let dy = b.y - a.y
+            let len = max((dx * dx + dy * dy).squareRoot(), 0.0009765625)
+            let wobble = 1 + (1 - t) * 0.1171875 * sin(23 * t)
+            let halfWidth = (from + delta * CGFloat(pow(t, 0.78125))) * 0.5
+            let h = CGFloat(wobble) * halfWidth
+            let ox = h * dy / len
+            let oy = h * dx / len
+            left.append(CGPoint(x: pts[i].x - ox, y: pts[i].y + oy))
+            right.append(CGPoint(x: pts[i].x + ox, y: pts[i].y - oy))
         }
+        var path = Path()
+        path.move(to: left[0])
+        for point in left.dropFirst() { path.addLine(to: point) }
+        for point in right.reversed() { path.addLine(to: point) }
+        path.closeSubpath()
         return path
     }
 
