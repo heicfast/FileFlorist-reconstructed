@@ -120,10 +120,57 @@ public enum Capture {
 
     /// The capture facts of a video, from its asset. Evidence: static
     /// video(__C.AVURLAsset) async -> (taken: Date?, latitude: Double?,
-    /// longitude: Double?) 0x1003e7b1c, resume parts (1)-(13) 0x1003e7c0c-
-    /// 0x1003e85c0; reached through the implicit closure #2 of the Stitch
-    /// unit's await resume (1). Body OPEN — the result below is a placeholder.
+    /// longitude: Double?) 0x1003e7b1c; the awaits are
+    /// `AVAsynchronousKeyValueLoading.load(_:isolation:)` (0x1005f9cbc) and the
+    /// resume parts (1)-(13) 0x1003e7b88-0x1003e85c0 — the "await resume" of
+    /// each load checks the error register and releases the error (`try?`),
+    /// the "suspend resume" parts carry the body.
+    /// - `AVPartialAsyncProperty<AVAsset>.creationDate.getter` 0x1003e7bb4 →
+    ///   `try? await asset.load(.creationDate)` (self from [ctx+0x68]); a throw
+    ///   is (10) 0x1003e8414: the caller's tuple slot taken ← `.none`
+    ///   (storeEnumTagSinglePayload whichCase 1, numEmptyCases 1) and the item
+    ///   left nil, on to the metadata part. The item (0x1003e7c98) is nil →
+    ///   the same two stores at 0x1003e7d18-0x1003e7d40; non-nil →
+    ///   `item.load(.dateValue)` (`AVPartialAsyncProperty<AVMetadataItem>.dateValue`
+    ///   0x1003e7ccc, self = the retained item in x20) — a throw is (11)
+    ///   0x1003e84c4 (taken ← `.none`), success (5) 0x1003e7e44; the Date? lands
+    ///   straight in the tuple's first slot (the result buffer passed at
+    ///   0x1003e7cfc is the caller's). The item is kept alive to the end of the
+    ///   function ([ctx+0xb0], released by (7)/(12)/(13)).
+    /// - `AVPartialAsyncProperty<AVAsset>.commonMetadata` 0x1003e7d5c →
+    ///   `try? await asset.load(.commonMetadata)`; a throw is (12) 0x1003e8578
+    ///   (returns nil coordinates). Then
+    ///   `AVMetadataItem.metadataItems(from:filteredByIdentifier:)` (0x1003e7fa8;
+    ///   the array bridged, identifier = `_AVMetadataCommonIdentifierLocation`,
+    ///   i.e. `.commonIdentifierLocation`) bridged back (0x1003e7fc8); an empty
+    ///   array returns nil coordinates (0x1003e80a0), otherwise `.first`
+    ///   (0x1003e8000) → `item.load(.stringValue)` (`.stringValue` 0x1003e8030);
+    ///   a throw is (13) 0x1003e85c0.
+    /// - (9) 0x1003e816c: `if let text` (the String?'s count word 0x1003e8194),
+    ///   the regex literal `/[+-]\d+(?:\.\d+)?/` (0x1006d1480, `Regex.init(
+    ///   _regexString:version:)` 0x1003e81dc) → `text.matches(of:)` (0x1003e8228)
+    ///   → `.compactMap { Double($0.output) }` (`Regex.Match.output` 0x1005f6f08,
+    ///   `Double.init(Substring)` 0x1005f9944, nil skipped 0x1003e82c4, append
+    ///   through `_consumeAndCreateNew` 0x1003e8334/0x1003e8354 — a [Double]).
+    /// - `cmp x8, #1; b.ls` 0x1003e83a4 = `numbers.count > 1`: `latitude =
+    ///   numbers[0]`, `longitude = numbers[1]` (0x1003e83ac, one tag for both,
+    ///   0x1003e83b8); otherwise both stay nil (0x1003e83c0).
     public static func video(_ asset: AVURLAsset) async -> (taken: Date?, latitude: Double?, longitude: Double?) {
-        (nil, nil, nil)
+        var taken: Date? = nil
+        if let item = try? await asset.load(.creationDate) {
+            taken = try? await item.load(.dateValue)
+        }
+        var latitude: Double? = nil
+        var longitude: Double? = nil
+        if let metadata = try? await asset.load(.commonMetadata),
+           let item = AVMetadataItem.metadataItems(from: metadata, filteredByIdentifier: .commonIdentifierLocation).first,
+           let text = try? await item.load(.stringValue) {
+            let numbers = text.matches(of: /[+-]\d+(?:\.\d+)?/).compactMap { Double($0.output) }
+            if numbers.count > 1 {
+                latitude = numbers[0]
+                longitude = numbers[1]
+            }
+        }
+        return (taken, latitude, longitude)
     }
 }

@@ -207,14 +207,15 @@ enum DetailReader {
     /// every tail of the array at 0x1007379d8 whose hasSuffix(head.lowercased())
     /// holds (receiver = tail, 0x100496dac): head = String(head.dropLast(tail.count))
     /// via index(_:offsetBy:limitedBy:) ?? startIndex (0x100496d14); then
-    /// clean(head) is returned. The bare-slash form compiles identically but needs
-    /// the BareSlashRegexLiteral feature the package does not enable, hence #/…/#.
+    /// clean(head) is returned. The literals are bare (`/(?i)(?:landlord|…` at
+    /// 0x1006d2be0, `/(?i)\bfrom\s+…` at 0x1006d2c50 — the binary stores them
+    /// with the slashes and no '#'); the package passes -enable-bare-slash-regex.
     static func vendor(in text: String, name: String) -> String? {
-        let labelled = #/(?i)(?:landlord|merchant|seller|sold by|billed by|vendor|supplier|issued by)\s*:?\s*([^\n·,]{2,40})/#
+        let labelled = /(?i)(?:landlord|merchant|seller|sold by|billed by|vendor|supplier|issued by)\s*:?\s*([^\n·,]{2,40})/
         if let match = try? labelled.firstMatch(in: text[...]) {
             return clean(String(match.1))
         }
-        let from = #/(?i)\bfrom\s+(.+?)(?:\s+to\s+|\s+[₹$€£¥]|\.[a-z0-9]+$|$)/#
+        let from = /(?i)\bfrom\s+(.+?)(?:\s+to\s+|\s+[₹$€£¥]|\.[a-z0-9]+$|$)/
         if let match = try? from.firstMatch(in: name[...]), let found = clean(String(match.1)),
            text.localizedCaseInsensitiveContains(found) {
             return found

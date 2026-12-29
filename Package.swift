@@ -18,7 +18,14 @@ let package = Package(
         .target(
             name: "TidyCore",
             path: "Sources/TidyCore",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            // Bare regex literals: every regex string in the original binary is
+            // stored bare — "/[+-]\d+(?:\.\d+)?/" (Capture.video 0x1006d1480),
+            // "/(?i)^\s*(?:please…" (CommandReader), "/(?i)(?:landlord|…",
+            // "/(?i)\bfrom\s+…" (KeyDetails), "/(?im)^\s*surname…" — never the
+            // "#/…/#" form, which embeds its delimiters. In Swift 5 mode the
+            // bare form needs this flag (Swift 6 has it by default; the package
+            // is v5, see the header).
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-bare-slash-regex"])]
         ),
         .binaryTarget(
             name: "Sparkle",

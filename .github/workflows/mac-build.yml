@@ -33,7 +33,7 @@ jobs:
       run: |
         FAILS=0
         for f in $(find Sources -name '*.swift'); do
-          swiftc -parse "$f" 2>&1 | grep -q error && { echo "PARSE FAIL: $f"; FAILS=$((FAILS+1)); } || true
+          swiftc -parse -enable-bare-slash-regex "$f" 2>&1 | grep -q error && { echo "PARSE FAIL: $f"; FAILS=$((FAILS+1)); } || true
         done
         echo "parse failures: $FAILS"
 

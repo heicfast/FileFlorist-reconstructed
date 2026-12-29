@@ -10,7 +10,7 @@ public enum CommandReader {
     /// move can be said. Evidence: the one-time initialisation of the static
     /// (0x1003b06f4) hands Regex.init(_regexString:version: 1) the 246-byte
     /// literal at 0x1006d1030 — a regex literal, three captures.
-    private static let pattern = #/(?i)^\s*(?:please\s+)?(?:move|put|file|send|sort)\s+(?:all\s+(?:of\s+)?(?:the\s+|my\s+)?|every\s+|the\s+|my\s+)?(.+?)\s+(?:in)?to\s+(?:a\s+folder\s+(?:called\s+|named\s+)?|the\s+folder\s+|folder\s+)?["“]?(.+?)["”]?\s*(?:folder)?\s*[.!]?\s*$"/#
+    private static let pattern = /(?i)^\s*(?:please\s+)?(?:move|put|file|send|sort)\s+(?:all\s+(?:of\s+)?(?:the\s+|my\s+)?|every\s+|the\s+|my\s+)?(.+?)\s+(?:in)?to\s+(?:a\s+folder\s+(?:called\s+|named\s+)?|the\s+folder\s+|folder\s+)?["“]?(.+?)["”]?\s*(?:folder)?\s*[.!]?\s*$"/
 
     /// One command read from a sentence, or nil when the sentence isn't one.
     /// Evidence: read(_:) 0x1003b0780 — pattern.wholeMatch(in: text[...]) with

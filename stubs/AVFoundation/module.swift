@@ -53,6 +53,10 @@ public class AVAsset: Sendable {
 }
 extension AVAsyncProperty where Owner == AVAsset, Value == [AVMetadataItem] {
     public static var metadata: AVAsyncProperty<AVAsset, [AVMetadataItem]> { fatalError() }
+    public static var commonMetadata: AVAsyncProperty<AVAsset, [AVMetadataItem]> { fatalError() }
+}
+extension AVAsyncProperty where Owner == AVAsset, Value == AVMetadataItem? {
+    public static var creationDate: AVAsyncProperty<AVAsset, AVMetadataItem?> { fatalError() }
 }
 extension AVAsyncProperty where Owner == AVAsset, Value == CMTime {
     public static var duration: AVAsyncProperty<AVAsset, CMTime> { fatalError() }
@@ -85,6 +89,8 @@ public class AVMetadataItem: Sendable {
 }
 extension AVMetadataItem {
     public func load<Value>(_ property: AVAsyncProperty<AVMetadataItem, Value>) async throws -> Value { fatalError() }
+    public class func metadataItems(from metadataItems: [AVMetadataItem],
+                                    filteredByIdentifier metadataIdentifier: AVMetadataIdentifier) -> [AVMetadataItem] { fatalError() }
 }
 extension AVAsyncProperty where Owner == AVMetadataItem, Value == String? {
     public static var stringValue: AVAsyncProperty<AVMetadataItem, String?> { fatalError() }
@@ -94,6 +100,13 @@ extension AVAsyncProperty where Owner == AVMetadataItem, Value == Data? {
 }
 extension AVAsyncProperty where Owner == AVMetadataItem, Value == Date? {
     public static var dateValue: AVAsyncProperty<AVMetadataItem, Date?> { fatalError() }
+}
+// AVMetadataIdentifier (SDK struct; rawValue is the reverse-DNS key)
+public struct AVMetadataIdentifier: Hashable, Sendable {
+    public let rawValue: String
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+    public static let commonIdentifierLocation = AVMetadataIdentifier("com.apple.quicktime.location.ISO6706")
+    public static let iTunesMetadataUserComment = AVMetadataIdentifier("com.apple.iTunes.userComment")
 }
 public let AVMetadataCommonIdentifierArtist = "AVMetadataCommonIdentifierArtist"
 public let AVMetadataCommonIdentifierMake = "AVMetadataCommonIdentifierMake"

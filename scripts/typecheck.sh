@@ -446,13 +446,13 @@ FILES=("$TC"/*.swift)
 # -continue-building-after-errors: otherwise the driver stops scheduling after the
 # first failing file and hides the other files' errors (run 52473807907 showed
 # five errors that the gate revealed only one file at a time).
-"$SWIFT/swiftc" -typecheck -parse-as-library -swift-version 5 -continue-building-after-errors \
+"$SWIFT/swiftc" -typecheck -parse-as-library -swift-version 5 -enable-bare-slash-regex -continue-building-after-errors \
   -I "$BUILD" -module-name "$MOD" "${FILES[@]}" > /tmp/typecheck_$MOD.log 2>&1
 # Definite-initialization pass: `-typecheck` never runs the mandatory SIL
 # passes, so "return from initializer without initializing all stored
 # properties" and friends pass it (run 52494311216: Updates.rehearsal, 0
 # errors locally). Emitting a module runs SILGen + DI on every body.
-"$SWIFT/swiftc" -emit-module -parse-as-library -swift-version 5 -continue-building-after-errors \
+"$SWIFT/swiftc" -emit-module -parse-as-library -swift-version 5 -enable-bare-slash-regex -continue-building-after-errors \
   -I "$BUILD" -module-name "$MOD" -o "$BUILD/${MOD}_di.swiftmodule" "${FILES[@]}" > /tmp/di_$MOD.log 2>&1
 head -${N:-50} /tmp/typecheck_$MOD.log
 echo "=== $(grep -c ': error:' /tmp/typecheck_$MOD.log) errors, $(grep -c ': warning:' /tmp/typecheck_$MOD.log) warnings in $MOD ==="

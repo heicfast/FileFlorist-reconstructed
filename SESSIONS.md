@@ -5005,3 +5005,56 @@ swift-6.0.3-RELEASE-ubuntu22.04 into /tmp/tc, with
 (inside the toolchain — /tmp/lib gets wiped too). The repo tools (ff_fn.py,
 got.py, lit_parity.py) carry the analysis load now; `rm -rf /tmp/stubbuild`
 after a toolchain swap. CI artifacts: /tmp/ci/g30 (run 52510813498).
+### Session 35 (continued, 16) — Capture.video decoded; the original's regex literals are bare
+
+`Capture.video(_ asset: AVURLAsset) async -> (taken:, latitude:, longitude:)`
+(the placeholder replaced; 0x1003e7b1c, resume parts (1)-(13) 0x1003e7b88-
+0x1003e85c0). The four awaits are `AVAsynchronousKeyValueLoading.load(_:isolation:)`
+(0x1005f9cbc); each "await resume" checks the error register and releases
+the error — `try?` — and the "suspend resume" parts carry the body:
+- `if let item = try? await asset.load(.creationDate)` (`.creationDate` getter
+  0x1003e7bb4; nil item → 0x1003e7d18, a throw → (10) 0x1003e8414: the
+  caller's tuple slot `taken` ← `.none` via storeEnumTagSinglePayload(whichCase
+  1, numEmptyCases 1) and no item to keep) `taken = try? await
+  item.load(.dateValue)` (0x1003e7ccc; a throw → (11) 0x1003e84c4, success →
+  (5)) — the Date? is written straight into the tuple slot (the result buffer
+  passed at 0x1003e7cfc is the caller's). The item lives to the end of the
+  function ([ctx+0xb0], released by (7)/(12)/(13)).
+- `if let metadata = try? await asset.load(.commonMetadata)` (0x1003e7d5c;
+  a throw → (12) 0x1003e8578 returns nil coordinates), `let item =
+  AVMetadataItem.metadataItems(from: metadata, filteredByIdentifier:
+  .commonIdentifierLocation).first` (0x1003e7fa8, identifier = the GOT's
+  `_AVMetadataCommonIdentifierLocation`; empty → nil coordinates 0x1003e80a0;
+  `.first` 0x1003e8000), `let text = try? await item.load(.stringValue)`
+  (0x1003e8030; a throw → (13) 0x1003e85c0).
+- `let numbers = text.matches(of: /[+-]\d+(?:\.\d+)?/).compactMap { Double($0.output) }`
+  (`Regex.init(_regexString:version:)` 0x1003e81dc, `matches(of:)` 0x1003e8228,
+  `Regex.Match.output` + `Double.init(Substring)` 0x1005f9944, nil skipped
+  0x1003e82c4, append via `_consumeAndCreateNew` — a [Double]) and
+  `if numbers.count > 1 { latitude = numbers[0]; longitude = numbers[1] }`
+  (`cmp x8, #1; b.ls` 0x1003e83a4, elements 0/1 at 0x1003e83ac, one tag
+  for both).
+
+**The original's regex literals are bare.** `__TEXT,__cstring` holds ten
+regex-shaped strings and every one is bare — "/[+-]\d+(?:\.\d+)?/",
+"/(?i)^\s*(?:please…" (CommandReader), "/(?i)(?:landlord|…" and
+"/(?i)\bfrom\s+…" (KeyDetails), "/(?im)^\s*surname…", etc. — none in the
+"#/…/#" form, which embeds its `#` delimiters (verified with the local
+toolchain: `#/a/#` → "#/a/#", `/a/` → "/a/" on macOS/6.2 too). Under Swift 5
+mode the bare form is a compile error unless `-enable-bare-slash-regex` is
+passed (`-enable-upcoming-feature BareSlashRegexLiteral` does not do it in
+6.2; Swift 6 mode has it by default but the package is v5 — header
+evidence). So the original build passed that flag: TidyCore now carries
+`.unsafeFlags(["-enable-bare-slash-regex"])` (root package, CI builds it at
+the root; the parse-validate step and the Linux gate pass the flag too), and
+CommandReader.pattern / KeyDetails.vendor's two literals are bare as in the
+binary. The earlier `#/…/#` spelling (session 17: "the package never enables
+BareSlashRegexLiteral") had it backwards — the package did; this removes a
+visible strings-table difference on all three.
+Side finding for the next decode: `KnownDocuments.sum(in:)` 0x1004a1db8 uses
+`NSRegularExpression(pattern:options:error:)` + `firstMatchInString:` twice,
+and its stored pattern (0x6d2440) is `\s*(?:[₹$€£]|\bRs\.?|\bINR)\s?\d[\d,]*(?:\.\d{1,2})?`
+— the current Swift-Regex `sum` (an invented pattern) is a wrong decode.
+Stubs: `AVAsyncProperty<AVAsset, AVMetadataItem?>.creationDate`, `.commonMetadata`,
+`AVMetadataIdentifier` (struct, `.commonIdentifierLocation`), `AVMetadataItem.metadataItems(from:filteredByIdentifier:)`.
+Gates: TidyCore 0 errors / 0 DI.
