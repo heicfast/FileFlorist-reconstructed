@@ -4634,3 +4634,69 @@ randoms) ends with `movi v11.2d, #0` at **0x10009d50c** before the tail: `y = 0`
 Added with the evidence. Gates from a fresh dependency module (the block now
 rebuilds when typecheck.sh itself is newer): TidyCore 0 errors / 0 DI, Tidy
 0 errors / 0 DI.
+
+## Session 38 (continued, 3) — the body's task is resumeTour(); resumeTour decoded; InsightsView card/lead closure map
+
+**MainView.task** is NOT `searchableItems()`: closure #19 (0x1001cf698) hops to
+the main actor (`_swift_task_switch` 0x1001cf700) and its resume (0x1001cf704)
+reads the environment and calls `AppModel.resumeTour()` (0x1003090c0). The
+tour overlay is plain `.overlay { TourOverlay() }` (built unconditionally in the
+getter at 0x1001ca8dc — no gate, transition or zIndex; TourOverlay.body owns
+them). Fixed in 2a69910/bf4b6dd.
+
+**AppModel.resumeTour() (0x1003090c0, 904 bytes):** `guard tour == nil,
+welcomed` (tag 0xb at +0x30c, `welcomed` 0x100309184); `if
+profile.defaults.bool(forKey: "tourSeen") { return }` ("tourSeen" at
+0x1003091a4–0x1003091d8; the defaults object is `profile`'s first stored word
+— the profile field-offset variable is 0x100775b28, one load, so
+`Profile.defaults` is a stored property); `let at = (profile.defaults.object(
+forKey: "tourAt") as? Int) ?? 0` ("tourAt" 0x1003091dc, `_swift_dynamicCast`
+to Int); `guard (1...10).contains(at)` (`sub x28, x8, #1; cmp x28, #9; b.hi`);
+`refreshAIStatus()`; `tourStops = TourStop.lesson(self)` (the symbol is
+`lesson(Tidy.AppModel)` — unlabelled; the repo's `lesson(for:)` renamed);
+`withAnimation(Studio.settle) { … }` (closure #1 0x10030b2ac): builds
+`PracticeFiles.folder(for: profile)`, scans `folders` for it (`==` 0x10030b450),
+and stores `tour = .start` when found, else `folders.isEmpty ? nil : .start`
+(`csel` 0x10030b4c0 with tag 0xb); then `if tour != nil { moveTour(by:
+tourStops.firstIndex { $0.rawValue >= at } ?? 0) }` (0x1003093c0 `cmp w24, w28;
+b.hi` with w28 = at-1, 0 when the loop runs out).
+
+**AppModel.refreshAIStatus() (0x10000c068, 252 bytes):** `let status =
+AppleIntelligence.status; if aiStatus != status { aiStatus = status }` (`cmp w8,
+w21; b.eq` then `withMutation(\.aiStatus)`).
+
+**AppModel field inventory:** 214 `direct field offset for Tidy.AppModel.…`
+symbols (mangled `_$s4Tidy8AppModelC…Wvd`, values bound at load — the file
+holds zeros); the GOT slots in the 0x10075e000 page map to them (0x888 welcomed,
+0x8c8 commandBarShown, 0x8d0 draggingInside, 0x838 searchText, 0x7e0 tour,
+0x7e8 tourStops, 0x9e8 registrar); `profile` is 0x100775b28, `shared` 0x100775b30.
+
+**InsightsView card/lead closure map (for the next decode):** `lead(_:wide:)`
+(0x100192b6c) = `VStack(alignment: .leading) { closure #1 0x100193b90:
+TupleView<(Label<CapsLabel, foregroundStyle.0>, HeroFigure, MiniFigures?, OPQ,
+OPQ)> }` where the two OPQ children are closure #3 (0x100194778:
+`_ConditionalContent<InsightChart, VStack<TupleView<(padding.0, ForEach<[(offset,
+element: Insight.Row)], String, TupleView<(RowRule?, OPQ)>>)>>?` — the chart vs
+the rule-separated rows) and closure #4 (0x1001956ac: `_ConditionalContent<HStack<
+TupleView<(OPQ, OPQ)>>, …>` — the figure/“Most:” row); `Insight.Month` metadata
+and `fcmp d8, #0.0` at 0x100192ca8–0x100192d10 gate the chart; 28.0 at
+0x100192d98; `Group<…>` + dashCard at the end. The Label's icon closure #2
+(0x10019452c) is `foregroundStyle(…)`; closure #5 (0x10019460c) a Text with
+`.font(.system(size: 13 * textScale, design: …))` (0x100193fa0). `card(_:)`
+(0x100193020) = `Button { _open = insight.kind } label: { VStack { closure #1
+0x1001936f4: TupleView<(frame(…), …)> } }` (Button.init 0x100193424)
+`.buttonStyle(.plain)` (PlainButtonStyle 0x1001d19xx / 0x100193498)
+`.accessibilityElement(children: .combine)` (0x100193524)
+`.accessibilityAddTraits(.isButton)` (0x1001935ac) `.help("Open \(insight.title)")`
+(0x1001935f4–0x1001936b0: "Open " + title + "") — and its dashCard closure #2
+(0x100195e98) holds closure #1 (0x1001960ac: `TupleView<(HStack<TupleView<
+(OPQ, OPQ)>>, OPQ)>`) and closure #2 (0x100196cc0: the HStack's two texts,
+one with `.minimumScaleFactor`). Stage-19 still (g28): "✈ TRIPS / TRIP COMING
+UP / 1 / 1 coming up | 0 in the past year / Next: document, today. / Most:
+December, 1". The repo's card is still the "sparkles" placeholder.
+
+**Tooling:** the Linux toolchain needs `libncurses.so.6`; the sandbox lost it —
+`mkdir -p /tmp/lib && ln -s /usr/lib/x86_64-linux-gnu/libtinfo.so.6
+/tmp/lib/libncurses.so.6` (the harness already has /tmp/lib on LD_LIBRARY_PATH).
+`ff_fn.py --calls '<name>$'` gives a function's exact call list with debug-map
+bounds; `@0xADDR` dumps with stub names.
