@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""ci_artifacts.py — list CI runs / download a run's artifacts for File Florist.
+
+Usage:
+  ci_artifacts.py list [--all]            latest 20 runs (ids, status, commit, date)
+  ci_artifacts.py jobs RUN_ID             job + step conclusions of a run
+  ci_artifacts.py log RUN_ID [JOB]        the log of a job (default: build)
+  ci_artifacts.py get RUN_ID OUTDIR       every artifact of the run, unzipped under OUTDIR
+
+The GitHub token is read from the remote URL in git config (never stored in the
+repository). Artifact zips are fetched with curl -L because the 302 to the blob
+store must not carry the Authorization header (urllib forwards it → 401).
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+import zipfile
+
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+REPO = os.path.abspath(REPO)
+WORKFLOW = "465387575"  # "macOS Build & Test"
+
+
+def token():
+    url = subprocess.run(["git", "-C", REPO, "config", "--get", "remote.origin.url"],
+                        capture_output=True, text=True).stdout.strip()
+    m = re.match(r"https://([^@]+)@github\.com/([^/]+/[^/]+?)(\.git)?/?$", url)
+    if not m:
+        sys.exit("no token in remote url")
+    return m.group(1).split(":")[-1], m.group(2)  # heicfast:ghp_… → the part after the colon
+
+
+def api(path, tok):
+    req = urllib.request.Request(f"https://api.github.com/repos/{path}",
+                                 headers={"Authorization": f"Bearer {tok}",
+                                          "Accept": "application/vnd.github+json",
+                                          "User-Agent": "fileflorist-tools"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return
+    tok, repo = token()
+    base = f"{repo}/actions"
+    cmd = sys.argv[1]
+    if cmd == "list":
+        runs = api(f"{base}/runs?per_page=20", tok)["workflow_runs"]
+        for r in runs:
+            print(r["id"], r["status"], r["conclusion"], r["head_sha"][:7],
+                  r["created_at"], r["display_title"][:60])
+    elif cmd == "jobs":
+        for j in api(f"{base}/runs/{sys.argv[2]}/jobs?per_page=50", tok)["jobs"]:
+            print(j["id"], j["name"], j["conclusion"])
+            for s in j["steps"]:
+                if s["conclusion"] not in ("success", "skipped", None):
+                    print("   step", s["number"], s["name"], s["conclusion"])
+    elif cmd == "log":
+        run = sys.argv[2]
+        want = sys.argv[3] if len(sys.argv) > 3 else "build"
+        for j in api(f"{base}/runs/{run}/jobs?per_page=50", tok)["jobs"]:
+            if j["name"] != want:
+                continue
+            req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/jobs/{j['id']}/logs",
+                                         headers={"Authorization": f"Bearer {tok}", "User-Agent": "fileflorist-tools"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                sys.stdout.write(r.read().decode("utf-8", "replace"))
+    elif cmd == "get":
+        run, out = sys.argv[2], os.path.abspath(sys.argv[3])
+        os.makedirs(out, exist_ok=True)
+        arts = api(f"{base}/runs/{run}/artifacts?per_page=50", tok)["artifacts"]
+        for a in arts:
+            if a["expired"]:
+                print("expired:", a["name"])
+                continue
+            z = os.path.join(out, a["name"] + ".zip")
+            if not os.path.exists(z) or os.path.getsize(z) != a["size_in_bytes"]:
+                subprocess.run(["curl", "-sL", "-H", f"Authorization: Bearer {tok}",
+                                "-o", z, a["archive_download_url"]], check=True)
+            d = os.path.join(out, a["name"])
+            os.makedirs(d, exist_ok=True)
+            with zipfile.ZipFile(z) as zf:
+                zf.extractall(d)
+            print(a["name"], "->", d, a["size_in_bytes"], "bytes")
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main()
