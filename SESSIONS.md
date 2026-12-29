@@ -3183,3 +3183,87 @@ Measured on the runs' `rebuilt-08-main-window.png` against `original-08-main-win
   placeholder (`__text.count < 41` → "There are no words…", .ready → "File
   Florist couldn't sum this one up.", else aiStatus.explanation; Viewer.swift
   line 267); nudges(rules:)'s AI nudges ("Apple Intelligence is off").
+
+## Session 34 (continued) — harness blind spot, Board.init end to end, Welcome counts, FolderCard evidence
+
+- **Typecheck harness** (the f4890cc CI miss): piping swiftc into `head`
+  SIGPIPE-killed the compile and reported "0 errors". `scripts/typecheck.sh`
+  now writes the full log first (`/tmp/typecheck_<Module>.log`), counts primary
+  diagnostics, prints a per-file summary, injects `import AppKit` for any
+  `NS…` class, and its `trashItem` shim has the macOS signature
+  (`AutoreleasingUnsafeMutablePointer<NSURL?>`) — the CI 52464133249 miss is
+  now caught locally. Stubs extended to the real API (ViewModifier.body
+  @ViewBuilder, ImageRenderer with nonmutating setters — CI compiled
+  `let r = ImageRenderer(…); r.scale = …` —, Angle operators,
+  LinearGradient(stops:), value-form mask, CALayer tree/affine members,
+  CGColorSpace(name:), CGBlendMode, CGContext bitmap init, NSSize = CGSize,
+  NSHostingView.init @preconcurrency). Every Tidy file typechecks locally
+  except two documented Linux-only lines in Washi.swift (NSView isolation,
+  CGFloat≠Double). `scripts/ci_artifacts.py` reads the token from FF_TOKEN or
+  /tmp/ff-token.
+- **Board.init(state:) 0x10015732c-0x100158410** (replaces the destination
+  grouping): `groups[name, default: CardModel(id: name)].planned.append(p)`
+  with `name = state.groups[p.original] ?? Proposal.group(of: p.moves ?
+  p.destinationFolder : nil)`; then `groups[file.group, default:
+  CardModel(id: file.group)].sorted.append(file)` for every state.sorted
+  file; `names = Theme.allCases.map { "Images/" + folderName } +
+  FileCategory.allCases.compactMap(\.folderName)`; `rank` = events prefix →
+  (-1, name), `names.firstIndex(of: name)` → (i, name), else
+  `(names.firstIndex(of: head) ?? 50) + 100` with `head = split("/").first`;
+  stable sort by the (Int, String); photos = id "Images" or "Images/*";
+  others = rest minus "Events/*" minus the duplicates card;
+  `duplicates = groups[duplicatesFolder] ?? CardModel(id: "")` (fieldmd:
+  a plain CardModel).
+- **New TidyCore API**: `Proposal.eventsFolder` ("Events", 0x1004fcc7c),
+  `Proposal.duplicatesFolder` ("Duplicates", 0x1004fcc60), `Proposal.moves`
+  (0x1004fd3d0: standardized destination ≠ original's folder),
+  `Proposal.changesSomething` (0x1004fd534: newName ≠ original's leaf ||
+  moves), `Theme.folderName` (0x1005aca84: Selfies & people · Food & drinks ·
+  Travel & places · Nature · Pets & animals · Outfit style · Spaces &
+  interiors · Sport & wellness · Music & hobbies · Work & desk · Text &
+  notes), `(extension in Tidy) Proposal.group(of:)` (0x10008c0fc: nil →
+  "Renamed in place"; parent/leaf under a category folder; names mapped
+  through AppModel.shared.settings.folderNames), `CardModel.title`
+  (0x100162c28: "Other photos" for "Images"; folderNames[id] when no "/";
+  withoutStamp(leaf) for Events/…; else the leaf).
+- **Welcome loose counts** are `FileInspector.candidates(in:now:).count`
+  (child task 0x100350120; −1 on a thrown error) — the earlier directory
+  enumeration was wrong.
+- **CI**: mac-build is dispatch-only; runs 52454528989/52462180944/
+  52464133249 failed on `st_flags & UInt32(UF_HIDDEN)` (fixed a17cee9) and
+  `trashItem` (fixed 9a4f6a2). `fontprobe.swift` had failed silently under
+  `|| true` (NSFont.fullName, optional convert) — fixed; the next green run
+  produces a real verification-fontprobe.txt.
+- **FolderCard evidence (for the next pass)** — body 0x10012b954, type tree
+  at 0x10012ba08-0x10012bb80: `Button { } label: { VStack { HStack {
+  ZStack(alignment: .center) { if … { Hanko(…).transition } else {
+  Image(systemName:).font(.system(size:, weight: .medium, design:)).
+  foregroundStyle.frame.overlay(PetalShower…frame)…transition } }
+  .frame(width: 16, height: 16).onChange(of: Bool, initial: false) {};
+  Text(id == duplicatesFolder ? localized : card.title).font(.custom(_,
+  fixedSize:)).foregroundStyle; Image(systemName: from card.family
+  0x100162f70).font(.system(size:, weight: .medium, design:)).help(String);
+  Spacer(); RollingNumber(…).font(.custom(_, fixedSize:)).monospacedDigit() }
+  .padding; slots(landed:total:) } } .keyframeAnimator(initialValue:,
+  trigger:) { $0.scaleEffect.offset } keyframes: { SpringKeyframe }
+  .buttonStyle(PressableCardStyle()) .contextMenu { Label; Divider; Label }
+  .dropDestination(for: URL.self) { } isTargeted: { __receiving = $0 }
+  .accessibilityLabel("\(card.title)…") .accessibilityHint(String)
+  .onGeometryChange(for: CGRect.self) { $0.frame(…) } action: { __width = … }
+  .allowsHitTesting(…)? .overlay { if … { Divider } }? .onHover { __hovering
+  = $0 } .animation(_, value: Bool)`. `slots(landed:total:)` 0x10012e168:
+  `shown = Array(card.sorted.prefix(landed))`; grid kind: `perRow = max(Int((
+  __width - 26 + 4) / 24), 1)`, `rows = min(max(Int(ceil(Double(total) /
+  Double(perRow))), 1), 7)`, `LazyVGrid(columns: [GridItem(.fixed(20),
+  spacing: 4)], alignment: .leading, spacing: 4, pinnedViews: [])`; row
+  kind uses `(__width - 26 + 5) / 31`; `ForEach(0..<rows)` with
+  `_ConditionalContent<FileTile…, TilePeek>`; `.frame(width: 26, alignment:
+  .leading)` at 0x10012e740. Fields: _model, card, kind (.row/.grid), deck,
+  sorting, __hovering, __width, __bloomed (Int), __receiving, _quietNumbers.
+- **Open**: FolderCard implementation (above) and the column's ForEach →
+  FolderCard(card:kind:deck:sorting:) instead of ProposalRow; CardModel is
+  Equatable in the binary (witness 0x100119f6c) — our Proposal/SortedFile
+  need `==`; the binary keeps a second model set in the Tidy module (Tidy.
+  Proposal with non-optional destinationFolder, Tidy.FileCategory, Tidy.
+  VideoKind, Tidy.Moment, Tidy.Theme, Tidy.TidySettings) beside TidyCore's —
+  the module split of the model types is still to be mapped.
