@@ -305,6 +305,44 @@ AS
   log "dismiss attempt: $r"
 }
 
+# Sparkle's "A new version… is available" alert. BOTH apps check the real
+# appcast on first launch (stage 01 of run 52371315601 shows it on the
+# original and the rebuilt alike); left alone it is modal and the licence
+# keystrokes land on its default "Install Update" button (the rebuilt's
+# "Update Error" alert in that run). Pick "Skip This Version" — the buttons
+# are direct children of the alert window in the app's own process.
+dismiss_sparkle() {
+  local r
+  r=$(osascript - "$PROC" <<'AS' 2>&1 | tr -d '\r' | head -1
+on run argv
+  set hits to 0
+  try
+    tell application "System Events"
+      tell process (item 1 of argv)
+        repeat with w in (every window)
+          repeat with b in (every button of w)
+            try
+              set t to (title of b) as text
+              if t is in {"Skip This Version", "Skip This Version", "Remind Me Later"} then
+                click b
+                set hits to hits + 1
+                exit repeat
+              end if
+            end try
+          end repeat
+          if hits > 0 then exit repeat
+        end repeat
+      end tell
+    end tell
+  end try
+  return hits
+end run
+AS
+  )
+  log "sparkle alert: skipped $r"
+  [ "$r" != "0" ]
+}
+
 # A clean slate per app: both apps share com.fileflorist.app, so the second
 # launch would otherwise inherit the first app's licence/welcome/folders.
 reset_state() {
@@ -326,6 +364,10 @@ wait_window && log "window up after $(elapsed)" || log "no window after 12s (con
 sleep 1.5
 activate_app
 capture "01-first-window"; dump_tree "01-first-window"
+
+# 1b. Sparkle's update alert (deterministic: the licence keystrokes must not
+# reach its "Install Update" default button)
+for _ in 1 2 3 4; do dismiss_sparkle && break; sleep 1.5; done
 
 # 2. permission panels (only if a host process is showing one)
 dismiss_panels

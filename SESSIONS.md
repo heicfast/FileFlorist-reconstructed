@@ -2571,3 +2571,45 @@ likeliest). Needs a measurement of the rebuilt after CI, not more guessing.
 
 CI: runs 52370797564 / 52371315601 have been queued/pending on the macos-26
 pool since 19:40Z; no post-fix build has executed yet.
+
+## Session 33 (Z.ai, 2026-12-29) — EVIDENCE WARNING: run 52371315601's "original" is 1.1.0 from stage ~04 on
+
+**Do not use run 52371315601's original-side stills (stage 04 onward) as 1.0.0
+parity targets.** Both apps show Sparkle's "A new version… is available"
+alert on first launch (stage 01 of that run shows it on the original AND the
+rebuilt; our Sparkle setup is at parity — `Updates.shared` 0x10031ce3c:
+`SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil,
+userDriverDelegate: nil)`, rehearsal nil, exactly ours). The harness then
+typed the licence key + Return; on the ORIGINAL (driven first) that Return hit
+the alert's default "Install Update", Sparkle downloaded and installed the real
+1.1.0 release and relaunched it. Proof: the practice folder made "by the
+original" in that run holds `document.pdf Figma-125.2.dmg IMG_2834.jpg
+invoice (4).pdf …` while the 1.0.0 binary's PracticeFiles makes `Air India
+AI 302.pdf IMG_2384.jpg invoice (3) (1).pdf receipt_8841.pdf …` (the 1.0.0
+run 52295857508 shows exactly that set); the pond lesson copy reads "The
+folders they'll go into appear on either side." — a sentence that exists
+nowhere in the 1.0.0 DMG (decompressed every chunk: only "On the right are
+the folders they'll go into." is present). On the REBUILT the same Return
+produced Sparkle's "Update Error" alert instead, which then swallowed every
+keystroke ("licence row still showing", still on Welcome page 3 at stage 23)
+— so that run has NO usable rebuilt folder-page stills either.
+
+**Harness fix (6139761):** `dismiss_sparkle` in scripts/licence_sim/
+drive_app.sh clicks "Skip This Version" / "Remind Me Later" in the app's own
+windows right after the first capture (retried ~6 s), before any keystroke.
+
+**What that run IS good for:** the 1.1.0 app's lesson stops 3–10 (its tour
+card copy, the sort-stop spotlight around the Sort pill, the Insights /
+Finder / search pages) — useful as "next version" context only.
+
+**1.0.0 behaviour it clarifies:** the genuine 1.0.0 run (52295857508) made its
+ten practice files and then showed "in order / Nothing waiting" with an empty
+pond — the 1.0.0 read produced no proposals for its own practice files
+(AI unavailable on the runner → basic rules), whereas 1.1.0 shows "ready to
+sort · 10 files into 6 folders · 1 duplicate". Our reconstruction must match
+1.0.0 here; the old rebuilt still (243e1db) also showed "in order" — to be
+re-verified on the next clean run.
+
+Tooling note: the sandbox was recycled this session; /tmp (toolchain, token,
+artifacts) was rebuilt — `work/setup_toolchain.sh` now reinstalls Swift 6.2 +
+libncurses and the `/tmp/tc` → `/tmp/toolchain` link that ff.py expects.
