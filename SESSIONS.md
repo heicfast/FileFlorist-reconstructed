@@ -4178,3 +4178,24 @@ bodies themselves (`read`, `sort(_:in:)`, `sortNow(files:)`, `undo`).
   between the welcome and viewer overlays, StudioCanvas's `drawnBehind` use,
   WhySheet's real shape, and the next CI run's screenshots (chrome toolbar now
   outermost; per-page titles).
+
+**coverOccasions(_:) skeleton** (0x1000325a4, task closure 0x1000535cc /
+resume 0x1000536b8-0x100053bf4 — not yet reconstructed): gate on the launch
+key "covers" (LaunchArguments.string("covers") → lowercased() → a [String]
+contains at 0x100032738; `LaunchArguments.strings("…")`-style list not yet
+read); iterates the entries, takes `entry.to.deletingLastPathComponent()`
+twice (0x10003281c/0x10003294c) and keeps those whose lastPathComponent ==
+Proposal.eventsFolder (0x100032954-0x100032994), collecting the occasion
+folders as a `Set<URL>` → `[URL]` (0x100032aa0); then `Task(priority: .utility)`
+(0x100032ac0-0x100032b8c) whose closure, per folder: `try FileManager.default
+.contentsOfDirectory(at:includingPropertiesForKeys:options:)` (msgSend
+0x100053be4), `await BestShot.best(of: files)` (0x100053900, `BestShot.swift`
+has it), `EventCover.note(for: files, calendar: .current)` (0x100053bfc), then
+hops to MainActor (0x100053b28) for the state write; the function body then:
+`states.modify` / `Dictionary.subscript.modify` (0x100032c60-0x100032c84),
+`ContinuousClock` + `Duration.seconds` (0x100032d0c/0x100032dac), `Sounds.play`
+×2 with Cue rawValue 3 and a dead `note:` (0x100032eb8/0x100032f18), then a
+`Batch` + `UUID` (0x100033028-0x100033170) and an `access(self, keyPath)`
+(0x1000331f8). Its inverse `uncoverOccasions` is only a specialisation in the
+symbol table (0x100092db0, called from `undo(_:then:)` closure U3_ at
+0x100050804).
