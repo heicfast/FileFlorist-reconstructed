@@ -3506,3 +3506,13 @@ binary and the stills of green run 52452897708 (d43d487), independently of the n
   ScreenApps.name/Versions.marked/NameBuilder.fileName/Lessons.place/
   destination/Date.now/TextClues.dates(first: false)/PictureTitle.sharpened/
   Confidence.chance/doubts/String(format:) — still the top open target.
+- **Occasion.folderName(datePosition:)** (TidyCore/Events.swift, was absent;
+  its callers are `AppModel.(occasions in _8EE52FBD…)(among:)` — itself not
+  yet in the source): 0x1003e3b38 — `start.formatted(NameBuilder.dayFormat)`
+  (static at 0x100776060); same day → just that; else " to " + the end's
+  dayFormat when the months match (Calendar.Component.month via GOT
+  0x100751eb0), or String(format: "%02d") of end's day (Component.day, GOT
+  0x100751e98); `.end` → `name = self.name + " " + name`, `.start` →
+  `name += " " + self.name`; NameBuilder.sanitize. CI note: run 52470139184
+  (612139c) sat queued behind the runner pool for 40+ minutes; later dispatches
+  carry the same source and verify it too.

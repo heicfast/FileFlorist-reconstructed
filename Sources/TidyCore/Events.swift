@@ -19,6 +19,41 @@ public struct Occasion: Codable, Equatable, Sendable {
         self.end = end
         self.members = members
     }
+
+    /// The folder an occasion's photos go into: its span of days, then its
+    /// name, or the other way round. Evidence: folderName(datePosition:)
+    /// 0x1003e3b38 — the day string is start.formatted(NameBuilder.dayFormat)
+    /// (the static's storage at 0x100776060 projected at 0x1003e3c3c);
+    /// start and end on the same day keep just that (Calendar.current,
+    /// isDate(_:inSameDayAs:) at 0x1003e3cc0); otherwise " to " (0x7420206f)
+    /// is appended, followed by end.formatted(NameBuilder.dayFormat) when
+    /// both dates fall in one month (Calendar.Component.month via GOT
+    /// 0x100751eb0, compared at 0x1003e3d64, the append path 0x1003e3e54)
+    /// or by String(format: "%02d") of end's day-of-month (Component.day,
+    /// GOT 0x100751e98; 0x1003e3e14-0x1003e3e24); .start then gets a space
+    /// and the occasion's name, .end the name first, a space, then the days
+    /// (0x1003e3eb0-0x1003e3f04); the whole goes through NameBuilder.sanitize
+    /// (0x1003e3f10). Its callers are AppModel.(occasions in _8EE52FBD…)
+    /// (among:), resume parts (3), (5) and (7) — not yet reconstructed.
+    public func folderName(datePosition: TidySettings.DatePosition) -> String {
+        let calendar = Calendar.current
+        let day = start.formatted(NameBuilder.dayFormat)
+        var name = day
+        if !calendar.isDate(start, inSameDayAs: end) {
+            name += " to "
+            if calendar.component(.month, from: start) == calendar.component(.month, from: end) {
+                name += end.formatted(NameBuilder.dayFormat)
+            } else {
+                name += String(format: "%02d", calendar.component(.day, from: end))
+            }
+        }
+        if datePosition == .end {
+            name = self.name + " " + name
+        } else {
+            name += " " + self.name
+        }
+        return NameBuilder.sanitize(name)
+    }
 }
 
 /// The kinds of occasion a photo set can belong to. Evidence: fieldmd —
