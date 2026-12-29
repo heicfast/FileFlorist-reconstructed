@@ -5096,3 +5096,38 @@ specialization <Arg[1] = Dead> 0x1004a1db8, 1928 bytes):
   non-ASCII small string, count 3; `String.append` 0x1004a24bc) and returned
   (0x1004a24f4); no hit → nil (0x1004a251c).
 Gate: TidyCore 0 errors / 0 DI.
+
+### Session 35 (continued, 18) — closeMenu is a per-window MainActor.assumeIsolated
+
+The "TidyApp.swift:441" check resolved. specialisation <Arg[0] = Dead> of
+`MenuBarPond.closeMenu()` 0x1003069e0 runs `MainActor.shared.unownedExecutor`
+(dispatch thunk 0x100306ae4) + `swift_task_isCurrentExecutor` (0x100306af0)
+**inside the loop, per window**, before `isVisible` (0x100306b1c); the failure
+path calls `swift_task_reportUnexpectedExecutor("Tidy/TidyApp.swift", 18, 1,
+441)` (0x100306afc-0x100306b14) — the shape of `MainActor.assumeIsolated { … }`
+(the 6.2 stdlib has the same check inlined into the caller; verified with the
+local toolchain). A `@MainActor` function emits no runtime check and a closure
+around the whole loop would check once, so the original is a nonisolated static
+with the closure inside the loop. The arguments: #fileID "Tidy/TidyApp.swift"
+(18 bytes), column 1, line 441 — `#column` in a default argument is the column
+of the call's `(` (the toolchain gives 10 for `    probe()`), and a trailing
+closure has none. After `orderOut(nil)` (0x100306bf0) the function returns
+(epilogue 0x100306c28); a non-hit goes on to the next window — the @Sendable
+closure cannot capture a `var`, so the hit travels as a Bool and the loop ends
+on it: `let closed = MainActor.assumeIsolated { () -> Bool in guard … else
+{ return false }; window.orderOut(nil); return true }; if closed { break }`
+(break vs return indistinguishable). The `@MainActor` form and the gate's
+annotation-stripping transform removed; the Linux gate passes
+-enable-bare-slash-regex to the dependency-module block too (without it the
+curly quotes in CommandReader's bare literal start a string literal — that
+was the "DEP BUILD FAIL: TidyCore" of the previous run).
+
+Pointers for the next big decode, `AppModel.(read in _8EE52FBD…)(_:listed:
+onlyNew:arriving:)` 0x10001ddf4 (10016 bytes; closure #5 (URL, URL) -> Bool
+0x100020c38, closure #6 async 0x100021768 with resumes (1)-(18) through
+0x100026468 and its TaskGroup children #1/#2/#3/#4): seven [Proposal]
+allocas at the entry, `[URL: String]` literals 0x10001e0e4/0x10001e124,
+keypath accesses into settings, `FileManager.default.fileExists` 0x10001e95c,
+`Dictionary(grouping: [SortedFile], by: \.String)` 0x10001e948, `Tidier`
+0x10001fc14, a Task with a priority and a weak capture 0x10001fd00-0x10001fd24.
+The current body is a partial decode.

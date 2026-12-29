@@ -273,23 +273,31 @@ struct MenuBarPond: View {
     /// specialisation <Arg[0] = Dead> of static MenuBarPond.closeMenu()
     /// 0x1003069e0-0x100306c40: `NSApp.windows` (0x100306a10; a nil NSApp is
     /// the SDK's implicit unwrap, brk at 0x100306c48), bridged to [NSWindow];
-    /// the loop takes the first `isVisible` window (0x100306b1c) whose
-    /// `className` (0x100306b28) `contains("MenuBarExtra")` (the 12-char
-    /// literal 0x100306b5c-0x100306b78, contains 0x100306ba0) and
-    /// `orderOut(nil)`s it (0x100306bf0) — then returns; nothing is
-    /// activated (the `NSApp.activate(ignoringOtherApps: false)` that stood
-    /// here had no counterpart). Callers: MenuRow.body's `@MainActor` closure
-    /// #1 (0x1003001ec) and MenuBarPond.find() (0x1002fc4a8, called from the
-    /// `@MainActor` task closure) — plain `bl`s, so main-actor. A
-    /// `swift_task_isCurrentExecutor` check carrying the original file/line
-    /// "Tidy/TidyApp.swift:441" sits inside the loop (0x100306abc-0x100306b14);
-    /// the exact form the original's isolation took there is OPEN.
-    @MainActor static func closeMenu() {
-        for window in NSApp.windows where window.isVisible {
-            if window.className.contains("MenuBarExtra") {
+    /// per window the element is retained and `MainActor.assumeIsolated { … }`
+    /// runs — `MainActor.shared.unownedExecutor` (dispatch thunk 0x100306ae4)
+    /// + `swift_task_isCurrentExecutor` (0x100306af0) + on failure
+    /// `swift_task_reportUnexpectedExecutor("Tidy/TidyApp.swift", 18, 1, 441)`
+    /// (0x100306afc-0x100306b14: #fileID, #column 1 — a trailing-closure call
+    /// has no `(`, so the default #column is 1 — and #line 441). The check is
+    /// inside the loop body, before `isVisible` (0x100306b1c): a `@MainActor`
+    /// function emits no such check, and a closure around the whole loop would
+    /// check once. Inside: `className` (0x100306b28) `contains("MenuBarExtra")`
+    /// (0x100306ba0) → `orderOut(nil)` (0x100306bf0), after which the function
+    /// returns (epilogue 0x100306c28) while a non-hit goes to the next window
+    /// (0x100306a78/0x100306a80) — the closure reports the hit and the loop
+    /// ends on it (a captured `var` is impossible in the @Sendable closure).
+    /// Nothing is activated (the `NSApp.activate(ignoringOtherApps: false)`
+    /// that stood here had no counterpart). Callers: MenuRow.body's
+    /// `@MainActor` closure #1 (0x1003001ec) and MenuBarPond.find()
+    /// (0x1002fc4a8) — plain `bl`s.
+    static func closeMenu() {
+        for window in NSApp.windows {
+            let closed = MainActor.assumeIsolated { () -> Bool in
+                guard window.isVisible, window.className.contains("MenuBarExtra") else { return false }
                 window.orderOut(nil)
-                break
+                return true
             }
+            if closed { break }
         }
     }
 }
