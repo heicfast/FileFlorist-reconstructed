@@ -2613,3 +2613,35 @@ re-verified on the next clean run.
 Tooling note: the sandbox was recycled this session; /tmp (toolchain, token,
 artifacts) was rebuilt — `work/setup_toolchain.sh` now reinstalls Swift 6.2 +
 libncurses and the `/tmp/tc` → `/tmp/toolchain` link that ff.py expects.
+
+## Session 33 (Z.ai, 2026-12-29) — PermissionRow's true compact form + moveTour completed
+
+**Environment rebuilt** (sandbox recycled again): toolchain 6.0.3 debs,
+original re-extracted, run 52371315601's 95 stills re-downloaded.
+
+**GREEN run 52438527263 on d1cf2d5** (the merged session-31/32 tree).
+
+**Verified from the last run's stills first:**
+  • The licence card now matches width (617 vs 612px) — the .infinity fix
+    landed;
+  • the features card's 8 row-bands are IDENTICAL (y300-460 both apps);
+  • the welcome's flower colors match (the color histograms of the
+    petals' region are the same distribution) — Bloom 108 confirmed;
+  • the folder chooser (stage 06) rows match in content and states.
+
+**PermissionRow rebuilt (stage-05):** the original's permission cards are
+ONE compact line each — pixel bands y213-244/y283-315 (32px tall): icon +
+bold title + the detail INLINE on the same row (tail-truncated before the
+trailing state). Our VStack(title-over-detail) produced 184px multi-line
+stacks. Now the single-line inline form.
+
+**moveTour completed (0x10030a040's tail decoded):**
+  • the stop index persists to the "tourAt" defaults key
+    (setInteger:forKey: @0x10030afe4; the "tourAt" small-string
+    @0x10030afc0) — the lesson resumes where it left off;
+  • the stop→page routing extends beyond insights/search: the
+    __derived_enum_equals switch (0x10030a684-0x10030a7d8) compares all
+    SidebarItem values 0-6 — undo/finish land on History, finder on
+    File Map (AX ground truth).
+
+Local: Tidy 0 errors. Pushed through 18629b6.
