@@ -44,7 +44,7 @@ public final class ReadingGuard: @unchecked Sendable {
         self.suspects = remembered
         self.suspects.formUnion(ReadingGuard.unfinished(in: log))
         try? FileManager.default.removeItem(at: log)
-        FileManager.default.createFile(atPath: log.path, contents: nil, attributes: nil)
+        _ = FileManager.default.createFile(atPath: log.path, contents: nil, attributes: nil)
         self.handle = try? FileHandle(forWritingTo: log)
     }
 
