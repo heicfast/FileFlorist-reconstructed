@@ -481,11 +481,37 @@ enum PondArt {
                                           y: station.centre.y - station.width * station.unit.x))
             }
             body.closeSubpath()
-            let bodyColor = dark ? CGColor(red: 0.949, green: 0.635, blue: 0.227, alpha: 1)
-                                : CGColor(red: 0.914, green: 0.510, blue: 0.165, alpha: 1)
+            // Palette from PondArt.koi (0x100233a78-0x100233c2c): LIGHT mode
+            // fills the body CREAM (0.93, 0.875, 0.78 — 0x3FEE…/0x3FEC…/
+            // 0x3FE8…, the branch at 0x100233b68 taken when the dark flag is
+            // clear) with TAN discs (0.82, 0.625, 0.37 — 0x3FEA…/0x3FE4…/
+            // 0x3FD7…) and PALE fins (1.0, 0.875, 0.59); the orange pair
+            // (0.93, 0.625, 0.226) / (0.914, 0.5, 0.148) is the DARK-mode
+            // branch (0x100233a78-afc, `cmp w8, #1`). Session 34: the light
+            // body had been filled with the dark orange — the rebuilt's
+            // card koi was a flat orange fish where the genuine still shows
+            // a cream fish with three tan blotches.
+            let bodyColor = dark ? CGColor(red: 0.914, green: 0.510, blue: 0.165, alpha: 1)
+                                : CGColor(red: 0.930, green: 0.875, blue: 0.780, alpha: 1)
             context.setFillColor(bodyColor)
             context.addPath(body)
             context.fillPath()
+            // The tan blotches (0x100233f24-0x100234140: two more
+            // CGContextAddPath / FillEllipseInRect passes with a sin(phase)
+            // wobble), clipped to the body so they read as markings.
+            context.saveGState()
+            context.addPath(body)
+            context.clip()
+            context.setFillColor(CGColor(red: 0.820, green: 0.625, blue: 0.370, alpha: 1))
+            for (d, radius) in [(0.30, 5.5), (0.48, 5.0), (0.64, 4.2)] {
+                let centre = CGPoint(x: 46 - 40 * d,
+                                     y: 12 + 4 * d * d * sin(phase - 4 * d))
+                let wobble = 0.6 * sin(phase * 2 + d * 9)
+                context.fillEllipse(in: CGRect(x: centre.x - radius + wobble,
+                                               y: centre.y - radius * 0.85,
+                                               width: radius * 2, height: radius * 1.7))
+            }
+            context.restoreGState()
 
             // The belly stripe, cream, inset toward the near side.
             let belly = CGMutablePath()
@@ -501,7 +527,7 @@ enum PondArt {
                                            y: station.centre.y + offset * station.unit.x))
             }
             belly.closeSubpath()
-            context.setFillColor(CGColor(red: 0.957, green: 0.902, blue: 0.769, alpha: 1))
+            context.setFillColor(CGColor(red: 1.0, green: 0.875, blue: 0.590, alpha: dark ? 1 : 0.55))
             context.addPath(belly)
             context.fillPath()
 
