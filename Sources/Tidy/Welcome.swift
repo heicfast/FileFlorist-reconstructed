@@ -392,7 +392,9 @@ struct WelcomeView: View {
         HStack {
             if page > 0 {
                 Button {
-                    withAnimation(Studio.pageIn) { page -= 1 }
+                    // No withAnimation in the original's Back action (the
+                    // footer getter has no other withAnimation call).
+                    page -= 1
                 } label: {
                     Text("Back")
                 }
@@ -410,8 +412,13 @@ struct WelcomeView: View {
             Spacer()
             if locked, page == 0 {
                 Button {
-                    let picked = chosen.compactMap { url, on in on ? url : nil } + extra
-                    _model.finishWelcome(folders: picked, automatic: automatic)
+                    // Evidence (closure #3 @0x10034f2f0): welcomed = true;
+                    // withAnimation(Studio.settle) { startDemo() } (the static
+                    // at 0x10076b818 is initialised by 0x1002d46a8 = settle);
+                    // then practiseInTour(). The chosen folders are NOT
+                    // handed over — the demo watches only the practice folder.
+                    _model.welcomed = true
+                    withAnimation(Studio.settle) { _model.startDemo() }
                     _model.practiseInTour()
                 } label: {
                     Label("See It Work First", systemImage: "play.circle")
@@ -449,14 +456,17 @@ struct WelcomeView: View {
     /// stage-08 window shows "Downloads" with the Auto-sort toggle ON and
     /// LESSON · 1 OF 10 already up — all three only happen through
     /// finishWelcome's folder selection + automaticSince + startTour.
+    // Evidence (closure #5 @0x10034f470 + finish() @0x10034f584): the action
+    // is `if page <= 2 { page += 1 } else { finish() }` and finish() is
+    // `AppModel.finishWelcome(folders: offered.filter { chosen[$0] ?? false },
+    // automatic: automatic)` — neither is wrapped in withAnimation (the
+    // footer getter's only withAnimation is the See-It-Work action's).
     private func advance() {
         if page < pageCount - 1 {
-            withAnimation(Studio.pageIn) { page += 1 }
+            page += 1
         } else {
-            let picked = offered.filter { chosen[$0] ?? false }
-            withAnimation(Studio.pageIn) {
-                _model.finishWelcome(folders: picked, automatic: automatic)
-            }
+            _model.finishWelcome(folders: offered.filter { chosen[$0] ?? false },
+                                 automatic: automatic)
         }
     }
 

@@ -728,6 +728,20 @@ extension AppModel {
     func practiseInTour() {
         Task { await startPractice() }
     }
+    /// Evidence (session 34, closure #1 in AppModel.startDemo() @0x10023afb0,
+    /// called inside withAnimation(settle) from the welcome's "See It Work
+    /// First" action @0x10034f334-0x10034f370): tour = TourStop(rawValue: 0)
+    /// (the tour setter @0x10023b030 with w0 = 0), then the practice folder
+    /// (home/"File Florist Practice", 0x10023b164) is appended to `folders`
+    /// when missing (membership loop + _createNewBuffer @0x10023b3f8).
+    func startDemo() {
+        tour = .start
+        let folder = PracticeFiles.folder(for: profile)
+        if !folders.contains(folder) {
+            folders.append(folder)
+            watch(folder)
+        }
+    }
     /// Makes the practice folder with its ten messy files and starts reading
     /// them. Evidence (startPractice 0x1002362xx): PracticeFiles.folder(for:)
     /// → append to _folders if missing (array buffer grow at 0x100236658) →
