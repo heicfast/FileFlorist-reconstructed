@@ -651,13 +651,18 @@ extension AppModel {
     /// 0x10030a684-0x10030a7d8: .folder/.today/.history/.insights/.fileMap/
     /// .cleanup by stop kind) and makes sure the practice folder is present
     /// (PracticeFiles.folder + the scan at 0x10030a93c-0x10030a738).
+    /// The stop index is ALSO persisted to the "tourAt" defaults key (the
+    /// setInteger:forKey: at 0x10030afe4 with the small-string "tourAt"
+    /// at 0x10030afc0), so the lesson resumes where it left off.
     func moveTour(by step: Int) {
         guard let current = tour, let idx = tourStops.firstIndex(of: current) else { return }
         let next = idx + step
         guard next >= 0, next < tourStops.count else { endTour(); return }
         tour = tourStops[next]
-        // The lesson's stage: the stop's own page (cmp #0/#1/#2 → folder,
-        // today/history…; the practice folder's page while it's in play).
+        // The persisted stop: "tourAt" carries the raw index.
+        UserDefaults.standard.set(next, forKey: "tourAt")
+        // The lesson's stage: the stop's own page (the __derived_enum_equals
+        // switch over the SidebarItem the stop maps to, values 0-6).
         let folder = PracticeFiles.folder(for: profile)
         if !folders.contains(folder), tourStops[next] != .start {
             receive([folder])
@@ -665,6 +670,8 @@ extension AppModel {
         switch tourStops[next] {
         case .insights: selection = .insights
         case .search: selection = .browse
+        case .undo, .finish: selection = .history
+        case .finder: selection = .fileMap
         default: break
         }
     }
