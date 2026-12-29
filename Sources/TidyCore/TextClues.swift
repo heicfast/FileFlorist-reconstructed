@@ -73,9 +73,53 @@ public enum TextClues {
         return first ? Array(held.prefix(1)) : held
     }
 
-    /// The first date a text prints, if it prints one at all.
+    /// The first date a text prints, with an eye for due dates. Evidence:
+    /// firstDate(in:now:) 0x1005a19fc — dates(in:now:first: true) first and an
+    /// empty answer returns nil (0x1005a1f00); found[0] is copied out before
+    /// anything else (0x1005a1bd0); the text is split on newlines (the merged
+    /// Substring.split(maxSplits:omittingEmptySubsequences:whereSeparator:)
+    /// 0x1005a1584 with a Character.isNewline predicate: subscript →
+    /// unicodeScalars.first where the scalar is one of 4 ASCII, 2 Unicode or
+    /// 0x85), each piece lowercased (0x1005a1ca8) and searched, in order, for
+    /// the 36 due-date words of the array at 0x100747f98 (w21 = 0x24 at
+    /// 0x1005a1ccc); the first hit ends the word loop: the piece from the
+    /// word's lowerBound (PartialRangeFrom subscript 0x1005a1d6c) is cut at
+    /// index(startIndex, offsetBy: 40, limitedBy: endIndex) ?? endIndex
+    /// (0x1005a1da4-0x1005a1db0), made a String and read with
+    /// dates(in:now:first: true), the result appended to found (0x1005a1e78).
+    /// Then Calendar.current (0x1005a1f5c): the first date in found on the
+    /// same day as now, if any, selects the first of dates(in:now:first: false)
+    /// that shares no day with anything in found (0x1005a203c-0x1005a2098),
+    /// else that same-day date; with no same-day date the copied first wins.
     public static func firstDate(in text: String, now: Date = Date()) -> Date? {
-        dates(in: text, now: now, first: true).first
+        var found = dates(in: text, now: now, first: true)
+        guard let first = found.first else { return nil }
+        for piece in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
+            let lowered = piece.lowercased()
+            for word in ["fällig am", "fällig bis", "zahlbar bis", "zahlungsziel", "échéance",
+                         "à payer avant le", "à payer avant", "date limite de paiement", "vencimiento",
+                         "pagar antes del", "fecha de vencimiento", "scadenza", "da pagare entro il",
+                         "da pagare entro", "data di scadenza", "vencimento", "pagar até",
+                         "data de vencimento", "vervaldatum", "te betalen voor", "uiterste betaaldatum",
+                         "お支払期限", "支払期限", "お支払い期限", "付款期限", "缴费期限", "到期日",
+                         "납부기한", "납부 기한", "оплатить до", "срок оплаты", "تاريخ الاستحقاق",
+                         "son ödeme tarihi", "son ödeme", "jatuh tempo", "batas pembayaran"] {
+                guard let spot = lowered.range(of: word) else { continue }
+                let rest = lowered[spot.lowerBound...]
+                let end = rest.index(rest.startIndex, offsetBy: 40, limitedBy: rest.endIndex) ?? rest.endIndex
+                found += dates(in: String(rest[..<end]), now: now, first: true)
+                break
+            }
+        }
+        let calendar = Calendar.current
+        if let sameDay = found.first(where: { calendar.isDate($0, inSameDayAs: now) }) {
+            let all = dates(in: text, now: now, first: false)
+            if let other = all.first(where: { date in !found.contains { calendar.isDate($0, inSameDayAs: date) } }) {
+                return other
+            }
+            return sameDay
+        }
+        return first
     }
 
     /// Dates printed the ISO way — 2026-03-12 — with where they were printed.

@@ -57,9 +57,29 @@ public struct HistoryStore: Sendable {
         self.database = HistoryDatabase(url: fileURL)
     }
 
-    /// Every entry in the store, oldest first.
+    /// Every entry in the store, newest first — and the old JSON history
+    /// folded into SQLite the first time it is found. Evidence: load()
+    /// 0x10052c6b0 — Data(contentsOf: fileURL, options: []) (0x10052c73c) read
+    /// with try? and decoded by JSONDecoder() as [HistoryEntry] (0x10052c7cc);
+    /// a failure leaves the empty array (0x10052c7f0). With no database the
+    /// decoded entries go back as they are (0x10052c9f8); otherwise the
+    /// database's isEmpty (queue.sync, its closure inlined at 0x10052c82c) and
+    /// the entries' count decide: an empty database with entries in hand gets
+    /// write(entries, alsoTo: nil, wait: true) — the wait branch of write, a
+    /// dispatch_sync with the work closure capturing entries, the database and
+    /// a nil URL (0x10052c844-0x10052c948); then newest(5000) (0x1388 captured
+    /// at 0x10052c9ac, its queue.sync at 0x10052c9dc) is returned.
     public func load() -> [HistoryEntry] {
-        database?.newest(HistoryStore.recent) ?? []
+        var entries: [HistoryEntry] = []
+        if let data = try? Data(contentsOf: fileURL, options: []),
+           let decoded = try? JSONDecoder().decode([HistoryEntry].self, from: data) {
+            entries = decoded
+        }
+        guard let database = database else { return entries }
+        if database.isEmpty, !entries.isEmpty {
+            database.write(entries, alsoTo: nil, wait: true)
+        }
+        return database.newest(5000)
     }
 
     /// The entries of one sorting run, in the order they were made.

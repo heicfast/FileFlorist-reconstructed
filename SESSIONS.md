@@ -3469,3 +3469,40 @@ binary and the stills of green run 52452897708 (d43d487), independently of the n
   (0x10012b954), Board.init per-Theme cards (0x100157b34), notice y-offset,
   ReviewSheet MixedTitle size, Sparkle flat layout, dayTints/nightTints/autumn/
   summer colour arrays (0x1000994d4 / 0x100099860 / 0x100266acc / 0x100266ce4).
+- **Session 35 (continued) — two more decodes**: `TextClues.firstDate(in:now:)`
+  0x1005a19fc: `dates(in:now:first: true)`, nil when empty; found[0] copied
+  aside; `text.split(omittingEmptySubsequences: true, whereSeparator:
+  \.isNewline)` (merged Substring.split 0x1005a1584, Character.isNewline
+  predicate over unicodeScalars), each piece lowercased and searched in order
+  for the 36 due-date words at 0x100747f98 (fällig am · fällig bis · zahlbar
+  bis · zahlungsziel · échéance · à payer avant le · à payer avant · date
+  limite de paiement · vencimiento · pagar antes del · fecha de vencimiento ·
+  scadenza · da pagare entro il · da pagare entro · data di scadenza ·
+  vencimento · pagar até · data de vencimento · vervaldatum · te betalen voor
+  · uiterste betaaldatum · お支払期限 · 支払期限 · お支払い期限 · 付款期限 ·
+  缴费期限 · 到期日 · 납부기한 · 납부 기한 · оплатить до · срок оплаты · تاريخ
+  الاستحقاق · son ödeme tarihi · son ödeme · jatuh tempo · batas
+  pembayaran); the first hit ends the word loop and the 40 characters after
+  it (`lowered[spot.lowerBound...][..<index(start, offsetBy: 40, limitedBy:
+  end) ?? end]`, 0x1005a1d6c-0x1005a1dd4) are read with dates(in:now:first:
+  true) and appended (0x1005a1e78). Then Calendar.current: the first date on
+  the same day as now selects the first of dates(in:now:first: false) sharing
+  no day with anything in found (0x10052c203c… 0x1005a2098), else that
+  same-day date; with no same-day date the copied first is returned.
+  `HistoryStore.load()` 0x10052c6b0: Data(contentsOf: fileURL, options: [])
+  with try? → JSONDecoder().decode([HistoryEntry].self) (both failures → []);
+  no database → the decoded entries; else `database.isEmpty && !entries.isEmpty
+  → write(entries, alsoTo: nil, wait: true)` (the wait branch of write inlined
+  as a dispatch_sync capturing entries/database/nil URL, 0x10052c844-0x10052c948)
+  and `newest(5000)` (0x1388 at 0x10052c9ac) — the one-liner
+  `database?.newest(HistoryStore.recent)` was wrong in shape and count.
+  `Tidier.build` 0x1005bdf78 (19808 B, 4955 lines) has its call skeleton
+  captured in this session's notes: fixedCategory/judge/wantsName/Lessons.kind/
+  known/formatKind/formatSubject/Letterhead.kindHeading/plainlyHeaded/weigh/
+  billLike/VideoReader.kind/withSender/firstDate/BasicNamer.describe/moment/
+  dateInName/getxattr(spelledAsPrinted/withoutRecipient)/totalAmount/
+  TitleBlock.completed/NamePicker.best/printedDate/FLORIST_PICKER env/
+  datedByCreation/shorten/printedSum/NameDetails.completed/NamePatterns.apply/
+  ScreenApps.name/Versions.marked/NameBuilder.fileName/Lessons.place/
+  destination/Date.now/TextClues.dates(first: false)/PictureTitle.sharpened/
+  Confidence.chance/doubts/String(format:) — still the top open target.
