@@ -402,11 +402,11 @@ struct BoardView: View {
     var stage: some View {
         VStack(alignment: .center, spacing: 14) {
             SphereStage(state: state, deck: deck)
-            // Stillness shows the error line or the idle sentence (its two
-            // cstrings at 0x100128220 / 0x100128348); the driven "in order"
-            // stills show neither, so the gate is error-or-empty-folder
-            // (inferred; the exact field test is still to decode).
-            if state.error != nil || state.listedCount == 0 {
+            // Stillness gate (session 34, stage closure 0x100125120-0x100125174):
+            // the optional is stored as nil when deck.flights.count != 0
+            // ([deck]+0x10) OR deck.tallies.count != 0 ([deck+8]+0x10) OR
+            // state.scanning ([state+8] & 1); otherwise 0x1001254a4 builds it.
+            if deck.flights.isEmpty && deck.tallies.isEmpty && !state.scanning {
                 Stillness(state: state, folder: folder)
                     .transition(.opacity)
             }
