@@ -1529,4 +1529,55 @@ extension AppModel {
         }
         states[url] = state
     }
+
+    /// Pick each occasion folder's cover photo in the background. Evidence:
+    /// AppModel.(coverOccasions in _8EE52FBD…)(_: [HistoryEntry]) 0x1000325a4-
+    /// 0x100032bcc + the Task closure 0x1000535cc (resumes TY0_ 0x1000536b8,
+    /// TQ1_ 0x100053908, TY2_ 0x10005397c, TY3_ 0x100053cf0), decoded session
+    /// 35 (8):
+    /// - `guard settings.coversEvents` (byte 0x31, access 0x1000326ac; clear →
+    ///   return 0x100032bac); `if profile.isTest` (Profile field 4, offset 0x1c)
+    ///   and `["yes", "true", "1"]` (static list 0x10071d178, count 3 / cap 6)
+    ///   contains `LaunchArguments.string("covers")` lowercased — or "" when
+    ///   nil (0x10003271c: (0, -0x2000…)) — → return (0x100032738, 0x10003275c);
+    /// - parents = entries.map { $0.to.deletingLastPathComponent() } (HistoryEntry
+    ///   `to` is a plain URL; the map loop 0x1000327bc-0x100032874, call 0x10003281c);
+    ///   a second pass (0x1000328c0-0x100032a40) keeps parents whose
+    ///   deletingLastPathComponent().lastPathComponent == Proposal.eventsFolder
+    ///   (0x10003294c-0x100032994) and appends to a [URL] only when
+    ///   !folders.contains(folder) (merged contains 0x100032aa0); empty → return
+    ///   (0x100032ab4);
+    /// - Task(priority: .utility) (0x100032ac0-0x100032b8c); the closure, per
+    ///   folder: `try FileManager.default.contentsOfDirectory(at:
+    ///   includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])` (the
+    ///   msgSend with x3 = 0, w4 = 4, 0x100053a84; a throw ends the loop),
+    ///   `EventCover.note(for: files, calendar: .current)` (0x100053bfc),
+    ///   `await BestShot.best(of: files)` (0x100053900; nil → next), then back on
+    ///   MainActor `EventCover.apply(to: folder, photo: best, note: note)`
+    ///   (0x100053d78, result discarded).
+    /// The code laid out after it (states[…].sorting write 0x100032c58, the 0.35 s
+    /// ContinuousClock sleep, two Cue-3 sounds, a Batch + UUID) belongs to a
+    /// closure of sort(_:in:), not here.
+    func coverOccasions(_ entries: [HistoryEntry]) {
+        guard settings.coversEvents else { return }
+        if profile.isTest, ["yes", "true", "1"].contains(LaunchArguments.string("covers")?.lowercased() ?? "") {
+            return
+        }
+        let parents = entries.map { $0.to.deletingLastPathComponent() }
+        var folders: [URL] = []
+        for parent in parents
+        where parent.deletingLastPathComponent().lastPathComponent == Proposal.eventsFolder {
+            if !folders.contains(parent) { folders.append(parent) }
+        }
+        guard !folders.isEmpty else { return }
+        Task(priority: .utility) {
+            for folder in folders {
+                guard let files = try? FileManager.default.contentsOfDirectory(
+                                  at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]),
+                      let best = await BestShot.best(of: files) else { continue }
+                let note = EventCover.note(for: files, calendar: .current)
+                _ = EventCover.apply(to: folder, photo: best, note: note)
+            }
+        }
+    }
 }

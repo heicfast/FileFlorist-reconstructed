@@ -254,7 +254,7 @@ let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (b
 // macOS-only Color(nsColor:) (the SwiftUI stub stays free of an AppKit import cycle).
 import SwiftUI
 import AppKit
-extension SwiftUI.Color { public init(nsColor: NSColor) {} }
+extension SwiftUI.Color { public init(nsColor: NSColor) { self.init() } }
 // macOS-only NSAttributedString(url:options:documentAttributes:) (throws).
 extension NSAttributedString {
     public convenience init?(url: URL, options: [String: Any] = [:], documentAttributes: UnsafeMutablePointer<NSDictionary?>?) throws {
@@ -337,6 +337,7 @@ PYDEP
     if [ "$dep" = "TidyCore" ]; then
       cat > "$TCDEP/__linux_shim.swift" << 'SHIM'
 import Foundation
+import CoreFoundation   // CFArray on Linux (the main shim gets it through the SwiftUI/AppKit stubs)
 import UniformTypeIdentifiers
 final class FFDataDetector {
     init?(types: UInt64) throws {}
@@ -438,7 +439,15 @@ FILES=("$TC"/*.swift)
 # five errors that the gate revealed only one file at a time).
 "$SWIFT/swiftc" -typecheck -parse-as-library -swift-version 5 -continue-building-after-errors \
   -I "$BUILD" -module-name "$MOD" "${FILES[@]}" > /tmp/typecheck_$MOD.log 2>&1
+# Definite-initialization pass: `-typecheck` never runs the mandatory SIL
+# passes, so "return from initializer without initializing all stored
+# properties" and friends pass it (run 52494311216: Updates.rehearsal, 0
+# errors locally). Emitting a module runs SILGen + DI on every body.
+"$SWIFT/swiftc" -emit-module -parse-as-library -swift-version 5 -continue-building-after-errors \
+  -I "$BUILD" -module-name "$MOD" -o "$BUILD/${MOD}_di.swiftmodule" "${FILES[@]}" > /tmp/di_$MOD.log 2>&1
 head -${N:-50} /tmp/typecheck_$MOD.log
 echo "=== $(grep -c ': error:' /tmp/typecheck_$MOD.log) errors, $(grep -c ': warning:' /tmp/typecheck_$MOD.log) warnings in $MOD ==="
+DI=$(grep -c ': error:' /tmp/di_$MOD.log)
+[ "$DI" = 0 ] || { echo "=== $DI definite-initialization errors (module emission) in $MOD ==="; grep ': error:' /tmp/di_$MOD.log | sed -E 's#^.*/(Sources/[^:]+|[^/]+\.swift):([0-9]+):[0-9]+: error: #\1:\2 #' | sort -u | head -${N:-50}; }
 # Where the errors are (one line per file) — a quick read on stub gaps vs. source bugs.
 grep ': error:' /tmp/typecheck_$MOD.log | sed -E 's#^.*/([^/]+\.swift):[0-9]+:[0-9]+: error: .*#\1#' | sort | uniq -c | sort -rn | sed 's/^/    /' 
