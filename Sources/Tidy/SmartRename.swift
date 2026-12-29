@@ -222,7 +222,9 @@ final class SmartRename {
         // selector behind Swift's NSPanel(contentViewController:) (CI 52481939380
         // rejected the ObjC label).
         let panel = NSPanel(contentViewController: host)
-        panel.identifier = "smart Rename"
+        // AppKit types identifier as NSUserInterfaceItemIdentifier (not string-
+        // literal expressible — CI 52490255176); exact original spelling OPEN.
+        panel.identifier = NSUserInterfaceItemIdentifier(rawValue: "smart Rename")
         panel.styleMask = [.titled, .closable, .fullSizeContentView]
         panel.titlebarAppearsTransparent = true
         panel.titleVisibility = .hidden

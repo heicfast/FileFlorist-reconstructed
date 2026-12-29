@@ -4312,3 +4312,21 @@ and the private `destination(_:) -> String` (0x1000df0a8) takes a SearchHit; the
 source had `hits: String` (no callers exist yet). Bodies remain stubs. Gate:
 Tidy 0 errors; var_parity: the three `_model` "missing" rows are gone (2
 mismatches remain, both OPEN).
+
+## Session 35 (continued, 8) — CI 52490255176 (0ab8468): three Darwin renames; (5)'s fixes compile on macOS
+
+The run took ~11 min to leave the queue and failed in "Build package" on three
+errors, all in parallel code — and none in the (5) fixes: the environment values,
+`let session` + local `@Bindable` and `NSPanel(contentViewController:)` all pass
+the macOS SDK now. The FolderWatcher callback of 0ab8468 passes too.
+
+| site | error | fix |
+|---|---|---|
+| AppModel.swift:463/467 (LaunchArguments) | `'NSArgumentDomain' has been renamed to 'UserDefaults.argumentDomain'` | `UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)` ×2 (Linux Foundation declares it too — a stub duplicate was "ambiguous use") |
+| AppModel.swift:739 (mount observer) | `'NSWorkspaceVolumeURLKey' has been renamed to 'NSWorkspace.volumeURLUserInfoKey'` | `note.userInfo?[NSWorkspace.volumeURLUserInfoKey]` |
+| SmartRename.swift:225 | `cannot assign value of type 'String' to type 'NSUserInterfaceItemIdentifier'` | `panel.identifier = NSUserInterfaceItemIdentifier(rawValue: "smart Rename")` — exact original spelling OPEN |
+
+Stubs follow: the AppKit stub's invented globals removed, `NSWorkspace.volumeURLUserInfoKey`
+and a `NSUserInterfaceItemIdentifier` struct (RawRepresentable, no string-literal
+conformance — that is what the SDK rejects) added, `identifier: NSUserInterfaceItemIdentifier?`.
+Gates: TidyCore 0 errors, Tidy 0 errors.

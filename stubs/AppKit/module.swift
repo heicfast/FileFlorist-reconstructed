@@ -131,6 +131,7 @@ public class NSWorkspace {
     // mount/unmount notifications AppModel.watchForCameraCards observes, and
     // the key of the mounted URL in the notification's userInfo.
     public static let didMountNotification = Notification.Name("NSWorkspaceDidMountNotification")
+    public static let volumeURLUserInfoKey: String = "NSWorkspaceVolumeURLUserInfoKey"
     public static let didUnmountNotification = Notification.Name("NSWorkspaceDidUnmountNotification")
     // real API: the file/folder icon (used as the pond tile's stand-in image)
     public func icon(forFile path: String) -> NSImage { NSImage(size: NSSize(width: 1, height: 1)) }
@@ -194,7 +195,7 @@ public class NSWindow {
     public var appearance: NSAppearance? { get { nil } set { } }
     public var contentView: Any? { get { nil } set { } }
     public var styleMask: StyleMask { get { StyleMask(rawValue: 0) } set { } }
-    public var identifier: Any? { get { nil } set { } }
+    public var identifier: NSUserInterfaceItemIdentifier? { get { nil } set { } }
     public var titlebarAppearsTransparent: Bool { get { false } set { } }
     public var titleVisibility: TitleVisibility { get { TitleVisibility(rawValue: 0) } set { } }
     public var isMovableByWindowBackground: Bool { get { false } set { } }
@@ -371,5 +372,9 @@ public class NSSavePanel: NSOpenPanel {
 }
 
 // real AppKit/Foundation surface used by AppModel (CI 52481316556 / harness)
-public let NSArgumentDomain: String = "NSArgumentDomain"
-public let NSWorkspaceVolumeURLKey: String = "NSWorkspaceVolumeURLKey"
+// SDK shapes (CI 52490255176 renamed the C globals): UserDefaults.argumentDomain is
+// a Foundation static; NSWorkspace.volumeURLUserInfoKey a static on NSWorkspace.
+public struct NSUserInterfaceItemIdentifier: Hashable, Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+}

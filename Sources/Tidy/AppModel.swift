@@ -460,11 +460,11 @@ final class AppModel {
 /// -key value` delivers them: the argument domain of the standard defaults
 /// (static Tidy.LaunchArguments, hash 84B20C20A7F21C533EB539C05826E79A).
 /// `values` is built once (0x10024ef2c) from
-/// UserDefaults.standard.volatileDomain(forName: NSArgumentDomain) bridged to
+/// UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain) bridged to
 /// [String: Any]; string (0x10024f128) and strings (0x10024f1f0) are
 /// `values[key] as? T`, number (0x10024f460) is `as? String` → Double($0).
 enum LaunchArguments {
-    private static let values: [String: Any] = UserDefaults.standard.volatileDomain(forName: NSArgumentDomain)
+    private static let values: [String: Any] = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
 
     static func string(_ key: String) -> String? { values[key] as? String }
     static func strings(_ key: String) -> [String]? { values[key] as? [String] }
@@ -736,7 +736,7 @@ extension AppModel {
         let center = NSWorkspace.shared.notificationCenter
         _ = center.addObserver(forName: NSWorkspace.didMountNotification, object: nil, queue: .main) { [weak self] note in
             MainActor.assumeIsolated {
-                if let url = note.userInfo?[NSWorkspaceVolumeURLKey] as? URL { self?.importFolder = url }
+                if let url = note.userInfo?[NSWorkspace.volumeURLUserInfoKey] as? URL { self?.importFolder = url }
             }
         }
         _ = center.addObserver(forName: NSWorkspace.didUnmountNotification, object: nil, queue: .main) { [weak self] _ in

@@ -211,8 +211,7 @@ final class FFMemoryPressureWatch {
 // the AppKit NSArgumentDomain constant (LaunchArguments) — both exist on macOS.
 // SDK shapes: DispatchSource.MemoryPressureEvent (not an invented *Mask name),
 // setEventHandler(_:) / setCancelHandler(_:) labels.
-let NSArgumentDomain: String = "NSArgumentDomain"
-let NSWorkspaceVolumeURLKey: URLResourceKey = URLResourceKey("volumeURLKey")  // AppKit global
+// (NSArgumentDomain / NSWorkspaceVolumeURLKey moved to the AppKit stub under their SDK names)
 extension DispatchSource {
     struct MemoryPressureEvent: OptionSet {
         public let rawValue: UInt
@@ -358,8 +357,7 @@ final class FFMemoryPressureWatch {
 // the AppKit NSArgumentDomain constant (LaunchArguments) — both exist on macOS.
 // SDK shapes: DispatchSource.MemoryPressureEvent (not an invented *Mask name),
 // setEventHandler(_:) / setCancelHandler(_:) labels.
-let NSArgumentDomain: String = "NSArgumentDomain"
-let NSWorkspaceVolumeURLKey: URLResourceKey = URLResourceKey("volumeURLKey")  // AppKit global
+// (NSArgumentDomain / NSWorkspaceVolumeURLKey moved to the AppKit stub under their SDK names)
 extension DispatchSource {
     struct MemoryPressureEvent: OptionSet {
         public let rawValue: UInt
