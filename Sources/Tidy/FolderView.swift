@@ -419,8 +419,12 @@ struct BoardView: View {
         //   — fixed _FrameLayout(width:height:nil, .center) at 0x1001237e8 /
         //   0x100123930.
         // Narrow (0x100123570-0x100123620, closure #2 0x100123df4):
-        //   VStack(alignment: .center, spacing: 28) {
-        //     stage.frame(maxWidth: 416, alignment: .center)   (0x407A000000000000 = 416)
+        //   VStack(alignment: .center, spacing: 14) {        (stp x0, x8 at
+        //     0x100123fbc: .center + 0x402C000000000000 = 14.0 — session 36
+        //     re-read; the earlier "28" was the wide HStack's constant)
+        //     stage.frame(maxWidth: 420, alignment: .center)   (`mov x4,
+        //       #0x400000000000; movk x4, #0x407a, lsl #48` at 0x1001240c8 =
+        //       0x407A400000000000 = 420.0; the earlier 416 dropped the low half)
         //     HStack(alignment: .top, spacing: 20) { column(.photos); column(.others) }
         //   }.frame(maxWidth: .infinity, alignment: .center)
         // — the two card columns sit BELOW the pond on a narrow board (the
@@ -437,9 +441,9 @@ struct BoardView: View {
                     .frame(width: side, alignment: .center)
             }
         } else {
-            VStack(alignment: .center, spacing: 28) {
+            VStack(alignment: .center, spacing: 14) {
                 stage
-                    .frame(maxWidth: 416, alignment: .center)
+                    .frame(maxWidth: 420, alignment: .center)
                 HStack(alignment: .top, spacing: 20) {
                     column(.photos)
                     column(.others)

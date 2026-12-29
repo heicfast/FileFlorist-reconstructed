@@ -69,12 +69,21 @@ struct WelcomeView: View {
                 }
                 // body closure 0x1003460ec: _FlexFrameLayout.init at
                 // 0x100346294 — x0/w1 = minWidth nil, x2/w3 = idealWidth nil,
-                // x4 = 0x4083060000000000 = 608.75 (maxWidth), w5 = 0, the
-                // height triple nil, alignment .center. No height terms: a
-                // page lays out from the top of the column (the driven
-                // original's "2 OF 3" sits at y ≈ 139 = content top 85 +
-                // padding 56; our 540/560/580 frame centred it ~70px lower).
-                .frame(maxWidth: 608.75, alignment: .center)
+                // maxWidth = x4 built by `mov x4, #0x600000000000; movk x4,
+                // #0x4083, lsl #48` = 0x4083600000000000 = 620.0 (session 36
+                // re-read; the earlier 0x4083060000000000 = 608.75 was a
+                // mis-merge of the two halves), w5 = 0, the height triple
+                // nil, alignment .center. The 620 is what the still shows:
+                // the licence card (frame(maxWidth: .infinity)) spans
+                // x 202..821 = 620 px, and the feature card — whose width is
+                // content-driven (no frame; its widest row is the "IMG_4410"
+                // line at 533 px) is 611 px because that line FITS in the
+                // 620 column (542 px of text width) and wrapped in ours.
+                // No height terms: a page lays out from the top of the
+                // column (the driven original's "2 OF 3" sits at y ≈ 139 =
+                // content top 85 + padding 56; our 540/560/580 frame centred
+                // it ~70px lower).
+                .frame(maxWidth: 620, alignment: .center)
                 // .asymmetric(insertion: .opacity.combined(with:
                 // .offset(x: 30)), removal: .opacity.combined(with:
                 // .offset(x: -30))) — 0x1003462f4-0x100346364.
@@ -85,10 +94,11 @@ struct WelcomeView: View {
                 Spacer()
                 footer
             }
-            // The same frame(maxWidth: 608.75, alignment: .center) at
-            // 0x100346444; paddings horizontal 48 / top 56 / bottom 32
-            // (0x100345f60 / 0x100345fb0 / 0x100346000).
-            .frame(maxWidth: 608.75, alignment: .center)
+            // The same frame(maxWidth: 620, alignment: .center) at
+            // 0x100346444 (identical mov/movk pair = 0x4083600000000000);
+            // paddings horizontal 48 / top 56 / bottom 32 (0x100345f60 /
+            // 0x100345fb0 / 0x100346000).
+            .frame(maxWidth: 620, alignment: .center)
             .padding(.horizontal, 48)
             .padding(.top, 56)
             .padding(.bottom, 32)
