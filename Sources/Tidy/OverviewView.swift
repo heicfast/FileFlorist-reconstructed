@@ -680,7 +680,9 @@ struct PermissionRow: View {
                     .fill(Studio.accent.opacity(0.16))
                 Image(systemName: symbol)
                     .font(.system(size: 15 * Studio.textScale, weight: .medium, design: nil))
-                    .foregroundStyle(Studio.accentText)   // colour token 0x10076ba98, not yet resolved to a name
+                    // the genuine icon ink measures (142, 86, 31) = 0x8E561F =
+                    // Studio.accentText (run 52466439851 stage-05, x 229-240 y 237-241)
+                    .foregroundStyle(Studio.accentText)
                     .padding(12)
             }
             .frame(width: 38, height: 38, alignment: .center)
