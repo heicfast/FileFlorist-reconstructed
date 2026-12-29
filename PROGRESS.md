@@ -1132,3 +1132,14 @@ with `SWIFTBIN=/tmp/s35/tc/usr/bin FF_LIBS=/tmp/s35/lib:/tmp/s35/tc/usr/lib/swif
 (see SESSIONS.md). Open: the welcome column is 620 px wide in the original vs 608.75 in
 ours, footer dots x 362 vs 354, a ~5 px vertical offset, Bloom colour/geometry, the
 canvas gradient falloff — listed with evidence in SESSIONS.md.
+
+Session 35 (continued, 3): the macOS CI run 52473807907 failed on five
+Darwin-renamed spellings I had introduced (stringByDeletingPathExtension ×4
+sites, propertyListWithData, NSDataDetector(types: .date), SF_DATALESS Int32
+vs UInt32); the parallel session fixed the source first (8cfceba, f9d6117) and
+this side closed the five harness blind spots that let them through (shims
+removed, Darwin-renamed-name lint, SF_DATALESS value corrected to 0x40000000,
+-continue-building-after-errors), proved by a negative control on the failed
+sources (12 errors) and added the two stub declarations the wider gate exposed
+(ContentShapeKinds, WidgetCenter). Local gates: TidyCore 0 errors, Tidy only
+the two documented Washi residuals. macOS confirmation pending on fe23a4c.

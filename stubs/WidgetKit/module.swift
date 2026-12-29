@@ -111,3 +111,12 @@ extension WidgetBundle {
 extension View {
     public func widgetURL(_ url: URL?) -> some View { self }
 }
+
+// WidgetCenter (app side of WidgetKit): Tidy.WidgetFeed reloads the timelines after
+// writing widget.json (CI-proven since 74bac24). SDK surface:
+//   open class WidgetCenter { static let shared; reloadAllTimelines(); reloadTimelines(ofKind:) }
+open class WidgetCenter {
+    public static let shared: WidgetCenter = WidgetCenter()
+    public func reloadAllTimelines() {}
+    public func reloadTimelines(ofKind kind: String) {}
+}

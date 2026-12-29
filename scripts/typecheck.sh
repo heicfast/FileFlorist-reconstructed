@@ -7,8 +7,10 @@
 #   @Guide(...) lines    ->  removed
 #   static Regex lets    ->  nonisolated(unsafe)   (Linux Regex lacks Sendable)
 #   run[.speech.confidence] -> run[SpeechConfidenceAttribute.self]
-#   NSDataDetector       ->  FFDataDetector        (+ .date -> .ffDate)
+#   NSDataDetector       ->  FFDataDetector        (init?(types: UInt64) only, as on macOS)
 # plus a __linux_shim.swift companion file.
+# Darwin-renamed ObjC names (propertyListWithData, stringByDeletingPathExtension)
+# are rewritten to undefined identifiers — comments keep the selector names.
 # Known Linux-only residuals (both compile on macOS — CI 52449840487 built
 # Washi.swift): Washi.swift BranchView.build() → render(into:) is MainActor
 # only because the stub NSView is not @MainActor (making it so cascades into
@@ -70,9 +72,8 @@ for f in sorted(os.listdir(src)):
     if re.search(r'\bNS[A-Z]\w*', text) and 'import AppKit' not in text:
         text = 'import AppKit\n' + text
     text = text.replace('String(localized: ', 'String(')
-    # macOS Foundation-only API shapes (Foundation on Linux lacks them):
-    #   PropertyListSerialization.propertyListWithData(_:options:format:)
-    text = text.replace('PropertyListSerialization.propertyListWithData(data, options: [], format: nil)', 'PropertyListSerialization.propertyList(from: data, format: nil)')
+    # (the old propertyListWithData rescue transform is gone — the lint below
+    #  turns that selector spelling into an undefined identifier)
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
@@ -80,6 +81,13 @@ for f in sorted(os.listdir(src)):
         text = 'import CoreText\n' + text
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace("NSTextCheckingResult.CheckingType.date.rawValue", "NSTextCheckingResult.CheckingType.ffDateChecking.rawValue")
+    # Darwin renamed ObjC names on import; corelibs Foundation still exposes the
+    # old ones, so a selector spelling slipped past the local gate (run
+    # 52473807907: propertyListWithData, stringByDeletingPathExtension). Rewrite
+    # them into undefined identifiers so the gate fails the way macOS does.
+    for bad in ('propertyListWithData', 'stringByDeletingPathExtension'):
+        text = '\n'.join(l if l.lstrip().startswith('//') else re.sub(r'\b' + bad + r'\b', 'FF_DARWIN_RENAMED_' + bad, l)
+                        for l in text.split('\n'))
     # Local-checker speedup only: spell `.font(.custom(...))`/`.font(.system(...))`
     # as `Font.custom/Font.system` — same call, trivial overload resolution. The
     # drop-hint and similar font chains are CI-proven (run 51771444081); the
@@ -114,13 +122,15 @@ PYEOF
 # 3. Linux-only Foundation shims (never part of the reconstruction)
 cat > "$TC/__linux_shim.swift" << 'SHIM'
 // LOCAL HARNESS ONLY: fills Foundation gaps on Linux (NSDataDetector + date).
+// Shims mirror the macOS shapes: no CheckingType init, no
+// stringByDeletingPathExtension (both were CI errors in run 52473807907).
+// NSString: deletingPathExtension only — the SDK has no stringByDeletingPathExtension.
 // The macOS build uses the real Foundation APIs; this file never ships.
 import Foundation
 import UniformTypeIdentifiers
 
 final class FFDataDetector {
     init?(types: UInt64) throws {}
-    init?(types: NSTextCheckingResult.CheckingType) throws {}
     func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,
                           using block: (NSTextCheckingResult?, NSString.EnumerationOptions, UnsafeMutablePointer<ObjCBool>) -> Void) {}
     func matches(in string: String, options: NSString.CompareOptions = [], range: NSRange) -> [NSTextCheckingResult] { [] }
@@ -137,7 +147,7 @@ final class FFMemoryPressureWatch {}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
-let SF_DATALESS: UInt32 = 0x4000  // macOS: #define SF_DATALESS 0x4000 (FileInspector.sniffed)
+let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS-only Color(nsColor:) (the SwiftUI stub stays free of an AppKit import cycle).
 import SwiftUI
 import AppKit
@@ -153,7 +163,6 @@ extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIden
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
 extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
-extension NSString { /* deletingPathExtension only — the SDK has no stringByDeletingPathExtension (CI 52473807907) */ }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
@@ -203,9 +212,8 @@ for f in sorted(os.listdir(src)):
     if re.search(r'\bNS[A-Z]\w*', text) and 'import AppKit' not in text:
         text = 'import AppKit\n' + text
     text = text.replace('String(localized: ', 'String(')
-    # macOS Foundation-only API shapes (Foundation on Linux lacks them):
-    #   PropertyListSerialization.propertyListWithData(_:options:format:)
-    text = text.replace('PropertyListSerialization.propertyListWithData(data, options: [], format: nil)', 'PropertyListSerialization.propertyList(from: data, format: nil)')
+    # (the old propertyListWithData rescue transform is gone — the lint below
+    #  turns that selector spelling into an undefined identifier)
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
@@ -213,6 +221,13 @@ for f in sorted(os.listdir(src)):
         text = 'import CoreText\n' + text
     text = re.sub(r'(?<=[ )])(result|match)\.date\b', r'\1.ffDate', text)
     text = text.replace('NSTextCheckingResult.CheckingType.date.rawValue', 'NSTextCheckingResult.CheckingType.ffDateChecking.rawValue')
+    # Darwin renamed ObjC names on import; corelibs Foundation still exposes the
+    # old ones, so a selector spelling slipped past the local gate (run
+    # 52473807907: propertyListWithData, stringByDeletingPathExtension). Rewrite
+    # them into undefined identifiers so the gate fails the way macOS does.
+    for bad in ('propertyListWithData', 'stringByDeletingPathExtension'):
+        text = '\n'.join(l if l.lstrip().startswith('//') else re.sub(r'\b' + bad + r'\b', 'FF_DARWIN_RENAMED_' + bad, l)
+                        for l in text.split('\n'))
     open(os.path.join(dst, f), 'w', encoding='utf-8').write(text)
 PYDEP
     if [ "$dep" = "TidyCore" ]; then
@@ -221,7 +236,6 @@ import Foundation
 import UniformTypeIdentifiers
 final class FFDataDetector {
     init?(types: UInt64) throws {}
-    init?(types: NSTextCheckingResult.CheckingType) throws {}
     func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,
                           using block: (NSTextCheckingResult?, NSString.EnumerationOptions, UnsafeMutablePointer<ObjCBool>) -> Void) {}
     func matches(in string: String, options: NSString.CompareOptions = [], range: NSRange) -> [NSTextCheckingResult] { [] }
@@ -236,13 +250,12 @@ final class FFMemoryPressureWatch {}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
-let SF_DATALESS: UInt32 = 0x4000  // macOS: #define SF_DATALESS 0x4000 (FileInspector.sniffed)
+let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS Foundation shapes the Linux corelibs lack (local harness only)
 extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
 extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
-extension NSString { /* deletingPathExtension only — the SDK has no stringByDeletingPathExtension (CI 52473807907) */ }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
@@ -271,7 +284,10 @@ FILES=("$TC"/*.swift)
 # into `head` closed the pipe early (SIGPIPE), killed the compile after the
 # first warnings and reported "0 errors" for sources that do not build (the
 # 52446143131 `for … in group` miss, session 34).
-"$SWIFT/swiftc" -typecheck -parse-as-library -swift-version 5 \
+# -continue-building-after-errors: otherwise the driver stops scheduling after the
+# first failing file and hides the other files' errors (run 52473807907 showed
+# five errors that the gate revealed only one file at a time).
+"$SWIFT/swiftc" -typecheck -parse-as-library -swift-version 5 -continue-building-after-errors \
   -I "$BUILD" -module-name "$MOD" "${FILES[@]}" > /tmp/typecheck_$MOD.log 2>&1
 head -${N:-50} /tmp/typecheck_$MOD.log
 echo "=== $(grep -c ': error:' /tmp/typecheck_$MOD.log) errors, $(grep -c ': warning:' /tmp/typecheck_$MOD.log) warnings in $MOD ==="

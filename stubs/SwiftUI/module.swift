@@ -636,6 +636,16 @@ public struct RadialGradient: ShapeStyle {
     public init(gradient: Gradient, center: UnitPoint, startRadius: CGFloat, endRadius: CGFloat) {}
 }
 public struct AnyShapeStyle: ShapeStyle { public init(_ style: any ShapeStyle) {} }
+// contentShape(.rect) & co (Welcome.swift SortChoice buttons; without this the
+// local checker resolves `.rect` against AnyShapeStyle and fails)
+public struct ContentShapeKinds: OptionSet, Sendable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    public static let rect = ContentShapeKinds(rawValue: 1)
+    public static let ellipse = ContentShapeKinds(rawValue: 2)
+    public static let interaction = ContentShapeKinds(rawValue: 4)
+    public static let text = ContentShapeKinds(rawValue: 8)
+}
 extension LinearGradient: View { public var body: some View { fatalError() } }
 extension RadialGradient: View { public var body: some View { fatalError() } }
 extension AngularGradient: View { public var body: some View { fatalError() } }
@@ -1326,6 +1336,7 @@ extension View {
     public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T], CGPoint) -> Bool, isTargeted: @escaping (Bool) -> Void) -> some View { self }
     public func glassEffect(_ glass: GlassAlias? = nil, in shape: some Shape = RoundedRectangle(cornerRadius: 16)) -> some View { self }
     public func contentShape(_ style: AnyShapeStyle, eoFill: Bool = false) -> some View { self }
+    public func contentShape(_ kind: ContentShapeKinds) -> some View { self }
     public func contentTransition(_ effect: ContentTransition) -> some View { self }
     public func allowsHitTesting(_ enabled: Bool) -> some View { self }
     public func drawingGroup(opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear) -> some View { self }

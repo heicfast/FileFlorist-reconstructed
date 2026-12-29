@@ -3659,3 +3659,56 @@ beyond the 560 fix this is the per-limb layer geometry (build() places one
 CALayer per limb via closure #2 → [CGPoint] grouped with `grouping(by:)`,
 scaled by `backingScaleFactor × 2`, sway = per-limb `setAffineTransform`,
 not the whole-canvas rotation our `blow()` does) — open.
+
+## Session 35 (continued, 3) — CI 52473807907: five Darwin-renamed spellings, five harness blind spots closed
+
+**What failed.** Run 52473807907 (dafbd14, "Build package (all 6 targets)")
+reported five distinct errors, all in TidyCore and all introduced by my own
+commits of this session (612139c, b39e43d, ab59b83/16ef156):
+
+| site | wrong (ObjC selector / corelibs spelling) | compiles on macOS | binary |
+|---|---|---|---|
+| FileInspector.swift:50 `facts(for:)` | `(name as NSString).stringByDeletingPathExtension` | `.deletingPathExtension` | `String._bridgeToObjectiveC` → `$stringByDeletingPathExtension` → `_unconditionallyBridgeFromObjectiveC(NSString?)` (same shape as noteRename, 0x1004a4cb8-0x1004a4ea4) |
+| FileInspector.swift:74 `sniffed` | `info.st_flags & SF_DATALESS == 0` | `UInt32(SF_DATALESS)` (macro imports as Int32, `st_flags` is UInt32) | after `_stat` == 0: `ldurb w8, [x29,#-0x79]` + `tbnz w8, #6` on st_flags byte 3 → bit 30 = **SF_DATALESS 0x40000000** (0x100409c2c), then `ldur x8,[x29,#-0x90]; cmp x8,#8; b.lt` = `st_size >= 8` |
+| FileInspector.swift:189 `origins(of:)` | `PropertyListSerialization.propertyListWithData(_:options:format:)` | `propertyList(from:options:format:)` | direct `_objc_msgSend$propertyListWithData:options:format:error:` (0x10040bde8): x2 = `Data._bridgeToObjectiveC`, x3 = 0 options, x4 = 0 format, x5 = &error |
+| KeyDetails.swift:255 `dates(in:)` | `NSDataDetector(types: .date)` | `NSTextCheckingResult.CheckingType.date.rawValue` (`NSTextCheckingTypes` is UInt64; binary passes w2 = 8) | 0x100492ff0 |
+| KeyDetails.swift:263 `.backwards` | cascade only: member lookup on `before`, which got an error type from the dead `detector` | resolves once :255 is right | — |
+
+**Parallel fix wins.** The parallel session fixed the same five in 8cfceba +
+f9d6117 before I pushed (with an explicit `range: nil, locale: nil` on
+`.backwards` — same overload, same code). Their source spelling is kept; this
+commit adds only the harness hardening, the shim value and the stubs below.
+
+**Harness blind spots (scripts/typecheck.sh)** — the Linux gate had passed
+all five:
+1. the shim `extension NSString { var stringByDeletingPathExtension }` (also
+   removed by the parallel fix) — gone;
+2. `FFDataDetector.init?(types: NSTextCheckingResult.CheckingType)` — gone, only
+   `init?(types: UInt64)` exists, as on macOS;
+3. `SF_DATALESS` is typed `Int32` like the SDK (was `UInt32`) **and its value
+   was wrong: 0x4000 → 0x40000000** (the byte-3/bit-6 test above);
+4. the old rescue transform `propertyListWithData(data, options: [], format: nil)`
+   → `propertyList(from:format:)` — this was the very blind spot; replaced by
+   a lint that rewrites Darwin-renamed names (`propertyListWithData`,
+   `stringByDeletingPathExtension`) in non-comment lines into undefined
+   `FF_DARWIN_RENAMED_*` identifiers (comments keep the selector names);
+5. `-continue-building-after-errors` added to the typecheck: the driver stops
+   scheduling after the first failing file, so the gate used to show one
+   file's errors per run (CI: five errors in three files; local: two).
+
+**Negative control.** HEAD dafbd14's sources copied into a throwaway repo
+(`/tmp/negrepo`) and checked with the hardened script: 12 errors — all five
+above plus their cascades (`.backwards`, `'nil' requires a contextual type`).
+The fixed tree: TidyCore 0 errors; Tidy only the two documented Washi
+residuals (:114 render(into:) isolation, :326 — formerly :321 — the
+CGFloat/Double Catmull-Rom line, Linux-only per 3455).
+
+**The wider gate exposed two stub gaps (source is CI-proven):**
+`Welcome.swift:558/619 .contentShape(.rect)` resolved against `AnyShapeStyle`
+because the SwiftUI stub had no `ContentShapeKinds` (now declared:
+rect/ellipse/interaction/text + `contentShape(_ kind: ContentShapeKinds)`);
+`WidgetFeed.swift:30 WidgetCenter` was missing from the WidgetKit stub since
+74bac24 (now `shared`, `reloadAllTimelines()`, `reloadTimelines(ofKind:)`).
+
+**Open:** macOS confirmation on top of fe23a4c (parallel runs 52474897199 /
+52475795721 were queued on 8cfceba / f9d6117 when this was written).
