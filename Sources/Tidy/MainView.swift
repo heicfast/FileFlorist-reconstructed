@@ -13,7 +13,7 @@ extension EnvironmentValues {
 // sequence 0x1001c93d0–0x1001cb384, the witness caches at 0x100766b88–0x100766cd0
 // and the body's closures):
 //   NavigationSplitView { Sidebar().navigationSplitViewColumnWidth(min:ideal:max:) }
-//     detail: { ZStack { StudioCanvas(); page.environment(\.canvasDrawnBehind)
+//     detail: { ZStack { StudioCanvas(); page.environment(\.canvasDrawnBehind, true)
 //                .id(pageKey).zIndex(1).transition(…) }
 //              .animation(Studio.pageIn, value: pageKey)
 //              .onChange(of: pageKey) { history/fileMap → Island.markSeen() }
@@ -386,13 +386,13 @@ extension MainView {
         ZStack {
             StudioCanvas()
             page
-                // _EnvironmentKeyWritingModifier<Bool> with .keyPath content
-                // (0x1001cbb44: the buffer 0x10060c310 whose getter thunk
-                // 0x1001e3e30 reads __Key_canvasDrawnBehind) — the two-
-                // argument `environment(_:_:)`: the modifier's value byte is 1
-                // (strb at 0x1001cbb94), i.e. .some(true), for the page subtree.
-                // WhySheet ends with the same key written false (strb wzr at
-                // 0x1001d52a4). (The CI SDK has no one-argument key-path form.)
+                // _EnvironmentKeyWritingModifier<Bool>(keyPath:, value:) (0x1001cbb44–0x1001cbb94:
+                // the buffer 0x10060c310 whose getter thunk 0x1001e3e30 reads
+                // __Key_canvasDrawnBehind, then `mov w9,#1; strb w9,[x8,#8]` — the
+                // value byte is true). The SDK has no one-argument key-path
+                // `environment(_:)` (only the iOS 17 `Observable` object form), so the
+                // two-argument spelling is the only source that produces this modifier.
+                // WhySheet writes the same key with false (0x1001d52a4).
                 .environment(\.canvasDrawnBehind, true)
                 .id(pageKey)
                 .zIndex(1)
@@ -560,9 +560,10 @@ struct WhySheet: View {
         }
         .padding(24)
         .studioCard(radius: 16, highlighted: false)
-        // WhySheet.body's outermost modifier (0x1001d523c: the \.canvasDrawnBehind
-        // key path buffer, environment(_:_:) with nil) — same key the
-        // page chain resets (MainView.detail).
+        // WhySheet.body's outermost modifier (0x1001d5238–0x1001d52a8: the
+        // \.canvasDrawnBehind key path buffer 0x10060c310 stored at +0, then
+        // `strb wzr,[x8,#8]` — value false) — the key the page chain sets to
+        // true (MainView.detail); the sheet draws without the canvas behind it.
         .environment(\.canvasDrawnBehind, false)
     }
 }

@@ -1381,12 +1381,13 @@ extension View {
     // environment & values
     public func environmentObject(_ object: some ObservableObject) -> some View { self }
     public func environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>, _ value: V) -> some View { self }
-    // SDK: the optional-value form — nil resets the key to its default (CI
-    // 52481939380 showed there is NO one-argument key-path form).
-    public func environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>, _ value: V?) -> some View { self }
-    // macOS 15+ one-argument form (no constraints here: the Linux toolchain's
-    // Escapable needs an experimental flag)
-    public func environment<V>(_ value: V) -> some View { self }
+    // The SDK's one-argument `environment(_:)` takes an @Observable object
+    // (iOS 17 / macOS 14) only — there is NO one-argument key-path form, so
+    // the harness must reject `.environment(\.key)` (CI 52481939380: "instance
+    // method 'environment' requires that 'KeyPath<Root, Value>' conform to
+    // 'Observable'"); the original writes the key with an explicit value
+    // (`_EnvironmentKeyWritingModifier<Bool>(keyPath:value:)`, MainView.detail).
+    public func environment<T: Observable>(_ object: T?) -> some View { self }
     public func environment<V: EnvironmentKey>(_ key: V.Type, _ value: V.Value) -> some View { self }
     public func preferredColorScheme(_ colorScheme: ColorScheme?) -> some View { self }
     public func transaction(_ transform: (inout TransactionAlias) -> Void) -> some View { self }

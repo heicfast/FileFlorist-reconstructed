@@ -73,10 +73,20 @@ def main():
         for j in api(f"{base}/runs/{run}/jobs?per_page=50", tok)["jobs"]:
             if j["name"] != want:
                 continue
-            req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/jobs/{j['id']}/logs",
-                                         headers={"Authorization": f"Bearer {tok}", "User-Agent": "fileflorist-tools"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                sys.stdout.write(r.read().decode("utf-8", "replace"))
+            # the logs endpoint 302s to the blob store: urllib forwards the
+            # Authorization header there and gets 401, so fetch with curl -L
+            # (curl drops the header on the cross-host redirect) as `get` does.
+            out = os.path.join("/tmp/ci", "logs", f"{j['id']}.log")
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            if not os.path.exists(out) or os.path.getsize(out) < 200:
+                subprocess.run(["curl", "-sL", "-H", f"Authorization: Bearer {tok}",
+                                "-A", "fileflorist-tools", "-o", out,
+                                f"https://api.github.com/repos/{repo}/actions/jobs/{j['id']}/logs"],
+                               check=True)
+            data = open(out, encoding="utf-8", errors="replace").read()
+            if len(sys.argv) > 4:
+                data = "\n".join(l for l in data.splitlines() if re.search(sys.argv[4], l))
+            sys.stdout.write(data)
     elif cmd == "get":
         run, out = sys.argv[2], os.path.abspath(sys.argv[3])
         os.makedirs(out, exist_ok=True)
