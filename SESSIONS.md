@@ -3833,3 +3833,162 @@ rect/ellipse/interaction/text + `contentShape(_ kind: ContentShapeKinds)`);
   length:style:season:tints:dark:in:size:) -> [AirbornePetal]; Style: CaseIterable,
   Hashable) — the repo still has a placeholder in AppModel.swift; `textSize` @Entry is
   not an original key (no getter in the binary) but MainView uses it.
+
+## Session 38 (Z.ai, 2026-12-29, parallel) — MainView re-decoded from the body chain: toolbar ownership, the page switch's real gate, bottom busy pill, environment keys, per-page titles, moveTour
+
+Pushed as d6ff342 (rebased onto dff9d45; the only conflict was TidyApp.swift's
+`textSize` entry, which both sessions had found to be fake). Tidy + TidyCore
+typecheck at 0 errors on the local harness (the upstream WidgetKit stub carried
+TWO `WidgetCenter` classes — a merge artefact that broke the stub build; the
+`open class` copy was removed).
+
+- **Tooling** (all under /tmp/ci, rebuild if the sandbox was recycled):
+  `dmcache.py` → `/tmp/ci/dm_cache.pkl` (147,149 symbols batch-demangled in
+  1.3 s — never demangle per symbol in a loop); `gs.py '<regex>' [-r lo hi]`
+  greps the demangled table; `xr.py` (bl/b call index, numpy, cached);
+  `aref.py` (adrp+add/ldr references); `stubs.py` → `/tmp/ci/stubs.pkl`
+  (1,895 stubs → symbol, via lief `bindings` — `analysis/FF_FIXUPS.json`'s
+  `got` map is INCOMPLETE at 4,763 of 6,571 bindings; da2.py now uses
+  `b.bindings`); `da2.py` (disassembly with full veneer/stub/GOT resolution);
+  `kp2.py` (key-path buffer root/value typerefs), `kpfind.py <thunk>`
+  (every key-path buffer whose getter thunk is X — buffer layout: [0 fn
+  slot][8 root typeref][0xc value typeref][0x10 flags][0x14 …][0x1c getter]
+  [0x20 setter], so the read-only buffers have no setter word). Large strings
+  are `[count|0xd000…][pad 16]` *before* the data — the pointer is data-0x20
+  and the count is the mov/movk immediate (0x45/0xd000 → 69), not a header.
+- **Symbol facts**: `MainView.body` is ONE expression; closure numbering is
+  lexical, so "closure #2 () -> <<toolbar>>.0 in body" is the NavigationSplitView
+  **detail** closure (its result is the detail's opaque toolbar type), "closure
+  #3 () -> ToolbarItem<(), CC<PageSwitch, PageSwitch>??>" is the DETAIL's
+  toolbar content closure (one item) and "closure #1 … in closure #3" is the
+  ToolbarItem's content. Closure #26 (0x1001d2e00, a ToolbarContentBuilder
+  closure directly in body.getter) is the WINDOW toolbar — the body's LAST
+  modifier (call at 0x1001cb32c). Its tuple has exactly two items
+  (TupleToolbarContent<(ToolbarSpacer, ToolbarItem<(), help<SettingsLink<Label<
+  Text, Image>>>>)> is the ONLY TupleToolbarContent witness in the binary,
+  0x100766cd0): `ToolbarItem(placement: .primaryAction) { SettingsLink {
+  Label("Settings", systemImage: "gearshape") }.help("Settings") }` + `ToolbarSpacer
+  (.flexible, placement: .automatic)`. The busy pill is NOT a toolbar item.
+- **The page switch** (closure #1 0x1001cd17c, disassembled end to end): three
+  observation reads — `_welcomed` (0x888, cmp #1 → none), `_searchText`
+  (0x838).isEmpty (→ none), `_selection` (0x790) through
+  storeEnumTagSinglePayload(whichCase 3 then **2**) into
+  `SidebarItem.__derived_enum_equals`, then (else branch) whichCase 4 then 5.
+  Two `none` stores: pattern 0x100766ed0 for the OUTER optional (`!welcomed ||
+  !isEmpty`), 0x100766ee0 for the INNER (no selection match) — so the source is
+  nested:
+  `if _model.welcomed, _model.searchText.isEmpty { if selection == .overview ||
+  selection == .insights { PageSwitch(("Needs You", .overview), ("Insights",
+  .insights)) } else if selection == .history || selection == .fileMap {
+  PageSwitch(("By Day", .history), ("Every File", .fileMap)) } }` — the
+  ViewBuilder shape `CC<A,B>??` matches the symbol exactly (the flat
+  `if a, b, c {A} else if d || e {B}` gives only one `?`). The `.insights` arm
+  resolves the open question of run 52452897708 stages 19/20 (radio group "View"
+  on the Insights page). Small strings 0x1001cd5e8/65c/8e4/954. No TextSize
+  picker exists anywhere in the binary: Tidy has exactly three Pickers
+  (Browser.Order in BrowserView, the Settings appearance row with Season /
+  AppModel.TextSize / SoundVoice at 0x10026e0d0–0x100271c34, TidySettings.DateStyle
+  at 0x100276afc); the earlier `A24_`/`A80_` reading was a substitution for
+  the second PageSwitch.
+- **Detail chain** (closure #2 0x1001cb49c + its ZStack content closure
+  0x1001cba28): `ZStack { StudioCanvas(); page.environment(\.canvasDrawnBehind)
+  .id(pageKey).zIndex(1.0).transition(.asymmetric(insertion: .modifier(active:
+  PageArrival(shown: 0), identity: PageArrival(shown: 1)), removal:
+  .opacity.animation(.easeOut(duration: 0.24)))) }.animation(Studio.pageIn,
+  value: pageKey)` (0x100775cd8 static) `.onChange(of: pageKey) { if
+  _model.selection == .history || _model.selection == .fileMap {
+  Island.shared.markSeen() } }` (closure 0x1001ccd58, `() -> ()` form,
+  initial = 0) `.toolbar { principal item }`. pageKey is computed in-line at
+  every use (0x1001cb670 / 0x1001cb798 / 0x1001c97cc): `if searching { "search" }
+  else { "\(_model.selection)" }` — DefaultStringInterpolation + _print_unlocked
+  of the 9-byte SidebarItem (Swift's default `Tidy.SidebarItem.…` description);
+  there is no "key" arm. The split view carries exactly `.environment(\.pageKey,
+  pageKey)` (writable key-path buffer 0x10060bd58, root EnvironmentValues / String,
+  referenced ONLY at 0x1001c97bc) and `.id(_model.textSize)` (IDView<…,
+  AppModel.TextSize> witness 0x100766b88).
+- **Environment keys — the ground truth**: exactly seven Tidy keys exist
+  (every `EnvironmentValuesV4TidyE` symbol): animationsOff, canvasDrawnBehind
+  (file hash EDF41DD3… = Studio.swift; default false 0x1002d7c08), pageKey
+  (6164D24B… = MainView.swift; default "" 0x1001d3d30), pondSize (3174B0A1…),
+  quickAnimations, quietNumbers, season (1F4C39D1…). No `textSize` key —
+  removed from TidyApp.swift; the split view's `.id(_model.textSize)` is how
+  a text-size change re-renders everything. `\.canvasDrawnBehind` has TWO
+  one-argument `.environment(\.canvasDrawnBehind)` uses (MainView's page chain
+  0x1001cbb48 and WhySheet.body 0x1001d523c — `_EnvironmentKeyWritingModifier<
+  Bool>` with `.keyPath` content: tag byte 0 + the key-path pointer; the
+  non-optional single-argument form, so the stub gained
+  `environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>)` without
+  constraints — `Escapable` needs an experimental flag on the Linux toolchain)
+  and one reader: StudioCanvas's `@Environment(\.canvasDrawnBehind) drawnBehind`
+  (fieldmd `_drawnBehind`, session 37 — its use in the body is still open).
+- **Busy pill = overlay(alignment: .bottom)** (closure #22 0x1001cff0c;
+  Alignment.bottom 0x1001cb0ac): `_OverlayModifier<_ConditionalContent<ModifiedContent<
+  ModifiedContent<HStack<…>, _PaddingLayout>, TraitWriting<Transition>>, …>?>`
+  — two branches with identical chrome: `HStack(alignment: .center, spacing: 8)
+  { … }.padding(.horizontal, 14).padding(.vertical, 8).glassEffect(.regular)
+  [.padding(.bottom, 18)].transition(.move(edge: .bottom).combined(with:
+  .opacity))` (MoveTransition.init(edge: 2), OpacityTransition, Transition.combined).
+  `importing` (tag ≠ nil at 0x1001d02c4) → DottedRing(dots: 8, size: 13.0,
+  spinning: true) + `Text(importing.done < importing.total ? "Copying from the
+  card, \(done) of \(total)…" : "Sorting what was imported…")` (literalCapacity 30,
+  two `%lld` interpolations; 0x1006c8ad0) `.contentTransition(.numericText(
+  countsDown: false)).font(.system(size: 12.5 * Studio.textScale))`; else
+  `lookingInside` → `ProgressView().controlSize(.small)` (the stub at
+  0x1005f7694 is `ProgressView().init()`, NOT a DottedRing) + `Text("Looking
+  inside “\(url.lastPathComponent)”…")` (0x1006c8b10, 24/1) with the same font.
+  Window order in the body: sheets → command bar overlay → tour overlay → welcome
+  overlay → AnimationModifier<Bool> (still open) → viewer overlay → busy pill →
+  task → dropDestination → drop hint → `.toolbar { chrome }`.
+- **Titles**: MainView sets NO navigationTitle (navscan over the whole text
+  section for the navigationTitle / navigationSubtitle / toolbar(removing:)
+  stubs found page bodies only). Every page does
+  `toolbarBackgroundVisibility(.hidden, for: .windowToolbar)` →
+  `.toolbar(removing: .title)` → `.navigationTitle(…)`: HistoryView 0x100179a38/
+  0x100179ab8/0x100179b54 "History" (small string 0x6948…) + `.navigationSubtitle(
+  "History – Every change File Florist made. Undo puts files back where they
+  were.")` (0x1006c7f40, 69 chars), FileMapView 0x1000fc3a4 "File Map",
+  InsightsView 0x10018d478 "Insights", OverviewView 0x1001f63f8 "Today",
+  BrowserView 0x1000a3c00 `FileManager.default.displayName(atPath: location.path)`
+  (0x1000a3aa4 defaultManager, 0x1000a3b78 displayNameAtPath:, URL.path at
+  0x1000a3b40), KeyPage 0x100244b30 "File Florist", SpendingView 0x1002bf7e8
+  "Spending", InsightDetailView 0x10019e0f8 `insight.title` (String overload),
+  SearchView 0x10025308c/0x100253108 the two visibility modifiers only, and
+  CleanupView has no navigationTitle at all (only 0x1000c4b90/0x1000c4c1c). The
+  repo's MainView.pageTitle (a single switch producing all seven titles) was a
+  reconstruction crutch and is gone. g28 ground truth stays consistent: "History
+  – Every change…" at stages 04–07 (default selection), "Downloads" 08–11,
+  "Insights" 19/20, "File Florist Practice" 21/23.
+- **TidyCore.Insight.title / .symbol** (getters 0x1004504fc / 0x100450604, jump
+  tables 0x10061c0f6 / 0x10061c100; the table base register is `adrp 0x10061c000
+  + 0xf6`, so read the offsets from the adrp+add pair, not the page): title —
+  bills "Bills" (the default arm, set before the branch), expiring "IDs & expiry
+  dates" (0x1006d2480, 18), spending "Spending", trips "Trips", tax "Tax
+  paperwork", studies "Studies", memories "Memories", screenshots "Screenshots",
+  videos "Videos", storage "Storage"; symbol — bills "doc.text" (default),
+  expiring "hourglass", spending "chart.bar.xaxis", trips "airplane", tax
+  "building.columns", studies "book", memories "photo.on.rectangle" (count via
+  `orr x0, x8, #2`), screenshots "camera.viewfinder", videos "film", storage
+  "interval". The string table that follows (0x1006d2480–0x1006d2600+) is the
+  Insights engine's: "Tutorials & how-tos", "Meetings & talks", "Screen
+  recordings", "Older than three months", "screenshots this month", "Sport &
+  wellness", "Spaces & interiors", "Selfies & people", "What you photograph",
+  "Most photographed: ", "photos in the past year"… — the input for the
+  InsightsView re-decode.
+- **AppModel.moveTour(by:)** re-decoded (0x10030a040): bounds → endTour();
+  pond/card/sort/undo → stagePractice() (the practice page, falling back to
+  folders.first), insights → `selection = .insights`, finish → the practice
+  page; `lookingInside = nil`; `profile.defaults.set(stop.rawValue, forKey:
+  "tourAt")`; `withAnimation(Studio.settle) { tour = stop }` assigned LAST.
+  No `receive`, no `.search → .browse` arm, no plain `UserDefaults.standard`.
+- **Still open after this session**: the tour watcher that sets `__done =
+  .insights` (TourOverlay closures #7 0x100315d54 `(String?, String?)`, #9
+  0x100316028 / #13 0x100317794 `(Int, Int)`); InsightsView body 0x10018cea0
+  (header "What your files say" / "Chosen from what's in your folders…", cards
+  TRIPS/SPENDING, footer "More cards appear…", empty 'Nothing to say yet',
+  loading 'Looking through your files…'); the AnimationModifier<Bool> between the
+  welcome and viewer overlays; StudioCanvas's use of `drawnBehind`; WhySheet's
+  true shape (ZStack(alignment: .center) { VStack… }.environment(\.canvasDrawnBehind),
+  frame 510); the sidebar count pill / "Hide this" / koi icon / OverviewView's
+  rules/sources/width/allNudges states from the g28 deltas; stubs (IndexStore,
+  SearchIndex, ImportSheet, RenameNow, Theme); the 50-target list; verify the
+  next CI run (pushed d6ff342) for toolbar-order and title regressions.
