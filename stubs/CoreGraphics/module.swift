@@ -41,6 +41,10 @@ public struct CGAffineTransform: Sendable {
 }
 public class CGContext {
     public init() {}
+    public var data: UnsafeMutableRawPointer? { nil }
+    public var width: Int { 0 }
+    public var height: Int { 0 }
+    public var bytesPerRow: Int { 0 }
     public init?(data: UnsafeMutableRawPointer?, width: Int, height: Int,
                  bitsPerComponent: Int, bytesPerRow: Int, space: CGColorSpace?,
                  bitmapInfo: UInt32, releaseInfo: ((UnsafeMutableRawPointer?) -> Void)? = nil) { nil }
@@ -72,6 +76,7 @@ public class CGContext {
     // macOS 26 CoreGraphics: clip() (current path) and draw(_:in:) (image).
     public func clip() {}
     public func draw(_ image: CGImage, in rect: CGRect) {}
+    public func draw(_ image: CGImage, in rect: CGRect, byTiling: Bool) {}
     public func clear(_ rect: CGRect) {}
 }
 public class CGColor {
@@ -130,6 +135,7 @@ public struct CGVector: Sendable, Equatable {
 }
 
 // QuartzCore surface (re-exported through CoreGraphics for the harness)
+public struct CAFrameRateRange { public var minimum: Float; public var maximum: Float; public var preferred: Float; public init(minimum: Float, maximum: Float, preferred: Float) { self.minimum = minimum; self.maximum = maximum; self.preferred = preferred } }
 public class CALayer {
     public init() {}
     public var frame: CGRect { get { .zero } set { } }
@@ -153,6 +159,14 @@ public class CALayer {
     public func setNeedsDisplay() {}
     public func layoutIfNeeded() {}
     public func addSublayer(_ l: CALayer) {}
+    public func removeFromSuperlayer() {}
+    public var borderWidth: CGFloat { get { 0 } set { } }
+    public var borderColor: CGColor? { get { nil } set { } }
+    public var cornerRadius: CGFloat { get { 0 } set { } }
+    public var masksToBounds: Bool { get { false } set { } }
+    public var contentsScale: CGFloat { get { 1 } set { } }
+    public var zPosition: CGFloat { get { 0 } set { } }
+    public var name: String? { get { nil } set { } }
     public func insertSublayer(_ l: CALayer, below sibling: CALayer?) {}
     public func insertSublayer(_ l: CALayer, above sibling: CALayer?) {}
     public class func layer() -> CALayer { CALayer() }

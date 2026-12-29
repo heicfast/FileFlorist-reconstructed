@@ -76,11 +76,15 @@ public class NSAffineTransform {
     public func concat() {}
 }
 public class NSGraphicsContext {
-    public static var current: NSGraphicsContext? { nil }
+    // Real AppKit: `current` is a settable class property; save/restore are
+    // CLASS methods (NSGraphicsContext.saveGraphicsState()).
+    public static var current: NSGraphicsContext? { get { nil } set { } }
     public init?(bitmapImageRep: NSBitmapImageRep) { nil }
+    public convenience init(cgContext: CGContext, flipped: Bool) { self.init() }
+    public init() {}
     public var cgContext: CGContext { CGContext() }
-    public func saveGraphicsState() {}
-    public func restoreGraphicsState() {}
+    public class func saveGraphicsState() {}
+    public class func restoreGraphicsState() {}
 }
 public class NSImage {
     public init?(contentsOf url: URL) { nil }
@@ -114,6 +118,7 @@ public class NSPasteboard {
     }
 }
 public class NSWorkspace {
+    public var accessibilityDisplayShouldReduceMotion: Bool { false }
     public func activate(ignoringOtherApps: Bool) {}
     public static let shared = NSWorkspace()
     public func open(_ url: URL) {}
@@ -203,12 +208,16 @@ public class NSEvent {
 }
 
 public class NSColor {
+    public func withAlphaComponent(_ alpha: CGFloat) -> NSColor { NSColor() }
+    public convenience init?(named name: String) { self.init() }
+    public var cgColor: CGColor { CGColor(red: 0, green: 0, blue: 0, alpha: 1) }
     public static let systemPink = NSColor()
     public static let systemYellow = NSColor()
     public static let systemRed = NSColor()
     public static let systemGreen = NSColor()
     public static let systemBlue = NSColor()
     public static let controlAccentColor = NSColor()
+    public static let controlBackgroundColor = NSColor()
     public static let white = NSColor()
     public static let black = NSColor()
     public static let clear = NSColor()
@@ -225,6 +234,7 @@ public class NSColor {
 public class NSAppearance {
     public init() {}
     public init?(named name: NSAppearance.Name) {}
+    public init?(named name: String) { nil }
     public func bestMatch(from names: [NSAppearance.Name]) -> NSAppearance.Name? { nil }
 }
 extension NSAppearance {
@@ -290,6 +300,19 @@ public struct NSColorSpaceNameValue: ExpressibleByStringLiteral, Sendable {
 }
 public class NSBitmapImageRep: NSImage.NSImageRep {
     public init?(bitmapDataPlanes: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, pixelsWide: Int, pixelsHigh: Int, bitsPerSample: Int, samplesPerPixel: Int, hasAlpha: Bool, isPlanar: Bool, colorSpaceName: NSColorSpaceName, bytesPerRow: Int, bitsPerPixel: Int) { nil }
+    // Real AppKit: init?(cgImage:) and representation(using:properties:) with
+    // the nested FileType (.png / .jpeg / …).
+    public init(cgImage: CGImage) {}
+    public enum FileType { case tiff, png, jpeg, gif, bmp }
+    public func representation(using storageType: FileType, properties: [String: Any]) -> Data? { nil }
+}
+// Real AppKit overlays: CGRect.fill() / clip().
+public extension CGRect {
+    func fill() {}
+    func clip() {}
+}
+extension NSString {
+    public func draw(at point: CGPoint, withAttributes attrs: [NSAttributedString.Key: Any]?) {}
 }
 
 

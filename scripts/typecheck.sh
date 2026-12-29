@@ -59,6 +59,12 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
+    # when the file uses AppKit types. (This Linux Foundation lacks
+    # String(localized:) for literals — plain String(_:) for the typecheck.)
+    if ('NSApplication' in text or 'NSImage(' in text or 'NSColor' in text or 'NSWorkspace' in text or 'NSFont' in text or 'NSGraphicsContext' in text) and 'import AppKit' not in text:
+        text = 'import AppKit\n' + text
+    text = text.replace('String(localized: ', 'String(')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
@@ -120,6 +126,16 @@ final class FFMemoryPressureWatch {}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: UInt16 = 0x8000
 extension stat { var st_flags: UInt16 { 0 } }
+// macOS-only Color(nsColor:) (the SwiftUI stub stays free of an AppKit import cycle).
+import SwiftUI
+import AppKit
+extension SwiftUI.Color { public init(nsColor: NSColor) {} }
+// macOS-only NSAttributedString(url:options:documentAttributes:) (throws).
+extension NSAttributedString {
+    public convenience init?(url: URL, options: [String: Any] = [:], documentAttributes: UnsafeMutablePointer<NSDictionary?>?) throws {
+        self.init(string: "")
+    }
+}
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
@@ -163,6 +179,12 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
+    # when the file uses AppKit types. (This Linux Foundation lacks
+    # String(localized:) for literals — plain String(_:) for the typecheck.)
+    if ('NSApplication' in text or 'NSImage(' in text or 'NSColor' in text or 'NSWorkspace' in text or 'NSFont' in text or 'NSGraphicsContext' in text) and 'import AppKit' not in text:
+        text = 'import AppKit\n' + text
+    text = text.replace('String(localized: ', 'String(')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
@@ -214,6 +236,13 @@ done
 # 5. typecheck
 cd "$PROJ"
 FILES=("$TC"/*.swift)
+# The full log is written first and only then previewed: piping swiftc straight
+# into `head` closed the pipe early (SIGPIPE), killed the compile after the
+# first warnings and reported "0 errors" for sources that do not build (the
+# 52446143131 `for … in group` miss, session 34).
 "$SWIFT/swiftc" -typecheck -parse-as-library -swift-version 5 \
-  -I "$BUILD" -module-name "$MOD" "${FILES[@]}" 2>&1 | tee /tmp/typecheck_$MOD.log | head -${N:-50}
-echo "=== $(grep -c 'error:' /tmp/typecheck_$MOD.log) errors, $(grep -c 'warning:' /tmp/typecheck_$MOD.log) warnings in $MOD ==="
+  -I "$BUILD" -module-name "$MOD" "${FILES[@]}" > /tmp/typecheck_$MOD.log 2>&1
+head -${N:-50} /tmp/typecheck_$MOD.log
+echo "=== $(grep -c ': error:' /tmp/typecheck_$MOD.log) errors, $(grep -c ': warning:' /tmp/typecheck_$MOD.log) warnings in $MOD ==="
+# Where the errors are (one line per file) — a quick read on stub gaps vs. source bugs.
+grep ': error:' /tmp/typecheck_$MOD.log | sed -E 's#^.*/([^/]+\.swift):[0-9]+:[0-9]+: error: .*#\1#' | sort | uniq -c | sort -rn | sed 's/^/    /' 

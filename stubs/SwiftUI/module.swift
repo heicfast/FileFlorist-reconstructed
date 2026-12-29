@@ -227,9 +227,17 @@ public struct Text: View {
     public enum TruncationMode { case head, middle, tail }
     public enum DateStyle { case time, date, relative, offset, timer, complete }
 }
+public enum ContentMode { case fill, fit }
 public struct Image: View {
     public func imageScale(_ scale: Image.Scale) -> Image { self }
     public enum Scale { case small, medium, large }
+    // Real SwiftUI Image modifiers (they keep the Image type).
+    public func resizable(capInsets: EdgeInsets = EdgeInsets(), resizingMode: Image.ResizingMode = .stretch) -> Image { self }
+    public enum ResizingMode { case tile, stretch }
+    public func scale(_ scale: CGFloat) -> Image { self }
+    public func orientation(_ orientation: Image.Orientation) -> Image { self }
+    public init(decorative name: String, scale: CGFloat = 1.0, orientation: Image.Orientation = .up) {}
+    public func aspectRatio(_ aspectRatio: CGFloat? = nil, contentMode: ContentMode) -> Image { self }
 
     public init(_ name: String, bundle: Bundle? = nil) {}
     public init(systemName: String) {}
@@ -548,6 +556,15 @@ public struct OpenSettingsAction {
 // MARK: - Shapes & styles
 
 public protocol ShapeStyle { }
+public extension ShapeStyle {
+    // iOS 17 / macOS 14+: some ShapeStyle.opacity(_:)
+    func opacity(_ opacity: Double) -> some ShapeStyle { self }
+}
+// macOS 26: GlassEffectContainer(spacing:) { … }
+public struct GlassEffectContainer<Content: View>: View {
+    public init(spacing: CGFloat? = nil, @ViewBuilder content: () -> Content) {}
+    public var body: some View { EmptyView() }
+}
 public extension ShapeStyle where Self == Color { static var rectangle: Color { Color() } }
 extension Color: ShapeStyle {}
 public struct HierarchicalShapeStyle: ShapeStyle {
@@ -571,6 +588,7 @@ extension ShapeStyle where Self == HierarchicalShapeStyle {
     public static var secondary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
     public static var tertiary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
     public static var quaternary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
+    public static var quinary: HierarchicalShapeStyle { HierarchicalShapeStyle() }
 }
 extension ShapeStyle where Self == Material {
     public static var regularMaterial: Material { Material() }
@@ -842,9 +860,9 @@ public func withAnimation<Result>(_ animation: Animation? = .default, _ body: ()
 // MARK: - Controls
 
 public struct Button<Label: View>: View {
-    public init(action: @escaping () -> Void, @ViewBuilder label: () -> Label) {}
-    public init(@ViewBuilder label: () -> Label, action: @escaping () -> Void) { self.init(action: action, label: label) }
-    public init(_ titleKey: LocalizedStringKey, action: @escaping () -> Void) where Label == Text {}
+    public init(action: @escaping @MainActor () -> Void, @ViewBuilder label: () -> Label) {}
+    public init(@ViewBuilder label: () -> Label, action: @escaping @MainActor () -> Void) { self.init(action: action, label: label) }
+    public init(_ titleKey: LocalizedStringKey, action: @escaping @MainActor () -> Void) where Label == Text {}
     public init<S: StringProtocol>(_ title: S, action: @escaping () -> Void) where Label == Text {}
     public init(_ titleKey: LocalizedStringKey, role: ButtonRole? = nil, action: @escaping () -> Void) where Label == Text {}
     public var body: EmptyView { EmptyView() }
@@ -869,9 +887,16 @@ public struct Picker<Label: View, SelectionValue: Hashable, Content: View>: View
 }
 public struct PickerStyleLabel {}
 public func segmentedPickerStyle() -> Int { 0 }
+// Real SwiftUI: Text + Text -> Text (concatenation).
+public extension Text {
+    static func + (lhs: Text, rhs: Text) -> Text { lhs }
+}
 public struct TextField<Label: View>: View {
-    public init<S: StringProtocol>(_ title: S, text: Binding<String>, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Label == Text {}
+    // No default for onEditingChanged: real SwiftUI keeps the two overloads
+    // distinguishable (the plain "TextField(_, text:)" form compiles there).
+    public init<S: StringProtocol>(_ title: S, text: Binding<String>, onEditingChanged: @escaping (Bool) -> Void) where Label == Text {}
     public init(_ titleKey: LocalizedStringKey, text: Binding<String>) where Label == Text {}
+    public init(text: Binding<String>, prompt: Text? = nil, @ViewBuilder label: () -> Label) {}
     public init<S: StringProtocol>(_ title: S, text: Binding<String>, axis: Axis.Set = .vertical) where Label == Text {}
     public init(_ titleKey: LocalizedStringKey, text: Binding<String>, prompt: Text?) where Label == Text {}
     public var body: EmptyView { EmptyView() }
@@ -962,11 +987,30 @@ public struct ControlGroup<Content: View>: View {
 public protocol App {
     associatedtype Body: Scene
     @MainActor init()
-    @MainActor var body: Body { get }
+    @SceneBuilder @MainActor var body: Body { get }
+}
+// @main needs a static main on Linux (the real SwiftUI provides one).
+public extension App {
+    @MainActor static func main() { } 
+}
+public extension Scene {
+    // macOS 13+: Window.defaultSize(width:height:)
+    func defaultSize(width: CGFloat, height: CGFloat) -> some Scene { self }
+    func commands<C: Commands>(@CommandsBuilder content: () -> C) -> some Scene { self }
 }
 public protocol Scene {
     associatedtype Body: Scene
-    var body: Body { get }
+    @SceneBuilder var body: Body { get }
+}
+// Real SwiftUI's SceneBuilder (arity 1-5) + TupleScene.
+@resultBuilder public struct SceneBuilder {
+    public static func buildBlock<Content: Scene>(_ content: Content) -> Content { content }
+    public static func buildBlock<C0: Scene, C1: Scene>(_ c0: C0, _ c1: C1) -> TupleScene<(C0, C1)> { fatalError() }
+    public static func buildBlock<C0: Scene, C1: Scene, C2: Scene>(_ c0: C0, _ c1: C1, _ c2: C2) -> TupleScene<(C0, C1, C2)> { fatalError() }
+    public static func buildBlock<C0: Scene, C1: Scene, C2: Scene, C3: Scene>(_ c0: C0, _ c1: C1, _ c2: C2, _ c3: C3) -> TupleScene<(C0, C1, C2, C3)> { fatalError() }
+}
+public struct TupleScene<Content>: Scene {
+    public var body: some Scene { EmptyScene() }
 }
 public struct WindowGroup<Content: View>: Scene {
     public init(id: String? = nil, @ViewBuilder content: () -> Content) {}
@@ -981,11 +1025,34 @@ public struct Window<Content: View>: Scene {
     public init(id: String, @ViewBuilder content: () -> Content) {}
     public init(_ title: String, id: String, @ViewBuilder content: () -> Content) {}
     public var body: EmptyScene { EmptyScene() }
+    // macOS 11+: Window.windowToolbarStyle(_:) with WindowToolbarStyle.unified…
+    public func windowToolbarStyle<S: WindowToolbarStyle>(_ style: S) -> some Scene { self }
 }
-public struct MenuBarExtra<Content: View>: Scene {
-    public init(_ title: String, @ViewBuilder content: () -> Content) {}
-    public init(_ title: String, label: () -> Content) {}
+public protocol WindowToolbarStyle {}
+public struct AutomaticWindowToolbarStyle: WindowToolbarStyle { public init() {} }
+public struct ExpandedWindowToolbarStyle: WindowToolbarStyle { public init() {} }
+public struct UnifiedWindowToolbarStyle: WindowToolbarStyle { public init() {} }
+public struct UnifiedCompactWindowToolbarStyle: WindowToolbarStyle { public init(showsTitle: Bool) {} }
+public extension WindowToolbarStyle where Self == AutomaticWindowToolbarStyle { static var automatic: AutomaticWindowToolbarStyle { AutomaticWindowToolbarStyle() } }
+public extension WindowToolbarStyle where Self == ExpandedWindowToolbarStyle { static var expanded: ExpandedWindowToolbarStyle { ExpandedWindowToolbarStyle() } }
+public extension WindowToolbarStyle where Self == UnifiedWindowToolbarStyle { static var unified: UnifiedWindowToolbarStyle { UnifiedWindowToolbarStyle() } }
+public extension WindowToolbarStyle where Self == UnifiedCompactWindowToolbarStyle { static func unifiedCompact(showsTitle: Bool) -> UnifiedCompactWindowToolbarStyle { UnifiedCompactWindowToolbarStyle(showsTitle: showsTitle) } }
+// Real signature: MenuBarExtra<Content, Label> with content:/label: builders.
+public struct MenuBarExtra<Content: View, Label: View>: Scene {
+    public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {}
+    public init(content: () -> Content, label: () -> Label) {}
     public var body: EmptyScene { EmptyScene() }
+    public func menuBarExtraStyle<S: MenuBarExtraStyle>(_ style: S) -> some Scene { self }
+}
+public protocol MenuBarExtraStyle {}
+public struct WindowMenuBarExtraStyle: MenuBarExtraStyle { public init() {} }
+public struct PullDownMenuBarExtraStyle: MenuBarExtraStyle { public init() {} }
+public extension MenuBarExtraStyle where Self == WindowMenuBarExtraStyle { static var window: WindowMenuBarExtraStyle { WindowMenuBarExtraStyle() } }
+public extension MenuBarExtraStyle where Self == PullDownMenuBarExtraStyle { static var menu: PullDownMenuBarExtraStyle { PullDownMenuBarExtraStyle() } }
+// macOS: @NSApplicationDelegateAdaptor(AppDelegate.self)
+@propertyWrapper public struct NSApplicationDelegateAdaptor<DelegateType>: DynamicProperty {
+    public init(_ delegateType: DelegateType.Type) {}
+    public var wrappedValue: DelegateType { fatalError() }
 }
 public struct EmptyScene: Scene {
     public var body: EmptyScene { self }
@@ -1142,6 +1209,8 @@ extension View {
 
     // transforms
     public func rotationEffect(_ angle: Angle, anchor: UnitPoint = .center) -> some View { self }
+    public func aspectRatio(_ aspectRatio: CGFloat? = nil, contentMode: ContentMode) -> some View { self }
+    public func aspectRatio(contentMode: ContentMode) -> some View { self }
     public func rotation3DEffect(_ angle: Angle, axis: (x: CGFloat, y: CGFloat, z: CGFloat), anchor: UnitPoint = .center, anchorZ: CGFloat = 0, perspective: CGFloat = 1) -> some View { self }
     public func scaleEffect(_ scale: CGFloat, anchor: UnitPoint = .center) -> some View { self }
     public func scaleEffect(x: CGFloat = 1, y: CGFloat = 1, anchor: UnitPoint = .center) -> some View { self }
@@ -1506,6 +1575,8 @@ public struct SegmentedPickerStyle: PickerStyle { public init() {} }
 public extension PickerStyle where Self == SegmentedPickerStyle { static var segmented: SegmentedPickerStyle { SegmentedPickerStyle() } }
 public struct InlinePickerStyle: PickerStyle { public init() {} }
 public struct MenuPickerStyle: PickerStyle { public init() {} }
+public extension PickerStyle where Self == MenuPickerStyle { static var menu: MenuPickerStyle { MenuPickerStyle() } }
+public extension PickerStyle where Self == InlinePickerStyle { static var inline: InlinePickerStyle { InlinePickerStyle() } }
 public struct RadioGroupPickerStyle: PickerStyle { public init() {} }
 public extension PickerStyle where Self == RadioGroupPickerStyle { static var radioGroup: RadioGroupPickerStyle { RadioGroupPickerStyle() } }
 public protocol TextFieldStyle {}

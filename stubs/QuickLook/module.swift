@@ -22,3 +22,9 @@ public protocol QLPreviewItem {
     var previewItemTitle: String? { get }
 }
 
+
+// Real QuickLook: NSURL conforms to QLPreviewItem, so `url as QLPreviewItem` compiles.
+extension Foundation.URL: QLPreviewItem {
+    public var previewItemURL: URL? { self }
+    public var previewItemTitle: String? { lastPathComponent }
+}
