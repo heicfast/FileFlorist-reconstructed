@@ -4180,10 +4180,16 @@ bodies themselves (`read`, `sort(_:in:)`, `sortNow(files:)`, `undo`).
   outermost; per-page titles).
 
 **coverOccasions(_:) skeleton** (0x1000325a4, task closure 0x1000535cc /
-resume 0x1000536b8-0x100053bf4 — not yet reconstructed): gate on the launch
-key "covers" (LaunchArguments.string("covers") → lowercased() → a [String]
-contains at 0x100032738; `LaunchArguments.strings("…")`-style list not yet
-read); iterates the entries, takes `entry.to.deletingLastPathComponent()`
+resume 0x1000536b8-0x100053bf4 — not yet reconstructed). The gate is exact:
+`guard settings.coversEvents` (byte 0x31 = _settings@0x10 + 0x21, access
+0x1000326ac; a clear byte returns at 0x100032bac); `if profile.isTest` (Profile
+field 4, offset 0x1c, 0x1000326dc) then the launch key: the static list at
+0x10071d178 is `["yes", "true", "1"]` (three small strings, count 3 / capacity
+6, destroyed with _swift_arrayDestroy(…, 3) at 0x100032758) and
+`LaunchArguments.string("covers")` (small string 0x6576/0x7372/0x6f63, 0x1000326e8)
+— `.lowercased()` when non-nil, the empty string otherwise (0x10003271c: (0,
+-0x2000…)) — `contains` at 0x100032738 returns early when found. Then it
+iterates the entries, takes `entry.to.deletingLastPathComponent()`
 twice (0x10003281c/0x10003294c) and keeps those whose lastPathComponent ==
 Proposal.eventsFolder (0x100032954-0x100032994), collecting the occasion
 folders as a `Set<URL>` → `[URL]` (0x100032aa0); then `Task(priority: .utility)`
