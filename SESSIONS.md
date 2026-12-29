@@ -5184,3 +5184,13 @@ original wording differs ('init(coder:) is not used').
 This is the to-do map for the "minor inconsistencies and differences" work:
 each missing literal is a label, a key or a prompt the original spells
 differently or never had. Fix file by file from the binary, not wholesale.
+
+**Read Again placement confirmed (g31, run 52519690623 on c9235a7).** With the
+item declared in FolderView's own `.toolbar { }` (placement .automatic, as the
+binary) and MainView.chrome in the binary's order (gear, then the flexible
+spacer), the rebuilt toolbar reads [Hide Sidebar 197,31,47,52; Settings
+248,31,41,52; **Read Again 289,31,41,52**] — identical to the original's AX row
+(289,31,41,52). The earlier trailing placement (52442175948) was the old
+spacer-first chrome, not the declaration site. Stage 08 side-by-side: toolbar,
+title, AI notice and lesson card match; the pond (koi visible in the rebuilt,
+pebble offsets) remains the open delta.
