@@ -437,7 +437,7 @@ struct Seigaiha: View {
     static var night: CGImage?
 
     /// Draws one 104×52 tile of the wave pattern in the given ring color.
-    /// Full decode, session 28 (tile(ring:) @0x1003443e4):
+    /// Full decode, session 28 + session 34 re-read (tile(ring:) @0x1003443e4):
     ///   • CGBitmapContextCreate(data: nil, width: 0x68 = 104, height:
     ///     0x34 = 52, bitsPerComponent: 8, bytesPerRow: 0 — system-computed,
     ///     space: sRGB, bitmapInfo: 1 = premultipliedLast). Our old copy
@@ -446,18 +446,32 @@ struct Seigaiha: View {
     ///     std 0.45 vs the original's 1.94 — the arcs invisible).
     ///   • CGContextSetStrokeColorWithColor(ring) + setLineWidth(1.6)
     ///     (0x3FF999… at 0x10034446c).
-    ///   • Per fan: SetBlendMode(.clear) + FillEllipseInRect(box) — the
+    ///   • A NESTED loop (session 34: the inner counter x20 from -1 to 2 at
+    ///     0x100344528 / 0x100344604-60c had been missed, and the outer
+    ///     iterator is `stride(from: 4, through: -2, by: -1)` — current 4
+    ///     stored at [x20+0x28] by `mov w8,#4; str x8,[sp,#0x38]`, end -2 and
+    ///     step -1 from the __const 0x100617140 pair — NOT a four-row walk):
+    ///     for idx in stride(from: 4, through: -2, by: -1) {          // 7 rows
+    ///       for inner in -1...2 {
+    ///         rect = CGRect(x: (idx even ? idx·26 : 52) + inner·104 - 52,
+    ///                        y: idx·26 - 52, width: 104, height: 104)
+    ///         // fan centre = (idx even ? idx·26 : 52) + inner·104, idx·26
+    ///         // (the -52 / +52 pair is d14 = 0xC04A000000000000)
+    ///   • Per fan: SetBlendMode(.clear) + FillEllipseInRect(rect) — the
     ///     cleared disc r 52 — then SetBlendMode(.normal) and four
-    ///     StrokeEllipseInRect calls on CGRectInset(box, inset) with the
+    ///     StrokeEllipseInRect calls on CGRectInset(rect, inset) with the
     ///     INSETS 3.12 / 14.56 / 26 / 37.44 (d9/d10/literal/d11 at
     ///     0x1003444c8-500), i.e. the concentric RING RADII 48.88 / 37.44 /
     ///     26 / 14.56 — evenly spaced 11.44 apart.
-    ///   • The fan grid: the loop walks the four indices [-2, -1, 0, 1]
-    ///     (the [4, -2, -1, 0] pack from __const 0x100617140 + count 4);
-    ///     even rows' fans at x = idx·26, odd rows' at x = 52 (fcsel at
-    ///     0x100344520), y = idx·26 − 52, the whole box one 104px tile left
-    ///     — which modulo the 104×52 tile is fans at (0,0), (52,0) on the
-    ///     bottom edge and (52,26) in the middle row.
+    ///   • Because the rows run from y = 52 (the tile's top) DOWN to -104,
+    ///     each lower fan's clear disc wipes the bottom of the fans above it,
+    ///     which is exactly what makes a seigaiha: the visible part of every
+    ///     circle is its top "scale", overlapped by the two half-offset fans
+    ///     in the row below. The old three-fan list ((0,0), (52,0), (52,26),
+    ///     middle fan last) drew the circle grid the stage-08 rebuilt still
+    ///     showed; the genuine 1.0.0 still is the staggered wave texture
+    ///     (50px scale period, 26px rows — reproduced offline from this loop
+    ///     in session 34).
     ///   • The ring colors (CGColorCreateSRGB at 0x10033f5ac / 0x10033f618):
     ///     DAY (0.6, 0.42, 0.2, 1) — warm brown; NIGHT (0.9, 0.76, 0.5, 1).
     static func tile(ring: CGColor) -> CGImage? {
@@ -470,21 +484,24 @@ struct Seigaiha: View {
         else { return nil }
         context.setStrokeColor(ring)
         context.setLineWidth(1.6)
-        // The fan centres on the staggered grid (one 104px box left of the
-        // loop's centres — the tile wraps them back in): bottom edge (y 0)
-        // at x 0 and 52, middle row (y 26) at x 52.
-        let centres: [(CGFloat, CGFloat)] = [(0, 0), (52, 0), (52, 26)]
-        for (x, y) in centres {
-            let boxRect = CGRect(x: x - box / 2, y: y - box / 2, width: box, height: box)
-            // The clear disc that wipes each fan's background.
-            context.setBlendMode(.clear)
-            context.fillEllipse(in: boxRect)
-            // The four concentric rings, stroked via CGRectInset of the
-            // box (insets 37.44 / 26 / 14.56 / 3.12 → radii 14.56 / 26 /
-            // 37.44 / 48.88, evenly spaced 11.44 apart).
-            context.setBlendMode(.normal)
-            for inset in [37.44, 26.0, 14.56, 3.12] {
-                context.strokeEllipse(in: boxRect.insetBy(dx: inset, dy: inset))
+        // Rows from the top of the tile down to two tiles below it: the
+        // rect's origin sits 52 below/left of the fan's centre.
+        for idx in stride(from: 4, through: -2, by: -1) {
+            let originY = Double(idx) * 26 - 52
+            let baseX = idx % 2 == 0 ? Double(idx) * 26 : 52
+            for inner in -1...2 {
+                let originX = baseX + Double(inner) * 104 - 52
+                let boxRect = CGRect(x: originX, y: originY, width: box, height: box)
+                // The clear disc that wipes each fan's background.
+                context.setBlendMode(.clear)
+                context.fillEllipse(in: boxRect)
+                // The four concentric rings, outermost first, stroked via
+                // CGRectInset of the box (insets 3.12 / 14.56 / 26 / 37.44 →
+                // radii 48.88 / 37.44 / 26 / 14.56).
+                context.setBlendMode(.normal)
+                for inset in [3.12, 14.56, 26.0, 37.44] {
+                    context.strokeEllipse(in: boxRect.insetBy(dx: inset, dy: inset))
+                }
             }
         }
         return context.makeImage()
