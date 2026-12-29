@@ -133,6 +133,7 @@ public class NSWorkspace {
     public static let didMountNotification = Notification.Name("NSWorkspaceDidMountNotification")
     public static let volumeURLUserInfoKey: String = "NSWorkspaceVolumeURLUserInfoKey"
     public static let didUnmountNotification = Notification.Name("NSWorkspaceDidUnmountNotification")
+    public static let volumeURLUserInfoKey: String = "NSWorkspaceVolumeURLKey"
     // real API: the file/folder icon (used as the pond tile's stand-in image)
     public func icon(forFile path: String) -> NSImage { NSImage(size: NSSize(width: 1, height: 1)) }
 }
