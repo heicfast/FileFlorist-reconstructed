@@ -77,7 +77,10 @@ public enum OccasionKind: String, Codable, Equatable, Sendable, CaseIterable {
 /// Evidence: static occasions(in: [(url: URL, moment: Moment)], calendar:
 /// Calendar) -> [Occasion]; static named(_: Occasion, moments: [Moment])
 /// async -> Occasion.
-enum EventFinder {
+/// Tidy.AppModel's occasion grouping calls `occasions(in:calendar:)` and
+/// `named(_:moments:)` (0x10004c680 / 0x10004b51c in the binary), so both are
+/// public; `find` stays internal.
+public enum EventFinder {
 
     /// The calendar events between two dates (EventKit).
     static func find(from: Date, to: Date) async -> [CalendarEvent] { [] }
@@ -85,7 +88,7 @@ enum EventFinder {
     /// Cluster the files by their moments into occasions — each span of days
     /// its own occasion.
     /// Evidence: occasions(in:calendar:) -> [Occasion].
-    static func occasions(in files: [(url: URL, moment: Moment)], calendar: Calendar) -> [Occasion] {
+    public static func occasions(in files: [(url: URL, moment: Moment)], calendar: Calendar) -> [Occasion] {
         let dated = files.sorted { ($0.moment.taken ?? .distantPast) < ($1.moment.taken ?? .distantPast) }
         var found: [Occasion] = []
         var group: [(url: URL, moment: Moment)] = []
@@ -129,7 +132,7 @@ enum EventFinder {
 
     /// Name an occasion from its moments — the calendar and birthdays first.
     /// Evidence: named(_:moments:) async -> Occasion.
-    static func named(_ occasion: Occasion, moments: [Moment]) async -> Occasion {
+    public static func named(_ occasion: Occasion, moments: [Moment]) async -> Occasion {
         let events = await find(from: occasion.start, to: occasion.end)
         let name = OccasionContext.name(for: occasion,
                                         moments: moments.compactMap(\.taken),

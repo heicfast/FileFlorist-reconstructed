@@ -1143,3 +1143,14 @@ removed, Darwin-renamed-name lint, SF_DATALESS value corrected to 0x40000000,
 sources (12 errors) and added the two stub declarations the wider gate exposed
 (ContentShapeKinds, WidgetCenter). Local gates: TidyCore 0 errors, Tidy only
 the two documented Washi residuals. macOS confirmation pending on fe23a4c.
+
+Session 35 (continued, 4): CI 52477259676 failed on seven errors in the
+parallel session's newest Washi/FolderView code (force-unwrapped non-optional
+CGColor(gray:alpha:), the C-name CGColorCreateCopyWithAlpha, a non-existent
+EdgeInsets.zero, and Board `let` properties with defaults reassigned in
+init(state:)); fixed with the binary's own spellings and the stubs were put
+back on the SDK's shapes (the harness's second blind-spot class). Both local
+gates now report 0 errors. AppModel.occasions(among:) (0x100049ef4) decoded
+end to end — filter, compactMap, single addTask(priority: .userInitiated) +
+one group.next(), PersonalContext.load(around:) when namesFromCalendar, per-
+occasion naming and folderName(datePosition:) — and EventFinder made public.

@@ -1107,6 +1107,92 @@ extension AppModel {
     func addBillingName(_ name: String) { }
     func noteKeptName(_ category: FileCategory) { }
     func make(_ keepsake: Keepsake, from url: URL, title: String) { }
+
+    /// The occasion folder each of the proposed photos belongs in — a per-file
+    /// map of folder names; empty when occasions are off or the batch is too
+    /// small to bother with. Evidence: AppModel.(occasions in _8EE52FBD…)
+    /// (among:) async -> [URL: String] 0x100049ef4-0x10004bd44 plus its
+    /// addTask closure 0x10004c5e8 (Calendar.current →
+    /// EventFinder.occasions(in:calendar:)), decoded session 35 (3):
+    /// - the entry hops to MainActor (swift_task_switch 0x10004a0dc) and reads
+    ///   two observable Bools of `settings` (access(self, \.settings) ×2,
+    ///   bytes 0x30 / 0x37 = gathersEvents / sortIntoFolders); either false
+    ///   → the `[:]` built at 0x10004a3e8;
+    /// - filter 0x10004a234-0x10004a3e4: `rule == nil` (the String?'s second
+    ///   word of field 12 is 0) and `destinationFolder?.lastPathComponent !=
+    ///   Proposal.duplicatesFolder` (getEnumTag on field 2,
+    ///   URL.lastPathComponent + _stringCompareWithSmolCheck
+    ///   0x10004a32c; a nil folder keeps the proposal);
+    /// - compactMap 0x10004a4b8-0x10004a718 into [(url: URL, moment: Moment)]
+    ///   through an Optional pair (storeEnumTagSinglePayload 0/1 at 0x10004a640);
+    ///   count ≤ 2 → `[:]` (0x10004a734-0x10004a7c0);
+    /// - withTaskGroup(of: [Occasion].self) { @MainActor group in … }: the
+    ///   Optional<TaskPriority> gets .userInitiated at 0x10004a744 (storeEnumTag
+    ///   0x10004a760) and the task flags 0x1000 | raw (0x10004a7d8-0x10004a7e0)
+    ///   feed the function's SINGLE _swift_task_create at 0x10004a83c — the
+    ///   child of group.addTask(priority: .userInitiated) { … } (a
+    ///   withTaskGroup(priority:) would have created a second task);
+    ///   ONE group.next() (resume TY1_ 0x10004a8b8 → hop → TY2_), `?? []` for nil;
+    /// - moments = [URL: Moment] from `files` (allocate(capacity:) 0x10004aad4,
+    ///   then the find/insert loop 0x10004ab00-0x10004acb8);
+    /// - settings.namesFromCalendar (byte 0x32, access 0x10004acf0) and a
+    ///   non-empty batch → PersonalContext.load(around: found) (the async
+    ///   function descriptor 0x10060e400, resume TY3_ 0x10004b538);
+    /// - per occasion: members.compactMap { moments[$0] } (find<URL> on every
+    ///   member 0x10004ae68 / 0x10004b6d4, the Moment copied out of the
+    ///   bucket), dates = compactMap(\.taken) ([Date] storage 0x100601098),
+    ///   OccasionContext.name(for:moments:events:birthdays:calendar: .current)
+    ///   0x10004b194 / 0x10004ba00 → a named copy of the occasion, otherwise
+    ///   await EventFinder.named(_:moments:) (tail calls 0x10004b51c / 0x10004bd98,
+    ///   resume TY5_ / TY6_);
+    /// - then per member: names[url] = named.folderName(datePosition:
+    ///   settings.datePosition) (access + byte 0x34 read 0x10004bae0-0x10004bb04,
+    ///   folderName 0x10004bb0c, find/insert 0x10004bb30-0x10004bbfc);
+    /// - the result is `names` (returned in x20 at 0x10004bd00).
+    /// OPEN: the closure's isolation spelling (every resume in the binary's
+    /// loop bodies is MainActor-checked — written here as a @MainActor body),
+    /// and uniquingKeysWith: vs uniqueKeysWithValues: for the moments dictionary
+    /// (the binary's insert loop resizes rather than trapping).
+    func occasions(among proposals: [Proposal]) async -> [URL: String] {
+        guard settings.gathersEvents, settings.sortIntoFolders else { return [:] }
+        let movers = proposals.filter { proposal in
+            proposal.rule == nil
+                && proposal.destinationFolder?.lastPathComponent != Proposal.duplicatesFolder
+        }
+        let files = movers.compactMap { proposal -> (url: URL, moment: Moment)? in
+            proposal.moment.map { (url: proposal.original, moment: $0) }
+        }
+        guard files.count > 2 else { return [:] }
+        return await withTaskGroup(of: [Occasion].self) { @MainActor group in
+            group.addTask(priority: .userInitiated) { EventFinder.occasions(in: files, calendar: .current) }
+            let found = await group.next() ?? []
+            let moments = Dictionary(files.map { ($0.url, $0.moment) },
+                                      uniquingKeysWith: { first, _ in first })
+            var snapshot: PersonalContext.Snapshot? = nil
+            if settings.namesFromCalendar, !found.isEmpty {
+                snapshot = await PersonalContext.load(around: found)
+            }
+            var names: [URL: String] = [:]
+            for occasion in found {
+                let known = occasion.members.compactMap { moments[$0] }
+                let dates = known.compactMap(\.taken)
+                let named: Occasion
+                if let name = OccasionContext.name(for: occasion, moments: dates,
+                                                   events: snapshot?.events ?? [],
+                                                   birthdays: snapshot?.birthdays ?? [],
+                                                   calendar: .current) {
+                    named = Occasion(kind: occasion.kind, name: name, start: occasion.start,
+                                     end: occasion.end, members: occasion.members)
+                } else {
+                    named = await EventFinder.named(occasion, moments: known)
+                }
+                for url in named.members {
+                    names[url] = named.folderName(datePosition: settings.datePosition)
+                }
+            }
+            return names
+        }
+    }
 }
 
 // MARK: - Petals (AirbornePetal + PetalShower live in this file per the .o map)

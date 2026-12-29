@@ -3992,3 +3992,59 @@ TWO `WidgetCenter` classes — a merge artefact that broke the stub build; the
   rules/sources/width/allNudges states from the g28 deltas; stubs (IndexStore,
   SearchIndex, ImportSheet, RenameNow, Theme); the 50-target list; verify the
   next CI run (pushed d6ff342) for toolbar-order and title regressions.
+
+## Session 35 (continued, 4) — CI 52477259676: seven SDK-shape errors (fixed by the parallel session, 6047a8c); AppModel.occasions(among:) decoded
+
+**The run.** 52477259676 on 51062c2 (the parallel tree + my harness commit)
+failed in "Build package" with seven errors, none in my code. I prepared the same
+fixes locally but the parallel session pushed first (6047a8c, 16:25) — their
+spellings stand; the table records the evidence for each:
+
+| site | error | fix | evidence |
+|---|---|---|---|
+| Washi.swift:660-661 | `cannot force unwrap value of non-optional type 'CGColor'` | `CGColor(gray: 0.35, alpha: 1)` without `!` | the one-time initialisers 0x10033f134 / 0x10033f17c call `_CGColorCreateGenericGray(0x3fd6 6666… = 0.35 / 1, 1)` and use the result unchecked — the overlay's non-failable `init(gray:alpha:)` emitted into the client |
+| Washi.swift:676, 695 | `'CGColorCreateCopyWithAlpha' has been replaced by instance method 'CGColor.copy(alpha:)'` | `guard let colour = fibre.copy(alpha: alpha)` | the binary imports `_CGColorCreateCopyWithAlpha` (the overlay method is inlined) |
+| Washi.swift:744 | `type 'EdgeInsets' has no member 'zero'` | `.resizable(capInsets: EdgeInsets(), resizingMode: .tile)` (6047a8c) | the binary's only imported EdgeInsets initialiser is `init(_all:)` (no `.zero` in the SDK); the four zero stores at 0x10033f394-3a0 fit `EdgeInsets(_all: 0)` (my spelling) and `EdgeInsets()` alike — OPEN |
+| FolderView.swift:851-857 | `immutable value 'self.photos' may only be initialized once` ×3 | `Board` properties lose their defaults; `init()` assigns `[]`, `[]`, `CardModel(id: "")` | `Board.init(state:)` 0x10015732c assigns all three (the parallel decode); no `Board.init()` symbol exists in the binary |
+
+**Stubs corrected to the SDK shape (the second blind-spot class; 6047a8c made the same four corrections).** A stub
+that offers an API the SDK lacks — or the wrong optionality — hides the error
+until CI, exactly like the shim members of (3): `CGColor.init?(gray:alpha:)`
+→ non-failable, `copy(alpha:) -> CGColor` → `CGColor?`, the invented global
+`CGColorCreateCopyWithAlpha` removed, `EdgeInsets.zero` removed, and the stub's
+`black/white/clear` statics lose their `!`. Both local gates now report
+**0 errors** for TidyCore and Tidy — the two long-documented Washi residuals
+(:114 `render(into:)` isolation, :326 CGFloat/Double interpolation) are gone
+with the parallel session's Washi restructure.
+
+**AppModel.occasions(among:) decoded** (`Sources/Tidy/AppModel.swift`, end of
+the AppModel extension; the evidence list is in its doc comment). Shape:
+hop to MainActor → `guard settings.gathersEvents, settings.sortIntoFolders`;
+`proposals.filter { $0.rule == nil && $0.destinationFolder?.lastPathComponent
+!= Proposal.duplicatesFolder }` → `compactMap` into `[(url: URL, moment:
+Moment)]` through an Optional pair → `count > 2` else `[:]` → `withTaskGroup(
+of: [Occasion].self) { @MainActor group in … }`:
+- `group.addTask(priority: .userInitiated) { EventFinder.occasions(in: files,
+  calendar: .current) }` — NOT `withTaskGroup(priority:)`: the Optional<TaskPriority>
+  → `0x1000 | raw` flags (0x10004a744-0x10004a7e0) feed the function's SINGLE
+  `_swift_task_create` (0x10004a83c); a group-level priority would have created a
+  second task. (The Linux 6.2 stdlib has no `priority:` overload at all, which
+  is what exposed the misreading.)
+- ONE `group.next()` (resume TY1_ 0x10004a8b8 → hop → TY2_), `?? []` — the
+  function returns right after that batch (no second next, no drain);
+- `moments = [URL: Moment]` from `files` (allocate 0x10004aad4 + find/insert loop);
+- `if settings.namesFromCalendar, !found.isEmpty { snapshot = await
+  PersonalContext.load(around: found) }` (byte 0x32, descriptor 0x10060e400);
+- per occasion: `members.compactMap { moments[$0] }` → `dates =
+  compactMap(\.taken)` → `OccasionContext.name(for:…, events: snapshot?.events
+  ?? [], birthdays: snapshot?.birthdays ?? [], calendar: .current)` → a named
+  copy, otherwise `await EventFinder.named(occasion, moments:)`;
+- `for url in named.members { names[url] = named.folderName(datePosition:
+  settings.datePosition) }` (byte 0x34, 0x10004bae0-0x10004bb0c).
+`EventFinder` and its `occasions(in:calendar:)` / `named(_:moments:)` are now
+public (Tidy calls them in the binary; `find` stays internal).
+OPEN: the closure isolation spelling (`@MainActor group in` here — every
+resume in the binary's loop bodies is MainActor-checked), `uniquingKeysWith:`
+vs `uniqueKeysWithValues:` for `moments`, and the sibling functions
+`gatherOccasions(in:)` 0x100028dd8, `coverOccasions(_:)` 0x1000325a4 and
+`uncoverOccasions` — still absent from the source.
