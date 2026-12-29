@@ -216,6 +216,7 @@ public struct Text: View {
     public func textCase(_ value: TextCase?) -> Text { self }
     public typealias Case = TextCase
     public func kerning(_ kerning: CGFloat) -> Text { self }
+    public static func + (lhs: Text, rhs: Text) -> Text { lhs }
     public func italic(_ active: Bool = true) -> Text { self }
     public func bold(_ active: Bool = true) -> Text { self }
     public struct LineStyle: Sendable, Hashable {
@@ -1178,6 +1179,7 @@ extension View {
     public func alert<A: View, M: View>(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M) -> some View { self }
     public func alert(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, actions: () -> EmptyView) -> some View { self }
     public func confirmationDialog<A: View>(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, @ViewBuilder actions: () -> A) -> some View { self }
+    public func confirmationDialog<A: View, M: View>(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M) -> some View { self }
     public func fileImporter(isPresented: Binding<Bool>, allowedContentTypes: [UTTypeAlias], allowsMultipleSelection: Bool = false, onCompletion: (Result<[URL], ErrorAlias>) -> Void) -> some View { self }
     public func interactiveDismissDisabled(_ disabled: Bool = true) -> some View { self }
     public func presentationDetents(_ detents: Set<PresentationDetent>) -> some View { self }

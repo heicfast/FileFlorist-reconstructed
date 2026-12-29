@@ -117,6 +117,9 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {}
+// Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
+let UF_HIDDEN: UInt16 = 0x8000
+extension stat { var st_flags: UInt16 { 0 } }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
@@ -138,7 +141,9 @@ declare -A DEPS=( [Tidy]="TidyCore FloristWidgetFace" [FloristWidgets]="FloristW
 for dep in ${DEPS[$MOD]:-}; do
   SRCDEP="$PROJ/Sources/$dep"
   TCDEP="/tmp/tc/$dep"
-  if [ ! -f "$BUILD/$dep.swiftmodule" ] || [ "$SRCDEP" -nt "$BUILD/$dep.swiftmodule" ]; then
+  # rebuild when any source file is newer than the module (the directory's own
+  # mtime does not change on edits — a stale module hid new TidyCore members)
+  if [ ! -f "$BUILD/$dep.swiftmodule" ] || [ -n "$(find "$SRCDEP" -maxdepth 1 -name '*.swift' -newer "$BUILD/$dep.swiftmodule" -print -quit)" ]; then
     rm -rf "$TCDEP"; mkdir -p "$TCDEP"
     python3 - "$SRCDEP" "$TCDEP" << 'PYDEP'
 import sys, re, os
@@ -182,6 +187,9 @@ extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
 final class FFMemoryPressureWatch {}
+// Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
+let UF_HIDDEN: UInt16 = 0x8000
+extension stat { var st_flags: UInt16 { 0 } }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int

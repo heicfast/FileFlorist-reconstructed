@@ -17,6 +17,10 @@ public struct SimilarPhotos: Codable, Equatable, Sendable {
         self.best = best
         self.others = others
     }
+
+    /// Every photo in the burst, the best shot first (getter 0x1003665c0:
+    /// a fresh array from `best` + `others`).
+    public var all: [URL] { [best] + others }
 }
 
 public struct PhotoLook {

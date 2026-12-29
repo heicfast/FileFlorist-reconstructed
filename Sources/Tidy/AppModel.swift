@@ -561,10 +561,90 @@ extension AppModel {
     func learnFromYourChanges() { }
 
     // Cleanup
-    func findCleanup() { }
-    func setAside(_ items: [CleanupItem], toTrash: Bool) { }
-    func findSimilarPhotos() { }
-    func keepBest(_ photos: SimilarPhotos) { }
+    /// Evidence 0x100054100: `guard !lookingForCleanup` (ldrb/tbnz on the
+    /// _lookingForCleanup offset 0x10075e9b8), the flag set through the
+    /// registrar (0x10075e9e8), then Task { } (closure #1 0x1000543f0) with an
+    /// inner Task.detached (0x100054718) that reads defaultApplicationFolders
+    /// (0x100383770), makes Date() and calls suggestions(in:applications:now:)
+    /// 0x1003837b0; the result lands in `cleanup` (closure #2 0x1000547f0) and
+    /// the flag drops.
+    func findCleanup() {
+        guard !lookingForCleanup else { return }
+        lookingForCleanup = true
+        Task {
+            let items = await Task.detached {
+                Cleanup.suggestions(in: self.folders, applications: Cleanup.defaultApplicationFolders, now: Date())
+            }.value
+            self.cleanup = items
+            lookingForCleanup = false
+        }
+    }
+    /// Evidence 0x100055c4c: a UUID for the batch, then per item — toTrash:
+    /// FileManager.default.trashItem(at:resultingItemURL:) (0x1000560d0) and
+    /// the bridged resulting URL (0x100056104); otherwise the holding folder
+    /// (`folders.first { item.url.path.hasPrefix($0.path + "/") } ?? item.url.
+    /// deletingLastPathComponent()`, 0x10005623c-0x100056320) + "Old files"
+    /// (0x10038371c) made with createDirectory(…withIntermediateDirectories:),
+    /// NameBuilder.uniqueURL(for:ignoring:) (0x100514124) on the moved name
+    /// and moveItem(at:to:) (0x100056564). Each move appends a HistoryEntry
+    /// with `summary: item.explanation` (0x1003830a4 → 0x100528f40); the rows
+    /// go to the top of `history` and the items leave `cleanup`.
+    func setAside(_ items: [CleanupItem], toTrash: Bool) {
+        let batch = UUID()
+        var rows: [HistoryEntry] = []
+        for item in items {
+            var destination = item.url
+            if toTrash {
+                guard (try? FileManager.default.trashItem(at: item.url, resultingItemURL: &destination)) != nil else { continue }
+            } else {
+                let home = folders.first { item.url.path.hasPrefix($0.path + "/") } ?? item.url.deletingLastPathComponent()
+                let folder = home.appendingPathComponent(Cleanup.folderName, isDirectory: true)
+                try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let target = NameBuilder.uniqueURL(for: folder.appendingPathComponent(item.url.lastPathComponent), ignoring: nil)
+                guard (try? FileManager.default.moveItem(at: item.url, to: target)) != nil else { continue }
+                destination = target
+            }
+            rows.append(HistoryEntry(batch: batch, date: .now, from: item.url, to: destination, summary: item.explanation))
+        }
+        history.insert(contentsOf: rows, at: 0)
+        cleanup.removeAll { items.contains($0) }
+    }
+    /// Same shape as findCleanup (0x100055330): the detached part keeps the
+    /// photos (`BestShot.isPhoto` 0x1000553e8, `!FileSafety.isPlaceholder`
+    /// 0x1000553f4) out of Cleanup.files(in:) and groups them with
+    /// BestShot.sets(among:limit:) at limit 800 (mov w1, #0x320 @0x1000554e8).
+    func findSimilarPhotos() {
+        guard !lookingForSimilar else { return }
+        lookingForSimilar = true
+        Task {
+            let groups = await Task.detached {
+                let photos = Cleanup.files(in: self.folders).filter { BestShot.isPhoto($0) && !FileSafety.isPlaceholder($0) }
+                return await BestShot.sets(among: photos, limit: 800)
+            }.value
+            self.similar = groups
+            lookingForSimilar = false
+        }
+    }
+    /// Evidence 0x1000559dc: the others become CleanupItems with
+    /// `.alike(best: photos.best.lastPathComponent)` and size 0 (str xzr),
+    /// go through setAside(_:toTrash: true) (0x100055bc8) and the group leaves
+    /// `similar` inside withAnimation (0x100055c10).
+    func keepBest(_ photos: SimilarPhotos) {
+        let best = photos.best.lastPathComponent
+        setAside(photos.others.map { CleanupItem(url: $0, reason: .alike(best: best), size: 0) }, toTrash: true)
+        withAnimation { similar.removeAll { $0 == photos } }
+    }
+    /// Closure #1 at 0x100056d2c: withAnimation { similar.removeAll { $0 == photos } }.
+    /// Evidence: no keepAll symbol survives (fully inlined into SimilarRow's
+    /// button action 0x1000ccf58): the best shot joins `keptTogether`
+    /// (keyPath read 0x10075e9d0, one _Variant.insert of the set's first URL),
+    /// then withAnimation(Studio.settle, 0x100775c90) around
+    /// `similar.removeAll { $0 == photos }` — the one closure that kept its
+    /// symbol (0x100056d2c, partial apply forwarder 0x1000d17ec).
+    func keepAll(_ photos: SimilarPhotos) {
+        keptTogether.insert(photos.best)
+        withAnimation(Studio.settle) { similar.removeAll { $0 == photos } }
+    }
     func split(_ offer: SplitOffer) { }
 
     // Licence
