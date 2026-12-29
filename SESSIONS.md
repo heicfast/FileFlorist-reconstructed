@@ -2856,3 +2856,55 @@ Sparkle.framework. (4) `___swift_instantiateConcreteTypeFromMangledNameV2`
 cname buffers at 0x10076b…/0x10076e… read as zeros from BOTH the analysis
 bundle and the DMG-extracted binary (md5-identical) — unresolved; the type
 chains were read from the symbol table instead.
+
+## Session 34 (continued) — status dot, Stillness, the stage gates, actions
+
+Genuine 1.0.0 stills (runs 52295857508 / 52442175948) vs the rebuilt at 18629b6:
+
+  • Folder header: the original's status line is a **dot + text** — the nested
+    StatusLine (0x100122464 + closure 0x100122600): HStack(7) { circle.fill
+    6×scale in accent|done(when idle) with symbolEffect(.pulse, .repeating,
+    isActive: working); Text system 13.5×scale medium muted,
+    contentTransition(working ? .identity : .numericText), monospacedDigit }
+    .animation(snap, value: text). Our bare 11.5pt Hiragino text is replaced
+    (TopBarStatusLine); stubs gained PulseSymbolEffect + .repeating +
+    symbolEffect(isActive:).
+  • Welcome footer: no 540/556/576 frame and no trailing paddings (the footer
+    getter 0x10034e0bc has no frame/EdgeInsets call; Back starts at the
+    column's left edge in the genuine stills); inactive dot = muted 0.35.
+  • Welcome actions: See It Work First = welcomed = true; withAnimation(
+    Studio.settle) { startDemo() }; practiseInTour() — startDemo() added
+    (tour = .start + practice folder appended when missing, closure
+    0x10023afb0). advance = `if page <= 2 { page += 1 } else { finish() }`,
+    finish() = finishWelcome(offered.filter { chosen[$0] ?? false },
+    automatic:) — NO withAnimation on page changes (closure #5 0x10034f470,
+    finish 0x10034f584; the body has no .animation either).
+  • Stillness (0x100127e58/0x100127ff4/0x100128b10/0x100129034): VStack(center,
+    10) { KoiMark(width 58, swims false).frame(62×30) unless error; headline
+    Text system 13×scale (error ? "Check that File Florist is allowed…" :
+    "New files that land here fly into the pond…"); card VStack(leading, 0) {
+    Text("Lately") uppercase W5 10.5×scale tracking 1.2 padding 6; rows +
+    Divider().opacity(0.5) except the last }.muted.padding(h14, v12)
+    .frame(width 360, leading).background(card 16).overlay(stroke 0.5)
+    .padding(.top, 12) }.frame(maxWidth: 360). The koi at the bottom of the
+    genuine stage-08/13 stills is this view's first child; it is also what
+    makes the folder page's scroll content ~761px tall.
+  • Stage gates (closure 0x100124e44): Stillness shows when
+    board.photos.isEmpty && board.others.isEmpty && !state.scanning (x23 is
+    &BoardView.board = field offset [meta+0x1c]; the nil store is taken on any
+    non-empty photos/others or scanning, 0x100125120-0x100125174); the
+    FolderCard branch (0x10012517c) keys on !board.duplicates.id.isEmpty
+    (fieldmd: Board = photos / others / duplicates: CardModel — NOT optional).
+  • Reflection tool: work/fields.py dumps __swift5_fieldmd with symbolic
+    refs resolved (FlightDeck is a CLASS: _flights, tallies, _sphereFiles,
+    _departed, _unread, _sphereEpoch, cardFrames, cardKinds, sphereFrame,
+    locate, flightTime, reserved, waiting, publishing, landingClock).
+
+Still open from this pass: FolderCard's body (0x10012b954), the original
+Board.init building one card per TidyCore.Theme ("Images/" + folderName,
+0x100157b34-0x100157c40) instead of grouping by destination, the loose-file
+counting rule, SortChoice badge colour confirmed (accent/muted 0.5).
+
+CI: 52446143131 (f4890cc) FAILED — `for (url, n) in group` without `await`
+(local typecheck missed it; fixed in 762def7 with `for await`). Dispatched
+52449430664 on cba6e89.
