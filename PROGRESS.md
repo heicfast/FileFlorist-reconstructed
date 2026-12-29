@@ -1165,3 +1165,25 @@ NSPanel(contentViewController:)), and `$session` on a plain `var` (the binary
 keeps `let session`; the projection is a local @Bindable copy — fieldmd has no
 _session storage). Shims for the parallel AppModel.init/watchMemory code; stubs
 on SDK shapes. Local gates: TidyCore 0 errors, Tidy 0 errors.
+
+Session 35 (continued, 9): CI 52494311216 (6a8dabd) failed on a single
+error in this side's own Updates.init — `rehearsal` left uninitialized — a
+class the local gate could not see because `swiftc -typecheck` never runs the
+SIL definite-initialization pass (verified: an uninitialized stored `let` is 0
+errors under -typecheck, an error under -emit-module). The gate gained an
+`-emit-module` DI pass (scripts/typecheck.sh), which exposed and fixed two
+shim defects (the `Color(nsColor:)` stub init, `CFIndex` in
+FSEventStreamContext.init) and the CoreFoundation import scoped to the
+dependency block. Updates' `rehearsal` keeps the parallel session's `= nil` default
+(754d04e) — the disassembly shows the nil store at 0x10031ce50 precedes the
+controller; this side's "store at 0x10031ce70" was the controller store. AppModel.coverOccasions(_:) (0x1000325a4 + Task closure
+0x1000535cc) reconstructed from the decode: the coversEvents gate, the
+isTest/`covers` argument check, parents of Events folders deduped, a
+utility-priority Task that lists each folder, builds EventCover.note and
+applies the BestShot cover on the main actor; EventCover.note(for:calendar:)
+(0x1003df81c) and apply(to:photo:note:) (0x1003df670) declared with their
+bodies undecoded (OPEN). FSEvents shims put on the SDK callback shape and the
+`.assumingMemoryBound` → `.ffCast` gate transform; the duplicate
+NSWorkspace.volumeURLUserInfoKey stub declaration removed. Local gates:
+TidyCore 0 errors / 0 DI, Tidy 0 errors / 0 DI. macOS confirmation pending on
+this head.

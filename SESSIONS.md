@@ -4531,3 +4531,56 @@ stays because a single chain blew Xcode's type-checker budget (52225345049).
   Leaf.summer, SakuraBranch and SakuraPetal are its users; SakuraBranch's drawing
   lives in Washi.swift but Seasons.o owns it; `textSize` @Entry has no getter in the
   binary; StudioCanvas's use of `drawnBehind` is unread.
+## Session 35 (continued, 9) — CI 52494311216 (6a8dabd): one error, and the gate could not see its class
+
+The run left the ~11 min queue and failed "Build package" on a single error,
+in this side's own 612139c: `Sources/Tidy/Updates.swift:57:5: return from
+initializer without initializing all stored properties` (`self.rehearsal`).
+Why the local gate had passed it: **`swiftc -typecheck` never runs the
+mandatory SIL definite-initialization pass.** Verified directly — an
+uninitialized stored `let` gives 0 errors under `-typecheck` and the DI error
+under `-emit-module` / `-emit-sil`. The harness's fifth blind-spot class; closed
+by an `-emit-module` pass after the typecheck in `scripts/typecheck.sh`
+(`/tmp/di_<Module>.log`, errors counted separately as "definite-initialization").
+
+| site | fix | evidence |
+|---|---|---|
+| Updates.init | (the parallel session's `private let rehearsal: RehearsalFeed? = nil`, 754d04e, stands) | disassembly of the one-time init 0x10031ce30: `str xzr, [x0, #0x18]` at **0x10031ce50** stores nil into rehearsal *before* the controller is made (alloc 0x10031ce5c, initWithStartingUpdater:1 0x10031ce6c); the 0x10031ce70 store is the controller (`[x19, #0x10]`). This side's first reading attributed that store to rehearsal — wrong; the parallel reading is right |
+| shim `Color(nsColor:)` (DI pass) | `self.init()` | the stub init left `self` uninitialized |
+| shim `FSEventStreamContext.init` (DI pass) | `Int` for `CFIndex` | not found in the dependency block |
+| dep shim block | `import CoreFoundation` there only (CFArray) | ambiguous when imported in the main block |
+
+The pass ran clean on both modules: TidyCore 0 errors / 0 DI, Tidy 0 errors / 0 DI.
+
+**coverOccasions(_:)** (0x1000325a4–0x100032bcc + the Task closure 0x1000535cc,
+resumes TY0_ 0x1000536b8 / TQ1_ 0x100053908 / TY2_ 0x10005397c / TY3_
+0x100053cf0) — session 35 (8)'s collection decoded to code: `guard
+settings.coversEvents` (byte 0x31); `if profile.isTest` and `["yes", "true",
+"1"]` (static 0x10071d178) contains `LaunchArguments.string("covers")`
+lowercased — or "" when nil — return; parents = `entries.map {
+$0.to.deletingLastPathComponent() }` (HistoryEntry `to` is a plain URL), keep
+those whose grandparent directory is named `Proposal.eventsFolder`, append only
+when `!folders.contains(parent)`, empty → return; `Task(priority: .utility)` and
+per folder `contentsOfDirectory(…, includingPropertiesForKeys: nil, options:
+[.skipsHiddenFiles])` (a throw ends the loop), `EventCover.note(for: files,
+calendar: .current)`, `await BestShot.best(of: files)` (nil → next), then on
+MainActor `EventCover.apply(to:photo:note:)` with the result discarded. The
+statics exist in the binary — `EventCover.note(for:calendar:) -> String`
+(0x1003df81c) and `apply(to:photo:note:) -> Bool` (0x1003df670) — and are now
+declared in TidyCore with their bodies still undecoded (OPEN). The code laid
+out after it in the binary (the `states[…].sorting` write at 0x100032c58, the
+0.35 s ContinuousClock sleep, the Cue-3 sounds, Batch + UUID) is a closure of
+`sort(_:in:)`, not part of this function. Callers: `sort(_:in:)` TY2_
+(0x10002ee74) and the `undo(_:then:)` closure U3_ (0x100050804 → the
+`uncoverOccasions` specialize thunk at 0x100092db0).
+
+**FSEvents shims on the SDK's shape**: the callback type's pointer order per
+the SDK header — `(streamRef, info, numEvents, eventPaths, flags, eventIds)`
+— and the FolderWatcher callback is 0ab8468's (the first guard-let on the
+wrong parameter was a misread of CI columns: 25 = `paths`, 36 = `flags`);
+`.assumingMemoryBound(to:)` is unavailable on Linux, so the gate rewrites it to
+`.ffCast(to:)` with the extension on all four pointer flavours (Fuzz.swift uses
+the raw ones); `copyDescription` as a plain closure Optional (the @convention(c)
+Unmanaged return is not representable on Linux). The AppKit stub's duplicate
+`NSWorkspace.volumeURLUserInfoKey` (c0e09ec's rebase left two statics of one
+name) removed — invalid redeclaration on the Linux gate (d70e3fc).

@@ -53,14 +53,9 @@ final class Updates {
     /// The one updater the app runs.
     static let shared = Updates()
 
-    // The nil store comes right after the controller is made (0x10031ce70),
-    // i.e. an explicit assignment in the body rather than a default value
-    // (defaults are stored before the body runs). CI 52494311216: a `let`
-    // optional has no implicit nil.
     init() {
         controller = SPUStandardUpdaterController(
             startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-        rehearsal = nil
     }
 
     /// The Sparkle updater itself.
