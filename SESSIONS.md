@@ -5286,3 +5286,15 @@ and `joined(separator: " ")`. The nested element scan at 0x1004a091c-0x1004a0b68
 reproduced — it is where the original decides which of the collected words
 survive; the current `codes` pass is a faithful reading of everything before
 it. Gate: TidyCore 0 errors / 0 DI.
+
+### Session 35 (continued, 25) — green run 52531531523 (5ae3314)
+
+macOS CI green on 5ae3314 — every one of the 29 steps: the KnownDocuments
+airportRoute / trainRoute / station decodes compile and run on the real SDK
+alongside sum(in:), Capture.video, EventCover.icon, closeMenu and the bare
+regex literals. Green heads from this side this stretch: 68ecf7c, c9235a7,
+568b66a, 5ae3314 (plus the parallel dispatches on 79123d8 and cfcbe89). The
+next KnownDocuments decodes: person 0x10049fa6c, route(in:) 0x1004a1544,
+isGST 0x10049f570, trainName 0x100497fe4, company 0x10049f020, value(in:after:)
+0x10049e6c4, labelledDate 0x10049cb64, match(_:in:) 0x10049f808, join
+0x10049f224, and the station scan at 0x1004a091c.
