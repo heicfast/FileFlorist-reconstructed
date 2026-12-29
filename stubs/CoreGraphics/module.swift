@@ -117,12 +117,12 @@ public class CGContext {
 }
 public class CGColor {
     public func copy(alpha: CGFloat) -> CGColor { CGColor(red: 0, green: 0, blue: 0, alpha: alpha) }
-    public init(gray: CGFloat, alpha: CGFloat) {}
+    public init?(gray: CGFloat, alpha: CGFloat) {}   // failable in the real SDK
     public init(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
     public init(srgbRed r: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
-    public static let black = CGColor(gray: 0, alpha: 1)
-    public static let white = CGColor(gray: 1, alpha: 1)
-    public static let clear = CGColor(gray: 0, alpha: 0)
+    public static let black = CGColor(gray: 0, alpha: 1)!
+    public static let white = CGColor(gray: 1, alpha: 1)!
+    public static let clear = CGColor(gray: 0, alpha: 0)!
 }
 public class CGColorSpace {
     public init() {}
@@ -286,3 +286,5 @@ public class CGDataProvider {
 /// CFData for the provider's bytes.
 public typealias CFDataAlias = Data
 public func CFDataGetBytePtr(_ data: CFDataAlias) -> UnsafePointer<UInt8>? { nil }
+
+public func CGColorCreateCopyWithAlpha(_ color: CGColor, _ alpha: CGFloat) -> CGColor? { nil }
