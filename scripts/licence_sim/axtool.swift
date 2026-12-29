@@ -20,6 +20,10 @@
 //   axtool clickat <pid> <x> <y>         → click at a screen point
 //
 // Build (on the runner): swiftc -O -swift-version 5 axtool.swift -o /tmp/axtool
+// macOS 26 SDK: kAXSecureTextFieldRole / kAXSearchFieldRole / kAXLinkRole are no
+// longer exported (run 52442175948's full build log) — secure and search fields
+// report kAXTextFieldRole with a subrole, so the TextField checks cover them;
+// the link role is spelled out as the literal it is.
 // Exit codes: 0 ok · 2 not found · 3 AX not trusted · 1 usage/other error.
 import AppKit
 import ApplicationServices
@@ -211,7 +215,7 @@ case "texts":
     for w in windows(app(pid)) {
         walk(w, maxDepth: 60) { el, _ in
             let d = describe(el)
-            if d.role == kAXStaticTextRole || d.role == kAXButtonRole || d.role == kAXCheckBoxRole || d.role == kAXRadioButtonRole || d.role == kAXTextFieldRole || d.role == kAXSecureTextFieldRole {
+            if d.role == kAXStaticTextRole || d.role == kAXButtonRole || d.role == kAXCheckBoxRole || d.role == kAXRadioButtonRole || d.role == kAXTextFieldRole {
                 let parts = [d.title, d.desc, d.value].filter { !$0.isEmpty }
                 if !parts.isEmpty { lines.append("\(d.role.replacingOccurrences(of: "AX", with: "")):" + parts.joined(separator: " / ")) }
             }
@@ -239,7 +243,7 @@ case "click":
         var candidates: [AXUIElement] = []
         walk(w, maxDepth: 60) { el, _ in
             let r = describe(el).role
-            if [kAXButtonRole, kAXRowRole, kAXStaticTextRole, kAXImageRole, kAXCheckBoxRole, kAXRadioButtonRole, kAXMenuItemRole, kAXPopUpButtonRole, kAXLinkRole, kAXGroupRole].contains(r) || r.isEmpty {
+            if [kAXButtonRole, kAXRowRole, kAXStaticTextRole, kAXImageRole, kAXCheckBoxRole, kAXRadioButtonRole, kAXMenuItemRole, kAXPopUpButtonRole, "AXLink", kAXGroupRole].contains(r) || r.isEmpty {
                 candidates.append(el)
             }
         }
@@ -268,7 +272,7 @@ case "settext":
     outer: for w in windows(app(pid)) {
         walk(w, maxDepth: 60) { el, _ in
             let r = describe(el).role
-            if field == nil && (r == kAXTextFieldRole || r == kAXSecureTextFieldRole || r == kAXComboBoxRole || r == kAXSearchFieldRole) { field = el }
+            if field == nil && (r == kAXTextFieldRole || r == kAXComboBoxRole) { field = el }
         }
         if field != nil { break outer }
     }
