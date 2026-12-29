@@ -103,16 +103,28 @@ public enum AppleIntelligence {
         case preparing
         case unavailable
 
-        /// Only "notEnabled" is something the user can change; the rest is up to the Mac.
-        public var canBeFixedInSettings: Bool { self == .notEnabled }
+        /// True for notEnabled (tag 1) AND preparing (tag 3): the getter is
+        /// `mov w8, #0xfd; and w8, w0, w8; cmp w8, #1; cset w0, eq` at
+        /// 0x100359fc8 — (tag & ~2) == 1 — the compiler's fold of
+        /// `self == .notEnabled || self == .preparing`. (No references in the
+        /// binary: public API, never called.)
+        public var canBeFixedInSettings: Bool { self == .notEnabled || self == .preparing }
 
+        /// The getter 0x100359f2c returns the literals directly (no
+        /// `.localized`), selected by tag: 0 → 0x1006c7390 (count 0x34, ASCII),
+        /// 1 → 0x1006c7320 (0x6a), 2 → 0x1006c72c0 (0x56), 3 → 0x1006c7230
+        /// (0x81), 4 → 0x1006c71b0 (0x51); the count words carry 0xd000 for the
+        /// ASCII one and 0x1000 for the four with a curly apostrophe. The
+        /// same switch is inlined at five sites (FolderView.notices 0x100115be8,
+        /// the sidebar tooltip 0x1001de2b0, nudges 0x1001f40c0, the Settings
+        /// toggle 0x10027694c, a CapsLabel row 0x100327acc).
         public var explanation: String {
             switch self {
-            case .ready: "Turned on"
-            case .notEnabled: "Apple Intelligence is off. Turn it on in System Settings › Apple Intelligence & Siri."
-            case .preparing: "Its model is downloading: that takes a while, and needs several gigabytes free."
-            case .unavailable: "Apple Intelligence isn't available right now. File Florist uses its own rules until it is."
-            case .notSupported: "This Mac can't run Apple Intelligence. File Florist names your files with its own rules instead."
+            case .ready: "Apple Intelligence is naming your files on this Mac."
+            case .notEnabled: "Turn on Apple Intelligence in System Settings for smarter names. Until then, File Florist uses basic rules."
+            case .notSupported: "This Mac can’t run Apple Intelligence, so File Florist names files with basic rules."
+            case .preparing: "Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules."
+            case .unavailable: "Apple Intelligence isn’t available right now, so File Florist uses basic rules."
             }
         }
     }

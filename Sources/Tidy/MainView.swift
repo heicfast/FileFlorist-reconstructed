@@ -733,13 +733,20 @@ struct Sidebar: View {
                     // small string "naming" → AppModel.showSettings(at:) @0x1001de8ac
                     _model.showSettings(at: "naming")
                 } label: {
-                    // closure #4 (0x1001de8dc, line 440): text = (aiStatus == .ready ?
-                    // "Naming with Apple Intelligence" (0x1006c8bd0) : "Naming by rules").localized;
-                    // tint = .secondary while not ready (Color.secondary @0x1001dec3c),
-                    // nil when ready (ldrb tag 0 → x20 = 0 @0x1001dec94); symbol "apple.intelligence".
+                    // closure #4 (0x1001de8dc, line 440). The gate is settings.
+                    // useAppleIntelligence FIRST (observe \.settings 0x10060c6b8,
+                    // ldrb [x28,#0x39] == 1 at 0x1001dea60, else the preloaded
+                    // "Naming by rules" stands), then aiStatus == .ready (observe
+                    // \.aiStatus 0x10060c6e0, cmp #0 at 0x1001deb10): "Naming with
+                    // Apple Intelligence" (0x1006c8bd0, 30 bytes) : "Naming by
+                    // rules" (15-byte small string 0x1001de9a0), .localized
+                    // (0x1001deb24). tint: the same gate twice (0x1001deba4 /
+                    // 0x1001dec2c) → nil when both hold (x20 = 0 @0x1001dec9c),
+                    // else Color.secondary (0x1001dec3c). symbol "apple.intelligence"
+                    // (18 bytes, 0x1006c7210).
                     StatusPill(symbol: "apple.intelligence",
-                               text: (_model.aiStatus == .ready ? "Naming with Apple Intelligence" : "Naming by rules").localized,
-                               tint: _model.aiStatus == .ready ? nil : Color.secondary)
+                               text: (_model.settings.useAppleIntelligence && _model.aiStatus == .ready ? "Naming with Apple Intelligence" : "Naming by rules").localized,
+                               tint: _model.settings.useAppleIntelligence && _model.aiStatus == .ready ? nil : Color.secondary)
                         .help(_model.namingStatusHelp)
                 }
                 .buttonStyle(.plain)

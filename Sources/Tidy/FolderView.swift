@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import TidyCore
 
 // Tidy/FolderView.swift — the folder page and its private shop furniture.
@@ -260,44 +261,52 @@ struct FolderView: View {
         }
     }
 
-    /// The Apple Intelligence status lines.
-    /// Evidence (notices getter 0x10011557c + Notice 0x1001466c0): the getter
-    /// switches on aiStatus and wraps the Notice in .transition(.blurReplace(
-    /// .downUp)); Notice = HStack(alignment: .center, spacing: 12) { Image
-    /// (symbol).font(.title3).foregroundStyle(tint); Text(text).font(.system(
-    /// size: 12.5·scale)).textSelection(.enabled).fixedSize(); Spacer; action
-    /// Button?.buttonStyle(PillButtonStyle()); dismiss Button.help
-    /// .accessibilityLabel }.padding(13).modifier(StudioCard(radius: 16,
-    /// highlighted: false)) — padding 13.0 at 0x1001474b4, the StudioCard
-    /// {16.0, false} pair at 0x1001474f0, spacing 12 at 0x10014747c.
+    /// The status lines: a Group of two independent ifs (the getter returns
+    /// TupleView<(Optional<ModifiedContent<Notice, _TraitWritingModifier<
+    /// TransitionTraitKey>>>, same)> — metadata 0x100763050; the two 0x60-byte
+    /// optionals are copied out at 0x100115aa0-0x100115acc).
+    ///
+    /// if #1 (0x100115710-0x1001157d0): settings.useAppleIntelligence (observe
+    /// \.settings, ldrb [x22,#0x39] == 1), aiStatus != .ready (observe \.aiStatus
+    /// 0x100607280, cbz → skip), !aiNoticeDismissed (ldrb [x22,#0x51], tbz →
+    /// build at 0x100115b90). text = aiStatus.explanation inlined (all five
+    /// literals at 0x100115be8-0x100115c88, incl. the unreachable ready one).
+    /// actionTitle = "Open Settings" (13-byte small string 0x100115cfc-d20) iff
+    /// aiStatus ∈ {notEnabled, preparing} (tag|2 == 3 at 0x100115cf0), else nil
+    /// (stp xzr,xzr); action = closure #1 0x1001195f0, no captures:
+    /// NSWorkspace.shared.open(AppleIntelligence.settingsURL) (openURL: at
+    /// 0x100119690); dismiss = withAnimation(Studio.settle) { … } (merged
+    /// closure #2 0x100119774, inner closure 0x1001196bc, FolderView.swift
+    /// line 174) { _model.aiNoticeDismissed = true }. tint = Studio.accent
+    /// (one-time init 0x1002d43bc). .transition(.blurReplace(.downUp))
+    /// (0x100115dc4-0x100115e4c).
+    ///
+    /// if #2 (0x1001157e4-0x1001159b4): `if let message = _model.message`
+    /// (observe \.message 0x100607250, field offset 0x10075e908; nil → the
+    /// optional is zeroed at 0x1001159b8): Notice(symbol: "exclamationmark.
+    /// triangle.fill" (0x1006c7190, 29 bytes), tint: Color.orange (0x100115878),
+    /// text: message (no localization), actionTitle: nil, action: nil, dismiss:
+    /// withAnimation(Studio.settle) { _model.message = nil } (closure #3 forwarder
+    /// 0x100159ecc → AppModel.message.setter 0x100011a30; inner closure,
+    /// FolderView.swift line 180)), .transition(.blurReplace(.downUp))
+    /// (0x1001158e0-0x100115964).
     private var notices: some View {
         Group {
-            if !_model.aiNoticeDismissed {
-                switch _model.aiStatus {
-                case .preparing:
-                    notice("Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules.")
-                        .transition(.blurReplace(.downUp))
-                case .ready:
-                    notice("Apple Intelligence is naming your files on this Mac.")
-                        .transition(.blurReplace(.downUp))
-                case .notSupported:
-                    notice("This Mac can’t run Apple Intelligence, so File Florist names files with basic rules.")
-                        .transition(.blurReplace(.downUp))
-                case .unavailable:
-                    notice("Apple Intelligence isn’t available right now, so File Florist uses basic rules.")
-                        .transition(.blurReplace(.downUp))
-                case .notEnabled:
-                    notice("Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.")
-                        .transition(.blurReplace(.downUp))
-                }
+            if _model.settings.useAppleIntelligence, _model.aiStatus != .ready, !_model.aiNoticeDismissed {
+                Notice(symbol: "apple.intelligence", tint: Studio.accent,
+                       text: _model.aiStatus.explanation,
+                       actionTitle: _model.aiStatus == .notEnabled || _model.aiStatus == .preparing ? "Open Settings" : nil,
+                       action: { NSWorkspace.shared.open(AppleIntelligence.settingsURL) },
+                       dismiss: { withAnimation(Studio.settle) { _model.aiNoticeDismissed = true } })
+                    .transition(.blurReplace(.downUp))
+            }
+            if let message = _model.message {
+                Notice(symbol: "exclamationmark.triangle.fill", tint: .orange, text: message,
+                       actionTitle: nil, action: nil,
+                       dismiss: { withAnimation(Studio.settle) { _model.message = nil } })
+                    .transition(.blurReplace(.downUp))
             }
         }
-    }
-
-    private func notice(_ text: String) -> some View {
-        Notice(symbol: "apple.intelligence", tint: Studio.accent, text: text,
-                actionTitle: nil, action: nil,
-                dismiss: { _model.aiNoticeDismissed = true })
     }
 }
 

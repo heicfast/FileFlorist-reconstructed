@@ -797,25 +797,25 @@ extension AppModel {
         }
     }
 
-    /// The pill's tooltip. Evidence: the naming-state strings paired in the
-    /// sidebar foot — " Click to choose how files are named." (0x1006c8ba0,
-    /// leading space) is appended to the state sentence:
-    /// ready → "Apple Intelligence is naming your files on this Mac."
-    /// (0x1006c7390); notEnabled → "Apple Intelligence is off in Settings."
-    /// (0x1006c8b70); preparing → "Apple Intelligence hasn't finished
-    /// downloading its model on this Mac. Until it does, File Florist names
-    /// files with basic rules." (0x1006c7230); notSupported → "This Mac
-    /// can't run Apple Intelligence, so File Florist names files with basic
-    /// rules." (0x1006c72c0); unavailable → "Apple Intelligence isn't
-    /// available right now, so File Florist uses basic rules." (0x1006c71b0).
+    /// The pill's tooltip (inlined in the sidebar foot's VStack closure,
+    /// 0x1001de1f4-0x1001de328). The gate comes first: observe \.settings
+    /// (0x10060c6b8), read settings.useAppleIntelligence (ldrb [x21,#0x39]
+    /// = TidySettings+0x29); when it is off the sentence is "Apple
+    /// Intelligence is off in Settings." (0x1006c8b70, count 0x25+1 = 38).
+    /// When it is on, observe \.aiStatus (0x10060c6e0) and switch: ready →
+    /// "Apple Intelligence is naming your files on this Mac." (0x1006c7390,
+    /// 52); notEnabled → "Turn on Apple Intelligence in System Settings for
+    /// smarter names. Until then, File Florist uses basic rules."
+    /// (0x1006c7320, x23(37)+0x45 = 106); notSupported → 0x1006c72c0 (86);
+    /// preparing → 0x1006c7230 (129); unavailable → 0x1006c71b0 (81) — i.e.
+    /// aiStatus.explanation. Then String.append of " Click to choose how
+    /// files are named." (0x1006c8ba0, 37) and .help(String) (0x1001de3a8).
     var namingStatusHelp: String {
         let state: String
-        switch aiStatus {
-        case .ready: state = "Apple Intelligence is naming your files on this Mac."
-        case .notEnabled: state = "Apple Intelligence is off in Settings."
-        case .preparing: state = "Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules."
-        case .notSupported: state = "This Mac can’t run Apple Intelligence, so File Florist names files with basic rules."
-        case .unavailable: state = "Apple Intelligence isn’t available right now, so File Florist uses basic rules."
+        if settings.useAppleIntelligence {
+            state = aiStatus.explanation
+        } else {
+            state = "Apple Intelligence is off in Settings."
         }
         return state + " Click to choose how files are named."
     }
