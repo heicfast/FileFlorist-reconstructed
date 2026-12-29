@@ -4432,3 +4432,102 @@ branch's exact modifiers (built in the getter 0x1001ca868–0x1001cac48), closur
 extracted `windowFurniture`/overlay properties — the original keeps every
 closure in `body` (no closure lives in any other MainView getter); the split
 stays because a single chain blew Xcode's type-checker budget (52225345049).
+
+## Session 37 (continued, 2) — PetalShower decoded end to end (Blossom.o); Mark.o is the plum code; the TidyCore dependency module had silently gone stale
+- **File placement from the debug map**: `Tidy/Blossom.o` holds SakuraPetal.path(in:)
+  0x100099c74, GinkgoLeaf.path(in:) 0x100099f04, AirbornePetal and PetalShower
+  (body 0x100097e04 + closures TimelineView 0x10009896c, Canvas 0x100098c20, onChange
+  0x100098da0, task 0x1000991e4; begin() 0x100098e2c; one-time dayTints 0x1000994d4,
+  nightTints 0x100099860; petal(for:quick:) 0x10009cfe4; draw 0x10009bf04).
+  `Tidy/Mark.o` is the plum-blossom code the repo had in Blossom.swift (plumPetals
+  0x1001eade0, plumStamens 0x1001eb6e4, PageBloom.menuBar 0x1001eb93c, Bloom.body
+  0x1001ec098, petalPaths 0x1001ecb34) — moved to Mark.swift; the invented
+  `enum Mark` (Finder badge helper: no symbol, no caller) removed; the PetalShower
+  placeholder in AppModel.swift removed. `Tidy/Seasons.o` adds `Leaf.autumn` (four
+  sRGB colours 0.773/0.565/0.212 …), `Leaf.summer` and `SnowCrystal.path(radius:)`
+  (six arms, angle (arm+1)·π/3, forks at ±π/4 with radius·0.05).
+- **fieldmd (new `scripts/ff_fields.py`, symbolic field names resolved through the
+  section's relative references)**: AirbornePetal {x, y, size, speed: Double, push:
+  CGVector, sway, swaySpeed, phase, spin, flip, delay: Double, tint: Int} — all `var`,
+  no conformance; PetalShower {trigger: Int, style: Style, count: Int,
+  _reduceMotion/_animationsOff/_quick: Environment<Bool>, _colorScheme:
+  Environment<ColorScheme>, _season: Environment<Season>, __petals:
+  LazyState<[AirbornePetal]>, __started: LazyState<Date>, __length: LazyState<Double>};
+  Style: Hashable only (shower, burst, spill). `#line` evidence in the body:
+  TimelineView closure 93, Canvas closure 94, onChange 101, task 102, begin's loop
+  112 — the file is laid out to land there (struct lines 57/73, @State 85-87).
+- **Body chain**: `let tints = colorScheme == .dark ? Self.nightTints : Self.dayTints`
+  (two one-time tokens), `let dark = colorScheme == .dark` (second comparison),
+  `TimelineView(.animation(minimumInterval: 1 / 120, paused: petals.isEmpty)) { context in
+  Canvas(rendersAsynchronously: true) { ctx, size in Self.draw(petals, elapsed:
+  context.date.timeIntervalSince(started), length: length, style:, season:, tints:,
+  dark:, in: &ctx, size:) } }` `.allowsHitTesting(false)` `.accessibilityHidden(true)`
+  `.onChange(of: trigger) { begin() }` (onChange(of:initial:_:) with a `() -> ()`
+  closure) `.task(id: started) { guard count > 0 else { return }; try? await
+  Task.sleep(for: .seconds(length)); petals = [] }` (`_TaskValueModifier2<Date>` on
+  26.4+; Duration.seconds(length) on ContinuousClock.continuous). TimelineView.Context
+  is one concrete struct in the SDK (standalone in the stub so a Canvas closure can
+  capture it inside the generic content closure).
+- **begin()**: `guard !reduceMotion, !animationsOff else { return }`; `let n = quick ?
+  max(count / 2, 3) : count` (cmp #5 → 3, lsr #1 — count 0 still sets length/started);
+  `petals = (0..<n).map { _ in Self.petal(for: style, quick: quick) }`;
+  `seasonal = season == .winter ? 1.35 : season == .autumn ? 1.15 : 1`;
+  `byStyle = style == .shower ? (quick ? 4.6 : 2.8) : style == .burst ? 1 : 1.8`;
+  `length = seasonal * byStyle; started = .now` (length written first).
+- **petal(for:quick:)** (all ranges closed, `Double.random(in:)` = next(2^53)/2^53·(hi−lo)
+  + lo; the `u == 2^53` fcsel fallback carries the upper bound — an exact-integer
+  fallback marks the range end, garbage fallbacks on affine/power-law paths are LLVM
+  filler): shower — `if Double.random(in: 0...1) < 0.65 { x = random(0.6...0.98); y =
+  random(8...105) } else { x = 1.08 − 1.2·pow(random(0...1), 1.3); y =
+  random(−80...−10) }`, size 9...17, speed random(110...190)·(quick ? 1.5 : 1), push
+  (0, 0), sway/swaySpeed 14...38, phase/spin 0...2π, flip 2...4.5, delay 2...(quick ?
+  2.6 : 3.1); burst — angle random(−0.95π...−0.05π), force 60...130, x 0.5, y 0, size
+  8...13, speed 0, push (cos·force, sin·force), sway/swaySpeed 3...8, phase/spin 2π,
+  flip/delay 3...6; spill — x 0.5 + random(−0.12...0.12), size 7...12, speed
+  40...80, push (Double(Int.random(in: −50...50)), Double(Int.random(in: 10...40)))
+  [next(101)−50, next(31)+10], sway/swaySpeed 6...14, phase/spin 2π, flip/delay
+  2.5...5; `tint: Int.random(in: 0..<4)` drawn last. The first `next(2^53)` of every
+  branch is ONE hoisted draw in the binary (the 0.65 gate, the burst's angle and the
+  spill's offset share it); the source keeps per-branch `random(in:)` — the original
+  text likely drew one `roll` before the switch (a Linux 6.0.3 test does not hoist
+  across exclusive branches in isolation). OPEN.
+- **Decode pitfalls this unit**: `mov x8, #-0x…` materialises a NEGATIVE literal —
+  sign-extend the 16-bit field to 64 bits before `fmov dN, x8` (the first pass read
+  the burst angle as −2.92…, the spill offset as −0.49 and the shower gate as 0.6:
+  `scripts/ff_consts.py` now does it right); AArch64 X and V banks are separate
+  (`fmov d0, x8` crosses them, `mov v2.16b, v8.16b` copies d8); `truncatingRemainder(
+  dividingBy: 1)` is inline frintz+fsub+bit.
+- **draw** (0x10009bf04): mass autumn 0.7 / winter 0.42 / 1, swing winter 0.8 /
+  autumn 1.5 / 1, band = height·0.18, drift winter 0.4 / 1, `left = length −
+  elapsed`, `endFade = min(max(2·left, 0), height/2)`, `longFade = min(max(left/0.8,
+  0), height/2)`; per petal `t = elapsed − delay`, `alpha = min(4t, 1)`, `sway =
+  sin(phase + swaySpeed·t)·petal.sway·swing`; shower/summer floats (u/v truncating
+  remainders, −24t, longFade), shower drifts (−30t·drift, y + mass·(speed·t + 8t²),
+  endFade·alpha·min(max((height−y)/band, 0), 1)), burst (drag 1−e^(−2.6t), fall
+  summer −18t / 70t²·mass, fade alpha·max(1 + t/−0.9, 0)), spill (push.dx·t,
+  mass·(push.dy·t + speed·t + 20t²), fade alpha·max(1 + t/−1.3, 0)); `guard fade >
+  0.01`; opacity = fade, translateBy; winter tint 0 → stroked SnowCrystal (shadow
+  2.8 round, ink 1.4 round), else soft dot (halo radial 0.8r…1.8r, core, 0.9
+  stroke); autumn → Leaf.autumn[tint % 4] leaf curve + white 0.3 vein; summer → glow
+  (blink (sin(phase + 3.2·swaySpeed·t)·0.5 + 0.5)·0.55 + 0.44, radial halo 1.1·size,
+  core 0.17·size); default → rotate/scale(abs(cos(phase + flip·t))·0.7 + 0.3),
+  GinkgoLeaf path over (−0.5s, −0.57s, s, 1.14s) in body + inset highlight 0.75.
+- **Stubs**: `TimelineView<Content, Schedule: TimelineSchedule>` (unlabeled init,
+  `AnimationTimelineSchedule(minimumInterval:paused:)` + `.animation`), standalone
+  `TimelineViewContext`/`TimelineViewCadence`, `WidgetCenter.init() {}` (ambiguous
+  bare `init()`).
+- **The parallel session's FSEvents shim (e97b300) failed silently here**: `CFIndex`,
+  `CFArray` and `CFTimeInterval` do not exist in this corelibs Foundation, so the
+  TidyCore dependency emit-module failed and the Tidy gate type-checked against the
+  stale `/tmp/stubbuild/TidyCore.swiftmodule` (0 errors against a 17:30 module).
+  Fixed in `scripts/typecheck.sh`: `CFIndex → Int`, `typealias CFArray = NSArray`,
+  `typealias CFTimeInterval = Double`, in both shim blocks; the module is rebuilt
+  when any source is newer than it — delete it if a DEP BUILD FAIL line appears.
+  (I had also fixed the callback's non-optional `paths`/`flags` myself; 0ab8468
+  landed the same `guard let info else { return }` first and that fix was dropped.)
+- **Gates**: TidyCore 0 errors, Tidy 0 errors, FloristBadges/FloristReader/
+  FloristWidgetFace/FloristWidgets 0 errors 0 warnings, against a fresh module.
+- **Open**: SeasonVignette.body (Seasons.o closure 0x100267090) is a placeholder —
+  Leaf.summer, SakuraBranch and SakuraPetal are its users; SakuraBranch's drawing
+  lives in Washi.swift but Seasons.o owns it; `textSize` @Entry has no getter in the
+  binary; StudioCanvas's use of `drawnBehind` is unread.
