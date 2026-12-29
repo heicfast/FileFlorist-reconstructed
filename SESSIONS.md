@@ -4230,3 +4230,21 @@ overload, an ObjC label) that the SDK does not have is a CI-red waiting to
 happen; the rule for stubs is now "SDK shape or nothing". Parallel code that
 only compiles locally is not evidence — `MainView`'s one-argument `.environment`
 was accepted by the stub for a whole commit before CI refused it.
+
+## Session 34 (continued, 3) — CI unblocking for the merged head
+
+- Fixed on behalf of the merged head (each verified by the next CI log):
+  ObjC spellings (`deletingPathExtension`, `propertyList(from:)`,
+  `UInt32(SF_DATALESS)`, `String.range(of:options:range:locale:)`); Board's
+  `let` properties (612139c) now assigned in both inits; Washi's
+  `CGColor(gray:alpha:)` is non-failable on the SDK,
+  `CGColorCreateCopyWithAlpha` → `copy(alpha:)`, `capInsets: EdgeInsets()`;
+  `.environment(\.canvasDrawnBehind)` (one-argument keyPath form) is not in
+  the CI SDK → written with its default `false`; `RenameWindow.session` is
+  `@Bindable`; `NSPanel(contentViewController:)`. Harness: NSPanel label,
+  NSArgumentDomain, NSWorkspaceVolumeURLKey, the memory-pressure source via
+  the FFMemoryPressureWatch shim; Tidy and TidyCore typecheck at 0 errors.
+- Runs 52463192342 / 52465796172 / 52475795721 were cancelled at the
+  15-minute mark (no log blob) while newer dispatches were queued — not
+  build failures. The macOS runner is a contended single lane; two sessions
+  dispatching alternate cancellations.
