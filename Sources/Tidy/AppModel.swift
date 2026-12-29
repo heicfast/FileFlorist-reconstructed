@@ -1451,6 +1451,44 @@ extension AppModel {
             return names
         }
     }
+
+    /// Name the occasions of one folder's proposals and fold them into the
+    /// folder's state. Evidence: AppModel.(gatherOccasions in _8EE52FBD…)(in:)
+    /// async 0x100028dd8-0x1000296fc (two resume points), decoded session 35 (4):
+    /// - entry hop to MainActor (0x100028f0c); resume TY0_: access(self, \.states)
+    ///   + beginAccess, find<URL>(url) in `states` (0x100028fd0) — a miss or a
+    ///   nil state returns; the found FolderState is copied out (0x100028ff4) and
+    ///   its `proposals` buffer (retained at 0x1000290e0) is the `among:` of the
+    ///   tail call to occasions(among:) at 0x100029138 (resume TY1_ 0x10002913c);
+    /// - resume TY1_: hop back (0x10002918c), empty `names` returns; `states[url]`
+    ///   is read again (access 0x1000291f8, find 0x100029220) and copied
+    ///   (0x100029250/0x100029268); an empty proposals list returns (0x10002927c);
+    /// - per proposal (copy 0x100029310, index loop 0x1000292c0-0x100029528):
+    ///   names[proposal.original] (find<URL> 0x100029324) — a miss continues;
+    ///   destinationFolder = url.appendingPathComponent(Proposal.eventsFolder)
+    ///   .appendingPathComponent(name) (0x100029398, 0x1000293bc; the assign-with-
+    ///   take of the URL? into field 2 at 0x100029430); occasion = name (the two
+    ///   words stored into field 14 at 0x100029454); groups[original] =
+    ///   Proposal.eventsFolder + "/" + name (String.append("/") 0x1000294b4 with
+    ///   w0 = 0x2f, append(name) 0x1000294c0, setValue 0x100029500 into FolderState
+    ///   field 13, offset 0x44); copy-on-write via _consumeAndCreateNew<Proposal>
+    ///   (0x100029530);
+    /// - states[url] = state (access/willSet/beginAccess/setter/endAccess/didSet
+    ///   0x10002964c-0x1000296d0). Callers: read(_:listed:onlyNew:arriving:) ×3.
+    func gatherOccasions(in url: URL) async {
+        guard let held = states[url] else { return }
+        let names = await occasions(among: held.proposals)
+        guard !names.isEmpty, var state = states[url], !state.proposals.isEmpty else { return }
+        for index in state.proposals.indices {
+            let original = state.proposals[index].original
+            guard let name = names[original] else { continue }
+            state.proposals[index].destinationFolder =
+                url.appendingPathComponent(Proposal.eventsFolder).appendingPathComponent(name)
+            state.proposals[index].occasion = name
+            state.groups[original] = Proposal.eventsFolder + "/" + name
+        }
+        states[url] = state
+    }
 }
 
 // MARK: - Petals (AirbornePetal + PetalShower live in this file per the .o map)

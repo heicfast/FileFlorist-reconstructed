@@ -4105,3 +4105,13 @@ stub); `coverOccasions(_:)` from `sort(_:in:)` resume TY2_ (0x10002ee74),
 `undo(_:then:)` closure U3_ (0x100050804 → `uncoverOccasions` specialisation)
 and `sortNow` resumes (0x10005a2cc, 0x10005b2b4, 0x10005c3e4). Those four
 pipeline functions are where the remaining occasion hooks belong.
+
+**gatherOccasions(in:) decoded** (end of the AppModel extension, 0x100028dd8-
+0x1000296fc): `guard let held = states[url]` → `names = await occasions(among:
+held.proposals)` (tail call 0x100029138) → `guard !names.isEmpty, var state =
+states[url], !state.proposals.isEmpty` → per proposal with `names[original]`:
+`destinationFolder = url.appendingPathComponent("Events").appendingPathComponent(
+name)`, `occasion = name`, `groups[original] = "Events/" + name` → `states[url] =
+state`. Local gate: Tidy 0 errors. Still open in this family: `coverOccasions(_:)`
+0x1000325a4 (+ `uncoverOccasions` specialisation 0x100092db0) and the pipeline
+bodies themselves (`read`, `sort(_:in:)`, `sortNow(files:)`, `undo`).
