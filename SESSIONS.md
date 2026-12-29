@@ -4868,3 +4868,16 @@ reached from the `.onSubmit(of: SubmitTriggers, _: () -> ())` of
 Gate: the stub View is not MainActor-isolated, so `@MainActor static func
 closeMenu()` loses its annotation in the Linux copy only (as the render /
 makeImage lines already do); Tidy 0 errors / 0 DI.
+
+
+## Session 37 (continued, 4) — green run 52510813498 (cfcbe89) covers this session's units
+Run 52510813498 on cfcbe89 (which carries 3f760ae/4c72de4/754d04e) completed **success**: the
+macOS SDK builds the PetalShower rewrite, the Mark.o relocation, SeasonVignette, the SakuraBranch
+Seasons.o helpers (drawLimb/drawBlossom/drawBud/limb(nearest:)), the LivingBranch.swift move with
+BranchLayers, the stroke/FolderView constants and the stub/harness changes. One more constant
+class closed: binary-fraction decimals that were mis-read hex doubles (stroke's 0.001/0.12/0.8,
+FolderView's 0.44, drawLimb's ink 0.17/0.15/0.12/0.86) — `grep -E '0\.[0-9]*(375|4375|8125|5625)'`
+now finds only `fmov d, #-imm` immediates, which are exact. Open after this: BranchView.build
+(0x1001c1a80), blow, LayerClock.run, render(size:scale:_:), grow #1, FallView.build, AmbientFall,
+DriftingPetals (LivingBranch.o); the hoisted first `next(2^53)` draw in petal(for:); the TidyCore
+files with no symbols (CommandReader, Part, Past, RecordingOutline, SpokenPiece, Truth, main).
