@@ -252,7 +252,11 @@ enum DetailReader {
     /// copy, 0x1004937a0-0x1004937ec).
     static func dates(in text: String) -> (document: Date?, due: Date?, expires: Date?) {
         var document: Date?, due: Date?, expires: Date?
-        guard let detector = try? NSDataDetector(types: .date) else { return (nil, nil, nil) }
+        // NSDataDetector(types:) takes NSTextCheckingTypes (UInt64) on macOS —
+        // `NSTextCheckingResult.CheckingType.date.rawValue`; `.date` alone only
+        // compiles against swift-corelibs-foundation (CI 52471375090 / 52473807907).
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue)
+        else { return (nil, nil, nil) }
         let whole = text as NSString
         for match in detector.matches(in: text, options: [], range: NSRange(location: 0, length: whole.length)) {
             guard let date = match.date else { continue }
