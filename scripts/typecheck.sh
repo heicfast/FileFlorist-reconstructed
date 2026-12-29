@@ -129,8 +129,8 @@ extension NSTextCheckingResult.CheckingType {
 }
 final class FFMemoryPressureWatch {}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
-let UF_HIDDEN: UInt16 = 0x8000
-extension stat { var st_flags: UInt16 { 0 } }
+let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
+extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
 // macOS-only Color(nsColor:) (the SwiftUI stub stays free of an AppKit import cycle).
 import SwiftUI
 import AppKit
@@ -215,8 +215,8 @@ extension NSTextCheckingResult.CheckingType {
 }
 final class FFMemoryPressureWatch {}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
-let UF_HIDDEN: UInt16 = 0x8000
-extension stat { var st_flags: UInt16 { 0 } }
+let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
+extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int

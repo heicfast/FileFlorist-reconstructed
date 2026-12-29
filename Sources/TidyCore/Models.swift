@@ -293,7 +293,7 @@ public struct FileContent: Codable, Sendable {
     public init() { }
 }
 
-public struct Proposal: Sendable, Identifiable {
+public struct Proposal: Sendable, Identifiable, Equatable {  // derived == (TidyCore.Proposal.__derived_struct_equals)
     public let original: URL
     public var newName: String
     public var destinationFolder: URL?

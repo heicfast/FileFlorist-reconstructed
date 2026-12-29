@@ -730,7 +730,7 @@ struct ReviewSheet: View {
     }
 }
 
-struct CardModel: Identifiable {  // Equatable in the binary (witness 0x100119f6c); Proposal/SortedFile lack == here
+struct CardModel: Identifiable, Equatable {  // Tidy.CardModel : Equatable (witness 0x100119f6c)
     let id: String
     var planned: [Proposal] = []
     var sorted: [SortedFile] = []
