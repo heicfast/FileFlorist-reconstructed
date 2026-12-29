@@ -252,11 +252,28 @@ struct MenuBarPond: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Closes the menu-bar extra once an action ran.
-    /// Evidence: static MenuBarPond.closeMenu() (specialised 0x1002f58…) —
-    /// the actions dismiss their own panel.
-    nonisolated static func closeMenu() {
-        NSApp.activate(ignoringOtherApps: false)
+    /// Closes the menu-bar extra once an action ran. Evidence: the
+    /// specialisation <Arg[0] = Dead> of static MenuBarPond.closeMenu()
+    /// 0x1003069e0-0x100306c40: `NSApp.windows` (0x100306a10; a nil NSApp is
+    /// the SDK's implicit unwrap, brk at 0x100306c48), bridged to [NSWindow];
+    /// the loop takes the first `isVisible` window (0x100306b1c) whose
+    /// `className` (0x100306b28) `contains("MenuBarExtra")` (the 12-char
+    /// literal 0x100306b5c-0x100306b78, contains 0x100306ba0) and
+    /// `orderOut(nil)`s it (0x100306bf0) — then returns; nothing is
+    /// activated (the `NSApp.activate(ignoringOtherApps: false)` that stood
+    /// here had no counterpart). Callers: MenuRow.body's `@MainActor` closure
+    /// #1 (0x1003001ec) and MenuBarPond.find() (0x1002fc4a8, called from the
+    /// `@MainActor` task closure) — plain `bl`s, so main-actor. A
+    /// `swift_task_isCurrentExecutor` check carrying the original file/line
+    /// "Tidy/TidyApp.swift:441" sits inside the loop (0x100306abc-0x100306b14);
+    /// the exact form the original's isolation took there is OPEN.
+    @MainActor static func closeMenu() {
+        for window in NSApp.windows where window.isVisible {
+            if window.className.contains("MenuBarExtra") {
+                window.orderOut(nil)
+                break
+            }
+        }
     }
 }
 

@@ -599,7 +599,7 @@ final class Thumbnails {
             }
         }
         guard let cgImage else {
-            lock.withLock { failed.insert(url) }
+            _ = lock.withLock { failed.insert(url) }
             resumeWaiters(url, image: nil)
             return nil
         }

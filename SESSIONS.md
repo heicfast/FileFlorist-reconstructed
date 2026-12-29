@@ -4821,3 +4821,27 @@ Cleanup.swift warning), Tidy 0 errors / 0 DI.
   opacity:)`, `CAEmitterLayer: CALayer`; harness: the two @MainActor drops now follow the text
   into LivingBranch.swift. Gates: Tidy 0 errors, audit has no missing row for SakuraBranch,
   SeasonVignette, PetalShower, SnowCrystal, Leaf, BranchLayers.
+## Session 35 (continued, 13) — the first green run's warning inventory, mined
+
+Run 52505776825 (79123d8, dispatched by a parallel session) is the first
+fully green macOS run of this stretch: all six targets, the release build,
+the app bundle and DMG, both apps driven through the licence simulation, the
+stage comparison and the resource audit all "success". Its build.log carries
+460 "warning:" lines that reduce to ten sites (each repeated per target);
+eight were reconstruction imprecision and are fixed here with the binary as
+the arbiter:
+
+| site | warning | fix | evidence |
+|---|---|---|---|
+| TidyApp.swift closeMenu | `NSApp` from a nonisolated context ×2 | the body decoded: `for window in NSApp.windows where window.isVisible { if window.className.contains("MenuBarExtra") { window.orderOut(nil); break } }`, `@MainActor` | the specialisation 0x1003069e0: windows 0x100306a10 (nil NSApp = the SDK's implicit unwrap, brk 0x100306c48), isVisible 0x100306b1c, className 0x100306b28, the 12-char literal 0x100306b5c, orderOut(nil) 0x100306bf0 then return; callers MenuRow.body's @MainActor closure #1 (0x1003001ec) and MenuBarPond.find (0x1002fc4a8, itself in a @MainActor task closure) — plain bls. No activate anywhere: the old `NSApp.activate(ignoringOtherApps: false)` was invented. A `swift_task_isCurrentExecutor` check naming "Tidy/TidyApp.swift:441" sits inside the loop (0x100306abc) — the original's isolation spelling there OPEN |
+| AppModel.swift:612 | `await` with no async operation | `read(...)` without await | read(_:listed:onlyNew:arriving:) (private, _8EE52FBD…) is synchronous in the binary: every resume partial belongs to a closure inside it (closure #6 async, the TaskGroup closures #4/#3, closure #1) — its body is still a partial decode |
+| Pond.swift fetchThumbnail | `QLThumbnailGenerator.shared == nil` always false | `Task { guard let image = await Thumbnails.shared.tile(for: url, dark: dark) … }` — the inline QuickLook code removed | rebuildTiles 0x10022e418 sets contents from Thumbnails.cachedTile under the cache lock (0x10022ea34-0x10022ea60) and its async closure #2 resumes straight into Thumbnails.tile(for:dark:) (0x10022f06c → 0x1002e29cc); QuickLook is reached only from Thumbnails.thumbnail(for:) 0x1002da448 |
+| FileMapView.swift:230 | `EmptyView()` result unused | `primaryAction: { _ in }` | the action is a no-op |
+| Pond.swift:391 / Tour.swift:695 | `nonisolated(unsafe)` unnecessary on Sendable constants | annotations removed (`static let lock = NSLock()`, `static let cut = LockedCut()`) | compiler diagnostics |
+| Studio.swift:602 | `withLock` result unused | `_ = lock.withLock { failed.insert(url) }` | compiler diagnostic |
+| HistoryView.swift:445 | immutable `head` never used | LEFT OPEN — the real hero getter's closures carry no `hero` symbol in the binary (the property is this side's/parallel naming); the `head` tuple is computed in the current decode but never consumed — a decode gap, not a spelling |
+| Cleanup.swift:128 | `unsafeBitCast` on a 16×CChar tuple | kept — intentional bit-pattern trick |
+
+Stubs in SDK shape: `NSApplication.windows: [NSWindow]`, `NSWindow.isVisible`,
+`NSWindow.className` (AppKit). Gates from scratch: Tidy 0 errors / 0 DI with
+9 warnings (was 15; none in the touched files), TidyCore 0 errors / 0 DI.

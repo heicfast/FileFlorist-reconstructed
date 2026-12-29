@@ -692,7 +692,7 @@ struct KoiMark: View {
     /// The trimmed koi, cached by appearance.
     /// Evidence: static cut: [Bool : CGImage] (fieldmd) — keyed by dark;
     /// trimmed(dark:) 0x10031c128 consults it before generating via PondArt.
-    private nonisolated(unsafe) static let cut = LockedCut()
+    private static let cut = LockedCut()
 
     private final class LockedCut: @unchecked Sendable {
         private var store: [Bool: CGImage] = [:]

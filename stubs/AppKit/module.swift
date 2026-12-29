@@ -17,6 +17,8 @@ public class NSMenuItem {
     public static func separator() -> NSMenuItem { NSMenuItem() }
 }
 public class NSApplication {
+    // real API: every window the app has (MenuBarPond.closeMenu scans them)
+    public var windows: [NSWindow] { [] }
     public static let shared = NSApplication()
     public func terminate(_ sender: Any?) {}
     public func orderFrontStandardAboutPanel(_ sender: Any?) {}
@@ -165,6 +167,9 @@ public class NSClickGestureRecognizer {}
 public let NSApp = NSApplication.shared
 
 public class NSWindow {
+    // real API: visibility, and NSObject's className (MenuBarPond.closeMenu scans the windows)
+    public var isVisible: Bool { false }
+    public var className: String { "NSWindow" }
     public struct StyleMask: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
         public static let borderless = StyleMask(rawValue: 1)
         public static let titled = StyleMask(rawValue: 2)

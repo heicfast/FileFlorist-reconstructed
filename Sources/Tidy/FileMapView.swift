@@ -226,9 +226,7 @@ struct FileMapView: View {
                     putBackIDs(ids)
                 }
             }
-        } primaryAction: { _ in
-            EmptyView()
-        }
+        } primaryAction: { _ in }
         .frame(minHeight: 320)
     }
 

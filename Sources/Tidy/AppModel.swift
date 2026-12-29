@@ -609,7 +609,7 @@ extension AppModel {
             } catch {
                 listing = .failure(error)
             }
-            await read(url, listed: listing, onlyNew: onlyNew, arriving: changed ?? [])
+            read(url, listed: listing, onlyNew: onlyNew, arriving: changed ?? [])
         }
     }
 

@@ -241,25 +241,26 @@ final class PondView: NSView {
         }
     }
 
-    /// The QuickLook thumbnail for one file, onto its tile.
+    /// The tile's picture: the generic icon until the baked tile lands.
+    /// Evidence: rebuildTiles (0x10022e418) sets contents from
+    /// Thumbnails.cachedTile (the lock / closure 0x1002dbae0 / unlock at
+    /// 0x10022ea34-0x10022ea60), and its async closure #2 resumes straight
+    /// into Thumbnails.tile(for:dark:) (0x10022f06c → 0x1002e29cc) — the pond
+    /// never calls QuickLook itself (that is Thumbnails.thumbnail(for:),
+    /// 0x1002da448). The old inline QLThumbnailGenerator code here carried
+    /// `QLThumbnailGenerator.shared == nil` — "always returns false" (the
+    /// macOS warning inventory, run 52505776825).
     private func fetchThumbnail(for url: URL, into tile: PondTile) {
         let layer = tile.picture
         // NSWorkspace's icon stands in until the thumbnail lands.
         let icon = NSWorkspace.shared.icon(forFile: url.path)
         layer.contents = icon.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        if QLThumbnailGenerator.shared == nil { return }
-        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 96, height: 96),
-                                                    scale: 2, representationTypes: .thumbnail)
-        QLThumbnailGenerator.shared.generateRepresentations(for: request) { representation, _, _ in
-            let image = representation?.cgImage
-            Task { @MainActor in
-                if let image {
-                    CATransaction.begin()
-                    CATransaction.setAnimationDuration(0.4)
-                    layer.contents = image
-                    CATransaction.commit()
-                }
-            }
+        Task {
+            guard let image = await Thumbnails.shared.tile(for: url, dark: dark) else { return }
+            CATransaction.begin()
+            CATransaction.setAnimationDuration(0.4)
+            layer.contents = image
+            CATransaction.commit()
         }
     }
 
@@ -388,7 +389,7 @@ enum PondArt {
     /// Evidence: static kept: [String: Any] + static lock: NSLock; the
     /// generic keep<A>(name, make) guards with the lock and stores by name.
     private nonisolated(unsafe) static var kept: [String: Any] = [:]
-    private nonisolated(unsafe) static let lock = NSLock()
+    private static let lock = NSLock()
 
     /// Draws (or recalls) a named piece of pond art.
     static func keep<A>(_ name: String, _ make: () -> A) -> A {
