@@ -27,11 +27,12 @@ for path in sorted(glob.glob(os.path.join(REPO, "Sources", "*", "*.swift"))):
         continue
     lines = [l for l in open(path, encoding="utf-8").read().split("\n") if not l.strip().startswith("//")]
     body = "\n".join(lines)
-    lits = set(re.findall(r'"((?:[^"\\\n]|\\.)*)"', body))
+    # raw strings (#"…"#) keep their escapes verbatim; ordinary ones unescape
+    lits = set((m.group(1), m.group(2)) for m in re.finditer(r'(#{0,2})"((?:[^"\\\n]|\\.)*)"', body))
     total = 0
     missing = []
-    for l in lits:
-        t = unescape(l)
+    for raw, l in lits:
+        t = l if raw else unescape(l)
         if "\\(" in t:  # interpolated: judge by its long literal segments
             segs = [s for s in re.split(r"\\\([^)]*\)", t) if len(s.strip().encode("utf-8")) >= 16]
             total += 1

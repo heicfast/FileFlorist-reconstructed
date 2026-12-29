@@ -5207,3 +5207,27 @@ are not in the original.** By count: Tidy/HistoryView 16/27, TidyCore/Fuzz
 Tidy/Welcome 4/31, VideoReader 3/3, FloristWidgets/main 3/3 … (the table in
 analysis/LIT_AUDIT.txt). Each is a label, prompt, key or message the original
 spells differently; the fix is per literal from the binary's own string table.
+
+### Session 35 (continued, 21) — KnownDocuments: the real API and its patterns (next decode)
+
+The unit's real statics (ffmain_demangled): airportRoute(in:), labelledDate(in:
+labels:) 0x10049cb64, route(in:) 0x1004a1544, sum(in:) 0x1004a1db8 (decoded,
+(17)), trainName(in:) 0x100497fe4, trainRoute(in:) 0x1004a0e18, value(in:
+after:) 0x10049e6c4, company 0x10049f020, isDue 0x10049e42c (outlined
+read-only object #0 at 0x1007381f8 — a keyword array), isGST 0x10049f570,
+isPaid 0x10049e194 (#0 at 0x100738288), join(String?...) 0x10049f224,
+match(_:in:) 0x10049f808 (`NSRegularExpression.init(pattern:options:)` +
+firstMatchInString:), person(String?) 0x10049fa6c, station(String?) 0x1004a03e0,
+recognize(_:name:) / recognized(_:name:). The current file lacks airportRoute,
+trainName, trainRoute, value(in:after:), labelledDate, join, match and its
+isGST/person/station/route bodies are inventions (their patterns occur
+nowhere in the binary — audit 4/11). Patterns the binary does carry, read off
+the call sites: airportRoute `"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"` (0x1004a1b88);
+trainRoute `"(?im)\bfrom\s*:?\s*([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*(?:\bto\b|$)"`
+(0x1004a0e8c), `"(?im)\bto\s*:\s*([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*$"`
+(0x1004a108c), `"(?im)^\s*from\s*:?\s*[A-Za-z .]+?\s+to\s+([A-Za-z .]+?)\s*(?:\([A-Z]+\))?\s*$"`
+(0x1004a10c8) and a "…s\d{4}\s\d{4})\b" tail (0x1004a10e4, PNR-like), then
+station(_) twice (0x1004a1110/0x1004a1130); isGST builds lowercase strings
+with `String.append` and `contains` (0x10049f658-0x10049f780, "gst" 0x10049f78c)
+and then one `NSRegularExpression` (0x10049f89c). Decode each from these
+addresses; the gate needs no new stubs.
