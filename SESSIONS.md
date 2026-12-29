@@ -4292,3 +4292,14 @@ access, PondView koi — OPEN notes kept) and the ten recently-touched files
 (Welcome, TidyApp, Browser, OverviewView, HistoryView, SpendingView, FileMapView,
 FolderView, InsightsView, MainView) still carry `_model` — to be renamed when the
 parallel sessions are not editing them. Gates: TidyCore 0 errors, Tidy 0 errors.
+
+**Two stub views put on their fieldmd shape (session 35 (7), continued).**
+`ImportSheet` { `@Environment(AppModel.self) private var model`, `let offer:
+ImportOffer`, `@State private var destination: URL?` } — the private symbols
+`…destination…SwiftUI5StateVy10Foundation3URLVGSg` (0x1000be954) and `choose()`
+(0x1000c0a88) give the wrapper and type; `CommandCard` { `@Environment … model`,
+`let command: String`, `let hits: [SearchHit]` } — fieldmd's `hits` is an array
+and the private `destination(_:) -> String` (0x1000df0a8) takes a SearchHit; the
+source had `hits: String` (no callers exist yet). Bodies remain stubs. Gate:
+Tidy 0 errors; var_parity: the three `_model` "missing" rows are gone (2
+mismatches remain, both OPEN).
