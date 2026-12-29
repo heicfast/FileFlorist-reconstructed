@@ -48,6 +48,13 @@ struct MainView: View {
         // detail: slot). Semantics unchanged — the same modifiers in the
         // same order.
         windowFurniture
+            // #20 / #21 (g29 stage 03 showed these two missing after the
+            // 2a69910 reorder — the key page and the sidebar were visible at
+            // launch): the welcome covers everything until welcomed (zIndex
+            // 20, 0x1001cfae8), the viewer sits above the pages (zIndex 10,
+            // 0x1001cfec4), both .transition(.opacity) and both after the task.
+            .overlay { welcomeOverlay }
+            .overlay { viewerOverlay }
             .overlay(alignment: .bottom) { busyOverlay }
             .dropDestination(for: URL.self) { (urls: [URL], _: CGPoint?) -> Bool in
                 // closure #23 (0x1001d1440-0x1001d17d0): `fromCard` is read
