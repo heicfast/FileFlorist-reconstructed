@@ -190,7 +190,9 @@ struct WelcomeView: View {
     private func point(_ icon: String, _ title: String, _ description: String, small: Bool) -> some View {
         // Evidence (session 34 + the parallel decode): the icon is
         // .system(size: 17 [14 when small], weight: .medium) — no ×scale
-        // (0x100347c18 / 0x10034d5b8) — in Studio.serif with
+        // (0x100347c18 / 0x10034d5b8) — in Studio.accentText (the lazy
+        // static token 0x10076b878 is initialised by 0x1002d43d8 whose
+        // closure 0x1002d5e08 carries light 0x8E561F / dark 0xD6A15E) with
         // .frame(width: 20, alignment: .center) (0x100347ca4/0x10034d634);
         // the title is HiraginoSans-W6 at (small ? 13 : 14.5) * textScale
         // (fcsel @0x10034fd9c, fmul @0x10034fda8); the description is
@@ -198,7 +200,7 @@ struct WelcomeView: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: small ? 14 : 17, weight: .medium))
-                .foregroundStyle(Studio.serif)
+                .foregroundStyle(Studio.accentText)
                 .frame(width: 20, alignment: .center)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -478,44 +480,53 @@ private struct SortChoice: View {
     let chosen: Bool
     let pick: () -> ()
 
+    // Evidence (session 34, body getter 0x100351f04 + closures 0x100352188 /
+    // 0x1003525b4 / 0x100352b68): the body type is
+    //   ModifiedContent<ModifiedContent<Button<label>, PlainButtonStyle>,
+    //     StudioCard>, _AnimationModifier<Bool>>
+    // with label = VStack(alignment: .leading, spacing: 10) {
+    //   HStack(alignment: .center) { Image(symbol).font(.system(size: 18 *
+    //   scale, weight: .medium)).foregroundStyle(accentText); Spacer();
+    //   Image(chosen ? "checkmark.circle.fill" : "circle").font(.system(size:
+    //   18 * scale, weight: .medium)).foregroundStyle(chosen ? accent :
+    //   muted.opacity(0.5)) }; Text(title).font(.custom("HiraginoSans-W6",
+    //   fixedSize: 15 * scale)).foregroundStyle(ink); Text(detail)
+    //   .font(.system(size: 12.5 * scale)).foregroundStyle(muted)
+    //   .fixedSize(horizontal: false, vertical: true) }
+    //   .padding(16) (EdgeInsets._all(16) @0x100352304)
+    //   .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+    //   (_FlexFrameLayout init @0x100352468: min/ideal nil, max +inf,
+    //   minHeight 150 = 0x4062c00000000000, alignment @0x10035239c)
+    //   .contentShape(.rect) } .buttonStyle(.plain)
+    //   .studioCard(radius: 16, highlighted: chosen) (0x1003520e0)
+    //   .animation(Studio.snap, value: chosen).
     var body: some View {
         Button(action: pick) {
-            ZStack(alignment: .topTrailing) {
-                VStack(alignment: .leading, spacing: 8) {
-                    // Icon above the title (stage-07: the glyph leads the card).
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center) {
                     Image(systemName: symbol)
-                        .font(.system(size: 20))
-                        .foregroundStyle(Studio.serif)
-                    Text(title)
-                        .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
-                        .foregroundStyle(Studio.ink)
-                    Text(detail)
-                        .font(.system(size: 12.5 * Studio.textScale, design: .serif))
-                        .foregroundStyle(Studio.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .font(.system(size: 18 * Studio.textScale, weight: .medium))
+                        .foregroundStyle(Studio.accentText)
+                    Spacer()
+                    Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 18 * Studio.textScale, weight: .medium))
+                        .foregroundStyle(chosen ? Studio.accent : Studio.muted.opacity(0.5))
                 }
-                .padding(18)
-                .frame(maxWidth: 260, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(chosen ? Studio.accent : Studio.cardBorder,
-                                  style: StrokeStyle(lineWidth: 1)))
-                // The top-right badge: a filled orange check when selected,
-                // an empty radio circle otherwise (stage-07 pixel pass).
-                if chosen {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Studio.accent)
-                        .padding(8)
-                } else {
-                    Circle()
-                        .strokeBorder(Studio.muted.opacity(0.5), lineWidth: 1)
-                        .frame(width: 15, height: 15)
-                        .padding(8)
-                }
+                Text(title)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 15 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Text(detail)
+                    .font(.system(size: 12.5 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+                .padding(16)
+                .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .studioCard(radius: 16, highlighted: chosen)
+        .animation(Studio.snap, value: chosen)
     }
 }
 
