@@ -57,7 +57,15 @@ enum Studio {
     /// The same gold, tuned to sit on ink.
     static let accentText = Color(light: 0x8E561F, dark: 0xD6A15E)
     /// Under everything, the back of the drawer.
-    static let shadow = Color(light: 0x3A2A16, dark: 0x000000)
+    /// Evidence: `shadow`'s once-initialiser (0x1002d44e4) is the ONLY colour
+    /// static the compiler did not merge into the shared canvasTop thunk —
+    /// because it calls `SwiftUI.Color.opacity(Double)` (GOT 0x100755510 @
+    /// 0x1002d458c) right after `Color.init(nsColor:)` (@0x1002d4570), with
+    /// 0x3FB1EB851EB851EC = 0.07 in d0 (mov/movk @0x1002d4578-84), and stores
+    /// the result to the slot StudioCard.body loads (0x100775cb0). Without
+    /// the 0.07 every card's shadow rendered ~14× too dark: the 1.0.0 stills
+    /// darken the canvas by ~8 levels 1 px outside a card, ours by ~80.
+    static let shadow = Color(light: 0x3A2A16, dark: 0x000000).opacity(0.07)
     /// The rim a card makes against the canvas.
     static let cardBorder = Color(light: 0xE4DCCB, dark: 0x393530)
     /// A card's paper.
@@ -300,34 +308,59 @@ struct PillButtonStyle: ButtonStyle {
         @State private var hovering = false
 
         var body: some View {
-            // The body's two ink references (fieldmd): ink for the enabled
-            // text and ink-at-40 for the disabled one — pixel ground truth
-            // on the locked hello: Begin renders a light gray pill with
-            // gray text (0x6E675A-muted at ~60%), not the ink-on-card look.
-            // Pill.body (0x1002d8bd0): label.font(.custom("HiraginoSans-W6",
-            // fixedSize: (large ? 14.5 : 13) * textScale)) — 13.0/14.5 at
-            // 0x1002d8d50-58, the ×textScale fmul at 0x1002d8d64 —
-            // .padding(.horizontal, large ? 22 : 16) (16.0/22.0 at
-            // 0x1002d8d68-70, EdgeInsets(.horizontal) at 0x1002d8dd8-e4) and
-            // .frame(height: large ? 40 : 32) (32.0/40.0 at 0x1002d8d74-7c,
-            // _FrameLayout(width: nil, height:, .center) at 0x1002d8e34-44).
-            // On the 1024 runner that makes the locked footer's "See It Work
-            // First" pill 174×33px (ours was 155×29 at 12pt/12/7).
+            // Pill.body (0x1002d8bd0), decoded end to end against the genuine
+            // 1.0.0 stage-01 still:
+            //  • label.font(.custom("HiraginoSans-W6", fixedSize: (large ?
+            //    14.5 : 13) * textScale)) — 13.0/14.5 at 0x1002d8d50-58, the
+            //    ×textScale fmul at 0x1002d8d64.
+            //  • .foregroundStyle(prominent ? onInk : ink) — the branch at
+            //    0x1002d8e78-0x1002d8f9c selects the TEXT colour from the
+            //    globals 0x10076b870 (onInk) / 0x10076b890 (ink) and the FILL
+            //    from 0x10076b890 (ink) / 0x10076b8a8 (card); no `muted`
+            //    anywhere in this body.
+            //  • .padding(.horizontal, large ? 22 : 16) (0x1002d8d68-70) and
+            //    .frame(height: large ? 40 : 32) (0x1002d8d74-7c).
+            //  • .background(Capsule().fill(prominent ? ink : card)).
+            //  • .overlay(Capsule().strokeBorder(prominent ? .clear :
+            //    (hovering ? accent.opacity(0.5) : cardBorder), style:
+            //    StrokeStyle(lineWidth: 1))) — Color.clear @0x1002d9068, the
+            //    LazyState (hovering) read @0x1002d90a4, accent 0x10076b800
+            //    with opacity 0.5 @0x1002d90cc, cardBorder 0x10076b8a0
+            //    @0x1002d90e0, StrokeStyle(1, miterLimit 10) @0x1002d9110-24.
+            //    (The still's enabled, un-hovered "See It Work First" rim is
+            //    E4DCCB = cardBorder, which is what selects this polarity.)
+            //  • .shadow(color: shadow, radius: isPressed ? 2 : (hovering ? 10
+            //    : 6), x: 0, y: hovering ? 4 : 2) — the colour is the RAW
+            //    shadow static (0x10076b898, no opacity call), 2.0/2.0 seeds
+            //    @0x1002d9244-48 skipped past when isPressed (tbnz @0x1002d9254),
+            //    6/10 and 2/4 selects @0x1002d9284-9c.
+            //  • .opacity(enabled ? 1 : 0.45) — Environment<Bool> read
+            //    @0x1002d9348, 0x3FDCCCCCCCCCCCCD = 0.45 @0x1002d9350-5c. With
+            //    no compositing group SwiftUI fades each layer on its own, which
+            //    is exactly what the still shows for the locked Begin: fill
+            //    #97928A = ink@0.45 over the canvas, text #C4C0B9 = onInk@0.45
+            //    over that fill.
+            //  • .scaleEffect(isPressed ? 0.95 : 1) (0x3FEEB851EB851EC @
+            //    0x1002d9390-9c), .offset(y: hovering && enabled && !isPressed
+            //    ? -1 : 0) (0x1002d93e4-41c), .animation(snap, value:
+            //    isPressed) then .animation(snap, value: hovering) (the snap
+            //    global 0x10076b810 @0x1002d94cc, the two _AnimationEffect
+            //    descriptors 0x10076bc20/c28).
             label
                 .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14.5 : 13) * Studio.textScale))
-                .foregroundStyle(enabled
-                                 ? (prominent ? Studio.onInk : Studio.ink)
-                                 : Studio.muted.opacity(0.6))
+                .foregroundStyle(prominent ? Studio.onInk : Studio.ink)
                 .padding(.horizontal, large ? 22 : 16)
                 .frame(height: large ? 40 : 32)
-                .background(Capsule().fill(prominent ? Studio.ink : Studio.card)
-                    .opacity(enabled ? 1 : 0.5))
-                .overlay(Capsule().strokeBorder(hovering && enabled ? Studio.accent : Studio.cardBorder,
+                .background(Capsule().fill(prominent ? Studio.ink : Studio.card))
+                .overlay(Capsule().strokeBorder(prominent ? Color.clear
+                                                            : (hovering ? Studio.accent.opacity(0.5) : Studio.cardBorder),
                                                 style: StrokeStyle(lineWidth: 1)))
-                .shadow(color: Studio.shadow.opacity(hovering ? 0.5 : 0), radius: 6, y: 2)
-                .scaleEffect(isPressed ? 0.97 : hovering ? 1.02 : 1)
-                .animation(Studio.snap, value: hovering)
+                .shadow(color: Studio.shadow, radius: isPressed ? 2 : (hovering ? 10 : 6), x: 0, y: hovering ? 4 : 2)
+                .opacity(enabled ? 1 : 0.45)
+                .scaleEffect(isPressed ? 0.95 : 1)
+                .offset(y: hovering && enabled && !isPressed ? -1 : 0)
                 .animation(Studio.snap, value: isPressed)
+                .animation(Studio.snap, value: hovering)
                 .onHover { hovering = $0 }
         }
     }

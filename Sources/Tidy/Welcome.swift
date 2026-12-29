@@ -419,10 +419,16 @@ struct WelcomeView: View {
                     withAnimation(Studio.settle) { _model.startDemo() }
                     _model.practiseInTour()
                 } label: {
+                    // The footer getter's mangling (0x10034e0bc) types this
+                    // child `Button<Label<Text, Image>>.buttonStyle(
+                    // PillButtonStyle)` — no foregroundStyle in the chain, and
+                    // the 1.0.0 stage-01 still shows the LIGHT pill with ink
+                    // text (fill ≈ F8F6F1 on the canvas, dark glyphs), i.e. the
+                    // default non-prominent Pill. (Ours had prominent: true +
+                    // onInk and rendered an ink pill.)
                     Label("See It Work First", systemImage: "play.circle")
-                        .foregroundStyle(Studio.onInk)
                 }
-                .buttonStyle(PillButtonStyle(prominent: true))
+                .buttonStyle(PillButtonStyle())
             }
             Button {
                 advance()
@@ -436,7 +442,15 @@ struct WelcomeView: View {
                     }
                 }
             }
-            .buttonStyle(PillButtonStyle(prominent: !locked, large: true))
+            // Evidence: the genuine 1.0.0 stage-01 still's locked Begin is a
+            // 72×32 ink-at-45% pill (fill #97928A = ink@0.45 over the canvas,
+            // text #C4C0B9 = onInk@0.45 over that fill) and stage-04's Next is
+            // the same small ink pill — so the style is ALWAYS prominent and
+            // never `large` (the disabled look is the Pill's own
+            // .opacity(enabled ? 1 : 0.45)); `mov w8, #1` @0x10034ea98 is the
+            // prominent: true literal. (Ours had prominent: !locked, large:
+            // true and rendered a 90px light pill when locked.)
+            .buttonStyle(PillButtonStyle(prominent: true))
             .keyboardShortcut(.defaultAction)
             .disabled(page == 0 && locked)
         }
