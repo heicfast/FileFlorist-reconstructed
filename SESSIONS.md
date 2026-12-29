@@ -3516,3 +3516,23 @@ binary and the stills of green run 52452897708 (d43d487), independently of the n
   `name += " " + self.name`; NameBuilder.sanitize. CI note: run 52470139184
   (612139c) sat queued behind the runner pool for 40+ minutes; later dispatches
   carry the same source and verify it too.
+- **CommandReader.read** 0x1003b0780 decoded: the static pattern is a
+  regex literal (one-time init 0x1003b06f4 → Regex.init(_regexString:version:
+  1) over the 246-byte literal at 0x1006d1030): `/(?i)^\s*(?:please\s+)?
+  (?:move|put|file|send|sort)\s+(?:all\s+(?:of\s+)?(?:the\s+|my\s+)?|every\s+|
+  the\s+|my\s+)?(.+?)\s+(?:in)?to\s+(?:a\s+folder\s+(?:called\s+|named\s+)?|the
+  \s+folder\s+|folder\s+)?["“]?(.+?)["”]?\s*(?:folder)?\s*[.!]?\s*$/` — the
+  old stub had move|put|sort|file|tidy, no "every", no quotes. wholeMatch(in:
+  text[...]) with try?; captures → String, trimmed; the folder is split on
+  "/" (Int.max, omitting), each part `NameBuilder.sanitize(String(part))`,
+  "." and ".." filtered, joined with "/"; `!files.isEmpty && !path.isEmpty`
+  (0x1003b0e58-0x1003b0e80); `QueryReader.read(files, now: Date.now,
+  calendar: Calendar.current)` must not be `isEmpty`; FileCommand(files:folder:).
+  `SearchQuery.isEmpty` 0x10058e030: words, kinds, looseKinds, themes,
+  extensions all empty and `dates == nil` (Equatable.== on DateInterval).
+  `QueryReader.read` had the wrong signature in the source — restored to
+  `read(_:now:calendar:) -> SearchQuery` (0x10058ca1c, 5652 B; themeWords
+  static via closure #1 0x100590e40) with a documented empty-query body.
+  CI: run 52470139184 (612139c) was cancelled while pending (GitHub drops the
+  older pending run of a concurrency group); later dispatches carry the same
+  source.

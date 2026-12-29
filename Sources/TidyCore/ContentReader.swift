@@ -261,7 +261,15 @@ public enum ContentReader {
 }
 
 enum QueryReader {
-    static func read(_ text: String) -> [String: String]? { nil }
+    /// Evidence (session 35): the symbol is read(_:now:calendar:) -> SearchQuery
+    /// (0x10058ca1c, 5652 bytes, with a static themeWords: [String: Theme]
+    /// built by closure #1 at 0x100590e40 and six-plus closures). The body is
+    /// still to be decoded; callers (CommandReader.read) get an empty query.
+    static func read(_ text: String, now: Date = Date.now, calendar: Calendar = .current) -> SearchQuery {
+        SearchQuery(text: text, words: [], kinds: [], looseKinds: [], looseWords: [], narrowing: [],
+                    themes: [], askedKinds: [], wordsCanAnswer: false, extensions: [], dates: nil,
+                    understood: [])
+    }
 }
 
 enum RuleReader {
