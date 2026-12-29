@@ -287,16 +287,17 @@ struct WelcomeView: View {
     /// actor (LazyState<[URL: Int]> set at 0x10034bf80). Until it lands the
     /// row reads "Counting…"; an unreadable folder stores -1.
     private func count(_ urls: [URL]) async {
-        await withTaskGroup(of: (URL, Int).self) { group in
+        let results = await withTaskGroup(of: (URL, Int).self) { group in
             for url in urls {
                 group.addTask(priority: .userInitiated) {
                     (url, Self.looseCount(in: url))
                 }
             }
-            for (url, n) in group {
-                loose[url] = n
-            }
+            var out: [(URL, Int)] = []
+            for await result in group { out.append(result) }
+            return out
         }
+        for (url, n) in results { loose[url] = n }
     }
 
     /// The loose files at the top of a folder (files only — folders inside
