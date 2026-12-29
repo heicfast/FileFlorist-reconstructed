@@ -30,7 +30,7 @@ import AppKit
 
 /// The settings window: a Form of panes, opened at the requested pane.
 struct SettingsView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var pane: Pane = .general
 
     /// The nine panes, in the binary's case order.
@@ -61,8 +61,8 @@ struct SettingsView: View {
             case .privacy: PrivacyPane()
             }
         }
-        .task(id: _model.settingsRequest) {
-            if let requested = _model.requestedSettingsPane,
+        .task(id: model.settingsRequest) {
+            if let requested = model.requestedSettingsPane,
                let target = Pane(rawValue: requested) {
                 pane = target
             }
@@ -111,7 +111,7 @@ private func setting(_ title: String, _ detail: String) -> some View {
 /// updates strings ('Check for Updates…' 0x6c8d80-region decode,
 /// 'Check for updates automatically', 'Show updates at the notch').
 struct GeneralPane: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @Environment(\.season) private var _season
 
     var body: some View {
@@ -122,12 +122,12 @@ struct GeneralPane: View {
         }
         // Login: the two-line toggle plus the Login-Items notice row.
         Section {
-            Toggle(isOn: Binding(get: { _model.opensAtLogin },
-                                 set: { _model.setOpensAtLogin($0) })) {
+            Toggle(isOn: Binding(get: { model.opensAtLogin },
+                                 set: { model.setOpensAtLogin($0) })) {
                 setting("Open File Florist at login",
                         "Starts quietly in the menu bar, so new files keep being sorted after a restart.")
             }
-            if _model.loginItemNeedsApproval {
+            if model.loginItemNeedsApproval {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("macOS needs you to allow File Florist in Login Items.")
                         .font(.system(size: 11 * Studio.textScale))
@@ -141,20 +141,20 @@ struct GeneralPane: View {
         }
         // The year's look and the pace.
         Section {
-            Picker("Season", selection: Binding(get: { _model.season },
-                                                 set: { _model.season = $0 })) {
+            Picker("Season", selection: Binding(get: { model.season },
+                                                 set: { model.season = $0 })) {
                 ForEach(Season.allCases, id: \.self) { season in
                     Text(season.pickerTitle).tag(season)
                 }
             }
             .pickerStyle(.menu)
-            Toggle(isOn: Binding(get: { _model.playsSounds },
-                                 set: { _model.playsSounds = $0 })) {
+            Toggle(isOn: Binding(get: { model.playsSounds },
+                                 set: { model.playsSounds = $0 })) {
                 setting("Sounds",
                         "Two notes rising as a sort starts, a soft note as each file lands (every folder its own), a warm low chord as a folder is sealed.")
             }
-            Toggle(isOn: Binding(get: { _model.quietDuringFocus },
-                                 set: { _model.quietDuringFocus = $0 })) {
+            Toggle(isOn: Binding(get: { model.quietDuringFocus },
+                                 set: { model.quietDuringFocus = $0 })) {
                 setting("Quiet during Focus",
                         "While Do Not Disturb or another Focus is on: no pop-ups at the notch and no sounds. Sorting goes on, and the next day's note still arrives.")
             }
@@ -162,8 +162,8 @@ struct GeneralPane: View {
         // Updates: the automatic check, the notch notices, the manual button.
         Section {
             UpdatesToggle()
-            Toggle(isOn: Binding(get: { _model.islandGlowsUntilSeen },
-                                 set: { _model.islandGlowsUntilSeen = $0 })) {
+            Toggle(isOn: Binding(get: { model.islandGlowsUntilSeen },
+                                 set: { model.islandGlowsUntilSeen = $0 })) {
                 setting("Show updates at the notch",
                         "Any file in three points, recordings in titled parts, other languages in yours.")
             }
@@ -172,7 +172,7 @@ struct GeneralPane: View {
                     .foregroundStyle(Studio.muted)
                 Spacer()
                 Button("Check for Updates…") {
-                    _model.checkForUpdates()
+                    model.checkForUpdates()
                 }
             }
         }
@@ -184,7 +184,7 @@ struct GeneralPane: View {
 /// "Check for updates automatically" two-line toggle; the Sparkle updater
 /// feeds the state (Updater.standard config).
 private struct UpdatesToggle: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var __on = true
 
     var body: some View {
@@ -193,7 +193,7 @@ private struct UpdatesToggle: View {
                     "One payment, no subscription. Every feature, and every update to this version and the next ones.")
         }
         .onChange(of: __on) { _, on in
-            _model.setAutoUpdates(on)
+            model.setAutoUpdates(on)
         }
     }
 }
@@ -205,7 +205,7 @@ private struct UpdatesToggle: View {
 /// statusPill pair), 'No switch? Set your Mac and Siri to the same
 /// language, one Apple Intelligence supports.' and the More Languages row.
 struct NamingPane: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
@@ -215,13 +215,13 @@ struct NamingPane: View {
         }
         Section {
             Picker("Names by", selection: Binding(
-                get: { _model.settings.useAppleIntelligence },
-                set: { _model.settings.useAppleIntelligence = $0 })) {
+                get: { model.settings.useAppleIntelligence },
+                set: { model.settings.useAppleIntelligence = $0 })) {
                 Text("Naming with Apple Intelligence").tag(true)
                 Text("Naming by rules").tag(false)
             }
             .pickerStyle(.radioGroup)
-            if _model.aiStatus == .notSupported {
+            if model.aiStatus == .notSupported {
                 Text("No switch? Set your Mac and Siri to the same language, one Apple Intelligence supports.")
                     .font(.system(size: 11 * Studio.textScale))
                     .foregroundStyle(Studio.muted)
@@ -234,7 +234,7 @@ struct NamingPane: View {
 /// Strings: 'Turn on auto-sort and new downloads and screenshots are filed
 /// as they arrive. Closing the window keeps them being sorted…'.
 struct SortingPane: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
@@ -243,8 +243,8 @@ struct SortingPane: View {
                 .padding(.top, 6)
         }
         Section {
-            Toggle(isOn: Binding(get: { _model.automaticSince != nil },
-                                 set: { _model.setAutoSort($0) })) {
+            Toggle(isOn: Binding(get: { model.automaticSince != nil },
+                                 set: { model.setAutoSort($0) })) {
                 setting("Sort as files arrive",
                         "Turn on auto-sort and new downloads and screenshots are filed as they arrive. Closing the window keeps them being sorted; opening it again shows History.")
             }
@@ -256,7 +256,7 @@ struct SortingPane: View {
 /// _symbolic carries ForEach<[URL]> + FolderRow — the same rows as the
 /// sidebar's).
 struct FoldersPane: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
@@ -265,7 +265,7 @@ struct FoldersPane: View {
                 .padding(.top, 6)
         }
         Section {
-            ForEach(_model.folders, id: \.self) { folder in
+            ForEach(model.folders, id: \.self) { folder in
                 HStack {
                     Label(folder.lastPathComponent,
                           systemImage: Sidebar.icon(for: folder))
@@ -309,7 +309,7 @@ struct BrowserPane: View {
 /// the sounds quartet, 'Quiet during Focus', "What File Florist sorted
 /// that week, at the notch…".
 struct NotificationsPane: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
@@ -318,13 +318,13 @@ struct NotificationsPane: View {
                 .padding(.top, 6)
         }
         Section {
-            Toggle(isOn: Binding(get: { _model.sendsNotifications },
-                                 set: { _model.sendsNotifications = $0 })) {
+            Toggle(isOn: Binding(get: { model.sendsNotifications },
+                                 set: { model.sendsNotifications = $0 })) {
                 setting("Send notifications",
                         "A macOS notification when new files have been sorted in the background. Click it to see them in History.")
             }
-            Toggle(isOn: Binding(get: { _model.islandShowsNames },
-                                 set: { _model.islandShowsNames = $0 })) {
+            Toggle(isOn: Binding(get: { model.islandShowsNames },
+                                 set: { model.islandShowsNames = $0 })) {
                 setting("Show file names at the notch",
                         "When a new file is sorted, a small pop-up opens from the notch (or the top of the screen) for a moment.")
             }

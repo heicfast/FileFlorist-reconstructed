@@ -16,7 +16,7 @@ import TidyCore
 //   • TourStop.text (0x100309828): large-string blocks, data+count decoded.
 //   • TourStop.task (0x100309994): Optional<String> — nil for start, insights,
 //     finish; the csel chain 0x100309a20-d8 maps case→string.
-//   • TourOverlay fields (fieldmd): _model, __done: LazyState<TourStop?>,
+//   • TourOverlay fields (fieldmd): model, __done: LazyState<TourStop?>,
 //     __opened: LazyState<Bool>. NOTE: the original declares @LazyState;
 //     the CI's Xcode 26.6 rejects that attribute, so @State is used here with
 //     the same semantics (session 19c lesson).
@@ -40,7 +40,7 @@ import TidyCore
 //     .background(RoundedRectangle.fill(Studio.card).shadow(...))
 //     .overlay(RoundedRectangle.strokeBorder(Studio.cardBorder, 1)) — from the
 //     outlined-copy symbol at 0x100313220: IDView<ModifiedContent<×5 …, TourStop>.
-//   • TourCard fields (fieldmd): stop, done, _model. Body tree (closure 0x10030c090):
+//   • TourCard fields (fieldmd): stop, done, model. Body tree (closure 0x10030c090):
 //     TupleView<(HStack<(KoiMark.frame, CapsLabel, Spacer, skipButton?)>, Text,
 //     fixedSize(text), fixedSize?, FinderSteps.padding?, …NumberedSteps…,
 //     animation?(contentTransition)?, buttons)>.
@@ -191,7 +191,7 @@ return "Right-click files in Finder and choose Rename with File Florist: they're
 /// Evidence: body tree closure #2 (U0) — Optional<_ConditionalContent<
 /// TupleView<(veil, card.id)>, VStack<(Spacer, card.transition(move))>>>.
 struct TourOverlay: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     // The original stores both as @LazyState (fieldmd: SwiftUI.LazyState<…>);
     // CI Xcode 26.6 rejects @LazyState, so @State stands in (same semantics).
     @State private var __done: TourStop?
@@ -208,12 +208,12 @@ struct TourOverlay: View {
     /// returned nil, so the card always fell to the bottom branch — the
     /// stage-08 rebuilt card sat at the foot of the page instead of centred.
     private var folderState: FolderState? {
-        _model.states[PracticeFiles.folder(for: _model.profile)]
+        model.states[PracticeFiles.folder(for: model.profile)]
     }
 
     var body: some View {
         ZStack {
-            if let stop = _model.tour {
+            if let stop = model.tour {
                 // The centred card with the veil shows for the START and
                 // FINISH stops only (TourOverlay.body 0x1003130b4-c4: the
                 // tour tag byte 0 (start) and 0xa (finish) take the veil
@@ -235,7 +235,7 @@ struct TourOverlay: View {
                     VStack {
                         Spacer()
                         card(stop, width: 440, padding: 18)
-                            .animation(Studio.bloom, value: _model.tour)
+                            .animation(Studio.bloom, value: model.tour)
                             .id(stop)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
@@ -243,7 +243,7 @@ struct TourOverlay: View {
                 }
             }
         }
-        .animation(Studio.bloom, value: _model.tour)
+        .animation(Studio.bloom, value: model.tour)
         // Evidence (TourOverlay.body 0x100310a40-0x100310b70): the body first
         // computes `hasProposals = (folderState?.proposals.count ?? 0) != 0`
         // (folderState getter 0x100312ccc, array count at [ptr+0x10], cset ne
@@ -259,8 +259,8 @@ struct TourOverlay: View {
             // (closures #9/#13 are (Int, Int) onChange handlers on the
             // folder counters; the same advance is driven from the task).
             guard let done, done != .finish else { return }
-            if done == _model.tour {
-                _model.advanceTour()
+            if done == model.tour {
+                model.advanceTour()
             }
         }
     }
@@ -314,11 +314,11 @@ struct TourOverlay: View {
     /// The lesson therefore AUTO-ADVANCES once a step's task is complete — no
     /// click is needed (the Skip/Next button only ever moves by one).
     private func finish(_ stop: TourStop, after seconds: Double) async {
-        guard _model.tour == stop else { return }
+        guard model.tour == stop else { return }
         withAnimation(Studio.snap) { __done = stop }
         try? await Task.sleep(for: .seconds(seconds))
-        guard !Task.isCancelled, _model.tour == stop else { return }
-        _model.moveTour(by: 1)
+        guard !Task.isCancelled, model.tour == stop else { return }
+        model.moveTour(by: 1)
     }
 
     /// The watchful part of the lesson: each stop's own task notices when its
@@ -332,7 +332,7 @@ struct TourOverlay: View {
     /// .intelligence, after: 2.5) once aiStatus == .ready, 0x10031538c-0x100315400;
     /// finder only sets `_done = .finder` under withAnimation(snap), 0x100314e08).
     private func run(hasProposals: Bool) async {
-        if _model.tour == .pond, hasProposals {
+        if model.tour == .pond, hasProposals {
             await finish(.pond, after: 6.0)
         }
     }
@@ -340,7 +340,7 @@ struct TourOverlay: View {
     /// Whether a step's own condition has already come true.
     private func done(_ stop: TourStop) -> Bool {
         switch stop {
-        case .autoSort: return _model.settings.automatic
+        case .autoSort: return model.settings.automatic
         default: return false
         }
     }
@@ -353,7 +353,7 @@ struct TourOverlay: View {
 struct TourCard: View {
     let stop: TourStop
     var done: Bool
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     init(stop: TourStop, done: Bool) {
         self.stop = stop
@@ -391,7 +391,7 @@ struct TourCard: View {
             // Optional<Button<Text> .buttonStyle(PlainButtonStyle)>.
             if stop != .start, stop != .finish {
                 Button(String(localized: "End Lesson")) {
-                    _model.tour = nil
+                    model.tour = nil
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Color(Studio.ink))
@@ -440,13 +440,13 @@ struct TourCard: View {
         //     (0x10030c7ec-7f8).
         //   .finder (9) + !done: FinderSteps().padding(.top, 2)
         //     (Edge.Set.top + EdgeInsets._all(2) at 0x10030c98c-8).
-        if stop == .intelligence, !done, _model.aiStatus == .preparing {
+        if stop == .intelligence, !done, model.aiStatus == .preparing {
             Text("It\u{2019}s on, and its model is downloading. This step ticks itself once it\u{2019}s ready.")
                 .font(.system(size: 12.5 * Studio.textScale, weight: .medium))
                 .foregroundStyle(Color(Studio.muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if stop == .finish, _model.access == .unlicensed {
+        if stop == .finish, model.access == .unlicensed {
             Text("Ready for your own folders? Choose Unlock at the foot of the sidebar and paste the licence key from your receipt email.")
                 .font(.system(size: 13 * Studio.textScale, weight: .medium))
                 .foregroundStyle(Color(Studio.muted))
@@ -498,7 +498,7 @@ struct TourCard: View {
 
     /// The step copy, or the "already on" wording for a switched-on Auto-sort.
     private var copy: String {
-        if stop == .autoSort, _model.settings.automatic {
+        if stop == .autoSort, model.settings.automatic {
             return "It's on, as you chose: new downloads and screenshots are sorted as they arrive, "
                 + "even with the window closed. Watch: a new receipt is landing in the practice folder."
         }
@@ -522,7 +522,7 @@ struct TourCard: View {
     /// ten-stop list (eleven cases minus intelligence, which lesson(for:)
     /// drops when Apple Intelligence is off; finish stays and counts as 10).
     private var label: String {
-        let stops = _model.tourStops.isEmpty ? TourStop.lesson(for: _model) : _model.tourStops
+        let stops = model.tourStops.isEmpty ? TourStop.lesson(for: model) : model.tourStops
         let index = stops.firstIndex(of: stop).map { $0 + 1 } ?? stops.count
         return "Lesson \u{00b7} \(index) of \(stops.count)"
     }
@@ -532,7 +532,7 @@ struct TourCard: View {
     /// returns the same strings as TourStop.task, with autoSort switching to
     /// "Watch the receipt being sorted" once automatic sorting is on.
     private var task: String? {
-        if stop == .autoSort, _model.settings.automatic {
+        if stop == .autoSort, model.settings.automatic {
             return "Watch the receipt being sorted".localized
         }
         return stop.task?.localized
@@ -560,16 +560,16 @@ struct TourCard: View {
         if stop == .start {
             HStack {
                 Button(String(localized: "Not Now")) {
-                    _model.tour = nil
+                    model.tour = nil
                 }
                 .buttonStyle(PillButtonStyle())
                 Spacer()
                 Button(String(localized: "Use My Folders")) {
-                    _model.tour = nil
-                    _model.chooseFoldersAfterLesson = true
+                    model.tour = nil
+                    model.chooseFoldersAfterLesson = true
                 }
                 .buttonStyle(PillButtonStyle())
-                .disabled(_model.folders.isEmpty)
+                .disabled(model.folders.isEmpty)
                 Button {
                     makePracticeFiles()
                 } label: {
@@ -608,20 +608,20 @@ struct TourCard: View {
                     .buttonStyle(PillButtonStyle())
                     .disabled(!practiceExists)
                 Spacer()
-                Button(String(localized: "Keep It and Finish")) { _model.tour = nil }
+                Button(String(localized: "Keep It and Finish")) { model.tour = nil }
                     .buttonStyle(PillButtonStyle(prominent: true))
                     .disabled(!practiceExists)
-                Button(String(localized: "Back")) { _model.advanceTour(by: -1) }
+                Button(String(localized: "Back")) { model.advanceTour(by: -1) }
                     .buttonStyle(PillButtonStyle())
                     .disabled(true)
             }
         } else {
             HStack {
-                Button(String(localized: "Back")) { _model.advanceTour(by: -1) }
+                Button(String(localized: "Back")) { model.advanceTour(by: -1) }
                     .buttonStyle(PillButtonStyle())
                 Spacer()
                 Button(done ? String(localized: "Next") : String(localized: "Skip")) {
-                    _model.advanceTour()
+                    model.advanceTour()
                 }
                 .buttonStyle(PillButtonStyle())
             }
@@ -630,7 +630,7 @@ struct TourCard: View {
 
     /// Whether the practice folder is there to keep or remove.
     private var practiceExists: Bool {
-        FileManager.default.fileExists(atPath: PracticeFiles.folder(for: _model.profile).path)
+        FileManager.default.fileExists(atPath: PracticeFiles.folder(for: model.profile).path)
     }
 
     /// Makes the ten messy files for the lesson, brings the folder into the
@@ -640,26 +640,26 @@ struct TourCard: View {
     /// startPractice drives the make + scan before the lesson moves on.
     private func makePracticeFiles() {
         Task {
-            await _model.startPractice()
-            _model.advanceTour()
+            await model.startPractice()
+            model.advanceTour()
         }
     }
 
     /// Takes the practice folder away again.
     private func removePracticeFolder() {
-        _model.endPractice()
-        try? FileManager.default.removeItem(at: PracticeFiles.folder(for: _model.profile))
+        model.endPractice()
+        try? FileManager.default.removeItem(at: PracticeFiles.folder(for: model.profile))
     }
 
     /// Performs the step's own action: the pill's title says what happens.
     private func performTask() {
         switch stop {
         case .pond, .card, .sort, .undo, .search, .insights:
-            _model.advanceTour()
+            model.advanceTour()
         case .autoSort:
-            _model.settings.automatic = true
+            model.settings.automatic = true
         case .intelligence:
-            _model.settings.useAppleIntelligence = true
+            model.settings.useAppleIntelligence = true
         case .finder:
             NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/PreferencePanes/Extensions.prefPane"))
         case .start, .finish:
@@ -817,12 +817,12 @@ struct KoiMark: View {
 // MARK: - The tour stop marker
 
 /// The glowing ring that marks a stop while the tour is on it.
-/// Evidence: Tidy.TourMark is a ViewModifier (fieldmd: stop, marked, _model,
+/// Evidence: Tidy.TourMark is a ViewModifier (fieldmd: stop, marked, model,
 /// _reduceMotion: Environment<Bool>, __glow: LazyState<Bool>; conformance
 /// descriptor "TourMark : ViewModifier"; the sidebar rows' types read
 /// ModifiedContent<HStack<…>, TourMark<…>>, i.e. `.modifier(TourMark(…))`).
 /// body(content:) 0x10030b524 (Tour.swift ~140-157): the gate is
-///   marked && _model.tour == stop && _model.tour != .finish && _model.openGroup == nil
+///   marked && model.tour == stop && model.tour != .finish && model.openGroup == nil
 /// (ldrb [self+1] == 1 @0x10030b590; keypath 0x100615898 → _tour, cmp #0xb
 /// .finish @0x10030b624, cmp tour == stop @0x10030b630; keypath 0x100615910 →
 /// _openGroup, nil → shown @0x10030b6a0); then
@@ -843,12 +843,12 @@ struct KoiMark: View {
 struct TourMark: ViewModifier {
     let stop: TourStop
     let marked: Bool
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var _reduceMotion
     @State private var __glow = false
 
     func body(content: Content) -> some View {
-        let shown = marked && _model.tour == stop && _model.tour != .finish && _model.openGroup == nil
+        let shown = marked && model.tour == stop && model.tour != .finish && model.openGroup == nil
         content
             .overlay(alignment: .center) {
                 if shown {

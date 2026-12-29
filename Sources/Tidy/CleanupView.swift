@@ -25,12 +25,12 @@ import TidyCore
 // the similar shelf shows when !sections.isEmpty || lookingForSimilar (0x1000c6030/0x1000c60bc).
 
 struct CleanupView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var trashing: [CleanupItem] = []
 
     var body: some View {
-        let items = _model.cleanup
-        let groups = _model.similar
+        let items = model.cleanup
+        let groups = model.similar
         var sections: [(title: String, accent: String, items: [CleanupItem])] = []
         let installed = items.filter { if case .installed = $0.reason { return true }; return false }
         if !installed.isEmpty { sections.append(("Installers for apps you ", "have", installed)) }
@@ -39,14 +39,14 @@ struct CleanupView: View {
         let untouched = items.filter { if case .untouched = $0.reason { return true }; return false }
         if !untouched.isEmpty { sections.append(("Not opened in ", "months", untouched)) }
         let bytes = items.reduce(0) { $0 + $1.size }
-        let showTips = items.isEmpty && groups.isEmpty && !_model.lookingForCleanup && !_model.lookingForSimilar
+        let showTips = items.isEmpty && groups.isEmpty && !model.lookingForCleanup && !model.lookingForSimilar
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
                     MixedTitle(before: items.isEmpty ? "Nothing to " : "A little ",
                                accent: items.isEmpty ? "clear" : "lighter",
                                after: "", size: 34, localizesAccent: true, translated: true)
-                    Text(_model.lookingForCleanup
+                    Text(model.lookingForCleanup
                          ? "Looking through your folders…"
                          : items.isEmpty
                             ? "Nothing here needs you right now."
@@ -104,7 +104,7 @@ struct CleanupView: View {
                     .padding(.top, 18)
                     .transition(.opacity)
                 }
-                if !sections.isEmpty || _model.lookingForSimilar {
+                if !sections.isEmpty || model.lookingForSimilar {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline) {
                             (Text("Similar photos, keep the ")
@@ -113,20 +113,20 @@ struct CleanupView: View {
                                 + Text("best")
                                     .font(.custom("HiraMinProN-W3", fixedSize: 18))
                                     .foregroundStyle(Studio.serif))
-                            if _model.lookingForSimilar {
+                            if model.lookingForSimilar {
                                 Text("Looking at each photo…")
                                     .font(.system(size: 12 * Studio.textScale))
                                     .foregroundStyle(Studio.muted)
                             }
                             Spacer()
-                            if _model.similar.count > 1 {
+                            if model.similar.count > 1 {
                                 Button("Keep the Best of Each") {
-                                    for set in _model.similar { _model.keepBest(set) }
+                                    for set in model.similar { model.keepBest(set) }
                                 }
                                 .buttonStyle(.borderless)
                             }
                         }
-                        ForEach(_model.similar, id: \.best) { set in
+                        ForEach(model.similar, id: \.best) { set in
                             SimilarRow(set: set)
                                 .transition(.asymmetric(insertion: .offset(x: 18, y: 26).combined(with: .opacity),
                                                          removal: .scale(scale: 0.94, anchor: .center).combined(with: .opacity)))
@@ -144,7 +144,7 @@ struct CleanupView: View {
                                     .font(.custom("HiraMinProN-W3", fixedSize: 18))
                                     .foregroundStyle(Studio.serif))
                             Spacer()
-                            Button("Set All Aside") { _model.setAside(section.items, toTrash: false) }
+                            Button("Set All Aside") { model.setAside(section.items, toTrash: false) }
                                 .buttonStyle(.borderless)
                             Button("Move All to Trash…") { trashing = section.items }
                                 .buttonStyle(.borderless)
@@ -170,11 +170,11 @@ struct CleanupView: View {
         .toolbar {
             ToolbarItem {
                 Button {
-                    _model.findCleanup()
+                    model.findCleanup()
                 } label: {
                     Label("Look Again", systemImage: "arrow.clockwise")
                 }
-                .disabled(_model.lookingForCleanup)
+                .disabled(model.lookingForCleanup)
             }
         }
         .confirmationDialog(
@@ -183,7 +183,7 @@ struct CleanupView: View {
                 : "Move \(trashing.count) files to the Trash?",
             isPresented: Binding(get: { !trashing.isEmpty }, set: { if !$0 { trashing = [] } })
         ) {
-            Button("Move to Trash", role: .destructive) { _model.setAside(trashing, toTrash: true) }
+            Button("Move to Trash", role: .destructive) { model.setAside(trashing, toTrash: true) }
         } message: {
             Text("You can put them back from History, or from the Trash, until you empty it.")
         }
@@ -206,7 +206,7 @@ struct CleanupView: View {
 private struct CleanupRow: View {
     let item: CleanupItem
     let trash: () -> ()
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var hovering = false
 
     var body: some View {
@@ -223,7 +223,7 @@ private struct CleanupRow: View {
                     .foregroundStyle(Studio.muted)
             }
             Spacer()
-            Button("Set Aside") { _model.setAside([item], toTrash: false) }
+            Button("Set Aside") { model.setAside([item], toTrash: false) }
                 .buttonStyle(PillButtonStyle())
                 .opacity(hovering ? 1 : 0.7)
             Button {
@@ -242,7 +242,7 @@ private struct CleanupRow: View {
             withAnimation(Studio.snap) { self.hovering = hovering }
         }
         .onTapGesture(count: 2) {
-            _model.preview(item.url, among: _model.cleanup.map(\.url), at: nil)
+            model.preview(item.url, among: model.cleanup.map(\.url), at: nil)
         }
         .contextMenu {
             Button("Show in Finder") {
@@ -278,7 +278,7 @@ private struct CleanupRow: View {
 /// .padding(12).studioCard(highlighted: hovering).onHover { withAnimation(snap) { hovering = $0 } }   // chain 0x1000d1c50
 private struct SimilarRow: View {
     let set: SimilarPhotos
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var hovering = false
 
     var body: some View {
@@ -289,7 +289,7 @@ private struct SimilarRow: View {
                         .offset(y: -6)
                 }
                 .onTapGesture(count: 2) {
-                    _model.preview(set.best, among: set.all, at: nil)
+                    model.preview(set.best, among: set.all, at: nil)
                 }
                 .help("The best shot: \(set.best.lastPathComponent)")
             VStack(alignment: .leading, spacing: 6) {
@@ -303,7 +303,7 @@ private struct SimilarRow: View {
                         FileTile(url: other, size: 34)
                             .opacity(0.6)
                             .onTapGesture(count: 2) {
-                                _model.preview(other, among: set.all, at: nil)
+                                model.preview(other, among: set.all, at: nil)
                             }
                             .help(other.lastPathComponent)
                     }
@@ -319,9 +319,9 @@ private struct SimilarRow: View {
             }
             .help("The best shot: \(set.best.lastPathComponent)")
             Spacer()
-            Button("Keep All") { _model.keepAll(set) }
+            Button("Keep All") { model.keepAll(set) }
                 .buttonStyle(PillButtonStyle())
-            Button("Keep the Best") { _model.keepBest(set) }
+            Button("Keep the Best") { model.keepBest(set) }
                 .buttonStyle(.plain)
                 .help("Set the others aside in “\(Cleanup.folderName)”. Undo is in History.")
         }

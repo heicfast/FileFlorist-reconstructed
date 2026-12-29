@@ -7,11 +7,11 @@ import TidyCore
 
 /// The little pill shown while File Florist runs as a demo.
 struct DemoPill: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Button {
-            _model.make(.card, from: URL(fileURLWithPath: "/"), title: "Practice")
+            model.make(.card, from: URL(fileURLWithPath: "/"), title: "Practice")
         } label: {
             Label("Practice Files", systemImage: "leaf.fill")
         }

@@ -3,7 +3,7 @@ import TidyCore
 
 // Tidy/CommandBar.swift — the ⌘K command bar: type to run, arrows to choose.
 // Evidence (all decoded from the original binary):
-//   __swift5_fieldmd: CommandBar { @Environment _model, LazyState text: String,
+//   __swift5_fieldmd: CommandBar { @Environment model, LazyState text: String,
 //   LazyState chosen: Int, FocusState _typing: Bool } (file hash 0F0411B53C806689365805ACEE163403).
 //   Command { id, title, detail, symbol, keys, run: () -> () } (nested type).
 //   Body root (demangled getter + closure #1): TupleView<(field, Divider-overlay,
@@ -33,7 +33,7 @@ import TidyCore
 //     practice: "A minute, with practice files", "New files will wait for you"
 
 struct CommandBar: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var text = ""
     @State private var chosen = 0
     @FocusState private var _typing: Bool
@@ -137,12 +137,12 @@ struct CommandBar: View {
     }
 
     /// The commands the bar offers right now.
-    /// Evidence: commands getter — builds from _model folder states and
+    /// Evidence: commands getter — builds from model folder states and
     /// DiskFacts.displayName; the strings table above.
     private var commands: [Command] {
-        let folder = _model.folders.first ?? DiskFacts.downloads
+        let folder = model.folders.first ?? DiskFacts.downloads
         let name = DiskFacts.displayName(folder)
-        let count = _model.state(for: folder).waitingBeyond
+        let count = model.state(for: folder).waitingBeyond
         return [
             Command(id: "sort-",
                     title: count == 1 ? "Sort 1 file ready" : "Sort \(count) files ready",
@@ -181,8 +181,8 @@ struct CommandBar: View {
                     keys: "") {
             },
             Command(id: "autosort",
-                    title: _model.settings.automatic ? "Turn Off Auto-sort" : "Turn On Auto-sort",
-                    detail: _model.settings.automatic
+                    title: model.settings.automatic ? "Turn Off Auto-sort" : "Turn On Auto-sort",
+                    detail: model.settings.automatic
                         ? "New files will wait for you"
                         : "New files sorted as they arrive",
                     symbol: "wand.and.rays",
@@ -209,7 +209,7 @@ struct CommandBar: View {
 
     /// Hides the bar. Evidence: close in 0F0411B5…() -> ().
     private func close() {
-        _model.commandBarShown = false
+        model.commandBarShown = false
     }
 }
 
@@ -238,13 +238,13 @@ struct CommandCard: View {
 }
 
 /// Rules the florist suggests, in the sheet's own words.
-/// Evidence: SuggestedRules { @Environment _model, LazyState suggestions:
+/// Evidence: SuggestedRules { @Environment model, LazyState suggestions:
 /// [RuleSuggestion] } — Section(Text, TupleView<(HStack(TextField<Text>
 /// .onSubmit(.text).textFieldStyle(PlainTextFieldStyle()), _ConditionalContent(
 /// ProgressView.controlSize?, Button.disabled)), Text?),
 /// ForEach<[Rule], UUID, RuleRow>.onMove + Optional<LearnedRules>)).
 struct SuggestedRules: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var suggestions: [RuleSuggestion] = []
 
     // Evidence: body closure #1 = TupleView<(Text?, ForEach<[RuleSuggestion],
@@ -273,17 +273,17 @@ struct SuggestedRules: View {
                     }
                     Spacer()
                     Button("Make it a rule") {
-                        _model.settings.rules.append(suggestion.rule)
+                        model.settings.rules.append(suggestion.rule)
                     }
                     .buttonStyle(PillButtonStyle())
                 }
             }
         }
         .task {
-            suggestions = Habits.suggestions(history: _model.history,
+            suggestions = Habits.suggestions(history: model.history,
                                              keptNames: [:],
                                              details: [:],
-                                             rules: _model.settings.rules,
+                                             rules: model.settings.rules,
                                              dismissed: [],
                                              lessons: Lessons(),
                                              folderFor: { _ in nil })

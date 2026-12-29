@@ -4278,3 +4278,17 @@ SetDispatchQueue/Start/Stop/Invalidate/Release; `CFAllocator` is spelled
 exists only with ObjC interop, so the harness copy rewrites it to an `ffCast(to:)`
 shim on all four pointer flavours (Fuzz.swift uses the raw forms too). Both
 gates: **TidyCore 0 errors, Tidy 0 errors.**
+
+## Session 35 (continued, 7) — `_model` → `model` in eight quiet views (fieldmd: storage `_model`, never `__model`)
+
+fieldmd: 14 Tidy views carry the `@Environment(AppModel.self)` storage under the
+name `_model` — the wrapper property is `model` — and no view has `__model`.
+Our views declared `private var _model` (storage `__model`) in 18 files; the
+eight untouched for over an hour are renamed here (`private var model`, every
+use): SettingsView, PracticeFiles, CleanupView, CommandBar, ProView, Island,
+Tour, Viewer. var_parity had hidden the difference by mapping `__model` to
+`_model`; after the rename the two documented mismatches remain (PermissionsPage
+access, PondView koi — OPEN notes kept) and the ten recently-touched files
+(Welcome, TidyApp, Browser, OverviewView, HistoryView, SpendingView, FileMapView,
+FolderView, InsightsView, MainView) still carry `_model` — to be renamed when the
+parallel sessions are not editing them. Gates: TidyCore 0 errors, Tidy 0 errors.

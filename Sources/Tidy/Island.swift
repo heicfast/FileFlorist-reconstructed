@@ -391,7 +391,7 @@ struct IslandContent: View {
 /// (closure #5 = the DragGesture's dismiss; closure #3 (Bool) = hover);
 /// the shadow rides the capsule, the clipShape = NotchShape.
 struct IslandView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     // Evidence: the FieldRecords of IslandView are `let island: Tidy.Island`
     // (flags 0x0, no wrapper storage) beside the two @State vars, so the
     // model is a plain stored constant here, not @State.
@@ -447,10 +447,10 @@ struct IslandView: View {
 /// string ("a soft gold glow stays round the notch until you move the
 /// pointer to it").
 struct NotchGlow: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
-        if _model.islandGlowsUntilSeen, Island.shared.hasUnseenUpdates {
+        if model.islandGlowsUntilSeen, Island.shared.hasUnseenUpdates {
             Circle()
                 .fill(Studio.glow)
                 .frame(width: 10, height: 10)

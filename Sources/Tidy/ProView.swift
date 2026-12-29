@@ -190,7 +190,7 @@ struct ProOffer: Equatable, Identifiable {
 /// wrapped in .onChange(of: <Access>, initial:).
 struct ProSheet: View {
     let offer: ProOffer
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var _dismiss
 
     var body: some View {
@@ -230,7 +230,7 @@ struct ProSheet: View {
         }
         .padding(24)
         .frame(maxWidth: 460)
-        .onChange(of: _model.access, initial: true) { }
+        .onChange(of: model.access, initial: true) { }
     }
 }
 
@@ -242,7 +242,7 @@ struct ProSheet: View {
 /// VStack{LicenceField, BuyChoices}.frame(...), HStack{Button(Label).buttonStyle(
 /// PillButtonStyle), optional Button}, Text, Spacer)> — _symbolic 0x100245004.
 struct KeyPage: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     /// Evidence: full body tree (_symbolic 461/483-char variants):
     /// GeometryReader { ScrollView { VStack{…}.padding }.scrollBounceBehavior(
@@ -287,17 +287,17 @@ struct KeyPage: View {
                    alignment: .center)
             HStack {
                 Button {
-                    _model.welcomed = true
-                    _model.practiseInTour()
+                    model.welcomed = true
+                    model.practiseInTour()
                 } label: {
-                    Label(_model.folders.first == PracticeFiles.folder(for: _model.profile)
+                    Label(model.folders.first == PracticeFiles.folder(for: model.profile)
                           ? "Run the Demo Again" : "See It Work First",
                           systemImage: "play.circle")
                 }
                 .buttonStyle(PillButtonStyle())
-                if !_model.history.isEmpty {
+                if !model.history.isEmpty {
                     Button {
-                        _model.selection = .history
+                        model.selection = .history
                     } label: {
                         Label("Open History", systemImage: "arrow.uturn.backward")
                     }
@@ -369,7 +369,7 @@ struct BuyChoices: View {
 /// (fieldmd 91C41578 group). Strings from Localizable: "Your licence key",
 /// "It's in your receipt email. Not bought yet?", "Unlock ".
 struct LicenceField: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var key = ""
     @State private var problem: LicenceProblem?
     @State private var checking = false
@@ -416,19 +416,19 @@ struct LicenceField: View {
     private func unlock() async {
         checking = true
         problem = nil
-        problem = await _model.enterLicence(key)
+        problem = await model.enterLicence(key)
         checking = false
     }
 }
 
 /// The pane in Settings that shows the licence state, and lets it move.
 struct ProPane: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var __moving = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if let licence = _model.licence {
+            if let licence = model.licence {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("File Florist Pro is on").font(.headline)
@@ -451,7 +451,7 @@ struct ProPane: View {
 
     private func move() async {
         __moving = true
-        await _model.removeLicence()
+        await model.removeLicence()
         __moving = false
     }
 }

@@ -12,10 +12,10 @@ import TidyCore
 //   • fieldmd (FF_FIELDS.json): FileView {url, at: Double?}; PhotoView {url,
 //     @LazyState __image: CGImage?}; PDFPages {url}; QuickLookView {url};
 //     Previewing {url, among: [URL], at: Double?}; private PlayerView {url,
-//     at: Double?}; InsightPanel {url, @Environment _model, @LazyState
+//     at: Double?}; InsightPanel {url, @Environment model, @LazyState
 //     __text: String, __points: [String]?, __reading: Bool, __written:
 //     NLLanguage?, __translating: Bool, __translated: String?,
-//     __translationProblem: String?}; DetailsCard {url, @Environment _model,
+//     __translationProblem: String?}; DetailsCard {url, @Environment model,
 //     @LazyState __details: KeyDetails?, @LazyState __reminded: String?};
 //     RecordingCard {url, @LazyState __outline: RecordingOutline?,
 //     @LazyState __listening: Bool}.
@@ -83,7 +83,7 @@ import TidyCore
 // MARK: - ViewerOverlay
 
 struct ViewerOverlay: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let shown: Previewing
     @State private var appeared = false
     @State private var insight = false
@@ -113,7 +113,7 @@ struct ViewerOverlay: View {
                 .opacity(appeared ? 0.5 : 0)
                 .ignoresSafeArea(.all, edges: .all)
                 .onTapGesture(count: 1) {
-                    _model.previewing = nil
+                    model.previewing = nil
                 }
                 .accessibilityHidden(true)
             // The card: the file beside its insight. Evidence (the demangled
@@ -191,7 +191,7 @@ struct ViewerOverlay: View {
                 .disabled(index >= shown.among.count - 1)
 
                 Button {
-                    _model.previewing = nil
+                    model.previewing = nil
                 } label: {
                     Image(systemName: "xmark")
                 }
@@ -208,12 +208,12 @@ struct ViewerOverlay: View {
     }
 
     /// One file forward or back. Evidence: the @MainActor closures —
-    /// they walk `among` and re-set `_model.previewing`.
+    /// they walk `among` and re-set `model.previewing`.
     @MainActor
     private func step(_ direction: Int) {
         let next = index + direction
         guard shown.among.indices.contains(next) else { return }
-        _model.previewing = Previewing(url: shown.among[next], among: shown.among, at: shown.at)
+        model.previewing = Previewing(url: shown.among[next], among: shown.among, at: shown.at)
     }
 }
 
@@ -231,7 +231,7 @@ struct ViewerOverlay: View {
 /// this one up.", "No speech this Mac can read in this recording…".
 private struct InsightPanel: View {
     let url: URL
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var __text = ""
     @State private var __points: [String]?
     @State private var __reading = false
