@@ -643,31 +643,38 @@ struct PermissionRow: View {
     let onAsk: @MainActor () -> Void
 
     var body: some View {
+        // Evidence (stage-05 pixel pass, this session): the original's
+        // permission cards are ONE compact line each — icon, the bold
+        // title, the detail INLINE on the same row (truncated with an
+        // ellipsis before the trailing state), the note/steps riding the
+        // same single line. The bands measure y213-244/y283-315 (32px
+        // tall), never the multi-line stacks our old VStack produced.
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Studio.serif)
                 .frame(width: 26, height: 26, alignment: .center)
                 .background(Circle().fill(Studio.accent.opacity(0.22)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.custom("HiraginoSans-W6", fixedSize: 12.5 * Studio.textScale))
-                    .foregroundStyle(Studio.ink)
-                Text(detail)
+            Text(title)
+                .font(.custom("HiraginoSans-W6", fixedSize: 12.5 * Studio.textScale))
+                .foregroundStyle(Studio.ink)
+                .fixedSize()
+            Text(detail)
+                .font(.system(size: 11))
+                .foregroundStyle(Studio.muted)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            if let note {
+                Text(note)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Studio.accent)
+                    .lineLimit(1)
+            }
+            ForEach(steps ?? [], id: \.self) { step in
+                Text(step)
                     .font(.system(size: 11))
                     .foregroundStyle(Studio.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let note {
-                    Text(note)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Studio.accent)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(steps ?? [], id: \.self) { step in
-                    Text(step)
-                        .font(.system(size: 11))
-                        .foregroundStyle(Studio.muted)
-                }
+                    .lineLimit(1)
             }
             Spacer()
             trailing
