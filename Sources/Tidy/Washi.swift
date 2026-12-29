@@ -586,7 +586,10 @@ struct Seigaiha: View {
         //     0x10033f918, 1.0 at 0x10033f92c) + UnitPoint.top/.bottom: the
         //     pattern fades in over the lower 38% of the window (the driven
         //     run measures arcs only below y≈476 = 62% of 768).
-        //   • .allowsHitTesting(false).
+        //   • .allowsHitTesting(false) — `sturb wzr` at 0x10033f974 (the
+        //     _AllowsHitTestingModifier field of the witness at 0x1003442d4).
+        //   • .accessibilityHidden(true) — the final call at 0x10033f9d0
+        //     (GOT 0x1007552f0) with w0 = 1 (session 35 re-read).
         let ring = _colorScheme == .dark
             ? CGColor(srgbRed: 0.9, green: 0.76, blue: 0.5, alpha: 1)
             : CGColor(srgbRed: 0.6, green: 0.42, blue: 0.2, alpha: 1)
@@ -608,37 +611,137 @@ struct Seigaiha: View {
                     .init(color: .black, location: 1.0)
                 ], startPoint: .top, endPoint: .bottom))
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
         )
     }
 }
 
 
-/// The grain of the washi paper itself.
-struct WashiGrain: View {
-    @Environment(\.colorScheme) private var _colorScheme
+/// The fibre texture of the washi sheet: one 320×320 sRGB tile per appearance,
+/// drawn once and tiled across the canvas by `WashiGrain`.
+///
+/// Full decode (session 35 — byte-driven emulation of the specialization
+/// `static Tidy.WashiPaper.tile(fibre:)` @0x100343ee0..0x1003442cc, cross-
+/// checked against an independent model: all 2600 specks and 150 fibres agree
+/// to 1e-9):
+///   • `static let day = tile(fibre: CGColor(gray: 0.35, alpha: 1))` and
+///     `static let night = tile(fibre: CGColor(gray: 1, alpha: 1))` — the two
+///     once-functions @0x10033f134 / @0x10033f17c call CGColorCreateGenericGray
+///     with d0 = 0x3FD6666666666666 (0.35) / 1.0 and d1 = 1.0.
+///   • CGBitmapContextCreate(data: nil, width: 320, height: 320,
+///     bitsPerComponent: 8, bytesPerRow: 0, space: sRGB,
+///     bitmapInfo: 1 = premultipliedLast) — 0x100343f2c..0x100343f48.
+///   • A Knuth multiplicative LCG inlined at 0x100343f5c: state = state &*
+///     6364136223846793005 &+ 1442695040888963407 seeded with
+///     0x7E4328BC0F7DFB8A; each draw is `ucvtf d, x, #53` =
+///     Double(state >> 11) / 2^53.
+///   • 2600 specks (counter 0xA28), four draws each in the order
+///     x = r·320, y = r·320, alpha = r·0.05 + 0.025, size = r·0.9 + 0.4;
+///     SetFillColorWithColor(CopyWithAlpha(fibre, alpha)) then
+///     FillEllipseInRect(CGRect(x: x, y: y, width: size, height: size)) — the
+///     rect origin IS the random point (no centring; the HVA is passed as
+///     d0…d3 = D9, D8, D2, D2 at 0x100344048-54).
+///   • CGContextSetLineCap(1 = round), then 150 fibres (counter 0x96), eight
+///     draws each: x = r·320, y = r·320, drift = (r − 0.5)·1.6,
+///     turn = r < 0.7 ? 0 : π/2 (d13 = 0x3FF921FB54442D18), length = r·46 + 10,
+///     bend = (r − 0.5)·14, alpha = r·0.07 + 0.05, width = r·0.6 + 0.35.
+///     angle = drift + turn; end = (x + cos·length, y + sin·length);
+///     middle = ((x + end.x)·0.5, (y + end.y)·0.5);
+///     control = (middle.x − sin·bend, middle.y + cos·bend);
+///     SetStrokeColorWithAlpha(fibre, alpha), SetLineWidth(width),
+///     move(to: (x, y)), addQuadCurve(to: end, control: control), StrokePath.
+///   • CGBitmapContextCreateImage.
+enum WashiPaper {
+    static let day: CGImage? = tile(fibre: CGColor(gray: 0.35, alpha: 1)!)
+    static let night: CGImage? = tile(fibre: CGColor(gray: 1, alpha: 1)!)
 
-    var body: some View {
-        // a sprinkle of fiber flecks across the sheet
-        Canvas { context, size in
-            var generator = SeededRandom(seed: 7)
-            for _ in 0..<160 {
-                let point = CGPoint(x: generator.next() * size.width,
-                                    y: generator.next() * size.height)
-                let rect = CGRect(x: point.x, y: point.y, width: 1.2, height: 1.2)
-                context.fill(Path(ellipseIn: rect),
-                             with: .color(Studio.muted.opacity(0.06)))
-            }
+    static func tile(fibre: CGColor) -> CGImage? {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: 320, height: 320,
+                                      bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        var generator = WashiRandom(seed: 0x7E43_28BC_0F7D_FB8A)
+        for _ in 0..<2600 {
+            let x = generator.next() * 320
+            let y = generator.next() * 320
+            let alpha = generator.next() * 0.05 + 0.025
+            let size = generator.next() * 0.9 + 0.4
+            guard let colour = CGColorCreateCopyWithAlpha(fibre, alpha) else { return nil }
+            context.setFillColor(colour)
+            context.fillEllipse(in: CGRect(x: x, y: y, width: size, height: size))
+        }
+        context.setLineCap(.round)
+        for _ in 0..<150 {
+            let x = generator.next() * 320
+            let y = generator.next() * 320
+            let drift = (generator.next() - 0.5) * 1.6
+            let turn = generator.next() < 0.7 ? 0 : Double.pi / 2
+            let length = generator.next() * 46 + 10
+            let bend = (generator.next() - 0.5) * 14
+            let alpha = generator.next() * 0.07 + 0.05
+            let width = generator.next() * 0.6 + 0.35
+            let angle = drift + turn
+            let end = CGPoint(x: x + cos(angle) * length, y: y + sin(angle) * length)
+            let middle = CGPoint(x: (x + end.x) * 0.5, y: (y + end.y) * 0.5)
+            let control = CGPoint(x: middle.x - sin(angle) * bend,
+                                  y: middle.y + cos(angle) * bend)
+            guard let colour = CGColorCreateCopyWithAlpha(fibre, alpha) else { return nil }
+            context.setStrokeColor(colour)
+            context.setLineWidth(width)
+            context.move(to: CGPoint(x: x, y: y))
+            context.addQuadCurve(to: end, control: control)
+            context.strokePath()
+        }
+        return context.makeImage()
+    }
+
+    /// The inlined Knuth LCG (multiplier 6364136223846793005, increment
+    /// 1442695040888963407); a draw is the top 53 bits as a fraction.
+    private struct WashiRandom {
+        var state: UInt64
+        init(seed: UInt64) { state = seed }
+        mutating func next() -> Double {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            return Double(state >> 11) / 9_007_199_254_740_992
         }
     }
 }
 
-/// A tiny deterministic generator so the grain never shimmers.
-struct SeededRandom {
-    var seed: UInt64
-    init(seed: UInt64) { self.seed = seed }
-    mutating func next() -> CGFloat {
-        seed = seed &* 6364136223846793005 &+ 1442695040888963407
-        return CGFloat((seed >> 33) % 1000) / 1000
+/// The grain of the washi paper itself: the cached fibre tile, tiled at
+/// 160 pt (scale 2) over the whole canvas.
+///
+/// Full decode (session 35 — WashiGrain.body.getter @0x10033f1bc; the witness
+/// at 0x100343d40 is ModifiedContent<ModifiedContent<ModifiedContent<Image,
+/// _OpacityEffect>, _BlendMode>, _AllowsHitTestingModifier>):
+///   • the image is `colorScheme == .dark ? WashiPaper.night : WashiPaper.day`
+///     (globals 0x100775da8 / 0x100775da0) and the body is an `if let` on it
+///     (the nil path at 0x10033f518 instantiates the Optional's empty case);
+///   • Image(decorative:scale: 2, orientation: .up) — fmov d0,#2.0, w1 = 0;
+///   • .resizable(capInsets: .zero, resizingMode: .tile) — capInsets zeroed by
+///     the four `movi v0…v3.2d, #0` at 0x10033f394-3a0 and the mode from GOT
+///     0x1007555a0 = enum case Image.ResizingMode.tile;
+///   • .opacity(dark ? 0.5 : 0.85) — fcsel d8 at 0x10033f428 (0.5 / 0x3FEB33…);
+///   • .blendMode(dark ? .screen : .multiply) — csel between GOT 0x100755aa8
+///     (BlendMode.screen) and 0x100755ab0 (BlendMode.multiply) at 0x10033f4ac;
+///   • .allowsHitTesting(false) — `strb wzr` at 0x10033f4d0;
+///   • .accessibilityHidden(true) — 0x1005f8924 with w0 = 1.
+/// The driven still confirms the mode: the original's grain is a 1 px-scale
+/// hairline texture (high-pass σ ≈ 1.0 gray levels, x-lag autocorrelation
+/// 0.30 / 0.09), not a stretched copy of the tile.
+struct WashiGrain: View {
+    @Environment(\.colorScheme) private var _colorScheme
+
+    var body: some View {
+        if let image = _colorScheme == .dark ? WashiPaper.night : WashiPaper.day {
+            Image(decorative: image, scale: 2, orientation: .up)
+                .resizable(capInsets: .zero, resizingMode: .tile)
+                .opacity(_colorScheme == .dark ? 0.5 : 0.85)
+                .blendMode(_colorScheme == .dark ? .screen : .multiply)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 
