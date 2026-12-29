@@ -657,8 +657,8 @@ struct Seigaiha: View {
 ///     move(to: (x, y)), addQuadCurve(to: end, control: control), StrokePath.
 ///   • CGBitmapContextCreateImage.
 enum WashiPaper {
-    static let day: CGImage? = tile(fibre: CGColor(gray: 0.35, alpha: 1)!)
-    static let night: CGImage? = tile(fibre: CGColor(gray: 1, alpha: 1)!)
+    static let day: CGImage? = tile(fibre: CGColor(gray: 0.35, alpha: 1))
+    static let night: CGImage? = tile(fibre: CGColor(gray: 1, alpha: 1))
 
     static func tile(fibre: CGColor) -> CGImage? {
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -673,7 +673,7 @@ enum WashiPaper {
             let y = generator.next() * 320
             let alpha = generator.next() * 0.05 + 0.025
             let size = generator.next() * 0.9 + 0.4
-            guard let colour = CGColorCreateCopyWithAlpha(fibre, alpha) else { return nil }
+            guard let colour = fibre.copy(alpha: alpha) else { return nil }
             context.setFillColor(colour)
             context.fillEllipse(in: CGRect(x: x, y: y, width: size, height: size))
         }
@@ -692,7 +692,7 @@ enum WashiPaper {
             let middle = CGPoint(x: (x + end.x) * 0.5, y: (y + end.y) * 0.5)
             let control = CGPoint(x: middle.x - sin(angle) * bend,
                                   y: middle.y + cos(angle) * bend)
-            guard let colour = CGColorCreateCopyWithAlpha(fibre, alpha) else { return nil }
+            guard let colour = fibre.copy(alpha: alpha) else { return nil }
             context.setStrokeColor(colour)
             context.setLineWidth(width)
             context.move(to: CGPoint(x: x, y: y))
@@ -724,7 +724,7 @@ enum WashiPaper {
 ///     (globals 0x100775da8 / 0x100775da0) and the body is an `if let` on it
 ///     (the nil path at 0x10033f518 instantiates the Optional's empty case);
 ///   • Image(decorative:scale: 2, orientation: .up) — fmov d0,#2.0, w1 = 0;
-///   • .resizable(capInsets: .zero, resizingMode: .tile) — capInsets zeroed by
+///   • .resizable(capInsets: EdgeInsets(), resizingMode: .tile) — capInsets zeroed by
 ///     the four `movi v0…v3.2d, #0` at 0x10033f394-3a0 and the mode from GOT
 ///     0x1007555a0 = enum case Image.ResizingMode.tile;
 ///   • .opacity(dark ? 0.5 : 0.85) — fcsel d8 at 0x10033f428 (0.5 / 0x3FEB33…);
@@ -741,7 +741,7 @@ struct WashiGrain: View {
     var body: some View {
         if let image = _colorScheme == .dark ? WashiPaper.night : WashiPaper.day {
             Image(decorative: image, scale: 2, orientation: .up)
-                .resizable(capInsets: .zero, resizingMode: .tile)
+                .resizable(capInsets: EdgeInsets(), resizingMode: .tile)
                 .opacity(_colorScheme == .dark ? 0.5 : 0.85)
                 .blendMode(_colorScheme == .dark ? .screen : .multiply)
                 .allowsHitTesting(false)

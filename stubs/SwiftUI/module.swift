@@ -384,7 +384,6 @@ public struct EdgeInsets: Sendable {
     public init(_all: CGFloat) {}
     public init(top: CGFloat = 0, leading: CGFloat = 0, bottom: CGFloat = 0, trailing: CGFloat = 0) {}
     public init() {}
-    public static let zero = EdgeInsets()
 }
 public struct PinnedScrollableViews: OptionSet, Sendable {
     public let rawValue: Int

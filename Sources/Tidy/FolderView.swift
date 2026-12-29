@@ -803,11 +803,15 @@ extension Proposal {
 /// Evidence: Tidy.Board{photos: [CardModel], others: [CardModel],
 /// duplicates: CardModel} (fieldmd — duplicates is a plain CardModel).
 struct Board {
-    let photos: [CardModel] = []
-    let others: [CardModel] = []
-    let duplicates = CardModel(id: "")
+    let photos: [CardModel]
+    let others: [CardModel]
+    let duplicates: CardModel
 
-    init() { }
+    init() {
+        photos = []
+        others = []
+        duplicates = CardModel(id: "")
+    }
 
     /// Evidence (Board.init(state:) 0x10015732c-0x100158410): a
     /// [String: CardModel] is filled in two passes — state.proposals by
