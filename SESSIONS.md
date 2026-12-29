@@ -4700,3 +4700,19 @@ December, 1". The repo's card is still the "sparkles" placeholder.
 /tmp/lib/libncurses.so.6` (the harness already has /tmp/lib on LD_LIBRARY_PATH).
 `ff_fn.py --calls '<name>$'` gives a function's exact call list with debug-map
 bounds; `@0xADDR` dumps with stub names.
+### Session 35 (continued, 11) — CI 52501308162 cancelled by hand; the merged head had three compile breaks
+
+The dispatch on a687b2a (which superseded the doomed 52500905810 on
+754d04e) was cancelled before it left the queue (job 162426398210: no
+"Build package" step ran — the run list still shows it as "failure"). No
+newer dispatch exists; a parallel session stopped it. Upstream 4bedd94 then
+landed on the same tree and broke it three ways, all shown by the DI pass
+(`N=3 scripts/typecheck.sh Tidy`):
+
+| site | error | fix |
+|---|---|---|
+| Updates.swift:62 | `immutable value 'self.rehearsal' may only be initialized once` — 754d04e's `= nil` default + 4bedd94's `rehearsal = nil` in init | the default stays, the assignment goes: in shared's one-time init (0x10031ce30) the nil store into rehearsal (offset 0x18) is `str xzr, [x0, #0x18]` at **0x10031ce50**, before the controller is made; the store 4bedd94 cites, 0x10031ce70, is `str x0, [x19, #0x10]` — the controller. Defaults are stored before the init body runs; this session's first reading (continued 9) made the same misattribution and is corrected there |
+| `__linux_shim.swift` ×2 | `invalid redeclaration of 'CFArray'` / `'CFTimeInterval'` — 68c0daa's typealiases + 4bedd94's (both shim blocks) | one set per block kept (4bedd94's, which also carries `CFIndex = Int`) |
+| dependency module | the same duplicate in the dep block — "DEP BUILD FAIL: TidyCore" | same removal |
+
+Gates from scratch after: Tidy 0 errors / 0 DI, TidyCore 0 errors / 0 DI.

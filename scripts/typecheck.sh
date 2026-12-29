@@ -235,9 +235,6 @@ struct FSEventStreamContext {
     init(version: Int = 0, info: UnsafeMutableRawPointer? = nil, retain: (@convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer?)? = nil, release: (@convention(c) (UnsafeRawPointer?) -> Void)? = nil, copyDescription: ((UnsafeRawPointer?) -> Unmanaged<NSString>?)? = nil) {}
 }
 typealias FSEventStreamCallback = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int, UnsafeMutableRawPointer, UnsafePointer<UInt32>, UnsafePointer<UInt64>?) -> Void
-// corelibs Foundation has no CFArray / CFTimeInterval either (the source's `as CFArray`)
-typealias CFArray = NSArray
-typealias CFTimeInterval = Double
 func FSEventStreamCreate(_ allocator: UnsafeRawPointer?, _ callback: FSEventStreamCallback?, _ context: UnsafeMutablePointer<FSEventStreamContext>?, _ pathsToWatch: CFArray?, _ sinceWhen: FSEventStreamEventId, _ latency: CFTimeInterval, _ flags: FSEventStreamCreateFlags) -> OpaquePointer? { nil }
 func FSEventStreamSetDispatchQueue(_ stream: OpaquePointer, _ queue: DispatchQueue?) {}
 func FSEventStreamStart(_ stream: OpaquePointer) -> Bool { false }
@@ -386,9 +383,6 @@ struct FSEventStreamContext {
     init(version: Int = 0, info: UnsafeMutableRawPointer? = nil, retain: (@convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer?)? = nil, release: (@convention(c) (UnsafeRawPointer?) -> Void)? = nil, copyDescription: ((UnsafeRawPointer?) -> Unmanaged<NSString>?)? = nil) {}
 }
 typealias FSEventStreamCallback = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int, UnsafeMutableRawPointer, UnsafePointer<UInt32>, UnsafePointer<UInt64>?) -> Void
-// corelibs Foundation has no CFArray / CFTimeInterval either (the source's `as CFArray`)
-typealias CFArray = NSArray
-typealias CFTimeInterval = Double
 func FSEventStreamCreate(_ allocator: UnsafeRawPointer?, _ callback: FSEventStreamCallback?, _ context: UnsafeMutablePointer<FSEventStreamContext>?, _ pathsToWatch: CFArray?, _ sinceWhen: FSEventStreamEventId, _ latency: CFTimeInterval, _ flags: FSEventStreamCreateFlags) -> OpaquePointer? { nil }
 func FSEventStreamSetDispatchQueue(_ stream: OpaquePointer, _ queue: DispatchQueue?) {}
 func FSEventStreamStart(_ stream: OpaquePointer) -> Bool { false }

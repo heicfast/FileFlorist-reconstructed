@@ -48,6 +48,16 @@ final class Updates {
     /// (0x10031ce58-0x10031ce70); nothing reassigns it, so it stays nil and
     /// Sparkle's own feed URL is used. A class `let` optional has no implicit
     /// nil on the SDK (CI 52495037892: "'self.rehearsal' not initialized").
+    /// The default is the right spelling, not an assignment in init(): in
+    /// the one-time initialisation of shared (0x10031ce30) the nil store into
+    /// rehearsal (offset 0x18) is `str xzr, [x0, #0x18]` at 0x10031ce50 —
+    /// BEFORE the controller is made (alloc 0x10031ce5c, initWithStartingUpdater:
+    /// 1 at 0x10031ce6c); the store at 0x10031ce70 is the controller
+    /// (`str x0, [x19, #0x10]`, offset 0x10). Defaults are stored before the
+    /// init body runs; a `rehearsal = nil` line would sit after the controller
+    /// store. (Two sessions read 0x10031ce70 as rehearsal; with the default
+    /// already on the declaration it is "immutable value may only be
+    /// initialized once" — the local DI pass, merged tree 4bedd94.)
     private let rehearsal: RehearsalFeed? = nil
 
     /// The one updater the app runs.
