@@ -4330,3 +4330,105 @@ Stubs follow: the AppKit stub's invented globals removed, `NSWorkspace.volumeURL
 and a `NSUserInterfaceItemIdentifier` struct (RawRepresentable, no string-literal
 conformance — that is what the SDK rejects) added, `identifier: NSUserInterfaceItemIdentifier?`.
 Gates: TidyCore 0 errors, Tidy 0 errors.
+
+## Session 38 (continued, 2) — CI unblocked (environment), MainView body chain to the getter's call sequence
+
+**CI red since d6ff342 — cause and fix (4687c17).** `ci_artifacts.py log`
+returned HTTP 401 because urllib forwarded the Authorization header on the 302 to
+the blob store; the log path now fetches with `curl -L` like `get` (curl drops
+the header cross-host) and keeps `/tmp/ci/logs/<job>.log`. The log of 52481939380
+showed the real breaker: `instance method 'environment' requires that
+'KeyPath<Root, Value>' conform to 'Observable'` at MainView.swift:394/564 — the
+macOS SDK has NO one-argument key-path `environment(_:)` (Apple's doc JSON for
+`environment(_:)` = "Places an observable object in the view's environment",
+iOS 17/macOS 14, `<T: Observable>`). The binary writes
+`_EnvironmentKeyWritingModifier<Bool>(keyPath:value:)` with the value byte
+spelled out: **true** for the page chain (0x1001cbb90 `mov w9,#1; strb w9,[x8,#8]`)
+and **false** for WhySheet (0x1001d52a4 `strb wzr,[x8,#8]`; its frame is
+`.frame(width: 510)` = 0x407e000000000000 at 0x1001d5204, before the environment
+modifier, `Alignment.center`). Source: `.environment(\.canvasDrawnBehind, true)` /
+`, false)`. Stub: the invented one-argument key-path overload replaced by the
+SDK's `environment<T: Observable>(_:)`. The parallel session's equivalent fix
+(89fb212) was rebased onto; only the comments differ (their `.some(true)` /
+"with nil" reading is not what the strb says — the generic is `<Bool>`, one
+byte). 52490255176 then failed only on the parallel session's Darwin renames
+(fixed in 6a8dabd/2c3bc6a).
+
+**Overlay closures are called EAGERLY.** The body getter calls `closure #17`
+directly (0x1001ca844) and stores the result into the `_OverlayModifier` field
+(`ldrsw x8,[x0,#0x24]`): SwiftUI's `overlay(alignment:content:)` runs
+`content()` at construction, so an overlay body inlined into the getter leaves
+no closure symbol (the tour overlay: `TourOverlay()` metadata at 0x1001ca8dc
+inside the getter, no closure). Direct calls in a getter therefore do NOT mean
+"no overlay".
+
+**MainView.body — the definitive chain** (every SwiftUI call in body.getter
+0x1001c93d0–0x1001cb384, in order): `NavigationSplitView.init(sidebar: #1,
+detail: #2)` → `searchable(text: Binding(#3 get / #4 set), placement: .sidebar,
+prompt:)` → `.sheet(item:)` ×4 (SplitOffer #5-7, ImportOffer #8-10, ProOffer
+#11-13, Explanation→WhySheet #14-16) → `.overlay { #17 command bar }` (center) →
+`.overlay { tour }` (center, inlined) → `.task { #19 }` (`_TaskModifier2`,
+priority .userInitiated = the default) → `.overlay { #20 welcome }` →
+`.overlay { #21 viewer }` → `.overlay(alignment: .bottom) { #22 busy }` →
+`.dropDestination(for:action:isTargeted:)` (#23, #24) → `.overlay { #25 drop
+hint }` → `.toolbar { #26 chrome }`. The repo had the command bar after the
+busy pill, the tour before the welcome, the drop destination before every
+overlay, and two `.onChange` modifiers that do not exist: the body's direct
+closures are exactly #1–#26 (no `(String, String) -> ()`), the `windowRequest`
+key-path buffer (0x100601798) has no reader outside its own accessors, and
+`MainView.searching` is COMPUTED (getter 0x1001d356c): `_model.searchText`
+(read through the `\.searchText` buffer 0x10060c2a8, the one the searchable
+setter writes) `.trimmingCharacters(in: .whitespacesAndNewlines)` (0x1005f5dd4 /
+0x1005f9e78) `!isEmpty`. `AppModel.searching` is a separate stored flag.
+`searchable`'s setter (closure #4 0x1001cdba4) = `if text != _model.searchText
+{ _model.searchText = text }` (fast-path `cmp/ccmp`, `_stringCompareWithSmolCheck`,
+then `withMutation(\.searchText)`; `AppModel.searchText.setter` 0x10000ce64
+runs `search()` 0x10000c52c when the text is non-empty).
+
+**Drop target (closures #23 0x1001d1440–0x1001d17d0 and #24 0x1001d17d8).**
+`draggingInside: Date?` is a card drag's EXPIRY, not a start time: FolderCard.slot
+closure #1 writes `Date.now.addingTimeInterval(30)` (0x100131d7c–0x100131dbc,
+storeEnumTag whichCase 0), `move(_:toCard:in:)` and the window's drop action
+clear it (whichCase 1). Both window closures compute the same flag first —
+`if let until = _model.draggingInside, until > .now` (getEnumTagSinglePayload
+`cmp w0,#1`, `Date.now` via x8 0x1005f6830, `Date.>` 0x1005f67dc) — then the
+action does `draggingInside = nil`, `kept = urls.filter { $0.isFileURL &&
+!(fromCard && _model.isWaiting($0)) }` (0x1005f635c, 0x100037d30; the waiting
+test only runs when the flag is set), `if !kept.isEmpty { receive(kept) }`,
+`return !kept.isEmpty`; `isTargeted:` does `withAnimation(Studio.snap) {
+dropping = entering && !fromCard }` (inner closure 0x1001d1abc `bic w20,w25,w24`
+= a & ~b → LazyState.wrappedValue.setter on MainView+0x14).
+
+**Command bar (closure #17 0x1001cecdc + TupleView closure #1 0x1001cef48):**
+`ZStack(alignment: .top) { Color.black.opacity(0.12).ignoresSafeArea()
+.onTapGesture { withAnimation(Studio.snap) { _model.commandBarShown = false } };
+CommandBar().padding(.top, 90).transition(.scale(scale: 0.98, anchor: .top)
+.combined(with: .opacity)) }.transition(.opacity)` — 0.12 = 0x3fbe51eb851eb851eb,
+90 = 0x4056… (Edge.Set.top), 0.98 = 0x3fef70a3d70a3d71 + UnitPoint.top; the
+tap closure chain 0x1001cf45c → withAnimation 0x1001cf504 → 0x1001cf53c
+(`strb wzr`). Repo had `Color.clear`, no animation, `.padding(.vertical, 8)`,
+`.transition(.opacity)` on the bar.
+
+**Drop hint constants (closures #25 0x1001d1ba0, #1 0x1001d1d70, 0x1001d26b4,
+0x1001d2958):** transition `.scale(scale: 0.99, anchor: .center)` (0x3FEFAE147AE147AE
+at 0x1001d1cac — the repo had 0.9) `.combined(with: .opacity)`;
+`ZStack { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(
+accent.opacity(0.8), style: StrokeStyle(lineWidth: 2.5)).background(RoundedRectangle(
+cornerRadius: 18, style: .continuous).fill(accent.opacity(0.06))).padding(10);
+HStack(alignment: .center, spacing: 10) { Bloom(size: 22, open: true);
+VStack(alignment: .leading, spacing: 1) { Text("Drop to sort").font(.custom(
+"HiraginoSans-W6", fixedSize: 14 * textScale)).foregroundStyle(ink);
+Text("Files are named and filed where they are. A folder is added to your
+folders.").font(.system(size: 11.5 * textScale, design: .serif)).foregroundStyle(
+muted) } }.padding(.horizontal, 18).frame(height: 60).background(Capsule().fill(
+card)).overlay(Capsule().strokeBorder(cardBorder, style: StrokeStyle(lineWidth:
+1))).shadow(color: Studio.shadow.opacity(2), radius: 20, x: 0, y: 8) }`
+(0x10060bc60 = (20, 0); `Font.Design` whichCase 1 = serif). Repo had `HStack`
+(spacing nil), `.padding(18)`, `shadowInk`.
+
+All in 2a69910. Gates: six modules 0 errors. Open: the inlined tour-overlay
+branch's exact modifiers (built in the getter 0x1001ca868–0x1001cac48), closure
+#18 (no symbol), FolderCard's own `isTargeted` closure #7 (0x1001308c0), and the
+extracted `windowFurniture`/overlay properties — the original keeps every
+closure in `body` (no closure lives in any other MainView getter); the split
+stays because a single chain blew Xcode's type-checker budget (52225345049).
