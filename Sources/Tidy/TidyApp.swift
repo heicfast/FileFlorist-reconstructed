@@ -207,14 +207,31 @@ struct MenuBarPond: View {
         // concrete type SwiftUI.PlainTextFieldStyle (ffmain 15083), whose
         // member spelling is `.plain`.
         .textFieldStyle(.plain)
-        .onSubmit(of: .text) {
-            _model.searchText = __question
-            _model.showWindow(.browse)
-            MenuBarPond.closeMenu()
-        }
+        .onSubmit(of: .text) { find() }
         .padding(8)
         .background(Capsule().fill(.quinary))
         .animation(Studio.gentle, value: __question.isEmpty)
+    }
+
+    /// The question row's submit (private find() 0x1002fc37c, reached from
+    /// the `.onSubmit(of: SubmitTriggers, _: () -> ())` of `search` through the
+    /// forwarder 0x100306904): the question trimmed of white space
+    /// (0x1002fc470); when non-empty (count 0x1002fc4a4): closeMenu (0x1002fc4a8),
+    /// `showWindow(nil)` (0x1002fc4ec — the `whichCase: 1` store of `.none`,
+    /// the same encoding as SmartRename.open's nil), and the trimmed text is
+    /// written back into searchText **when it already equals it** (fast path
+    /// 0x1002fc530-0x1002fc53c, the smol check with expecting .equal 0x1002fc54c,
+    /// the setter 0x1002fc560) — re-submitting the same words re-fires the
+    /// search; then the question is cleared on every path (LazyState
+    /// wrappedValue.setter 0x1002fc61c with the empty small string).
+    private func find() {
+        let text = __question.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !text.isEmpty {
+            MenuBarPond.closeMenu()
+            _model.showWindow(nil)
+            if _model.searchText == text { _model.searchText = text }
+        }
+        __question = ""
     }
 
     /// The auto-sort switch row.

@@ -4845,3 +4845,26 @@ the arbiter:
 Stubs in SDK shape: `NSApplication.windows: [NSWindow]`, `NSWindow.isVisible`,
 `NSWindow.className` (AppKit). Gates from scratch: Tidy 0 errors / 0 DI with
 9 warnings (was 15; none in the touched files), TidyCore 0 errors / 0 DI.
+
+### Session 35 (continued, 14) — MenuBarPond.find(): the question row's submit
+
+The `search` row's `.onSubmit(of: .text)` had an invented body
+(`searchText = __question; showWindow(.browse); closeMenu()`). The binary's
+action is the private `MenuBarPond.(find in _0008AF16…)()` 0x1002fc37c,
+reached from the `.onSubmit(of: SubmitTriggers, _: () -> ())` of
+`MenuBarPond.search` through the forwarder 0x100306904 (implicit closure
+#2 @MainActor @Sendable in the isolation-inferred onChange/onSubmit thunk):
+- `text = __question.trimmingCharacters(in: .whitespacesAndNewlines)`
+  (0x1002fc470; the question is the LazyState `__question`);
+- when non-empty (count 0x1002fc4a4): `closeMenu()` (0x1002fc4a8),
+  `showWindow(nil)` (0x1002fc4ec — the storeEnumTag `whichCase: 1,
+  numEmptyCases: 1` of `.none`, the same encoding as SmartRename.open's
+  nil at 0x1002a6910; not `.browse`), and the trimmed text is written back
+  into `searchText` **only when it already equals it** (fast path equal →
+  setter 0x1002fc530-0x1002fc560; the smol check with expecting .equal) —
+  re-submitting the same words re-fires the search;
+- the question is cleared on every path (wrappedValue.setter 0x1002fc61c, the
+  empty small string).
+Gate: the stub View is not MainActor-isolated, so `@MainActor static func
+closeMenu()` loses its annotation in the Linux copy only (as the render /
+makeImage lines already do); Tidy 0 errors / 0 DI.

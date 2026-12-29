@@ -123,6 +123,11 @@ for f in sorted(os.listdir(src)):
     if '@MainActor func render(into layer: CALayer)' in text or '@MainActor func makeImage()' in text:
         for m in ('@MainActor func render(into layer: CALayer)', '@MainActor func makeImage()'):
             text = text.replace(m, m[len('@MainActor '):])
+    # MenuBarPond.closeMenu() is @MainActor in the source (its callers are the
+    # @MainActor Button action and find(), which the real View conformance
+    # makes @MainActor too); the stub View is not isolated, so for the Linux copy
+    # the annotation is dropped — on macOS the two callers see it as required.
+    text = text.replace('@MainActor static func closeMenu()', 'static func closeMenu()')
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)
