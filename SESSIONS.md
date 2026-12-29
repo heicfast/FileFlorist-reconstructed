@@ -4881,3 +4881,73 @@ now finds only `fmov d, #-imm` immediates, which are exact. Open after this: Bra
 (0x1001c1a80), blow, LayerClock.run, render(size:scale:_:), grow #1, FallView.build, AmbientFall,
 DriftingPetals (LivingBranch.o); the hoisted first `next(2^53)` draw in petal(for:); the TidyCore
 files with no symbols (CommandReader, Part, Past, RecordingOutline, SpokenPiece, Truth, main).
+### Session 35 (continued, 15) — EventCover.icon(from:side:) decoded; two green runs
+
+macOS CI green on two heads — every step of the 29 including the release
+build, bundle, DMG, both apps' licence simulation, screenshot comparison and
+resource audit: **52505776825 on 79123d8** (the parallel dispatch) and
+**52510813498 on cfcbe89** (this side's). Three earlier dispatches were
+cancelled by newer ones or by hand (52501308162, 52507458374, 52506172061)
+— "cancelled" is not "failure": a cancelled job has no build log.
+
+`EventCover.icon(from:side:) -> NSImage?` (the `nil` placeholder replaced;
+function signature specialization <Arg[2] = Dead> 0x1003e0d18-0x1003e1920,
+78 calls in order):
+- `CGImageSourceCreateWithURL(url as CFURL, nil)` (0x1003e0d94; nil → nil),
+  `[kCGImageSourceCreateThumbnailFromImageAlways: true,
+  kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize:
+  Int(side * 1.2)] as CFDictionary` (the dictionaryLiteral 0x1003e0e94, the
+  bridge 0x1003e0f08) → `CGImageSourceCreateThumbnailAtIndex(source, 0, …)`
+  (0x1003e0f24); sRGB (CGColorSpaceCreateWithName 0x1003e0f7c) and
+  `CGBitmapContextCreate(nil, Int(side), Int(side), 8, 0, space,
+  premultipliedLast)` (0x1003e0fa4).
+- the tilt `translateBy(side·0.5, side·0.5)` (one fmul reused for both
+  components 0x1003e1000-0x1003e100c), `rotate(by: -0.06)` (0xBFAEB851EB851EB8),
+  `translateBy(side·-0.5, side·-0.5)` — `fmul d, d8, -0.5`, i.e. side times
+  a negative literal, not a negated product.
+- the card: shadow (−0.02·side, 0.05·side) / 0.13·side / gray(0, 0.3), fill
+  gray(1, 1), `CGPathCreateWithRoundedRect` (0.12, 0.13, 0.76, 0.76 corners
+  0.03) + fillPath(using:) (0x1003e1150), `CGContextSetShadow(ctx, (0, 0),
+  0)` (0x1003e1174 — a 16-byte zero offset, `movi v0.2d, #0`, spelled
+  `.zero` here; `CGSize(width: 0, height: 0)` is indistinguishable).
+- the photo: `CGRectInset(frame, 0.035, 0.035)` (0x1003e11ac), saveGState,
+  rounded-rect path with 0.012 corners + `clip(using:)` (0x1003e1230),
+  `scale = min(inner.width / image.width, inner.height / image.height)`,
+  **`interpolationQuality = .high`** — the binary passes 3 to
+  `CGContextSetInterpolationQuality` (0x1003e12c0) and the SDK's
+  `CF_ENUM(int32_t, CGInterpolationQuality)` is default 0, none 1, low 2,
+  medium 4, **high 3** (read from the 10.11, 10.15, 11.0 and 11.1 SDK
+  headers' CGContext.h — identical; my first spelling `.default` was a
+  guess and is wrong by four raw values). `draw(image, in:)` centred in
+  the inner frame (0x1003e1318, `byTiling: false`), restoreGState.
+- the rosette: `unit = 0.045·side`, anchor (frame.maxX − 0.04·side,
+  frame.minY + 0.04·side) (0x1003e134c-0x1003e1390), shadow (0,
+  −0.006·side) / 0.012·side (0x3F889374BC6A7EFB, the slot kept since
+  0x1003e11dc) / gray(0, 0.25). The five petals are unrolled with the
+  cos/sin folded (cos(π/2) = 0x3C91A62633145C07 etc.); each iteration
+  computes `(unit · cos(angle)) · 0.9` — the ring factor is the exact
+  0.9 (0x3FECCCCCCCCCCCCD: `mov x8, #…CCCC` + `movk #0xcccd` unshifted
+  + `movk #0x3fec, lsl 48`; the earlier "0.9" stands, the association is
+  `unit * cos(angle) * 0.9`, not `unit * 0.9 * cos(angle)`) — then its
+  **own** `CGColorCreateSRGB(0.97, 0.78, 0.86, 1)` → SetFillColor →
+  `FillEllipseInRect(centre − 0.75·unit, 1.5·unit)` (0x1003e14b0,
+  1568, 1618, 16d4, 1774): the colour is created inside the loop, not
+  hoisted (opaque C calls are never hoisted). Then the shadow cleared
+  (0x1003e17b8) and the centre sRGB(0.78, 0.26, 0.42, 1) disc 0.7·unit
+  (0x1003e17ec-0x1003e1840), `CGBitmapContextCreateImage` (nil → nil),
+  `NSImage(cgImage:size: (side, side))`.
+- caveat kept in mind: `mov vN.16b, vM.16b` copies 128-bit pairs, so
+  scalar constants were read from the immediates materialised before each
+  call, never from the pair registers.
+
+Stubs in SDK shape (Linux gate only): ImageIO — `kCGImageSourceThumbnailMaxPixelSize`,
+`kCGImageSourceCreateThumbnailFromImageAlways`, `kCGImageSourceCreateThumbnailWithTransform`,
+`CGImageSourceCreateThumbnailAtIndex(_:_:_:) -> CGImage?`; CoreGraphics —
+`clip(using:)`, `interpolationQuality`, and `CGInterpolationQuality` in the
+SDK's order (`default` 0, none 1, low 2, medium 4, high 3 — the old
+stub's bare `none, low, medium, high` had no `.default` and no raw 3).
+Gates from scratch: TidyCore 0 errors / 0 DI (the Cleanup unsafeBitCast
+warning only), Tidy 0 errors / 0 DI / 9 warnings.
+
+New helper (workspace, not shipped): `scripts/consts_in_dis.py` decodes
+the mov/movk/fmov immediates of an ffdis2 listing to doubles.

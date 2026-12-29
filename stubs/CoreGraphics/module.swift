@@ -109,6 +109,9 @@ public class CGContext {
     public func drawPath(using mode: CGPathDrawingMode) {}
     // macOS 26 CoreGraphics: clip() (current path) and draw(_:in:) (image).
     public func clip() {}
+    // real API: clip to the current path with a fill rule; interpolation quality in the SDK's CF_ENUM order
+    public func clip(using rule: CGPathFillRule) {}
+    public var interpolationQuality: CGInterpolationQuality = .default
     public func draw(_ image: CGImage, in rect: CGRect, byTiling: Bool) {}
     public func clear(_ rect: CGRect) {}
     public func saveGState() {}
@@ -266,7 +269,7 @@ public class CATransaction {
 public typealias CFTimeInterval = Double
 public enum CGLineCap: Int32 { case butt, round, square }
 public enum CGLineJoin: Int32 { case miter, round, bevel }
-public enum CGInterpolationQuality: Int32 { case none, low, medium, high }
+public enum CGInterpolationQuality: Int32 { case `default` = 0, none = 1, low = 2, medium = 4, high = 3 }
 public struct CGBitmapInfo: OptionSet { public let rawValue: UInt32; public init(rawValue: UInt32) { self.rawValue = rawValue }
     public static let alphaInfoMask = CGBitmapInfo(rawValue: 0x1F) }
 

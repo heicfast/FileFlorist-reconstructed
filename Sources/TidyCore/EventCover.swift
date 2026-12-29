@@ -2,6 +2,7 @@ import Foundation
 import AppKit
 import CoreGraphics
 import UniformTypeIdentifiers
+import ImageIO
 
 // TidyCore/EventCover.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
@@ -51,17 +52,103 @@ public enum EventCover {
         _ = removexattr(url.path, "com.apple.metadata:kMDItemFinderComment", 0)
     }
 
-    /// The icon of a photo at a given side, for a folder cover. Evidence:
-    /// function signature specialization <Arg[2] = Dead> of static
-    /// EventCover.icon(from: URL, side: CGFloat) -> NSImage? 0x1003e0d18 (the
-    /// `side` argument is dead there; apply passes 512): CGImageSourceCreateWithURL
-    /// 0x1003e0d94, a thumbnail option dictionary (kCGImageSourceThumbnailMaxPixelSize…,
-    /// 0x1003e0e94) and CGImageSourceCreateThumbnailAtIndex 0x1003e0f24, a
-    /// bitmap context (CGColorSpaceCreateWithName 0x1003e0f7c,
-    /// CGBitmapContextCreate 0x1003e0fa4) and CGPath drawing. Body OPEN — nil
-    /// is a placeholder (so apply returns false until it is decoded).
+    /// The icon of a photo at a given side, for a folder cover: the photo
+    /// framed in a white card that is tilted a little, with a five-petal
+    /// rosette at its lower-right corner. Evidence: function signature
+    /// specialization <Arg[2] = Dead> of static EventCover.icon(from: URL,
+    /// side: CGFloat) -> NSImage? 0x1003e0d18-0x1003e1920.
+    /// - `CGImageSourceCreateWithURL(url as CFURL, nil)` (0x1003e0d94; nil →
+    ///   nil), thumbnail options `[kCGImageSourceCreateThumbnailFromImageAlways:
+    ///   true, kCGImageSourceCreateThumbnailWithTransform: true,
+    ///   kCGImageSourceThumbnailMaxPixelSize: Int(side * 1.2)]` (1.2 at
+    ///   0x1003e0fc8, the Int conversion 0x1003e0e6c; keys 0x100753628/630/638)
+    ///   → `CGImageSourceCreateThumbnailAtIndex(source, 0, options)` 0x1003e0f24.
+    /// - sRGB space (CGColorSpaceCreateWithName 0x1003e0f7c) and
+    ///   `CGBitmapContextCreate(nil, Int(side), Int(side), 8, 0, space,
+    ///   premultipliedLast)` (0x1003e0fa4, bitmapInfo 1).
+    /// - the tilt: translate(side/2, side/2) 0x1003e1010, rotate(-0.06)
+    ///   0x1003e102c, translate(-side/2, -side/2) 0x1003e1040.
+    /// - the card: shadow offset (-0.02, 0.05)·side, blur 0.13·side, gray 0 @
+    ///   0.3 (0x1003e1044-0x1003e109c), fill gray 1 @ 1, `CGPath(roundedRect:
+    ///   CGRect(x: 0.12·side, y: 0.13·side, width: 0.76·side, height: 0.76·side),
+    ///   cornerWidth: 0.03·side, cornerHeight: 0.03·side, transform: nil)`
+    ///   (0x1003e10cc-0x1003e1110), addPath + fillPath(using: .winding)
+    ///   (0x1003e1150), shadow cleared (0x1003e1174).
+    /// - the photo: `inner = frame.insetBy(dx: 0.035·side, dy: 0.035·side)`
+    ///   (0x1003e11ac), saveGState, clip to the inner rounded path with
+    ///   0.012·side corners (0x1003e1200-0x1003e1230), `scale = min(inner.width
+    ///   / image.width, inner.height / image.height)` (0x1003e1250-0x1003e1294),
+    ///   `interpolationQuality = .high` (`CGContextSetInterpolationQuality(ctx, 3)`
+    ///   0x1003e12c0 — kCGInterpolationHigh is raw 3 in the SDK's CF_ENUM:
+    ///   default 0, none 1, low 2, medium 4, high 3), `draw(image, in:
+    ///   CGRect(x: inner.midX - scale·w/2, y: inner.midY - scale·h/2, …))`
+    ///   (0x1003e1318), restoreGState.
+    /// - the rosette: unit = 0.045·side, anchor (frame.maxX - 0.04·side,
+    ///   frame.minY + 0.04·side) (0x1003e134c-0x1003e1390), shadow offset (0,
+    ///   -0.006·side), blur 0.012·side, gray 0 @ 0.25 (0x1003e13c8-0x1003e13f4),
+    ///   five unrolled petals at 90° + 72°·k, centre = anchor + (unit·cos, unit·sin)
+    ///   ·0.9 (the folded cos/sin 0x1003e1420-0x1003e1754; the ring factor is
+    ///   the exact 0.9, 0x3FECCCCCCCCCCCCD at 0x1003e1428), each iteration its
+    ///   own `CGColorCreateSRGB(0.97, 0.78, 0.86, 1)` + SetFillColor + a
+    ///   1.5·unit FillEllipseInRect (0x1003e14b0-0x1003e17a4 — the colour is made
+    ///   inside the loop, not hoisted), then the shadow cleared and a centre
+    ///   sRGB(0.78, 0.26, 0.42, 1) 0.7·unit wide (0x1003e17b8-0x1003e1840).
+    /// - `CGBitmapContextCreateImage` (0x1003e1848; nil → nil) wrapped in
+    ///   `NSImage(cgImage:size: (side, side))` (initWithCGImage:size:
+    ///   0x1003e1870).
     public static func icon(from url: URL, side: CGFloat) -> NSImage? {
-        nil
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: Int(side * 1.2)
+        ]
+        guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let pixels = Int(side)
+        guard let context = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8,
+                                     bytesPerRow: 0, space: space,
+                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.translateBy(x: side * 0.5, y: side * 0.5)
+        context.rotate(by: -0.06)
+        context.translateBy(x: -side * 0.5, y: -side * 0.5)
+        let frame = CGRect(x: side * 0.12, y: side * 0.13, width: side * 0.76, height: side * 0.76)
+        context.setShadow(offset: CGSize(width: -side * 0.02, height: side * 0.05), blur: side * 0.13,
+                          color: CGColor(gray: 0, alpha: 0.3))
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.addPath(CGPath(roundedRect: frame, cornerWidth: side * 0.03, cornerHeight: side * 0.03,
+                               transform: nil))
+        context.fillPath(using: .winding)
+        context.setShadow(offset: .zero, blur: 0, color: nil)
+        let inner = frame.insetBy(dx: side * 0.035, dy: side * 0.035)
+        context.saveGState()
+        context.addPath(CGPath(roundedRect: inner, cornerWidth: side * 0.012, cornerHeight: side * 0.012,
+                               transform: nil))
+        context.clip(using: .winding)
+        let scale = min(inner.width / Double(thumbnail.width), inner.height / Double(thumbnail.height))
+        let width = scale * Double(thumbnail.width), height = scale * Double(thumbnail.height)
+        context.interpolationQuality = .high
+        context.draw(thumbnail, in: CGRect(x: inner.midX - width / 2, y: inner.midY - height / 2,
+                                          width: width, height: height))
+        context.restoreGState()
+        let unit = side * 0.045
+        let anchor = CGPoint(x: frame.maxX - side * 0.04, y: frame.minY + side * 0.04)
+        context.setShadow(offset: CGSize(width: 0, height: -side * 0.006), blur: side * 0.012,
+                          color: CGColor(gray: 0, alpha: 0.25))
+        for petal in 0..<5 {
+            let angle = Double(petal) * 2 * .pi / 5 + .pi / 2
+            let centre = CGPoint(x: anchor.x + unit * cos(angle) * 0.9,
+                                 y: anchor.y + unit * sin(angle) * 0.9)
+            context.setFillColor(CGColor(red: 0.97, green: 0.78, blue: 0.86, alpha: 1))
+            context.fillEllipse(in: CGRect(x: centre.x - unit * 0.75, y: centre.y - unit * 0.75,
+                                          width: unit * 1.5, height: unit * 1.5))
+        }
+        context.setShadow(offset: .zero, blur: 0, color: nil)
+        context.setFillColor(CGColor(red: 0.78, green: 0.26, blue: 0.42, alpha: 1))
+        context.fillEllipse(in: CGRect(x: anchor.x - unit * 0.35, y: anchor.y - unit * 0.35,
+                                      width: unit * 0.7, height: unit * 0.7))
+        guard let image = context.makeImage() else { return nil }
+        return NSImage(cgImage: image, size: NSSize(width: side, height: side))
     }
 
     /// The note for an occasion's files: "3 photos and a video · Fri Dec 25,

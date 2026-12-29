@@ -35,3 +35,8 @@ public let kCGImagePropertyGPSLatitudeRef: CFString = "LatitudeRef"
 public let kCGImagePropertyGPSLongitude: CFString = "Longitude"
 public let kCGImagePropertyGPSLongitudeRef: CFString = "LongitudeRef"
 public func CGImageSourceCreateWithData(_ data: CFData, _ options: CFDictionary?) -> ImageSource? { nil }
+// thumbnail options + the thumbnail call (EventCover.icon)
+public let kCGImageSourceThumbnailMaxPixelSize: CFString = "kCGImageSourceThumbnailMaxPixelSize"
+public let kCGImageSourceCreateThumbnailFromImageAlways: CFString = "kCGImageSourceCreateThumbnailFromImageAlways"
+public let kCGImageSourceCreateThumbnailWithTransform: CFString = "kCGImageSourceCreateThumbnailWithTransform"
+public func CGImageSourceCreateThumbnailAtIndex(_ source: ImageSource, _ index: Int, _ options: CFDictionary?) -> CGImage? { nil }
