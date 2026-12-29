@@ -153,7 +153,7 @@ extension URL {
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
 }
 extension FileManager {
-    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
+    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<NSURL?>?) throws {}
 }
 SHIM
 
@@ -229,7 +229,7 @@ extension URL {
     public func resourceValues(forKeys keys: [String]) -> [String: Any]? { nil }
 }
 extension FileManager {
-    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<URL>?) throws {}
+    public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<NSURL?>?) throws {}
 }
 SHIM
     fi

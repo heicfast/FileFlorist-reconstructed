@@ -605,7 +605,11 @@ extension AppModel {
         for item in items {
             var destination = item.url
             if toTrash {
-                guard (try? FileManager.default.trashItem(at: item.url, resultingItemURL: &destination)) != nil else { continue }
+                // macOS signature: resultingItemURL: AutoreleasingUnsafeMutablePointer<NSURL?>
+                // (CI 52464133249 rejected a URL pointer).
+                var trashed: NSURL?
+                guard (try? FileManager.default.trashItem(at: item.url, resultingItemURL: &trashed)) != nil else { continue }
+                destination = trashed as URL? ?? destination
             } else {
                 let home = folders.first { item.url.path.hasPrefix($0.path + "/") } ?? item.url.deletingLastPathComponent()
                 let folder = home.appendingPathComponent(Cleanup.folderName, isDirectory: true)

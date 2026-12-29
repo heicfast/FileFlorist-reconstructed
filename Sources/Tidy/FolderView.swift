@@ -730,10 +730,30 @@ struct ReviewSheet: View {
     }
 }
 
-struct CardModel: Identifiable {
+struct CardModel: Identifiable {  // Equatable in the binary (witness 0x100119f6c); Proposal/SortedFile lack == here
     let id: String
     var planned: [Proposal] = []
     var sorted: [SortedFile] = []
+
+    /// The card's heading.
+    /// Evidence: CardModel.title.getter 0x100162c28 — id == "Images" → the
+    /// small string "Other photos" (0x100162c48); an id without "/" is looked
+    /// up in AppModel.shared.settings.folderNames (Observation access on
+    /// Tidy.AppModel 0x100162d20, find<String> 0x100162d60) and returned when
+    /// non-empty; an "Events/…" id takes NameBuilder.withoutStamp of its last
+    /// path component (split.last 0x100162e34, withoutStamp 0x100162e80);
+    /// anything else is its last path component, or the id itself.
+    var title: String {
+        if id == "Images" { return "Other photos" }
+        if !id.contains("/"), let name = AppModel.shared.settings.folderNames[id], !name.isEmpty {
+            return name
+        }
+        let leaf = String(id.split(separator: "/").last ?? "")
+        if id.hasPrefix(Proposal.eventsFolder + "/") {
+            return NameBuilder.withoutStamp(leaf)
+        }
+        return leaf.isEmpty ? id : leaf
+    }
 }
 
 /// The cards a folder's state lays out (Board.all 0x100117950).
