@@ -48,6 +48,9 @@ public class NSStatusBar {
     public static let systemStatusBar = NSStatusBar()
     public func statusItem(withLength length: CGFloat) -> NSStatusItem { NSStatusItem() }
 }
+// Not @MainActor in the stub: the Linux harness has no MainActor View.body/
+// NSViewRepresentable to call it from, and Pond.swift's Timer blocks would trip
+// Sendable checks the macOS SDK accepts (CI green).
 open class NSView {
     open var bounds: CGRect { get { fatalError() } }
     open func setFrameSize(_ newSize: CGSize) {}
@@ -90,7 +93,6 @@ public class NSImage {
     public init?(contentsOf url: URL) { nil }
     public init?(cgImage: CGImage, size: CGSize) { nil }
     public init(size: NSSize) {}
-    public convenience init(cgImage: CGImage, size: NSSize) { self.init(size: size) }
     public var size: CGSize { get { fatalError() } set { fatalError() } }
     public func cgImage(forProposedRect: UnsafeMutablePointer<CGRect>?, context: UnsafeMutableRawPointer?, hints: [NSImageRep.Hint: Any]?) -> CGImage? { nil }
     public func lockFocus() {}
@@ -246,7 +248,8 @@ extension NSAppearance {
         public static var vibrantDark: NSAppearance.Name { NSAppearance.Name("vibrantDark") }
     }
 }
-public struct NSSize { public var width: CGFloat, height: CGFloat; public init(width: CGFloat, height: CGFloat) { self.width = width; self.height = height } }
+/// Real AppKit: NSSize is CGSize (Foundation's Linux overlay already exports the alias).
+public typealias NSSize = CGSize
 public struct NSRect { public var origin: CGPoint, size: NSSize; public init(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) { origin = CGPoint(x: x, y: y); size = NSSize(width: width, height: height) } }
 public class NSBezierPath {
     public init() {}
@@ -325,7 +328,8 @@ public enum ActivationPolicyAlias {
 
 /// SwiftUI's AppKit hosting view (the Island panel's content host).
 public class NSHostingView<Content>: NSView {
-    public required init(rootView: Content) { super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 0)) }
+    // real SDK: the init is @preconcurrency — Island.preparePanel() (nonisolated) calls it and CI is green
+    @preconcurrency public required init(rootView: Content) { super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 0)) }
     public required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 }
 

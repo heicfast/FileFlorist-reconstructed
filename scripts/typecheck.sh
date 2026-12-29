@@ -9,6 +9,11 @@
 #   run[.speech.confidence] -> run[SpeechConfidenceAttribute.self]
 #   NSDataDetector       ->  FFDataDetector        (+ .date -> .ffDate)
 # plus a __linux_shim.swift companion file.
+# Known Linux-only residuals (both compile on macOS — CI 52449840487 built
+# Washi.swift): Washi.swift BranchView.build() → render(into:) is MainActor
+# only because the stub NSView is not @MainActor (making it so cascades into
+# Pond.swift Timer blocks the macOS SDK accepts); Washi.swift:321 mixes CGFloat
+# with Double arithmetic (CGFloat is a distinct struct on Linux, Double on macOS).
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
 export LD_LIBRARY_PATH=${FF_LIBS:-/tmp/lib:/tmp/tc/usr/lib/swift/linux}
@@ -62,7 +67,7 @@ for f in sorted(os.listdir(src)):
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)
-    if ('NSApplication' in text or 'NSImage(' in text or 'NSColor' in text or 'NSWorkspace' in text or 'NSFont' in text or 'NSGraphicsContext' in text) and 'import AppKit' not in text:
+    if re.search(r'\bNS[A-Z]\w*', text) and 'import AppKit' not in text:
         text = 'import AppKit\n' + text
     text = text.replace('String(localized: ', 'String(')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
@@ -182,7 +187,7 @@ for f in sorted(os.listdir(src)):
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)
-    if ('NSApplication' in text or 'NSImage(' in text or 'NSColor' in text or 'NSWorkspace' in text or 'NSFont' in text or 'NSGraphicsContext' in text) and 'import AppKit' not in text:
+    if re.search(r'\bNS[A-Z]\w*', text) and 'import AppKit' not in text:
         text = 'import AppKit\n' + text
     text = text.replace('String(localized: ', 'String(')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all

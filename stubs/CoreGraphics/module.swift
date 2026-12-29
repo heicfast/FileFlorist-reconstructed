@@ -37,10 +37,51 @@ public struct CGAffineTransform: Sendable {
     public func translatedBy(x: CGFloat, y: CGFloat) -> CGAffineTransform { self }
     public func scaledBy(x: CGFloat, y: CGFloat) -> CGAffineTransform { self }
     public func rotated(by angle: CGFloat) -> CGAffineTransform { self }
+    // real API: the three convenience constructors
+    public init(rotationAngle angle: CGFloat) { self.init(a: cos(angle), b: sin(angle), c: -sin(angle), d: cos(angle), tx: 0, ty: 0) }
+    public init(translationX tx: CGFloat, y ty: CGFloat) { self.init(a: 1, b: 0, c: 0, d: 1, tx: tx, ty: ty) }
+    public init(scaleX sx: CGFloat, y sy: CGFloat) { self.init(a: sx, b: 0, c: 0, d: sy, tx: 0, ty: 0) }
     public func concatenating(_ t: CGAffineTransform) -> CGAffineTransform { self }
 }
 public class CGContext {
     public init() {}
+    // real API: CGContextInit (failable)
+    public init?(data: UnsafeMutableRawPointer?, width: Int, height: Int, bitsPerComponent: Int,
+                bytesPerRow: Int, space: CGColorSpace?, bitmapInfo: UInt32) {}
+    public init?(data: UnsafeMutableRawPointer?, width: Int, height: Int, bitsPerComponent: Int,
+                bytesPerRow: Int, space: CGColorSpace?, bitmapInfo: CGBitmapInfo) {}
+    public func setBlendMode(_ mode: CGBlendMode) {}
+    public func setFillColorSpace(_ space: CGColorSpace) {}
+    public func setStrokeColorSpace(_ space: CGColorSpace) {}
+    public func addEllipse(in rect: CGRect) {}
+    public func strokeEllipse(in rect: CGRect) {}
+    public func addRect(_ rect: CGRect) {}
+    public func fillRect(_ rect: CGRect) {}
+    public func strokeRect(_ rect: CGRect) {}
+    public func clip(to rect: CGRect) {}
+    public func clip(to paths: [CGPath]) {}
+    public func move(to p: CGPoint) {}
+    public func addLine(to p: CGPoint) {}
+    public func addCurve(to p: CGPoint, control1: CGPoint, control2: CGPoint) {}
+    public func addQuadCurve(to p: CGPoint, control: CGPoint) {}
+    public func closePath() {}
+    public func translateBy(x: CGFloat, y: CGFloat) {}
+    public func scaleBy(x: CGFloat, y: CGFloat) {}
+    public func rotate(by angle: CGFloat) {}
+    public func concatenate(_ t: CGAffineTransform) {}
+    public func draw(_ image: CGImage, in rect: CGRect) {}
+    public func setAlpha(_ a: CGFloat) {}
+    public func setLineCap(_ cap: CGLineCap) {}
+    public func setLineJoin(_ join: CGLineJoin) {}
+    public func setMiterLimit(_ limit: CGFloat) {}
+    public func setShadow(offset: CGSize, blur: CGFloat, color: CGColor?) {}
+    public func beginPath() {}
+    public func setCharacterSpacing(_ spacing: CGFloat) {}
+    public func setAllowsAntialiasing(_ v: Bool) {}
+    public func setShouldAntialias(_ v: Bool) {}
+    public func setInterpolationQuality(_ q: CGInterpolationQuality) {}
+    public func setUsesFontSmoothing(_ v: Bool) {}
+    public func flush() {}
     public var data: UnsafeMutableRawPointer? { nil }
     public var width: Int { 0 }
     public var height: Int { 0 }
@@ -58,12 +99,6 @@ public class CGContext {
     public func setFillColor(gray: CGFloat, alpha: CGFloat) {}
     public func setFillColor(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
     public func fill(_ rect: CGRect) {}
-    public func makeImage() -> CGImage? { nil }
-    public func saveGState() {}
-    public func restoreGState() {}
-    public func translateBy(x: CGFloat, y: CGFloat) {}
-    public func scaleBy(x: CGFloat, y: CGFloat) {}
-    public func rotate(by angle: CGFloat) {}
     public func setStrokeColor(_ color: CGColor) {}
     public func setLineWidth(_ width: CGFloat) {}
     public func addPath(_ path: CGPath) {}
@@ -71,13 +106,14 @@ public class CGContext {
     public func fillPath(using rule: CGPathFillRule) {}
     public func strokePath() {}
     public func fillEllipse(in rect: CGRect) {}
-    public func strokeEllipse(in rect: CGRect) {}
     public func drawPath(using mode: CGPathDrawingMode) {}
     // macOS 26 CoreGraphics: clip() (current path) and draw(_:in:) (image).
     public func clip() {}
-    public func draw(_ image: CGImage, in rect: CGRect) {}
     public func draw(_ image: CGImage, in rect: CGRect, byTiling: Bool) {}
     public func clear(_ rect: CGRect) {}
+    public func saveGState() {}
+    public func restoreGState() {}
+    public func makeImage() -> CGImage? { nil }
 }
 public class CGColor {
     public func copy(alpha: CGFloat) -> CGColor { CGColor(red: 0, green: 0, blue: 0, alpha: alpha) }
@@ -88,7 +124,18 @@ public class CGColor {
     public static let white = CGColor(gray: 1, alpha: 1)
     public static let clear = CGColor(gray: 0, alpha: 0)
 }
-public class CGColorSpace {}
+public class CGColorSpace {
+    public init() {}
+    // real API: +colorSpaceWithName: → init?(name:), and the name constants
+    public init?(name: CFString) {}
+    public static let sRGB: CFString = "kCGColorSpaceSRGB"
+    public static let displayP3: CFString = "kCGColorSpaceDisplayP3"
+    public static let extendedLinearSRGB: CFString = "kCGColorSpaceExtendedLinearSRGB"
+    public static let genericRGBLinear: CFString = "kCGColorSpaceGenericRGBLinear"
+}
+public enum CGBlendMode: Int32 { case normal, multiply, screen, overlay, darken, lighten, colorDodge, colorBurn,
+    softLight, difference, exclusion, hue, saturation, color, luminosity, clear, copy, sourceIn, sourceOut,
+    sourceAtop, destinationOver, destinationIn, destinationOut, destinationAtop, xor, plusDarker, plusLighter }
 public func CGColorSpaceCreateDeviceGray() -> CGColorSpace { CGColorSpace() }
 public func CGColorSpaceCreateDeviceRGB() -> CGColorSpace { CGColorSpace() }
 public enum CGImageAlphaInfo: UInt32 {
@@ -169,6 +216,15 @@ public class CALayer {
     public var name: String? { get { nil } set { } }
     public func insertSublayer(_ l: CALayer, below sibling: CALayer?) {}
     public func insertSublayer(_ l: CALayer, above sibling: CALayer?) {}
+    public var sublayers: [CALayer]? { get { nil } set { } }
+    public var superlayer: CALayer? { nil }
+    public var anchorPoint: CGPoint { get { CGPoint(x: 0.5, y: 0.5) } set { } }
+    public var isOpaque: Bool { get { false } set { } }
+    public func setAffineTransform(_ t: CGAffineTransform) {}
+    public func affineTransform() -> CGAffineTransform { .identity }
+    public func setNeedsLayout() {}
+    public func layoutSublayers() {}
+    public func render(in ctx: CGContext) {}
     public class func layer() -> CALayer { CALayer() }
 }
 /// The real contentsGravity constants (kCAGravity…); the spellings the
@@ -207,6 +263,11 @@ public class CATransaction {
     public class func setCompletionHandler(_ handler: @escaping () -> Void) {}
 }
 public typealias CFTimeInterval = Double
+public enum CGLineCap: Int32 { case butt, round, square }
+public enum CGLineJoin: Int32 { case miter, round, bevel }
+public enum CGInterpolationQuality: Int32 { case none, low, medium, high }
+public struct CGBitmapInfo: OptionSet { public let rawValue: UInt32; public init(rawValue: UInt32) { self.rawValue = rawValue }
+    public static let alphaInfoMask = CGBitmapInfo(rawValue: 0x1F) }
 
 // CoreFoundation notification surface (harness)
 public struct CFNotificationName { public let rawValue: CFString; public init(_ rawValue: CFString) { self.rawValue = rawValue } }

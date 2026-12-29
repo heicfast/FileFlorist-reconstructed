@@ -29,9 +29,15 @@ def token():
     url = subprocess.run(["git", "-C", REPO, "config", "--get", "remote.origin.url"],
                         capture_output=True, text=True).stdout.strip()
     m = re.match(r"https://([^@]+)@github\.com/([^/]+/[^/]+?)(\.git)?/?$", url)
-    if not m:
-        sys.exit("no token in remote url")
-    return m.group(1).split(":")[-1], m.group(2)  # heicfast:ghp_… → the part after the colon
+    if m:
+        return m.group(1).split(":")[-1], m.group(2)  # heicfast:ghp_… → the part after the colon
+    # the token lives outside the repo: FF_TOKEN env or /tmp/ff-token (mode 600)
+    tok = os.environ.get("FF_TOKEN")
+    if not tok and os.path.exists("/tmp/ff-token"):
+        tok = open("/tmp/ff-token").read().strip()
+    if not tok:
+        sys.exit("no token (remote url, FF_TOKEN, /tmp/ff-token)")
+    return tok, "heicfast/FileFlorist-reconstructed"
 
 
 def api(path, tok):

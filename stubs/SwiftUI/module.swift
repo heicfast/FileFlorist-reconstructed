@@ -392,6 +392,8 @@ public struct ProposedViewSize: Sendable {
     public var width: CGFloat?, height: CGFloat?
     public init(width: CGFloat?, height: CGFloat?) { self.width = width; self.height = height }
     public static let unspecified = ProposedViewSize(width: nil, height: nil)
+    public static let zero = ProposedViewSize(width: 0, height: 0)
+    public static let infinity = ProposedViewSize(width: .infinity, height: .infinity)
 }
 
 // MARK: - LocalizedStringKey
@@ -613,6 +615,8 @@ public struct ForegroundStyle: ShapeStyle { public init(_ style: any ShapeStyle)
 public struct LinearGradient: ShapeStyle {
     public init(colors: [Color], startPoint: UnitPoint, endPoint: UnitPoint) {}
     public init(gradient: Gradient, startPoint: UnitPoint, endPoint: UnitPoint) {}
+    public init(stops: [Gradient.Stop] = [], startPoint: UnitPoint = .zero, endPoint: UnitPoint = .zero) {}
+    public init(_ gradient: Gradient, startPoint: UnitPoint, endPoint: UnitPoint) {}
 }
 public struct AngularGradient: ShapeStyle {
     public init(colors: [Color], center: UnitPoint) {}
@@ -634,6 +638,8 @@ public struct Gradient: Sendable {
 }
 public struct UnitPoint: Sendable, Hashable {
     public var x: CGFloat, y: CGFloat
+    public static let zero = UnitPoint(x: 0, y: 0)
+    public static let center = UnitPoint(x: 0.5, y: 0.5)
     public init(x: CGFloat, y: CGFloat) { self.x = x; self.y = y }
     public static let top = UnitPoint(x: 0.5, y: 0)
     public static let bottom = UnitPoint(x: 0.5, y: 1)
@@ -643,7 +649,6 @@ public struct UnitPoint: Sendable, Hashable {
     public static let topTrailing = UnitPoint(x: 1, y: 0)
     public static let bottomLeading = UnitPoint(x: 0, y: 1)
     public static let bottomTrailing = UnitPoint(x: 1, y: 1)
-    public static let center = UnitPoint(x: 0.5, y: 0.5)
     public init() { x = 0.5; y = 0.5 }
 }
 public protocol Shape: View {
@@ -852,6 +857,13 @@ public struct Angle: Sendable, Hashable {
     public var degrees: Double { radians * 180 / .pi }
     public static func degrees(_ d: Double) -> Angle { Angle(degrees: d) }
     public static func radians(_ r: Double) -> Angle { Angle(radians: r) }
+    // real API: Angle is SignedNumeric — the arithmetic operators
+    public static prefix func - (a: Angle) -> Angle { Angle(radians: -a.radians) }
+    public static func + (l: Angle, r: Angle) -> Angle { Angle(radians: l.radians + r.radians) }
+    public static func - (l: Angle, r: Angle) -> Angle { Angle(radians: l.radians - r.radians) }
+    public static func * (a: Angle, m: Double) -> Angle { Angle(radians: a.radians * m) }
+    public static func * (m: Double, a: Angle) -> Angle { Angle(radians: a.radians * m) }
+    public static func / (a: Angle, m: Double) -> Angle { Angle(radians: a.radians / m) }
 }
 public struct CGAffineTransformAlias {}
 public struct WithAnimationResult {}
@@ -887,10 +899,6 @@ public struct Picker<Label: View, SelectionValue: Hashable, Content: View>: View
 }
 public struct PickerStyleLabel {}
 public func segmentedPickerStyle() -> Int { 0 }
-// Real SwiftUI: Text + Text -> Text (concatenation).
-public extension Text {
-    static func + (lhs: Text, rhs: Text) -> Text { lhs }
-}
 public struct TextField<Label: View>: View {
     // No default for onEditingChanged: real SwiftUI keeps the two overloads
     // distinguishable (the plain "TextField(_, text:)" form compiles there).
@@ -955,7 +963,7 @@ extension Double: Animatable {
 
 public protocol ViewModifier {
     associatedtype Body: View
-    func body(content: _ViewModifier_Content<Self>) -> Self.Body
+    @ViewBuilder func body(content: _ViewModifier_Content<Self>) -> Self.Body
 }
 public struct _ViewModifier_Content<M>: View {
     public init() {}
@@ -1172,6 +1180,10 @@ extension View {
     public func clipped(antialiased: Bool = false) -> some View { self }
     public func border<S: ShapeStyle>(_ style: S, width: CGFloat = 1) -> some View { self }
     public func mask<Mask: View>(alignment: Alignment = .center, @ViewBuilder _ mask: () -> Mask) -> some View { self }
+    // the older (deprecated but present) value form
+    public func mask<Mask: View>(_ mask: Mask) -> some View { self }
+    @available(*, deprecated)
+    public func mask<Mask: View>(_ mask: Mask, alignment: Alignment = .center) -> some View { self }
     public func shadow(color: Color = .black, radius: CGFloat, x: CGFloat = 0, y: CGFloat = 0) -> some View { self }
     public func blur(radius: CGFloat, opaque: Bool = false) -> some View { self }
     public func opacity(_ opacity: Double) -> some View { self }
@@ -1249,6 +1261,8 @@ extension View {
     public func alert(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, actions: () -> EmptyView) -> some View { self }
     public func confirmationDialog<A: View>(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, @ViewBuilder actions: () -> A) -> some View { self }
     public func confirmationDialog<A: View, M: View>(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M) -> some View { self }
+    public func confirmationDialog<S: StringProtocol, A: View>(_ title: S, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, @ViewBuilder actions: () -> A) -> some View { self }
+    public func confirmationDialog<S: StringProtocol, A: View, M: View>(_ title: S, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M) -> some View { self }
     public func fileImporter(isPresented: Binding<Bool>, allowedContentTypes: [UTTypeAlias], allowsMultipleSelection: Bool = false, onCompletion: (Result<[URL], ErrorAlias>) -> Void) -> some View { self }
     public func interactiveDismissDisabled(_ disabled: Bool = true) -> some View { self }
     public func presentationDetents(_ detents: Set<PresentationDetent>) -> some View { self }
@@ -1863,3 +1877,15 @@ extension InsetTableStyle {
 }
 
 public enum TextCase: Sendable { case uppercase, lowercase }
+
+// real API (macOS 13+): the offscreen renderer.
+@MainActor public struct ImageRenderer<Content> {
+    public init(content: Content) { self.content = content }
+    public var content: Content
+    // real SDK accepts `let r = ImageRenderer(…); r.scale = 2` (CI 52449840487 compiled Washi.swift) — nonmutating setters
+    public var scale: CGFloat { get { 1 } nonmutating set { } }
+    public var proposedSize: ProposedViewSize { get { .zero } nonmutating set { } }
+    public var isOpaque: Bool { get { false } nonmutating set { } }
+    public var cgImage: CGImage? { nil }
+    public func render<R>(of type: R.Type = CGImage.self, _ renderer: (CGImage) -> R) -> R? { nil }
+}
