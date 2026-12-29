@@ -3543,3 +3543,15 @@ binary and the stills of green run 52452897708 (d43d487), independently of the n
   the raw suggested, the append, and a rolling cap: when the count before the
   append exceeded 199, `removeFirst(count − 199)` (subs 0xc7 at 0x1004a5088)
   — the old one-line stub compared full names and had no cap.
+- **Open targets, scoped this session**: `TidySettings.keeping(_:)` 0x100500488
+  (2108 B) is a JSON round-trip — JSONEncoder().encode (0x10050056c; a
+  default `TidySettings()` literal with Bool bytes 0x0101… is built at
+  0x1005004d4 first), JSONObjectWithData (0x1005005d4) → `[String: Any]`,
+  a `[:]` copy (dictionaryLiteral at 0x1005006b4) filled under
+  `keeping.contains(key)` from a second encode of self (0x100500704; the
+  Set lookups 0x100500800-0x1005008a0, _NativeDictionary.setValue 0x1005008dc),
+  then dataWithJSONObject (0x100500958) → JSONDecoder → TidySettings; the
+  exact key flow (defaults vs self) still to be read line by line.
+  `MoveJournal.unsaved(knownTo:)` 0x10051115c is 4184 B, not a one-liner.
+  `AppModel.(occasions in _8EE52FBD…)(among:)` (calls Occasion.folderName
+  three times, resume parts (3)/(5)/(7)) has no counterpart in our AppModel.
