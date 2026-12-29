@@ -63,3 +63,31 @@
 - Repo state: e4cc3cd on main, all work pushed. Next session: watch the CI run on e4cc3cd
   (Tidy UI views compile on the real macOS SDK — the final large surface), then release-build
   + symbol-diff parity vs the original's 83,105 symbols.
+
+## Session 35 delta (Z.ai, this side)
+- **macOS CI green on three heads this stretch**: 52516777378 (68ecf7c —
+  EventCover.icon decode), 52519690623 (c9235a7 — Capture.video + bare regex
+  literals + `-enable-bare-slash-regex`), plus the parallel 52505776825
+  (79123d8) and 52510813498 (cfcbe89): every one of the 29 steps (build,
+  release, bundle, DMG, both licence-simulated app drives, screenshot compare,
+  resource audit). 52522776858 (568b66a — sum(in:) + closeMenu) queued at the
+  time of writing.
+- Decoded to the instruction this stretch: `EventCover.icon(from:side:)`
+  (0x1003e0d18; `.high` = kCGInterpolationHigh raw 3), `Capture.video`
+  (0x1003e7b1c, resumes 1-13), `KnownDocuments.sum(in:)` (0x1004a1db8),
+  `MenuBarPond.closeMenu` (0x1003069e0 — `MainActor.assumeIsolated` per
+  window, line 441), `MenuBarPond.find()` (0x1002fc37c), the
+  `AppModel.coverOccasions` chain, `EventCover.note(for:)`/`apply`/`remove`.
+- **Regex literals**: all ten regex strings in the original are bare `/…/`
+  literals; Swift 5 mode needs `-enable-bare-slash-regex`, so TidyCore now
+  passes it and the three `#/…/#` spellings were corrected — a strings-table
+  difference removed.
+- **Field mutability**: 1231/1233 (see the table row; `scripts/var_parity.py`).
+- Gates: Linux TidyCore 0 errors / 0 DI, Tidy 0 errors / 0 DI / 9 warnings
+  (down from 15); macOS warnings inventory green.
+- **Newly found residual gaps** (not yet closed): `Sources/Tidy/HistoryView.swift`
+  carries 34 string literals that are not in the original bundle (labels
+  invented around a correct structural frame — SESSIONS 35 (19));
+  `AppModel.(read in _8EE52FBD…)` is a partial decode of a 10 KB function
+  plus ~20 KB of closure resumes (SESSIONS 35 (18)); PondView.rebuildTiles
+  structure; the remaining `_model` files.
