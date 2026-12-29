@@ -4248,3 +4248,33 @@ was accepted by the stub for a whole commit before CI refused it.
   15-minute mark (no log blob) while newer dispatches were queued — not
   build failures. The macOS runner is a contended single lane; two sessions
   dispatching alternate cancellations.
+
+## Session 35 (continued, 6) — CI 52487649520 (b25da38): the FSEvents callback; runs 52484938499 cancelled
+
+**Cancellation chain.** Three parallel dispatches within seven minutes (cfdaf4b,
+89fb212, b25da38) cancelled each other and my run on a8c416f — the concurrency
+group drops every pending run when a newer dispatch arrives. a8c416f is inside
+b25da38, so that run carried the fixes of (5); it went red on one new thing.
+
+**The FSEvents callback (parallel cfdaf4b).** CI 52487649520:
+`FolderWatcher.swift:28:25: initializer for conditional binding must have
+Optional type, not 'UnsafeMutableRawPointer'` and `28:36: … not
+'UnsafePointer<FSEventStreamEventFlags>'`. Columns decide: 25 is the `paths`
+binding, 36 is `flags` — the SDK imports `eventPaths` as a plain
+`UnsafeMutableRawPointer` (C `void *eventPaths[]`) and `flags` as a const
+pointer, while `info` IS `UnsafeMutableRawPointer?`. The parallel fix 0ab8468
+(`guard let info else { return }`, then `paths.assumingMemoryBound(to:
+UnsafeRawPointer?.self)` on the raw pointer) is the right one; I had first
+read the columns as info/flags and written the wrong guard — reverted to theirs.
+
+**Harness coverage for the macOS-only FSEvents API** (both shim blocks): the
+SDK's `FSEventStreamCallback` shape above, `FSEventStreamContext` (retain/release/
+copyDescription, the latter a plain closure type on Linux — no
+`@convention(c)` with an Unmanaged return), `FSEventStreamEventId = UInt64`,
+`FSEventStreamCreateFlags = UInt32`, `kFSEventStreamEventIdSinceNow`,
+`FSEventStreamCreate(… ) -> OpaquePointer?` (FSEventStreamRef),
+SetDispatchQueue/Start/Stop/Invalidate/Release; `CFAllocator` is spelled
+`UnsafeRawPointer?` locally (corelibs has no CFAllocator). `assumingMemoryBound(to:)`
+exists only with ObjC interop, so the harness copy rewrites it to an `ffCast(to:)`
+shim on all four pointer flavours (Fuzz.swift uses the raw forms too). Both
+gates: **TidyCore 0 errors, Tidy 0 errors.**

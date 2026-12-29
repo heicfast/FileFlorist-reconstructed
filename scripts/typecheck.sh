@@ -62,6 +62,7 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+    text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
 
     # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a
     # computed property locally (typed and type-inferred forms both).
@@ -221,6 +222,29 @@ extension DispatchSource {
     }
     static func makeMemoryPressureSource(eventMask: MemoryPressureEvent, queue: DispatchQueue? = nil) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
 }
+// CoreServices FSEvents (macOS-only C API; FolderWatcher.watch(_:changes:) and
+// stop()). Types as the SDK declares them: FSEventStreamRef = OpaquePointer.
+typealias FSEventStreamEventId = UInt64
+typealias FSEventStreamCreateFlags = UInt32
+let kFSEventStreamEventIdSinceNow: FSEventStreamEventId = 0xFFFF_FFFF_FFFF_FFFF
+struct FSEventStreamContext {
+    var version: CFIndex = 0
+    var info: UnsafeMutableRawPointer? = nil
+    var retain: (@convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer?)? = nil
+    var release: (@convention(c) (UnsafeRawPointer?) -> Void)? = nil
+    var copyDescription: ((UnsafeRawPointer?) -> Unmanaged<NSString>?)? = nil
+    init(version: CFIndex = 0, info: UnsafeMutableRawPointer? = nil, retain: (@convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer?)? = nil, release: (@convention(c) (UnsafeRawPointer?) -> Void)? = nil, copyDescription: ((UnsafeRawPointer?) -> Unmanaged<NSString>?)? = nil) {}
+}
+typealias FSEventStreamCallback = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int, UnsafeMutableRawPointer, UnsafePointer<UInt32>, UnsafePointer<UInt64>?) -> Void
+func FSEventStreamCreate(_ allocator: UnsafeRawPointer?, _ callback: FSEventStreamCallback?, _ context: UnsafeMutablePointer<FSEventStreamContext>?, _ pathsToWatch: CFArray?, _ sinceWhen: FSEventStreamEventId, _ latency: CFTimeInterval, _ flags: FSEventStreamCreateFlags) -> OpaquePointer? { nil }
+func FSEventStreamSetDispatchQueue(_ stream: OpaquePointer, _ queue: DispatchQueue?) {}
+func FSEventStreamStart(_ stream: OpaquePointer) -> Bool { false }
+func FSEventStreamStop(_ stream: OpaquePointer) {}
+func FSEventStreamInvalidate(_ stream: OpaquePointer) {}
+func FSEventStreamRelease(_ stream: OpaquePointer) {}
+extension UnsafeMutablePointer { func ffCast<T>(to: T.Type) -> UnsafeMutablePointer<T> { UnsafeMutablePointer<T>(OpaquePointer(self)) } }  // assumingMemoryBound(to:) is ObjC-interop only
+extension UnsafeMutableRawPointer { func ffCast<T>(to: T.Type) -> UnsafeMutablePointer<T> { UnsafeMutablePointer<T>(OpaquePointer(self)) } }  // same, for the raw-pointer form
+extension UnsafeRawPointer { func ffCast<T>(to: T.Type) -> UnsafePointer<T> { UnsafePointer<T>(OpaquePointer(self)) } }  // …and the immutable raw form
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
@@ -279,6 +303,7 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'([  ]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+    text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
     # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
@@ -344,6 +369,29 @@ extension DispatchSource {
     }
     static func makeMemoryPressureSource(eventMask: MemoryPressureEvent, queue: DispatchQueue? = nil) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
 }
+// CoreServices FSEvents (macOS-only C API; FolderWatcher.watch(_:changes:) and
+// stop()). Types as the SDK declares them: FSEventStreamRef = OpaquePointer.
+typealias FSEventStreamEventId = UInt64
+typealias FSEventStreamCreateFlags = UInt32
+let kFSEventStreamEventIdSinceNow: FSEventStreamEventId = 0xFFFF_FFFF_FFFF_FFFF
+struct FSEventStreamContext {
+    var version: CFIndex = 0
+    var info: UnsafeMutableRawPointer? = nil
+    var retain: (@convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer?)? = nil
+    var release: (@convention(c) (UnsafeRawPointer?) -> Void)? = nil
+    var copyDescription: ((UnsafeRawPointer?) -> Unmanaged<NSString>?)? = nil
+    init(version: CFIndex = 0, info: UnsafeMutableRawPointer? = nil, retain: (@convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer?)? = nil, release: (@convention(c) (UnsafeRawPointer?) -> Void)? = nil, copyDescription: ((UnsafeRawPointer?) -> Unmanaged<NSString>?)? = nil) {}
+}
+typealias FSEventStreamCallback = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int, UnsafeMutableRawPointer, UnsafePointer<UInt32>, UnsafePointer<UInt64>?) -> Void
+func FSEventStreamCreate(_ allocator: UnsafeRawPointer?, _ callback: FSEventStreamCallback?, _ context: UnsafeMutablePointer<FSEventStreamContext>?, _ pathsToWatch: CFArray?, _ sinceWhen: FSEventStreamEventId, _ latency: CFTimeInterval, _ flags: FSEventStreamCreateFlags) -> OpaquePointer? { nil }
+func FSEventStreamSetDispatchQueue(_ stream: OpaquePointer, _ queue: DispatchQueue?) {}
+func FSEventStreamStart(_ stream: OpaquePointer) -> Bool { false }
+func FSEventStreamStop(_ stream: OpaquePointer) {}
+func FSEventStreamInvalidate(_ stream: OpaquePointer) {}
+func FSEventStreamRelease(_ stream: OpaquePointer) {}
+extension UnsafeMutablePointer { func ffCast<T>(to: T.Type) -> UnsafeMutablePointer<T> { UnsafeMutablePointer<T>(OpaquePointer(self)) } }  // assumingMemoryBound(to:) is ObjC-interop only
+extension UnsafeMutableRawPointer { func ffCast<T>(to: T.Type) -> UnsafeMutablePointer<T> { UnsafeMutablePointer<T>(OpaquePointer(self)) } }  // same, for the raw-pointer form
+extension UnsafeRawPointer { func ffCast<T>(to: T.Type) -> UnsafePointer<T> { UnsafePointer<T>(OpaquePointer(self)) } }  // …and the immutable raw form
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
