@@ -38,7 +38,6 @@ public final class ReadingGuard: @unchecked Sendable {
     /// the old log is removed and a new one created.
     public init(log: URL, remembered: Set<String>) {
         self.log = log
-        self.lock = NSLock()
         self.open = [:]
         self.handle = nil
         self.suspects = remembered

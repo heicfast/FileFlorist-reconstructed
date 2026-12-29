@@ -25,7 +25,6 @@ public final class MoveJournal: @unchecked Sendable {
 
     public init(url: URL) {
         self.url = url
-        self.lock = NSLock()
     }
 
     /// One journal line: either a move that was made, or an id that was undone.
