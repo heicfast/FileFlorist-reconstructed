@@ -3013,3 +3013,62 @@ page (Sparkle's alert; the parallel session is fixing the harness), so the sideb
 stills of this build are not yet comparable; next real-SDK risks to watch in the CI run
 on this commit: `Text(count < 1000 ? "\(count)" : "99+")` overload choice, `TourMark`
 as ViewModifier, `.task(priority:)`.
+
+## Session 34 (Z.ai, continued) — the genuine stage-08 main window: board width, toolbar grouping, seigaiha, the branch
+
+Ground truth: run 52442175948 (18629b6) is the first run whose original stayed 1.0.0 past the welcome
+(SUEnableAutomaticChecks=false), so `stages/original-08-main-window.png` … `original-23-tour-ended.png`
+are the real 1.0.0 main window. Everything below was decoded from the binary against those stills
+(rebuilt still = the same run's `rebuilt-08-main-window.png`, taken before these fixes).
+
+- **Stage 08 is the FolderView, not the Today page** (Downloads selected in the sidebar). The notice
+  that ends at x≈966 is `FolderView.notices`; the title is FolderView's MixedTitle; the sidebar's
+  "Naming by rules" row carries the same sentence as its `.help` tooltip (0x1001ddb08).
+- **Board width missed a −80** (0x1001150d0 `mov x8,#0xC054000000000000` + `fadd d0,d8,d0`):
+  `min(proxy.size.width, 1440) − 80` = 701 at the 781px detail → NARROW layout (< 736), the Stillness
+  koi centred at 284+350 = 634 (the still's koi x=633). Our 781 took the wide layout and the fixed-width
+  HStack pushed the whole column 80px past the ScrollView — the rebuilt's notice ran to the window edge
+  with its ✂ clipped. Wide constants corrected too: 736 (0x4087…), pond = min(max(w·0.296875, 304), 400)
+  (0x3FD3…, 0x4073…, 0x4079…), side = (w − pond − 56)/2 (0xC04C… = −56). [f26924a]
+- **Read Again toolbar item**: the original's ↻ sits in the gear's leading glass pill (x≈307, pill
+  254–323) and nothing is at the trailing edge; declared in the page's own `.toolbar {}` it merges
+  AFTER MainView's flexible spacer and macOS 26 parks it at x≈997. Now emitted from `MainView.chrome`
+  right after the gear (`FolderView.readAgainItem`), `.primaryAction` because that is what the driven
+  runs proved leading for the gear. [f26924a]
+- **Seigaiha**: the old tile drew three fans per 104×52 tile with the middle one last → the circle
+  grid the rebuilt still shows. The real loop is nested — `stride(from: 4, through: -2, by: -1)`
+  (current 4 at [x20+0x28], end −2, step −1 from __const 0x100617140) × inner −1…2 (x20 at
+  0x100344528/0x100344604-60c) — rect origin (idx even ? idx·26 : 52) + inner·104 − 52, idx·26 − 52,
+  so rows run from the tile's TOP down to −104 and each lower fan's clear disc overlaps the row above:
+  the genuine staggered wave (50px scale period, 26px rows). Verified by rendering the loop offline
+  next to the still's texture. [3143a22]
+- **Branch mount**: the ZStack tuple (FolderView closure #1) types child 2 as `ignoresSafeArea(…)`
+  OUTERMOST, child 3 `DriftingPetals().ignoresSafeArea`, child 4 the bare board reader — ours had the
+  modifier inside the reader plus a duplicate DriftingPetals. Frame = min(w·7/16, 540) × 130/540
+  (0x3FDC…, 0x4081…, 0x406040…, fdiv 540 at 0x100114694-808; the 4/9 · 560 note was a mis-conversion).
+  With the reader ignoring the macOS 26 floating-sidebar safe area it spans the window: 1024·7/16 = 448
+  → the limb's tip lands at x≈585 exactly as the still shows (ours spanned ≈347px, tip x≈700). [82858f8]
+- **Branch drawing**: `smooth` is a Catmull-Rom spline (10 samples per segment, control points
+  p[i>1?i−1:0], p[i], p[i+1], p[min(n−1,i+2)], last point appended); `stroke(through:from:to:)` is a
+  CLOSED tapered ribbon (left edge forward, right edge reversed, closeSubpath) with
+  width = from + (to−from)·t^0.78125, half-width × (1 + (1−t)·0.1171875·sin 23t), offsets
+  ±(h·dy/len, −h·dx/len), len ≥ 1/1024. drawLimb passes the metas UNSCALED (from = meta[+0x28] =
+  10.0 at the root, to = meta[+0x30] = 1.2 at the tip — the root is the FIRST point (590,−10), i.e.
+  the right-hand end) and fills with Color(.sRGB, red 0.164, green 0.148, blue 0.117).opacity(0.84)
+  (light mode). Drawing happens in the 540×130 canvas space. Our stroked-segment calibration is gone.
+  Offline render of the loop matches the still's limb (thick right root → thin left tip, same twigs).
+  [8b8bd56]
+- **TourCard fonts** (0x10030c090 content closure, stubs resolved): title HiraMinProN-W6 22 for stop 0
+  OR 10 (`cmp #10; ccmp #0; fcsel 22/18`), body `system(13 × textScale)` (no weight), finish text
+  `13 × textScale .medium`, intelligence text `12.5 × textScale .medium`, task line `12.5 × textScale
+  .semibold` (0x10030e49c, Font.Weight.semibold). Pill: 13/14.5 × textScale, padding 16/22, frame
+  32/40 — confirmed at 0x1002d8d50-e44. The card copy really does say "ten messy files" (binary
+  literal + the still at 2×). [e56d993]
+- **axtool** never built on CI (hidden by `tail -3`): kAXSecureTextFieldRole / kAXSearchFieldRole /
+  kAXLinkRole are gone from the macOS 26 SDK — fixed in 8953687.
+- Open: the still's notice ends at 966 while the padded column predicts 984 (≈18px, cause unknown —
+  re-measure on the next green run now that the overflow is gone); the branch's white top highlight
+  and the bud stalks (drawLimb's quad curves, tan 0.59/0.5/0.39 @0.75, lineWidth 0.9) are not yet
+  drawn; drawLimb's dark-mode ink and the orange second ribbon (season-gated) undecoded; CI runs are
+  being superseded by the parallel session's dispatches (52448868936 cancelled) — the fixes above
+  still await a green run's stills.
