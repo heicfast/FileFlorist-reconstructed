@@ -4115,3 +4115,66 @@ name)`, `occasion = name`, `groups[original] = "Events/" + name` → `states[url
 state`. Local gate: Tidy 0 errors. Still open in this family: `coverOccasions(_:)`
 0x1000325a4 (+ `uncoverOccasions` specialisation 0x100092db0) and the pipeline
 bodies themselves (`read`, `sort(_:in:)`, `sortNow(files:)`, `undo`).
+
+### Session 38 (continued) — InsightsView board decoded to the constants (d7e2cf1)
+
+- **overview(wide:)** (closure 0x1001905b0, constants 0x10019067c–0x100190884):
+  `ScrollView { VStack(alignment: .leading, spacing: 30) { header; states }
+  .padding(.horizontal, wide ? 40 : 28) [fcsel 40 / 28 on the `wide` bit]
+  .padding(.top, 26).padding(.bottom, 45).frame(maxWidth: .infinity, maxHeight:
+  .infinity, alignment: .leading) }.frame(maxWidth: .infinity, maxHeight: .infinity,
+  alignment: .center)` — matches g28 stage 19's eyebrow at x272 / y109 (page edge
+  232 + 40; page top 83 + 26). Header: DashHeader(eyebrow: "Insights" (small
+  string 0x100190b90), before: "What your files " 0x1006c84d0, accent: "say",
+  line: "Chosen from what's in your folders, read on this Mac. A card appears once
+  there's enough to say something." 0x1006c84f0).
+- **States** (closure #1 0x100190914, `CC<CC<loading, dashCard>, board>`):
+  loading = `__loading` (LazyState read 0x100190bf4 → else at 0x100190c70):
+  HStack(alignment: .top, spacing: 20) (0x100191490) { PlaceholderCard(saying:
+  "Looking through your files…" 0x1006c8560, figure: true, lines: 3 — w8 = 1 / 3 at
+  0x10019157c/584); HStack { ForEach(0..<(wide ? 4 : 2)) { _ in PlaceholderBar…
+  .dashCard(padding: 12) } } } (closure #2 0x100191384, #1 0x100191630).
+  Empty = `__insights.isEmpty` (second LazyState read 0x100190c14 → 0x100191004):
+  HStack(alignment: .top, spacing: 18) { ornament (closure #3 0x100191b80: an opaque
+  `padding(...)` result — a helper body ending .frame(width: 72, height: 34) at
+  0x100191d20-30 around a 64.0 constant 0x100191c68; the ornament's identity is
+  open) ; VStack(alignment: .leading, spacing: 6) { Text("Nothing to say yet"
+  0x1006c8580).font(.custom("HiraMinProN-W3", fixedSize: 20 × scale)); Text("Insights
+  appear once your folders hold a few bills, receipts, tickets, notes, papers or
+  photos. As File Florist reads them, cards show up here." 0x1006c85a0).fixedSize(…) }
+  .padding(.top, 2) }.padding(.all, 28).frame(maxWidth: .infinity, maxHeight: .infinity,
+  alignment: .topLeading).dashCard(padding: 16). Board (closure #4 0x100192398):
+  `__insights.first` → `lead(first, wide)` (call 0x1001926b0), then
+  `count > 3` (cmp x20, #3 at 0x100192738; b.hi → LazyVGrid path 0x100192820,
+  else HStack(alignment: .center, spacing: 14) at 0x100192740) over the rest keyed
+  by \.kind.
+- **Paused card** is an OVERLAY on the page body (closure #7 0x10018f55c →
+  `(<studioCard>.0)?`, gate: AppModel.access 0x10018f634 + a PracticeFiles.folder
+  comparison 0x10018f6d0 — the inlined `needsPro` logic): VStack(alignment: .center)
+  { Bloom(size: 45 — 0x4046…); Text("Insights are paused after the free week"
+  0x1006c83c0, 39 chars).font(.custom("HiraMinProN-W3", fixedSize: 21 × scale));
+  Text("What your files say, chosen from what's in your folders: bills due,
+  spending, trips, tax papers, subjects, memories and more." 0x1006c83f0, 125
+  chars).font(.system(size: 13 × scale)); VStack { Button("Keep File Florist"
+  0x1006c8470) { _model.needsPro(.spending) } (w0 = 3 at 0x1001903ac = the
+  Feature tag; Feature order autoSort, askFiles, sumUp, spending, reminders,
+  commands) }.buttonStyle(…) }.frame(maxWidth: 350 — 0x4076…).padding(.top, 4)
+  }.padding(…).studioCard(radius: 16, highlighted: false).
+- **Insights engine strings** for the card re-decode live at 0x1006d2480+:
+  "IDs & expiry dates", "Tutorials & how-tos", "Meetings & talks", "Screen
+  recordings", "Older than three months", "screenshots this month", "Sport &
+  wellness", "Spaces & interiors", "Selfies & people", "What you photograph",
+  "Most photographed: ", "photos in the past year" — the inputs for making the
+  practice files yield the TRIPS + SPENDING cards the original shows (its
+  SPENDING: "$95.99 across 3 payments in the past year; most to Amazon Web
+  Services", TRIPS: "Next: document, today.", "Most: December, 1").
+- **Open**: the `lead`/`card` bodies (0x100192b6c and the card getter), the
+  TourOverlay watchers (closure #9 0x100316028: `tour == .undo && old ≥ 1 &&
+  new == 0 → finish(.undo, after: 0.9)`; closure #13 0x100317794: `tour == .autoSort
+  && new < old && done != .autoSort → finish(.autoSort, after: 3.0)`; closure #12
+  0x100316cb8 = `.task(id: _model.tour)` sleeping on ContinuousClock then
+  `PracticeFiles.arrival(in:)` for the auto-sort demo; closure #7 0x100315d54 is
+  `.onChange(of: _model.openGroup (String?, 0x8e0))`), the AnimationModifier<Bool>
+  between the welcome and viewer overlays, StudioCanvas's `drawnBehind` use,
+  WhySheet's real shape, and the next CI run's screenshots (chrome toolbar now
+  outermost; per-page titles).
