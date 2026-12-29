@@ -4048,3 +4048,14 @@ resume in the binary's loop bodies is MainActor-checked), `uniquingKeysWith:`
 vs `uniqueKeysWithValues:` for `moments`, and the sibling functions
 `gatherOccasions(in:)` 0x100028dd8, `coverOccasions(_:)` 0x1000325a4 and
 `uncoverOccasions` — still absent from the source.
+
+**Call graph (b/bl scan of the whole __text):** `gatherOccasions(in:)` is
+ tail-called from `AppModel.read(_:listed:onlyNew:arriving:)` at three resume
+points (0x100023d20, 0x10002519c, 0x100025a88; the source's `read` is the
+ sync stub); `occasions(among:)` from `gatherOccasions`' resume TY0_
+(0x100029138) and from `sortNow(files:)` resumes TY0_/TY5_/TY7_ (0x10005a15c,
+0x10005b138, 0x10005bdf0; the source's `sortNow(files:)` is the `files.count`
+stub); `coverOccasions(_:)` from `sort(_:in:)` resume TY2_ (0x10002ee74),
+`undo(_:then:)` closure U3_ (0x100050804 → `uncoverOccasions` specialisation)
+and `sortNow` resumes (0x10005a2cc, 0x10005b2b4, 0x10005c3e4). Those four
+pipeline functions are where the remaining occasion hooks belong.
