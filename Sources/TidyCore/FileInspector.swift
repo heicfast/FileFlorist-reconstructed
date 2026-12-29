@@ -1,4 +1,5 @@
 import Foundation
+import UniformTypeIdentifiers
 
 // TidyCore/FileInspector.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
@@ -19,8 +20,8 @@ public struct DetailsCard: Codable, Equatable, Sendable {
 public struct Listing: Codable, Equatable, Sendable {
     public let files: [Foundation.URL]
     public let unfinished: Bool
-    public let removed: [Foundation.URL]?
-    public let total: Int
+    public var removed: [Foundation.URL]?
+    public var total: Int
     public init(files: [Foundation.URL], unfinished: Bool, removed: [Foundation.URL]?, total: Int) {
         self.files = files
         self.unfinished = unfinished
@@ -29,30 +30,59 @@ public struct Listing: Codable, Equatable, Sendable {
     }
 }
 
-enum DetailReader {
-    static func read(_ facts: FileFacts) async -> [String] { [] }
-}
 
 public enum FileInspector {
     /// The facts a file says about itself: name, dates, size, type.
-    /// Evidence: facts(for:) 0x100409398 reads NSURLResourceKey sets
-    /// (creation-date, added-time, filesize, type-identifier) via
-    /// cachedResourceValues, per the resource-key Set literal at 0x10040d670.
+    /// Evidence: facts(for:) 0x1004086c8 — the resource-key Set literal is
+    /// [.fileSizeKey, .creationDateKey, .contentModificationDateKey,
+    /// .contentTypeKey] (GOT 0x100752c30/c28/c18/c20, four objc_retains),
+    /// baseName = (lastPathComponent as NSString).stringByDeletingPathExtension
+    /// (0x100408984), the type goes through sniffed(_:declared:) with
+    /// values?.contentType (0x100408a04-0x100408a28), and a missing size or
+    /// date falls back to 0 / Date.now (0x100408ba0, 0x100408cd8).
     public static func facts(for url: URL) -> FileFacts {
-        let name = url.lastPathComponent
         let values = try? url.resourceValues(forKeys: [
-            .fileSizeKey, .creationDateKey, .contentModificationDateKey,
-            .typeIdentifierKey,
+            .fileSizeKey, .creationDateKey, .contentModificationDateKey, .contentTypeKey,
         ])
-        return FileFacts(url: url, name: name,
-                         baseName: url.deletingPathExtension().lastPathComponent,
+        let name = url.lastPathComponent
+        return FileFacts(url: url,
+                         name: name,
+                         baseName: (name as NSString).stringByDeletingPathExtension,
                          fileExtension: url.pathExtension,
-                         type: values?.typeIdentifier ?? "",
+                         type: sniffed(url, declared: values?.contentType),
                          size: values?.fileSize ?? 0,
-                         created: values?.creationDate ?? Date(timeIntervalSince1970: 0),
-                         modified: values?.contentModificationDate ?? Date(timeIntervalSince1970: 0),
+                         created: values?.creationDate ?? Date.now,
+                         modified: values?.contentModificationDate ?? Date.now,
                          origins: origins(of: url),
                          isScreenshot: isScreenshot(url))
+    }
+
+    /// What a file really is when its declaration may be wrong. Evidence:
+    /// sniffed(_:declared:) 0x100409a74 — only PDF- or image-conforming types
+    /// are checked (conforms(to: .pdf) / .image at 0x100409b34/0x100409b60);
+    /// dataless files (SF_DATALESS, byte bit 30 of st_flags at 0x100409c2c) and
+    /// files under 8 bytes are trusted as declared; the first 8 bytes are read
+    /// through FileHandle(forReadingAtPath:) + read(upToCount: 8) with
+    /// `try? handle.close()` deferred (0x100409e0c = closeAndReturnError:).
+    /// "%PDF" (Array("%PDF".utf8), 0x100409cd8) on a non-PDF declaration makes
+    /// it a PDF; a PDF declaration that opens like [0xFF, 0xD8, 0xFF] or
+    /// [0x89, 0x50, 0x4E, 0x47] becomes .jpeg / .png (0x1007348e8 / 0x100734910).
+    static func sniffed(_ url: URL, declared: UTType?) -> UTType? {
+        guard let declared, declared.conforms(to: .pdf) || declared.conforms(to: .image)
+        else { return declared }
+        var info = stat()
+        guard stat(url.path, &info) == 0, info.st_flags & SF_DATALESS == 0, info.st_size >= 8,
+              let handle = FileHandle(forReadingAtPath: url.path) else { return declared }
+        defer { try? handle.close() }
+        let bytes = [UInt8]((try? handle.read(upToCount: 8)) ?? Data())
+        guard bytes.count >= 4 else { return declared }
+        if bytes.starts(with: Array("%PDF".utf8)) {
+            return declared.conforms(to: .pdf) ? declared : .pdf
+        }
+        guard declared.conforms(to: .pdf) else { return declared }
+        if bytes.starts(with: [0xFF, 0xD8, 0xFF]) { return .jpeg }
+        if bytes.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return .png }
+        return declared
     }
 
     /// The files a folder holds, newest first, with a running total and an
@@ -103,26 +133,36 @@ public enum FileInspector {
     }
 
     /// When a file arrived in its folder — the added-time xattr macOS keeps
-    /// on downloads, falling back to creation. Evidence: dateAdded(of:)
-    /// 0x10040947c consults resourceValues for the added-time/creation keys
-    /// (URL.created tuple witness at 0x10040dcb0).
+    /// on downloads. Evidence: dateAdded(_:) 0x10040947c — a one-element
+    /// resource-key Set (GOT 0x100752c08 = NSURLAddedToDirectoryDateKey,
+    /// one objc_retain) read with try?, then values?.addedToDirectoryDate
+    /// (0x100409594).
     public static func dateAdded(_ url: URL) -> Date? {
-        // macOS: addedTimeKey (when the file arrived in the folder); the
-        // Linux stub lacks the key, so fall back to creation there.
-        let values = try? url.resourceValues(forKeys: [.creationDateKey])
-        return values?.creationDate
+        let values = try? url.resourceValues(forKeys: [.addedToDirectoryDateKey])
+        return values?.addedToDirectoryDate
     }
 
-    /// Whether a file is a screenshot (the kMDItemIsScreenCapture xattr or
-    /// the Screen Shot name pattern — isScreenshot 0x1004098b8).
+    /// Whether a folder still has a download or copy-in under way. Evidence:
+    /// hasUnfinishedFiles(in:now:) 0x100409a0c — (try? listing(of:newest: nil,
+    /// now:))?.unfinished ?? false (the error path stores false at 0x100409a40).
+    public static func hasUnfinishedFiles(in url: URL, now: Date = Date()) -> Bool {
+        (try? listing(of: url, newest: nil, now: now))?.unfinished ?? false
+    }
+
+    /// Whether a file is a screenshot — the kMDItemIsScreenCapture xattr macOS
+    /// writes on screen captures (its mere presence: the Data is consumed
+    /// unread at 0x10040c34c), else a name that starts like one. Evidence:
+    /// isScreenshot 0x1004098b8 / specialization 0x10040c2e0 — the 41-byte key
+    /// "com.apple.metadata:kMDItemIsScreenCapture" (0x1006ca2a0), then
+    /// lastPathComponent.lowercased() against the three-element literal
+    /// ["screen shot", "screenshot", "clean shot"] (arrayDestroy count 3 at
+    /// 0x10040c45c).
     public static func isScreenshot(_ url: URL) -> Bool {
-        if let data = extendedAttribute("com.apple.metadata:kMDItemIsScreenCapture", of: url),
-           let flag = try? PropertyListSerialization.propertyList(from: data, format: nil) as? Bool,
-           flag {
+        if extendedAttribute("com.apple.metadata:kMDItemIsScreenCapture", of: url) != nil {
             return true
         }
-        let name = url.lastPathComponent
-        return name.hasPrefix("Screen Shot") || name.hasPrefix("Screenshot")
+        let name = url.lastPathComponent.lowercased()
+        return ["screen shot", "screenshot", "clean shot"].contains { name.hasPrefix($0) }
     }
 
     /// The files worth reading in a folder. Evidence (candidates
@@ -134,33 +174,46 @@ public enum FileInspector {
     }
 
     /// The sites a file came from — the where-froms macOS writes when
-    /// something downloads it. Evidence: FileInspector.origins(of:) 0x100409e08
-    /// reads the 36-char literal "com.apple.metadata:kMDItemWhereFroms"
-    /// (immortal String at __cstring 0x1006ca0f0: adrp 0x1006ca000 + 0xf0,
-    /// count 0x24, 0xD large-string discriminator) through the same
-    /// extendedAttribute(_:of:) probe-then-read dance, then decodes the
-    /// bytes with PropertyListSerialization.propertyListWithData:options:
-    /// format:error: (_objc_msgSend at 0x10040bde8) into [String].
+    /// something downloads it, as bare host names. Evidence: origins(of:)
+    /// 0x100409e08 → specialization 0x10040bce0: the 36-byte key
+    /// "com.apple.metadata:kMDItemWhereFroms" (immortal String at 0x1006ca0f0)
+    /// read through the extendedAttribute(_:of:) probe-then-read, decoded with
+    /// PropertyListSerialization.propertyListWithData(_:options:format:error:)
+    /// (x3 = nil options, x4 = nil format, 0x10040bde0) as [String]; items
+    /// starting "message:" are dropped (0x10040becc), each other one becomes
+    /// URL(string:)?.host(percentEncoded: false) with a leading "www." cut off
+    /// (dropFirst(4), 0x10040bf98), else String(item.prefix(15)) (the
+    /// String.index(_:offsetBy: 15, limitedBy: endIndex) path at 0x10040bfc8).
     public static func origins(of url: URL) -> [String] {
         guard let data = extendedAttribute("com.apple.metadata:kMDItemWhereFroms", of: url),
-              let list = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String]
+              let list = try? PropertyListSerialization.propertyListWithData(data, options: [], format: nil) as? [String]
         else { return [] }
-        return list
+        return list.compactMap { item in
+            guard !item.hasPrefix("message:") else { return nil }
+            if let host = URL(string: item)?.host(percentEncoded: false) {
+                return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+            }
+            return String(item.prefix(15))
+        }
     }
 
-    /// One extended attribute of a file, as raw bytes.
+    /// One extended attribute of a file, as raw bytes. Evidence: closure #1
+    /// 0x100409ed4 — url.withUnsafeFileSystemRepresentation { path in … } with
+    /// a nil path returning nil (cbz at 0x100409f0c); getxattr(path, name, nil,
+    /// 0, 0, 0) must report at least 1 byte (cmp #1 / b.lt at 0x100409f54),
+    /// Data(count:) is filled by a second getxattr and only a positive read
+    /// returns it (cmp #0 / b.gt at 0x10040a038).
     static func extendedAttribute(_ name: String, of url: URL) -> Data? {
-        url.path.withCString { path in
-            name.withCString { key in
-                let size = getxattr(path, key, nil, 0, 0, 0)
-                guard size > 0 else { return nil }
-                var data = Data(count: size)
-                let read = data.withUnsafeMutableBytes { buffer -> Int in
-                    getxattr(path, key, buffer.baseAddress, size, 0, 0)
-                }
-                guard read == size else { return nil }
-                return data
+        url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return nil }
+            let size = getxattr(path, name, nil, 0, 0, 0)
+            guard size > 0 else { return nil }
+            var data = Data(count: size)
+            let read = data.withUnsafeMutableBytes { buffer in
+                getxattr(path, name, buffer.baseAddress, size, 0, 0)
             }
+            guard read > 0 else { return nil }
+            return data
         }
     }
 

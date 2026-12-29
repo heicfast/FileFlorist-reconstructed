@@ -67,7 +67,7 @@ public struct SearchHit: Equatable, Hashable, Identifiable, Sendable {
 
 /// Ranking by meaning: word vectors, field weights, and the classic word matches.
 public final class MeaningSearch: @unchecked Sendable {
-    var embedding: NLEmbedding?
+    let embedding: NLEmbedding?
     var vectors: [String: [Double]]
     var prepared: [URL: Prepared]
     let lock = NSLock()

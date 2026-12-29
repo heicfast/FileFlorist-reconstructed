@@ -29,7 +29,7 @@ struct SearchView: View {
 
 struct FileMenu: Equatable {
     let url: URL
-    let among: String
+    var among: String
     init(url: URL, among: String) {
         self.url = url
         self.among = among

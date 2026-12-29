@@ -37,7 +37,7 @@ struct MiniFigure: Equatable {
 /// View beside Text in the dash trees (so Equatable AND View).
 struct Monogram: Equatable {
     let name: String
-    let size: CGFloat
+    var size: CGFloat
     init(name: String, size: CGFloat) {
         self.name = name
         self.size = size
@@ -68,7 +68,7 @@ struct RankBar: View {
 }
 
 struct RowRule: View {
-    let inset: CGFloat
+    var inset: CGFloat
     init(inset: CGFloat) {
         self.inset = inset
     }
@@ -82,7 +82,7 @@ struct RowRule: View {
 /// 'Tidy.CardTitle' has trailing: A, and the dash tree uses CardTitle<EmptyView>).
 struct CardTitle<Trailing: View>: View {
     let title: String
-    let note: String?
+    var note: String?
     var trailing: Trailing
     init(title: String, note: String? = nil,
          @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
@@ -132,12 +132,12 @@ struct HeroFigure: View {
     struct Change: Equatable {
         let text: String
         let direction: Int
-        let upIsGood: Bool?
+        var upIsGood: Bool?
     }
 
     let label: String
     let value: String
-    let change: Change?
+    var change: Change?
 
     var body: some View {
         CapsLabel(text: label, color: Studio.muted)
@@ -200,9 +200,9 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
 
     let columns: [Column]
     let unit: Calendar.Component
-    let emphasised: Date?
+    var emphasised: Date?
     let describe: (Double) -> String
-    let height: CGFloat
+    var height: CGFloat
     var level: (value: Double, label: String)?
     var axisFormat: Date.FormatStyle
     // fieldmd says LazyState<String?> — @LazyState is not an attribute on the
@@ -379,8 +379,8 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
 }
 
 struct PlaceholderBar: View {
-    let width: String
-    let height: String
+    var width: String
+    var height: String
     init(width: String, height: String) {
         self.width = width
         self.height = height
@@ -391,9 +391,9 @@ struct PlaceholderBar: View {
 }
 
 struct PlaceholderCard: View {
-    let saying: String
-    let figure: Bool
-    let lines: Int
+    var saying: String
+    var figure: Bool
+    var lines: Int
     init(saying: String, figure: Bool, lines: Int) {
         self.saying = saying
         self.figure = figure
@@ -405,7 +405,7 @@ struct PlaceholderCard: View {
 }
 
 struct RowButtonStyle: View {
-    let lit: Bool
+    var lit: Bool
     init(lit: Bool) {
         self.lit = lit
     }

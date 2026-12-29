@@ -11,8 +11,8 @@ public struct FileCommand: Codable, Equatable, Sendable {
 
 /// A rule File Florist offers you, with why it thought of it.
 public struct RuleSuggestion: Identifiable, Equatable {
-    public let rule: Rule
-    public let because: String
+    public var rule: Rule
+    public var because: String
 
     public var id: String { rule.id.uuidString }
 

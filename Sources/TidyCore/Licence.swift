@@ -30,10 +30,10 @@ public enum LicenceProblem: String, Codable, CaseIterable, Sendable {
 }
 
 public struct Licence: Codable, Equatable, Sendable {
-    public let name: String
-    public let email: String
-    public let edition: Edition
-    public let issued: Date
+    public var name: String
+    public var email: String
+    public var edition: Edition
+    public var issued: Date
     public init(name: String, email: String, edition: Edition, issued: Date) {
         self.name = name
         self.email = email

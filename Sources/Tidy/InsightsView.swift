@@ -246,7 +246,7 @@ struct InsightsView: View {
 /// height: CGFloat; private describe(Double) -> String formats the axis.
 struct InsightChart: View {
     let insight: Insight
-    let height: CGFloat
+    var height: CGFloat
 
     /// How a value is said on the axis. Evidence: describe(Double) -> String.
     private func describe(_ value: Double) -> String {

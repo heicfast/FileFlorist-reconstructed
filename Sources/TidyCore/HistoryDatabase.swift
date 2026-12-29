@@ -10,10 +10,10 @@ import SQLite3
 
 /// One change File Florist made: where a file was, where it went, and what it was.
 public struct HistoryEntry: Codable, Hashable, Identifiable, Sendable {
-    public var id: UUID
-    public var batch: UUID
-    public var date: Date
-    public var from: URL
+    public let id: UUID
+    public let batch: UUID
+    public let date: Date
+    public let from: URL
     public var to: URL
     public var undone: Bool
     public var tag: String?
@@ -81,7 +81,7 @@ public struct HistoryStore: Sendable {
 /// Every change File Florist made, kept in SQLite so History and Undo survive restarts.
 public final class HistoryDatabase: @unchecked Sendable {
 
-    let database: OpaquePointer?
+    var database: OpaquePointer?
     let queue = DispatchQueue(label: "com.fileflorist.app.history")
 
     /// SQLITE_TRANSIENT as a real C destructor, so bound blobs are copied by SQLite.

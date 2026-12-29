@@ -10,8 +10,8 @@ import Vision
 
 // SimilarPhotos: fields from field metadata
 public struct SimilarPhotos: Codable, Equatable, Sendable {
-    public var best: URL
-    public var others: [URL]
+    public let best: URL
+    public let others: [URL]
 
     public init(best: URL, others: [URL]) {
         self.best = best

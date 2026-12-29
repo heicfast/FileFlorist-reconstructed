@@ -112,33 +112,44 @@ public enum NameBuilder {
         return wanted
     }
 
-    /// One before-and-after pair, for the settings to show.
+    /// One before-and-after pair, for the settings to show. Evidence:
+    /// example(settings:) 0x100515d68 — gated on settings.renameFiles (the
+    /// first stored property, `ldrb w8,[x20]; tbz` at 0x100515e90) returning the
+    /// pair unchanged; the facts come from the literals "/tmp/receipt_8823.pdf"
+    /// (URL.init(fileURLWithPath:)), "receipt_8823.pdf", "receipt_8823", "pdf",
+    /// a nil UTType, size 1, two Date.now calls for created/modified, the empty
+    /// array and a zeroed Bool; the description is "Uber receipt" with
+    /// try? Date("2026-10-14", strategy: .iso8601) (Date.init(_:strategy:) at
+    /// 0x100515ff4, the once-initialised ISO8601FormatStyle), nil amount,
+    /// category tag 1 = .receipt, "", undated false, settled false, theme nil
+    /// (byte 11 = Theme's case count); fileName(for:facts:settings:) ?? before.
     public static func example(settings: TidySettings) -> (before: String, after: String) {
-        let when = Date(timeIntervalSince1970: 1_772_928_000)
+        let before = "receipt_8823.pdf"
+        guard settings.renameFiles else { return (before, before) }
         let facts = FileFacts(
-            url: URL(fileURLWithPath: "/Example/IMG_4832.jpg"),
-            name: "IMG_4832.jpg",
-            baseName: "IMG_4832",
-            fileExtension: "jpg",
-            type: "public.jpeg",
-            size: 2_400_000,
-            created: when,
-            modified: when,
+            url: URL(fileURLWithPath: "/tmp/receipt_8823.pdf"),
+            name: "receipt_8823.pdf",
+            baseName: "receipt_8823",
+            fileExtension: "pdf",
+            type: nil,
+            size: 1,
+            created: Date.now,
+            modified: Date.now,
             origins: [],
             isScreenshot: false
         )
         let description = FileDescription(
-            title: "Beach picnic",
-            date: when,
+            title: "Uber receipt",
+            date: try? Date("2026-10-14", strategy: .iso8601),
             amount: nil,
-            category: .photo,
-            summary: "What the picture shows: beach, picnic",
+            category: .receipt,
+            summary: "",
             undated: false,
-            settled: true,
+            settled: false,
             theme: nil
         )
-        let after = fileName(for: description, facts: facts, settings: settings) ?? facts.name
-        return (before: facts.name, after: after)
+        let after = fileName(for: description, facts: facts, settings: settings) ?? before
+        return (before: before, after: after)
     }
 
     /// The separator you chose, in place of every space.

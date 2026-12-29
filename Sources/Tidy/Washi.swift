@@ -23,7 +23,7 @@ import SwiftUI
 //   FolderView hosts it as GeometryReader{SakuraBranch}.frame.flex.ignoresSafeArea.
 
 struct SakuraBranch: View {
-    let sway: Int
+    var sway: Int
     init(sway: Int) {
         self.sway = sway
     }
@@ -66,12 +66,12 @@ final class BranchView: NSView {
     let world = CALayer()
     let canvas = CALayer()
     var limbLayers: [CALayer] = []
-    let season: Season
-    let dark: Bool
-    let moving: Bool
+    var season: Season
+    var dark: Bool
+    var moving: Bool
     var built = ""
     var lastGust: Int?
-    var clock = LayerClock()
+    let clock = LayerClock()
 
     init(season: Season, dark: Bool, moving: Bool) {
         self.season = season
@@ -644,9 +644,9 @@ struct SeededRandom {
 
 struct Hanko: View {
     // fieldmd: text: String, size: CoreGraphics.CGFloat, stamps: Bool
-    let text: String
-    let size: CGFloat
-    let stamps: Bool
+    var text: String
+    var size: CGFloat
+    var stamps: Bool
     init(text: String, size: CGFloat, stamps: Bool) {
         self.text = text
         self.size = size

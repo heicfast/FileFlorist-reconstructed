@@ -70,6 +70,9 @@ for f in sorted(os.listdir(src)):
     if re.search(r'\bNS[A-Z]\w*', text) and 'import AppKit' not in text:
         text = 'import AppKit\n' + text
     text = text.replace('String(localized: ', 'String(')
+    # macOS Foundation-only API shapes (Foundation on Linux lacks them):
+    #   PropertyListSerialization.propertyListWithData(_:options:format:)
+    text = text.replace('PropertyListSerialization.propertyListWithData(data, options: [], format: nil)', 'PropertyListSerialization.propertyList(from: data, format: nil)')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
@@ -113,11 +116,14 @@ cat > "$TC/__linux_shim.swift" << 'SHIM'
 // LOCAL HARNESS ONLY: fills Foundation gaps on Linux (NSDataDetector + date).
 // The macOS build uses the real Foundation APIs; this file never ships.
 import Foundation
+import UniformTypeIdentifiers
 
 final class FFDataDetector {
     init?(types: UInt64) throws {}
+    init?(types: NSTextCheckingResult.CheckingType) throws {}
     func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,
                           using block: (NSTextCheckingResult?, NSString.EnumerationOptions, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+    func matches(in string: String, options: NSString.CompareOptions = [], range: NSRange) -> [NSTextCheckingResult] { [] }
 }
 
 extension NSTextCheckingResult {
@@ -131,6 +137,7 @@ final class FFMemoryPressureWatch {}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
+let SF_DATALESS: UInt32 = 0x4000  // macOS: #define SF_DATALESS 0x4000 (FileInspector.sniffed)
 // macOS-only Color(nsColor:) (the SwiftUI stub stays free of an AppKit import cycle).
 import SwiftUI
 import AppKit
@@ -141,6 +148,12 @@ extension NSAttributedString {
         self.init(string: "")
     }
 }
+// macOS Foundation shapes the Linux corelibs lack (local harness only)
+extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }
+extension URLResourceValues { var contentType: UTType? { nil } }
+extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
+extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
+extension NSString { var stringByDeletingPathExtension: String { deletingPathExtension } }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
@@ -190,6 +203,9 @@ for f in sorted(os.listdir(src)):
     if re.search(r'\bNS[A-Z]\w*', text) and 'import AppKit' not in text:
         text = 'import AppKit\n' + text
     text = text.replace('String(localized: ', 'String(')
+    # macOS Foundation-only API shapes (Foundation on Linux lacks them):
+    #   PropertyListSerialization.propertyListWithData(_:options:format:)
+    text = text.replace('PropertyListSerialization.propertyListWithData(data, options: [], format: nil)', 'PropertyListSerialization.propertyList(from: data, format: nil)')
     # Linux: URLSession lives in FoundationNetworking; macOS Foundation has it all
     if 'URLSession' in text and 'FoundationNetworking' not in text:
         text = 'import FoundationNetworking\n' + text
@@ -202,10 +218,13 @@ PYDEP
     if [ "$dep" = "TidyCore" ]; then
       cat > "$TCDEP/__linux_shim.swift" << 'SHIM'
 import Foundation
+import UniformTypeIdentifiers
 final class FFDataDetector {
     init?(types: UInt64) throws {}
+    init?(types: NSTextCheckingResult.CheckingType) throws {}
     func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,
                           using block: (NSTextCheckingResult?, NSString.EnumerationOptions, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+    func matches(in string: String, options: NSString.CompareOptions = [], range: NSRange) -> [NSTextCheckingResult] { [] }
 }
 extension NSTextCheckingResult {
     var ffDate: Date? { nil }
@@ -217,6 +236,13 @@ final class FFMemoryPressureWatch {}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
+let SF_DATALESS: UInt32 = 0x4000  // macOS: #define SF_DATALESS 0x4000 (FileInspector.sniffed)
+// macOS Foundation shapes the Linux corelibs lack (local harness only)
+extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }
+extension URLResourceValues { var contentType: UTType? { nil } }
+extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
+extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
+extension NSString { var stringByDeletingPathExtension: String { deletingPathExtension } }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int

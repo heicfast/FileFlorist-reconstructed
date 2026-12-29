@@ -392,13 +392,13 @@ struct IslandContent: View {
 /// the shadow rides the capsule, the clipShape = NotchShape.
 struct IslandView: View {
     @Environment(AppModel.self) private var _model
-    // Island is @Observable (Observation), so the view holds it in @State —
-    // @ObservedObject needs the older Combine ObservableObject and does not
-    // compile against an @Observable class.
-    @State private var island: Island
+    // Evidence: the FieldRecords of IslandView are `let island: Tidy.Island`
+    // (flags 0x0, no wrapper storage) beside the two @State vars, so the
+    // model is a plain stored constant here, not @State.
+    private let island: Island
 
     init(island: Island) {
-        _island = State(wrappedValue: island)
+        self.island = island
     }
 
     var body: some View {

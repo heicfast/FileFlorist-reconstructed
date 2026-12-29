@@ -30,10 +30,10 @@ import CoreGraphics
 // The panel consults it from Island.preparePanel (call at 0x1001ac648).
 
 public struct ScreenTop {
-    public let kind: Kind
-    public let width: CGFloat
-    public let height: CGFloat
-    public let top: CGFloat
+    public var kind: Kind
+    public var width: CGFloat
+    public var height: CGFloat
+    public var top: CGFloat
 
     public enum Kind {
         case none

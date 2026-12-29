@@ -1095,3 +1095,25 @@ hello ground truth + dialog-first driver + Sidebar + OverviewView + all SDK
 fixes. The next green run's stills/video will show, for the first time: the
 cream welcome hello page with licence card, the unlock transition, all four
 tour pages, and the main window (Overview firstSteps + the new Sidebar).
+
+**Session 35 (parallel, 2026-12-29) — DetailReader decoded to the call; let/var ground truth.**
+`scripts/fieldflags.py` reads the FieldRecord flags (bit 1 = isVar) straight from
+`__swift5_fieldmd` (FF_FIELDS.json never carried them); `scripts/var_parity.py`
+compares them with the source's `let|var` for 1233 stored properties of TidyCore/Tidy
+and `scripts/var_fix.py` applies the flips: 277 were the wrong keyword (172 TidyCore,
+105 Tidy), both local gates green afterwards (TidyCore 0 errors; Tidy at its two
+documented Washi.swift Linux-only lines). The flips exposed four structural gaps, fixed:
+FolderWatcher has only `stop()` (Handler.roots is a let; removeFolder never calls the
+watcher), `IslandView.island` is a plain let (no @State), `Updates.rehearsal` is a let
+that `shared`'s init stores nil into (the invented `use(_:)` dropped), and two kept as
+`var` with the evidence in code: `PermissionsPage.access` (MacPermissions is an
+@Observable class in the binary — init(model:), let model, let pretend, seven observable
+properties, six-case Answer) and `PondView.koi` (the 16 swimmers are made once).
+`TidyCore/KeyDetails.swift`: KeyDetails is `Codable, Equatable` with eight `var`s;
+DetailReader read/amount/dates/vendor re-decoded from 0x100492d08-0x100496e20 to the
+call (the `from` regex scans the *name* and lands only when the text mentions the
+capture; the line loop splits on " · " after `split("\n").prefix(5)`; the "thank"… and
+tail checks take the literal as the receiver; dates drop matches without a digit; the
+regexes are `#/…/#` because the package never enables BareSlashRegexLiteral). Open:
+the missing stored properties list in SESSIONS.md (SearchIndex, Still, Turns, Vigil, the
+AI types' `PartiallyGenerated` structs, …) and the `_model`/`model` storage naming.

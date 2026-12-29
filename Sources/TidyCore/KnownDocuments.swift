@@ -11,11 +11,11 @@ public enum KnownDocuments {
 
     /// What a known document says it is.
     public struct Known: Equatable, Sendable {
-        public let category: FileCategory
-        public let title: String
-        public let undated: Bool
-        public let amount: String?
-        public let date: Date?
+        public var category: FileCategory
+        public var title: String
+        public var undated: Bool
+        public var amount: String?
+        public var date: Date?
 
         public init(category: FileCategory, title: String, undated: Bool, amount: String?, date: Date?) {
             self.category = category

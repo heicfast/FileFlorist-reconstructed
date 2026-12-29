@@ -352,7 +352,7 @@ struct TourOverlay: View {
 /// task pill and its buttons.
 struct TourCard: View {
     let stop: TourStop
-    let done: Bool
+    var done: Bool
     @Environment(AppModel.self) private var _model
 
     init(stop: TourStop, done: Bool) {
@@ -677,8 +677,8 @@ struct TourCard: View {
 /// .aspectRatio(1).frame(width:height:).shadow(...).rotationEffect(...).offset(...)
 /// (outlined-copy 0x100318850).
 struct KoiMark: View {
-    let width: CGFloat
-    let swims: Bool
+    var width: CGFloat
+    var swims: Bool
     @Environment(\.colorScheme) private var _scheme
     @Environment(\.accessibilityReduceMotion) private var _reduceMotion
     @Environment(\.animationsOff) private var _animationsOff

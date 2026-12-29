@@ -132,7 +132,7 @@ enum PageBloom {
 /// path(in:) @0x1001ebc3c: Path(PageBloom.petalPaths(size: min(w,h),
 /// origin: rect.origin)[index]).
 struct PlumPetal: Shape {
-    let index: Int
+    var index: Int
 
     func path(in rect: CGRect) -> Path {
         let size = min(rect.width, rect.height)
@@ -155,8 +155,8 @@ struct PlumStamens: Shape {
 /// plus, when it opens wide enough, the stamens — all in one compositing
 /// group sized to the flower.
 struct Bloom: View {
-    let size: CGFloat
-    let open: Bool
+    var size: CGFloat
+    var open: Bool
     @Environment(\.accessibilityReduceMotion) private var _reduceMotion
     @Environment(\.animationsOff) private var _animationsOff
     @Environment(\.colorScheme) private var _colorScheme

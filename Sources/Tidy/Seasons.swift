@@ -67,7 +67,7 @@ enum Season: String, CaseIterable {
 struct SeasonVignette: View {
     @Environment(\.season) private var _season
     @Environment(\.colorScheme) private var _scheme
-    let width: CGFloat
+    var width: CGFloat
 
     var body: some View {
         Canvas { context, size in

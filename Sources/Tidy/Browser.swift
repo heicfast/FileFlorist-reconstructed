@@ -18,7 +18,7 @@ final class Browser {
     let defaults: UserDefaults
     var back: [URL] = []
     var ahead: [URL] = []
-    let watcher: FolderWatcher
+    var watcher: FolderWatcher
 
     init(location: URL, defaults: UserDefaults, watcher: FolderWatcher) {
         self.location = location

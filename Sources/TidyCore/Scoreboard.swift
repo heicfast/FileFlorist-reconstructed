@@ -8,17 +8,17 @@ public enum Scoreboard {
 
     /// One file's answer in a golden run: what it was called, where it went, how sure.
     public struct Golden: Codable {
-        public let file: String
-        public let name: String
-        public let folder: String
-        public let category: String
-        public let kind: String?
-        public let sure: Bool
-        public let summary: String
-        public let why: [String]?
-        public let model: Tidier.ModelAnswer?
-        public let seconds: Double?
-        public let signals: [String: Double]?
+        public var file: String
+        public var name: String
+        public var folder: String
+        public var category: String
+        public var kind: String?
+        public var sure: Bool
+        public var summary: String
+        public var why: [String]?
+        public var model: Tidier.ModelAnswer?
+        public var seconds: Double?
+        public var signals: [String: Double]?
 
         public init(file: String, name: String, folder: String, category: String, kind: String?,
                     sure: Bool, summary: String, why: [String]?, model: Tidier.ModelAnswer?,
@@ -41,18 +41,18 @@ public enum Scoreboard {
     /// can be graded — the category it is, the words its name must and must not carry,
     /// the amount on it, and the dates and sums printed in the paper.
     public struct Truth: Codable {
-        public let file: String
-        public let group: String
-        public let category: String?
-        public let videoKind: String?
-        public let theme: String?
-        public let nameHas: [String]?
-        public let nameAlsoHas: [String]?
-        public let nameAvoids: [String]?
-        public let amount: String?
-        public let copyOf: String?
-        public let datesInPaper: [String]?
-        public let sumsInPaper: [String]?
+        public var file: String
+        public var group: String
+        public var category: String?
+        public var videoKind: String?
+        public var theme: String?
+        public var nameHas: [String]?
+        public var nameAlsoHas: [String]?
+        public var nameAvoids: [String]?
+        public var amount: String?
+        public var copyOf: String?
+        public var datesInPaper: [String]?
+        public var sumsInPaper: [String]?
 
         public init(file: String, group: String, category: String?, videoKind: String?,
                     theme: String?, nameHas: [String]?, nameAlsoHas: [String]?,
@@ -76,10 +76,10 @@ public enum Scoreboard {
     /// A snapshot of one run: when it was, how files were grouped, and whether
     /// the model took part — kept so later runs can be compared against it.
     public struct Past: Codable {
-        public let label: String
-        public let date: Date
-        public let groups: [String: [Int]]
-        public let withModel: Bool?
+        public var label: String
+        public var date: Date
+        public var groups: [String: [Int]]
+        public var withModel: Bool?
 
         public init(label: String, date: Date, groups: [String: [Int]], withModel: Bool?) {
             self.label = label

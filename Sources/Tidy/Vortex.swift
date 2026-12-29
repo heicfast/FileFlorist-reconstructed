@@ -45,16 +45,16 @@ import TidyCore
 /// One card in the air: where it left, where it lands, and how it tilts.
 extension FlightDeck {
     struct Flight: Identifiable, Equatable {
-        var id = UUID()
-        var url: URL
-        var group: String
-        var start = Date()
-        var from: CGPoint
-        var to: CGPoint
-        var fromSize: CGFloat
-        var toSize: CGFloat
-        var fromTilt: Double
-        var duration: Double
+        let id = UUID()
+        let url: URL
+        let group: String
+        let start = Date()
+        let from: CGPoint
+        let to: CGPoint
+        let fromSize: CGFloat
+        let toSize: CGFloat
+        let fromTilt: Double
+        let duration: Double
         var returning = false
 
         /// Normalized time along the flight, clamped to 0...1.
@@ -401,7 +401,7 @@ final class FlightView: NSView {
 /// private FlightSky NSViewRepresentable { flights, dark, ripple } (fieldmd)
 /// with allowsHitTesting(false) + an accessibility attachment modifier.
 struct FlightLayer: View {
-    var deck: FlightDeck
+    let deck: FlightDeck
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {

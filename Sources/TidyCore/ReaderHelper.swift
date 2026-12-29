@@ -21,7 +21,7 @@ import ImageIO
 public final class ReaderHelper: @unchecked Sendable {
     /// The answer that comes back from the helper for one ask.
     public struct Answer: Codable {
-        public var id: Int
+        public let id: Int
         public var lines: [String]?
         public var heights: [Double]?
         public var tops: [Double]?
@@ -60,7 +60,7 @@ public final class ReaderHelper: @unchecked Sendable {
     /// Whether the helper is up.
     private var isReady = false
     /// The folder the asks are about.
-    private var folder: URL = { () -> URL in
+    private let folder: URL = { () -> URL in
         FileManager.default.temporaryDirectory
     }()
 

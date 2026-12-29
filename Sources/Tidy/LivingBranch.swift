@@ -8,8 +8,8 @@ import SwiftUI
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 struct FallView: View {
-    var world: CALayer
-    var emitter: String
+    let world: CALayer
+    let emitter: String
     var built: String
     var running: Bool
     var season: String

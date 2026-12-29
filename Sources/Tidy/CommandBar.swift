@@ -223,7 +223,7 @@ struct Command: Identifiable {
     let title: String
     let detail: String
     let symbol: String
-    let keys: String
+    var keys: String
     let run: () -> Void
 }
 

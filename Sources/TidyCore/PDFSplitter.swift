@@ -11,8 +11,8 @@ public enum PDFSplitter {
 
     /// One document inside a PDF: which pages it spans, and its name.
     public struct Part: Hashable, Sendable {
-        public let pages: ClosedRange<Int>
-        public let title: String
+        public var pages: ClosedRange<Int>
+        public var title: String
 
         public init(pages: ClosedRange<Int>, title: String) {
             self.pages = pages

@@ -23,7 +23,7 @@ final class AppModel {
     struct Batch: Equatable, Identifiable {
         let id: UUID
         let date: Date
-        var entries: [HistoryEntry]
+        let entries: [HistoryEntry]
         init(id: UUID = UUID(), date: Date = .init(), entries: [HistoryEntry] = []) {
             self.id = id; self.date = date; self.entries = entries
         }
@@ -32,7 +32,7 @@ final class AppModel {
     struct Explanation: Identifiable {
         let id: UUID
         let url: URL
-        var entry: HistoryEntry?
+        let entry: HistoryEntry?
         var proposal: Proposal?
     }
 
@@ -303,7 +303,7 @@ struct SortedFile: Equatable, Identifiable {
 struct SplitOffer: Equatable, Identifiable {
     let id: UUID
     let url: URL
-    var parts: [PDFSplitter.Part]
+    let parts: [PDFSplitter.Part]
 }
 
 struct FolderState {
@@ -375,9 +375,10 @@ extension AppModel {
         }
     }
     func removeFolder(_ url: URL) {
+        // Evidence: removeFolder(_:) 0x10005e1bc calls stopScanning(_:) and
+        // touches folders/states only — the watcher is not told.
         folders.removeAll { $0 == url }
         states[url] = nil
-        watcher.stop(url)
     }
     func watch(_ url: URL) {
         // The original registers every watched folder on the FolderWatcher
@@ -1089,9 +1090,9 @@ struct AirbornePetal: Equatable {
 
 /// Petals falling (or bursting) across a view.
 struct PetalShower: View {
-    let trigger: Int
-    let style: Style
-    let count: Int
+    var trigger: Int
+    var style: Style
+    var count: Int
 
     enum Style: String, CaseIterable {
         case shower

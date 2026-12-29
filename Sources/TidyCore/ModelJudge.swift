@@ -32,46 +32,46 @@ public struct Judgement: Codable, Equatable, Sendable {
 
 struct AIPicture {
     @Guide(description: "What the picture shows, a sentence")
-    let summary: String
+    var summary: String
     @Guide(description: "A clear name for the picture, title case, no extension")
-    let title: String
+    var title: String
     @Guide(description: "The kind of picture it is")
-    let kind: AIPictureKind
+    var kind: AIPictureKind
     @Guide(description: "What the picture is of")
-    let theme: AITheme
+    var theme: AITheme
 }
 
 struct AIRecording {
     @Guide(description: "What the recording says, a sentence or two")
-    let summary: String
+    var summary: String
     @Guide(description: "A clear name for the recording, title case, no extension")
-    let title: String
+    var title: String
 }
 
 struct AIVideo {
     @Guide(description: "What the video shows, a sentence")
-    let summary: String
+    var summary: String
     @Guide(description: "A clear name for the video, title case, no extension")
-    let title: String
+    var title: String
     @Guide(description: "The kind of video it is")
-    let kind: AIVideoKind
+    var kind: AIVideoKind
     @Guide(description: "What the video is of")
-    let theme: AITheme
+    var theme: AITheme
 }
 
 struct AIWrittenPicture {
     @Guide(description: "What the picture shows, a sentence")
-    let summary: String
+    var summary: String
     @Guide(description: "The kind of thing in it, a short phrase")
-    let whatItIs: String
+    var whatItIs: String
     @Guide(description: "Which one of those things it is, a short phrase")
-    let whichOne: String
+    var whichOne: String
     @Guide(description: "A clear name for the picture, title case, no extension")
-    let title: String
+    var title: String
     @Guide(description: "The kind of picture it is")
-    let kind: AIPictureKind
+    var kind: AIPictureKind
     @Guide(description: "What the picture is of")
-    let theme: AITheme
+    var theme: AITheme
 }
 
 /// The answer book: caches model judgements so repeats answer instantly.

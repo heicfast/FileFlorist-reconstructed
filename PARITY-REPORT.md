@@ -6,6 +6,7 @@
 | Source-file structure parity | **100%** — 46 Tidy + 75 TidyCore + FloristWidgetFace + FloristWidgets + FloristBadges + FloristReader, names match the original .o lists |
 | Type coverage (named app types) | 338/338 = **100%** |
 | Field-level parity (names + types) | exact for all types decoded from __swift5_fieldmd (FF_FIELDS.json) |
+| Field mutability parity (let/var) | **99.8%** — 1231/1233 stored properties carry the keyword their FieldRecord flags give (bit 1 = isVar, `scripts/var_parity.py`, session 35); the 2 exceptions (`PermissionsPage.access`, `PondView.koi`) are documented stubs in code |
 | Public API parity | method signatures follow demangled symbols (ffmain_demangled.txt, 50k symbols) |
 | Byte-parity resources | **100%** — Info.plist, AppIcon.icns, Assets.car, 4 mlmodelc, Metadata.appintents, Localizable.strings ×5, Sparkle.framework, DMG furniture (.DS_Store/.VolumeIcon/background.tiff) committed byte-identical |
 | Behavioural parity clusters | Licence flow **end-to-end crypto**: FF1- key format ("FF1-" + b64url(payload) + "." + b64url(Ed25519 signature)), embedded pubkey constant, Licence.read(_:publicKey:) gate, offline founder-key activation path (defaults key "licenceKey"), Info.plist-driven server (FFLicenceServer), Dodo licenses/activate\|validate\|deactivate + hw.model mac identification + status mapping; FinderMarks xattr protocol; SpeechReader confidence reading; PhotoLooks Codable print; flight-card animation architecture — all from disassembly |

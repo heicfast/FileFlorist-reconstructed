@@ -35,7 +35,10 @@ final class PondView: NSView {
     let world = CALayer()
     let water = CALayer()
     let shimmer = CALayer()
-    var glints: [CALayer] = []
+    let glints: [CALayer] = []
+    // OPEN ITEM (session 35): the binary's FieldRecord is `let koi: [CALayer]`
+    // (flags 0x0) — the 16 swimmers are made once and never appended, so the
+    // original builds them before build() runs; this lazy append still needs var.
     var koi: [CALayer] = []
     let tiles = CALayer()
     var layers: [URL: PondTile] = [:]
@@ -301,7 +304,7 @@ struct FileSphere: View, NSViewRepresentable {
     let unread: Set<URL>
     let looseness: Double
     let epoch: Date
-    let running: Bool
+    var running: Bool
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

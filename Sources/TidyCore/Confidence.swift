@@ -13,19 +13,19 @@ public enum Confidence {
 
     /// Everything one answer depends on, as the confidence model sees it.
     public struct Inputs: Sendable {
-        public let facts: FileFacts
-        public let content: FileContent
-        public let category: FileCategory
-        public let reading: (category: FileCategory, certainty: Classifier.Certainty)
-        public let judged: Judgement?
-        public let known: Bool
-        public let headed: Bool
-        public let formatKind: Bool
-        public let pickedRules: Bool
-        public let description: FileDescription?
-        public let newName: String
-        public let evidenceDoubt: Bool
-        public let nameDoubt: Bool
+        public var facts: FileFacts
+        public var content: FileContent
+        public var category: FileCategory
+        public var reading: (category: FileCategory, certainty: Classifier.Certainty)
+        public var judged: Judgement?
+        public var known: Bool
+        public var headed: Bool
+        public var formatKind: Bool
+        public var pickedRules: Bool
+        public var description: FileDescription?
+        public var newName: String
+        public var evidenceDoubt: Bool
+        public var nameDoubt: Bool
 
         public init(facts: FileFacts, content: FileContent, category: FileCategory,
                     reading: (category: FileCategory, certainty: Classifier.Certainty),

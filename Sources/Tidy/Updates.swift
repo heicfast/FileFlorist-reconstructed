@@ -18,17 +18,18 @@ import TidyCore
 /// Where the app's updates are read from: appcast URL + the file to fall back to.
 final class RehearsalFeed: NSObject, SPUUpdaterDelegate {
     /// The appcast the updater reads.
-    var url: String
+    let url: String
 
     init(_ url: String) {
         self.url = url
         super.init()
     }
 
-    override required init() {
-        self.url = ""
-        super.init()
-    }
+    // Evidence (session 35): the binary carries only
+    // @_objc Tidy.RehearsalFeed.init() at 0x10031d520, which is the
+    // compiler's _swift_stdlib_reportUnimplementedInitializer trap for the
+    // required init() a designated init(_:) leaves unimplemented — so the
+    // original writes no init() of its own.
 
     /// The feed the updater should use, as a string.
     func feedURLString(for updater: SPUUpdater) -> String? {
@@ -36,12 +37,16 @@ final class RehearsalFeed: NSObject, SPUUpdaterDelegate {
     }
 }
 
-/// The updater itself: one controller, one feed, started when the app is.
+/// The updater itself: one controller, started when the app is.
 final class Updates {
     /// Sparkle's controller, holding the updater and its standard UI.
     let controller: SPUStandardUpdaterController
-    /// The feed the updater reads from.
-    private var rehearsal: RehearsalFeed?
+    /// The feed the updater reads from. Evidence (session 35): the FieldRecord
+    /// is a `let` (flags 0x0) and the one-time initialisation of `shared`
+    /// (0x10031ce30) stores nil into it (xzr) right after the controller is
+    /// made with startingUpdater: 1 and nil delegates (0x10031ce60-0x10031ce70);
+    /// nothing reassigns it, so it stays nil and Sparkle's own feed URL is used.
+    private let rehearsal: RehearsalFeed?
 
     /// The one updater the app runs.
     static let shared = Updates()
@@ -49,12 +54,6 @@ final class Updates {
     init() {
         controller = SPUStandardUpdaterController(
             startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-    }
-
-    /// Point the updater at its feed.
-    func use(_ feed: String) {
-        guard rehearsal?.url != feed else { return }
-        rehearsal = RehearsalFeed(feed)
     }
 
     /// The Sparkle updater itself.
@@ -83,7 +82,7 @@ struct CheckForUpdatesButton: View {
 ///   : pdf ? PDFPages : QuickLookView }.frame(maxWidth:.infty, maxHeight:.infty).
 struct FileView: View {
     let url: URL
-    let at: Double?
+    var at: Double?
 
     init(url: URL, at: Double?) {
         self.url = url
@@ -276,9 +275,9 @@ struct QuickLookView: NSViewRepresentable {
 
 /// One file stepped through, with its neighbours.
 struct Previewing: Equatable {
-    let url: URL
-    let among: [URL]
-    let at: Double?
+    var url: URL
+    var among: [URL]
+    var at: Double?
 
     init(url: URL, among: [URL], at: Double?) {
         self.url = url

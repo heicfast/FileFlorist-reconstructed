@@ -344,9 +344,9 @@ private func whereFromColumn(origins: [(site: String, hosts: Set<String>, count:
 /// each column optional (empty states have their own strings).
 struct DashColumns<Leading: View, Trailing: View>: View {
     let wide: Bool
-    let trailingWidth: CGFloat
-    let leading: Leading
-    let trailing: Trailing
+    var trailingWidth: CGFloat
+    var leading: Leading
+    var trailing: Trailing
 
     init(wide: Bool, trailingWidth: CGFloat,
          @ViewBuilder leading: () -> Leading,
@@ -527,6 +527,12 @@ struct MacPermissions: Equatable {
 /// run Apple Intelligence. File Florist names your files with its own rules
 /// instead."
 struct PermissionsPage: View {
+    // OPEN ITEM (session 35): in the binary MacPermissions is an @Observable
+    // class (init(model:), let model, let pretend, observable folders /
+    // refusedFolders / notifications / finder / finderOpened / calendar /
+    // intelligence, Answer with 6 cases) and PermissionsPage stores it as a
+    // plain `let access` plus `let folders: [String]` (FieldRecord flags 0x0).
+    // The reconstruction still models it as a struct, hence the Binding.
     @Binding var access: MacPermissions
     @Environment(AppModel.self) private var _model
 
@@ -635,10 +641,10 @@ struct PermissionRow: View {
     let title: String
     let detail: String
     let answer: MacPermissions.Answer
-    let note: String?
-    let steps: [String]?
-    let busy: String
-    let allowed: String
+    var note: String?
+    var steps: [String]?
+    var busy: String
+    var allowed: String
     let ask: String
     let onAsk: @MainActor () -> Void
 
@@ -715,7 +721,7 @@ struct Nudge: Equatable, Identifiable {
     let title: String
     let detail: String
     let action: String
-    let urgent: Bool
+    var urgent: Bool
     init(id: String, kind: Kind, symbol: String, title: String, detail: String, action: String, urgent: Bool) {
         self.id = id
         self.kind = kind

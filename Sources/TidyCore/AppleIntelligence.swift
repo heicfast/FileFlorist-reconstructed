@@ -74,23 +74,23 @@ enum AIRuleAction {
 @Generable
 struct AIRule {
     @Guide(description: "The kinds of files the rule covers, from the list given")
-    let kinds: [String]
+    var kinds: [String]
     @Guide(description: "Single lowercase words to look for in file names")
-    let words: [String]
+    var words: [String]
     @Guide(description: "File extensions to match, without the dot")
-    let extensions: [String]
+    var extensions: [String]
     @Guide(description: "The folders the rule applies in, like Desktop or Downloads; empty means everywhere")
-    let places: [String]
+    var places: [String]
     @Guide(description: "What File Florist does with a file that fits")
-    let action: AIRuleAction
+    var action: AIRuleAction
     @Guide(description: "The folder files go into, like Work/Bills; empty unless the action moves them")
-    let folder: String
+    var folder: String
 }
 
 @Generable
 struct AIOccasionName {
     @Guide(description: "A short name for the occasion, like Maria's birthday")
-    let name: String
+    var name: String
 }
 
 public enum AppleIntelligence {

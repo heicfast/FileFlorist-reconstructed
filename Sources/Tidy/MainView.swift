@@ -782,7 +782,7 @@ struct Sidebar: View {
 struct SidebarIcon: View {
     let symbol: String
     let selected: Bool
-    let tint: Color
+    var tint: Color
     @State private var __chosen = 0
     @Environment(AppModel.self) private var _model
 

@@ -10,8 +10,8 @@ public enum FileQuestions {
 
     /// One place an answer can come from: a file, or text that was read out of one.
     public struct Source: Equatable, Sendable {
-        public let url: URL?
-        public let text: String
+        public var url: URL?
+        public var text: String
 
         public init(url: URL? = nil, text: String) {
             self.url = url

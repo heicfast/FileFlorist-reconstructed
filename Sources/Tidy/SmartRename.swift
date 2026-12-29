@@ -27,9 +27,9 @@ struct RenameWindow: Equatable {
 
 struct RenameItem: Equatable {
     let original: String
-    let suggestion: String?
-    let name: String
-    let proposal: String
+    var suggestion: String?
+    var name: String
+    var proposal: String
     init(original: String, suggestion: String?, name: String, proposal: String) {
         self.original = original
         self.suggestion = suggestion

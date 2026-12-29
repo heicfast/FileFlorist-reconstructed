@@ -55,22 +55,22 @@ enum AIKind {
 
 struct AIDocument {
     @Guide(description: "What the document is for, one short phrase")
-    let purpose: String
+    var purpose: String
     @Guide(description: "The kind of document it is")
-    let kind: AIKind
+    var kind: AIKind
     @Guide(description: "A clear name for it, title case, no date or extension")
-    let title: String
+    var title: String
     @Guide(description: "The date written in it, like 12 March 2026; empty if there is none")
-    let date: String
+    var date: String
     @Guide(description: "The amount it is for, like €12.40; empty if there is none")
-    let amount: String
+    var amount: String
 }
 
 struct AIVerdict {
     @Guide(description: "What the document is for, one short phrase")
-    let purpose: String
+    var purpose: String
     @Guide(description: "The kind of document it is")
-    let kind: AIKind
+    var kind: AIKind
 }
 
 enum AIPictureKind {
@@ -100,7 +100,7 @@ enum AITheme {
 
 struct AIPictureDetail {
     @Guide(description: "The one thing the picture is of, a short phrase")
-    let subject: String
+    var subject: String
 }
 
 enum AIVideoKind {
@@ -208,7 +208,7 @@ public struct FileFacts: Sendable {
     public var name: String
     public var baseName: String
     public var fileExtension: String
-    public var type: String
+    public var type: UTType?
     public var size: Int
     public var created: Date
     public var modified: Date
@@ -216,7 +216,7 @@ public struct FileFacts: Sendable {
     public var isScreenshot: Bool
 
     public init(url: URL, name: String, baseName: String, fileExtension: String,
-                type: String, size: Int, created: Date, modified: Date,
+                type: UTType?, size: Int, created: Date, modified: Date,
                 origins: [String], isScreenshot: Bool) {
         self.url = url
         self.name = name

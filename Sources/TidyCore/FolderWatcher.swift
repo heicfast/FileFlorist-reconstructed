@@ -6,7 +6,7 @@ import Foundation
 // + demangled symbols (start/stop/handle).
 
 public final class FolderWatcher: @unchecked Sendable {
-    public var queue: DispatchQueue
+    public let queue: DispatchQueue
     public var stream: OpaquePointer?
     public var handler: Handler?
 
@@ -28,20 +28,17 @@ public final class FolderWatcher: @unchecked Sendable {
                                 changes: handler)
     }
 
-    /// Stop watching everything.
+    /// Stop watching everything. (The binary has stop() only — no per-folder
+    /// stop: Handler.roots is a let there and AppModel.removeFolder(_:)
+    /// 0x10005e1bc never calls the watcher.)
     public func stop() {
         handler = nil
-    }
-
-    /// Stop watching one folder.
-    public func stop(_ url: URL) {
-        handler?.roots.removeAll { $0.url == url }
     }
 }
 
 public final class Handler: @unchecked Sendable {
-    public var roots: [(url: URL, path: String)]
-    public var changes: ((URL, Set<URL>?) -> Void)?
+    public let roots: [(url: URL, path: String)]
+    public let changes: ((URL, Set<URL>?) -> Void)?
 
     init(roots: [(url: URL, path: String)], changes: ((URL, Set<URL>?) -> Void)?) {
         self.roots = roots

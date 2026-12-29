@@ -77,9 +77,17 @@ public enum Organizer {
 
     /// What would stop this proposal going through, or nil if nothing would.
     public static func preflight(_ url: URL) -> String? {
-        let manager = FileManager.default
-        guard manager.fileExists(atPath: url.path) else { return "missing" }
-        guard manager.isWritableFile(atPath: url.path) else { return "locked" }
+        let values = try? url.resourceValues(forKeys: [.volumeIsReadOnlyKey,
+                                                       .volumeAvailableCapacityForImportantUsageKey])
+        if values?.volumeIsReadOnly == true {
+            return "“\(url.lastPathComponent)” is on a drive that can only be read, so nothing in it can be moved."
+        }
+        guard FileManager.default.isWritableFile(atPath: url.path) else {
+            return "File Florist isn’t allowed to change “\(url.lastPathComponent)”. Check its permissions in Finder (Get Info › Sharing & Permissions)."
+        }
+        if let free = values?.volumeAvailableCapacityForImportantUsage, free < 50_000_000 {
+            return "The drive “\(url.lastPathComponent)” is on is almost full. Free up some space, then sort again."
+        }
         return nil
     }
 

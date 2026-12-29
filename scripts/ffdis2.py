@@ -7,7 +7,7 @@ Usage: python3 -I ffdis2.py 0xADDR [len_bytes] [--bin PATH] [--raw]
    string loads when the target lands in __cstring/__const, and prints fmov/mov
    immediates so float constants are readable.
 """
-import sys, struct, bisect, os
+import sys, struct, bisect, os, json
 import capstone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +48,23 @@ def load(binpath):
         syms.append((n_value, data[stroff+n_strx:end].decode("utf8", "replace")))
     syms.sort()
     return data, segs, sects, syms
+
+_stubs = None
+def stub_name(addr):
+    """Import stub address -> demangled imported symbol (FF_STUBS -> FF_FIXUPS.got)."""
+    global _stubs
+    if _stubs is None:
+        _stubs = {}
+        try:
+            st = json.load(open(os.path.join(ROOT, "analysis/FF_STUBS.json")))
+            got = json.load(open(os.path.join(ROOT, "analysis/FF_FIXUPS.json")))["got"]
+            for k, v in st.items():
+                m = got.get(str(v))
+                if m:
+                    _stubs[int(k)] = demangled(m) if m.startswith("_$s") else m
+        except Exception:
+            pass
+    return _stubs.get(addr)
 
 _dem = None
 def demangled(name):
@@ -166,6 +183,12 @@ def main():
         if m in ("bl", "b") or m.startswith("b.") or m in ("cbz", "cbnz", "tbz", "tbnz"):
             try:
                 tgt = ins.operands[-1].imm
+                if ins.mnemonic == "bl":
+                    stn = stub_name(tgt)
+                    if stn:
+                        note = f"  -> {stn[:160]}"
+                        print(f"0x{ins.address:x}: {m:8s} {ins.op_str}{note}")
+                        continue
                 if ins.mnemonic in ("bl", "b") or True:
                     s = sym(tgt)
                     if s and (tgt == s[0] or tgt - s[0] < 0x2000):

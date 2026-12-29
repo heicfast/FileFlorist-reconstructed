@@ -53,15 +53,15 @@ enum LicenceServer {
     /// What the server says about an activation.
     private struct Activation: Codable {
         struct Product: Codable {
-            var name: String?
+            let name: String?
         }
         struct Customer: Codable {
-            var name: String?
-            var email: String?
+            let name: String?
+            let email: String?
         }
-        var id: String
-        var product: Product?
-        var customer: Customer?
+        let id: String
+        let product: Product?
+        let customer: Customer?
         enum CodingKeys: String, CodingKey {
             case id = "license_key_instance_id"
             case product

@@ -717,7 +717,7 @@ struct CheckSheet: View {
 /// The lines shown when a file asks "why?".
 struct WhyLines: Equatable {
     let reasons: [Reason]
-    let limit: Int
+    var limit: Int
 }
 
 struct ReviewSheet: View {
@@ -793,9 +793,9 @@ extension Proposal {
 /// Evidence: Tidy.Board{photos: [CardModel], others: [CardModel],
 /// duplicates: CardModel} (fieldmd — duplicates is a plain CardModel).
 struct Board {
-    var photos: [CardModel] = []
-    var others: [CardModel] = []
-    var duplicates = CardModel(id: "")
+    let photos: [CardModel] = []
+    let others: [CardModel] = []
+    let duplicates = CardModel(id: "")
 
     init() { }
 
@@ -859,9 +859,9 @@ struct Board {
 /// SwiftUI.Binding<String>?, stage: Swift.Int, reveal: Swift.Double.
 struct BeforeAfter: View {
     let proposal: Proposal
-    let editing: Binding<String>?
-    let stage: Int
-    let reveal: Double
+    var editing: Binding<String>?
+    var stage: Int
+    var reveal: Double
 
     var body: some View {
         VStack { }
@@ -1100,7 +1100,7 @@ struct TopBar: View {
 /// _quiet: Environment<Bool>; a Text line swapped by TopBar.Phase.
 struct StatusLine: View {
     let text: String
-    var working = false
+    let working = false
     @Environment(\.quietNumbers) private var _quiet
 
     var body: some View {

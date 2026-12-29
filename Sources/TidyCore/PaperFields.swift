@@ -4,11 +4,11 @@ import Foundation
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 public struct PaperFields {
-    public let sender: String?
-    public let issued: Date
-    public let due: Date
-    public let total: String?
-    public let reference: String?
+    public var sender: String?
+    public var issued: Date
+    public var due: Date
+    public var total: String?
+    public var reference: String?
     public init(sender: String?, issued: Date, due: Date, total: String?, reference: String?) {
         self.sender = sender
         self.issued = issued

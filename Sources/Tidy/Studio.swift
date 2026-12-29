@@ -176,10 +176,10 @@ struct StudioCanvas: View {
 struct MixedTitle: View, Equatable {
     let before: String
     let accent: String
-    let after: String
-    let size: CGFloat
-    let localizesAccent: Bool
-    let translated: Bool
+    var after: String
+    var size: CGFloat
+    var localizesAccent: Bool
+    var translated: Bool
 
     var body: some View {
         // Evidence (stage-05/06/07 AX dumps): the original's mixed headline
@@ -234,7 +234,7 @@ struct MixedTitle: View, Equatable {
 /// Evidence: fields text: String, color: Color; font HiraginoSans-W5 9.5.
 struct CapsLabel: View {
     let text: String
-    let color: Color
+    var color: Color
 
     var body: some View {
         Text(verbatim: text.localized.uppercased())
@@ -258,8 +258,8 @@ struct CapsLabel: View {
 /// ButtonStyleConfiguration metadata, GOT 0x1005f82c4, so configuration.isPressed
 /// is available to the pill).
 struct PillButtonStyle: ButtonStyle {
-    let prominent: Bool
-    let large: Bool
+    var prominent: Bool
+    var large: Bool
 
     init(prominent: Bool = false, large: Bool = false) {
         self.prominent = prominent
@@ -337,9 +337,9 @@ struct PillButtonStyle: ButtonStyle {
 /// Evidence: fields dots: Int, size: CGFloat, spinning: Bool,
 /// @Environment(\.accessibilityReduceMotion).
 struct DottedRing: View {
-    let dots: Int
-    let size: CGFloat
-    let spinning: Bool
+    var dots: Int
+    var size: CGFloat
+    var spinning: Bool
     @Environment(\.accessibilityReduceMotion) private var _reduceMotion
 
     var body: some View {
@@ -373,8 +373,8 @@ struct DottedRing: View {
 ///                  lineWidth: highlighted ? 1.5 : 1) } (0.55 at 0x1002d890c-18,
 /// 1.5/1 at 0x1002d8920/48).
 struct StudioCard: ViewModifier {
-    let radius: CGFloat
-    let highlighted: Bool
+    var radius: CGFloat
+    var highlighted: Bool
 
     func body(content: Content) -> some View {
         content
@@ -695,7 +695,7 @@ private final class JoinBox: @unchecked Sendable {
 /// NSImage? (lazy), @State plain: Bool (Tidy/SpendingView.swift).
 struct FileTile: View {
     let url: URL
-    let size: CGFloat
+    var size: CGFloat
     @State private var thumbnail: NSImage?
     @State private var plain = false
 
@@ -723,7 +723,7 @@ struct FileTile: View {
 
 struct RevealText: Equatable {
     let text: String
-    let delay: Double
+    var delay: Double
     init(text: String, delay: Double) {
         self.text = text
         self.delay = delay
@@ -731,7 +731,7 @@ struct RevealText: Equatable {
 }
 
 struct GlyphReveal: View {
-    let progress: Double
+    var progress: Double
     init(progress: Double) {
         self.progress = progress
     }

@@ -7,11 +7,11 @@ import Foundation
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
 public struct Occasion: Codable, Equatable, Sendable {
-    public let kind: OccasionKind
-    public let name: String
-    public let start: Date
-    public let end: Date
-    public let members: [Foundation.URL]
+    public var kind: OccasionKind
+    public var name: String
+    public var start: Date
+    public var end: Date
+    public var members: [Foundation.URL]
     public init(kind: OccasionKind, name: String, start: Date, end: Date, members: [Foundation.URL]) {
         self.kind = kind
         self.name = name

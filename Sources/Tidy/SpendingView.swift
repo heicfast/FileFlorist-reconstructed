@@ -78,7 +78,7 @@ struct SpendingView: View {
     @State private var __loading = true
     @State private var __currency: String? = nil
     @State private var __width: CGFloat = 0
-    let onBack: (() -> ())?
+    var onBack: (() -> ())?
 
     init(onBack: (() -> ())? = nil) {
         self.onBack = onBack
@@ -336,7 +336,7 @@ struct SpendingView: View {
 // list; the Bool tells the row's content whether it is hovered so it can
 // deepen its background).
 struct HoverRow<Content: View>: View {
-    @ViewBuilder let content: (Bool) -> Content
+    @ViewBuilder var content: (Bool) -> Content
     @State private var __hovering = false
 
     var body: some View {

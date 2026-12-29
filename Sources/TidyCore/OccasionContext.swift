@@ -6,10 +6,10 @@ import Foundation
 
 // CalendarEvent: fields from field metadata
 public struct CalendarEvent: Codable, Equatable, Sendable {
-    public var title: String
-    public var start: Date
-    public var end: Date
-    public var allDay: Bool
+    public let title: String
+    public let start: Date
+    public let end: Date
+    public let allDay: Bool
 
     public init(title: String, start: Date, end: Date, allDay: Bool) {
         self.title = title
@@ -21,9 +21,9 @@ public struct CalendarEvent: Codable, Equatable, Sendable {
 
 /// One person's birthday, for naming files around it.
 public struct Birthday: Codable, Equatable, Sendable {
-    public var name: String
-    public var month: Int
-    public var day: Int
+    public let name: String
+    public let month: Int
+    public let day: Int
 
     public init(name: String, month: Int, day: Int) {
         self.name = name

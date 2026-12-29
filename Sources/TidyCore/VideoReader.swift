@@ -15,10 +15,10 @@ public enum VideoReader {
 
     /// What one frame of video showed when looked at closely.
     struct FrameLook: Sendable {
-        let close: Bool
-        let lines: [String]?
-        let labels: [String]
-        let faces: [Double]
+        var close: Bool
+        var lines: [String]?
+        var labels: [String]
+        var faces: [Double]
 
         nonisolated init(close: Bool, lines: [String]?, labels: [String], faces: [Double]) {
             self.close = close

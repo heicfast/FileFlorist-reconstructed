@@ -28,7 +28,7 @@ public enum Classifier {
         let category: FileCategory
         let settling: [String]
         let pointing: [String]
-        let headings: [String]
+        var headings: [String]
     }
 
     /// Words that say a document is a form, in any language the words come in.

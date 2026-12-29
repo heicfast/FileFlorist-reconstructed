@@ -3267,3 +3267,106 @@ Measured on the runs' `rebuilt-08-main-window.png` against `original-08-main-win
   Proposal with non-optional destinationFolder, Tidy.FileCategory, Tidy.
   VideoKind, Tidy.Moment, Tidy.Theme, Tidy.TidySettings) beside TidyCore's —
   the module split of the model types is still to be mapped.
+
+## Session 35 (Z.ai, 2026-12-29, parallel) — DetailReader decoded to the call; let/var ground truth from the FieldRecord flags (277 flips, 2 → open)
+
+- **Tools** (`scripts/`, all read-only on the binary, `FF_REPO=$PWD`):
+  `fieldflags.py [TYPE…] | --var` — decodes `__swift5_fieldmd` FieldRecord
+  flags directly (bit 1 = isVar; the symbolic type refs are rel32 from the
+  byte after the 0x01/0x02 tag; descriptors are 4-byte aligned; the
+  FieldDescriptor kind is 0 class / 1 struct / 2 enum / 4 protocol —
+  `FF_FIELDS.json` never records the var bit). `var_parity.py [--json]` —
+  compares those flags with every `let|var` stored property the source
+  declares for TidyCore/Tidy (1233 fields checked). `var_fix.py <json>
+  [Module]` — applies the flips. `roobj.py`/`starray.py` decode constant
+  data (static arrays: pass the header = first element − 0x20).
+- **DetailReader (TidyCore/KeyDetails.swift) decoded to the call**:
+  - `amountPattern` is an immediately-invoked closure (`closure #1 … in
+    variable initialization expression of amountPattern`, 0x100493d1c) with
+    local `symbols` (14 currencies escaped + "|") and `number` (0x1006d2d80)
+    — not statics; the pattern text is appended in pieces around them.
+  - `vendor(in:name:)` 0x1004961f8 (`<Arg[2] = Dead>` is the dead self slot;
+    params are Arg[0..1]): regex 1 on `text[...]` (102 bytes, 0x1006d2be0)
+    returns `clean(String(match.1))` outright; regex 2 (64 bytes, 0x1006d2c50,
+    `from`) scans `name[...]` (x2/x3) and only lands when
+    `text.localizedCaseInsensitiveContains(found)` (0x10049682c); then
+    `text.split(separator: "\n").prefix(5)` (csel min(count, 5)), each line's
+    `components(separatedBy: " · ")[0]` (small string 0x20b7c220 — U+00B7,
+    not "\n"; `brk #1` on an empty array) trimmed + lowercased; skipped when
+    `generic` contains it or `"thank"|"dear"|"received"|"paid".hasPrefix(`
+    lower)` (the literal is the *receiver*), when
+    `"₹$€£¥".contains(any character)` (outer Iterator over the piece, inner
+    over the 11-byte small string with Character == via
+    `_stringCompareWithSmolCheck` expecting equal), or its count is ≥ 49 or
+    < 2; what survives is cut by every tail of 0x1007379d8 whose
+    `hasSuffix(head.lowercased())` holds (receiver = tail again),
+    `head = String(head.dropLast(tail.count))` via
+    `index(_:offsetBy:limitedBy:) ?? startIndex` (0x100496d14), and
+    `clean(head)` is returned. Bare-slash literals compile identically but
+    need BareSlashRegexLiteral, which the package (.swiftLanguageMode(.v5))
+    never enables — hence `#/…/#` (as KnownDocuments already does).
+  - `dates(in:)` 0x100492ff0: `NSDataDetector(types: 8)`,
+    `matches(in:options:range:)` over the whole NSString (not enumerate), a
+    match is dropped when its `date` is nil or the matched text has no
+    `Character.isNumber` (0x1004934a4-0x1004934c0 — a guard that was
+    missing); `before` = `max(location - 24, 0)` / `min(location, 24)`
+    lowercased; every label searched `.backwards` (options 4, nil range,
+    nil locale) *in array order* (no `enumerated()`); hits appended as (kind,
+    lowerBound); highest position wins (csel lo loop 0x10049374c); kind 2
+    document, 1 expires, else due, first date only.
+  - `read(_:name:)` 0x100492d08: evaluation order amount → dates → number →
+    vendor rules out a single trailing init call; the KeyDetails temp gets
+    nil amount/value/currency (Double? tag 1) and the three Date? fields before
+    `amount(in:)` runs.
+- **KeyDetails is `Codable, Equatable` with eight `var` properties**
+  (FieldRecords flags 0x2; conformance descriptors Decodable/Encodable with
+  a synthesized CodingKeys + Equatable) — was `Sendable` only, all `let`.
+- **let/var ground truth**: 277 stored properties were the wrong keyword
+  (TidyCore 172 in 22 files, Tidy 105 in 24 files); all flipped with
+  var_fix and verified by both local gates (TidyCore 0 errors; Tidy at its
+  documented two Washi.swift Linux-only lines). Three flips exposed real
+  structural differences, fixed: `FolderWatcher` has no `stop(_:)` in the
+  binary (only `stop()`; `Handler.roots` is a let) and
+  `AppModel.removeFolder` 0x10005e1bc never touches the watcher — the
+  invented call and method removed; `IslandView.island` is a plain
+  `let island: Island` (no @State) — unwrapped; `Updates.rehearsal` is a
+  `let RehearsalFeed?` that the `shared` one-time init (0x10031ce30) stores
+  nil into and nothing reassigns — the invented `use(_:)` removed, and the
+  binary's only `RehearsalFeed.init()` (0x10031d520) is the compiler's
+  `_swift_stdlib_reportUnimplementedInitializer` trap, so the explicit
+  `override required init()` was removed too. Two flips are left as `var`
+  with the evidence in code (open): `PermissionsPage.access` (the binary
+  stores a plain `let access: MacPermissions` and a `let folders: [String]`;
+  `MacPermissions` there is an @Observable class — init(model:), let model,
+  let pretend, observable folders/refusedFolders/notifications/finder/
+  finderOpened/calendar/intelligence, 6-case Answer — our struct + Binding
+  is the stub) and `PondView.koi` (the binary has `let koi`/`let glints`:
+  the 16 swimmers are made once, never appended).
+- **Naming note (not touched, high-conflict files)**: the binary's `_model`
+  is the storage of `@Environment(AppModel.self) private var model`; our
+  views declare `private var _model` directly (their storage is `__model`).
+- **Missing stored properties / nested types in TidyCore** (binary fields
+  absent from the source — fn_parity targets): `SearchIndex {store, meaning,
+  items*, changed*, gone*}` + `SearchIndex.Listed {url, root, modified, size}`,
+  `Still {url, image, taken, latitude, longitude, score}`, `Turns {size,
+  taken*, waiting*}`, `Vigil {turns, misses*, restingUntil*, hasAnswered*,
+  silences*}`, `AIAnswer {answer*, files*}`, `AISummary {points*}`, `AIOutline
+  {title*, parts*}`, `PictureAnswer {summary*, title*, kind*, theme*,
+  whatItIs*, whichOne*}`, the `PartiallyGenerated` nested struct every
+  @Generable type carries (`id*` + the parent's fields: AIDocument,
+  AIRule, AIVerdict, AIPicture, AIPictureDetail, AIWrittenPicture, AIVideo,
+  AIRecording, AIOccasionName, AIAnswer, AISummary, AIOutline),
+  `HistoryDatabase.written*`, `ContentCache.Entry {size*, modified*, content*}`,
+  `ContentCache.Saved {engine*, entries*}`, `SoundReader.Hearing {lock,
+  windows*, totals*, stopAt, stop, stopped*}`, `SpeechLanguages.Language
+  {locale, name, installed}`, `TaxPack.Period {calendar, financial, month}`,
+  `Translator.Outcome {translated, needsLanguage, unsupported}`,
+  `CleanupItem.Reason` (installed/untouched/alike/large), `WorldWords.Words
+  {settling*, pointing*, headings*}`, `Eyes.Label {name, confidence}`,
+  `ModelJudge.Pictures {images}`, `PaperKinds.Held {model}`,
+  `PaperPictures.Held {model}`; in Tidy many stub views lack their
+  `@Environment` `_model` (CommandCard, RenameWindow, SearchView, SplitSheet,
+  FileMenu…) and `MacPermissions` its five extra properties.
+- **Harness** (`scripts/typecheck.sh`, merged with upstream's Int32 UF_HIDDEN
+  / UInt32 st_flags): `SF_DATALESS: UInt32`, `FFDataDetector.init?(types:
+  NSTextCheckingResult.CheckingType)` and `matches(in:options:range:)`.
