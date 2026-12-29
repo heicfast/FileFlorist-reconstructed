@@ -264,7 +264,7 @@ enum DetailReader {
             let before = whole.substring(with: NSRange(location: max(match.range.location - 24, 0),
                                                         length: min(match.range.location, 24))).lowercased()
             let hits = labels.compactMap { entry -> (Int, String.Index)? in
-                before.range(of: entry.0, options: .backwards).map { (entry.1, $0.lowerBound) }
+                before.range(of: entry.0, options: .backwards, range: nil, locale: nil).map { (entry.1, $0.lowerBound) }
             }
             guard let best = hits.max(by: { $0.1 < $1.1 }) else { continue }
             switch best.0 {

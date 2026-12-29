@@ -153,7 +153,7 @@ extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIden
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
 extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
-extension NSString { var stringByDeletingPathExtension: String { deletingPathExtension } }
+extension NSString { /* deletingPathExtension only — the SDK has no stringByDeletingPathExtension (CI 52473807907) */ }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
@@ -242,7 +242,7 @@ extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIden
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
 extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
-extension NSString { var stringByDeletingPathExtension: String { deletingPathExtension } }
+extension NSString { /* deletingPathExtension only — the SDK has no stringByDeletingPathExtension (CI 52473807907) */ }
 @_silgen_name("sysctlbyname") public func sysctlbyname(_ name: UnsafePointer<CChar>, _ oldp: UnsafeMutableRawPointer?, _ oldlenp: UnsafeMutablePointer<Int>?, _ newp: UnsafeRawPointer?, _ newlen: Int) -> Int
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int

@@ -36,7 +36,7 @@ public enum FileInspector {
     /// Evidence: facts(for:) 0x1004086c8 — the resource-key Set literal is
     /// [.fileSizeKey, .creationDateKey, .contentModificationDateKey,
     /// .contentTypeKey] (GOT 0x100752c30/c28/c18/c20, four objc_retains),
-    /// baseName = (lastPathComponent as NSString).stringByDeletingPathExtension
+    /// baseName = (lastPathComponent as NSString).deletingPathExtension
     /// (0x100408984), the type goes through sniffed(_:declared:) with
     /// values?.contentType (0x100408a04-0x100408a28), and a missing size or
     /// date falls back to 0 / Date.now (0x100408ba0, 0x100408cd8).
@@ -47,7 +47,7 @@ public enum FileInspector {
         let name = url.lastPathComponent
         return FileFacts(url: url,
                          name: name,
-                         baseName: (name as NSString).stringByDeletingPathExtension,
+                         baseName: (name as NSString).deletingPathExtension,
                          fileExtension: url.pathExtension,
                          type: sniffed(url, declared: values?.contentType),
                          size: values?.fileSize ?? 0,
@@ -71,7 +71,7 @@ public enum FileInspector {
         guard let declared, declared.conforms(to: .pdf) || declared.conforms(to: .image)
         else { return declared }
         var info = stat()
-        guard stat(url.path, &info) == 0, info.st_flags & SF_DATALESS == 0, info.st_size >= 8,
+        guard stat(url.path, &info) == 0, info.st_flags & UInt32(SF_DATALESS) == 0, info.st_size >= 8,
               let handle = FileHandle(forReadingAtPath: url.path) else { return declared }
         defer { try? handle.close() }
         let bytes = [UInt8]((try? handle.read(upToCount: 8)) ?? Data())
@@ -186,7 +186,7 @@ public enum FileInspector {
     /// String.index(_:offsetBy: 15, limitedBy: endIndex) path at 0x10040bfc8).
     public static func origins(of url: URL) -> [String] {
         guard let data = extendedAttribute("com.apple.metadata:kMDItemWhereFroms", of: url),
-              let list = try? PropertyListSerialization.propertyListWithData(data, options: [], format: nil) as? [String]
+              let list = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String]
         else { return [] }
         return list.compactMap { item in
             guard !item.hasPrefix("message:") else { return nil }
