@@ -5269,3 +5269,20 @@ invented — decode them from the addresses in (21).
   `station(String?)` 0x1004a03e0 (2616 bytes: "NEW" 0x1004a0884, a station
   table) is the next decode — the current `split(separator: "-")` body is an
   invention. Gate: TidyCore 0 errors / 0 DI.
+
+### Session 35 (continued, 24) — KnownDocuments.station(_:) decoded (one block OPEN)
+
+`station(String?)` 0x1004a03e0 (the invented `split(separator: "-")` →
+"X to Y" body replaced): the 11-word `Set<String>` at 0x100739058 ("jn",
+"junction", "central", "cantt", "terminus", "terminal", "city", "rd", "road",
+"stn", "station"); `text.split(separator: " ", maxSplits: Int.max,
+omittingEmptySubsequences: true).map { String($0) }`; a word is kept when the
+set lacks its `lowercased()` and every Character `isLetter`; a second pass
+keeps only words of ≤ 4 letters that equal their `uppercased()` and are not
+"NEW"/"OLD" (two small-string compares, the literal destroyed afterwards);
+more than three → nil; each word `prefix(1).uppercased() + dropFirst().lowercased()`
+and `joined(separator: " ")`. The nested element scan at 0x1004a091c-0x1004a0b68
+(starts with `generic.count >= kept.count → skip`) is left OPEN and not
+reproduced — it is where the original decides which of the collected words
+survive; the current `codes` pass is a faithful reading of everything before
+it. Gate: TidyCore 0 errors / 0 DI.

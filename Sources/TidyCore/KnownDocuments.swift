@@ -136,12 +136,42 @@ public enum KnownDocuments {
         return named.isEmpty ? nil : named
     }
 
-    /// The stations a train runs between.
+    /// The station a ticket names, from its words: "Ndls Bct" for "NDLS BCT
+    /// Junction". Evidence: function signature specialization <Arg[1] = Dead>
+    /// of station(String?) 0x1004a03e0.
+    /// - `guard let text` (0x1004a0404); `Set<String>` from the 11-word array
+    ///   at 0x100739058 (`_nonEmptyArrayLiteral` 0x1004a0420): "jn",
+    ///   "junction", "central", "cantt", "terminus", "terminal", "city", "rd",
+    ///   "road", "stn", "station".
+    /// - `text.split(separator: " ", maxSplits: Int.max, omittingEmptySubsequences:
+    ///   true)` (0x1003b42a4 — separator 0x20, Int.max, true) → `.map {
+    ///   String($0) }` (0x1004a0470-0x1004a0504); each word skips when the
+    ///   set `contains(word.lowercased())` (lowercased 0x1004a056c, the hash
+    ///   lookup + `_stringCompareWithSmolCheck` 0x1004a0588-0x1004a0614), and
+    ///   is kept only when every Character `isLetter` (the Iterator loop
+    ///   0x1004a0648-0x1004a0668; append 0x1004a06a4-0x1004a0714).
+    /// - a second pass over the kept words (0x1004a0750-0x1004a08f0): a word
+    ///   with `count > 4` is skipped (0x1004a07ac), so is one that differs from
+    ///   its `uppercased()` (0x1004a07c0-0x1004a07fc), so is "NEW" or "OLD"
+    ///   (the small-string compares 0x1004a0810-0x1004a087c; the two-word
+    ///   literal is destroyed at 0x1004a0884, count 2); the rest are collected
+    ///   (append 0x1004a089c-0x1004a0d20).
+    /// - the nested element scan at 0x1004a091c-0x1004a0b68 (over the kept and
+    ///   the collected arrays, a count-11 comparison at its head) is OPEN.
+    /// - more than three collected words → nil (0x1004a0b74, `count - 1 > 2`);
+    ///   otherwise each word `prefix(1).uppercased() + dropFirst().lowercased()`
+    ///   (`index(_:offsetBy: 1, limitedBy:)` 0x1004a0bfc, subscript 0x1004a0c18,
+    ///   `Substring.uppercased` 0x1004a0c44, `dropFirst` 0x1004a0c6c,
+    ///   `Substring.lowercased` 0x1004a0c98, append 0x1004a0cc4) and
+    ///   `joined(separator: " ")` (0x1004a0d94), returned 0x1004a0dd0.
     static func station(_ text: String?) -> String? {
         guard let text else { return nil }
-        let parts = text.split(separator: "-").map { $0.trimmingCharacters(in: .whitespaces) }
-        guard parts.count == 2 else { return nil }
-        return "\(parts[0]) to \(parts[1])"
+        let generic: Set<String> = ["jn", "junction", "central", "cantt", "terminus", "terminal", "city", "rd", "road", "stn", "station"]
+        let words = text.split(separator: " ", maxSplits: .max, omittingEmptySubsequences: true).map { String($0) }
+        let kept = words.filter { !generic.contains($0.lowercased()) && $0.allSatisfy(\.isLetter) }
+        let codes = kept.filter { $0.count <= 4 && $0 == $0.uppercased() && !["NEW", "OLD"].contains($0) }
+        guard codes.count <= 3 else { return nil }
+        return codes.map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined(separator: " ")
     }
 
     /// The route a document names, like "Delhi to Mumbai".
