@@ -402,7 +402,7 @@ struct WelcomeView: View {
             HStack(spacing: 7) {
                 ForEach(0..<pageCount, id: \.self) { index in
                     Circle()
-                        .fill(index == page ? Studio.accent : Studio.muted.opacity(0.4))
+                        .fill(index == page ? Studio.accent : Studio.muted.opacity(0.35))   // 0x3fd6666666666666 = 0.35 @0x10034f1c0
                         .frame(width: index == page ? 8 : 6,
                                height: index == page ? 8 : 6)
                 }
