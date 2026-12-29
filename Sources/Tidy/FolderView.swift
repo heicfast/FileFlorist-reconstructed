@@ -43,10 +43,12 @@ struct FolderView: View {
         // — closure #1's TupleView, 0x100113500.
         ZStack {
             StudioCanvas()
-            // Closure #1 (GeometryProxy) 0x1001145b4: width = min(w·7/16, 540),
-            // height = width·130/540 (0x3FDC000000000000 = 0.4375 at
-            // 0x100114694, 0x4081800000000000 = 540 at 0x1001146a4, fminnm;
-            // 0x4060400000000000 = 130 at 0x1001147fc, fdiv by 540 at
+            // Closure #1 (GeometryProxy) 0x1001145b4: width = min(w·7/16, 560),
+            // height = width·130/560 (0x3FDC28F5C28F5C29 = 0.4375 at
+            // 0x100114694, `mov x8, #0x800000000000; movk x8, #0x4081, lsl #48`
+            // = 0x4081800000000000 = 560.0 at 0x1001146a0/a4 — session 36: the
+            // hex was right, the decimal "540" was not — fminnm; 130 =
+            // 0x4060400000000000 at 0x1001147fc, fdiv by the same 560 at
             // 0x100114808), .frame(width:height:, .center) then
             // .frame(maxWidth: .infinity, alignment: .topTrailing).
             // The ZStack tuple (FolderView closure #1) types this child as
@@ -58,11 +60,10 @@ struct FolderView: View {
             // stage-08: tip at x≈700); the genuine 1.0.0 still's limb reaches
             // x≈585 — a ≈448px frame = 1024·7/16, i.e. the reader ignores the
             // macOS 26 floating-sidebar safe area and spans the window.
-            // (The earlier 4/9 · 560 · 130/560 note was a mis-conversion.)
             GeometryReader { proxy in
-                let width = min(proxy.size.width * 7 / 16, 540)
+                let width = min(proxy.size.width * 7 / 16, 560)
                 SakuraBranch(sway: swaying)
-                    .frame(width: width, height: width * 130 / 540,
+                    .frame(width: width, height: width * 130 / 560,
                            alignment: .center)
                     .frame(maxWidth: .infinity, alignment: .topTrailing)
             }

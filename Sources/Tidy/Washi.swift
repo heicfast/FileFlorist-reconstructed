@@ -141,15 +141,16 @@ final class BranchView: NSView {
     /// near-ink (measured stroke core (58,54,46) = Studio.ink 0x2A2723 at
     /// ~85% coverage on the 181,173,160 paper); dark mode keeps petalBase.
     private func drawBranch(in context: inout GraphicsContext, size: CGSize) {
-        // The branch is drawn in its canvas space — 540×130 (the mount frame
-        // in FolderView is min(w·7/16, 540) × 130/540, and the limb metas'
-        // widths 10.0 → 1.2 etc. are consumed by drawLimb UNSCALED as the
-        // ribbon's from/to: meta[+0x28]/[+0x30] at 0x10026850c → d11/d12 at
-        // 0x1002688b0 → stroke(through:from:to:) at 0x1002688bc). So the
-        // points and widths are scaled uniformly by the view, here through
-        // `scale`; the earlier 560 canvas and the ×0.30/×0.12 taper were
-        // calibrations, not the binary.
-        let scale = size.width / 540
+        // The branch is drawn in its canvas space — 560×130 (the mount frame
+        // in FolderView is min(w·7/16, 560) × 130/560, and build() normalises
+        // the points x/560, y/130 before placing the limb layers: 0x1001c2088
+        // `fdiv d0, d11, d9` / 0x1001c208c `fdiv d1, d12, d10`). The limb
+        // metas' widths 10.0 → 1.2 etc. are consumed by drawLimb UNSCALED as
+        // the ribbon's from/to: meta[+0x28]/[+0x30] at 0x10026850c → d11/d12
+        // at 0x1002688b0 → stroke(through:from:to:) at 0x1002688bc), so the
+        // points are scaled uniformly by the view here through `scale` (the
+        // mount keeps the 130/560 aspect, so x and y scales agree).
+        let scale = size.width / 560
         // drawLimb's light-mode ink: Color(.sRGB, red: 0.1640625,
         // green: 0.1484375, blue: 0.1171875).opacity(0.84375) — the
         // 0x3FC5…/0x3FC3…/0x3FBE… triple at 0x1002685b8-5e0 and the 0x3FEB…
@@ -254,11 +255,15 @@ extension SakuraBranch {
              length: 2.2, width: 0.7),
     ]
 
-    /// The canvas the const points are laid out on: 540×130 (the FolderView
-    /// mount's fminnm cap 0x4081800000000000 = 540 at 0x1001146a4 and the
-    /// 130/540 aspect at 0x1001147fc-808; the earlier 560 note was a
-    /// mis-conversion).
-    static let canvas = CGSize(width: 540, height: 130)
+    /// The canvas the const points are laid out on: 560×130 — BranchView.build
+    /// normalises every point with `fdiv d0, d11, d9` / `fdiv d1, d12, d10`
+    /// where d9 = `mov x8, #0x800000000000; movk x8, #0x4081, lsl #48` =
+    /// 0x4081800000000000 = 560.0 and d10 = 0x4060400000000000 = 130.0
+    /// (0x1001c2038-0x1001c208c; the same 560 is the FolderView mount's
+    /// fminnm cap at 0x1001146a4 and the divisor of its 130/560 aspect at
+    /// 0x100114808). Session 36: the "540" here was a decimal mis-conversion
+    /// of the correct hex.
+    static let canvas = CGSize(width: 560, height: 130)
 
     /// Where the buds (or spring blossoms) sit — twelve (x, y, size, turn)
     /// quadruples decoded from the 12-element array at 0x100723e48
