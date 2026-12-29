@@ -80,11 +80,28 @@ public struct Lessons: Codable, Equatable, Sendable {
         placed.append(Placed(word: wordOnly, category: category, folder: folder))
     }
 
-    /// You kept the suggested name: note what kind of name you like for that kind.
+    /// You changed the suggested name: note what you prefer for that kind.
+    /// Evidence: noteRename 0x1004a4c78 — the comparison strips extensions:
+    /// chosen and old through (x as NSString).stringByDeletingPathExtension
+    /// (0x1004a4cb8-0x1004a4d1c) and equal → return (fast word compare then
+    /// _stringCompareWithSmolCheck, 0x1004a4d30-0x1004a4d98); chosen against
+    /// suggested likewise (0x1004a4dbc-0x1004a4e74); an empty bare chosen →
+    /// return (count at 0x1004a4ec0-0x1004a4ed0). Then the matching Renamed
+    /// entries (raw suggested == suggested and same category byte, 40-byte
+    /// elements, the compaction loops 0x1004a4ef8-0x1004a50ec and the
+    /// replaceSubrange specialization at 0x1004a4fcc) are dropped, a new one
+    /// appended (0x1004a5078-0x1004a5084), and when the count before the
+    /// append exceeded 199 the oldest count − 199 go (subs 0xc7 at
+    /// 0x1004a5088, removeFirst at 0x1004a50b0) — a rolling 200.
     public mutating func noteRename(category: FileCategory, suggested: String, chosen: String, old: String) {
-        guard chosen != old else { return }
+        guard (chosen as NSString).stringByDeletingPathExtension != (old as NSString).stringByDeletingPathExtension else { return }
+        guard (chosen as NSString).stringByDeletingPathExtension != (suggested as NSString).stringByDeletingPathExtension else { return }
+        guard !(chosen as NSString).stringByDeletingPathExtension.isEmpty else { return }
         renamed.removeAll { $0.suggested == suggested && $0.category == category }
         renamed.append(Renamed(category: category, suggested: suggested, chosen: chosen))
+        if renamed.count > 199 {
+            renamed.removeFirst(renamed.count - 199)
+        }
     }
 
     public mutating func forgetKind(_ word: String) {

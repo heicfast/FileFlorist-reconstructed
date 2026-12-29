@@ -3536,3 +3536,10 @@ binary and the stills of green run 52452897708 (d43d487), independently of the n
   CI: run 52470139184 (612139c) was cancelled while pending (GitHub drops the
   older pending run of a concurrency group); later dispatches carry the same
   source.
+- **Lessons.noteRename** 0x1004a4c78 decoded: three guards on the *bare*
+  names — chosen ≠ old, chosen ≠ suggested, chosen non-empty, all through
+  `(x as NSString).stringByDeletingPathExtension` (recomputed each time);
+  then removeAll { $0.suggested == suggested && $0.category == category } on
+  the raw suggested, the append, and a rolling cap: when the count before the
+  append exceeded 199, `removeFirst(count − 199)` (subs 0xc7 at 0x1004a5088)
+  — the old one-line stub compared full names and had no cap.
