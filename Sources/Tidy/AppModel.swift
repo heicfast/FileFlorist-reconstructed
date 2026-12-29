@@ -391,8 +391,9 @@ final class AppModel {
                 defaults.set(automaticSince, forKey: "automaticSince")
             }
         }
-        // 15. the watcher (0x100015b90) and the camera-card check.
-        watcher.watch(folders) { [weak self] url, changed in self?.tidyArrivals(in: url, changed: changed) }
+        // 15. the watcher (watchFolders(in:), inlined at 0x100015b90) and the
+        //     camera-card check.
+        watchFolders(in: folders)
         watchForCameraCards()
         if settings.timing == .arrival {
             for folder in folders { tidyArrivals(in: folder, changed: nil) }
@@ -713,6 +714,15 @@ extension AppModel {
         if !profile.isTest {
             CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                 CFNotificationName("com.fileflorist.app.historyChanged" as CFString), nil, nil, true)
+        }
+    }
+
+    /// Watch the folders (watchFolders(in:), inlined into init at 0x100015b90;
+    /// its changes closure is 0x10005eb34): every event starts a main-actor
+    /// Task that hands the folder and changed files to tidyArrivals.
+    func watchFolders(in folders: [URL]) {
+        watcher.watch(folders) { [weak self] url, changed in
+            Task { @MainActor in self?.tidyArrivals(in: url, changed: changed) }
         }
     }
 
