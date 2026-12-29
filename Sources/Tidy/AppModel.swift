@@ -633,7 +633,22 @@ extension AppModel {
         states[url]?.scanning = false
     }
     func state(for url: URL) -> FolderState { states[url] ?? FolderState() }
-    func tidyArrivals(in url: URL, changed: Set<URL>?) { }
+    /// New arrivals in a folder (tidyArrivals(in:changed:) 0x100017520):
+    /// an unlicensed copy only tidies the Practice folder (access.getter →
+    /// PracticeFiles.folder(for:) == url, 0x100017740-0x100017788); the run
+    /// itself is a Task (sortArrivals) that reads the folder's new files,
+    /// names them and sorts them when automatic sorting is on with the
+    /// arrival timing. The scan engine fills the folder's proposals first.
+    func tidyArrivals(in url: URL, changed: Set<URL>?) {
+        if access != .licensed && url != PracticeFiles.folder(for: profile) { return }
+        scan(url, onlyNew: true, changed: changed)
+        guard settings.automatic, settings.timing == .arrival else { return }
+        Task { @MainActor in
+            let proposals = states[url]?.proposals ?? []
+            guard !proposals.isEmpty else { return }
+            sort(proposals, in: url)
+        }
+    }
     func receive(_ urls: [URL]) {
         for url in urls where !folders.contains(url) {
             folders.append(url)
@@ -729,10 +744,25 @@ extension AppModel {
         }
     }
 
-    /// The hourly/evening runs (runScheduledTidy 0x1000184ec): Calendar work
-    /// finds the next whole hour / evening for `settings.timing` and the
-    /// arrivals are sorted once that time has passed. Not decoded yet.
-    func runScheduledTidy(now: Date) {}
+    /// The hourly/evening runs (runScheduledTidy 0x1000184ec): only with
+    /// automatic sorting on and a timing other than arrival. Hourly runs
+    /// again once an hour (3600 s) has passed since "lastScheduledRun";
+    /// evening runs once today's 18:00 (nextTime / first / forward) has
+    /// come. A run stores the time and tidies every folder's arrivals.
+    func runScheduledTidy(now: Date) {
+        guard settings.automatic, settings.timing != .arrival else { return }
+        let last = profile.defaults.object(forKey: "lastScheduledRun") as? Date
+        let due: Date?
+        if settings.timing == .hourly {
+            due = last?.addingTimeInterval(3600) ?? .distantPast
+        } else {
+            due = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: now,
+                                        matchingPolicy: .nextTime, repeatedTimePolicy: .first, direction: .forward)
+        }
+        guard let due, now >= due else { return }
+        profile.defaults.set(now, forKey: "lastScheduledRun")
+        for folder in folders { tidyArrivals(in: folder, changed: nil) }
+    }
 
     /// One closer look per tick at a proposal that deserves it
     /// (pumpCloserLooks 0x10000ae40): with easyGoing on, nextCloserLook()
