@@ -156,12 +156,14 @@ struct FolderView: View {
         // The page's own toolbar item ("Read Again" / "Stop", closure #4
         // 0x1001168cc: ToolbarItem<(), Button<Label<Text?, Image>>> with
         // .help / .keyboardShortcut / .contentTransition, placement
-        // .automatic) is emitted by MainView.chrome RIGHT AFTER the gear and
-        // BEFORE the flexible ToolbarSpacer (see FolderView.readAgainItem).
-        // Declaring it here in the page's own .toolbar { } merges it AFTER
-        // MainView's spacer, and macOS 26 then parks it at the trailing
-        // edge (the 52442175948 rebuilt still: ↻ at x≈997) while the genuine
-        // 1.0.0 still shows it in the gear's own leading glass pill (x≈307).
+        // .automatic 0x1005f8120). It is declared HERE in the original —
+        // FolderView.body owns the closure, and MainView.chrome's witness is
+        // the two-item (ToolbarSpacer, SettingsLink) tuple (0x100766cd0), so
+        // it cannot be part of chrome. The g30 run (52510813498, after the
+        // chrome rewrite) showed the button MISSING from the rebuilt toolbar
+        // because nothing included readAgainItem; re-declared here as in the
+        // binary, with .automatic as the binary passes.
+        .toolbar { Self.readAgainItem(model: _model, folder: folder) }
         // .focusable(true) — 0x1001126b8 w0 = #1; .focusEffectDisabled(true) —
         // 0x100112714 w0 = #1 (the page takes arrow keys without a ring).
         .focusable(true)
@@ -236,16 +238,17 @@ struct FolderView: View {
     /// 0x1001168cc is `ToolbarItem<(), Button<Label<Text?, Image>>` with
     /// .help, .keyboardShortcut("r", .command) and .contentTransition on the
     /// label; the binary passes ToolbarPlacement.automatic (0x1005f8120).
-    /// Emitted from MainView.chrome before the flexible spacer so macOS 26
-    /// groups it with the gear in the leading glass pill (genuine 1.0.0
-    /// stage-08 still: gear x≈273 + ↻ x≈307, one pill 254–323, nothing at
-    /// the trailing edge). `.primaryAction` is used because that is the
-    /// placement the driven runs proved leading for the gear in our tree;
-    /// an `.automatic` item declared after the spacer went trailing.
+    /// Declared in FolderView.body's own `.toolbar { }` (binary: placement
+    /// .automatic at 0x1005f8120; the genuine 1.0.0 stage-08 still shows it in
+    /// the gear's leading glass pill — gear 248,31 + "Read Again" 289,31).
+    /// An earlier rebuilt (52442175948) parked an .automatic item at the
+    /// trailing edge when chrome still had its spacer FIRST; chrome is now
+    /// the binary's (gear, flexible spacer) order — the placement this
+    /// produces is what the next driven run measures.
     @ToolbarContentBuilder
     static func readAgainItem(model: AppModel, folder: URL) -> some ToolbarContent {
         let scanning = model.states[folder]?.scanning ?? false
-        ToolbarItem(placement: .primaryAction) {
+        ToolbarItem(placement: .automatic) {
             Button {
                 if scanning {
                     model.stopScanning(folder)
