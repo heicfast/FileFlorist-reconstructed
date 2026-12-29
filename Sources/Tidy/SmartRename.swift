@@ -48,7 +48,7 @@ struct RenameItem: Identifiable {
 }
 
 struct RenameWindow: View {
-    var session: RenameSession
+    @Bindable var session: RenameSession   // @Observable class: $session.items needs @Bindable (fieldmd records the wrapped type)
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -212,7 +212,7 @@ final class SmartRename {
             .tint(Studio.accent)
             .preferredColorScheme(model.appearance == .system ? nil : model.appearance == .light ? .light : .dark)
         let host = NSHostingController(rootView: root)
-        let panel = NSPanel(windowWithContentViewController: host)
+        let panel = NSPanel(contentViewController: host)
         panel.identifier = "smart Rename"
         panel.styleMask = [.titled, .closable, .fullSizeContentView]
         panel.titlebarAppearsTransparent = true

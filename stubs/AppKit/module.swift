@@ -218,7 +218,7 @@ public class NSHostingController<Content: View>: NSViewController {
 }
 public class NSPanel: NSWindow {
     public init(contentRect: CGRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) { super.init() }
-    public init(windowWithContentViewController controller: NSViewController) { super.init() }
+    public init(contentViewController controller: NSViewController) { super.init() }   // SDK label (CI 52481316556)
     public var isFloatingPanel: Bool { get { false } set { } }
 }
 
@@ -369,3 +369,7 @@ public class NSSavePanel: NSOpenPanel {
     public var nameFieldStringValue: String { get { "" } set { } }
     public var allowedContentTypes: [Any] { get { [] } set { } }
 }
+
+// real AppKit/Foundation surface used by AppModel (CI 52481316556 / harness)
+public let NSArgumentDomain: String = "NSArgumentDomain"
+public let NSWorkspaceVolumeURLKey: String = "NSWorkspaceVolumeURLKey"

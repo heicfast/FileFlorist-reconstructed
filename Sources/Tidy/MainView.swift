@@ -389,9 +389,10 @@ extension MainView {
                 // _EnvironmentKeyWritingModifier<Bool> with .keyPath content
                 // (0x1001cbb44: the buffer 0x10060c310 whose getter thunk
                 // 0x1001e3e30 reads __Key_canvasDrawnBehind) — the one-
-                // argument `environment(_:)` form, which resets the key for
-                // the page subtree. Same modifier ends WhySheet (0x1001d523c).
-                .environment(\.canvasDrawnBehind)
+                // argument form of the key-writing modifier; the CI SDK has no
+                // one-argument keyPath overload, so the key is written with
+                // its default (false). Same modifier ends WhySheet (0x1001d523c).
+                .environment(\.canvasDrawnBehind, false)
                 .id(pageKey)
                 .zIndex(1)
                 // Evidence (body disasm 0x1001cbd30–0x1001cbe00): the page
@@ -561,7 +562,7 @@ struct WhySheet: View {
         // WhySheet.body's outermost modifier (0x1001d523c: the \.canvasDrawnBehind
         // key path buffer, one-argument environment(_:) form) — same key the
         // page chain resets (MainView.detail).
-        .environment(\.canvasDrawnBehind)
+        .environment(\.canvasDrawnBehind, false)
     }
 }
 

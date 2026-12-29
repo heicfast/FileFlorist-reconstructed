@@ -200,7 +200,17 @@ extension NSTextCheckingResult {
 extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
-final class FFMemoryPressureWatch {}
+final class FFMemoryPressureWatch {
+    func setEventHandler(handler: @escaping () -> Void) {}
+    func setCancelHandler(handler: @escaping () -> Void) {}
+    func cancel() {} ; func activate() {} ; func resume() {}
+    var isCancelled: Bool { false }
+}
+extension DispatchSource {
+    struct MemoryPressureEventMask: OptionSet { let rawValue: UInt; init(rawValue: UInt) { self.rawValue = rawValue }
+        static let warning = MemoryPressureEventMask(rawValue: 0x2); static let critical = MemoryPressureEventMask(rawValue: 0x4) }
+    static func makeMemoryPressureSource(eventMask: MemoryPressureEventMask, queue: DispatchQueue?) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
+}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
@@ -303,7 +313,17 @@ extension NSTextCheckingResult {
 extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
-final class FFMemoryPressureWatch {}
+final class FFMemoryPressureWatch {
+    func setEventHandler(handler: @escaping () -> Void) {}
+    func setCancelHandler(handler: @escaping () -> Void) {}
+    func cancel() {} ; func activate() {} ; func resume() {}
+    var isCancelled: Bool { false }
+}
+extension DispatchSource {
+    struct MemoryPressureEventMask: OptionSet { let rawValue: UInt; init(rawValue: UInt) { self.rawValue = rawValue }
+        static let warning = MemoryPressureEventMask(rawValue: 0x2); static let critical = MemoryPressureEventMask(rawValue: 0x4) }
+    static func makeMemoryPressureSource(eventMask: MemoryPressureEventMask, queue: DispatchQueue?) -> FFMemoryPressureWatch { FFMemoryPressureWatch() }
+}
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
