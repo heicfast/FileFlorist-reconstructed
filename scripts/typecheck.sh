@@ -288,8 +288,10 @@ for dep in ${DEPS[$MOD]:-}; do
   SRCDEP="$PROJ/Sources/$dep"
   TCDEP="/tmp/tc/$dep"
   # rebuild when any source file is newer than the module (the directory's own
-  # mtime does not change on edits — a stale module hid new TidyCore members)
-  if [ ! -f "$BUILD/$dep.swiftmodule" ] || [ -n "$(find "$SRCDEP" -maxdepth 1 -name '*.swift' -newer "$BUILD/$dep.swiftmodule" -print -quit)" ]; then
+  # mtime does not change on edits — a stale module hid new TidyCore members),
+  # or when this script (the dep shim block lives in it) is newer than the module
+  if [ ! -f "$BUILD/$dep.swiftmodule" ] || [ "$PROJ/scripts/typecheck.sh" -nt "$BUILD/$dep.swiftmodule" ] \
+     || [ -n "$(find "$SRCDEP" -maxdepth 1 -name '*.swift' -newer "$BUILD/$dep.swiftmodule" -print -quit)" ]; then
     rm -rf "$TCDEP"; mkdir -p "$TCDEP"
     python3 - "$SRCDEP" "$TCDEP" << 'PYDEP'
 import sys, re, os
@@ -337,7 +339,9 @@ PYDEP
     if [ "$dep" = "TidyCore" ]; then
       cat > "$TCDEP/__linux_shim.swift" << 'SHIM'
 import Foundation
-import CoreFoundation   // CFArray on Linux (the main shim gets it through the SwiftUI/AppKit stubs)
+import CoreGraphics   // CFArray = [Any] + CFTimeInterval as the sources see them (CoreFoundation's
+                   // opaque CFArray is a different type: "cannot convert CoreGraphics.CFArray to
+                   // CoreFoundation.CFArray" in FolderWatcher)
 import UniformTypeIdentifiers
 final class FFDataDetector {
     init?(types: UInt64) throws {}

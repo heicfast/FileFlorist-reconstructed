@@ -4584,3 +4584,31 @@ the raw ones); `copyDescription` as a plain closure Optional (the @convention(c)
 Unmanaged return is not representable on Linux). The AppKit stub's duplicate
 `NSWorkspace.volumeURLUserInfoKey` (c0e09ec's rebase left two statics of one
 name) removed — invalid redeclaration on the Linux gate (d70e3fc).
+
+### Session 35 (continued, 9) — the vanishing toolchain and the "DEP BUILD FAIL" it left behind
+
+Mid-gate, `/tmp/toolchain-pkg` and `/tmp/lib` disappeared (everything else in
+`/tmp` stayed — no rebuild was in flight from any session, no tarball left on
+disk). Rebuilt from `download.swift.org/swift-6.2-release/ubuntu2204` (1.0 GB,
+Content-Length matched) to `/tmp/toolchain-pkg/swift-6.2-RELEASE-ubuntu22.04`;
+`/tmp/lib` is the `libncurses.so.6`/`libncursesw.so.6` links to the host's
+`libncursesw` plus the host's libcurl/libxml2/libedit/libsqlite3/libz/libffi
+(the host is Debian trixie, glibc 2.41 — no loader tricks). Stale
+`/tmp/stubbuild` + `/tmp/tc` wiped before the first run: cached modules had
+been reporting "0 errors" over a dead compiler.
+
+That exposed the "DEP BUILD FAIL: TidyCore" of the last session — never read
+then. The real diagnostic (manual run; the step's own `head -5` printed an empty
+log because the earlier run had hit the dead `swiftc`):
+`FolderWatcher.swift:52: cannot convert 'CoreGraphics.CFArray' (aka [Any]) to
+'CoreFoundation.CFArray'` — the dependency shim block imported CoreFoundation,
+so its `FSEventStreamCreate(… CFArray?)` wanted the opaque CF type while the
+sources see the CoreGraphics stub's `typealias CFArray = [Any]` (the source's
+`folders.map(\.path) as CFArray` is macOS-valid — run 52494311216 built all of
+TidyCore with zero errors). The dep block now imports CoreGraphics (gives
+`CFArray = [Any]` and `CFTimeInterval`, verified with a two-line probe).
+Second gap: the dep module is rebuilt only when a *source* is newer — an edit
+to the shim block inside typecheck.sh alone never rebuilt it (the first gate
+run of this session "passed" on a stale module). The condition now also
+compares typecheck.sh's own mtime. Gates from scratch: TidyCore 0 errors / 0
+DI, Tidy 0 errors / 0 DI.
