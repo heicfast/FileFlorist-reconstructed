@@ -37,10 +37,12 @@ elapsed() { echo "$(( $(date +%s) - t0 ))s"; }
 
 # ------------------------------------------------------------------ AX helper
 # Build the helper once (the first app's drive); reuse for the second.
+# build_axtool.sh prints the WHOLE compiler output on failure (the old
+# `tail -2` form hid the real diagnostic behind the deprecation note).
 if [ ! -x "$AX" ]; then
   log "building axtool"
-  ( cd "$(dirname "$0")" && swiftc -O -swift-version 5 axtool.swift -o "$AX" -framework AppKit -framework ApplicationServices ) \
-    > /tmp/axtool-build.log 2>&1 || log "axtool build failed: $(tail -2 /tmp/axtool-build.log | tr '\n' ' ')"
+  bash "$(dirname "$0")/build_axtool.sh" "$AX" > /tmp/axtool-build.out 2>&1 \
+    || { log "axtool build failed:"; sed 's/^/[axtool] /' /tmp/axtool-build.out | tee -a "$OUT/drive.log" | tail -40; }
 fi
 if [ -x "$AX" ] && [ "$("$AX" trusted 2>/dev/null)" = "1" ]; then AXOK=1; log "axtool trusted (fast AX path)"; else log "axtool unavailable/untrusted — AppleScript fallback"; fi
 
@@ -374,29 +376,62 @@ dismiss_panels
 capture "02-dialogs-cleared"; dump_tree "02-dialogs-cleared"
 
 # 3. the licence page: fill the key field, Return, wait for the unlock
+# Once more right before the key (the alert can arrive late on a slow
+# network); the workflow now also disables the automatic check in both sim
+# copies so the live feed is never consulted and 1.1.0 is never downloaded.
+dismiss_sparkle || true
 if [ -n "$KEY" ]; then
   if [ "$AXOK" = 1 ] && resolve_pid; then
     log "key: $(ax settext "$PID" "$KEY" 2>&1 | head -1)"
   else
-    osascript - "$PROC" "$KEY" <<'AS' >/dev/null 2>&1 || true
+    # AppleScript fallback: walk the WHOLE tree (the SwiftUI text field sits
+    # two or more groups below the window — run 52371315601's one-level search
+    # never reached it, the key was never typed and the original stayed on the
+    # Welcome page for every later stage), set the value, and if that is
+    # refused type the key with the field focused.
+    fill=$(osascript - "$PROC" "$KEY" <<'AS' 2>&1 | tr -d '\r' | head -1
 on run argv
+  set procName to item 1 of argv
+  set theKey to item 2 of argv
   tell application "System Events"
-    tell process (item 1 of argv)
+    tell process procName
+      set frontmost to true
       repeat with w in (every window)
-        repeat with f in (every UI element of w)
+        set f to my findField(w)
+        if f is not missing value then
           try
-            set r to (role of f) as text
-            if r is "AXTextField" or r is "AXSecureTextField" then
-              set focused of f to true
-              set value of f to (item 2 of argv)
-            end if
+            set focused of f to true
           end try
-        end repeat
+          try
+            set value of f to theKey
+            return "set " & ((value of f) as text)
+          end try
+          delay 0.2
+          keystroke theKey
+          return "typed " & ((value of f) as text)
+        end if
       end repeat
     end tell
   end tell
+  return "no text field"
 end run
+on findField(e)
+  tell application "System Events"
+    try
+      if ((role of e) as text) is in {"AXTextField", "AXSecureTextField", "AXComboBox", "AXSearchField"} then return e
+    end try
+    try
+      repeat with c in (every UI element of e)
+        set r to my findField(c)
+        if r is not missing value then return r
+      end repeat
+    end try
+  end tell
+  return missing value
+end findField
 AS
+)
+    log "key entry (AppleScript): $fill"
   fi
   sleep 0.6
   capture "03-key-entered"; dump_tree "03-key-entered"

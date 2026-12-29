@@ -34,7 +34,16 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0].rstrip("/")
         print(f"[fake_dodo] POST {path} {req}", flush=True)
         if path.endswith("/licenses/activate"):
-            self._send(ACTIVATION)
+            # Like the real store, an empty / stub key is no key: 404 → the
+            # app's .notFound. (Run 52371315601: the rebuilt's focused field
+            # got a bare Return, activate('') was POSTed and the old
+            # accept-anything fake UNLOCKED the rebuilt with no key at all.)
+            key = str(req.get("license_key") or "").strip()
+            if len(key) < 8:
+                print(f"[fake_dodo] REJECT activate key={key!r}", flush=True)
+                self._send({"error": "license not found"}, 404)
+            else:
+                self._send(ACTIVATION)
         elif path.endswith("/licenses/validate"):
             self._send({"valid": True})
         elif path.endswith("/licenses/deactivate"):

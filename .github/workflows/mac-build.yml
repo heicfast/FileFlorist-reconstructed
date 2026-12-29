@@ -89,8 +89,10 @@ jobs:
         # The fast Accessibility path of drive_app.sh (full-tree dumps in
         # milliseconds, label clicks, state polling). Failure is non-fatal:
         # the harness falls back to AppleScript.
-        swiftc -O -swift-version 5 scripts/licence_sim/axtool.swift -o /tmp/axtool \
-          -framework AppKit -framework ApplicationServices 2>&1 | tail -3 || true
+        # The WHOLE compiler output is printed on failure (build_axtool.sh):
+        # runs 52359374917-52371315601 built nothing and `tail -3` showed
+        # only the trailing deprecation note, never the real diagnostic.
+        bash scripts/licence_sim/build_axtool.sh /tmp/axtool || true
         ls -la /tmp/axtool || echo "axtool not built"
 
     - name: Grant screen-recording + accessibility to the shell (best effort)
@@ -146,6 +148,13 @@ jobs:
         hdiutil detach /tmp/fforigmnt -force -quiet || true
         python3 scripts/licence_sim/patch_licence.py \
           "/tmp/origsim/File Florist.app" "$(cat /tmp/SIM_PUB)" "http://127.0.0.1:8765"
+        # Sim copies only (the shipped bundle keeps the vendor's settings):
+        # SUEnableAutomaticChecks=true + the live SUFeedURL made Sparkle pop
+        # "File Florist 1.1.0 is available" seconds after launch on run
+        # 52371315601 — the alert took the Return key ("Install Update"),
+        # downloaded 1.1.0 onto the runner, and neither app ever unlocked.
+        /usr/libexec/PlistBuddy -c "Set :SUEnableAutomaticChecks false" \
+          "/tmp/origsim/File Florist.app/Contents/Info.plist" 2>/dev/null || true
         codesign -f -s - --deep "/tmp/origsim/File Florist.app" 2>&1 | tail -2
 
     - name: Stage the REBUILT app (renamed + licence-simulated)
@@ -157,6 +166,7 @@ jobs:
         $PB -c "Set :CFBundleDisplayName File Florist Rebuilt" "$PL" 2>/dev/null || $PB -c "Add :CFBundleDisplayName string File Florist Rebuilt" "$PL"
         python3 scripts/licence_sim/patch_licence.py \
           "/tmp/rebuiltsim/File Florist Rebuilt.app" "$(cat /tmp/SIM_PUB)" "http://127.0.0.1:8765"
+        $PB -c "Set :SUEnableAutomaticChecks false" "$PL" 2>/dev/null || true   # sim copy only, see above
         codesign -f -s - --deep "/tmp/rebuiltsim/File Florist Rebuilt.app" 2>&1 | tail -2
         ls /tmp/rebuiltsim/
 
