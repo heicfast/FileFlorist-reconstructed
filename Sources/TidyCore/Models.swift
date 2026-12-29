@@ -448,6 +448,23 @@ public struct TidySettings: Codable, Equatable, Sendable {
         }
     }
 
+    /// The settings with only what the user chose kept from `self`; every
+    /// other key comes from the defaults (TidyCore.TidySettings.keeping at
+    /// 0x100500488: self and TidySettings() are both run through
+    /// JSONEncoder → JSONSerialization, the chosen keys are carried over and
+    /// the result is decoded again; a failure leaves self as it was).
+    public func keeping(_ chosen: Set<String>) -> TidySettings {
+        func object(_ settings: TidySettings) -> [String: Any]? {
+            guard let data = try? JSONEncoder().encode(settings) else { return nil }
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        }
+        guard let own = object(self), var merged = object(TidySettings()) else { return self }
+        for key in chosen { if let value = own[key] { merged[key] = value } }
+        guard let data = try? JSONSerialization.data(withJSONObject: merged),
+              let kept = try? JSONDecoder().decode(TidySettings.self, from: data) else { return self }
+        return kept
+    }
+
     public enum Timing: String, Codable, CaseIterable, Sendable {
         case arrival, hourly, evening
     }

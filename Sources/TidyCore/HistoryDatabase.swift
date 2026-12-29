@@ -82,6 +82,21 @@ public struct HistoryStore: Sendable {
         return database.newest(5000)
     }
 
+    /// Everything to disk (save(_:) 0x10052ca34): the folder is made if it
+    /// is missing (a failure here is the thrown error), then the SQLite
+    /// database is handed the entries without waiting; with no database the
+    /// newest 5000 entries are written as JSON instead.
+    public func save(_ entries: [HistoryEntry]) throws {
+        try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        if let database {
+            database.write(entries, alsoTo: nil, wait: false)
+        } else {
+            let kept = entries.count > 5000 ? Array(entries.suffix(5000)) : entries
+            try JSONEncoder().encode(kept).write(to: fileURL)
+        }
+    }
+
     /// The entries of one sorting run, in the order they were made.
     public func entries(inBatch batch: UUID) -> [HistoryEntry] {
         database?.batch(batch) ?? []

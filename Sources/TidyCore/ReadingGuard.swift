@@ -5,7 +5,7 @@ import Foundation
 // Evidence: fieldmd (log/lock/open/handle/suspects) + demangled symbols:
 //   init(log:remembered:), reading<A>(URL, () async throws -> A) async throws
 //   -> A, isSuspect(_:), static unfinished(in:), private note(_:_:), and a
-//   computed static shared (getter + setter + modify accessor).
+//   stored static shared (bare accessors + modify accessor).
 // unfinished carries two implicit () -> Int autoclosures (the two `?? 0`
 // paths) and one (key: String, value: Int) -> Bool filter closure; note and
 // the lock work in reading are wrapped in synchronous closures (the lock is
@@ -21,42 +21,31 @@ public final class ReadingGuard: @unchecked Sendable {
     private var open: [String: Int] = [:]
     /// The log's own handle, while it is held.
     private var handle: FileHandle?
-    /// Files that must not be read until they change.
-    var suspects: Set<String> = []
+    /// Files that must not be read until they change (getter 0x100559ce8;
+    /// AppModel.init compares it with the defaults' "filesThatCrashed").
+    public var suspects: Set<String> = []
 
-    /// Where this Mac keeps the app's own working files.
-    static var folder: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? FileManager.default.homeDirectoryForCurrentUser
-        let folder = base.appendingPathComponent("File Florist", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }
+    /// The one guard the app uses: AppModel.init sets it (0x1000148f4) with
+    /// the log next to the search index ("reading-now.log") and the paths the
+    /// defaults remember under "filesThatCrashed". A plain stored static
+    /// (0x100776160; getter 0x100559c14 / setter 0x100559c58 are bare
+    /// beginAccess + load/store).
+    public static var shared: ReadingGuard?
 
-    /// The one guard the app uses, when it has a log to write.
-    public static var shared: ReadingGuard? {
-        get {
-            let log = folder.appendingPathComponent("reading.log", isDirectory: false)
-            guard FileManager.default.fileExists(atPath: log.path) else { return nil }
-            return ReadingGuard(log: log, remembered: unfinished(in: log))
-        }
-        set {
-            if let guard_ = newValue {
-                guard_.note("flush", "")
-            } else {
-                try? FileManager.default.removeItem(at: folder.appendingPathComponent("reading.log", isDirectory: false))
-            }
-        }
-    }
-
-    /// Start a guard with a log to append to and suspects already known.
-    init(log: URL, remembered: Set<String>) {
+    /// Start a guard with a fresh log and the suspects already known
+    /// (init(log:remembered:) 0x100559d78): the remembered paths are joined
+    /// by whatever the old log left open (unfinished(in:), 0x100559e60), then
+    /// the old log is removed and a new one created.
+    public init(log: URL, remembered: Set<String>) {
         self.log = log
+        self.lock = NSLock()
+        self.open = [:]
+        self.handle = nil
         self.suspects = remembered
-        if !FileManager.default.fileExists(atPath: log.path) {
-            _ = FileManager.default.createFile(atPath: log.path, contents: nil)
-        }
-        handle = FileHandle(forWritingAtPath: log.path)
+        self.suspects.formUnion(ReadingGuard.unfinished(in: log))
+        try? FileManager.default.removeItem(at: log)
+        FileManager.default.createFile(atPath: log.path, contents: nil, attributes: nil)
+        self.handle = try? FileHandle(forWritingTo: log)
     }
 
     /// Whether a file is on the suspect list: mid-write last time we looked.

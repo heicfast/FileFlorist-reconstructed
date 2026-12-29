@@ -127,6 +127,11 @@ public class NSWorkspace {
     public func activateFileViewerSelecting(_ urls: [URL]) {}
     public func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootPath: String) -> Bool { false }
     public var notificationCenter: NotificationCenter { fatalError() }
+    // real API (Foundation exports these next to NSWorkspace): the volume
+    // mount/unmount notifications AppModel.watchForCameraCards observes, and
+    // the key of the mounted URL in the notification's userInfo.
+    public static let didMountNotification = Notification.Name("NSWorkspaceDidMountNotification")
+    public static let didUnmountNotification = Notification.Name("NSWorkspaceDidUnmountNotification")
     // real API: the file/folder icon (used as the pond tile's stand-in image)
     public func icon(forFile path: String) -> NSImage { NSImage(size: NSSize(width: 1, height: 1)) }
 }

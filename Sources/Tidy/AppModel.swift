@@ -53,12 +53,18 @@ final class AppModel {
     /// by the case's raw value in init() (0x100013e20-e30) and in
     /// _textSize.didSet (0x100007b44-b54); an unset or out-of-range stored
     /// value lands on .standard (the `cmp w8, #3 / mov w8, #1` clamp).
-    enum TextSize: Int, CaseIterable {
+    /// Raw values are the case names (TextSize.init(rawValue: String) does a
+    /// string switch on "small" / "standard" / "large" at 0x10008a58c).
+    enum TextSize: String, CaseIterable {
         case small, standard, large
 
         /// The scale each size applies to every Studio text size.
         var scale: CGFloat {
-            AppModel.textScales[rawValue]
+            switch self {
+            case .small: AppModel.textScales[0]
+            case .standard: AppModel.textScales[1]
+            case .large: AppModel.textScales[2]
+            }
         }
 
         /// The picker's segment titles — the three neighbouring keys in the
@@ -107,7 +113,7 @@ final class AppModel {
         // strings bridged to NSString, `setObject:forKey:` at 0x100007afc),
         // then the scale table is published into Studio.textScale.
         didSet {
-            profile.defaults.set(String(textSize.rawValue), forKey: "textSize")
+            profile.defaults.set(textSize.rawValue, forKey: "textSize")
             Studio.textScale = textSize.scale
         }
     }
@@ -218,7 +224,7 @@ final class AppModel {
     @ObservationIgnored private(set) var closerDone: [URL: [Proposal]] = [:]
     @ObservationIgnored private(set) var closerFlush: Task<(), Never>?
     @ObservationIgnored let profile: Profile
-    @ObservationIgnored private var ignored: Set<String> = []
+    var ignored: Set<String> = []
     @ObservationIgnored private var scans: [URL: Task<(), Never>] = [:]
     @ObservationIgnored private var lookAgain: [URL: Task<(), Never>] = [:]
     @ObservationIgnored private var pendingChanges: [URL: Task<(), Never>] = [:]
@@ -249,26 +255,221 @@ final class AppModel {
     @ObservationIgnored lazy var browser: Browser? = nil
     @ObservationIgnored private lazy var searchIndex: SearchIndex? = nil
 
+    /// Launch, in the original's order (AppModel.init 0x1000133d0-0x1000166a0,
+    /// AppModel.swift: closure #1 at line 444, the MainActor checks at 447,
+    /// 474, 502 and 512). Every defaults key, fallback and side effect below
+    /// was read off that function.
     init() {
         profile = Profile(defaults: .standard,
                           history: HistoryStore(fileURL: Profile.supportURL().appendingPathComponent("History.tidy")),
                           searchIndex: Profile.searchIndexURL(),
                           isTest: false)
-        // AppModel.init() (0x100013d98-e30): the stored text size is a
-        // STRING under "textSize" (the small-string 0x6574 0x7478 0x6953
-        // 0x657a at 0x100013d98, `string(forKey:)` at 0x100013dbc), parsed
-        // to the case's raw value; an unset or out-of-range value is
-        // .standard (`cmp w8, #3` / `mov w8, #1` at 0x100013e00-08). The
-        // scale table is then published into Studio.textScale (0x100013e2c).
-        if let stored = profile.defaults.string(forKey: "textSize"),
-           let size = TextSize(rawValue: Int(stored) ?? -1) {
+        let defaults = profile.defaults
+        let support = profile.searchIndex.deletingLastPathComponent()
+
+        // 1. settings (0x1000133e4): the stored JSON decoded by closure #1
+        //    (0x100017340), else the defaults.
+        let restored: TidySettings? = defaults.data(forKey: "settings")
+            .flatMap { try? JSONDecoder().decode(TidySettings.self, from: $0) }
+        var restoredSettings = restored ?? TidySettings()
+        // 2. chosenSettings (0x100013560): the stored names, else — when
+        //    settings were stored at all — every key the stored settings
+        //    differ in from the defaults (differing(TidySettings(), restored),
+        //    line 447).
+        let chosen: Set<String> = defaults.stringArray(forKey: "chosenSettings").map(Set.init)
+            ?? (restored == nil ? [] : TidySettings.differing(TidySettings(), restoredSettings))
+        chosenSettings = chosen
+        // 3. keeping(_:) (0x100013814): unchosen keys fall back to the
+        //    defaults; the result is stored straight into settings (no didSet).
+        restoredSettings = restoredSettings.keeping(chosen)
+        settings = restoredSettings
+
+        // 4. appearance (0x100013840): -appearance on the command line, else
+        //    the stored string, else the raw-value-1 case (.light).
+        appearance = Appearance(rawValue: LaunchArguments.string("appearance") ?? defaults.string(forKey: "appearance") ?? "") ?? .light
+        // 5. aiNoticeDismissed is the one bool(forKey:) read (0x100013920); every
+        //    other flag below is `object(forKey:) as? Bool ?? true`.
+        aiNoticeDismissed = defaults.bool(forKey: "aiNoticeDismissed")
+        // 6. islandOnByDefault was written exactly once (0x100013974): a launch
+        //    with no value sets both island flags true.
+        if defaults.object(forKey: "islandOnByDefault") == nil {
+            defaults.set(true, forKey: "islandOnByDefault")
+            defaults.set(true, forKey: "showsIsland")
+        }
+        showsIsland = defaults.object(forKey: "showsIsland") as? Bool ?? true
+        sendsNotifications = defaults.object(forKey: "sendsNotifications") as? Bool ?? true
+        motion = Motion(rawValue: defaults.string(forKey: "motion") ?? "") ?? .full
+        playsSounds = defaults.object(forKey: "playsSounds") as? Bool ?? true
+        soundVolume = defaults.object(forKey: "soundVolume") as? Double ?? 0.7   // 0x3fe6666666666666 at 0x100013d88
+        // 7. textSize (0x100013d98): the stored STRING is the case name; the
+        //    scale table (0.92 / 1.0 / 1.12 at 0x1006034f8) is published into
+        //    Studio.textScale right here (1.0 for the nil case). The original
+        //    leaves the nil case's optional tag (3) in the byte; we store the
+        //    default case instead, which reads the same (scale 1.0).
+        if let stored = defaults.string(forKey: "textSize"), let size = TextSize(rawValue: stored) {
             textSize = size
         }
         Studio.textScale = textSize.scale
+        // 8. soundVoice (0x100013e34): the raw-value-2 case (.water) when unset.
+        soundVoice = SoundVoice(rawValue: defaults.string(forKey: "soundVoice") ?? "") ?? .water
+        islandShowsNames = defaults.object(forKey: "islandShowsNames") as? Bool ?? true
+        islandGlowsUntilSeen = defaults.object(forKey: "islandGlowsUntilSeen") as? Bool ?? true
+        quietDuringFocus = defaults.object(forKey: "quietDuringFocus") as? Bool ?? true
+        trackpadTaps = defaults.object(forKey: "trackpadTaps") as? Bool ?? true
+        offersCameraImport = defaults.object(forKey: "offersCameraImport") as? Bool ?? true
+        importFolder = defaults.string(forKey: "importFolder").map { URL(fileURLWithPath: $0, isDirectory: true) }   // closure at line 474
+        importedFromCards = Set(defaults.stringArray(forKey: "importedFromCards") ?? [])
+        season = Season(rawValue: LaunchArguments.string("season") ?? defaults.string(forKey: "season") ?? "") ?? .automatic
+        weeklyNote = defaults.object(forKey: "weeklyNote") as? Bool ?? true
+        searchStyle = SearchStyle(rawValue: defaults.string(forKey: "searchStyle") ?? "") ?? .smart
+        searchReadsInsides = defaults.object(forKey: "searchReadsInsides") as? Bool ?? true
+        ignored = Set(defaults.stringArray(forKey: "ignored") ?? [])
+        var filesThatCrashed = Set(defaults.stringArray(forKey: "filesThatCrashed") ?? [])
+
+        // 9. The reading guard (0x100014854): its log is "reading-now.log" next
+        //    to the search index, seeded with the paths remembered under
+        //    "filesThatCrashed"; what it then suspects goes back to the defaults.
+        ReadingGuard.shared = ReadingGuard(log: support.appendingPathComponent("reading-now.log"),
+                                           remembered: filesThatCrashed)
+        if let suspects = ReadingGuard.shared?.suspects, suspects != filesThatCrashed {
+            filesThatCrashed = Set(suspects.sorted())
+            defaults.set(suspects.sorted(), forKey: "filesThatCrashed")
+        }
+
+        // 10. History (0x1000149d4): the store, plus whatever the moves
+        //     journal (moves-journal.jsonl, next to the index) still holds:
+        //     moves not yet saved become history (flagged undone when a later
+        //     line undid them), everything is saved again, the journal cleared.
+        MoveJournal.current = MoveJournal(url: support.appendingPathComponent("moves-journal.jsonl"))
+        var restoredHistory = profile.history.load()
+        if let journal = MoveJournal.current {
+            var pending = journal.unsaved(knownTo: restoredHistory)
+            for index in pending.moves.indices where pending.undone.contains(pending.moves[index].id) {
+                pending.moves[index].undone = true
+            }
+            restoredHistory += pending.moves
+        }
+        history = restoredHistory
+        try? profile.history.save(history)
+        MoveJournal.current?.clear()
+
+        // 11. licence (0x100014e44) and the two first-launch flags.
+        licence = defaults.string(forKey: "licenceKey").flatMap { Licence.read($0, publicKey: Licence.publicKey) }
+        if defaults.object(forKey: "proIntroduced") == nil {
+            defaults.set(true, forKey: "proIntroduced")
+            if !history.isEmpty || defaults.object(forKey: "folders") != nil {
+                defaults.set(true, forKey: "earlyFriend")
+            }
+        }
+        earlyFriend = defaults.bool(forKey: "earlyFriend")
+        storeLicence = AppModel.loadStoreLicence(from: defaults)
+        welcomed = defaults.bool(forKey: "welcomed") || defaults.object(forKey: "folders") != nil
+            || !history.isEmpty || profile.isTest
+
+        // 12. folders (0x100015220): -folders (a list, or one string), else the
+        //     stored array, else — once welcomed, on a real profile — the
+        //     default Downloads/Desktop pair.
+        if let names = LaunchArguments.strings("folders") {
+            folders = names.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        } else if let one = LaunchArguments.string("folders") {
+            folders = [URL(fileURLWithPath: one, isDirectory: true)]
+        } else if let stored = defaults.stringArray(forKey: "folders") {
+            folders = stored.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        } else {
+            folders = welcomed && !profile.isTest ? AppModel.defaultFolders() : []
+        }
+        // 13. the page shown last time (0x1000154bc): -lastPage, else the stored
+        //     name, else the first folder, else History.
+        selection = SidebarItem(saved: LaunchArguments.string("lastPage") ?? defaults.string(forKey: "lastPage"),
+                                folders: folders) ?? .history
+        // 14. automaticSince (0x100015798): only with automatic sorting on;
+        //     a missing date becomes now and is stored at once.
+        if settings.automatic {
+            automaticSince = defaults.object(forKey: "automaticSince") as? Date
+            if automaticSince == nil {
+                automaticSince = .now
+                defaults.set(automaticSince, forKey: "automaticSince")
+            }
+        }
+        // 15. the watcher (0x100015b90) and the camera-card check.
+        watcher.watch(folders) { [weak self] url, changed in self?.tidyArrivals(in: url, changed: changed) }
+        watchForCameraCards()
+        if settings.timing == .arrival {
+            for folder in folders { tidyArrivals(in: folder, changed: nil) }
+        }
+        // 16. the background tick (closure #8, 0x100017f28).
+        Task { [weak self] in
+            while let self {
+                self.runScheduledTidy(now: .now)
+                self.showWeeklyNoteIfDue(now: .now, force: false)
+                self.updateWidgets()
+                self.learnFromYourChanges()
+                if self.easyGoing {
+                    if self.indexWaitsForPower {
+                        self.indexWaitsForPower = false
+                        if self.easyGoing { self.refreshSearchIndex(after: 2.0) }
+                    } else {
+                        self.indexWaitsForPower = true
+                    }
+                }
+                self.pumpCloserLooks()
+                try? await Task.sleep(for: .seconds(10), tolerance: .milliseconds(10), clock: .continuous)
+            }
+        }
+        watchMemory()
+        // 17. lessons.json next to the index (0x100015f58); a missing or
+        //     broken file leaves the empty Lessons.
+        if let data = try? Data(contentsOf: support.appendingPathComponent("lessons.json")),
+           let stored = try? JSONDecoder().decode(Lessons.self, from: data) {
+            lessons = stored
+        }
+        // 18. the search index (0x100016264): waits for power when easy-going,
+        //     refreshed four seconds in otherwise.
+        if easyGoing {
+            indexWaitsForPower = true
+        } else {
+            refreshSearchIndex(after: 4.0)
+        }
+        // 19. the three caches (closure #9, 0x100019ab0) and the Apple
+        //     Intelligence status poll (closure #11, 0x10001a208).
+        let contentCache = support.appendingPathComponent("content-cache.plist")
+        let answers = support.appendingPathComponent("answers.plist")
+        let photoLooks = support.appendingPathComponent("photo-looks.plist")
+        let usesAI = settings.useAppleIntelligence
+        Task(priority: .utility) {
+            // Closure #9 loads the three caches off the main actor
+            // (ContentCache / AnswerBook / PhotoLooks .shared at
+            // 0x100019b40-0x100019d58); their loaders are still to be
+            // decoded, so only the prewarm is reproduced here.
+            _ = (contentCache, answers, photoLooks)
+            if usesAI { AppleIntelligence.prewarm() }
+        }
+        Task { [weak self] in
+            while let self, self.settings.useAppleIntelligence {
+                try? await Task.sleep(for: .seconds(5), tolerance: .milliseconds(50), clock: .continuous)
+                let status = AppleIntelligence.status
+                if status != self.aiStatus { self.aiStatus = status }
+            }
+        }
     }
 }
 
 // MARK: - Top-level types that live in AppModel.swift (per the original .o map)
+
+/// Values the app was launched with, the way `open -a "File Florist" --args
+/// -key value` delivers them: the argument domain of the standard defaults
+/// (static Tidy.LaunchArguments, hash 84B20C20A7F21C533EB539C05826E79A).
+/// `values` is built once (0x10024ef2c) from
+/// UserDefaults.standard.volatileDomain(forName: NSArgumentDomain) bridged to
+/// [String: Any]; string (0x10024f128) and strings (0x10024f1f0) are
+/// `values[key] as? T`, number (0x10024f460) is `as? String` → Double($0).
+enum LaunchArguments {
+    private static let values: [String: Any] = UserDefaults.standard.volatileDomain(forName: NSArgumentDomain)
+
+    static func string(_ key: String) -> String? { values[key] as? String }
+    static func strings(_ key: String) -> [String]? { values[key] as? [String] }
+    static func number(_ key: String) -> Double? { (values[key] as? String).flatMap { Double($0) } }
+}
 
 enum SidebarItem: Hashable {
     case folder(URL)
@@ -479,8 +680,65 @@ extension AppModel {
         state.pending.removeAll { p in proposals.contains(where: { $0.original == p }) }
         state.sphere.removeAll { s in proposals.contains(where: { $0.original == s }) }
         states[url] = state
-        for row in rows { Journal.record(row, to: nil as URL?) }
+        for row in rows { MoveJournal.current?.noteMove(row) }
+        saveHistory()
     }
+
+    /// History to disk, then let the journal forget what is now saved
+    /// ((saveHistory in _) 0x10002b384; called from sort, sortArrivals,
+    /// record, undo, setAside, split and followed). A save error becomes the
+    /// message shown in the sidebar's notice.
+    func saveHistory() {
+        do { try profile.history.save(history) }
+        catch {
+            message = "File Florist couldn’t save its history: " + error.localizedDescription
+            return
+        }
+        MoveJournal.current?.forget(savedIn: history)
+        if !profile.isTest {
+            CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                CFNotificationName("com.fileflorist.app.historyChanged" as CFString), nil, nil, true)
+        }
+    }
+
+    /// Memory pressure (watchMemory 0x1000197c0): a .warning/.critical memory
+    /// source on the main queue whose handler (0x10003a92c) drops the
+    /// thumbnail cache (Thumbnails.release) — nothing else is released.
+    func watchMemory() {
+        let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+        source.setEventHandler { Thumbnails.shared.release() }
+        source.resume()
+        memoryWatch = source
+    }
+
+    /// (watchForCameraCards 0x1000c1d58) two observers on the workspace's
+    /// notification centre, both on the main queue: a volume mounting offers
+    /// a card import (closure #1 0x1000c1f20 reads importFolder, sets
+    /// importOffer, offersCameraImport and importedFromCards), unmounting
+    /// (closure #2 0x1000bb65c) withdraws it. The bodies still need decoding;
+    /// only the folder is recorded for now.
+    func watchForCameraCards() {
+        let center = NSWorkspace.shared.notificationCenter
+        _ = center.addObserver(forName: NSWorkspace.didMountNotification, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated {
+                if let url = note.userInfo?[NSWorkspaceVolumeURLKey] as? URL { self?.importFolder = url }
+            }
+        }
+        _ = center.addObserver(forName: NSWorkspace.didUnmountNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.importFolder = nil }
+        }
+    }
+
+    /// The hourly/evening runs (runScheduledTidy 0x1000184ec): Calendar work
+    /// finds the next whole hour / evening for `settings.timing` and the
+    /// arrivals are sorted once that time has passed. Not decoded yet.
+    func runScheduledTidy(now: Date) {}
+
+    /// One closer look per tick at a proposal that deserves it
+    /// (pumpCloserLooks 0x10000ae40): with easyGoing on, nextCloserLook()
+    /// hands over a (folder, proposal) to a detached .utility task running a
+    /// fresh Tidier. Not decoded yet.
+    func pumpCloserLooks() {}
     func sortNow(_ url: URL) async -> Int {
         let proposals = states[url]?.proposals ?? []
         sort(proposals, in: url)

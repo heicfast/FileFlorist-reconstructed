@@ -22,10 +22,12 @@ public final class FolderWatcher: @unchecked Sendable {
         self.handler = handler
     }
 
-    /// Watch the given folders, calling `handler` when something changes.
-    public func start(_ folders: [URL], handler: @escaping (URL, Set<URL>?) -> Void) {
+    /// Watch the given folders, calling `changes` when something in one of
+    /// them changes (watch(_:changes:) 0x100423c04; the FSEvents stream is
+    /// started on `queue` and its events go to Handler.receive).
+    public func watch(_ folders: [URL], changes: @escaping @Sendable (URL, Set<URL>?) -> Void) {
         self.handler = Handler(roots: folders.map { (url: $0, path: $0.path) },
-                                changes: handler)
+                                changes: changes)
     }
 
     /// Stop watching everything. (The binary has stop() only — no per-folder

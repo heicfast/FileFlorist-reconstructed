@@ -3100,6 +3100,52 @@ Measured on the runs' `rebuilt-08-main-window.png` against `original-08-main-win
   `.help("Dismiss")`/`.accessibilityLabel("Dismiss")`; `.padding(13)` (0x1001474b4) then
   `StudioCard(radius: 16)` — shadow 9/y 3 + cardBorder stroke 1 confirmed at 0x1002d8698.
   Ours had muted text, a 9pt muted × and identical card chrome → fixed text + ×.
+- AppModel.init rebuilt from 0x1000133d0-0x1000166a0 (AppModel.swift ~440+): settings
+  (data "settings" → JSONDecoder, closure #1 @ line 444) → chosenSettings (stringArray else
+  differing(defaults, restored) when settings were stored) → `TidySettings.keeping(_:)` (new,
+  0x100500488: both sides through JSONEncoder/JSONSerialization, chosen keys carried) →
+  appearance (`-appearance` ?? defaults ?? .light, 0x100013840) → aiNoticeDismissed = bool(forKey:)
+  (0x100013920; every other flag is `object(forKey:) as? Bool ?? true`) → islandOnByDefault
+  written once (0x100013974) → showsIsland/sendsNotifications/playsSounds ?? true → motion ?? .full
+  → soundVolume as? Double ?? 0.7 → textSize: stored STRING = case name (0x100013d98; small/
+  standard/large, TextSize now String-raw; the original leaves tag 3 in the byte for a missing
+  value — we store .standard, same 1.0 scale) → soundVoice ?? .water (0x100013e34, raw value 2)
+  → islandShowsNames/islandGlowsUntilSeen/quietDuringFocus/trackpadTaps/offersCameraImport ?? true
+  → importFolder (string → URL(fileURLWithPath:isDirectory:true), line 474) → importedFromCards
+  Set(stringArray) → season (`-season` ?? defaults) ?? .automatic → weeklyNote ?? true →
+  searchStyle ?? .smart → searchReadsInsides ?? true → ignored = Set(stringArray "ignored") →
+  filesThatCrashed (local) → ReadingGuard.shared = ReadingGuard(log: support/reading-now.log,
+  remembered:) + suspects sorted back to "filesThatCrashed" (0x1000148f4) → MoveJournal.current
+  = MoveJournal(url: support/moves-journal.jsonl); history = HistoryStore.load() + unsaved(knownTo:)
+  moves (undone ids flagged), HistoryStore.save, journal.clear() (0x1000149d4) → licence =
+  Licence.read(string "licenceKey") → proIntroduced written once (+ earlyFriend when history or
+  "folders") → earlyFriend = bool → loadStoreLicence → welcomed = bool("welcomed") || object
+  ("folders") != nil || !history.isEmpty || profile.isTest → folders: `-folders` list/string,
+  else stringArray, else defaultFolders() when welcomed && !isTest (0x100016620) → selection =
+  SidebarItem(saved: `-lastPage` ?? string) ?? .history → automaticSince (only with automatic on;
+  missing → .now, stored) → FolderWatcher.watch(folders) { tidyArrivals } → watchForCameraCards()
+  (NSWorkspace didMount/didUnmount observers on .main, 0x1000c1d58) → if timing == .arrival:
+  tidyArrivals per folder → tick Task (closure #8 0x100017f28: runScheduledTidy(now:),
+  showWeeklyNoteIfDue(now:force:false), updateWidgets, learnFromYourChanges, easyGoing toggles
+  indexWaitsForPower → refreshSearchIndex(after: 2.0), pumpCloserLooks, sleep ~10 s) →
+  watchMemory (memory-pressure source on .main → Thumbnails.release, 0x1000197c0) → lessons.json
+  decode (0x100015f58) → indexWaitsForPower = true when easyGoing else refreshSearchIndex(4.0)
+  → Task(.utility) loading content-cache.plist / answers.plist / photo-looks.plist + AppleIntelligence.
+  prewarm (closure #9) → AI status poll Task (closure #11 0x10001a208, while useAppleIntelligence).
+  New: LaunchArguments (values = UserDefaults.standard.volatileDomain(NSArgumentDomain);
+  string/strings/number; keys in the binary: appearance, season, folders, lastPage, milestones,
+  covers, insights), saveHistory (0x10002b384: save → message on error, journal.forget(savedIn:),
+  Darwin post com.fileflorist.app.historyChanged unless isTest), watchMemory, watchForCameraCards
+  (bodies still to decode), MoveJournal fully (Line{made,undone} JSON lines; noteMove/noteUndo/
+  write append "\n" under NSLock/clear/forget/unsaved), ReadingGuard.shared = stored static +
+  init(log:remembered:) = remembered ∪ unfinished(in:) then fresh log, HistoryStore.save
+  (0x10052ca34), FolderWatcher.watch(_:changes:) renamed. The harness now also clears
+  ~/Library/Application Support/Tidy per app (both apps share it; a leftover history counts as
+  welcomed). Linux gate shims extended for FileInspector/KeyDetails/Organizer/Insights gaps.
+  Still open: FSEvents FolderWatcher.watch (0x100423c04 + Handler.receive 0x100424048), the
+  cache loaders in closure #9, runScheduledTidy (0x1000184ec), pumpCloserLooks (0x10000ae40),
+  watchForCameraCards bodies (0x1000c1f20 / 0x1000bb65c), tick/AI-poll durations (constants
+  0x40aad21b3b700000/3 and 1e19 attoseconds unresolved).
 
 ## settings didSet (settingsChanged), the Auto-sort switch to the switch size
 - **Status.explanation** (getter 0x100359f2c) = five plain literals by tag

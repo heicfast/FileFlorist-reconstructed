@@ -351,6 +351,11 @@ reset_state() {
   local bid; bid="$(defaults read "$APP/Contents/Info.plist" CFBundleIdentifier 2>/dev/null || echo com.fileflorist.app)"
   defaults delete "$bid" >/dev/null 2>&1 && log "defaults cleared ($bid)" || log "defaults already clean ($bid)"
   rm -rf "$HOME/File Florist Practice" 2>/dev/null && log "practice folder cleared"
+  # Both apps also share ~/Library/Application Support/Tidy (History.tidy, the
+  # moves journal, lessons, caches): AppModel.init restores history from it and
+  # counts a non-empty history as welcomed, so the second app must start with
+  # the same empty folder the first one had.
+  rm -rf "$HOME/Library/Application Support/Tidy" 2>/dev/null && log "support folder cleared"
 }
 
 log "=== driving $APP (process: $PROC) ==="
