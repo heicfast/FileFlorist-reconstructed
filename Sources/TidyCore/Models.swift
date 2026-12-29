@@ -342,7 +342,7 @@ public struct Proposal: Sendable, Identifiable {
 }
 
 // TidySettings: fields from field metadata
-public struct TidySettings: Equatable, Sendable {
+public struct TidySettings: Codable, Equatable, Sendable {
     public var renameFiles: Bool
     public var tagsFiles: Bool
     public var notesForSpotlight: Bool
@@ -393,6 +393,28 @@ public struct TidySettings: Equatable, Sendable {
         self.timing = timing
         self.sortByTheme = sortByTheme
         self.gatherDuplicates = gatherDuplicates
+    }
+
+    /// The keys whose values differ between two settings structs, by their
+    /// JSON. Evidence (0x1004ffec8): JSONEncoder().encode → JSONSerialization
+    /// .jsonObject → `as? [String: Any]` (dynamicCast 6, else `[:]`), twice;
+    /// Set(x.keys).union(y.keys).filter — closure #1 (0x100500278) copies
+    /// x[key] / y[key] (missing → differing), bridges both with
+    /// _bridgeAnythingToObjectiveC and compares with `isEqual:`.
+    public static func differing(_ a: TidySettings, _ b: TidySettings) -> Set<String> {
+        func object(_ settings: TidySettings) -> [String: Any] {
+            guard let data = try? JSONEncoder().encode(settings) else { return [:] }
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+        }
+        let x = object(a), y = object(b)
+        return Set(x.keys).union(y.keys).filter { key in
+            switch (x[key] as AnyObject?, y[key] as AnyObject?) {
+            case let (vx?, vy?):
+                if let nx = vx as? NSObject { return !nx.isEqual(vy) }
+                return vx !== vy
+            default: return true
+            }
+        }
     }
 
     public enum Timing: String, Codable, CaseIterable, Sendable {

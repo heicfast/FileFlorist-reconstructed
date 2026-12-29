@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import Observation
 import TidyCore
+import UserNotifications
 import FloristWidgetFace
 
 // Tidy/AppModel.swift — the app's central model object.
@@ -78,7 +79,16 @@ final class AppModel {
 
     // MARK: - Observable state (fieldmd `_`-prefixed storage)
 
-    var settings = TidySettings()
+    /// `settings` is the @Observable accessor over `_settings` (fieldmd
+    /// `_settings : TidyCore.TidySettings`, static offset 0x10, size 0x30).
+    /// The whole-struct setter 0x100004e2c compares `__derived_struct_equals`
+    /// then assigns inside `withMutation(\.settings)`; the in-place mutation
+    /// path (settingsChanged's own revert at 0x1000049dc) runs willSet(\.settings)
+    /// → copy oldValue → the byte store → settingsChanged(from: oldValue) →
+    /// didSet(\.settings): i.e. `didSet { settingsChanged(from: oldValue) }`.
+    var settings = TidySettings() {
+        didSet { settingsChanged(from: oldValue) }
+    }
     var folders: [URL] = []
     var appearance: Appearance = .light
     var aiNoticeDismissed = false
@@ -712,7 +722,78 @@ extension AppModel {
         return try? JSONDecoder().decode(StoreLicence.self, from: data)
     }
 
-    func needsPro(_ feature: Pro.Feature?) -> Bool { licence == nil }
+    /// Evidence (0x100239ed4): true when the feature is AVAILABLE — licensed
+    /// (access tag 0 → `mov w0,#1`), or unlicensed while the Practice folder
+    /// (PracticeFiles.folder(for: profile), 0x1002359f4) is among `folders`
+    /// (the == loop 0x10023a010-34); otherwise it posts the offer —
+    /// `withMutation(\.proOffer) { proOffer = ProOffer(feature: feature) }`
+    /// (closure #1 in proOffer.setter 0x10000be10) — and returns false.
+    func needsPro(_ feature: Pro.Feature?) -> Bool {
+        if access == .licensed { return true }
+        let practice = PracticeFiles.folder(for: profile)
+        if folders.contains(practice) { return true }
+        proOffer = ProOffer(feature: feature)
+        return false
+    }
+
+    /// Evidence (0x10000418c-0x100004d34), in order:
+    ///  1. `if let data = try? JSONEncoder().encode(settings) { profile.defaults
+    ///     .set(data, forKey: "settings") }` (small string "settings",
+    ///     setObject:forKey: at 0x1000043f4).
+    ///  2. `let changed = TidySettings.differing(from, settings)`; `if
+    ///     !changed.isSubset(of: chosenSettings)` (0x1000044a8) →
+    ///     `chosenSettings.formUnion(changed)` + `profile.defaults.set(
+    ///     chosenSettings.sorted(), forKey: "chosenSettings")` (0x10000462c).
+    ///  3. `if settings.automatic, !from.automatic, !needsPro(nil)` (the ldrb
+    ///     [self+0x3a] / [from+0x2a] pair, needsPro(nil) at 0x100004694) →
+    ///     `settings.automatic = false` (strb wzr at 0x100004a60 inside
+    ///     willSet/didSet(\.settings)) and return.
+    ///  4. `if settings.automatic != from.automatic` (0x1000046d8) →
+    ///     `automaticSince = settings.automatic ? Date.now : nil` (Date.now
+    ///     0x10000472c, setter 0x100004770) + `profile.defaults.set(…, forKey:
+    ///     "automaticSince")` (0x100004864; nil → setObject:nil).
+    ///  5. `if settings.automatic, sendsNotifications ([self+0x53]), !profile.
+    ///     isTest (Profile+0x1c)` → `Task { try? await
+    ///     UNUserNotificationCenter.current().requestAuthorization(options:
+    ///     [.alert, .sound]) }` (closure #1 () async 0x100060bc4, AppModel.swift
+    ///     line 121; options 6 at 0x100060d80).
+    ///  6. a copy of settings with automatic/timing/tagsFiles/notesForSpotlight
+    ///     taken back from `from` (0x100004bb4-0x100004bc4); if it still !=
+    ///     from (0x100004bec) → `for folder in states.keys { scan(folder,
+    ///     onlyNew: false, changed: nil) }` (0x100004cd0).
+    private func settingsChanged(from oldValue: TidySettings) {
+        if let data = try? JSONEncoder().encode(settings) {
+            profile.defaults.set(data, forKey: "settings")
+        }
+        let changed = TidySettings.differing(oldValue, settings)
+        if !changed.isSubset(of: chosenSettings) {
+            chosenSettings.formUnion(changed)
+            profile.defaults.set(chosenSettings.sorted(), forKey: "chosenSettings")
+        }
+        if settings.automatic, !oldValue.automatic, !needsPro(nil) {
+            settings.automatic = false
+            return
+        }
+        if settings.automatic != oldValue.automatic {
+            automaticSince = settings.automatic ? Date.now : nil
+            if let since = automaticSince {
+                profile.defaults.set(since as NSDate, forKey: "automaticSince")
+            } else {
+                profile.defaults.set(nil, forKey: "automaticSince")
+            }
+        }
+        if settings.automatic, sendsNotifications, !profile.isTest {
+            Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+        }
+        var rest = settings
+        rest.automatic = oldValue.automatic
+        rest.timing = oldValue.timing
+        rest.tagsFiles = oldValue.tagsFiles
+        rest.notesForSpotlight = oldValue.notesForSpotlight
+        if rest != oldValue {
+            for folder in states.keys { scan(folder, onlyNew: false, changed: nil) }
+        }
+    }
     func keyArrived() { }
     func act(on nudge: Nudge) { }
 
@@ -858,9 +939,11 @@ extension AppModel {
     func stopSorting(_ folder: URL) {
         folders.removeAll { $0 == folder }
     }
-    /// Turns auto-sort on/off (AutoSortSwitch; automaticSince is the mark).
+    /// Turns auto-sort on/off: the switch binds `$model.settings.automatic`
+    /// (AutoSortSwitch 0x1001df954-0x1001dfa80) and settings' didSet keeps
+    /// `automaticSince` (settingsChanged step 4).
     func setAutoSort(_ on: Bool) {
-        automaticSince = on ? Date() : nil
+        settings.automatic = on
     }
     /// The one-line state pill in the sidebar foot (nil hides it).
     /// Evidence: the pill's text is the naming mode — the small string
@@ -940,10 +1023,20 @@ extension AppModel {
          URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent("Desktop")]
     }
 
+    /// Evidence (0x10035031c): PracticeFiles.folder(for: profile) first; when
+    /// self.folders already shows the Practice folder (loop 1, 0x1003504c8-
+    /// 0x100350524) it stays with the user's own folders — loop 2 over the new
+    /// list (0x100350590-0x1003505b4) then Array.append(contentsOf:) of the
+    /// one-element [practice] (0x1003505d8-0x100350620, `list += [practice]`)
+    /// — and folders.setter takes the list (0x10035062c). Then `settings.
+    /// automatic = automatic` in place (strb 0x1003506c0 + settingsChanged
+    /// 0x1003506ec: the didSet keeps automaticSince) and welcomed = true.
     func finishWelcome(folders: [URL], automatic: Bool) {
-        self.folders = folders
+        var list = folders
+        let practice = PracticeFiles.folder(for: profile)
+        if self.folders.contains(practice), !list.contains(practice) { list += [practice] }
+        self.folders = list
         settings.automatic = automatic
-        if automatic { automaticSince = Date() }
         welcomed = true
         // Watch and scan the chosen folders right away (stage-08's sidebar
         // shows Downloads + Desktop with real counts under the lesson card).

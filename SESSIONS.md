@@ -3094,3 +3094,92 @@ Measured on the runs' `rebuilt-08-main-window.png` against `original-08-main-win
   `Dictionary(grouping:by: limb(nearest:))` at 0x1001c68a8) and the per-limb ImageRenderer/Canvas layers;
   drawLimb's dark ink and season-gated orange ribbon; ReviewSheet MixedTitle size; the Sparkle
   "Update Error" note.
+## Session 33c (Z.ai, 2026-12-29, parallel) — Apple Intelligence texts, the
+## settings didSet (settingsChanged), the Auto-sort switch to the switch size
+- **Status.explanation** (getter 0x100359f2c) = five plain literals by tag
+  0 ready / 1 notEnabled / 2 notSupported / 3 preparing / 4 unavailable —
+  "Apple Intelligence is naming your files on this Mac." / "Turn on Apple
+  Intelligence in System Settings for smarter names. Until then, File Florist
+  uses basic rules." / "This Mac can’t run Apple Intelligence, so File Florist
+  names files with basic rules." / "Apple Intelligence hasn’t finished
+  downloading its model on this Mac. Until it does, File Florist names files
+  with basic rules." / "Apple Intelligence isn’t available right now, so
+  File Florist uses basic rules." (count words 0xd034 / 0xd06a / 0x1056 /
+  0x1081 / 0x1051). `canBeFixedInSettings` = `and #0xfd; cmp #1` →
+  notEnabled || preparing. Neither getter is referenced anywhere (adrpfind.py:
+  no bl, no relative pointer, no fixup) — unstripped public API.
+- The `cmp w10,#1` + `gt` pitfall: gt means tag > 1 (subs), not tag == 0.
+- **TidySettings layout**: renameFiles 0, tagsFiles 1, notesForSpotlight 2,
+  folderNames 8, unsortedFolders 0x10, rules 0x18, gathersEvents 0x20,
+  coversEvents 0x21, namesFromCalendar 0x22, dateStyle 0x23, datePosition
+  0x24, separator 0x25, includeAmount 0x26, sortIntoFolders 0x27,
+  onlyUnclearNames 0x28, **useAppleIntelligence 0x29**, automatic 0x2a,
+  timing 0x2b, sortByTheme 0x2c, gatherDuplicates 0x2d; size 0x30 →
+  AppModel._settings occupies +0x10..+0x3f, _folders is +0x40. So
+  `[model+0x39]` is `settings.useAppleIntelligence` (the foot's pill and
+  tooltip, FolderView.notices, nudges all gate on it).
+- Sidebar tooltip (closure #1 0x1001de1f4): off → "Apple Intelligence is
+  off in Settings." (0x1006c8b70, 38) + " Click to choose how files are
+  named." (0x1006c8ba0); on → aiStatus.explanation + the same suffix. Pill
+  (closure #4 0x1001de8dc): `settings.useAppleIntelligence && aiStatus == .ready
+  ? "Naming with Apple Intelligence" : "Naming by rules"` ×2 (text + tint).
+- **FolderView.notices** = `Group { if useAppleIntelligence, aiStatus != .ready,
+  !aiNoticeDismissed { Notice(apple.intelligence, accent, aiStatus.explanation,
+  actionTitle: notEnabled||preparing ? "Open Settings" : nil, action: {
+  NSWorkspace.shared.open(AppleIntelligence.settingsURL) }, dismiss: {
+  withAnimation(settle) { aiNoticeDismissed = true } }).transition(.blurReplace(
+  .downUp)) }; if let message = _model.message { Notice("exclamationmark.
+  triangle.fill", .orange, message, nil, nil, dismiss: { withAnimation(settle)
+  { message = nil } }).transition(.blurReplace(.downUp)) } }` — TupleView of two
+  Optional<ModifiedContent<Notice, _TraitWritingModifier<TransitionTraitKey>>>
+  (metadata 0x100763050); lines 174 / 180 in FolderView.swift.
+- **settings is `var settings = TidySettings() { didSet { settingsChanged(from:
+  oldValue) } }`** under @Observable (setter 0x100004e2c: `!=` check +
+  withMutation(\.settings); the in-place path willSet/strb/settingsChanged/
+  didSet at 0x1000049dc). settingsChanged 0x10000418c: (1) `try?
+  JSONEncoder().encode(settings)` → `profile.defaults.set(data, forKey:
+  "settings")` — a SMALL STRING, missed by the selector-stub key scan; (2)
+  `TidySettings.differing(from, settings)` (0x1004ffec8: both JSON-encoded →
+  JSONSerialization → [String: Any], keys union, `isEqual:` per key) → `if
+  !changed.isSubset(of: chosenSettings) { chosenSettings.formUnion(changed);
+  set(chosenSettings.sorted(), "chosenSettings") }`; (3) `if settings.automatic,
+  !from.automatic, !needsPro(nil) { settings.automatic = false; return }`;
+  (4) `if automatic != from.automatic { automaticSince = automatic ? Date.now
+  : nil; set(…, "automaticSince") }`; (5) `if automatic, sendsNotifications,
+  !profile.isTest { Task { try? await UNUserNotificationCenter.current().
+  requestAuthorization(options: [.alert, .sound]) } }` (line 121); (6) a copy
+  with automatic/timing/tagsFiles/notesForSpotlight restored from `from`, `!=
+  from` → `for folder in states.keys { scan(folder, onlyNew: false, changed:
+  nil) }`. Implemented; TidySettings is now Codable with `differing(_:_:)`.
+- **needsPro** 0x100239ed4 returns TRUE when the feature is available:
+  `access == .licensed` → true; else `folders.contains(PracticeFiles.folder(for:
+  profile))` → true; else `proOffer = ProOffer(feature: feature)` + false.
+  (7 UI call sites in the binary, none in our tree yet — Pro gating is a
+  target.) finishWelcome 0x10035031c keeps the Practice folder (`list +=
+  [practice]` when it was already shown).
+- **Auto-sort switch** (0x1001decb0): HStack(alignment: .center, spacing: 8) {
+  Image(isOn ? "bolt.fill" : "bolt").font(.system(size: 12×scale, weight:
+  .semibold, design: nil)).foregroundStyle(isOn ? accent : .secondary)
+  .symbolEffect(.bounce, options: .default, isActive: isOn).contentTransition(
+  .symbolEffect(.replace)).frame(width: 16); VStack(alignment: .leading,
+  spacing: 1) { Text("Auto-sort").font(12.5×scale semibold); Text((isOn ?
+  "On" : "Off").localized).font(11×scale).contentTransition(.opacity) };
+  Spacer(); Toggle("Sort new files as they arrive", isOn: $model.settings.
+  automatic.animation(Studio.snap)).toggleStyle(.switch).controlSize(.mini)
+  .labelsHidden() }.padding(.vertical, 8).padding(.horizontal, 10).background(
+  RoundedRectangle(10, .continuous).fill(isOn ? accent.opacity(0.1) :
+  primary.opacity(0.04))).animation(Studio.snap, value: isOn).help(…)
+  .accessibilityElement(children: .combine); isOn = settings.automatic. The
+  `.controlSize(.mini)` is what made the rebuilt switch visibly larger
+  (stage-08 pixel diff: the only sidebar band, y 622-645).
+- Tooling: `scripts/adrpfind.py` (adrp/ldr references, bl callers, relative
+  pointers, on ff.py's loader), `scripts/typecheck33.sh` now aborts when
+  swiftc is missing (a deleted /tmp/toolchain had produced a false "0 errors").
+- Open: the launch restore Task (AppModel.init 0x1000133d0-0x100017f28:
+  `data(forKey: "settings")` → decode, `stringArray(forKey: "chosenSettings")`,
+  TidySettings.keeping(Set), LaunchArguments.string, the defaults reads); the
+  NamingPane (NamePreview + "Use Apple Intelligence" Toggle + two setting
+  toggles + DateStyle picker, SettingsView.swift ~320); InsightPanel's
+  placeholder (`__text.count < 41` → "There are no words…", .ready → "File
+  Florist couldn't sum this one up.", else aiStatus.explanation; Viewer.swift
+  line 267); nudges(rules:)'s AI nudges ("Apple Intelligence is off").

@@ -429,6 +429,7 @@ public struct LazyState<Value> {
     public var projectedValue: Binding<Value> { fatalError() }
 }
 @propertyWrapper
+@dynamicMemberLookup
 public struct Binding<Value> {
     public static func constant(_ value: Value) -> Binding<Value> { fatalError() }
     public init(get: @escaping () -> Value, set: @escaping (Value) -> Void) { fatalError() }
@@ -436,6 +437,14 @@ public struct Binding<Value> {
     public var projectedValue: Binding<Value> { self }
     public func animation(_ animation: Animation? = .default) -> Binding<Value> { self }
     public subscript<Subject>(dynamicMember keyPath: WritableKeyPath<Value, Subject>) -> Binding<Subject> { fatalError() }
+}
+@propertyWrapper
+@dynamicMemberLookup
+public struct Bindable<Value: AnyObject> {
+    public var wrappedValue: Value
+    public init(wrappedValue: Value) { self.wrappedValue = wrappedValue }
+    public var projectedValue: Bindable<Value> { self }
+    public subscript<Subject>(dynamicMember keyPath: ReferenceWritableKeyPath<Value, Subject>) -> Binding<Subject> { fatalError() }
 }
 @propertyWrapper
 @dynamicMemberLookup
@@ -1389,6 +1398,7 @@ extension View {
     public func symbolRenderingMode(_ mode: Int) -> some View { self }
     public func symbolEffect() -> some View { self }
     public func symbolEffect(_ effect: BounceSymbolEffect, options: SymbolEffectOptions = .default, value: some Equatable & Sendable) -> some View { self }
+    public func symbolEffect(_ effect: BounceSymbolEffect, options: SymbolEffectOptions = .default, isActive: Bool = true) -> some View { self }
     public func symbolEffect(_ effect: PulseSymbolEffect, options: SymbolEffectOptions = .default, isActive: Bool = true) -> some View { self }
     public func indicatorVisibility() -> some View { self }
     public func badgeVisibility() -> some View { self }

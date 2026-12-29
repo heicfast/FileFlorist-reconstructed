@@ -856,61 +856,73 @@ struct StatusPill: View {
 
 /// The auto-sort toggle in the sidebar foot.
 /// Evidence — Tidy.(AutoSortSwitch in _6164D24B…).body 0x1001decb0 + content
-/// closure 0x1001df200 (line 476):
-///   HStack(alignment: .center) {                                       (VerticalAlignment.center)
-///     Image(systemName: isOn ? "bolt.fill" : "bolt").font(.system(size: 12, weight: .semibold))…
-///     VStack { Text("Auto-sort").font(.system(size: 12.5 × textScale, weight: .semibold));
-///              Text((isOn ? "On" : "Off").localized).font(.system(size: 11 × textScale))… }
-///       .padding(.vertical, 8).padding(.horizontal, 10)                   (EdgeInsets 8 / 10)
-///     Spacer(); Toggle("Sort new files as they arrive") { }.toggleStyle(.switch).labelsHidden()
+/// closure 0x1001df200 (line 476) + text closure 0x1001dfd6c:
+///   isOn = settings.automatic (observe \.settings, ldrb [model + 0x3a] =
+///   TidySettings + 0x2a, 0x1001dee80).
+///   HStack(alignment: .center, spacing: 8) {        (VerticalAlignment.center + 8.0 @0x1001dee8c-0x1001dee98)
+///     Image(systemName: isOn ? "bolt.fill" : "bolt") (small strings 0x1001df5e4 / 0xE400…, csel 0x1001df60c)
+///       .font(.system(size: 12 × textScale, weight: .semibold, design: nil))  (0x1001df618-0x1001df668)
+///       .foregroundStyle(isOn ? Studio.accent : Color.secondary)  (0x1001df698 / Color.secondary 0x1001df6c0)
+///       .symbolEffect(.bounce, options: .default, isActive: isOn)   (_DiscreteSymbolEffectModifier<Bool>, options .default 0x1001df718)
+///       .contentTransition(.symbolEffect(.replace))                 (ReplaceSymbolEffect 0x1001df7f4-0x1001df81c)
+///       .frame(width: 16)                                          (_FrameLayout(16.0, nil, .center) 0x1001df860-0x1001df870)
+///     VStack(alignment: .leading, spacing: 1) {                     (0x1001df89c-0x1001df8ac)
+///       Text("Auto-sort").font(.system(size: 12.5 × textScale, weight: .semibold, design: nil))
+///       Text((isOn ? "On" : "Off").localized).font(.system(size: 11 × textScale, weight: nil, design: nil))
+///         .foregroundStyle(…).contentTransition(.opacity)           (ContentTransition.opacity 0x1001e0128)
+///     }
+///     Spacer()
+///     Toggle("Sort new files as they arrive",                       (LocalizedStringKey, 26 bytes 0x1006c8da0; init 0x1001dfa80)
+///            isOn: $model.settings.automatic.animation(Studio.snap)) (Bindable.dynamicMember \.settings → Binding.dynamicMember \.automatic → Binding.animation(Studio.snap) 0x1001dfa4c)
+///       .toggleStyle(.switch)                                       (0x1001dfaf8)
+///       .controlSize(.mini)                                         (ControlSize.mini GOT 0x1001dfb4c — the small switch)
+///       .labelsHidden()                                             (0x1001dfb9c)
 ///   }
-///   .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-///       .fill(isOn ? Studio.accent.opacity(0.1) : Color.primary.opacity(0.04)))
-///       — fmov 14? no: fmov v0.2d #10.0 @0x1001defb0, .continuous GOT, accent storage
-///       0x100775ca8 with 0x3fb9… = 0.1 when ldrb [model + 0x3a] == 1 (automaticSince
-///       is non-nil → "On"); else Color.primary × 0x3fa4… = 0.04.
-///   .help(isOn ? "On, even with the window closed. Files already in a folder wait for
-///   you to press Sort." (0x1006c8d40) : "Off. New files wait in their folder until
-///   you sort them." (0x1006c8d00)); .accessibilityElement(children: .combine).
+///   .padding(.vertical, 8)                                          (Edge.vertical + EdgeInsets._all(8) 0x1001deec4-d0)
+///   .padding(.horizontal, 10)                                       (0x1001def10-0x1001def1c)
+///   .background(alignment: .center) { RoundedRectangle(cornerRadius: 10, style: .continuous)
+///       .fill(isOn ? Studio.accent.opacity(0.1) : Color.primary.opacity(0.04)) }
+///                                                                    (0x1001defb0-0x1001df030)
+///   .animation(Studio.snap, value: isOn)                             (_AnimationModifier<Bool>, snap 0x100775c88 0x1001df074-0x1001df098)
+///   .help(isOn ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
+///              : "Off. New files wait in their folder until you sort them.")   (0x1006c8d40 / 0x1006c8d00)
+///   .accessibilityElement(children: .combine)                      (0x1001df170)
 struct AutoSortSwitch: View {
-    @Environment(AppModel.self) private var _model
-
-    private var isOn: Bool { _model.automaticSince != nil }
+    @Environment(AppModel.self) private var model
 
     var body: some View {
-        HStack(alignment: .center) {
+        @Bindable var bindable = model
+        let isOn = model.settings.automatic
+        return HStack(alignment: .center, spacing: 8) {
             Image(systemName: isOn ? "bolt.fill" : "bolt")
-                .font(.system(size: 12 * Studio.textScale, weight: .semibold))
-                .foregroundStyle(Studio.accent)
-                .symbolEffect(.bounce, value: isOn)
-                // CI fix (run 52066509112): ContentTransition.symbolEffect
-                // requires a ContentTransitionSymbolEffect; .replace is the
-                // conforming symbol effect on the macOS 26 SDK.
+                .font(.system(size: 12 * Studio.textScale, weight: .semibold, design: nil))
+                .foregroundStyle(isOn ? Studio.accent : Color.secondary)
+                .symbolEffect(.bounce, options: .default, isActive: isOn)
                 .contentTransition(.symbolEffect(.replace))
-                .frame(width: 20, height: 20)
+                .frame(width: 16)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-sort")
-                    .font(.system(size: 12.5 * Studio.textScale, weight: .semibold))
+                    .font(.system(size: 12.5 * Studio.textScale, weight: .semibold, design: nil))
                     .foregroundStyle(Studio.ink)
                 Text((isOn ? "On" : "Off").localized)
-                    .font(.system(size: 11 * Studio.textScale))
+                    .font(.system(size: 11 * Studio.textScale, weight: nil, design: nil))
                     .foregroundStyle(Studio.muted)
-                    .contentTransition(.symbolEffect(.replace, options: .default))
+                    .contentTransition(.opacity)
             }
-            .padding(.vertical, 8)
-            .padding(.horizontal, 10)
             Spacer()
-            Toggle(isOn: Binding(get: { isOn },
-                                 set: { _model.setAutoSort($0) })) {
-                Text("Sort new files as they arrive")
-            }
-            .toggleStyle(.switch)
-            .labelsHidden()
+            Toggle("Sort new files as they arrive",
+                   isOn: $bindable.settings.automatic.animation(Studio.snap))
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
         }
-        .background(
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(alignment: .center) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(isOn ? Studio.accent.opacity(0.1) : Color.primary.opacity(0.04))
-        )
+        }
+        .animation(Studio.snap, value: isOn)
         .help(isOn
               ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
               : "Off. New files wait in their folder until you sort them.")
