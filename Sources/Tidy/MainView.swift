@@ -2,6 +2,12 @@ import SwiftUI
 import AppKit
 import TidyCore
 
+/// The page-swap key published into the environment (getter 0x1001cd9ec in
+/// MainView.o; default "" — witness 0x1001d3d30). No reader in the binary.
+extension EnvironmentValues {
+    @Entry var pageKey: String = ""
+}
+
 // Tidy/MainView.swift — the shop window: split view, canvas, drag-drop.
 // Evidence: the 3160-char _symbolic type + closures U0-U25 of body.getter
 // (0x1001c93d0) + witness tables + GOT stub resolution:

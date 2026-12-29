@@ -159,10 +159,18 @@ public class NSWindow {
     public struct StyleMask: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
         public static let borderless = StyleMask(rawValue: 1)
         public static let titled = StyleMask(rawValue: 2)
+        public static let closable = StyleMask(rawValue: 4)
+        public static let miniaturizable = StyleMask(rawValue: 8)
+        public static let resizable = StyleMask(rawValue: 16)
+        public static let fullSizeContentView = StyleMask(rawValue: 1 << 15)
         public static let nonactivatingPanel = StyleMask(rawValue: 64) }
     public struct BackingStoreType { public static let buffered = BackingStoreType() }
     public struct Level: Hashable { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
-        public static let normal = Level(rawValue: 0) }
+        public static let normal = Level(rawValue: 0)
+        public static let floating = Level(rawValue: 3) }
+    public struct TitleVisibility { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
+        public static let visible = TitleVisibility(rawValue: 0)
+        public static let hidden = TitleVisibility(rawValue: 1) }
     public struct CollectionBehavior: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
         public static let canJoinAllSpaces = CollectionBehavior(rawValue: 1)
         public static let fullScreenAuxiliary = CollectionBehavior(rawValue: 0x40)
@@ -180,14 +188,32 @@ public class NSWindow {
     public var sharingType: SharingType { get { SharingType(rawValue: 0) } set { } }
     public var appearance: NSAppearance? { get { nil } set { } }
     public var contentView: Any? { get { nil } set { } }
+    public var styleMask: StyleMask { get { StyleMask(rawValue: 0) } set { } }
+    public var identifier: Any? { get { nil } set { } }
+    public var titlebarAppearsTransparent: Bool { get { false } set { } }
+    public var titleVisibility: TitleVisibility { get { TitleVisibility(rawValue: 0) } set { } }
+    public var isMovableByWindowBackground: Bool { get { false } set { } }
+    public var hidesOnDeactivate: Bool { get { false } set { } }
+    public var frame: CGRect { get { CGRect(x: 0, y: 0, width: 560, height: 400) } set { } }
+    public var contentRect: CGRect { CGRect(x: 0, y: 0, width: 560, height: 400) }
+    public func setContentSize(_ size: NSSize) {}
+    public func setFrameOrigin(_ point: NSPoint) {}
     public func makeKeyAndOrderFront(_ sender: Any?) {}
     public func orderFrontRegardless() {}
     public func orderOut(_ sender: Any?) {}
     public func close() {}
     public func setFrame(_ frame: CGRect, display flag: Bool) {}
 }
+/// SwiftUI's NSHostingController, declared here (AppKit re-exports SwiftUI)
+/// so the SwiftUI stub stays free of an AppKit import cycle (the stub's
+/// NSViewController is the NSView alias above).
+public class NSHostingController<Content: View>: NSViewController {
+    public init(rootView: Content) { super.init(frame: .zero) }
+    public required init?(coder: NSCoder) { nil }
+}
 public class NSPanel: NSWindow {
     public init(contentRect: CGRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) { super.init() }
+    public init(windowWithContentViewController controller: NSViewController) { super.init() }
     public var isFloatingPanel: Bool { get { false } set { } }
 }
 
@@ -199,6 +225,7 @@ public class NSScreen {
     public var safeAreaInsets: NSEdgeInsets { NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0) }
     public static var screens: [NSScreen] { [NSScreen()] }
     public static var mainScreen: NSScreen? { NSScreen() }
+    public static var main: NSScreen? { NSScreen() }
 }
 
 public struct NSEdgeInsets { public var top, left, bottom, right: CGFloat

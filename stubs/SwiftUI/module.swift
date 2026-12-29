@@ -2,6 +2,7 @@
 // API surface guided by the original binary's demangled GOT imports plus the
 // standard SwiftUI API the reconstructed views use.
 import Accessibility
+import Observation
 @_exported import Foundation
 @_exported import CoreGraphics
 @_exported import CoreImage
@@ -110,12 +111,15 @@ public struct List<Content: View>: View {
 }
 public struct ForEach<Data: RandomAccessCollection, ID, Content> where ID: Hashable {
     public init(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder content: (Data.Element) -> Content) where Content: View {}
+    /// ForEach($items) — a binding to a collection hands each row a Binding to its element.
+    public init(_ data: Binding<Data>, @ViewBuilder content: @escaping (Binding<Data.Element>) -> Content) where Data.Element: Identifiable, ID == Data.Element.ID, Content: View {}
     public init(_ data: Range<Int>, @ViewBuilder content: (Int) -> Content) where Data == Range<Int>, ID == Int, Content: View {}
     public init(_ data: Data, @ViewBuilder content: (Data.Element) -> Content) where Data.Element: Identifiable, ID == Data.Element.ID, Content: View {}
 }
 extension ForEach: View where Content: View {
     public var body: EmptyView { EmptyView() }
 }
+
 public struct Group<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
@@ -439,11 +443,15 @@ public struct Binding<Value> {
     public func animation(_ animation: Animation? = .default) -> Binding<Value> { self }
     public subscript<Subject>(dynamicMember keyPath: WritableKeyPath<Value, Subject>) -> Binding<Subject> { fatalError() }
 }
+/// SwiftUI: an @Observable instance's `$self` (what `$session.items` expands to).
+public extension Observable { var projectedValue: Bindable<Self> { Bindable(wrappedValue: self) } }
 @propertyWrapper
 @dynamicMemberLookup
-public struct Bindable<Value: AnyObject> {
+public struct Bindable<Value> {
     public var wrappedValue: Value
     public init(wrappedValue: Value) { self.wrappedValue = wrappedValue }
+    public init(_ value: Value) { wrappedValue = value }
+    public init(_ value: Value?) { fatalError() }
     public var projectedValue: Bindable<Value> { self }
     public subscript<Subject>(dynamicMember keyPath: ReferenceWritableKeyPath<Value, Subject>) -> Binding<Subject> { fatalError() }
 }
@@ -716,7 +724,9 @@ public struct Path: Shape, Sendable {
     public func contains(_ point: CGPoint) -> Bool { false }
 }
 public extension Shape where Self == Rectangle { static var rectangle: Rectangle { Rectangle() } }
-public struct Rectangle: Shape {
+// macOS 14: `.rect` in `.contentShape(.rect)` (Welcome.swift)
+public extension ShapeStyle where Self == Rectangle { static var rect: Rectangle { Rectangle() } }
+public struct Rectangle: Shape, ShapeStyle {
     public init() {}
     public func path(in rect: CGRect) -> Path { Path() }
 }
@@ -1335,7 +1345,12 @@ extension View {
     /// `isTargeted:` — used by MainView's drop-to-sort hint.
     public func dropDestination<T: TransferableAlias>(for payloadType: T.Type, action: @escaping ([T], CGPoint) -> Bool, isTargeted: @escaping (Bool) -> Void) -> some View { self }
     public func glassEffect(_ glass: GlassAlias? = nil, in shape: some Shape = RoundedRectangle(cornerRadius: 16)) -> some View { self }
-    public func contentShape(_ style: AnyShapeStyle, eoFill: Bool = false) -> some View { self }
+    // macOS 14 form: any ShapeStyle (`.rect` = Rectangle static, a Color, an
+    // AnyShapeStyle…) — generic like the SDK (the former `AnyShapeStyle`
+    // parameter made `.contentShape(.rect)` a member lookup on AnyShapeStyle).
+    // (marked @_disfavoredOverload like the SDK so `Rectangle()` picks the
+    // Shape overload — CleanupView/InsightsView pass a Shape).
+    @_disfavoredOverload public func contentShape<S: ShapeStyle>(_ style: S, eoFill: Bool = false) -> some View { self }
     public func contentShape(_ kind: ContentShapeKinds) -> some View { self }
     public func contentTransition(_ effect: ContentTransition) -> some View { self }
     public func allowsHitTesting(_ enabled: Bool) -> some View { self }
@@ -1900,8 +1915,11 @@ extension InsetTableStyle {
 
 public enum TextCase: Sendable { case uppercase, lowercase }
 
-// real API (macOS 13+): the offscreen renderer.
-@MainActor public struct ImageRenderer<Content> {
+// real API (macOS 13+): the offscreen renderer. Not @MainActor in this
+// stub: the real NSView is @MainActor (so BranchView.build() is too and
+// may call the MainActor render(into:)); the stub NSView is not, which
+// made Washi.swift:114 a false Linux-only error.
+public struct ImageRenderer<Content> {
     public init(content: Content) { self.content = content }
     public var content: Content
     // real SDK accepts `let r = ImageRenderer(…); r.scale = 2` (CI 52449840487 compiled Washi.swift) — nonmutating setters

@@ -3712,3 +3712,124 @@ rect/ellipse/interaction/text + `contentShape(_ kind: ContentShapeKinds)`);
 
 **Open:** macOS confirmation on top of fe23a4c (parallel runs 52474897199 /
 52475795721 were queued on 8cfceba / f9d6117 when this was written).
+
+## Session 37 (Z.ai, 2026-12-29, parallel) — Smart rename decoded end to end; Seasons/Thumbnails/EnvironmentValues placement; harness to a deterministic 0 errors
+- **Evidence tooling restored** (uncommitted copies had been lost): `scripts/ff_fn.py`
+  (debug-map function dumper; `--raw` is now an 8-byte hex dump with i32/symbol
+  resolution, `--list` before the regex, `--kp ADDR` resolves a key-path
+  descriptor's getter: `ff_fn.py --kp 0x1006126e8` → `EnvironmentValues.season.getter`),
+  `ff_summ.py` (compact per-function call/constant summary), `ff_type.py` (the runtime
+  type of an `___swift_instantiateConcreteTypeFromMangledNameV2` call — name = x1;
+  embedded symbolic refs defeat swift-demangle, so the tree is hand-read), and
+  `coverage_audit.py` (SYNTH list no longer hides makeBody/updateNSView). All run
+  from the repo's `scripts/` without `FF_REPO`.
+- **Swift facts proven this session**: struct `self` can arrive split across
+  registers (RenameWindow: x0 = session, x1 = `_model` key path) — which resolved
+  `ldrb [x23+0x18]` as `session.finished`, not a field of self; `Optional` tag
+  `strb 1` = some, `strb 0`/`storeEnumTag(1)` = nil; `CGFloat?` = 9 bytes (value +
+  flag 0 = some / 1 = nil); small-string literals = `mov`+`movk` words (LE) with top
+  byte 0xE0|count (0xA0|count for immortal literals); `_swift_task_reportUnexpectedExecutor`
+  w1 = file-name length, w3 = line; non-generic struct field offsets at metadata+0x10,
+  generic ones after the generic arguments (`[meta+0x24]` for `ModifiedContent<_, M>`'s
+  modifier); resilient-field types (RenameItem) have zeroed static offsets.
+- **Tidy/SmartRename.swift decoded to the call** (SmartRename.o: open 0x1002a658c,
+  close 0x1002aa98c, show 0x1002aaa14, read 0x1002ab494, apply 0x1002ac340;
+  RenameWindow.body 0x1002af6c4; RenameRow body witness 0x1002b3e14). fieldmd:
+  RenameItem {original: URL, suggestion: String?, name: String, proposal: Proposal?}
+  (the three are `var` — read() writes them and the row binds `$item.name`; `id` =
+  original, only Identifiable), RenameSession {_items, _finished,
+  _$observationRegistrar} (only Observable) with `ready` (every suggestion non-nil)
+  and `changes` (suggestion non-nil and name differs), RenameWindow {session,
+  _model: Environment<AppModel>} — no Bindable storage, so `ForEach($session.items)`
+  is the `@Observable` `$self` projection. Body: VStack(leading, 14) { HStack(10) {
+  Bloom(size: 22, open: true); VStack(2) { CapsLabel("File Florist" + (count > 1 ?
+  " · \(count)" : ""), color: Studio.muted); MixedTitle(before: "Smart ", accent:
+  "rename", after: "", size: 22, localizesAccent: true, translated: false) };
+  Spacer() }; ScrollView(.vertical, showsIndicators: true) { VStack(center, 10) {
+  ForEach($session.items) { RenameRow(item:finished: session.finished, apply: {
+  SmartRename.shared.apply() }) } .padding(.horizontal, 2).padding(.vertical, 6);
+  HStack { Text(finished ? "Renamed. Undo is in History." : ready ? "Nothing moves;
+  only the names change. Undo is in History." : "Reading \(…) of \(…)…")
+  .font(.system(size: 11.5)).foregroundStyle(Studio.muted).contentTransition(.opacity);
+  Spacer(); Button("Cancel") { close() } Pill + .cancelAction; Button { apply() }
+  label: HStack(7) { Bloom(size: 15, open: true); Text(changes.count > 1 ? "Rename
+  \(count)" : "Rename") } Pill(prominent, large) + .defaultAction }.disabled(!ready ||
+  changes.isEmpty || finished) }.scrollBounceBehavior(.basedOnSize, axes: .vertical) }
+  .padding(.horizontal, 22).padding(.top, 30).padding(.bottom, 20).frame(minWidth: 520
+  (0x4080400000000000 = 520.0 — the earlier 640 was a mis-decode), minHeight: 200,
+  alignment: .center).background(StudioCanvas()).overlay { PetalShower(trigger:
+  session.finished ? 1 : 0, style: .burst, count: 14) }. RenameRow { _item:
+  Binding<RenameItem>, finished: Bool, apply: () -> (), _focused: FocusState<Bool> }:
+  HStack(12) { FileTile(url:, size: 46).overlay(alignment: .bottomTrailing) { if
+  finished, name != lastPathComponent { Hanko(text: "済", size: 16, stamps:
+  true).offset(x: 5, y: 5) } }; VStack(4) { Text("was …") 11 muted lineLimit(1)
+  truncationMode(.middle); if suggestion != nil { TextField("New name", text:
+  $item.name) .font(.custom("HiraginoSans-W5", fixedSize: 14)).foregroundStyle(ink)
+  .focused($focused).onSubmit { apply() }.padding(.horizontal, 8).frame(height: 26)
+  .background(RoundedRectangle(7, .continuous).fill(Studio.canvasTop))
+  .overlay(RoundedRectangle(7, .continuous).strokeBorder(focused ?
+  Studio.accent.opacity(0.6) : Studio.cardBorder, lineWidth: 1)).transition(.opacity) }
+  else { HStack(8) { DottedRing(dots: 8, size: 13, spinning: true); Text("Renamed.
+  Undo is in History.") 13 muted }.frame(height: 26) } }; if suggestion != nil, name ==
+  lastPathComponent { Text("already first") 11 medium muted } }.padding(10)
+  .modifier(StudioCard(radius: 16, highlighted: false)). SmartRename {panel:
+  NSPanel?, reading: Task<(), Never>?, session}: open = regular files → guard
+  licensed (else showWindow(nil) + proOffer = ProOffer(feature: nil)) → close(),
+  RenameSession(files:), show, read; show = RenameWindow(session:).environment(model)
+  .environment(\.animationsOff, motion == .off).environment(\.season, season.resolved
+  (on: .now, region: Locale.current.region?.identifier)).tint(Studio.accent)
+  .preferredColorScheme(…), NSHostingController, NSPanel(windowWithContentViewController:),
+  identifier "smart Rename", styleMask 0x8003 = [.titled, .closable,
+  .fullSizeContentView], transparent titlebar, title hidden, movable by background,
+  level .floating, hidesOnDeactivate false, isReleasedWhenClosed false, content 560
+  × min(count × 80 + 210, 620), centred on the screen holding the mouse (?? main),
+  lifted visible.height × 0.08; `if !profile.isTest { NSApp?.activate(…) }`;
+  read = Tidier(settings:, lessons: Lessons()) loop with Task.isCancelled,
+  firstAnswer → sharpened when `sharpens`, empty name falls back to the file's own,
+  every write inside withAnimation(Studio.snap); apply = guard ready, one batch,
+  NameBuilder.sanitize + keep the extension, destinationFolder = nil,
+  Organizer.apply, Thumbnails.moved, failures joined "\n", record, withAnimation
+  (Studio.settle) finished, then sleep 0.1 (nothing moved) / 0.9 and close().
+- **Tidy/RenameNow.swift**: run 0x10024f55c (+ task continuations
+  0x10024fdfc–0x1002510e0), tell 0x100252358, fieldmd {running: Task<(), Never>?}.
+  Unlicensed → SmartRename.shared.open(files). Loop: firstAnswer/sharpened, skip
+  empty or unchanged names, `sure` → proposals else unsure += 1; one batch; apply +
+  Thumbnails.moved + told/ failures; record; tell. tell = working(on: 0), show +
+  Notifier.tidied when told non-empty, then "Not sure about one file" / "Not sure about
+  %@ files" / "Already well named" + "Nothing needed a new name." via showNote.
+  **Open**: the async loop's exact pipelining (a Task.value await at 0x10024fdfc and
+  three duplicated apply/record/tell continuations) is reconstructed semantically.
+- **Cross-cutting parity fixes** (each verified in the binary): `Season.resolved(on:
+  region:)` is an instance method (_$s4Tidy6SeasonO8resolved2on6region…, called on
+  AppModel._season at 0x1002efac8 / 0x1002f2d54 / 0x1002f3460 and in
+  SmartRename.show; nil region → self; flip table 0x01040302 by rawValue:
+  spring→autumn, summer→winter, autumn→spring, else summer); the motion `@Entry`s
+  (animationsOff/quickAnimations/quietNumbers, getters 0x1002e2ea0/b4/c8) live in
+  Theme.swift, `canvasDrawnBehind` (0x1002d3eac, default witness 0x1002d7c08) in
+  Studio.swift, `pageKey: String = ""` (0x1001cd9ec, witness 0x1001d3d30 — no
+  reader anywhere in the binary) in MainView.swift; `Thumbnails.moved(from:to:)` =
+  `lock.withLock { movedFrom[to] = movedFrom[from] ?? from }` (closure 0x1002dbdd8,
+  inlined at apply 0x1002ac8d8–0x1002acbe0 and RenameNow 0x10025000c–0x10025026c);
+  StudioCanvas stores `@Environment(\.canvasDrawnBehind)` (fieldmd _drawnBehind:
+  Environment<Bool>; key path 0x1002afa20) — its body's use of the value is open.
+- **Harness to a deterministic 0 errors on all six modules**: `$session.items` →
+  `Bindable(session).` (Observable's `projectedValue` is `@_alwaysEmitIntoClient` and
+  does not resolve against the stub), `NSApp?.` → `NSApp.`, `ForEach(Binding<[T]>)`
+  init in the stub, `@Entry` macro expansion; Vortex.pose (0x10033eebc) and
+  Washi.axis got spelled-out Double conversions (Foundation's CGFloat↔Double operator
+  overload set made the Linux solver exceed its budget *intermittently* at :422 or
+  :424 — a NOTE prints if the source moves); Washi's private ImageRenderer /
+  BranchDrawHost lose `@MainActor` locally (the real NSView is MainActor; making the
+  stub one cascades into Pond.swift Timer blocks); stub `contentShape<S: ShapeStyle>`
+  `@_disfavoredOverload` + `ShapeStyle.rect` (Welcome's `.contentShape(.rect)` had
+  been a member lookup on AnyShapeStyle), `WidgetCenter.shared` (WidgetFeed).
+  Tried and reverted: `NSApplication!` for NSApp and Binding: Collection
+  conformances — both blow the type-check budget on Vortex.pose.
+- **Open**: PetalShower lives in `Tidy/Blossom.swift` (fields trigger/style/count/
+  _reduceMotion/_animationsOff/_quick/_colorScheme/_season/__petals/__started/__length;
+  `@State petals = []` line 85, `started = Date.distantPast` 86, `length = 0.0` 87;
+  static dayTints/nightTints: [(Color, Color)], `begin()`, body = TimelineView(
+  .everyMinute) { Canvas } + .frame + .allowsHitTesting(false), static draw(_:elapsed:
+  length:style:season:tints:dark:in:size:) -> [AirbornePetal]; Style: CaseIterable,
+  Hashable) — the repo still has a placeholder in AppModel.swift; `textSize` @Entry is
+  not an original key (no getter in the binary) but MainView uses it.

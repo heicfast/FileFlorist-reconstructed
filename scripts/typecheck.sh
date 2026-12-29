@@ -6,16 +6,21 @@
 #   @Generable struct X  ->  struct X: Generable   (stub protocol, no macros)
 #   @Guide(...) lines    ->  removed
 #   static Regex lets    ->  nonisolated(unsafe)   (Linux Regex lacks Sendable)
+#   $x.keyPath on a plain @Observable stored property -> Bindable(x).keyPath
+#   NSApp?.x -> NSApp.x (the stub's NSApp is non-optional)
+#   (the $ sugar for non-wrapper declarations does not resolve against the stub)
 #   run[.speech.confidence] -> run[SpeechConfidenceAttribute.self]
 #   NSDataDetector       ->  FFDataDetector        (init?(types: UInt64) only, as on macOS)
 # plus a __linux_shim.swift companion file.
 # Darwin-renamed ObjC names (propertyListWithData, stringByDeletingPathExtension)
 # are rewritten to undefined identifiers — comments keep the selector names.
-# Known Linux-only residuals (both compile on macOS — CI 52449840487 built
-# Washi.swift): Washi.swift BranchView.build() → render(into:) is MainActor
-# only because the stub NSView is not @MainActor (making it so cascades into
-# Pond.swift Timer blocks the macOS SDK accepts); Washi.swift:321 mixes CGFloat
-# with Double arithmetic (CGFloat is a distinct struct on Linux, Double on macOS).
+# Known Linux-only mixes (both compile on macOS — CI 52449840487 built
+# Washi.swift, Vortex.swift is green on every run): Washi.swift:321 (axis) and
+# Vortex.swift:422 (pose) mix CGFloat with Double arithmetic (CGFloat is a
+# distinct struct on Linux, Double on macOS) — both get spelled-out Double
+# conversions by the transforms below, with a NOTE if the source moves. The
+# stub ImageRenderer is deliberately not @MainActor (the real NSView is, so
+# BranchView.build() is MainActor on macOS and may call render(into:)).
 # Usage: ./typecheck.sh [module] ; N=... controls head lines
 set -u
 export LD_LIBRARY_PATH=${FF_LIBS:-/tmp/lib:/tmp/tc/usr/lib/swift/linux}
@@ -66,6 +71,58 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # Local harness only: the `$x` sugar for a PLAIN stored property of an
+    # @Observable class (SwiftUI's Observable.projectedValue: Bindable<Self>)
+    # does not resolve against the stub (SwiftUI's real declaration is
+    # @_alwaysEmitIntoClient); the identical expansion is spelled out here.
+    # Real source keeps `$session.items` (the original's field list has no
+    # Bindable storage — fieldmd RenameWindow {session, _model}).
+    text = re.sub(r'\$(session|model|settings)\.', r'Bindable(\1).', text)
+    # The stub's NSApp is non-optional (making it `NSApplication!` blows the
+    # local type-check budget on Vortex.pose's CGFloat algebra), so the
+    # original's `NSApp?.activate(...)` (IUO on macOS) is spelled flat here.
+    text = text.replace('NSApp?.', 'NSApp.')
+    # Vortex.pose (0x10033eebc) mixes CGFloat components with Double algebra in
+    # two closed forms; Foundation's many CGFloat<->Double operator overloads
+    # make the Linux solver exceed its budget here *intermittently* (it was
+    # seen failing at :422 or :424 on a loaded box). Spell the conversions out
+    # locally; the real source keeps the original's arithmetic (CGFloat ==
+    # Double on macOS — CI is green on this file).
+    if f == 'Vortex.swift':
+        old_point = ("let point = CGPoint(x: u * u * from.x + 2 * e * u * control.x + e * e * to.x,\n"
+                     "                            y: u * u * from.y + 2 * e * u * control.y + e * e * to.y)\n"
+                     "        let base = flight.fromSize + (flight.toSize - flight.fromSize) * e\n"
+                     "        let size = base * (1 + 0.25 * sin(min(t * 1.6, 1) * .pi))")
+        new_point = ("let fx = Double(from.x), fy = Double(from.y), cx = Double(control.x), cy = Double(control.y), tx = Double(to.x), ty = Double(to.y)\n"
+                     "        let point = CGPoint(x: u * u * fx + 2 * e * u * cx + e * e * tx,\n"
+                     "                            y: u * u * fy + 2 * e * u * cy + e * e * ty)\n"
+                     "        let base = flight.fromSize + (flight.toSize - flight.fromSize) * CGFloat(e)\n"
+                     "        let size = base * CGFloat(1 + 0.25 * sin(min(t * 1.6, 1) * .pi))")
+        if old_point in text:
+            text = text.replace(old_point, new_point)
+        else:
+            sys.stderr.write('NOTE: Vortex.pose CGFloat transform no longer matches (source changed?)\n')
+    # Same class of mix in Washi.axis (B-spline evaluation): the closed form
+    # over CGFloat parameters and Double t/t2/t3. Convert once at the top.
+    if f == 'Washi.swift':
+        old_axis = ("                func axis(_ p0: CGFloat, _ p1: CGFloat, _ p2: CGFloat, _ p3: CGFloat) -> CGFloat {\n"
+                    "                    CGFloat(0.5 * (2 * p1 + (p2 - p0) * t\n")
+        new_axis = ("                func axis(_ p0c: CGFloat, _ p1c: CGFloat, _ p2c: CGFloat, _ p3c: CGFloat) -> CGFloat {\n"
+                    "                    let p0 = Double(p0c), p1 = Double(p1c), p2 = Double(p2c), p3 = Double(p3c)\n"
+                    "                    return CGFloat(0.5 * (2 * p1 + (p2 - p0) * t\n")
+        if old_axis in text:
+            text = text.replace(old_axis, new_axis)
+        else:
+            sys.stderr.write('NOTE: Washi.axis CGFloat transform no longer matches (source changed?)\n')
+        # The private ImageRenderer wrapper and BranchDrawHost are @MainActor in
+        # the source because the real NSView (hence BranchView.build()) is too;
+        # the stub NSView is not @MainActor (making it so cascades into Pond.swift
+        # Timer blocks the macOS SDK accepts) — drop the two annotations here only.
+        for m in ('@MainActor func render(into layer: CALayer)', '@MainActor func makeImage()'):
+            if m in text:
+                text = text.replace(m, m[len('@MainActor '):])
+            else:
+                sys.stderr.write('NOTE: Washi @MainActor transform no longer matches: ' + m + '\n')
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)

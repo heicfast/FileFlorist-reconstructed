@@ -1,11 +1,15 @@
 // Tidy/Seasons.swift — the four seasons the shop dresses in
 // Evidence: Tidy.Season{automatic, spring, summer, autumn, winter};
 // _Key_season default = .spring (defaultValue witness `mov w9, #1`);
-// Season.resolved(on: Date, region: String?) — Calendar(identifier:
+// instance method Season.resolved(on: Date, region: String?) -> Season
+// (_$s4Tidy6SeasonO8resolved2on6regionAC10Foundation4DateV_SSSgtF — no static
+// `Z`; called on AppModel._season at 0x1002efac8/0x1002f2d54/0x1002f3460 and
+// in SmartRename.show 0x1002aad98) — Calendar(identifier:
 // .gregorian).component(.month, from: date), months 3–5→.spring, 6–8→.summer,
-// 9–11→.autumn, else .winter; nil region → .spring; southern region set
-// (22 codes from the outlined array at 0x100727b48) flips spring↔autumn,
-// summer↔winter (swap table 0x01040302 in the flip branch).
+// 9–11→.autumn, else .winter; nil region → self; southern region set
+// (22 codes from the outlined array at 0x100727b48) flips spring→autumn,
+// summer→winter, autumn→spring, winter/automatic→summer (table 0x01040302
+// indexed by rawValue in the flip branch).
 import SwiftUI
 
 enum Season: String, CaseIterable {
@@ -39,8 +43,8 @@ enum Season: String, CaseIterable {
     ]
 
     /// The season the calendar says it is, south of the equator included.
-    static func resolved(on date: Date, region: String?) -> Season {
-        guard let region else { return .spring }
+    func resolved(on date: Date, region: String?) -> Season {
+        guard let region else { return self }
         let month = Calendar(identifier: .gregorian).component(.month, from: date)
         let season: Season
         switch month {
@@ -49,13 +53,12 @@ enum Season: String, CaseIterable {
         case 9...11: season = .autumn
         default: season = .winter
         }
-        guard southern.contains(region) else { return season }
+        guard Self.southern.contains(region) else { return season }
         switch season {
         case .spring: return .autumn
         case .summer: return .winter
         case .autumn: return .spring
-        case .winter: return .summer
-        case .automatic: return .automatic
+        default: return .summer
         }
     }
 }

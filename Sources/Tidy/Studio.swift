@@ -135,8 +135,18 @@ enum Studio {
 /// [canvasTop, canvasBottom]), .top, .bottom); RadialGradient glow
 /// (startRadius 10, endRadius 520); WashiGrain; Seigaiha;
 /// drawingGroup + ignoresSafeArea(.all) + accessibilityHidden.
+extension EnvironmentValues {
+    /// Set when the canvas is already painted behind a sheet (the key's
+    /// getter 0x1002d3eac lives in Studio.o; default false — witness
+    /// 0x1002d7c08 `strb wzr`).
+    @Entry var canvasDrawnBehind = false
+}
+
 struct StudioCanvas: View {
-    @State private var drawnBehind = false
+    /// fieldmd: StudioCanvas { _drawnBehind: Environment<Bool> } — the
+    /// @Environment(\.canvasDrawnBehind) storage (key path stored at
+    /// 0x1002afa20 in RenameWindow.body's inlined background closure).
+    @Environment(\.canvasDrawnBehind) private var drawnBehind
 
     var body: some View {
         paper
@@ -526,19 +536,13 @@ final class Thumbnails {
         return false
     }
 
-    /// Remember that a file moved (closure 0x1002dbdd8): movedFrom[to] =
-    /// from — but only when `from` is itself already in movedFrom (the
-    /// dictionary find on `from` gates the write; a fresh file just gets
-    /// movedFrom[to] = from via the store at 0x1002dbfc8 with the C-bridged
-    /// dictionary setter).
+    /// Remember that a file moved (closure 0x1002dbdd8, fully inlined at
+    /// every call site — SmartRename.apply 0x1002ac8d8–0x1002acbe0,
+    /// RenameNow 0x10025000c–0x10025026c: objc lock / find<URL> / copy-or-
+    /// resize / unlock): movedFrom[to] = movedFrom[from] ?? from, so a
+    /// file moved twice still points at its birthplace.
     func moved(from: URL, to: URL) {
-        lock.lock()
-        defer { lock.unlock() }
-        if movedFrom[from] != nil || images[from] != nil {
-            movedFrom[to] = from
-        } else {
-            movedFrom[to] = from
-        }
+        lock.withLock { movedFrom[to] = movedFrom[from] ?? from }
     }
 
     /// Drop the caches (release() -> () — the deinit-path cleanup whose

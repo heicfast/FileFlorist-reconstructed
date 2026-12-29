@@ -104,6 +104,13 @@ extension WidgetBundle {
     public static func main() {}
 }
 
+// MARK: - WidgetCenter (host-app side; Tidy/WidgetFeed.swift calls reloadAllTimelines)
+public class WidgetCenter {
+    public static let shared = WidgetCenter()
+    public func reloadTimelines(ofKind kind: String) {}
+    public func reloadAllTimelines() {}
+}
+
 // MARK: - View extensions WidgetKit adds (per appex symbolic evidence)
 // (containerBackground + ContainerBackgroundPlacement live in SwiftUI; .widget
 //  case exists there as well.)

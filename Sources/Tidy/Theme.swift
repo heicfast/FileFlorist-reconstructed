@@ -4,6 +4,17 @@
 import SwiftUI
 import TidyCore
 
+/// Motion and look switches that flow through the environment. Their
+/// getters live in Theme.o (0x1002e2ea0 / 0x1002e2eb4 / 0x1002e2ec8).
+extension EnvironmentValues {
+    /// Petals and koi hold still — the user asked for calm.
+    @Entry var animationsOff = false
+    /// A middle gear: quick fades, no long flights.
+    @Entry var quickAnimations = false
+    /// Numbers without counting-up theatrics.
+    @Entry var quietNumbers = false
+}
+
 /// Tints that follow the system scheme, for petals and paper alike.
 struct SchemeTint: View {
     @Environment(\.colorScheme) private var _scheme

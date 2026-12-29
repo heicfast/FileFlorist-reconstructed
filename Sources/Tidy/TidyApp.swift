@@ -9,7 +9,7 @@
 // (strings "File Florist" + "main" via 4-register small-string construction).
 // Content chain (exact): .environment(model) → .environment(\.animationsOff,
 // model.motion == .off) → .environment(\.quickAnimations, model.motion == .quick)
-// → .environment(\.season, Season.resolved(on: .now, region: Locale.current.region?.identifier))
+// → .environment(\.season, model.season.resolved(on: .now, region: Locale.current.region?.identifier))
 // → .tint(Studio.accent) → .preferredColorScheme(appearance switch) →
 // .frame(minWidth: 860, minHeight: 560) — FlexFrameLayout constants 860.0/560.0.
 // AppDelegate{launchedAtLogin}; MenuBarLabel{model-in-env}; MenuBarPond{question};
@@ -26,12 +26,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 /// Motion and look switches that flow through the environment.
 extension EnvironmentValues {
-    /// Petals and koi hold still — the user asked for calm.
-    @Entry var animationsOff = false
-    /// A middle gear: quick fades, no long flights.
-    @Entry var quickAnimations = false
-    /// Numbers without counting-up theatrics.
-    @Entry var quietNumbers = false
     /// How large the shop writes.
     @Entry var textSize: AppModel.TextSize = .standard
 }
@@ -48,7 +42,7 @@ struct TidyApp: App {
                 .environment(model)
                 .environment(\.animationsOff, model.motion == .off)
                 .environment(\.quickAnimations, model.motion == .quick)
-                .environment(\.season, Season.resolved(on: .now, region: Locale.current.region?.identifier))
+                .environment(\.season, model.season.resolved(on: .now, region: Locale.current.region?.identifier))
                 .tint(Studio.accent)
                 .preferredColorScheme(model.appearance == .light ? .light : model.appearance == .dark ? .dark : nil)
                 .frame(minWidth: 860, minHeight: 560)
