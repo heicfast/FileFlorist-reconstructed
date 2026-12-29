@@ -109,7 +109,7 @@ struct ViewerOverlay: View {
     //    another language" @0x1006ceb00 (insight-toggle help).
     var body: some View {
         ZStack {
-            Color(Studio.shadow)
+            Color(Studio.shadowInk)
                 .opacity(appeared ? 0.5 : 0)
                 .ignoresSafeArea(.all, edges: .all)
                 .onTapGesture(count: 1) {

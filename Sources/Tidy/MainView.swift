@@ -251,7 +251,7 @@ private struct DropHint: View {
         .frame(height: 60)
         .background(Capsule().fill(Studio.card))
         .overlay(Capsule().strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
-        .shadow(color: Studio.shadow.opacity(2), radius: 20, x: 0, y: 8)
+        .shadow(color: Studio.shadowInk, radius: 20, x: 0, y: 8)
     }
 }
 

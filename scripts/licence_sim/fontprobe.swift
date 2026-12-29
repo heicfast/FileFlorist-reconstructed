@@ -8,12 +8,12 @@ import AppKit
 let names = ["HiraMinProN-W6", "HiraMinProN-W3", "HiraginoSans-W5", "HiraginoSans-W6", "HiraginoSans-W3"]
 print("== available families containing Hira / Mincho")
 for f in NSFontManager.shared.availableFontFamilies where f.contains("Hira") || f.contains("Mincho") {
-    print("  family:", f, "→", (NSFontManager.shared.availableMembers(ofFontFamily: f) ?? []).compactMap { ($0 as? [Any])?.first as? String })
+    print("  family:", f, "→", (NSFontManager.shared.availableMembers(ofFontFamily: f) ?? []).compactMap { $0.first as? String })
 }
 print("== PostScript-name resolution (NSFont(name:size:))")
 for n in names {
     if let font = NSFont(name: n, size: 34) {
-        print("  \(n) → \(font.fontName) / \(font.fontDescriptor.object(forKey: .fullName) as? String ?? "?") / family \(font.familyName ?? "?") weight \(font.weight)")
+        print("  \(n) → \(font.fontName) / \(font.fontDescriptor.object(forKey: .visibleName) as? String ?? "?") / family \(font.familyName ?? "?") weight \(font.weight)")
     } else {
         print("  \(n) → NIL (not installed)")
     }

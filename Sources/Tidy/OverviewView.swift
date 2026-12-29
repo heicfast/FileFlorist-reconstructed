@@ -540,22 +540,24 @@ struct PermissionsPage: View {
         // Evidence (session 22, stage-05 VLM + pixel pass): the post-hello
         // pages are LEFT-ALIGNED — counter, mixed title and intro all start
         // at window x≈210 — and the permission cards span ≈x 200-820 (620pt).
+        // Evidence (PermissionsPage.body 0x10021f568): outer VStack(alignment:
+        // .leading, spacing: 18) (0x10021f59c), header VStack(alignment:
+        // .leading, spacing: 8) (0x10021f98c) { CapsLabel "1 of 3"; MixedTitle
+        // size 32 (0x100220150); explainer .font(.system(size: 13.5, design:))
+        // (0x10022001c) }; the rows follow 8 px apart (run 52466439851
+        // stage-05: cards at y 206/286/366/446, "IF YOU LIKE" + the Calendar
+        // card in the same stack).
         VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 10) {
-                // Evidence (session 22, st-05 VLM + pixel pass): the page header
-                // carries the step counter "1 OF 3" (localized keys "1 of 3"…
-                // "3 of 3"; CapsLabel uppercases) above the mixed title
-                // "A few permissions" — not the old "A FEW KEYS, FIRST" eyebrow.
+            VStack(alignment: .leading, spacing: 8) {
                 CapsLabel(text: "1 of 3", color: Studio.muted)
                 MixedTitle(before: "A few ", accent: "permissions", after: "", size: 32,
                            localizesAccent: true, translated: true)
                 Text("macOS keeps these private until you say so. Allow what you’d like; any of it can be changed later in System Settings.")
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13.5 * Studio.textScale, design: nil))
                     .foregroundStyle(Studio.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 560, alignment: .leading)
             }
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 PermissionRow(symbol: "folder",
                               title: "Your folders",
                               // The %@ placeholder resolves to the three default
@@ -608,7 +610,7 @@ struct PermissionsPage: View {
                               allowed: "On", ask: "Not on this Mac") {
                 }
             }
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 CapsLabel(text: "If you like", color: Studio.muted)
                 PermissionRow(symbol: "calendar",
                               title: "Calendar and Contacts",
@@ -649,47 +651,71 @@ struct PermissionRow: View {
     let onAsk: @MainActor () -> Void
 
     var body: some View {
-        // Evidence (stage-05 pixel pass, this session): the original's
-        // permission cards are ONE compact line each — icon, the bold
-        // title, the detail INLINE on the same row (truncated with an
-        // ellipsis before the trailing state), the note/steps riding the
-        // same single line. The bands measure y213-244/y283-315 (32px
-        // tall), never the multi-line stacks our old VStack produced.
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Studio.serif)
-                .frame(width: 26, height: 26, alignment: .center)
-                .background(Circle().fill(Studio.accent.opacity(0.22)))
-            Text(title)
-                .font(.custom("HiraginoSans-W6", fixedSize: 12.5 * Studio.textScale))
-                .foregroundStyle(Studio.ink)
-                .fixedSize()
-            Text(detail)
-                .font(.system(size: 11))
-                .foregroundStyle(Studio.muted)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let note {
-                Text(note)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Studio.accent)
-                    .lineLimit(1)
+        // Evidence (body 0x1002224c4, run 52466439851 stage-05 still): HStack(
+        // alignment: .center, spacing: 14) { icon; VStack(alignment: .leading,
+        // spacing: 3) { title; detail; note?; steps? }; Spacer; trailing }
+        // .padding(.horizontal, 16).padding(.vertical, 12) — the two
+        // EdgeInsets (_all 16 @0x1002225e8 after Edge.Set.horizontal,
+        // _all 12 @0x100222634 after Edge.Set.vertical). Icon = ZStack(alignment:
+        // .center) { Circle().fill(Studio.accent.opacity(0.16)) (0x3fc47ae1…
+        // @0x100222fd0); Image(systemName:).font(.system(size: 15×textScale,
+        // weight: .medium, design: nil)).foregroundStyle(…).padding(12)
+        // (0x100222dc0) }.frame(width: 38, height: 38) (0x100222a28). Title:
+        // Text(title.localized).font(.custom(_, fixedSize: 14)) (0x100223378);
+        // detail: .font(.system(size: 12, design:)) (0x10022349c); note:
+        // .font(.system(size: 11.5, weight: .medium, design:)) (0x10022360c)
+        // .transition(.opacity) (0x100223718); steps: NumberedSteps
+        // .padding(.top, 6) (0x100223804) .transition(.move(edge: .top)
+        // .combined(with: .opacity)) (0x100223824-0x10022389c). Trailing:
+        // .frame(minWidth: 104, alignment: .trailing) (0x100222acc)
+        // .transition(.blurReplace(.downUp)) (0x100222b40). Then
+        // .animation(Studio.snap, value: answer) (token 0x10076b810),
+        // .animation(Studio.settle, value: busy) (token 0x10076b818),
+        // .studioCard(radius: 14), .accessibilityElement(children: .contain)
+        // (0x100222788). The earlier "one compact line" reading was wrong —
+        // the genuine stage-05 shows title over description, rows 72 px tall.
+        HStack(alignment: .center, spacing: 14) {
+            ZStack(alignment: .center) {
+                Circle()
+                    .fill(Studio.accent.opacity(0.16))
+                Image(systemName: symbol)
+                    .font(.system(size: 15 * Studio.textScale, weight: .medium, design: nil))
+                    .foregroundStyle(Studio.accentText)   // colour token 0x10076ba98, not yet resolved to a name
+                    .padding(12)
             }
-            ForEach(steps ?? [], id: \.self) { step in
-                Text(step)
-                    .font(.system(size: 11))
+            .frame(width: 38, height: 38, alignment: .center)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title.localized)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                Text(detail.localized)
+                    .font(.system(size: 12 * Studio.textScale, design: nil))
                     .foregroundStyle(Studio.muted)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note {
+                    Text(note)
+                        .font(.system(size: 11.5 * Studio.textScale, weight: .medium, design: nil))
+                        .foregroundStyle(Studio.accent)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
+                if let steps {
+                    NumberedSteps(steps: steps)
+                        .padding(.top, 6)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
             }
             Spacer()
             trailing
+                .frame(minWidth: 104, alignment: .trailing)
+                .transition(.blurReplace(.downUp))
         }
-        .padding(14)
-        .frame(maxWidth: 620)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .strokeBorder(Studio.cardBorder, style: StrokeStyle(lineWidth: 1)))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .animation(Studio.snap, value: answer)
+        .animation(Studio.settle, value: busy)
+        .studioCard(radius: 14)
+        .accessibilityElement(children: .contain)
     }
 
     /// The row's right-hand state. Evidence: the trailing getter's closures

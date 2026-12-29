@@ -66,6 +66,10 @@ enum Studio {
     /// the 0.07 every card's shadow rendered ~14× too dark: the 1.0.0 stills
     /// darken the canvas by ~8 levels 1 px outside a card, ours by ~80.
     static let shadow = Color(light: 0x3A2A16, dark: 0x000000).opacity(0.07)
+    /// The same ink unthinned, for the sites decoded before the 0.07 was
+    /// found (Viewer's scrim, the main window's capsule); their binary
+    /// colours are still to be read.
+    static let shadowInk = Color(light: 0x3A2A16, dark: 0x000000)
     /// The rim a card makes against the canvas.
     static let cardBorder = Color(light: 0xE4DCCB, dark: 0x393530)
     /// A card's paper.
