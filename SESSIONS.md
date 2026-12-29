@@ -5194,3 +5194,16 @@ spacer), the rebuilt toolbar reads [Hide Sidebar 197,31,47,52; Settings
 spacer-first chrome, not the declaration site. Stage 08 side-by-side: toolbar,
 title, AI notice and lesson card match; the pond (koi visible in the rebuilt,
 pebble offsets) remains the open delta.
+Correction to (20): literals under 16 bytes are Swift small strings, inlined
+as immediates and never in __cstring, so the first audit over-counted them
+(Pond's "koi-…", "water-…" keys are `String.append`s of small strings —
+"ogon"/"yamabuki" look names at 0x100234838-0x10023486c, "true"/"false"
+0x10023488c). The audit now judges only 16+-byte literals (and 16+-byte
+segments of interpolations): **198 of 754 reliable literals (26%) in 84 files
+are not in the original.** By count: Tidy/HistoryView 16/27, TidyCore/Fuzz
+13/21, ModelJudge 12/12, PictureTitle 12/14, Models 10/13, Tidy/OverviewView
+10/34, Licence 8/9, AppleIntelligence 8/13, Classifier 7/14, Tidy/SettingsView
+7/23, Truth 6/9, Commands 5/8, KnownDocuments 5/11, TextClues 5/19,
+Tidy/Welcome 4/31, VideoReader 3/3, FloristWidgets/main 3/3 … (the table in
+analysis/LIT_AUDIT.txt). Each is a label, prompt, key or message the original
+spells differently; the fix is per literal from the binary's own string table.
