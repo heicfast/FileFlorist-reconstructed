@@ -3555,3 +3555,36 @@ binary and the stills of green run 52452897708 (d43d487), independently of the n
   `MoveJournal.unsaved(knownTo:)` 0x10051115c is 4184 B, not a one-liner.
   `AppModel.(occasions in _8EE52FBD…)(among:)` (calls Occasion.folderName
   three times, resume parts (3)/(5)/(7)) has no counterpart in our AppModel.
+
+## Session 34 (continued, 2) — green run 52466439851 measured; permissions page, card shadow
+
+- **Run 52466439851 (caa2ef3) green**; stages 05-07 re-measured against its
+  own genuine stills. Dots verified by pixel clustering: "1 of 3" → 2nd dot,
+  "2 of 3" → 3rd, "3 of 3" → 4th (page order hello 0, permissions 1, folders
+  2, sorting 3 is right).
+- **PermissionRow** was wrong (one line); real layout (0x1002224c4):
+  HStack(center, 14){ ZStack{ Circle accent 0.16; Image 15×scale medium
+  padding 12 }.frame(38); VStack(leading, 3){ title custom 14; detail system
+  12; note 11.5 medium; NumberedSteps .padding(.top, 6) }; Spacer; trailing
+  .frame(minWidth: 104, .trailing).transition(.blurReplace(.downUp)) }
+  .padding(.horizontal, 16).padding(.vertical, 12).animation(snap,
+  answer).animation(settle, busy).studioCard(14).accessibilityElement(
+  children: .contain). PermissionsPage: header spacing 8, explainer 13.5,
+  rows 8 apart (0x10021f568). Genuine rows are 72 px tall.
+- **Studio.shadow = Color(light: 0x3A2A16, dark: 0x000000).opacity(0.07)**
+  — found independently by both sessions (static initialiser 0x1002d44e4-
+  0x1002d4590; the double is 0x3FB1EB851EB851EC = 0.07, not 1/15 as my
+  commit title says). Every card shadow was ~14× too dark. Viewer's scrim
+  and the main capsule keep the opaque ink via `Studio.shadowInk` until
+  their binary colours are read (the capsule's radius 20 / y 8 has no
+  counterpart in the binary — open).
+- **Tooling**: `plain_dis.py` falls back to raw file bytes when ff's loader
+  zero-fills a page; `find_xrefs.py` / `find_calls.py` / `find_page.py`
+  (adrp+add and bl callers). A second opacity-bearing colour static exists
+  at 0x1002dd618 (`Color(nsColor: 0xA9D3B5…).opacity(0.9)`) — not yet
+  matched to a name. The colour static at 0x10076ba98 (permission icon
+  ink) is unresolved; `Studio.accentText` is used meanwhile.
+- **CI**: 52465796172 was cancelled at 15 min (not a build error); the
+  parallel session's a17cee9 run failed on `trashItem(at:resultingItemURL:)`
+  needing `AutoreleasingUnsafeMutablePointer<NSURL?>` (fixed 9a4f6a2; the
+  Linux shim now has the macOS signature).
