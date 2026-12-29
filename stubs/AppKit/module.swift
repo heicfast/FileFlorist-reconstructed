@@ -133,6 +133,9 @@ public class NSWorkspace {
     public static let didMountNotification = Notification.Name("NSWorkspaceDidMountNotification")
     public static let volumeURLUserInfoKey: String = "NSWorkspaceVolumeURLUserInfoKey"
     public static let didUnmountNotification = Notification.Name("NSWorkspaceDidUnmountNotification")
+    // real API: set/remove a file or folder's custom icon (EventCover.apply /
+    // remove: setIcon:forFile:options: with options 0 → [])
+    open func setIcon(_ image: NSImage?, forFile path: String, options: NSWorkspaceIconOptions = []) -> Bool { false }
     // real API: the file/folder icon (used as the pond tile's stand-in image)
     public func icon(forFile path: String) -> NSImage { NSImage(size: NSSize(width: 1, height: 1)) }
 }
@@ -377,4 +380,9 @@ public class NSSavePanel: NSOpenPanel {
 public struct NSUserInterfaceItemIdentifier: Hashable, Sendable {
     public let rawValue: String
     public init(rawValue: String) { self.rawValue = rawValue }
+}
+
+public struct NSWorkspaceIconOptions: OptionSet {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
 }

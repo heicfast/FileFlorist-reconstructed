@@ -4722,3 +4722,45 @@ removed 68c0daa's — two fixes of one duplication from opposite ends, merged
 into none (`FSEventStreamCreate` referenced an undefined `CFArray`). One set
 per shim block restored (CFArray = NSArray, CFTimeInterval = Double); gates
 from scratch: Tidy 0 errors / 0 DI, TidyCore 0 errors / 0 DI.
+
+## Session 35 (continued, 12) — Capture (a unit absent from the sources) and EventCover decoded
+
+`Capture` is absent from fieldmd (an enum without stored state) and was
+absent from the sources while five callers reference it: BestShot.(fresh in
+…) (5), ContentReader.readImage (1), the Stitch… resumes (1) (3) (6) (7) (9)
+(10), Tidier.moment (0x1005c3e80) and EventCover.note — plus the implicit
+closure #2 for `video`. New `Sources/TidyCore/Capture.swift`:
+
+| function | address | decoded |
+|---|---|---|
+| `photo(_ url: URL) -> (taken: Date?, latitude: Double?, longitude: Double?)` | 0x1003e19b0 (0x7f4) | CGImageSourceCreateWithURL → CopyPropertiesAtIndex(0) `as? [CFString: Any]`; `{Exif}`/`{TIFF}` sub-dictionaries; the stamp from Exif with TIFF only when the KEY is missing (a non-String Exif value does not fall through — 0x1003e1d1c → GPS); `exifDate(text, offset: {Exif}[OffsetTimeOriginal] as? String)`; GPS: latitude/longitude `as? Double` (one missing → both nil), "S"/"W" flip the sign (fneg 0x1003e20a4) |
+| `inName(_ name: String) -> Date?` | 0x1003e21a4 (0x5d8) | `try? NSRegularExpression(pattern: 118-char literal at 0x1006d1540)` (y, M, d, time with `[-_.]?` separators and `[ _T-]`/`\s+at\s+` between date and time), `firstMatch` over the whole string, groups 1..<7 `Range(…, in: name)` → `Int(name[range])`, `count == 6`, h ≤ 23, m/s ≤ 59, `DateComponents(calendar: .current, timeZone: .current, year:month:day:hour:minute:second:)` → `Calendar.current.date(from:)`. `TimeZone.current` makes no call on this SDK (always-emit-into-client) — `.current` by inference, OPEN vs `.autoupdatingCurrent` |
+| `exifDate(_:offset:) -> Date?` | 0x1003e7914 (0x208) | `DateFormatter()`, `locale = Locale(identifier: "en_US_POSIX")`, `dateFormat = offset == nil ? "yyyy:MM:dd HH:mm:ss" : "yyyy:MM:dd HH:mm:ssXXX"`, `date(from: text + (offset ?? ""))` |
+| `video(_ asset: AVURLAsset) async` | 0x1003e7b1c + resumes (1)–(13) | OPEN — placeholder (nil, nil, nil) |
+
+**EventCover** (0x1003df670-0x1003e0c14):
+- `apply(to:photo:note:)`: `icon(from: photo, side: 512)` (nil → false);
+  `NSWorkspace.shared.setIcon(image, forFile: folder.path, options: [])` —
+  its Bool is the result; `if let note, !note.isEmpty { _ =
+  FinderMarks.addComment(note, to: folder) }`. `URL.path.getter` reads `self`
+  from x20 (swiftself) — which is why `folder` is parked in x20 at the top.
+- `remove(from:)` (new): `setIcon(nil, forFile: url.path, options: [])` then
+  `removexattr(url.path, "com.apple.metadata:kMDItemFinderComment", 0)`.
+- `icon(from:side:) -> NSImage?` (new, OPEN): only the `<Arg[2] = Dead>`
+  specialization exists (0x1003e0d18, 0xc48: thumbnail options dictionary,
+  CGImageSourceCreateThumbnailAtIndex, CGBitmapContextCreate, CGPath drawing);
+  `nil` placeholder until decoded — so `apply` returns false meanwhile.
+- `note(for:calendar:)`: the `count` closure `{ number == 1 ? "a " + singular :
+  "\(number) " + plural }` (0x1003e0c14); photos by `UTType(filenameExtension:
+  conformingTo: .data)?.conforms(to:)` over `BestShot.photoTypes`, videos by
+  lowercased extension in ["mov", "mp4", "m4v"]; "3 photos and a video"
+  capitalised with `prefix(1).uppercased() + dropFirst()`; dates from
+  `Capture.photo($0).taken ?? Capture.inName(…)` sorted; two `Date.FormatStyle`s
+  with `calendar = calendar`; same day: `weekday + " " + day + ", " + time`
+  when the span is under 120 s, else `time + " – " + time`; other days `day +
+  " to " + day`; `joined(separator: " · ")`.
+
+Stubs in SDK shape: `kCGImagePropertyExifOffsetTimeOriginal` (ImageIO),
+`NSWorkspace.setIcon(_:forFile:options:) -> Bool` + `NSWorkspaceIconOptions`
+(AppKit). Gates from scratch: TidyCore 0 errors / 0 DI (the one pre-existing
+Cleanup.swift warning), Tidy 0 errors / 0 DI.
