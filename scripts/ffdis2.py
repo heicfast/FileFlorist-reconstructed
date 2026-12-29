@@ -105,9 +105,64 @@ def main():
     md.detail = True
     adrp = {}
     last_adr = {}
+    # Swift small-string tracking: mov xN,#imm followed by movk xN,#imm,lsl#16/32/48
+    ss_val = {}
+    ss_start = {}
+    lines = []
     for ins in md.disasm(code, addr):
         note = ""
         m = ins.mnemonic
+        ops = ins.operands
+        if m in ("mov", "movz") and len(ops) == 2 and ops[1].type == capstone.arm64.ARM64_OP_IMM and ops[0].type == capstone.arm64.ARM64_OP_REG:
+            r = ops[0].reg
+            ss_val[r] = ops[1].imm & 0xFFFFFFFFFFFFFFFF
+            ss_start[r] = ins.address
+        elif m == "movk" and ops[0].type == capstone.arm64.ARM64_OP_REG and ops[1].type == capstone.arm64.ARM64_OP_IMM:
+            r = ops[0].reg
+            if r in ss_val:
+                sh = ops[2].imm if len(ops) == 3 else (ops[1].shift.value if ops[1].shift.type != 0 else 0)
+                val = ops[1].imm if len(ops) == 3 else ops[1].imm
+                ss_val[r] = (ss_val[r] & ~(0xFFFF << sh)) | ((val & 0xFFFF) << sh)
+        elif m == "stp" and len(ops) == 3 and ops[0].type == capstone.arm64.ARM64_OP_REG and ops[1].type == capstone.arm64.ARM64_OP_REG:
+            ra, rb = ops[0].reg, ops[1].reg
+            if ra in ss_val and rb in ss_val:
+                disc = (ss_val[rb] >> 56) & 0xFF
+                if 0xE1 <= disc <= 0xEF:
+                    n = disc - 0xE0
+                    raw = ss_val[ra].to_bytes(8, "little") + (ss_val[rb] & ((1 << 56) - 1)).to_bytes(7, "little")
+                    try:
+                        s = raw[:n].decode("utf8")
+                        if s.isprintable():
+                            lines.append((ins.address, f'  ;; smallstr "{s}"'))
+                    except UnicodeDecodeError:
+                        pass
+        elif m in ("mov", "movz") and len(ops) == 2 and ops[1].type == capstone.arm64.ARM64_OP_REG and ops[0].type == capstone.arm64.ARM64_OP_REG:
+            if ops[1].reg in ss_val: ss_val[ops[0].reg] = ss_val[ops[1].reg]
+            else: ss_val.pop(ops[0].reg, None)
+        elif m in ("mov", "movz") and len(ops) == 2 and ops[1].type == capstone.arm64.ARM64_OP_IMM and ops[0].type == capstone.arm64.ARM64_OP_REG:
+            pass
+        elif m == "bl":
+            x0 = capstone.arm64.ARM64_REG_X0; x1 = capstone.arm64.ARM64_REG_X1
+            for (ra, rb) in ((x0, x1), (capstone.arm64.ARM64_REG_X1, capstone.arm64.ARM64_REG_X2), (capstone.arm64.ARM64_REG_X2, capstone.arm64.ARM64_REG_X3)):
+                if ra in ss_val and rb in ss_val:
+                    disc = (ss_val[rb] >> 56) & 0xFF
+                    if 0xE1 <= disc <= 0xEF:
+                        n = disc - 0xE0
+                        raw = ss_val[ra].to_bytes(8, "little") + (ss_val[rb] & ((1 << 56) - 1)).to_bytes(7, "little")
+                        try:
+                            t = raw[:n].decode("utf8")
+                            if t.isprintable(): lines.append((ins.address, f'  ;; arg smallstr "{t}"'))
+                        except UnicodeDecodeError: pass
+            if False:
+                disc = (ss_val[x1] >> 56) & 0xFF
+                if 0xE1 <= disc <= 0xEF:
+                    n = disc - 0xE0
+                    raw = ss_val[x0].to_bytes(8, "little") + (ss_val[x1] & ((1 << 56) - 1)).to_bytes(7, "little")
+                    try:
+                        t = raw[:n].decode("utf8")
+                        if t.isprintable(): lines.append((ins.address, f'  ;; arg smallstr "{t}"'))
+                    except UnicodeDecodeError: pass
+            ss_val.pop(x0, None); ss_val.pop(x1, None)
         if m in ("bl", "b") or m.startswith("b.") or m in ("cbz", "cbnz", "tbz", "tbnz"):
             try:
                 tgt = ins.operands[-1].imm
@@ -135,6 +190,9 @@ def main():
                 note = f"  ; double bits {struct.unpack('<d', struct.pack('<Q', v & 0xFFFFFFFFFFFFFFFF))[0]}"
             elif v > 0x1000000000000:
                 note = f"  ; {struct.unpack('<d', struct.pack('<Q', v & 0xFFFFFFFFFFFFFFFF))[0]}"
+        ss = [t for a, t in lines if a == ins.address]
+        if ss:
+            note += ss[0]
         print(f"0x{ins.address:x}: {m:8s} {ins.op_str}{note}")
 
 if __name__ == "__main__":

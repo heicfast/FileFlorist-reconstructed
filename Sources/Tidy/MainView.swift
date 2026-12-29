@@ -634,45 +634,54 @@ struct Sidebar: View {
                 }
                 .tag(SidebarItem.browse, includeOptional: true)
             }
-            // Section 3 of 3 — the activity pages: FOUR tagged rows
-            // (pixel-verified this session on the driven run's stage-08/23
-            // sidebar bands at y283/y319/y352/y384: "Insights" is the FIRST
-            // row — the label reads I-n-s-i-g-h-t-s in the band bitmap and
-            // the cstring 'Insights' sits at 0x6c8738; 'Today' maps to the
-            // .overview page (no `today` case exists in SidebarItem);
-            // icons: sun.horizon (small string 0x1001dcbc8), clock.arrow.
-            // circlepath (0x1006c6360), sparkles (small string 0x1001e8298).
+            // Section 3 of 3 — the activity pages. Three rows, no more: the
+            // Activity section's type is
+            // Section<Text, TupleView<(tagged, tagged, tagged)>> (closure #3
+            // 0x1001d9f48 → 0x1001dba78) and the small strings decode to
+            // "Today" (0x1001dc884, sun.horizon), "History" (0x1001dcc90,
+            // clock.arrow.circlepath) and "Clean Up" (0x1001dd458, sparkles).
+            // Session 31's "Insights" first row was read from run
+            // 52371315601's stage-08/23 stills — v1.1.0 (Sparkle had replaced
+            // the original); 1.0.0 reaches the insights page through the
+            // search-time PageSwitch ("Answers") and the tour, not the sidebar.
+            // Each Activity row is TupleView<(Label<Text, SidebarIcon>, Spacer,
+            // CountPill?)> (closures 0x1001dc5d0 / 0x1001dd050 / the inline
+            // third) — a label, a spacer, and an optional count pill. Only the
+            // Today row reads a count (AppModel.nudgeCount.getter at
+            // 0x1001dc794); History and Clean Up carry none.
             Section("Activity") {
-                Label {
-                    Text("Insights")
-                } icon: {
-                    SidebarIcon(symbol: "chart.bar.doc.horizontal",
-                                selected: _model.selection == .insights,
-                                tint: Studio.accent)
-                }
-                .tag(SidebarItem.insights, includeOptional: true)
-                Label {
-                    Text("Today")
-                } icon: {
-                    SidebarIcon(symbol: "sun.horizon",
-                                selected: _model.selection == .overview,
-                                tint: Studio.accent)
+                HStack {
+                    Label {
+                        Text("Today")
+                    } icon: {
+                        SidebarIcon(symbol: "sun.horizon",
+                                    selected: _model.selection == .overview,
+                                    tint: Studio.accent)
+                    }
+                    Spacer()
+                    CountPill(count: _model.nudgeCount)
                 }
                 .tag(SidebarItem.overview, includeOptional: true)
-                Label {
-                    Text("History")
-                } icon: {
-                    SidebarIcon(symbol: "clock.arrow.circlepath",
-                                selected: _model.selection == .history,
-                                tint: Studio.accent)
+                HStack {
+                    Label {
+                        Text("History")
+                    } icon: {
+                        SidebarIcon(symbol: "clock.arrow.circlepath",
+                                    selected: _model.selection == .history,
+                                    tint: Studio.accent)
+                    }
+                    Spacer()
                 }
                 .tag(SidebarItem.history, includeOptional: true)
-                Label {
-                    Text("Clean Up")
-                } icon: {
-                    SidebarIcon(symbol: "sparkles",
-                                selected: _model.selection == .cleanup,
-                                tint: Studio.accent)
+                HStack {
+                    Label {
+                        Text("Clean Up")
+                    } icon: {
+                        SidebarIcon(symbol: "sparkles",
+                                    selected: _model.selection == .cleanup,
+                                    tint: Studio.accent)
+                    }
+                    Spacer()
                 }
                 .tag(SidebarItem.cleanup, includeOptional: true)
             }
