@@ -5231,3 +5231,12 @@ station(_) twice (0x1004a1110/0x1004a1130); isGST builds lowercase strings
 with `String.append` and `contains` (0x10049f658-0x10049f780, "gst" 0x10049f78c)
 and then one `NSRegularExpression` (0x10049f89c). Decode each from these
 addresses; the gate needs no new stubs.
+
+### Session 35 (continued, 22) — green run 52522776858 (568b66a)
+
+macOS CI green on 568b66a — every one of the 29 steps (build, release, bundle,
+DMG, both licence-simulated app drives, screenshot compare, resource audit):
+the `KnownDocuments.sum(in:)` decode (17) and the `MainActor.assumeIsolated`
+form of `closeMenu` (18) compile and run on the real SDK. Green heads this
+stretch: 68ecf7c, c9235a7, 568b66a (this side) and 79123d8, cfcbe89 (the
+parallel dispatches).
