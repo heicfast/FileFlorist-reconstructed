@@ -25,7 +25,7 @@ public final class FolderWatcher: @unchecked Sendable {
     /// toll-free bridged here as NSString) and the parallel flags array go to
     /// the Handler as two Swift arrays.
     private static let callback: FSEventStreamCallback = { _, info, count, paths, flags, _ in
-        guard let info, let paths, let flags else { return }
+        guard let info else { return }
         let handler = Unmanaged<Handler>.fromOpaque(info).takeUnretainedValue()
         let raw = UnsafeBufferPointer(start: paths.assumingMemoryBound(to: UnsafeRawPointer?.self), count: count)
         let names: [String] = raw.map { pointer in
