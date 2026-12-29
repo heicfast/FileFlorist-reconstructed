@@ -3072,3 +3072,25 @@ are the real 1.0.0 main window. Everything below was decoded from the binary aga
   drawn; drawLimb's dark-mode ink and the orange second ribbon (season-gated) undecoded; CI runs are
   being superseded by the parallel session's dispatches (52448868936 cancelled) — the fixes above
   still await a green run's stills.
+
+## Session 34 (Z.ai, continued) — verified on green runs 52452897708 (d43d487) and 52454074074 (2cff50a)
+
+Measured on the runs' `rebuilt-08-main-window.png` against `original-08-main-window.png` (both genuine 1.0.0):
+- Notice right edge 964 vs 964 (exact); toolbar leading group 263–312 vs 263–312 (exact — gear and ↻ in one
+  pill, nothing at the trailing edge); pond stones at x 605/658 and the Stillness koi at x≈625 vs the
+  original's 605/658 and 633 (narrow board, −80 width); branch x-extent 606–1008 vs 585–1008 (the tip is
+  ≈20px short — open); seigaiha now the staggered wave texture (region std 1.80 vs 2.39 — slightly
+  fainter, open); the oversized pond koi is gone (0 orange px in the pond region, as the original).
+- The "18px" notice puzzle closed itself: with the board no longer overflowing, the padded column ends
+  exactly where the original's does — no extra inset exists.
+- Pond fixes [a47480a, 2cff50a]: the koi swimmer layers re-derive their frame on every build (the original's
+  build calls buildWater()+buildKoi() unconditionally, 0x10022ae48-4c) — at this window the swimmer is
+  ≈3.7pt as in the still; PondArt.koi's LIGHT palette corrected to cream body / tan blotches / pale fins
+  (0x100233a78-0x100233c2c), the orange pair is the dark branch. The card koi now reads as the still's
+  cream fish with tan blotches; its body is still longer and flatter than the original's 54×24 path
+  (control points 7, −6, −1, 0.5, −2, 2, 1, −2, 1, 7, 2 at 0x100233ca0-0x100233d18) — open.
+- Still open from this stretch: the branch's white top highlight, bud stalks (drawLimb's quad curves:
+  tan 0.59/0.5/0.39 @0.75, lineWidth 0.9, control = midpoint + 0.1758·perpendicular; stalks come from
+  `Dictionary(grouping:by: limb(nearest:))` at 0x1001c68a8) and the per-limb ImageRenderer/Canvas layers;
+  drawLimb's dark ink and season-gated orange ribbon; ReviewSheet MixedTitle size; the Sparkle
+  "Update Error" note.
