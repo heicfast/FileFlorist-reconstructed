@@ -540,15 +540,62 @@ struct Stillness: View {
             .sorted { $0.date > $1.date }
     }
 
+    // Evidence (session 34, body 0x100127e58 + closures 0x100127ff4 /
+    // 0x100128b10 / 0x100129034): VStack(alignment: .center, spacing: 10) {
+    //   if state.error == nil { KoiMark(width: 58, swims: false).frame(width: 62, height: 30)
+    //   }; Text(error == nil ? "New files that land here fly into the pond,
+    //   and the folders they'll go into appear beside it." : "Check that File
+    //   Florist is allowed to open this folder, then read it again.")
+    //   .font(.system(size: 13 * scale)).foregroundStyle(muted)
+    //   .multilineTextAlignment(.leading).fixedSize(horizontal: false,
+    //   vertical: true); VStack(alignment: .leading, spacing: 0) {
+    //   Text("Lately").textCase(.uppercase).font(.custom("HiraginoSans-W5",
+    //   fixedSize: 10.5 * scale)).tracking(1.2).padding(6); ForEach(lately) {
+    //   LatelyRow; if entry != lately.last { Divider().opacity(0.5) } } }
+    //   .foregroundStyle(muted).padding(.horizontal, 14).padding(.vertical, 12)
+    //   .frame(width: 360, alignment: .leading)
+    //   .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(card))
+    //   .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+    //   .strokeBorder(cardBorder, lineWidth: 0.5)).padding(.top, 12) }
+    //   .frame(maxWidth: 360, alignment: .center). The whole view is
+    //   optional in BoardView.stage (its gate lives there).
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(text: "Lately")
-                .fixedSize()
-            ForEach(lately, id: \.id) { entry in
-                LatelyRow(entry: entry)
+        VStack(alignment: .center, spacing: 10) {
+            if state.error == nil {
+                KoiMark(width: 58, swims: false)
+                    .frame(width: 62, height: 30, alignment: .center)
             }
-            .padding(.top, 4)
+            Text(state.error == nil
+                 ? "New files that land here fly into the pond, and the folders they'll go into appear beside it."
+                 : "Check that File Florist is allowed to open this folder, then read it again.")
+                .font(.system(size: 13 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Lately")
+                    .textCase(.uppercase)
+                    .font(.custom("HiraginoSans-W5", fixedSize: 10.5 * Studio.textScale))
+                    .tracking(1.2)
+                    .padding(6)
+                ForEach(lately, id: \.id) { entry in
+                    LatelyRow(entry: entry)
+                    if entry != lately.last {
+                        Divider()
+                            .opacity(0.5)
+                    }
+                }
+            }
+            .foregroundStyle(Studio.muted)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(width: 360, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Studio.card))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Studio.cardBorder, lineWidth: 0.5))
+            .padding(.top, 12)
         }
+        .frame(maxWidth: 360, alignment: .center)
     }
 }
 
