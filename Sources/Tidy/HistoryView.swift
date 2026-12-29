@@ -35,7 +35,7 @@ struct HistoryView: View {
             if _model.batches.isEmpty {
                 VStack(spacing: 10) {
                     SeasonVignette(width: 14)
-                    MixedTitle(before: "Nothing here ", accent: "yet", after: "", size: 22, localizesAccent: true, translated: true)
+                    MixedTitle(before: "Nothing here ", accent: "yet", after: "", size: 26, localizesAccent: true, translated: true)
                     Text("When File Florist renames or moves a file, it shows up here, with a way to undo it.")
                         .font(.system(size: 11.5, design: .serif))
                         .foregroundStyle(Studio.muted)
@@ -50,7 +50,7 @@ struct HistoryView: View {
                 // toolbar item.
                 VStack(spacing: 0) {
                     HStack(spacing: 6) {
-                        MixedTitle(before: "Everything I’ve ", accent: "sorted", after: "", size: 22, localizesAccent: true, translated: true)
+                        MixedTitle(before: "Everything I’ve ", accent: "sorted", after: "", size: 34, localizesAccent: true, translated: true)
                         Text("\(_model.batches.count)")
                             .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
                             .foregroundStyle(Studio.muted)

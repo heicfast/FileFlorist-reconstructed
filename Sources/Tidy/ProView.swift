@@ -272,7 +272,7 @@ struct KeyPage: View {
             VStack {
                 CapsLabel(text: "Your licence key", color: Color(Studio.serif))
                 MixedTitle(before: "File Florist", accent: "Pro", after: "",
-                           size: 28, localizesAccent: true, translated: false)
+                           size: 34, localizesAccent: true, translated: false)
                     .multilineTextAlignment(.center)
             }
             .frame(minWidth: 220, idealWidth: 320, maxWidth: 360,

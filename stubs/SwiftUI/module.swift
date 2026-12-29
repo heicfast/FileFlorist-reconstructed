@@ -609,6 +609,7 @@ extension AngularGradient: View { public var body: some View { fatalError() } }
 extension Color: View { public var body: some View { fatalError() } }
 public struct Gradient: Sendable {
     public init(colors: [Color]) {}
+    public init(stops: [Stop]) {}
     public struct Stop: Sendable { public init(color: Color, location: CGFloat) {} }
     public var stops: [Stop] { fatalError() }
 }

@@ -194,16 +194,35 @@ struct MixedTitle: View, Equatable {
         // 0x1002d80d4-0x1002d80ec), the accent run is the LIGHTER
         // "HiraMinProN-W3" (0x3357 'W3' at 0x1002d7f14-0x1002d7f1c) — the
         // gold word reads lighter than the ink around it in the original's
-        // stills. Size = the `size` field ([x20+0x30] → d8) on every run.
+        // stills. Size = the `size` field ([x20+0x30] → d8) on the before/
+        // after runs; the accent run is size * 1.04 (`fmul d0, d8, d0` with
+        // 0x3ff0a3d70a3d70a3 at 0x1002d7ef8-0x1002d7f0c) — the gold word
+        // sits a touch larger, like a brushed accent.
+        //
+        // The whole line then carries four modifiers (type chain
+        // ModifiedContent<ModifiedContent<ModifiedContent<Text,
+        // _EnvironmentKeyWritingModifier<Int?>>, _EnvironmentKeyWritingModifier<
+        // CGFloat>>, Tidy.InkReveal>, witness 0x1002e10a4): `.tracking(-0.3)`
+        // (Text.tracking via stub 0x1005f86c0, -0.3 = 0xbfd3333333333333 at
+        // 0x1002d8230), `.lineLimit(1)` (Int? = .some(1) at 0x1002d82b4),
+        // `.minimumScaleFactor(0.6)` (0x3fe3333333333333 at 0x1002d82c0) and
+        // `.modifier(InkReveal())` (LazyState init + the mask modifier at
+        // 0x1002d82e4-0x1002d8308). On the 1024-wide runner the hello title
+        // measures 228px = 0.6 × its 40pt width — the line sits at its
+        // minimum scale there, exactly what this chain produces.
         (Text(before)
             .font(.custom("HiraMinProN-W6", fixedSize: size))
             .foregroundStyle(Studio.ink)
         + Text(accent)
-            .font(.custom("HiraMinProN-W3", fixedSize: size))
+            .font(.custom("HiraMinProN-W3", fixedSize: size * 1.04))
             .foregroundStyle(Studio.serif)
         + Text(after)
             .font(.custom("HiraMinProN-W6", fixedSize: size))
             .foregroundStyle(Studio.ink))
+            .tracking(-0.3)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .modifier(InkReveal())
     }
 }
 

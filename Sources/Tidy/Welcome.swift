@@ -106,7 +106,7 @@ struct WelcomeView: View {
             Bloom(size: 108, open: true)
             VStack(spacing: 10) {
                 CapsLabel(text: "Welcome to File Florist", color: Studio.muted)
-                MixedTitle(before: "Your files, ", accent: "arranged", after: "", size: 30,
+                MixedTitle(before: "Your files, ", accent: "arranged", after: "", size: 40,
                            localizesAccent: true, translated: true)
             }
             // The original applies StudioCard as a modifier after the
@@ -200,7 +200,7 @@ struct WelcomeView: View {
     private var folders: some View {
         VStack(alignment: .leading, spacing: 18) {
             CapsLabel(text: "2 of 3", color: Studio.muted)
-            MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 30,
+            MixedTitle(before: "Which folders ", accent: "need care?", after: "", size: 32,
                        localizesAccent: true, translated: true)
             Text("File Florist sorts the loose files at the top of each folder. Folders inside are left as they are, and so are code projects.")
                 .font(.custom("HiraginoSans-W5", fixedSize: 12.5 * Studio.textScale))
@@ -238,7 +238,7 @@ struct WelcomeView: View {
     private var howToSort: some View {
         VStack(alignment: .leading, spacing: 18) {
             CapsLabel(text: "3 of 3", color: Studio.muted)
-            MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 30,
+            MixedTitle(before: "How should it ", accent: "sort?", after: "", size: 32,
                        localizesAccent: true, translated: true)
             HStack(spacing: 14) {
                 SortChoice(title: "Ask me first",

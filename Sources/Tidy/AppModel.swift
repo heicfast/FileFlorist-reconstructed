@@ -856,7 +856,7 @@ struct PetalShower: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceMotion) private var animationsOff
+    @Environment(\.animationsOff) private var animationsOff
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.season) private var season
     @State private var petals: [AirbornePetal] = []

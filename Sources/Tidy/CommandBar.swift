@@ -319,7 +319,7 @@ struct DashHeader<Trailing: View>: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 6) {
                 CapsLabel(text: eyebrow, color: Studio.muted)
-                MixedTitle(before: before, accent: accent, after: "", size: 26,
+                MixedTitle(before: before, accent: accent, after: "", size: 36,
                            localizesAccent: true, translated: true)
                 if !line.isEmpty {
                     Text(line)
