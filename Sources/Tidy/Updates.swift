@@ -43,10 +43,12 @@ final class Updates {
     let controller: SPUStandardUpdaterController
     /// The feed the updater reads from. Evidence (session 35): the FieldRecord
     /// is a `let` (flags 0x0) and the one-time initialisation of `shared`
-    /// (0x10031ce30) stores nil into it (xzr) right after the controller is
-    /// made with startingUpdater: 1 and nil delegates (0x10031ce60-0x10031ce70);
-    /// nothing reassigns it, so it stays nil and Sparkle's own feed URL is used.
-    private let rehearsal: RehearsalFeed?
+    /// (0x10031ce30) stores nil into it (xzr, 0x10031ce50) before the
+    /// controller is made with startingUpdater: 1 and nil delegates
+    /// (0x10031ce58-0x10031ce70); nothing reassigns it, so it stays nil and
+    /// Sparkle's own feed URL is used. A class `let` optional has no implicit
+    /// nil on the SDK (CI 52495037892: "'self.rehearsal' not initialized").
+    private let rehearsal: RehearsalFeed? = nil
 
     /// The one updater the app runs.
     static let shared = Updates()
