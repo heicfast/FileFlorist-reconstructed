@@ -383,11 +383,16 @@ struct LicenceField: View {
         // (the entered key is visible in the driven stage-03, so not a
         // SecureField) in a MONOSPACE face, ~513px wide.
         HStack {
+            // Chain from the body's type (0x1002425bc): TextField(text:
+            // prompt:).onSubmit(of: .text).font(Font?).textFieldStyle(
+            // RoundedBorderTextFieldStyle()).disabled(Bool) — in that order;
+            // the font is Font.system(size: 12 * textScale, design: .mono-
+            // spaced) (12.0 at 0x100242ac8, the ×textScale fmul at 0x100242acc).
             TextField("Paste the key from your receipt email", text: $key)
-                .font(.system(size: 12.5, design: .monospaced))
                 .onSubmit(of: .text) {
                     Task { await unlock() }
                 }
+                .font(.system(size: 12 * Studio.textScale, design: .monospaced))
                 .textFieldStyle(.roundedBorder)
                 .disabled(checking)
             Button {

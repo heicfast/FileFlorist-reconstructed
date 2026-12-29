@@ -142,8 +142,13 @@ struct WelcomeView: View {
     /// then the receipt footnote with the Buy link.
     private var licenceCard: some View {
         // The original applies StudioCard as a modifier after the
-        // content's own padding (session 32): padding → frame → card.
-        VStack(alignment: .leading, spacing: 8) {
+        // content's own padding, and the frame last (hello closure
+        // 0x1003474a8-568): VStack(alignment: .leading) — HorizontalAlignment
+        // .leading at 0x1003474a8, the spacing byte nil (default) — then
+        // .padding(EdgeInsets(all: 18)) (0x1003474e0; session 32 read this
+        // as 16 — 16 is the card radius at 0x1003475cc), .studioCard(radius:
+        // 16), .frame(maxWidth: .infinity, alignment: .leading).
+        VStack(alignment: .leading) {
             CapsLabel(text: "Your licence key", color: Studio.muted)
             LicenceField()
             HStack(spacing: 0) {
@@ -153,18 +158,22 @@ struct WelcomeView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Studio.accentText)
-                Text("(all sales are final, so try the demo first).")
+                Text(" (all sales are final, so try the demo first).")
             }
-            .font(.system(size: 11.5 * Studio.textScale))
+            // Closure #3 (0x10034972c): HStack(alignment: .leading, spacing:
+            // 0) { Text; Button("Buy File Florist").buttonStyle(.plain)
+            // .foregroundStyle }.font(.system(size: 12 * textScale))
+            // .foregroundStyle — 12.0 at 0x100349bb8, the ×textScale fmul at
+            // 0x100349bbc. The 1.0.0 still shows a space before "(all".
+            .font(.system(size: 12 * Studio.textScale))
             .foregroundStyle(Studio.muted)
-            .fixedSize(horizontal: false, vertical: true)
         }
         // The licence card fills the welcome column like the features
         // card above it (the driven run measures the original's card at
         // x203-820 = 617px wide vs our old 520-capped 553px).
+        .padding(18)
+        .studioCard(radius: 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .studioCard(radius: 16)
     }
 
     /// One feature row of the hello card.

@@ -304,13 +304,22 @@ struct PillButtonStyle: ButtonStyle {
             // text and ink-at-40 for the disabled one — pixel ground truth
             // on the locked hello: Begin renders a light gray pill with
             // gray text (0x6E675A-muted at ~60%), not the ink-on-card look.
+            // Pill.body (0x1002d8bd0): label.font(.custom("HiraginoSans-W6",
+            // fixedSize: (large ? 14.5 : 13) * textScale)) — 13.0/14.5 at
+            // 0x1002d8d50-58, the ×textScale fmul at 0x1002d8d64 —
+            // .padding(.horizontal, large ? 22 : 16) (16.0/22.0 at
+            // 0x1002d8d68-70, EdgeInsets(.horizontal) at 0x1002d8dd8-e4) and
+            // .frame(height: large ? 40 : 32) (32.0/40.0 at 0x1002d8d74-7c,
+            // _FrameLayout(width: nil, height:, .center) at 0x1002d8e34-44).
+            // On the 1024 runner that makes the locked footer's "See It Work
+            // First" pill 174×33px (ours was 155×29 at 12pt/12/7).
             label
-                .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14 : 12) * Studio.textScale))
+                .font(.custom("HiraginoSans-W6", fixedSize: (large ? 14.5 : 13) * Studio.textScale))
                 .foregroundStyle(enabled
                                  ? (prominent ? Studio.onInk : Studio.ink)
                                  : Studio.muted.opacity(0.6))
-                .padding(.horizontal, large ? 18 : 12)
-                .padding(.vertical, large ? 10 : 7)
+                .padding(.horizontal, large ? 22 : 16)
+                .frame(height: large ? 40 : 32)
                 .background(Capsule().fill(prominent ? Studio.ink : Studio.card)
                     .opacity(enabled ? 1 : 0.5))
                 .overlay(Capsule().strokeBorder(hovering && enabled ? Studio.accent : Studio.cardBorder,
