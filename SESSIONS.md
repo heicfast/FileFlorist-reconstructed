@@ -3094,7 +3094,13 @@ Measured on the runs' `rebuilt-08-main-window.png` against `original-08-main-win
   `Dictionary(grouping:by: limb(nearest:))` at 0x1001c68a8) and the per-limb ImageRenderer/Canvas layers;
   drawLimb's dark ink and season-gated orange ribbon; ReviewSheet MixedTitle size; the Sparkle
   "Update Error" note.
-## Session 33c (Z.ai, 2026-12-29, parallel) — Apple Intelligence texts, the
+## Session 33c (Z.ai, 2026-12-29, parallel) — Apple Intelligence texts, the- Notice parity (FolderView.swift `Notice`, body 0x1001466c0): text is `Studio.ink`,
+  `Font.system(size: 12.5×scale, weight: nil, design: nil)` (0x100146b58); the dismiss
+  label is a bare `Image(systemName: "xmark")` (closure 0x100147354, line 1526) with
+  `.help("Dismiss")`/`.accessibilityLabel("Dismiss")`; `.padding(13)` (0x1001474b4) then
+  `StudioCard(radius: 16)` — shadow 9/y 3 + cardBorder stroke 1 confirmed at 0x1002d8698.
+  Ours had muted text, a 9pt muted × and identical card chrome → fixed text + ×.
+
 ## settings didSet (settingsChanged), the Auto-sort switch to the switch size
 - **Status.explanation** (getter 0x100359f2c) = five plain literals by tag
   0 ready / 1 notEnabled / 2 notSupported / 3 preparing / 4 unavailable —

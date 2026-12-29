@@ -328,9 +328,12 @@ struct Notice: View {
             Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(tint)
+            // Binary: Font.system(size: 12.5 * textScale, weight: nil, design: nil)
+            // and the one-time token for `ink` (0x10076b890) -- regular weight,
+            // primary ink, not `muted`.
             Text(text)
-                .font(.system(size: 12.5 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
+                .font(.system(size: 12.5 * Studio.textScale, weight: nil, design: nil))
+                .foregroundStyle(Studio.ink)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
@@ -344,9 +347,11 @@ struct Notice: View {
                 Button {
                     dismiss()
                 } label: {
+                    // Binary (FolderView.swift line 1526, closure 0x100147354):
+                    // a bare Image(systemName: "xmark") -- no explicit font or
+                    // colour, so the borderless button supplies the default body
+                    // size and the tint.
                     Image(systemName: "xmark")
-                        .font(.system(size: 9 * Studio.textScale))
-                        .foregroundStyle(Studio.muted)
                 }
                 .buttonStyle(.borderless)
                 .help("Dismiss")
