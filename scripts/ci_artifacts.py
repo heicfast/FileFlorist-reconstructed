@@ -6,6 +6,7 @@ Usage:
   ci_artifacts.py jobs RUN_ID             job + step conclusions of a run
   ci_artifacts.py log RUN_ID [JOB]        the log of a job (default: build)
   ci_artifacts.py get RUN_ID OUTDIR       every artifact of the run, unzipped under OUTDIR
+  ci_artifacts.py dispatch [REF]         start the (manual-only) workflow on REF (default main)
 
 The GitHub token is read from the remote URL in git config (never stored in the
 repository). Artifact zips are fetched with curl -L because the 302 to the blob
@@ -17,6 +18,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -87,6 +89,19 @@ def main():
             if len(sys.argv) > 4:
                 data = "\n".join(l for l in data.splitlines() if re.search(sys.argv[4], l))
             sys.stdout.write(data)
+    elif cmd == "dispatch":
+        # the workflow is workflow_dispatch ONLY (pushes never trigger it):
+        # start a run on the given ref (default main) and print its id once listed
+        ref = sys.argv[2] if len(sys.argv) > 2 else "main"
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/{WORKFLOW}/dispatches",
+                                     data=json.dumps({"ref": ref}).encode(), method="POST",
+                                     headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
+                                              "User-Agent": "fileflorist-tools"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                print("dispatched", ref, r.status)
+        except urllib.error.HTTPError as e:
+            print("dispatch failed", e.code, e.read().decode("utf-8", "replace")[:300])
     elif cmd == "get":
         run, out = sys.argv[2], os.path.abspath(sys.argv[3])
         os.makedirs(out, exist_ok=True)
