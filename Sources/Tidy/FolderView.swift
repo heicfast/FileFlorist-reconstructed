@@ -403,10 +403,11 @@ struct BoardView: View {
         VStack(alignment: .center, spacing: 14) {
             SphereStage(state: state, deck: deck)
             // Stillness gate (session 34, stage closure 0x100125120-0x100125174):
-            // the optional is stored as nil when deck.flights.count != 0
-            // ([deck]+0x10) OR deck.tallies.count != 0 ([deck+8]+0x10) OR
-            // state.scanning ([state+8] & 1); otherwise 0x1001254a4 builds it.
-            if deck.flights.isEmpty && deck.tallies.isEmpty && !state.scanning {
+            // x23 = &BoardView.board (field 3, offset [meta+0x1c]); the optional
+            // is stored as nil when board.photos.count != 0 ([board]+0x10) OR
+            // board.others.count != 0 ([board+8]+0x10) OR state.scanning
+            // (x27 = &state, byte +8 & 1); otherwise 0x1001254a4 builds it.
+            if board.photos.isEmpty && board.others.isEmpty && !state.scanning {
                 Stillness(state: state, folder: folder)
                     .transition(.opacity)
             }
