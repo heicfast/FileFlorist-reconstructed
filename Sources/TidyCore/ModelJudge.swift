@@ -457,8 +457,13 @@ enum ModelJudge {
 
     /// Name a voice recording from what is talked about in it.
     /// Evidence: `ModelJudge.(aboutRecording in _E029C7D7B3692CEA9ECE3D3443835131)(_:style:)`
-    /// 0x1004c9780 + resumes (1)-(13) 0x1004c9984-0x1004cb70c — OPEN (the "model:
-    /// recording" stopwatch at 0x1004c9ed0).
+    /// 0x1004c9780 + resumes (1)-(13) 0x1004c9984-0x1004cb70c — the same two-ask
+    /// shape as `aboutDocument`, the settle steps OPEN: (2) 0x1004c9dac
+    /// `ask<AIRecording>(instructions: recordings, prompt: <forwarder 0x1004f6b2c,
+    /// closure #1 in closure #1>, images: [], tokens: 0x6e = 110)` → (3) → (5)
+    /// 0x1004c9ed0 (2756 B, the settle code: `content.said`, trims, `contains`, the
+    /// date…) → (7) 0x1004ca9d0 the `$defer` of `Stopwatch.time("model: recording")`
+    /// (0x1006d5750) → (8) 0x1004cab20 a second ask → (11) 0x1004cac44 (2700 B) → (13).
     static func aboutRecording(_ facts: FileFacts, _ content: FileContent, style: [String]) async throws -> Judgement? {
         nil
     }
