@@ -719,7 +719,7 @@ public enum Scoreboard {
                             files.count,
                             Double(total.components.seconds) + Double(total.components.attoseconds) / 1e18,
                             Double(ready.components.seconds) + Double(ready.components.attoseconds) / 1e18), "", "Slowest files:"]
-        for taken in times.sorted { $0.seconds > $1.seconds }.prefix(12) {
+        for taken in times.sorted(by: { $0.seconds > $1.seconds }).prefix(12) {
             lines.append(String(format: "  %6.2f s  %@", taken.seconds, taken.name))
         }
         lines += ["", "By kind:"]
