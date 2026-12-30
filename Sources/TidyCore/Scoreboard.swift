@@ -733,4 +733,242 @@ public enum Scoreboard {
         lines.append(Stopwatch.shared.report())
         return lines.joined(separator: "\n")
     }
+
+    // MARK: - A run
+
+    /// One scored run over a folder of truths: every file that is not a copy is
+    /// proposed for and checked against its truth, copies are checked against the
+    /// duplicates finder, and the result is a report — a line per group with the
+    /// previous run's numbers when scores.json holds a run of the same label, the
+    /// totals, the unsure and sure-but-wrong counts, the pictures named by their
+    /// heading alone, and the wrong, unsure and heading files listed. Sealed groups
+    /// (names starting "sealed") are counted but never shown. With `record`, the
+    /// run's numbers are appended to scores.json.
+    /// Evidence: run 0x100571308 (entry: folder 0x6e8, settings 0x6f0, label
+    /// 0x6f8/0x700, only 0x708/0x710, lessons 0x718-0x728, record on the stack →
+    /// 0x53e; a Past temp 0x740-0x770, two Proposal temps 0x7a8/0x7b0, five URL
+    /// temps 0x7c0-0x7e0). Resume (1) 0x100571514: `try Data(contentsOf:
+    /// appendingPathComponent("truth.json"))` (0x100571574-0x100571584, the error
+    /// rethrown 0x100571638-0x10057174c), `try JSONDecoder().decode([Truth].self,
+    /// from:)` (0x100571614), the truths kept whose group equals `only` when there
+    /// is one (0x1005717d8-0x100571808, closure #1 inlined), the list stored (0x820)
+    /// and `await ContentReader.warmUp()` (0x1005718ec-0x100571948). Resume (3)
+    /// 0x1005719c8: the settings copied with the byte at +0x20 cleared (0x100571a40),
+    /// the lessons copied, the Tidier built twice; `[String: Int]` twice and
+    /// `[String: Double]` (0x100571ae0-0x100571af8) and `[URL: URL]` (0x100571b04)
+    /// empty; the truths with a `copyOf` (0x100571b8c-0x100571c70, closure #2
+    /// inlined) mapped through `deletingLastPathComponent` (0x100571c98-0x100571cf8,
+    /// `stringByDeletingLastPathComponent` 0x100571ca4, closure #3 inlined) into a
+    /// `Set` (0x100571d48); per folder: `on.appendingPathComponent` (0x100571ddc),
+    /// `FileManager.default.contentsOfDirectory(at:includingPropertiesForKeys:
+    /// options: 4)` (0x100571e28, errors converted and thrown 0x100572b50-0x100572b7c),
+    /// `await Duplicates.findAll(in:)` (the pointer 0x100622768, `br` 0x100572c00;
+    /// resume (4)/(5) 0x1005740fc) and `merge(_:uniquingKeysWith:)` with closure #4
+    /// (0x100574178, the specialization 0x10057b52c). The loop over the kept truths
+    /// (0x100572030-0x100571ffc, index 0x920 against the count 0x860): the groups in
+    /// order of first appearance (`Sequence.contains` 0x1005720e8, appended
+    /// 0x100572100-0x10057213c, kept at 0x970), `on.appendingPathComponent(truth.file)`
+    /// (0x100572158), the start (0x100572160). A truth with a `copyOf` (0x10057217c):
+    /// `copyOf.lastPathComponent` (0x100572378), `copies.first` whose key shares its
+    /// `standardizedFileURL` with the file's (0x10057229c-0x1005722d8, the match
+    /// 0x100572a18-0x100572a78 taking the value's `lastPathComponent`), then
+    /// "taken for a copy of " (0x1005723ec-0x100572410) when the truth names no
+    /// original, "not found as a copy of " (0x100572464-0x100572488) when the finder
+    /// took it for another or did not find it, nothing when it agrees; the time
+    /// (0x10057250c-0x10057254c) into the seconds and the group's count
+    /// (0x100572578-0x10057273c); an empty note counts the file as shown
+    /// (0x1005727e0-0x100572874); otherwise a "sealed" group (0x10057276c) adds to
+    /// the sealed wrong (0x10057277c-0x1005727c0, the stack slot 0x8f8) and any other
+    /// gets the line "  — " + file + ": " + notes joined with "; " (0x100572878-
+    /// 0x100572948) into the wrong lines (0x948) without being shown. A truth without one: `Tidier.firstAnswer` (0x100572d00, resume
+    /// (6)/(7) 0x100576448) and `sharpens` → `sharpened` (0x10057650c, resume
+    /// (8)/(9) 0x100578cf4). Resume (7)/(9): `mistakes(in:against:)` (0x100576550),
+    /// `isPicture` (0x100576574) → the pictures count (0x918) and `namedByHeading`
+    /// (0x100576590) → the named count (0x910), a "sealed" group adding to the named
+    /// sealed (0x958, 0x1005765b8-0x1005765d8) or else the line "  " + file + "  [" +
+    /// `newName` + "]" (0x100576630-0x100576698); `sure` (field +0x28): sure and
+    /// wrong → the sure-wrong count (0x900, 0x100576718), not sure and right → 0x8f0
+    /// (0x100576798), not sure and wrong → 0x908 (0x100576750), both unless sealed
+    /// (0x1005767cc) taking the line "  " + "✓"/"✗" (chosen at 0x100576834) + " " + file
+    /// (0x100576808-0x100576874) into the unsure lines (0x950);
+    /// the time and the group's counts (0x1005769d4-0x100576bec); no mistake → shown
+    /// (0x100576c94-0x100576e90); a mistake in a "sealed" group → the sealed wrong
+    /// (0x100576c20-0x100576c74); otherwise the wrong line "  — " + file + ": " + the
+    /// mistakes joined with "; " and "  [" + the proposal's newName + "]" when it is
+    /// not empty (0x100576d2c-0x100576f30, newName loaded at 0x100576564). The report (0x100572d04-): `["Scoreboard: " + label]`
+    /// (0x100572da0-0x100572dd0), `scores.json` read with `try?` as `[Past]`
+    /// (0x100572e00-0x100572ec0), the last past of this label (0x100572eec-0x100572fbc);
+    /// per group `String(format: "%-26@ %3d of %3d  %3.0f%%  %5.1f s a file", group,
+    /// shown, total, Double(shown) / Double(max(total, 1)) * 100, seconds /
+    /// Double(max(total, 1)))` (0x100573280) and, when the past has the group
+    /// (0x1005732a8-0x1005732fc, was[0] and was[1] trapped on at 0x100573324 /
+    /// 0x10057337c), `+= "   (was \(was[0]) of \(was[1]) in “\(before?.label ?? "”)"`
+    /// (0x100573308-0x100573454);
+    /// `"%-26@ %3d of %3d  %3.0f%%"` over "Everything" and the running totals
+    /// (0x1005735ec); `"“Not sure” on \(notSure + notSureWrong) files, \(notSureWrong)
+    /// of them wrong; sure but wrong on \(sureWrong)."` (grow 0x43, 0x100573638);
+    /// `"Named by their heading alone: \(named) of \(pictures) pictures renamed or
+    /// kept"` (grow 0x42) with `+= " (\(namedSealed) of them sealed)"` when any
+    /// (0x100577fd0-0x100578060 region in (7)) and `+= "."`; `+= ["", "Wrong:"]` and
+    /// the wrong lines when there are any (0x10057ab00-0x10057ab44), `"Sealed groups:
+    /// \(sealedWrong) wrong (not shown, never tuned on)."` when there are any
+    /// (0x10057ab48-0x10057ac18), `+= ["", "“Not sure” (✓ right, ✗ wrong):"]` and the
+    /// unsure lines (0x10057ac1c-0x10057ac84), `+= ["", "Named by their heading
+    /// alone:"]` and the heading lines (0x10057ac88-0x10057acf0); `Past(label:
+    /// date: .now, groups: Dictionary(uniqueKeysWithValues:), withModel:
+    /// settings.useAppleIntelligence)` (0x10057ad04-0x10057aec4, the byte +0x29 at
+    /// 0x10057ae94), and with `record` (0x53e, 0x10057af30) the pasts with it
+    /// appended written through `try? JSONEncoder().encode` (0x10057afa4-0x10057afb4)
+    /// and `try? … write(to: scores, options: [])` (0x10057afe4-0x10057affc) to the
+    /// same `scores.json` URL (0x7c0); `joined(separator: "\n")` (0x10057b138).
+    public static func run(on folder: URL, settings: TidySettings, label: String, only: String?,
+                           lessons: Lessons, record: Bool) async throws -> String {
+        let data = try Data(contentsOf: folder.appendingPathComponent("truth.json"))
+        let truths = try JSONDecoder().decode([Truth].self, from: data)
+        let kept = truths.filter { only == nil || $0.group == only }
+        await ContentReader.warmUp()
+        var settings = settings
+        settings.gathersEvents = false
+        let tidier = Tidier(settings: settings, lessons: lessons)
+        var shown: [String: Int] = [:]
+        var total: [String: Int] = [:]
+        var seconds: [String: Double] = [:]
+        var copies: [URL: URL] = [:]
+        let folders = Set(kept.filter { $0.copyOf != nil }.map { $0.copyOf ?? "" }.map { $0.deletingLastPathComponent })
+        for name in folders {
+            let listed = try FileManager.default.contentsOfDirectory(at: folder.appendingPathComponent(name),
+                                                                      includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
+            copies.merge(await Duplicates.findAll(in: listed), uniquingKeysWith: { first, _ in first })
+        }
+        var groups: [String] = []
+        var wrongLines: [String] = []
+        var unsureLines: [String] = []
+        var headingLines: [String] = []
+        var notSure = 0, notSureWrong = 0, sureWrong = 0, sealedWrong = 0
+        var pictures = 0, named = 0, namedSealed = 0
+        for truth in kept {
+            if !groups.contains(truth.group) {
+                groups.append(truth.group)
+            }
+            let url = folder.appendingPathComponent(truth.file)
+            let start = ContinuousClock.now
+            let sealed = truth.group.hasPrefix("sealed")
+            if let copyOf = truth.copyOf {
+                var notes: [String] = []
+                let wanted = copyOf.lastPathComponent
+                if let taken = copies.first(where: { $0.key.standardizedFileURL == url.standardizedFileURL })?.value.lastPathComponent {
+                    if wanted.isEmpty {
+                        notes = ["taken for a copy of " + taken]
+                    } else if taken != wanted {
+                        notes = ["not found as a copy of " + wanted]
+                    }
+                } else if !wanted.isEmpty {
+                    notes = ["not found as a copy of " + wanted]
+                }
+                let taken = start.duration(to: ContinuousClock.now)
+                seconds[truth.group, default: 0] += Double(taken.components.seconds) + Double(taken.components.attoseconds) / 1e18
+                total[truth.group, default: 0] += 1
+                if notes.isEmpty {
+                    shown[truth.group, default: 0] += 1
+                } else if sealed {
+                    sealedWrong += 1
+                } else {
+                    wrongLines.append("  — " + truth.file + ": " + notes.joined(separator: "; "))
+                }
+                continue
+            }
+            let proposal = await tidier.proposal(for: url, in: url.deletingLastPathComponent())
+            let wrongs = mistakes(in: proposal, against: truth)
+            if isPicture(proposal) {
+                pictures += 1
+                if namedByHeading(proposal) {
+                    named += 1
+                    if sealed {
+                        namedSealed += 1
+                    } else {
+                        headingLines.append("  " + truth.file + "  [" + proposal.newName + "]")
+                    }
+                }
+            }
+            if proposal.sure {
+                if !wrongs.isEmpty {
+                    sureWrong += 1
+                }
+            } else if wrongs.isEmpty {
+                notSure += 1
+                if !sealed {
+                    unsureLines.append("  ✓ " + truth.file)
+                }
+            } else {
+                notSureWrong += 1
+                if !sealed {
+                    unsureLines.append("  ✗ " + truth.file)
+                }
+            }
+            let taken = start.duration(to: ContinuousClock.now)
+            seconds[truth.group, default: 0] += Double(taken.components.seconds) + Double(taken.components.attoseconds) / 1e18
+            total[truth.group, default: 0] += 1
+            if wrongs.isEmpty {
+                shown[truth.group, default: 0] += 1
+            } else if sealed {
+                sealedWrong += 1
+            } else {
+                var line = "  — " + truth.file + ": " + wrongs.joined(separator: "; ")
+                if !proposal.newName.isEmpty {
+                    line += "  [\(proposal.newName)]"
+                }
+                wrongLines.append(line)
+            }
+        }
+        var lines = ["Scoreboard: " + label]
+        let scores = folder.appendingPathComponent("scores.json")
+        let pasts = try? JSONDecoder().decode([Past].self, from: Data(contentsOf: scores))
+        let before = pasts?.last { $0.label == label }
+        var shownSoFar = 0, totalSoFar = 0
+        for group in groups {
+            let right = shown[group, default: 0]
+            let count = total[group, default: 0]
+            shownSoFar += right
+            totalSoFar += count
+            var line = String(format: "%-26@ %3d of %3d  %3.0f%%  %5.1f s a file", group, right, count,
+                              Double(right) / Double(max(count, 1)) * 100, (seconds[group] ?? 0) / Double(max(count, 1)))
+            if let was = before?.groups[group] {
+                line += "   (was \(was[0]) of \(was[1]) in “\(before?.label ?? "")”)"
+            }
+            lines.append(line)
+        }
+        lines.append(String(format: "%-26@ %3d of %3d  %3.0f%%", "Everything", shownSoFar, totalSoFar,
+                            Double(shownSoFar) / Double(max(totalSoFar, 1)) * 100))
+        lines.append("“Not sure” on \(notSure + notSureWrong) files, \(notSureWrong) of them wrong; sure but wrong on \(sureWrong).")
+        var sealedNote = ""
+        if namedSealed > 0 {
+            sealedNote += " (\(namedSealed) of them sealed)"
+        }
+        lines.append("Named by their heading alone: \(named) of \(pictures) pictures renamed or kept\(sealedNote).")
+        if !wrongLines.isEmpty {
+            lines += ["", "Wrong:"]
+            lines += wrongLines
+        }
+        if sealedWrong > 0 {
+            lines.append("Sealed groups: \(sealedWrong) wrong (not shown, never tuned on).")
+        }
+        if !unsureLines.isEmpty {
+            lines += ["", "“Not sure” (✓ right, ✗ wrong):"]
+            lines += unsureLines
+        }
+        if !headingLines.isEmpty {
+            lines += ["", "Named by their heading alone:"]
+            lines += headingLines
+        }
+        let past = Past(label: label, date: .now,
+                        groups: Dictionary(uniqueKeysWithValues: groups.map { ($0, [shown[$0] ?? 0, total[$0] ?? 0]) }),
+                        withModel: settings.useAppleIntelligence)
+        if record {
+            var all = pasts ?? []
+            all.append(past)
+            _ = try? JSONEncoder().encode(all).write(to: scores, options: [])
+        }
+        return lines.joined(separator: "\n")
+    }
+
 }
