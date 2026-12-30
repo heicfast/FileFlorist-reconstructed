@@ -299,7 +299,7 @@ final class AppModel {
         tidierStore = made
         return made
     }
-    @ObservationIgnored private var memoryWatch: OS_dispatch_source_memorypressure?
+    @ObservationIgnored private var memoryWatch: DispatchSourceMemoryPressure?
     @ObservationIgnored var indexWaitsForPower = false
     @ObservationIgnored private(set) var keptTogether: Set<URL> = []
 
@@ -2972,7 +2972,7 @@ extension AppModel {
                     }
                 }.value
                 if !profile.isTest {
-                    NSWorkspace.shared.activateFileViewerSelectingURLs([made])
+                    NSWorkspace.shared.activateFileViewerSelecting([made])
                 }
                 makingKeepsake = nil
             } catch {

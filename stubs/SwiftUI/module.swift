@@ -1340,6 +1340,7 @@ extension View {
     public func background<S: ShapeStyle>(_ style: S, alignment: Alignment = .center, ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
     public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
     public func background<V: View>(_ view: V) -> some View { self }
+    public func background<V: View>(_ view: V, alignment: Alignment = .center) -> some View { self }
     public func background(ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
     public func background<S: ShapeStyle, T: Shape>(_ style: S, in shape: T, fillStyle: FillStyle = FillStyle()) -> some View { self }
     public func accessibilityChartDescriptor<A: AXChartDescriptorRepresentable>(_ representable: A) -> some View { self }

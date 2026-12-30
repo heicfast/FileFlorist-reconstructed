@@ -130,7 +130,12 @@ final class Island {
     /// "/System/Library/CoreServices/Finder.app"); otherwise Finder is
     /// activated on them. Finder is first yielded to by bundle id.
     static func revealInFinder(_ urls: [URL]) {
-        NSRunningApplication.yieldActivation(toApplicationWithBundleIdentifier: "com.apple.finder")
+        // The selector the original sends (objc_msgSend$yieldActivationToApplicationWithBundleIdentifier:);
+        // sent by name, since the SDK's Swift spelling of the class method moved between versions.
+        #if canImport(Darwin)
+        _ = NSRunningApplication.perform(NSSelectorFromString("yieldActivationToApplicationWithBundleIdentifier:"),
+                                         with: "com.apple.finder")
+        #endif
         if FileViewer.isFileFlorist {
             NSWorkspace.shared.open(urls,
                                    withApplicationAt: URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app").deletingLastPathComponent(),

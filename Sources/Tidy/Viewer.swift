@@ -631,7 +631,7 @@ private struct RecordingCard: View {
                     }
                     Button("Save…") { save(outline) }
                 }
-                .buttonStyle(ButtonStyle())
+                .buttonStyle(DefaultButtonStyle())
             } else {
                 Text("No speech this Mac can read in this recording. Transcripts need Apple's speech model, which comes with Dictation.")
                     .font(.system(size: 12.5 * Studio.textScale))

@@ -89,7 +89,7 @@ enum Haptics {
         let now = Date.now
         guard now.timeIntervalSince(last) > 0.1 else { return }
         last = now
-        NSHapticFeedbackManager.defaultPerformer.performFeedbackPattern(.alignment, performanceTime: .now)
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
     }
 
     /// The heavier tap when a card is stamped done.
@@ -100,6 +100,6 @@ enum Haptics {
         let model = AppModel.shared
         guard model.trackpadTaps, model.motion != .off else { return }
         last = Date.now
-        NSHapticFeedbackManager.defaultPerformer.performFeedbackPattern(.levelChange, performanceTime: .now)
+        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
     }
 }

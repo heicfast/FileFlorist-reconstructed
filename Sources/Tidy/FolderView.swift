@@ -1337,10 +1337,7 @@ struct FolderCard: View {
                                     .foregroundStyle(Studio.ink.opacity(0.7))
                                     .transition(.opacity)
                             } else {
-                                Image(systemName: "folder")
-                                    .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
-                                    .foregroundStyle(Studio.ink.opacity(0.7))
-                                    .transition(.opacity)
+                                FolderGlyph()
                             }
                         }
                         .frame(width: 16, height: 16, alignment: .center)
@@ -1645,8 +1642,7 @@ struct TilePeek: ViewModifier {
                     peeking = false
                 }
             }
-            .popover(isPresented: $peeking, attachmentAnchor: .rect(.bounds),
-                     arrowEdge: .top, isDetachable: false) {
+            .popover(isPresented: $peeking, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
                 VStack(alignment: .center, spacing: 8) {
                     FileTile(url: url, size: 192)
                     Text(title)
@@ -1997,7 +1993,7 @@ struct TileButton: View {
                 .font(.system(size: 10.5 * Studio.textScale, weight: .bold))
                 .foregroundStyle(Studio.ink)
                 .frame(width: 24, height: 24, alignment: .center)
-                .background(.regularMaterial, alignment: .center)
+                .background(Rectangle().fill(.regularMaterial), alignment: .center)
         }
         .buttonStyle(PlainButtonStyle())
         .help(help)
@@ -2101,6 +2097,17 @@ private struct HistoryRow: View {
     }
 }
 
+/// The folder glyph of an ungrouped card in the grid (the else branch at
+/// FolderView 0x10012xxxx: "folder", 11.5 × the text scale, medium, ink at 70%,
+/// the opacity transition) — a view of its own so the branch type-checks.
+private struct FolderGlyph: View {
+    var body: some View {
+        Image(systemName: "folder")
+            .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
+            .foregroundStyle(Studio.ink.opacity(0.7))
+            .transition(.opacity)
+    }
+}
 // MARK: - TopBar
 
 /// The shop's sign over the folder page: the blossom mark, the house name,

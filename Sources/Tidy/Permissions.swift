@@ -100,7 +100,14 @@ final class MacPermissions {
     /// at 0x10021b464): .denied → .refused, .notDetermined → .unasked, default → .allowed.
     private func refreshNotifications() async {
         guard !pretend else { return }
+        #if canImport(Darwin)
+        // The SDK imports only the completion-handler form here; the original wraps it the same way.
+        let settings = await withCheckedContinuation { continuation in
+            UNUserNotificationCenter.current().getNotificationSettings { continuation.resume(returning: $0) }
+        }
+        #else
         let settings = await UNUserNotificationCenter.current().getNotificationSettings()
+        #endif
         switch settings.authorizationStatus {
         case .denied: notifications = .refused
         case .notDetermined: notifications = .unasked

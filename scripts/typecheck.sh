@@ -106,11 +106,13 @@ for f in sorted(os.listdir(src)):
     # AppModel.memoryWatch: fieldmd `qqýÿ_pSg`) — mapped onto the harness classes
     text = text.replace('OS_dispatch_source_memorypressure', 'FFMemoryPressureWatch')
     text = text.replace('OS_dispatch_source_vnode', 'FFVnodeWatch')
+    text = text.replace('DispatchSourceFileSystemObject', 'FFVnodeWatch')
     # `isolated deinit` (Swift 6.1; the 6.0.3 toolchain has no keyword for it)
     text = text.replace('isolated deinit {', 'deinit {')
     # SwiftUI's concrete `ButtonStyle` class (the default look) shares its name with
     # the protocol the stub declares; RecordingCard's button row uses the class
     text = text.replace('.buttonStyle(ButtonStyle())', '.buttonStyle(PlainButtonStyle())')
+    text = text.replace('DefaultButtonStyle()', 'PlainButtonStyle()')
     # Darwin `struct stat`/`dirent` spellings used by Browser.list (Linux Glibc
     # has st_mtim and no d_namlen) — routed through the shim helper
     text = text.replace('info.st_mtimespec.tv_sec', 'info.st_mtim.tv_sec')

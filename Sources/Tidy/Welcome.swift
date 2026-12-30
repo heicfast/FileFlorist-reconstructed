@@ -287,8 +287,8 @@ struct WelcomeView: View {
     /// Downloads, Desktop, Documents on a standard account (stage-06 still).
     /// It is what the permissions page refreshes (page switch closure 0x1003466e0).
     private var suggested: [URL] {
-        if _model.profile.isTest {
-            return _model.folders
+        if model.profile.isTest {
+            return model.folders
         }
         var base = AppModel.defaultFolders()
         base.append(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents"))

@@ -471,7 +471,7 @@ open class NSHapticFeedbackManager {
     }
     public struct Performer {
         public init() {}
-        public func performFeedbackPattern(_ pattern: FeedbackPattern, performanceTime: PerformanceTime) {}
+        public func perform(_ pattern: FeedbackPattern, performanceTime: PerformanceTime) {}
     }
     public static let defaultPerformer = Performer()
 }

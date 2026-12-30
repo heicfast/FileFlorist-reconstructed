@@ -59,7 +59,7 @@ struct FileMenu: View {
     var body: some View {
         Button("Open Here") { model.preview(url, among: among, at: nil) }
         Button("Open in its App") { NSWorkspace.shared.open(url) }
-        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelectingURLs([url]) }
+        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         if url.pathExtension.lowercased() == "pdf" {
             Divider()
             Button("Look for Separate Documents…") { model.lookForDocuments(in: url) }

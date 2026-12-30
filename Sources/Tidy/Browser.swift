@@ -28,7 +28,7 @@ final class Browser {
     fileprivate var ahead: [URL] = []
     /// The vnode source watching the folder (`__C.OS_dispatch_source_vnode?`,
     /// field type `qqýÿ_pSg`), not a FolderWatcher.
-    fileprivate var watcher: OS_dispatch_source_vnode?
+    fileprivate var watcher: DispatchSourceFileSystemObject?
     private var reading: Task<(), Never>?
 
     enum Style: String { case grid, list }
@@ -142,7 +142,7 @@ final class Browser {
             var info = stat()
             guard stat(url.path + "/" + name, &info) == 0 else { continue }
             if info.st_flags & UInt32(UF_HIDDEN) != 0 { continue }
-            let ext = name.pathExtension.lowercased()
+            let ext = (name as NSString).pathExtension.lowercased()
             let kind: (name: String, package: Bool)
             if let known = kinds[ext] {
                 kind = known
@@ -185,7 +185,7 @@ final class Browser {
     static func places(watched: [URL]) -> [URL] {
         let manager = FileManager.default
         var places = [manager.homeDirectoryForCurrentUser]
-        [FileManager.SearchPathDirectory.desktopDirectory, .documentsDirectory, .downloadsDirectory,
+        [FileManager.SearchPathDirectory.desktopDirectory, .documentDirectory, .downloadsDirectory,
          .picturesDirectory].forEach { directory in
             if let url = manager.urls(for: directory, in: .userDomainMask).first {
                 places.append(url)
@@ -239,7 +239,7 @@ enum DiskFacts {
         FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first!.standardizedFileURL
     }
     static var documents: URL {
-        FileManager.default.urls(for: .documentsDirectory, in: .userDomainMask).first!.standardizedFileURL
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.standardizedFileURL
     }
     static var downloads: URL {
         FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first!.standardizedFileURL
@@ -643,7 +643,7 @@ private struct Pickable: ViewModifier {
             // the drag carries (⌘ toggles the item, ⇙ adds it, plain selects
             // only it), then hands over the item (0x1000ac9c4).  The exact
             // spelling of the expression is OPEN; the effect is this one.
-            .draggable({
+            .onDrag {
                 if let flags = NSApp.currentEvent?.modifierFlags {
                     if flags.contains(.command) {
                         if model.browser.selection.contains(item.url) {
@@ -658,7 +658,7 @@ private struct Pickable: ViewModifier {
                     }
                 }
                 return NSItemProvider(contentsOf: item.url) ?? NSItemProvider()
-            }())
+            }
             .contextMenu {
                 BrowserMenu(item: item, all: all)
             }
