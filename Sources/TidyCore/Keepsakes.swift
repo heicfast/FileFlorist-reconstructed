@@ -428,7 +428,22 @@ public enum Journal {
         fatalError("Journal.cover is not yet reconstructed")
     }
 
-    /// OPEN: dayPage 0x10048f648 (6300 B). Body still a stub.
+    /// OPEN: dayPage 0x10048f648 (6300 B). Decoded so far: begin page 0x10048fa7c,
+    /// paper fill 0x10048fad0; "Day " + number in HiraMinProN-W6 22 left at
+    /// (46, page.maxY - 20) 0x10048fb04-0x10048fe5c; the date, when there is one,
+    /// `formatted(.dateTime.weekday(.wide).day(.defaultDigits).month(.wide).year(
+    /// .defaultDigits))` (0x10048fec0-0x100490008) in W3 13 left at (46, …)
+    /// 0x10049004c-0x1004901ec; a HiraginoSans-W5 8.5 line right-aligned at
+    /// `page.width - width` 0x100490288-0x100490424; a rule with an alpha copy
+    /// 0x100490460-0x1004904e4; the grid `stills.enumerated()` (0x100490940-
+    /// 0x100490958) with column `index % 3` and row `index / 3` (0x100490960),
+    /// each cell filled white (`CGColorCreateGenericGray(1, 1)`) under a shadow
+    /// (blur 4, y -1.5) 0x1004909b0-0x100490a18, inset 5 0x100490a3c-0x100490a58,
+    /// clipped 0x100490b34, the image drawn aspect-fit 0x100490bb0, and its time
+    /// `formatted(date: .omitted, time: .shortened)` 0x100490508-0x100490698 in
+    /// W3 9 centred 13 under the cell 0x1004906e0-0x10049089c; a W3 9 footer at
+    /// y = 28 0x100490c50-0x100490e04; end page 0x100490e38. The cell rects, the
+    /// rule and the footer text are still to be traced. Body still a stub.
     static func dayPage(number: Int, of: Int, date: Date?, part: Int, stills: [Still], title: String,
                         calendar: Calendar, in context: CGContext) {
         fatalError("Journal.dayPage is not yet reconstructed")

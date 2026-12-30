@@ -9685,3 +9685,47 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
 - `selection.didSet` 0x100009b58 (was absent): a change clears openGroup and focusedCard; "lastPage" always records the page as "folder:<path>" or the case name. `SidebarItem.init(saved:folders:)` 0x100002868 rebuilt: nil → the first folder; "folder:" → the folder with that path, else a file URL; the six names; anything else nil.
 - `searchText` and `searchStyle` had no didSet: both call the private `search()` 0x10000c52c (searchStyle also saves its raw value). Its synchronous half is decoded (cancel the task, trim, answer = nil, CommandReader.read, the empty-text reset, searching = true, the understood words of a command, `answering` for a question with Apple Intelligence when licensed or with the practice folder among the folders, then the task). OPEN: the task body — closure #1 0x100046490 with thirteen resumes, the specialized 0x100046e74 with thirteen more, `searchableItems()` 0x100048930, the `rank(_:)` local (0x100049c88), FileQuestions.ask in closure #2 0x100049a30 and answer = … in closure #3 0x100049b14.
 - CI: 52787331448 (fb5e078) was cancelled by the parallel session's dispatches; 52788326693 / 52788709693 (3c8ced4, 8103a83) failed or were cancelled with no log kept.
+### Session 40 (continued 22) — Keepsakes.swift: the missing reel and journal file
+
+- `Scoreboard.run(on:settings:label:only:lessons:record:)` finished (f044614/98120fc, pushed):
+  corrections against the dump — both "not sure" branches take a ✓/✗ line, a wrong file is never
+  counted as shown (copies and tidied files alike), the bracketed name on a wrong line is
+  `proposal.newName` (0x100483564), the "was" suffix has three spaces and `before?.label ?? ""`,
+  `was[0]`/`was[1]` trap with no count guard, `write(to:options: [])`. Closure rules pinned with
+  compiler probes: SILGen numbers function-level implicit closures in source order (nested ones
+  per enclosing closure), keypath and operator references count, the `u<N>_` suffix is a
+  per-function index; `default:` is an autoclosure; the binary's surviving `#4 () -> Double`,
+  `#5/#6 () -> Int` are the second branch's `dict[key, default: 0]` closures (an x86 -O build of
+  the module keeps #1-#6 and confirms the shape).
+- The parity list's `Journal.make` led to `Keepsakes.swift`: the source file was a 9-line stub with
+  a `Keepsake` enum that has no symbols. The binary's file holds `Ink`, `Still`, `Stills`,
+  `HighlightReel` and `Journal`; `HighlightReel`'s three constants had been parked in BestShot.swift.
+  Written this segment (f6577fc, 9c01127, 85cc52b):
+  - `Ink`: paper (0.965, 0.949, 0.918), sumi (0.165, 0.153, 0.137), plum (0.58, 0.376, 0.165), rose
+    (0.663, 0.412, 0.18), muted (0.431, 0.404, 0.353), vermilion (0.784, 0.2, 0.165) through
+    `CGColorCreateSRGB`; `blossom(at:radius:in:)` = five petals of diameter `radius` at 72° steps
+    0.6 out (0.97, 0.78, 0.86) and a heart of 0.44 (0.78, 0.26, 0.42); `text(_:font:size:at:color:
+    kern:in:)` — the Core Text line inlined into every caller (HighlightReel.draw, Journal.cover/
+    drawRoute/dayPage, TaxPack.summaryPDF).
+  - `Still` (url, image, taken, latitude, longitude, score) and `Stills.load(_:maxPixels:scoring:)`
+    whole: Task.isCancelled break, movies through AVAssetImageGenerator (1 s, 600, both sides
+    `Double(maxPixels)`) + `Capture.video`, pictures through ImageIO thumbnails
+    (FromImageAlways, WithTransform, MaxPixelSize) + `Capture.photo`, `taken ??
+    Capture.inName(url.deletingPathExtension().lastPathComponent)`, the score from
+    `BestShot.look(at:)` when scoring, sorted by `(taken ?? .distantFuture, lastPathComponent)`.
+  - `HighlightReel.make(from:title:subtitle:to:seconds:)` and `draw(at:slides:each:titleLength:
+    fade:total:title:subtitle:in:)` whole (addresses in the doc comments): top 10 by score in
+    order, `each = max((seconds - 2.8) / n, 2.2)`, H.264 1280x720 at 6 Mbit/s, frames drawn into
+    the adaptor's BGRA buffers, slides zooming 1 → 1.08 and drifting, opening card (W6 54 +
+    W3 24) and closing card (flower + W3 26 + "FILE FLORIST" kern 2.4 at y 40, which only starts
+    at `total - 0.2`), every failure `TidyError.timedOut` or the writer's error.
+  - `Journal.make(from:title:to:calendar:)` whole (Stills at 1100 without scoring, the PDF
+    context with title/creator, days grouped by `startOfDay(taken ?? .distantFuture)` and sorted,
+    cover, pages of twelve through `dayPage(number: index + 1, …)`). `cover`, `dayPage`,
+    `drawRoute` are documented OPEN stubs with the outlines decoded so far (header texts with
+    fonts/sizes/colors/positions, the joined parts line with the haversine kilometres, the rule,
+    the route-or-hero branch, the 3-column grid with white cells under shadows and time captions).
+- Stubs grown for the local gate: AVAssetWriter family, pixel buffers and lock flags, `AVFileType`
+  as a struct, `AVVideoCodecType.h264`, `CMTime(value:timescale:)`, `maximumSize`, the labelled
+  `image(at:)` result, `CTFontCreateWithName` and the kCT keys, `CGBitmapInfo.byteOrder32Little`,
+  `textMatrix`, `kCGColorSpaceSRGB`, the PDF context functions and keys, an optional `mediaBox`.
