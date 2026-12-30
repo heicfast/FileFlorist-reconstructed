@@ -12,13 +12,20 @@ public struct PrintedCode: Equatable, Sendable {
     public var kind: Kind = .boardingPass
     /// The amount as printed, when the code states one: the currency sign (or its code and a
     /// space) before two decimal places, grouped the Indian way only for INR.
-    /// Evidence (session 42): getter 0x1003a6fe8 (848 B) — nil tag / `<= 0` on `amount`, the
-    /// static dictionary at 0x100730fa8 (EUR→€, INR→₹, USD→$), the key `currency ?? ""`, the
-    /// `+ " "` only when `currency` is non-nil, NSNumberFormatter (.decimal, 2…2) with locale
-    /// "en_IN" / "en_US", the `String(format: "%.2f")` fallback.
+    /// Evidence (session 42, re-read): getter 0x1003a6fe8 (848 B) — nil tag / `<= 0` on
+    /// `amount` (0x1003a7048-0x1003a7060); the static array at 0x100730fa8 holds twelve
+    /// strings, six pairs (EUR €, INR ₹, USD $, GBP £, BRL R$, CHF "CHF "; 0x100730fc8-0x100731068)
+    /// into the specialized dictionary literal (0x1003a7070; the `mov w1, #6` at 0x1003a7094
+    /// is `_swift_arrayDestroy`'s release count, not the pair count); the key `currency ?? ""`
+    /// (0x1003a70a4-0x1003a70a8), a miss leaving "" for no currency (0x1003a7148-0x1003a714c)
+    /// or "<code> " (`append " "`, 0x1003a7134-0x1003a713c); NSNumberFormatter numberStyle 1,
+    /// min/max fraction digits 2, and `setLocale:` on every path (0x1003a7218): "en_IN" when the
+    /// currency is "INR" (0x1003a7194-0x1003a71e8), else "en_US" (0x1003a71dc, also for nil);
+    /// `string(from: NSNumber(double))` falling back to `String(format: "%.2f")`
+    /// (0x1003a727c-0x1003a72d0); sign + number.
     public var writtenAmount: String? {
         guard let amount, amount > 0 else { return nil }
-        let signs = ["EUR": "€", "INR": "₹", "USD": "$"]
+        let signs = ["EUR": "€", "INR": "₹", "USD": "$", "GBP": "£", "BRL": "R$", "CHF": "CHF "]
         let sign = signs[currency ?? ""] ?? (currency.map { $0 + " " } ?? "")
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
@@ -48,31 +55,6 @@ public struct PrintedCode: Equatable, Sendable {
         case .boardingPass: .ticket
         default: nil
         }
-    }
-
-    /// The amount as it would be printed: two decimals with thousands separated, the sign in front.
-    /// Evidence: TidyCore.PrintedCode.writtenAmount.getter 0x1003a6fe8 — nil unless amount is
-    /// positive (tag at +0x20, value +0x18, fcmp/b.le); the key is currency ?? "" and the
-    /// six-sign literal at 0x100730fa8 (EUR €, INR ₹, USD $, GBP £, BRL R$, CHF "CHF "), a
-    /// miss leaving "" for no currency or "<code> " otherwise (append " " 0x1003a713c);
-    /// NumberFormatter with numberStyle 1 (.decimal), min/max fraction digits 2, locale
-    /// en_IN for INR and en_US for every other currency, set only when a currency exists
-    /// (0x1003a7184-0x1003a7218); string(from: NSNumber(double)) falling back to
-    /// String(format: "%.2f") (0x1003a727c-0x1003a72d0); sign + number.
-    public var writtenAmount: String? {
-        guard let amount = amount, amount > 0 else { return nil }
-        let signs = ["EUR": "€", "INR": "₹", "USD": "$", "GBP": "£", "BRL": "R$", "CHF": "CHF "]
-        let code = currency ?? ""
-        let sign = signs[code] ?? (currency == nil ? "" : code + " ")
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
-        if currency != nil {
-            formatter.locale = Locale(identifier: code == "INR" ? "en_IN" : "en_US")
-        }
-        let number = formatter.string(from: NSNumber(value: amount)) ?? String(format: "%.2f", amount)
-        return sign + number
     }
 }
 
