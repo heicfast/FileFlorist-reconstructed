@@ -593,10 +593,16 @@ public enum TidyError: Error, Equatable, LocalizedError, Sendable {
     case missing(URL)
     case timedOut
 
+    /// Evidence (session 40, continued 19): errorDescription.getter 0x100500cc4 (212 B) — the
+    /// payload-less case (storeEnumTagSinglePayload, whichCase 1, 0x100500ce8) returns the
+    /// 31-byte literal "Reading the file took too long." (0x1006d5c40, 0x100500cfc); the
+    /// `.missing` branch grows the string to 28 (0x100500d28), appends the 3-byte "“"
+    /// (0xe29c80e2… i.e. U+201C, 0x100500d38), `url.lastPathComponent` (0x100500d4c) and the
+    /// 23-byte "” is no longer there." (0x1006d5c60, 0x100500d64).
     public var errorDescription: String? {
         switch self {
-        case .missing: "The file wasn't where File Florist left it."
-        case .timedOut: "File Florist ran out of time waiting for Apple Intelligence."
+        case .missing(let url): "“\(url.lastPathComponent)” is no longer there."
+        case .timedOut: "Reading the file took too long."
         }
     }
 }
