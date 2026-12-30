@@ -7872,3 +7872,32 @@ In-progress deltas of the parallel session land on top of this green base.
   ADDR…` sweeps `bl`/`b` to the given addresses across `__text`; `/tmp/scan_ref.py` the
   same for adrp/add pairs. Both sweeps now live in `scripts/branch_xref.py` (`--bl` default, `--adrp`) and the
   slot resolver as `scripts/relptrs.py`.
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued, 14: `sharpened`'s non-model tail read; CI green on 778d202
+
+- macOS CI run 52733835039 on 778d202 **completed success** — that commit contains the
+  ContentCache actor, `read`/`readFresh`/`open`, Formats, ReadingGuard, the SoundReader
+  skeleton and the `deepen` fix (ca66b48 + bddaaf6), so all of it builds on the real
+  toolchain (the 8th CI error class, `SNResultsStreamObserving`, was fixed upstream in
+  778d202 itself).
+- `sharpened(_:in:)` (3) 0x1005bac88, the tail that runs when the model is not used
+  (flag `[sp+0x60]` = 1, `[sp+0x48]` = 0x16 = no category), read in order:
+  `wordsDisagree(with: judged, facts, deeper)` 0x1005bb078 → `build(facts, deeper, judged:,
+  folder:)` 0x1005bb0bc → `made.sure = made.sure & !wordsDisagree` (0x1005bb0d4–0x1005bb0ec,
+  Proposal field 6) → when still sure, skip to 0x1005bb180; else `Classifier.judge(facts,
+  deeper)` 0x1005bb110 (`(category, certainty)`), `reading.category = judged?.category` else
+  0x16 (0x1005bb13c: `getEnumTagSinglePayload` on the Judgement?, then `ldrb` of its first
+  byte), `reading.certainty` = byte 1 of the tuple (`ubfx w3, w23, #8, #8`), `doubts(facts,
+  deeper, reading:, …)` 0x1005bb168 (`<Arg[6] = Dead>` specialisation) stored into Proposal
+  field 8 (doubts, 0x1005bb178); then `moment(facts, deeper)` 0x1005bb1a8 → Proposal field 13
+  (`assign with take` 0x1005bb1c8), field 14 (occasion) moved along 0x1005bb1cc–0x1005bb1f0,
+  `following(rulesFor:in:)` 0x1005bb204. So the shape is `build` → `sure &&=
+  !wordsDisagree` → `if !sure { doubts(reading: (judged?.category, judge(...).certainty)) }`
+  → `moment` → `following`. The model path (`modelReady && (deeper.isEmpty || canLook(at:
+  facts))`, 0x1005bafc4–0x1005bafe4) reads `$replay` (0x1005bafe8 onward) and continues in
+  (11) 0x1005bbd80 / (16) 0x1005bcaf0 (2540 / 2164 B) with ModelJudge.judge (closure
+  0x1005bc910) — still OPEN, as is the `spokenTitle`/`known` Judgement? plumbing at
+  0x1005bad00–0x1005bafc0 (the `Known.__derived_struct_equals` comparison 0x1005baf60).
+- Repo still lacks `Tidier.canLook(at:)` (0x1005cc690, `<Arg[1] = Dead>` specialisation of a
+  static `canLook(at: FileFacts) -> Bool`) and `Tidier.doubts(_: _: reading: …)`
+  (0x1005cba48) — both are needed before the body can be written.
