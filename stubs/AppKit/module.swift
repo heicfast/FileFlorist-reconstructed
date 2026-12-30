@@ -416,7 +416,16 @@ public enum ActivationPolicyAlias {
 }
 
 /// SwiftUI's AppKit hosting view (the Island panel's content host).
+public struct NSHostingSizingOptions: OptionSet {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static let intrinsicContentSize = NSHostingSizingOptions(rawValue: 1)
+    public static let minSize = NSHostingSizingOptions(rawValue: 2)
+    public static let maxSize = NSHostingSizingOptions(rawValue: 4)
+    public static let preferredContentSize = NSHostingSizingOptions(rawValue: 8)
+}
 public class NSHostingView<Content>: NSView {
+    public var sizingOptions: NSHostingSizingOptions = [.intrinsicContentSize]
     // real SDK: the init is @preconcurrency — Island.preparePanel() (nonisolated) calls it and CI is green
     @preconcurrency public required init(rootView: Content) { super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 0)) }
     public required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }

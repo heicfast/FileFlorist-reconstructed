@@ -181,8 +181,8 @@ final class Island {
     ///     left:right:menuBar:) (0x1001ac648) — safeAreaInsets
     ///     (0x1001ac584) and NSScreen.frame feed it — and writes the
     ///     result into island.geometry (setter 0x1001ac734).
-    ///   • the panel: contentRect 736 × 224 (0x4087000000000000 and
-    ///     0x406C000000000000 at 0x1001ac7c0-0x1001ac7d4), styleMask 0x80
+    ///   • the panel: contentRect 760 × 224 (0x4087c00000000000 and
+    ///     0x406cc00000000000 at 0x1001ac7c0-0x1001ac7d4), styleMask 0x80
     ///     (borderless), backing 2 (buffered), defer false
     ///     (initWithContentRect:… 0x1001ac848).
     ///   • isOpaque false (0x1001ac85c), backgroundColor clearColor
@@ -209,7 +209,7 @@ final class Island {
             // The existing panel just moves with the screen's geometry.
             if let screen = targetScreen {
                 let frame = screen.frame
-                let width = min(736, frame.width)
+                let width = min(760, frame.width)
                 panel.setFrame(NSRect(x: frame.midX - width / 2,
                                        y: frame.maxY - 224,
                                        width: width, height: 224), display: false)
@@ -220,9 +220,11 @@ final class Island {
         guard let screen = targetScreen else { return false }
         measureGeometry(on: screen)
         let frame = screen.frame
-        let panel = NSPanel(contentRect: NSRect(x: frame.midX - 368,
+        // 760 x 224 (0x4087c00000000000 / 0x406cc00000000000 at 0x1001ac7c0-0x1001ac830;
+        // the original's panel sits at [132,0,760,230] on the 1024-wide runner).
+        let panel = NSPanel(contentRect: NSRect(x: frame.midX - 380,
                                                 y: frame.maxY - 224,
-                                                width: 736, height: 224),
+                                                width: 760, height: 224),
                             styleMask: [.borderless],
                             backing: .buffered,
                             defer: false)
@@ -235,7 +237,15 @@ final class Island {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         panel.sharingType = .none
         panel.appearance = NSAppearance(named: .vibrantDark)
-        panel.contentView = NSHostingView(rootView: IslandView(island: self))
+        // The panel keeps its fixed frame: AppKit must not derive constraints
+        // from the SwiftUI root's intrinsic size. CI 52842042447 (a52b361) died
+        // the moment this panel first appeared with "NSWindow has reached its
+        // updateConstraints limit" (NSWindow._postWindowNeedsUpdateConstraints →
+        // _crashOnException, 21:41:33) — the hosting view asked for a
+        // constraint update every layout pass.
+        let hosting = NSHostingView(rootView: IslandView(island: self))
+        hosting.sizingOptions = []
+        panel.contentView = hosting
         panel.orderFrontRegardless()
         self.panel = panel
         return true
