@@ -40,6 +40,7 @@ public struct Reason: Codable, Hashable, Sendable {
 }
 
 // MonthUnit: fields from field metadata
+@Generable
 enum AIKind {
     case invoice
     case receipt
@@ -75,6 +76,7 @@ struct AIVerdict {
     var kind: AIKind
 }
 
+@Generable
 enum AIPictureKind {
     case photo
     case graphic
@@ -85,6 +87,7 @@ enum AIPictureKind {
     case otherDocument
 }
 
+@Generable
 enum AITheme {
     case people
     case food
@@ -106,6 +109,7 @@ struct AIPictureDetail {
     var subject: String
 }
 
+@Generable
 enum AIVideoKind {
     case camera
     case screenRecording

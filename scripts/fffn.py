@@ -198,8 +198,10 @@ def inventory(va, nm, size, opts):
     types = []
     fps = []
     regs = {}
+    order = {}
     pend = {}
     last_add = {}
+    tick = [0]
 
     def check_small(key, addr):
         """Swift small string: the discriminator word's top nibble is 0xE (ASCII) or 0xA
@@ -208,13 +210,21 @@ def inventory(va, nm, size, opts):
         if v is None or (v >> 60) < 0xA:
             return None
         ln = (v >> 56) & 0x0F
-        partner = "x" + str(int(key[1:]) ^ 1)
-        pv = regs.get(partner)
-        if pv is None:
-            return None
         tail = (v & 0x00FFFFFFFFFFFFFF).to_bytes(8, "little")
         if ln < 15 and any(tail[ln - 8:]):
             return None  # bytes past the count must be zero
+        # partner: the register (written most recently) whose 8 bytes are printable ASCII
+        cands = []
+        for r, rv in regs.items():
+            if r == key or (rv >> 56) >= 0xA0:
+                continue
+            b = rv.to_bytes(8, "little").rstrip(b"\0")
+            if b and all(0x20 <= c < 0x7F for c in b):
+                cands.append((order.get(r, -1), r))
+        if not cands:
+            return None
+        partner = max(cands)[1]
+        pv = regs[partner]
         full = (pv.to_bytes(8, "little") + tail)[:ln]
         try:
             t = full.decode("utf-8")
@@ -291,6 +301,7 @@ def inventory(va, nm, size, opts):
                 if v >= 1 << 63:
                     v -= 1 << 64
                 regs[parts[0]] = v & ((1 << 64) - 1)
+                tick[0] += 1; order[parts[0]] = tick[0]
                 if 0x3FF0000000000000 <= (regs[parts[0]] & ((1 << 63) - 1)) <= 0x408F400000000000 or 0x3FD0000000000000 <= (regs[parts[0]] & ((1 << 63) - 1)) < 0x3FF0000000000000:
                     dv = struct.unpack("<d", struct.pack("<Q", regs[parts[0]]))[0]
                     if dv != 1.0 or True:
@@ -305,6 +316,7 @@ def inventory(va, nm, size, opts):
             try:
                 v = int(parts[1][1:], 16)
                 regs["x" + parts[0][1:]] = v
+                tick[0] += 1; order["x" + parts[0][1:]] = tick[0]
             except ValueError:
                 regs.pop(parts[0], None)
         elif m == "movk" and "#" in op:
@@ -314,6 +326,7 @@ def inventory(va, nm, size, opts):
             key = "x" + parts[0][1:] if parts[0][0] in "xw" else parts[0]
             old = regs.get(key, 0)
             regs[key] = (old & ~(0xFFFF << sh)) | (v << sh)
+            tick[0] += 1; order[key] = tick[0]
             n2 = check_small(key, ins.address)
             if n2:
                 note = n2
@@ -387,10 +400,17 @@ def main():
     for q in queries:
         hits = []
         if q.startswith("0x"):
-            va = int(q, 16)
-            i = bisect.bisect_right(svals, va) - 1
-            if i >= 0:
-                hits = [(svals[i], syms[svals[i]])]
+            qs, _, sz = q.partition(":")
+            va = int(qs, 16)
+            forced = int(sz, 0) if sz else None
+            if va in syms:
+                hits = [(va, syms[va])]
+            elif forced:
+                hits = [(va, "")]
+            else:
+                i = bisect.bisect_right(svals, va) - 1
+                if i >= 0:
+                    hits = [(svals[i], syms[svals[i]])]
         else:
             for a, nm in syms.items():
                 d = demangle(dem, nm)
@@ -406,6 +426,8 @@ def main():
             i = bisect.bisect_right(svals, va)
             bound = svals[i] if i < len(svals) else va + maxb
             size = min(bound - va, maxb)
+            if ":" in q:
+                size = int(q.split(":")[1], 0)
             d = re.sub(r"\s+", " ", demangle(dem, nm))
             print(f"== 0x{va:x} .. 0x{va+size:x} ({size} bytes)  {d[:300]}")
             strs, calls, dis, types, fps = inventory(va, nm, size, opts)

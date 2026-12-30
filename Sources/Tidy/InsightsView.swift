@@ -371,34 +371,31 @@ struct BackPill: View {
     let title: LocalizedStringKey
     let action: () -> Void
 
+    // 0x10019e134: Button(action:label:) → Label(title, systemImage: "chevron.left")
+    // → .font(…) → .buttonStyle(PlainButtonStyle()) → .keyboardShortcut("[",
+    // modifiers: .command) → .help("Back to Insights").
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: "chevron.left")
                 .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
         }
-        .buttonStyle(PillButtonStyle())
+        .buttonStyle(.plain)
+        .keyboardShortcut("[", modifiers: .command)
+        .help("Back to Insights")
     }
 }
 
 // ---------------------------------------------------------------------------
-// (Lives in InsightsView.swift: its metadata accessor 0x10019d… falls in this
-// .o's stab range — scripts/fffile.py InsightsView.swift. Moved here from
-// HistoryView.swift in session 39.)
-// InsightDetailView — one insight, opened.
-// Fields (FF_FIELDS): _model: Environment<AppModel>, insight: Insight,
-//   wide: Bool, onBack: () -> ().
-// Body tree (demangled closure #1 in body.getter, file hash 86CF2238…):
-//   frame(minWidth:idealWidth:maxWidth:…){ TupleView<(BackPill,
-//   DashHeader<EmptyView>, VStack<TupleView<(hero,
-//     _ConditionalContent<DashColumns<section, VStack<ForEach<SectionSlice>>>,
-//       ForEach<[Section], String, section>>)>)>> }
-// hero (getter): _ConditionalContent<HStack<(frame(w:h:), frame(min…))>,
-//   VStack<(VStack<(HeroFigure, MiniFigures?)>, InsightChart?)>> — the wide
-//   hero is the figure row beside its chart; narrow stacks them.
-// section(Insight.Section): TupleView<(padding, ForEach<[(offset: Int,
-//   element: Insight.Row)], String, TupleView<(RowRule?, contextMenu)>>,
-//   padding?)> — each row a RowRule bar with a context menu (buttons incl.
-//   a show-in-Finder pair), the section's note as the trailing padding?
+// InsightDetailView — one insight, opened. Lives in InsightsView.swift (its
+// metadata accessor sits in this .o's stab range — scripts/fffile.py
+// InsightsView.swift). Fields (FF_FIELDS): _model: Environment<AppModel>,
+// insight: Insight, wide: Bool, onBack: () -> ().
+// Body tree (closure #1 0x100198c98): TupleView<(BackPill, DashHeader<EmptyView>,
+//   VStack<TupleView<(hero, _ConditionalContent<DashColumns<section, VStack<ForEach<
+//   ArraySlice<Section>>>>, ForEach<[Section], String, section>>)>)>)>.
+// Decoded session 39: the heading is a static [InsightKind: (before, accent)]
+// (one-time init 0x100199b20 — scripts/ffstatic.py reads all nine pairs off
+// the stack stores; .spending has no entry because it owns SpendingView).
 // ---------------------------------------------------------------------------
 
 struct InsightDetailView: View {
@@ -407,27 +404,26 @@ struct InsightDetailView: View {
     let wide: Bool
     let onBack: () -> Void
 
-    /// The title and standfirst each kind of insight carries.
-    /// Evidence: static heading: [InsightKind : (String, String)] — the
-    /// one-time init token in the private-context metadata.
+    /// The DashHeader's two halves for each kind — every pair a small-string
+    /// pair in the binary (sp offsets 0x28-0x178 in the init function).
     private static let heading: [InsightKind: (String, String)] = [
-        .bills: ("Bills that came due", "What you owe, and when."),
-        .expiring: ("Running out soon", "Papers whose dates are close."),
-        .spending: ("What you spent", "The shape of your spending."),
-        .trips: ("Trips you took", "Tickets, bookings and boarding passes."),
-        .tax: ("For the tax year", "The papers a tax pack wants."),
-        .studies: ("Studies", "Files from courses and classes."),
-        .memories: ("Memories", "Occasions the photos remember."),
-        .screenshots: ("Screenshots", "The pictures your screen took."),
-        .videos: ("Videos", "The moving pictures you kept."),
-        .storage: ("Storage", "Where the space went."),
+        .bills: ("What's ", "due"),
+        .expiring: ("What runs ", "out"),
+        .trips: ("Where you're ", "going"),
+        .tax: ("Your tax ", "papers"),
+        .studies: ("What you're ", "studying"),
+        .memories: ("What you ", "photograph"),
+        .screenshots: ("What you ", "capture"),
+        .videos: ("Your ", "videos"),
+        .storage: ("What takes the ", "space"),
     ]
 
     /// The hero: the big figure with its minis, and the months' chart.
-    /// Evidence: hero getter closure #3 — _ConditionalContent<
-    ///   HStack<(frame(w:h:), frame(min…))> | VStack<(VStack<(HeroFigure,
-    ///   MiniFigures?)>, InsightChart?)>> — wide: figure row beside chart;
-    ///   narrow: the stack.
+    /// Evidence (hero getter 0x1001993c8): Group { if wide { HStack(alignment:
+    /// .top, spacing: 44) { closure #1 0x10019a048: frame(width: 260, height:
+    /// 140?)…; frame(min…max) } } else { VStack(alignment: .leading,
+    /// spacing: 24) { closure #2 0x10019a598: TupleView<(VStack<(HeroFigure,
+    /// MiniFigures?)>, InsightChart?)> } } }.padding(… 28).
     private var hero: some View {
         let head = Self.heading[insight.kind] ?? ("", "")
         let figure = HeroFigure(label: insight.figureLabel, value: insight.figure,
@@ -437,20 +433,26 @@ struct InsightDetailView: View {
         let chart = insight.months.isEmpty ? nil : InsightChart(insight: insight, height: 90)
         return Group {
             if wide {
-                HStack(spacing: 18) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        figure.frame(width: 260, alignment: .leading)
+                HStack(alignment: .top, spacing: 44) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        figure
+                        if let minis {
+                            minis
+                        }
                     }
+                    .frame(width: 260, height: 140, alignment: .leading)
                     .frame(minWidth: 240, idealWidth: 260, maxWidth: 300,
+                           minHeight: 120, idealHeight: 140, maxHeight: 160,
                            alignment: .leading)
                     if let chart {
                         chart.frame(minWidth: 260, idealWidth: 320, maxWidth: .infinity,
-                                   alignment: .leading)
+                                    minHeight: 120, idealHeight: 140, maxHeight: 160,
+                                    alignment: .leading)
                     }
                 }
             } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 0) {
                         figure
                         if let minis {
                             minis
@@ -463,88 +465,129 @@ struct InsightDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(28)
     }
 
     /// One section of rows: the rule bars with their context menus.
-    /// Evidence: section closure #1 — TupleView<(padding,
-    /// ForEach<[(offset: Int, element: Row)], String, TupleView<(RowRule?,
-    /// contextMenu)>>, padding?)> — the rows keyed by offset+title, each with
-    /// a RowRule fraction bar when the row carries one and a context menu
-    /// holding the file actions; the trailing padding? is the section note.
+    /// Evidence (section 0x1001996e8 + closure #1 0x10019a848):
+    ///   VStack(alignment: .leading, spacing: 24) {
+    ///     CardTitle(title:).padding(.bottom, 12)…;
+    ///     ForEach(Array(rows.enumerated()), id: \.offset) { row in
+    ///       padding { TupleView<(RowRule?, contextMenu { … })> } };
+    ///     padding? { Text("And \(n) more") } } — the trailing "And N more"
+    ///   line (appendLiteral "And ", "%lld", " more" at 0x10019ab14-0x10019ab60)
+    ///   shows only when the section hides rows.
     private func section(_ section: Insight.Section) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(section.title)
-                .font(.custom("HiraginoSans-W5", fixedSize: 10 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
-            ForEach(Array(section.rows.enumerated()), id: \.offset) { _, row in
-                HStack {
-                    if let fraction = row.fraction {
-                        RowRule(inset: fraction)
-                    }
-                    Text(row.title)
-                        .foregroundStyle(Studio.ink)
-                    Spacer()
-                    Text(row.value)
-                        .foregroundStyle(Studio.muted)
-                }
-                .contextMenu {
-                    // Evidence: the row's context menu (closure #3's
-                    // Button<Button<Text>> triples) — reveal the files.
-                    ForEach(row.files, id: \.self) { file in
-                        Button(file.lastPathComponent) {
-                            _model.reveal([file])
-                        }
-                    }
-                    if !row.files.isEmpty {
-                        Button("Show in Finder") {
-                            _model.reveal(row.files)
-                        }
-                    }
-                }
+        VStack(alignment: .leading, spacing: 24) {
+            CardTitle(title: section.title, note: section.note, trailing: { EmptyView() })
+                .padding(.bottom, 12)
+            ForEach(Array(section.rows.prefix(wide ? 6 : 8).enumerated()), id: \.offset) { _, row in
+                rowView(row)
+                    .padding(.bottom, 12)
             }
-            if let note = section.note {
-                Text(note)
-                    .font(.system(size: 11, design: .serif))
+            if section.rows.count > (wide ? 6 : 8) {
+                Text("And \(section.rows.count - (wide ? 6 : 8)) more")
+                    .font(.system(size: 11))
                     .foregroundStyle(Studio.muted)
+                    .padding(.top, 10)
             }
         }
-        .padding(14)
+    }
+
+    /// One row: the file (its tile or a monogram), two lines, the trailing
+    /// value, and a context menu (closure #1 (Int, Row) 0x10019af00 →
+    /// TupleView<(RowRule?, contextMenu)>; the row content 0x10019ba68:
+    /// HStack { FileTile(url, 32) | Monogram; VStack(.leading, 1) { Text(13,
+    /// .semibold).monospacedDigit(); Text? }; Spacer; Text? }.padding?).
+    private func rowView(_ row: Insight.Row) -> some View {
+        let file = row.files.first
+        return HStack(spacing: 8) {
+            if let file {
+                FileTile(url: file, size: 32)
+            } else {
+                Monogram(name: String(row.title.prefix(1)), size: 32)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                if !row.detail.isEmpty {
+                    Text(row.detail)
+                        .lineLimit(1)
+                }
+            }
+            Spacer()
+            if !row.value.isEmpty {
+                Text(row.value)
+                    .monospacedDigit()
+            }
+        }
+        .padding(12)
+        .contextMenu {
+            // closure #3 0x10019c910: TupleView<(Button?, Button?, TupleView<
+            //   (Button, Button)>?)> — a bill row's "I sent this", a reminder
+            //   while the date is less than a day gone (0x10019ced0-0x10019cefc:
+            //   Date.now.addingTimeInterval(-86400) then the > compare), and the
+            //   tag pair once a row gathers two or more files (cmp #2 at
+            //   0x10019d100); the tag is the title with its newlines and commas
+            //   removed, cut at 40 and trimmed (0x10019d170-0x10019d25c).
+            if insight.kind == .bills {
+                Button("I Sent This: It's Not a Bill") {
+                    _model.addBillingName(row.title)
+                }
+            }
+            if let date = row.date, date > Date.now.addingTimeInterval(-86_400) {
+                Button(insight.kind == .expiring ? "Remind Me Before It Expires" : "Remind Me Before It's Due") {
+                    let kind = insight.kind
+                    Task { @MainActor in
+                        _ = await Deadlines.remind(row, kind: kind, date: date, testing: false)
+                    }
+                }
+            }
+            if row.files.count >= 2 {
+                let tag = String(row.title.replacingOccurrences(of: "\n", with: " ")
+                    .replacingOccurrences(of: ",", with: "").prefix(40))
+                    .trimmingCharacters(in: .whitespaces)
+                Button("Tag These \(row.files.count) Files “\(tag)”") {
+                    _model.tag(row.files, as: tag)
+                }
+                Button("Remove the Tag “\(tag)”") {
+                    _model.untag(row.files, tag: tag)
+                }
+            }
+        }
     }
 
     var body: some View {
         let head = Self.heading[insight.kind] ?? ("", "")
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                BackPill(title: LocalizedStringKey(head.0), action: onBack)
-                DashHeader(eyebrow: "insight", before: head.0,
-                           accent: "", line: head.1)
-                VStack(alignment: .leading, spacing: 18) {
-                    hero
-                    if wide {
-                        // Evidence: DashColumns<section, VStack<ForEach>> — the
-                        // wide layout's first section beside the rest.
-                        if let first = insight.sections.first {
-                            DashColumns(wide: true, trailingWidth: 300,
-                                        leading: { section(first) },
-                                        trailing: {
-                                VStack(alignment: .leading, spacing: 18) {
-                                    ForEach(insight.sections.dropFirst(), id: \.title) { s in
-                                        section(s)
-                                    }
-                                }
-                            })
-                        } else {
-                            EmptyView()
-                        }
-                    } else {
-                        ForEach(insight.sections, id: \.title) { s in
-                            section(s)
-                        }
+        return VStack(alignment: .leading, spacing: 20) {
+            BackPill(title: "Insights", action: onBack)
+            DashHeader(eyebrow: "insight", before: head.0, accent: head.1, line: insight.title)
+            VStack(alignment: .leading, spacing: 20) {
+                hero
+                if wide {
+                    // Evidence: DashColumns<section, VStack<ForEach<ArraySlice<Section>>>>
+                    // — the wide layout's first section beside the rest.
+                    if let first = insight.sections.first {
+                        DashColumns(wide: true, trailingWidth: 300,
+                                    leading: { section(first) },
+                                    trailing: {
+                                        VStack(alignment: .leading, spacing: 20) {
+                                            ForEach(insight.sections.dropFirst(), id: \.title) { s in
+                                                section(s)
+                                            }
+                                        }
+                                    })
+                    }
+                } else {
+                    ForEach(insight.sections, id: \.title) { s in
+                        section(s)
                     }
                 }
             }
-            .padding(24)
         }
+        .padding(20)
         .frame(minWidth: 320, idealWidth: 560, maxWidth: .infinity,
                minHeight: 240, idealHeight: 460, maxHeight: .infinity,
                alignment: .top)

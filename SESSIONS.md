@@ -6313,3 +6313,52 @@ Classifier.swift statics (all from the initializers; `scripts/gen_classifier_sta
 - `Signs` fieldmd: category let, settling let, pointing let, headings var. Storage order in the .o: formPhrases, plainHeadings, codeExtensions, signs, numberedWorkPattern, englishSigns (tokens 0x10076ff88…e0).
 - KnownDocuments.swift line 165 (the parallel 777509b) had a doc-comment line without its `///` — 143 parse errors on the shared gate; prefixed.
 Gate: TidyCore 0 errors / 1 warning.
+
+### Session 39 (continued) — InsightDetailView decoded; BackPill; the red CI's actual cause
+
+- **CI 52704541577 (24e869c) failed on `@Generable struct AIDocument { var kind:
+  AIKind }`**: "'PartiallyGenerated' is not a member type of enum
+  'TidyCore.AIKind'" — the enum lacked `@Generable`. The binary is explicit:
+  `TidyCore.AIKind : FoundationModels.Generable` with its own
+  `generationSchema`, as have all 13 types the schema getters name (AIAnswer,
+  AIDocument, AIKind, AIOutline, AIPicture, AIPictureKind, AIRecording, AIRule,
+  AITheme, AIVerdict, AIVideo, AIVideoKind, AIWrittenPicture). Eight were
+  missing the attribute (AIKind, AIPicture, AIPictureKind, AIRecording, AITheme,
+  AIVideo, AIVideoKind, AIWrittenPicture) — restored; every stored property is a
+  String or another @Generable enum, which is the only shape the macro takes.
+- `scripts/ffstatic.py 0xADDR` — simulates a static-literal initializer's
+  register + stack stores and prints each `strb` key tag / `stp` String pair in
+  order. On the heading init (0x100199b20) it reads the whole table:
+  bills ("What's ", "due") · expiring ("What runs ", "out") · trips ("Where
+  you're ", "going") · tax ("Your tax ", "papers") · studies ("What you're ",
+  "studying") · memories ("What you ", "photograph") · screenshots ("What you
+  ", "capture") · videos ("Your ", "videos") · storage ("What takes the ",
+  "space") — no entry for .spending (it owns SpendingView: closure #1 of
+  InsightsView.body is _ConditionalContent<SpendingView, InsightDetailView>).
+- InsightDetailView body (0x100198c98): VStack(.leading, 20) { BackPill("Insights");
+  DashHeader(eyebrow: "insight", before/accent from heading, line: insight.title —
+  the dictionary find at 0x100198dfc, Insight.title.getter ×2); VStack(.leading,
+  20) { hero; wide ? DashColumns(leading: section(first), trailing: VStack{
+  ForEach(sections.dropFirst()) }) : ForEach(sections, id: \.title) } }.padding(20)
+  .frame(min 320 / ideal 560 / min-height 240 / ideal 460).navigationTitle(title).
+  hero (0x1001993c8): wide ? HStack(.top, 44){ frame(w 260, h 140).frame(min 240 /
+  ideal 260 / max 300) ; chart.frame(min 260 / ideal 320 / max ∞) } : VStack(.
+  leading, 24){ VStack(HeroFigure, MiniFigures?); InsightChart? }.padding(28).
+  section (0x1001996e8): VStack(.leading, 24){ CardTitle(title, note).padding(
+  .bottom, 12); ForEach(rows.enumerated(), id: \.offset){ row.padding(.bottom,
+  12) }; "And \(n) more".padding(.top, 10) }.
+  row (0x10019ba68): HStack(8){ FileTile(url, 32) | Monogram(32); VStack(.
+  leading, 1){ Text(13, .semibold).monospacedDigit().lineLimit(1); Text?.lineLimit(1) };
+  Spacer; Text? }.padding(12).contextMenu (0x10019c910):
+    bills → "I Sent This: It's Not a Bill" → addBillingName(title) (0x10019d888);
+    date > now − 86400 → "Remind Me Before It's Due"/"…Expires" (−86400 =
+    0xC0F5_1800_0000_0000 at 0x10019ced0) → Task { Deadlines.remind(row, kind:,
+    date:, testing:) } (swift_task_create 0x10019dc30);
+    files.count ≥ 2 → "Tag These \(n) Files “\(tag)”" / "Remove the Tag “\(tag)”"
+    with tag = title.replacing("\n"→" ").replacing(","→"").prefix(40).trimmed.
+- BackPill.body (0x10019e134): Button { Label(title, systemImage: "chevron.left")
+  .font(HiraginoSans-W6 12×scale) }.buttonStyle(PlainButtonStyle()) — not
+  PillButtonStyle — .keyboardShortcut("[", modifiers: .command)
+  .help("Back to Insights").
+- InsightsView.swift literal audit 14/27 → 1/21 (the remaining "Free trial
+  ended" is the pausedCard's pre-existing gate string).

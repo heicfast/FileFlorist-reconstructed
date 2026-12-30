@@ -30,6 +30,7 @@ public struct Judgement: Codable, Equatable, Sendable {
     }
 }
 
+@Generable
 struct AIPicture {
     @Guide(description: "One short sentence saying what the picture shows.")
     var summary: String
@@ -40,6 +41,7 @@ struct AIPicture {
     var theme: AITheme
 }
 
+@Generable
 struct AIRecording {
     @Guide(description: "One short sentence saying what is talked about.")
     var summary: String
@@ -47,6 +49,7 @@ struct AIRecording {
     var title: String
 }
 
+@Generable
 struct AIVideo {
     @Guide(description: "One short sentence saying what the video is.")
     var summary: String
@@ -58,6 +61,7 @@ struct AIVideo {
     var theme: AITheme
 }
 
+@Generable
 struct AIWrittenPicture {
     @Guide(description: "One short sentence saying what the picture shows.")
     var summary: String
