@@ -7038,3 +7038,39 @@ PhotoLooks.use, HistoryStore.standard, Moment's public init, Tidier.certainKind/
 (their file). Binary types we lack entirely: Engine, Journal, SpeechLanguages(+Language),
 ReadingHelperStatus, SoundReader, Turns, Vigil, Ink, Still, Stills, PictureAnswer,
 Eyes.Shown, SearchIndex.Listed.
+
+### Session 40 (8) — section A, first batch: the small exported members decoded
+
+`scripts/api_decode.py <demangled substring>` — annotated disassembly (stub and
+nlist-resolved call targets, cstrings, GOT slots, immediates); `enum_switch.py` now
+follows `b` into the shared tail of a switch getter, tracks adrp/sub/orr and both
+pointer forms (absolute and unslid-relative) — the three tables below needed all of it.
+
+Decoded and written (export list -> source):
+- `Theme.searchName` (0x10058e6ac, 11 cases): Photos of people / Food and drinks /
+  Travel and places / Nature / Pets and animals / Outfits / Rooms and spaces / Sport /
+  Music and hobbies / Desks and work / Notes and handwriting.
+- `VideoKind.folderName` (0x1005acce8, csel chains by tag): Camera clips, Screen
+  recordings, Meetings & talks, Reels & clips, Music videos, Films & shows, Tutorials &
+  how-tos, Gameplay, other -> nil.
+- `OccasionKind.title` (0x1003e44d0, 12 cases; sports -> "Match day", newYear ->
+  "New Year"); `InsightKind.title` / `.symbol` (0x10044e724 / 0x10044e830: tax ->
+  "Tax papers" (we had "Tax paperwork"), storage -> "internaldrive" (we had
+  "interval")) — Insight.title/symbol corrected to the same tables.
+- `ScreenTop.bottom` = top + height (fadd d0, d1, d2); `SearchItem.name` =
+  url.deletingPathExtension().lastPathComponent (0x1004b78d8).
+- `MeaningSearch.clock(_ seconds: Double) -> String` (0x1004c0e74): max(Int(s), 0);
+  >= 3600 -> String(format: "%d:%02d:%02d", whole / 3600, whole / 60 % 60, whole % 60)
+  else String(format: "%d:%02d", whole / 60, whole % 60).
+- `Insight.MonthUnit` money carries its currency code; `Insights.money` is
+  `.currency(code:locale: .autoupdatingCurrent).precision(.fractionLength(
+  value.rounded() == value ? 0 : 2))` (see (7)).
+In flight (half decoded, not written): `Insight.Row.id` = title|detail|value
+(0x10044f3a0), `InsightFile.title` (0x10044e42c: suggestedName ??
+  lastPathComponent -> deletingPathExtension -> NameBuilder.withoutStamp -> a range(of:
+  "(?i)\\b(AY|FY)$", .regularExpression) test -> replacingOccurrences of
+  "\\s*(?:[₹$€£]|\\bRs\\.?|\\bINR)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?" ->
+  trimmingCharacters(in: .whitespaces) -> count > 2 ? that : the stamp-less name),
+  `SiteNames.name(ofHost:)` (0x100593400: lowercased, a static [(domain: String,
+  name: String)] table at 0x100746b30, hasSuffix(domain + "."), "www." strip).
+Section A now 66 (was 91 at (7)); B 0.

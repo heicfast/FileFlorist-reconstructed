@@ -53,11 +53,17 @@ def decode(fn, size=None):
             regs[r] = (regs.get(r, 0) & ~(0xFFFF << sh)) | ((ops[1].imm & 0xFFFF) << sh)
         elif m == "orr" and len(ops) == 3 and ops[2].type == capstone.arm64.ARM64_OP_IMM:
             regs[X(ops[0].reg)] = regs.get(X(ops[1].reg), 0) | (ops[2].imm & M)
+        elif m == "adrp" and len(ops) == 2 and ops[1].type == capstone.arm64.ARM64_OP_IMM:
+            regs[X(ops[0].reg)] = ops[1].imm
         elif m == "add" and len(ops) == 3 and ops[2].type == capstone.arm64.ARM64_OP_IMM and ops[1].type == capstone.arm64.ARM64_OP_REG:
             if ops[2].imm == 0x20:          # native bias: large string bytes at +32
                 regs[X(ops[0].reg)] = regs.get(X(ops[1].reg), 0) + 0x20
             else:
                 regs[X(ops[0].reg)] = regs.get(X(ops[1].reg), 0) + (ops[2].imm & M)
+        elif m == "sub" and len(ops) == 3 and ops[2].type == capstone.arm64.ARM64_OP_IMM and ops[1].type == capstone.arm64.ARM64_OP_REG:
+            regs[X(ops[0].reg)] = (regs.get(X(ops[1].reg), 0) - ops[2].imm) & M
+        elif m == "orr" and len(ops) == 3 and ops[2].type == capstone.arm64.ARM64_OP_REG and ops[1].type == capstone.arm64.ARM64_OP_IMM:
+            regs[X(ops[0].reg)] = (ops[1].imm & M) | regs.get(X(ops[2].reg), 0)
         return regs
 
     def text(regs):
@@ -70,7 +76,10 @@ def decode(fn, size=None):
             return "small", raw[:n].decode("utf8", "replace")
         # large: w1 is an unslid pointer (low 36 bits); bytes at +32, count in x0 low bits
         if x1 >> 36:
-            o = b.vm2off(0x100000000 + (x1 & 0xFFFFFFFFF) + 0x20)
+            addr = x1 & 0xFFFFFFFFF
+            if addr < 0x100000000:
+                addr += 0x100000000          # unslid relative form; absolute otherwise
+            o = b.vm2off(addr + 0x20)
             if o is not None:
                 return "large", b.data[o:o + (x0 & 0xFFFFFFFFFFFF)].decode("utf8", "replace")
         return None, (hex(x0), hex(x1))
@@ -114,10 +123,17 @@ def decode(fn, size=None):
         regs = dict(pro)
         a = body
         guard = 0
-        while a in ins and guard < 60:
+        while a in ins and guard < 80:
             i = ins[a]
-            if i.mnemonic == "ret":
+            m, ops = i.mnemonic, i.operands
+            if m == "ret":
                 break
+            if m == "b" and ops and ops[0].type == capstone.arm64.ARM64_OP_IMM and ops[0].imm in ins:
+                a = ops[0].imm          # case bodies jump into a shared tail; follow it
+                guard += 1
+                continue
+            if m in ("cbz", "cbnz", "tbz", "tbnz"):
+                break                   # a data-dependent tail: stop at the test
             regs = step(regs, i)
             a += 4
             guard += 1

@@ -25,6 +25,9 @@ public struct SearchItem: Codable, Equatable, Hashable, Sendable {
     public var vector: [Float]?
     public var spoken: [SpokenPiece]?
     public var upcoming: String
+    /// The file's name without its extension. Evidence: TidyCore.SearchItem.name.getter
+    /// 0x1004b78d8 — URL.deletingPathExtension() then lastPathComponent.
+    public var name: String { id.deletingPathExtension().lastPathComponent }
 
     public init(id: URL, summary: String, category: FileCategory?, date: Date,
                 folder: String, labels: [String], faces: Int, largestFace: Double,
@@ -216,5 +219,19 @@ public final class MeaningSearch: @unchecked Sendable {
         let length = sqrt(vector.reduce(0) { $0 + $1 * $1 })
         guard length > 0 else { return nil }
         return vector.map { Float($0 / length) }
+    }
+
+    /// A duration said shortly: m:ss, or h:mm:ss once past an hour. Evidence:
+    /// static TidyCore.MeaningSearch.clock(Double) -> String 0x1004bb974 ->
+    /// specialization 0x1004c0e74: Int(seconds) (fcvtzs with the range checks,
+    /// negative taken as 0), 3600 (0xe10) split, /3600 and /60 by umulh magic
+    /// constants, "%d:%02d:%02d" (12-char small string) vs "%d:%02d" (7),
+    /// String(format:_:) with Int CVarArg boxes.
+    public static func clock(_ seconds: Double) -> String {
+        let whole = max(Int(seconds), 0)
+        if whole >= 3600 {
+            return String(format: "%d:%02d:%02d", whole / 3600, whole / 60 % 60, whole % 60)
+        }
+        return String(format: "%d:%02d", whole / 60, whole % 60)
     }
 }

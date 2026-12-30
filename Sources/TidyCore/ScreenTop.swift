@@ -48,6 +48,10 @@ public struct ScreenTop {
         self.top = top
     }
 
+    /// Where the kept area ends. Evidence: TidyCore.ScreenTop.bottom.getter
+    /// 0x10058557c is `fadd d0, d1, d2` — top + height.
+    public var bottom: CGFloat { top + height }
+
     /// Measures the notch geometry for one screen.
     /// Evidence: 0x100585588 (see file header for the full decode).
     public static func measure(screenWidth: CGFloat, safeTop: CGFloat?,

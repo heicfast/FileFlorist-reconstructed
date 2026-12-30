@@ -6,6 +6,45 @@ import Foundation
 /// The kinds of insight File Florist can surface.
 public enum InsightKind: String, Codable, CaseIterable, Sendable {
     case bills, expiring, spending, trips, tax, studies, memories, screenshots, videos, storage
+
+    /// The card's name. Evidence: TidyCore.InsightKind.title.getter 0x10044e724 —
+    /// jump table 0x10061c0d8, "Bills" set before the jump; "IDs & expiry dates"
+    /// (0x1006d2480, 18), "Spending", "Trips", "Tax papers", "Studies",
+    /// "Memories", "Screenshots", "Videos", "Storage".
+    public var title: String {
+        switch self {
+        case .bills: return "Bills"
+        case .expiring: return "IDs & expiry dates"
+        case .spending: return "Spending"
+        case .trips: return "Trips"
+        case .tax: return "Tax papers"
+        case .studies: return "Studies"
+        case .memories: return "Memories"
+        case .screenshots: return "Screenshots"
+        case .videos: return "Videos"
+        case .storage: return "Storage"
+        }
+    }
+
+    /// The SF Symbol a kind wears. Evidence: TidyCore.InsightKind.symbol.getter
+    /// 0x10044e830 — jump table 0x10061c0e2: "doc.text", "hourglass",
+    /// "chart.bar.xaxis", "airplane", "building.columns" (0x1006d24c0, 16),
+    /// "book", "photo.on.rectangle" (0x1006d24a0, 18), "camera.viewfinder"
+    /// (0x1006c8c10, 17), "film", "internaldrive".
+    public var symbol: String {
+        switch self {
+        case .bills: return "doc.text"
+        case .expiring: return "hourglass"
+        case .spending: return "chart.bar.xaxis"
+        case .trips: return "airplane"
+        case .tax: return "building.columns"
+        case .studies: return "book"
+        case .memories: return "photo.on.rectangle"
+        case .screenshots: return "camera.viewfinder"
+        case .videos: return "film"
+        case .storage: return "internaldrive"
+        }
+    }
 }
 
 /// One file distilled for insight-making.
@@ -117,7 +156,7 @@ public struct Insight: Identifiable, Equatable, Sendable {
         case .expiring: return "IDs & expiry dates"
         case .spending: return "Spending"
         case .trips: return "Trips"
-        case .tax: return "Tax paperwork"
+        case .tax: return "Tax papers"
         case .studies: return "Studies"
         case .memories: return "Memories"
         case .screenshots: return "Screenshots"
@@ -143,7 +182,7 @@ public struct Insight: Identifiable, Equatable, Sendable {
         case .memories: return "photo.on.rectangle"
         case .screenshots: return "camera.viewfinder"
         case .videos: return "film"
-        case .storage: return "interval"
+        case .storage: return "internaldrive"
         }
     }
 

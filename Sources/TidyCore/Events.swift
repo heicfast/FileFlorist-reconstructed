@@ -246,6 +246,28 @@ public enum OccasionKind: String, Codable, Equatable, Sendable, CaseIterable {
     case sports
     case party
     case trip
+
+    /// How an occasion is said on a card. Evidence: TidyCore.OccasionKind.title.getter
+    /// 0x1003e44d0 — jump table over the 12 cases (0x10061c0d8 is InsightKind's;
+    /// this one sits at 0x10061c… in the same pool), arms: "Wedding", "Birthday",
+    /// "Graduation", "Christmas" (inline, 0x1003e4584), "Diwali", "Halloween",
+    /// "New Year", "Concert", "Festival", "Match day" (sports), "Party", "Trip".
+    public var title: String {
+        switch self {
+        case .wedding: return "Wedding"
+        case .birthday: return "Birthday"
+        case .graduation: return "Graduation"
+        case .christmas: return "Christmas"
+        case .diwali: return "Diwali"
+        case .halloween: return "Halloween"
+        case .newYear: return "New Year"
+        case .concert: return "Concert"
+        case .festival: return "Festival"
+        case .sports: return "Match day"
+        case .party: return "Party"
+        case .trip: return "Trip"
+        }
+    }
 }
 
 /// Finding the occasions in a heap of photos: cluster by moment, then name.

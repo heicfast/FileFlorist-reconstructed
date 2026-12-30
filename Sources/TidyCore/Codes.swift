@@ -22,19 +22,19 @@ public struct PrintedCode: Equatable, Sendable {
 }
 
 /// Codes found in text (barcodes, product codes) — reconstructed.
-public enum Codes {
-    public static func find(in text: String) -> [PrintedCode]? { nil }
+enum Codes {
+    static func find(in text: String) -> [PrintedCode]? { nil }
 
     /// Barcodes on a page's image, each turned into the printed code it carries.
     /// Evidence (session 39): `Codes.read(in:)` 0x1003aec5c + resume 0x1003aee58 (2,784 B) runs a barcode
     /// request through `Eyes.pictures` with an 8-second budget and routes every payload to
     /// gstInvoice / boardingPass / sepa ("BC" prefix) / swiss ("SP") / pix / upi; the readers themselves
     /// are not decoded yet, so no code is reported.
-    public static func read(in image: CGImage) async -> [PrintedCode] { [] }
+    static func read(in image: CGImage) async -> [PrintedCode] { [] }
 
     /// The e-invoice embedded in a PDF (Factur-X / ZUGFeRD / XRechnung): the XML attachment's
     /// seller, total, currency, number and date.
-    public static func eInvoice(in url: URL) -> PrintedCode? {
+    static func eInvoice(in url: URL) -> PrintedCode? {
         guard let document = CGPDFDocument(url as CFURL) else { return nil }
         guard let catalog = CGPDFDocumentGetCatalog(document) else { return nil }
         var names: CGPDFDictionaryRef?

@@ -43,6 +43,29 @@ public enum Theme: String, Codable, Hashable, Sendable, CaseIterable {
         case .text: return "Text & notes"
         }
     }
+
+    /// The words a theme is searched with, looser than its folder name.
+    /// Evidence: TidyCore.Theme.searchName.getter 0x10058e6ac — jump table
+    /// 0x1006221c9 over the 11 cases; "Photos of people" (large, 0x1006d81f0)
+    /// is set before the jump and the arms return their own: "Food and drinks",
+    /// "Travel and places" (0x1006d81d0), "Nature", "Pets and animals" (0x1006d81b0),
+    /// "Outfits", "Rooms and spaces" (0x1006d8190), "Sport", "Music and hobbies"
+    /// (0x1006d8170), "Desks and work", "Notes and handwriting" (0x1006d8130, 21).
+    public var searchName: String {
+        switch self {
+        case .people: return "Photos of people"
+        case .food: return "Food and drinks"
+        case .travel: return "Travel and places"
+        case .nature: return "Nature"
+        case .animals: return "Pets and animals"
+        case .style: return "Outfits"
+        case .spaces: return "Rooms and spaces"
+        case .sport: return "Sport"
+        case .music: return "Music and hobbies"
+        case .work: return "Desks and work"
+        case .text: return "Notes and handwriting"
+        }
+    }
 }
 
 /// Kinds of video, named from what they show.
@@ -56,6 +79,26 @@ public enum VideoKind: String, Codable, Hashable, Sendable, CaseIterable {
     case tutorial
     case gameplay
     case other
+
+    /// The folder videos of a kind gather in; nil for kinds that stay loose.
+    /// Evidence: TidyCore.VideoKind.folderName.getter 0x1005acce8 — the csel
+    /// chains by tag (0-3 at 0x1005acd94, 4-7 before): "Camera clips" (12),
+    /// "Screen recordings" (0x1006d25d0, 17), "Meetings & talks" (0x1006d25b0,
+    /// 16), "Reels & clips" (13), "Music videos" (12), "Films & shows" (13),
+    /// "Tutorials & how-tos" (0x1006d2590, 19), "Gameplay" (8), other -> nil.
+    public var folderName: String? {
+        switch self {
+        case .camera: return "Camera clips"
+        case .screenRecording: return "Screen recordings"
+        case .meeting: return "Meetings & talks"
+        case .social: return "Reels & clips"
+        case .music: return "Music videos"
+        case .film: return "Films & shows"
+        case .tutorial: return "Tutorials & how-tos"
+        case .gameplay: return "Gameplay"
+        case .other: return nil
+        }
+    }
 }
 
 /// Files that are the same as another file, paired with the one to keep.

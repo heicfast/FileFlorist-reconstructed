@@ -41,7 +41,7 @@ public enum ContentReader {
     }
 
     /// Read a file again from its bytes, ignoring anything remembered.
-    public static func readFresh(_ facts: FileFacts) async -> FileContent {
+    static func readFresh(_ facts: FileFacts) async -> FileContent {
         let fresh = await open(facts)
         await ContentCache.shared.keep(fresh, for: facts.url)
         return fresh
@@ -95,7 +95,7 @@ public enum ContentReader {
 
     /// A PDF's words, title, headings, page kind and codes: the text layer where there is one,
     /// the camera-like read (OCR, barcodes, page kind) where there is not.
-    public static func readPDF(_ url: URL) async throws -> FileContent {
+    static func readPDF(_ url: URL) async throws -> FileContent {
         var content = FileContent()
         guard let document = PDFDocument(url: url) else { return content }
         content.pageCount = document.pageCount
@@ -266,7 +266,7 @@ public enum ContentReader {
     }
 
     /// Read one image's labels, hints, faces and EXIF facts.
-    public static func readImage(_ url: URL) async throws -> FileContent {
+    static func readImage(_ url: URL) async throws -> FileContent {
         guard let image = CGImageSourceCreateWithURL(url as CFURL, nil),
               let shot = CGImageSourceCreateImageAtIndex(image, 0, nil) else {
             throw CocoaError(.fileReadCorruptFile)
@@ -322,7 +322,7 @@ public enum ContentReader {
     }
 
     /// Read more of a file than the quick pass did: pages or the whole thing when it is short.
-    public static func deepen(_ facts: FileFacts, _ content: FileContent) async -> FileContent {
+    static func deepen(_ facts: FileFacts, _ content: FileContent) async -> FileContent {
         var deeper = content
         if facts.fileExtension.lowercased() == "pdf" {
             let pages = content.pageCount ?? 0
@@ -387,12 +387,12 @@ public enum ContentReader {
     }
 }
 
-enum QueryReader {
+public enum QueryReader {
     /// Evidence (session 35): the symbol is read(_:now:calendar:) -> SearchQuery
     /// (0x10058ca1c, 5652 bytes, with a static themeWords: [String: Theme]
     /// built by closure #1 at 0x100590e40 and six-plus closures). The body is
     /// still to be decoded; callers (CommandReader.read) get an empty query.
-    static func read(_ text: String, now: Date = Date.now, calendar: Calendar = .current) -> SearchQuery {
+public     static func read(_ text: String, now: Date = Date.now, calendar: Calendar = .current) -> SearchQuery {
         SearchQuery(text: text, words: [], kinds: [], looseKinds: [], looseWords: [], narrowing: [],
                     themes: [], askedKinds: [], wordsCanAnswer: false, extensions: [], dates: nil,
                     understood: [])
@@ -406,7 +406,7 @@ enum QueryReader {
 public enum RuleReader {
     public static func read(_ text: String) -> Rule? { nil }
 
-    public static func rule(_ words: String, about kinds: String, action: Rule.Action, folder: String) -> Rule? { nil }
+    static func rule(_ words: String, about kinds: String, action: Rule.Action, folder: String) -> Rule? { nil }
 
     public static func understand(_ text: String) async -> Rule? { nil }
 }
