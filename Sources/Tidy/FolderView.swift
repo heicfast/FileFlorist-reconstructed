@@ -700,28 +700,34 @@ private struct Stillness: View {
                 .foregroundStyle(Studio.muted)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Lately")
-                    .textCase(.uppercase)
-                    .font(.custom("HiraginoSans-W5", fixedSize: 10.5 * Studio.textScale))
-                    .tracking(1.2)
-                    .padding(6)
-                ForEach(lately, id: \.id) { entry in
-                    LatelyRow(entry: entry)
-                    if entry != lately.last {
-                        Divider()
-                            .opacity(0.5)
+            // The card waits for a first sort: the original's dumps show "LATELY"
+            // from the pond stop on (13-tour-pond, after the practice files
+            // landed) and not at 08–12 with an empty history; ours drew the
+            // empty card from the first window (run 52855225543).
+            if !lately.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Lately")
+                        .textCase(.uppercase)
+                        .font(.custom("HiraginoSans-W5", fixedSize: 10.5 * Studio.textScale))
+                        .tracking(1.2)
+                        .padding(6)
+                    ForEach(lately, id: \.id) { entry in
+                        LatelyRow(entry: entry)
+                        if entry != lately.last {
+                            Divider()
+                                .opacity(0.5)
+                        }
                     }
                 }
+                .foregroundStyle(Studio.muted)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .frame(width: 360, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Studio.card))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Studio.cardBorder, lineWidth: 0.5))
+                .padding(.top, 12)
             }
-            .foregroundStyle(Studio.muted)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(width: 360, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Studio.card))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Studio.cardBorder, lineWidth: 0.5))
-            .padding(.top, 12)
         }
         .frame(maxWidth: 360, alignment: .center)
     }
