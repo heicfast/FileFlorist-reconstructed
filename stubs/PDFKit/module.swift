@@ -71,3 +71,6 @@ public class PDFView {
     public convenience init() { self.init(frame: .zero) }
 }
 public enum PDFDisplayMode: Int { case singlePage = 0, singlePageContinuous = 1, twoUp = 2, twoUpContinuous = 3 }
+
+/// The imported typed-enum global the binary binds (_PDFDocumentTitleAttribute, 0x1003cb314).
+public let PDFDocumentTitleAttribute = PDFDocumentAttribute(rawValue: "Title")

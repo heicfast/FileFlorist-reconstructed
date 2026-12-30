@@ -7145,7 +7145,6 @@ Section A now 66 (was 91 at (7)); B 0.
 - `Insight.Row.id` = title + "|" + detail + "|" + value (0x10044f3a0);
   `Insight.Section.id` = title (0x10044f7ec).
 Section A: 66 -> 62. Next: Theme.of (a ~3 KB scoring routine, half read), KeyDetails.isEmpty.
->>>>>>> 34b29a3 (Section A batch 2: SiteNames decoded whole (known/shown tables, site(from:), name(ofHost:)); NameBuilder.withoutStamp and stamp(in:) are regex-based (two patterns, NSRegularExpression firstMatch, range 1); InsightFile.title, Insight.Row.id, Insight.Section.id)
 
 ### Session 42 (1) — the full-state measurement pass; docs rebuilt for handover
 
@@ -7199,3 +7198,4 @@ only re-measured numbers, the per-stage UI table and the current blockers;
 REMAINING.md created as the prioritized work map (P0 CI blockers → P1 Section A
 + strings + bodies → P2 UI + structural → P3 environment); audit snapshots
 committed (analysis/API_PARITY.txt, CSTR_GAP.txt, FN_PARITY.json, LIT_AUDIT.txt).
+- macOS run 52723595404's two remaining PDF errors: `attributes[.titleAttribute]` → `attributes[PDFDocumentTitleAttribute]` (readPDF loads the imported global at 0x1003cb314 before the `[PDFDocumentAttribute: Any]` lookup; `.titleAttribute` is not a SDK member), and `CGPDFDocumentGetCatalog(document)` → `document.catalog` (Codes.eInvoice(in:) 0x1003a8784 binds the C function through the overlay getter, which is emitted into the client; the C name is uncallable in Swift 6). Stubs: CGPDFDocument.catalog, PDFDocumentTitleAttribute.

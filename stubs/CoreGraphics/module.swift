@@ -292,7 +292,10 @@ public typealias CFDataAlias = Data
 public func CFDataGetBytePtr(_ data: CFDataAlias) -> UnsafePointer<UInt8>? { nil }
 
 // CGPDFDocument (the PDF dictionary/stream C API; Linux's CoreGraphics has no PDF support)
-public class CGPDFDocument { public init?(_ url: CFURL) { nil } }
+public class CGPDFDocument {
+    public init?(_ url: CFURL) { nil }
+    public var catalog: CGPDFDictionaryRef? { nil }
+}
 public typealias CGPDFDictionaryRef = CGPDFDocument
 public typealias CGPDFArrayRef = CGPDFDocument
 public typealias CGPDFStreamRef = CGPDFDocument

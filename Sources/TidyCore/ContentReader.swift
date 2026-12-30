@@ -104,7 +104,9 @@ public enum ContentReader {
             return content
         }
         let attributes = document.documentAttributes ?? [:]
-        content.documentTitle = (attributes[.titleAttribute] as? String).flatMap(cleanDocumentTitle)
+        // the imported global (bound as _PDFDocumentTitleAttribute, loaded at
+        // 0x1003cb314 before the [PDFDocumentAttribute: Any] lookup)
+        content.documentTitle = (attributes[PDFDocumentTitleAttribute] as? String).flatMap(cleanDocumentTitle)
         var text = ""
         for index in 0..<min(3, document.pageCount) where text.count <= 5999 {
             if let page = document.page(at: index), let string = page.string {

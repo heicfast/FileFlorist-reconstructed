@@ -37,7 +37,11 @@ enum Codes {
     /// seller, total, currency, number and date.
     static func eInvoice(in url: URL) -> PrintedCode? {
         guard let document = CGPDFDocument(url as CFURL) else { return nil }
-        guard let catalog = CGPDFDocumentGetCatalog(document) else { return nil }
+        // the Swift overlay property: its getter is emitted into the client, which
+        // is why the binary binds CGPDFDocumentGetCatalog (0x1003a8784, the
+        // nil check at 0x1003a8788); the C name itself is uncallable in Swift 6
+        // (macOS run 52723595404: "replaced by property 'CGPDFDocument.catalog'").
+        guard let catalog = document.catalog else { return nil }
         var names: CGPDFDictionaryRef?
         guard CGPDFDictionaryGetDictionary(catalog, "Names", &names), let names else { return nil }
         var files: CGPDFDictionaryRef?
