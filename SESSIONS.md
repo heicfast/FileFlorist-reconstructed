@@ -7199,3 +7199,34 @@ REMAINING.md created as the prioritized work map (P0 CI blockers → P1 Section 
 + strings + bodies → P2 UI + structural → P3 environment); audit snapshots
 committed (analysis/API_PARITY.txt, CSTR_GAP.txt, FN_PARITY.json, LIT_AUDIT.txt).
 - macOS run 52723595404's two remaining PDF errors: `attributes[.titleAttribute]` → `attributes[PDFDocumentTitleAttribute]` (readPDF loads the imported global at 0x1003cb314 before the `[PDFDocumentAttribute: Any]` lookup; `.titleAttribute` is not a SDK member), and `CGPDFDocumentGetCatalog(document)` → `document.catalog` (Codes.eInvoice(in:) 0x1003a8784 binds the C function through the overlay getter, which is emitted into the client; the C name is uncallable in Swift 6). Stubs: CGPDFDocument.catalog, PDFDocumentTitleAttribute.
+
+### Session 42 (7) — macOS run 52723595404 (1710d80): three more SDK mismatches closed; `Judgement.heard` is `Bool?`; `wordsDisagree` decoded to its certain parts
+
+- The runner (Apple Swift 6.3.3, swiftlang-6.3.3.1.3) is a NEWER toolchain than the
+  original's 6.2, so two spellings the original compiled no longer type there:
+  `CGPDFDocumentGetCatalog(document)` → `document.catalog` (optional, stub property
+  added); `Insights.money`'s
+  `.currency(code: currency, locale: .autoupdatingCurrent)` — the original's symbol is
+  `FloatingPointFormatStyle.Currency.init(code: Swift.String, locale: Foundation.Locale)`
+  (ffmain_demangled.txt:544) — is "extra argument 'locale'" on 6.3; kept under
+  `#if compiler(>=6.3)` as `.currency(code:).locale(.autoupdatingCurrent)`, the 6.2
+  spelling below it. `ContentReader.headings(of:)` was fixed the same way
+  (`attributed.string as NSString`) by the decoding session in bcf61e9; its
+  `attributes[.titleAttribute]` is spelled `attributes[PDFDocumentAttribute.titleAttribute]`
+  (the SDK's `documentAttributes` keys are `AnyHashable`, no contextual type for the member).
+- `Judgement.heard` is `Swift.Bool?` in the field descriptors and its default-value
+  expression (0x10035d898) returns 2 — the `.none` of an Optional<Bool>; the repo had
+  `Bool`. The field descriptors' `isVar` flag (0x2; FF_FIELDS.* print `let` for
+  everything) says: Known all `var`, Judgement all `var`, Proposal `original` `let` and
+  the rest `var` — as the repo has them. The "variable initialization expression"
+  symbols exist for every Judgement field but `date`: the ten defaults (nil, "", false,
+  heard nil) live on the declarations in the original, not only on the init.
+- `Tidier.wordsDisagree(with:_:_:)` 0x1005c36cc (1092 B; called only from the three
+  resume functions of `sharpened`, 0x1005bb078 / 0x1005bc204 / 0x1005bce24): the invented
+  "said words vs name words" set logic is gone. Decoded: `guard let judged, judged.category
+  != nil, judged.heard != true, Classifier.fixedCategory(facts) != nil`; `known(facts,
+  content)` is called and its value only ever meets a second `Known?` that nothing fills
+  (a `.none` store then a copy; `Known.__derived_struct_equals` → equal → false) — OPEN,
+  kept as the bare call; `judged.category == .document && callsItselfPlain` → false;
+  `judge(facts, content)` with certainty byte `== 1` (`.likely`, not `.certain`) and a
+  different category, answer `fallbackCategory(facts, nil) != category`.

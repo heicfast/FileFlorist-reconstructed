@@ -18,12 +18,14 @@ public struct Judgement: Codable, Equatable, Sendable {
     public var theme: Theme?
     public var videoKind: VideoKind?
     public var saw: Bool
-    public var heard: Bool
+    /// `Bool?` in the binary's field descriptors (and its default-value
+    /// expression 0x10035d898 returns 2, the `.none` of an Optional<Bool>).
+    public var heard: Bool?
     public var whatItIs: String?
     public var whichOne: String?
     public init(category: FileCategory? = nil, title: String? = nil, date: Date? = nil, amount: String? = nil,
                 summary: String = "", theme: Theme? = nil, videoKind: VideoKind? = nil, saw: Bool = false,
-                heard: Bool = false, whatItIs: String? = nil, whichOne: String? = nil) {
+                heard: Bool? = nil, whatItIs: String? = nil, whichOne: String? = nil) {
         self.category = category; self.title = title; self.date = date; self.amount = amount
         self.summary = summary; self.theme = theme; self.videoKind = videoKind
         self.saw = saw; self.heard = heard; self.whatItIs = whatItIs; self.whichOne = whichOne

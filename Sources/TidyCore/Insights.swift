@@ -286,8 +286,16 @@ public enum Insights {
     /// Locale.autoupdatingCurrent, .precision(.fractionLength(n)) with n = 0 when
     /// value.rounded() == value else 2 (frinta + fcmp + csel 0/2), BinaryFloatingPoint.formatted.
     static func money(_ value: Double, _ currency: String) -> String {
+        #if compiler(>=6.3)
+        // The 6.3 SDK (the CI runner's Swift 6.3.3) no longer takes `locale:` in
+        // the String-taking Currency initializer; the 6.2 spelling below is the
+        // original's (FloatingPointFormatStyle.Currency.init(code:locale:)).
+        value.formatted(.currency(code: currency).locale(.autoupdatingCurrent)
+            .precision(.fractionLength(value.rounded() == value ? 0 : 2)))
+        #else
         value.formatted(.currency(code: currency, locale: .autoupdatingCurrent)
             .precision(.fractionLength(value.rounded() == value ? 0 : 2)))
+        #endif
     }
 
     /// "1 receipt" / "3 receipts". Evidence: plural(Int, String, String) -> String.

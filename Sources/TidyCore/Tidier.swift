@@ -392,13 +392,39 @@ public struct Tidier {
         "file", "new", "copy", "download", "screenshot", "recording"
     ]
 
-    /// Whether what a file is called and what it says point different ways.
+    /// Whether the rules' reading of a file disagrees with what the model
+    /// called it — `sharpened` asks this before trusting a judgement.
+    /// Evidence: TidyCore.Tidier.wordsDisagree(with:_:_:) 0x1005c36cc (1092 B),
+    /// called from the three resume functions of `sharpened` (0x1005bb078,
+    /// 0x1005bc204, 0x1005bce24) and nowhere else.
+    /// - `getEnumTagSinglePayload` on `judged` (nil → false 0x1005c384c); the
+    ///   category tag byte `== 0x16` (`.none`, 0x1005c3854) → false; `heard` (the
+    ///   9th field offset entry 0x1005c385c) `== true` → false (`tbnz` 0x1005c3864;
+    ///   the field is `Bool?`, its `.none` is 2); `Classifier.fixedCategory(facts)`
+    ///   nil → false (0x1005c3874-0x1005c3880). The category tag is kept in
+    ///   [x29-0x6c] (0x1005c3868).
+    /// - `known(facts, content)` is called (0x1005c3890) and copied (0x1005c38d0);
+    ///   its value is only ever compared with a second `Known?` that nothing
+    ///   fills (`storeEnumTagSinglePayload` `.none` 0x1005c38a8, copy 0x1005c38e4,
+    ///   `getEnumTagSinglePayload` 0x1005c38ec/0x1005c3924, `Known.__derived_
+    ///   struct_equals` 0x1005c3a04 — equal → false, the result is otherwise
+    ///   unused): OPEN — the source shape that yields a dead comparison here is
+    ///   not identified; the call is kept because the binary makes it.
+    /// - `judged.category == .document` (tag 9, 0x1005c3a68) and
+    ///   `Classifier.callsItselfPlain(facts, content)` (0x1005c3a80) → false.
+    /// - `Classifier.judge(facts, content)` (0x1005c3a90) packs (category,
+    ///   certainty) in x0: certainty byte `== 1` (`.likely`, 0x1005c3a9c) else
+    ///   false; the same category as the model (0x1005c3aac) → false; the answer
+    ///   is `Classifier.fallbackCategory(facts, nil) != category` (0x1005c3ae4,
+    ///   `cset ne` 0x1005c3b08).
     static func wordsDisagree(with judged: Judgement?, _ facts: FileFacts, _ content: FileContent) -> Bool {
-        let nameWords = Set(facts.baseName.lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
-        let title = judged?.title ?? content.documentTitle ?? ""
-        guard !title.isEmpty else { return false }
-        let saidWords = Set(title.lowercased().split(whereSeparator: \.isWhitespace).map(String.init))
-        return saidWords.isDisjoint(with: nameWords)
+        guard let judged, judged.category != nil, judged.heard != true,
+              Classifier.fixedCategory(facts) != nil else { return false }
+        _ = known(facts, content)
+        if judged.category == .document, Classifier.callsItselfPlain(facts, content) { return false }
+        let (category, certainty) = Classifier.judge(facts, content)
+        guard certainty == .likely, judged.category != category else { return false }
+        return Classifier.fallbackCategory(facts, nil) != category
     }
 
     // MARK: - Private
