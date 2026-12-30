@@ -63,57 +63,334 @@ public enum KnownDocuments {
         return known
     }
 
-    /// OPEN (session 39): the real `recognized(_:name:)` is an 11.5 KB
-    /// recognizer of Indian documents (0x100498e58, four newline splits, closure
-    /// #13 at 0x100498924, `recognize(_:name:)` 0x100498be4 is its thin wrapper).
-    /// The strings it reads, in reference order: "assessment year", "financial
-    /// year" (with `(?i)…:?\\s*(\\d{4}\\s*-\\s*\\d{2,4})`), "Form 16A TDS
-    /// certificate", "annual tax statement", "income tax return acknowledgement",
-    /// "ITR acknowledgement", "challan no itns 280", "certificate under section
-    /// 80g", "80G donation certificate", "this is to certify",
-    /// `(?im)^\\s*(?:form\\s+)?(GSTR\\s*-?\\s*\\d[A-Z]?)\\b`, "GST registration
-    /// certificate", "registration certificate", "show cause notice",
-    /// `(?i)\\b(GST\\s+[A-Z]{3,5}-\\d{1,2})\\b`, "permanent account number card",
-    /// "e permanent account number", `\\b([A-Z]{5}[0-9O]{4}[A-Z])\\b`, "pan
-    /// services unit", "lost card is found", `\\b(\\d{4}\\s\\d{4}\\s\\d{4})\\b`,
-    /// "unique identification authority of india", "unique identification",
-    /// "government of india", `(?i)month\\s*:?\\s*([A-Za-z]+)`, "election
-    /// commission of india", "voter information slip" / "Voter information slip",
-    /// `\\b([A-Z]{2}\\d{2}\\s?\\d{11})\\b`, "republic of india", `\\b([A-Z]\\d{7})\\b`,
-    /// `[Cc]ertify that\\s+(?:(?:Mr|Ms|Mrs|Miss|Shri|Smt)\\.?\\s+)?([A-Z][a-z]+(?:\\s+[A-Z][a-z]+){1,2})`,
-    /// "electronic reservation slip", "IRCTC train ticket",
-    /// `(?im)^\\s*([A-Za-z ]+?)\\s+to\\s+([A-Za-z ]+)\\s*$`, "IndiGo", "Air
-    /// India", "Vistara", "Akasa Air", "SpiceJet", "Air India Express" /
-    /// "air india express", `\\b([A-Z]{3})\\s+to\\s+([A-Z]{3})\\b`,
-    /// `(?i)for the month of\\s+([A-Z]{3})`, " electricity bill", and the small
-    /// titles "form no tax", "PAN card (back)", "Aadhaar ", "train". The body
-    /// below is the earlier structural frame and is NOT the original.
+    /// The recogniser itself: what kind of known document the text is, read
+    /// without a model. Evidence: recognized(_:name:) 0x100498e58 (15 612
+    /// bytes), the body recognize(_:name:) 0x100498be4 wraps. Locals carry no
+    /// symbols; the names below (head, plain, flat, lines, top, ay, fy, first,
+    /// paid and the tables) are chosen for their roles, which the code fixes:
+    /// - `head = String(text.prefix(3000))` (0xBB8 0x100498f54, `Collection.
+    ///   prefix` 0x100498f60, `_fromSubstring` 0x100498f8c); `plain =
+    ///   Classifier.plain(head + " " + name)` (`String.append` " " 0x100498fb8
+    ///   then `name` 0x100498fd4 with the intermediate's reload/retain/
+    ///   release 0x100498fbc-0x100498fdc — a `+` chain — and `plain` 0x100498fe8);
+    ///   `flat` = plain of `head.split(…\.isNewline).prefix(5).joined(" ")`
+    ///   (`csel` min(count, 5) 0x10049902c, joined 0x1004990a8, plain
+    ///   0x1004990c4); `lines` = the same five lines, each `Classifier.plain`,
+    ///   `split(separator: " ")` 0x1004991b0, `map { String($0) }` 0x1004991ec,
+    ///   `filter { $0.unicodeScalars.allSatisfy(\.isASCII) }` (predicate
+    ///   0x10049879c); `top` = the five lines `joined("\n")` (0xA 0x100499488,
+    ///   joined 0x100499498), not flattened — read first by the GSTR block.
+    /// - nested `func leads(_:) -> Bool` (nlist `…5leadsL_ySbSSF`,
+    ///   0x10049da30, capturing `lines` through x2 at all 27 call sites):
+    ///   `marker.split(separator: " ").map { String($0) }` 0x10049da7c-0x10049db28;
+    ///   per line `count < words.count` skips (0x10049dbb0), the first
+    ///   `words.count` words compared with `_stringCompareWithSmolCheck`
+    ///   0x10049dc2c (whole array when equal 0x10049dbc8, `Array(line.prefix(n))`
+    ///   alloc 0x10049dd50 + copy 0x10049dd9c), then only when `count > n`
+    ///   (0x10049dc44) the words after the first (`Array(line.dropFirst()
+    ///   .prefix(n))`, copy from element 1 0x10049dcb0, compare 0x10049dd24);
+    ///   a hit is true 0x10049ddd0, exhausted false 0x10049ddf0.
+    /// - `ay`/`fy`: `try? NSRegularExpression(pattern:)` 0x1004994d4 / 0x100499778
+    ///   (45- and 44-byte literals 0x1006d2e90 / 0x1006d2ec0), `firstMatch(in:
+    ///   head, range: NSRange(head.startIndex..., in: head))` 0x1004995ac /
+    ///   0x10049984c, `Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0),
+    ///   in: head)` (`cset w2, gt` 0x1004995d4 / 0x10049987c), `String(head[range])`
+    ///   `.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ",
+    ///   with: "")` (0x100499688 / 0x100499708), prefixed "AY " (0x0020_5941) /
+    ///   "FY " (0x2059_5946…) by `String.append` 0x100499724 / 0x1004999c0.
+    /// - every `Known` stores its category tag with `strb` (invoice 0, receipt
+    ///   1, taxDocument 3, idDocument 5, ticket 6, document 9), `undated` with
+    ///   `strb`, `amount` with `stp xzr, xzr` and `date` with
+    ///   `storeEnumTagSinglePayload(whichCase: 1)` (= nil) through the Date VWT,
+    ///   except the certificate block which writes its date at +0x30.
+    /// - Form 16A: `leads("form no 16a")` 0x100499a0c; `value(in: head, after:)`
+    ///   with the 2-word outlined array 0x100739018 ("name and address of the
+    ///   deductor", "deductor") 0x100499a68, `.map(company)` 0x100499a9c, `fy ??
+    ///   ay` 0x100499b0c, `join` 0x100499b2c. Form 16: `leads("form 16a")`
+    ///   0x100499a2c then "form no 16" 0x100499bf0 / "form 16" 0x10049a0c, the
+    ///   4-word array 0x100738fb8 ("name and address of the employer", "name of
+    ///   the employer", "name of employer", "employer") 0x100499c68, ay 0x100499cfc
+    ///   → the same `join` tail 0x100499b2c. Form 26AS: "form 26as" 0x100499d2c /
+    ///   "annual tax statement" 0x100499d4c, "Form 26AS" (q0 0x100617cc0),
+    ///   `fy ?? ay` 0x100499dbc. ITR: "income tax return acknowledgement"
+    ///   0x100499ea0 / "itr v" 0x100499ebc, "ITR acknowledgement" 0x100499f20, ay
+    ///   0x100499f38. Challan: "challan no itns 280" 0x100499fe0 / "challan 280"
+    ///   0x10049a010 / "itns 28" 0x10049a030, `Classifier.has("advance tax", in:
+    ///   plain) ? "advance tax" : nil` (`csel` 0x10049a094), ay 0x10049a0e4. 80G:
+    ///   `Classifier.has("certificate under section 80g", in: plain)` 0x10049a1b8
+    ///   || `has("80g", in: plain)` 0x10049a248 && (`has("this is to certify",
+    ///   in: plain)` 0x10049a26c || `has("certificate", in: flat)` 0x10049a298)
+    ///   && `!has("receipt", in: flat)` 0x10049a2bc.
+    /// - GSTR: `(?im)^\s*(?:form\s+)?(GSTR\s*-?\s*\d[A-Z]?)\b` (0x1006d2f60) on
+    ///   `top` (bridge 0x10049a334, firstMatch 0x10049a3cc), the capture trimmed
+    ///   0x10049ac38; then `(?i)month\s*:?\s*([A-Za-z]+)` (0x1006d36c0) on `head`
+    ///   0x10049aec4-0x10049af7c / 0x10049b538-0x10049b5b8; `form.uppercased()`
+    ///   0x10049b424 `.replacingOccurrences(of: " ", with: "", options:
+    ///   .caseInsensitive)` (`w5 = 1` 0x10049b484); `join` 0x10049b4b8, Known
+    ///   0x10049b504. GST registration: `leads("gst reg 06")` 0x10049a480 ||
+    ///   `leads("registration certificate")` 0x10049a524 && `isGST(plain)`
+    ///   0x10049a534. GST notice: `isGST(plain)` 0x10049a544, `leads("notice")`
+    ///   0x10049a560 || `Classifier.has("show cause notice", in: plain)`
+    ///   0x10049a588; `(?i)\b(GST\s+[A-Z]{3,5}-\d{1,2})\b` (0x1006d3670) on
+    ///   `head` 0x10049ae6c, trimmed 0x10049b374, `uppercased()` 0x10049b3bc,
+    ///   `join("GST notice", …)` (q0 0x100617ca0) 0x10049b20c.
+    /// - PAN: `leads("permanent account number card")` 0x10049a61c / `leads("e
+    ///   pan")` 0x10049a638 / `leads("e permanent account number")` 0x10049a660,
+    ///   `match(#"\b([A-Z]{5}[0-9O]{4}[A-Z])\b"#, in: head)` (0x1006d3650)
+    ///   0x10049a688, `String(pan.dropFirst(5).prefix(4).filter { $0.isNumber })`
+    ///   (dropFirst 0x10049a6a4, `index(_:offsetBy: 4)` 0x10049a6dc, `isNumber`
+    ///   0x10049ad28) `.count > 2` (0x10049a7b8), `person(value(in: head, after:
+    ///   ["name"]))` (array 0x100738f88) 0x10049a828-0x10049a84c, `join("PAN
+    ///   card", …)` (q0 0x100617c60), undated 1 (0x10049a8ec). PAN back:
+    ///   `has("pan services unit", in: plain)` 0x10049a914 && (`has("card is
+    ///   lost", in: plain)` 0x10049a940 || `has("lost card is found", in: plain)`
+    ///   0x10049a96c), title "PAN card (back)" 0x10049a9cc. Aadhaar: `match(#"\b(\d{4}\s\d{4}\s\d{4})\b"#, in: head) != nil` (0x1006d3010, destroyed unread 0x10049aa24), `leads("unique identification authority of india")` 0x10049aa4c || `leads("aadhaar")` 0x10049aa70 && flag || `has("aadhaar", in: plain)` 0x10049aa8c && flag || `has("unique identification", in: flat)` 0x10049aabc || `has("government of india", in: flat)` 0x10049aae8; title `"Aadhaar " + (has("enrolment no", in: plain) ? "letter" : "card")` (`csel` 0x10049ab58, append 0x10049ab88), undated 1.
+    /// - Voter: `leads("election commission of india")` 0x10049afa0, `has("epic
+    ///   no", in: plain)` 0x10049afc4 || `has("elector", in: plain)` 0x10049afe8;
+    ///   `slip = has("voter information slip", in: plain)` 0x10049b02c, `person(value(in: head, after: ["elector s name", "elector's name", "name"]))` (0x100738f38) 0x10049b050-0x10049b080, `csel` 0x10049b0e4, `undated: !slip` (`bic w8, w24, w20` 0x10049b194). Driving licence: `leads("driving licence")` 0x10049b268 || `leads("driving license")` 0x10049b288, `has("rto", in: plain)` 0x10049b2a4 || `has("cov", in: plain)` 0x10049b2c0 || `match(#"\b([A-Z]{2}\d{2}\s?\d{11})\b"#, in: head) != nil` (0x1006d35b0, released unread 0x10049b5f0), `join("Driving licence", person(value(in: head, after: ["name"])))` (q0 0x100617c90, array 0x100738f08, tail 0x10049a81c), undated 1. Passport: `leads("passport")` 0x10049b618, `leads("republic of india")` 0x10049b63c, `match(#"\b([A-Z]\d{7})\b"#, in: head) != nil` (0x1006d3590, released unread 0x10049b688); `value(in: head, after: ["given name s", "given name(s)", "given names"])` (0x100738e88) and `after: ["surname"]` (0x100738ed8), `[given, surname].compactMap { $0 }` (loop 0x10049b740-0x10049b7e4) `.joined(separator: " ")` 0x10049ba6c, `person(…)` (nil when empty 0x10049bab0), `join("Passport", …)` (q0 0x100617c70), undated 1.
+    /// - Certificates: the 13-pair table at 0x100738550 (32-byte elements), loop
+    ///   0x10049b7e8-0x10049b838 calling `leads` 0x10049b818; the hit's title
+    ///   parked at +0xb8/+0xb0 (0x10049b930); `name = match(#"[Cc]ertify that…"#, in: head) ?? person(value(in: head, after: ["name of the pupil", "name of the student", "name"]))` (0x10049b970-0x10049b9c4, arrays 0x1006d3380 / 0x100738710); `date = labelledDate(in: head, labels: ["date of issue", "issue date", "issued on", "date of leaving", "dated", "date"]) ?? TextClues.dates(in: head, now: .now, first: false).max()` (0x10049bb8c, tag test 0x10049bbc8, `Date.now` 0x10049bbd8, `dates` `first: 0` 0x10049bbec, `max()` 0x10049bc1c written at +0x30); `join(title, name)` 0x10049bce4; tag 9, undated 0, amount nil 0x10049bd24-0x10049bd30.
+    /// - `first = Classifier.plain(head.split(…\.isNewline).prefix(2).joined(separator: " "))` (min(count, 2) 0x10049b874, joined " " 0x10049b8a8, plain 0x10049b8c4); `paid = isPaid(plain) || has("total", in: plain) || has("fare", in: plain) || has("amount", in: plain)` (0x10049b8e0-0x10049b91c, 0x10049bd64). Rides: the 9 × 40-byte table at 0x100738990, loop 0x10049bda0-0x10049c0a0 with `paid` per entry (0x10049bda4) and the word test of isPaid's shape on `first` (`joinsWords` 0x10049be60, `contains` 0x10049becc, `sub w8, w0, #0x620; cmp w8, #0x2b` 0x10049befc, `hasPrefix("ال")` 0x10049bf1c, `contains` 0x10049bf8c), then `!isDue(plain) || isPaid(plain)` 0x10049bfe8 / 0x10049bff8; the title `name`, `+= " "` 0x10049c034, `+= title` 0x10049c044 (two appends, no retain/release between); tag 1 0x10049c084. Train: `leads("irctc")` 0x10049c0c4 || `leads("electronic reservation slip")` 0x10049c0ec, `has("pnr", in: plain)` 0x10049c108 || `has("train", in: plain)` 0x10049c128, `join("IRCTC train ticket", trainName(in: head), trainRoute(in: head))` 0x10049c1ac-0x10049c1d8, tag 6. redBus: `has("redbus", in: flat)` 0x10049c26c, `match(#"(?im)^\s*([A-Za-z ]+?)\s+to\s+([A-Za-z ]+)\s*$"#, in: head) != nil ? route(in: head) : nil` (0x10049c28c-0x10049c2c8, nil branch 0x10049c354), `join("redBus ticket", …)` (q0 0x100617c80). Airlines: `has("boarding pass", in: plain)` 0x10049c304, the 6-pair table 0x100738da8 tested against `flat` (0x10049c31c-0x10049c5d8), `match(#"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"#, in: head) != nil ? airportRoute(in: head) : nil` (0x10049c628-0x10049c63c), `airline + " boarding pass"` (append 0x10049c6c4), `join` 0x10049c6e0, tag 6 0x10049c744. Electricity: the 6 × 24-byte table 0x100738c58 (aliases 0x100738b18…), loop 0x10049c7b0-0x10049c810 with `leads` 0x10049c7f0; `has("electricity", in: plain)` 0x10049c83c, `has("units", in: plain)` 0x10049c85c; `match(#"(?i)for the month of\s+([A-Z]{3})"#, in: head)?.capitalized` (0x10049c898, 0x10049c8c8); `name + " electricity bill"` (append 0x10049c938), `join` 0x10049c954, tag 0 0x10049c9b8. Carriers: the labelled 4-pair table 0x100738d08 through the specialized `first(where:)` 0x100498924 (closure #13 `(name: String, word: String)`, `leads(word)`); `has("postpaid", in: plain)` 0x10049ca38 || `has("bill", in: plain)` 0x10049ca54; the title `name`, `+= " "` 0x10049ca74, `+= has("broadband", in: plain) ? "broadband" : "postpaid"` (`csel` 0x10049cabc, append 0x10049cacc), `+= " bill"` 0x10049cae8; tag 0 0x10049cb1c. Otherwise nil (`.none` 0x10049cb60).
     /// Internal: unlike `recognize(_:name:)` it has no external nlist symbol.
     static func recognized(_ text: String, name: String) -> Known? {
-        let lowered = text.lowercased()
+        let head = String(text.prefix(3000))
+        let plain = Classifier.plain(head + " " + name)
+        let flat = Classifier.plain(head.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(5).joined(separator: " "))
+        let lines = head.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(5).map { line in
+            Classifier.plain(String(line)).split(separator: " ").map { String($0) }.filter { $0.unicodeScalars.allSatisfy(\.isASCII) }
+        }
+        let top = head.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(5).joined(separator: "\n")
 
-        // A boarding pass or train ticket: route, seat, and a time to leave.
-        if let route = airportRoute(in: lowered) {
-            return Known(category: .ticket, title: "Flight \(route)",
+        func leads(_ marker: String) -> Bool {
+            let words = marker.split(separator: " ").map { String($0) }
+            for line in lines {
+                guard line.count >= words.count else { continue }
+                if Array(line.prefix(words.count)) == words { return true }
+                if line.count > words.count, Array(line.dropFirst().prefix(words.count)) == words { return true }
+            }
+            return false
+        }
+
+        var ay: String? = nil
+        let ayPattern = try? NSRegularExpression(pattern: #"(?i)assessment year:?\s*(\d{4}\s*-\s*\d{2,4})"#)
+        if let match = ayPattern?.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
+           let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: head) {
+            ay = "AY " + String(head[range]).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "")
+        }
+        var fy: String? = nil
+        let fyPattern = try? NSRegularExpression(pattern: #"(?i)financial year:?\s*(\d{4}\s*-\s*\d{2,4})"#)
+        if let match = fyPattern?.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
+           let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: head) {
+            fy = "FY " + String(head[range]).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "")
+        }
+
+        if leads("form no 16a") {
+            return Known(category: .taxDocument,
+                         title: join("Form 16A TDS certificate", value(in: head, after: ["name and address of the deductor", "deductor"]).map(company), fy ?? ay),
                          undated: false, amount: nil, date: nil)
         }
-        if let route = trainRoute(in: lowered) {
-            return Known(category: .ticket, title: "\(route) train",
+        if leads("form 16a"), leads("form no 16") || leads("form 16") {
+            return Known(category: .taxDocument,
+                         title: join("Form 16", value(in: head, after: ["name and address of the employer", "name of the employer", "name of employer", "employer"]).map(company), ay),
+                         undated: false, amount: nil, date: nil)
+        }
+        if leads("form 26as") || leads("annual tax statement") {
+            return Known(category: .taxDocument, title: join("Form 26AS", fy ?? ay),
+                         undated: false, amount: nil, date: nil)
+        }
+        if leads("income tax return acknowledgement") || leads("itr v") {
+            return Known(category: .taxDocument, title: join("ITR acknowledgement", ay),
+                         undated: false, amount: nil, date: nil)
+        }
+        if leads("challan no itns 280") || leads("challan 280") || leads("itns 28") {
+            return Known(category: .taxDocument,
+                         title: join("Challan 280", Classifier.has("advance tax", in: plain) ? "advance tax" : nil, ay),
+                         undated: false, amount: nil, date: nil)
+        }
+        if Classifier.has("certificate under section 80g", in: plain)
+            || Classifier.has("80g", in: plain)
+               && (Classifier.has("this is to certify", in: plain) || Classifier.has("certificate", in: flat))
+               && !Classifier.has("receipt", in: flat) {
+            return Known(category: .taxDocument, title: "80G donation certificate",
                          undated: false, amount: nil, date: nil)
         }
 
-        // A GST invoice: an amount, a GSTIN, and a due date.
-        if isGST(lowered), let amount = sum(in: lowered) {
-            return Known(category: .invoice, title: "GST invoice",
-                         undated: !isDue(lowered), amount: amount, date: nil)
-        }
-
-        // A bank statement: a period and an account.
-        if lowered.contains("statement") {
-            return Known(category: .bankStatement, title: "Bank statement",
+        let formPattern = try? NSRegularExpression(pattern: #"(?im)^\s*(?:form\s+)?(GSTR\s*-?\s*\d[A-Z]?)\b"#)
+        if let match = formPattern?.firstMatch(in: top, range: NSRange(top.startIndex..., in: top)),
+           let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: top) {
+            let form = String(top[range]).trimmingCharacters(in: .whitespaces)
+            let monthPattern = try? NSRegularExpression(pattern: #"(?i)month\s*:?\s*([A-Za-z]+)"#)
+            var month: String? = nil
+            if let match = monthPattern?.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
+               let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: head) {
+                month = String(head[range]).trimmingCharacters(in: .whitespaces)
+            }
+            return Known(category: .taxDocument,
+                         title: join(form.uppercased().replacingOccurrences(of: " ", with: "", options: .caseInsensitive), month),
                          undated: false, amount: nil, date: nil)
         }
+        if leads("gst reg 06") || leads("registration certificate") && isGST(plain) {
+            return Known(category: .taxDocument, title: "GST registration certificate",
+                         undated: false, amount: nil, date: nil)
+        }
+        if isGST(plain), leads("notice") || Classifier.has("show cause notice", in: plain) {
+            let noticePattern = try? NSRegularExpression(pattern: #"(?i)\b(GST\s+[A-Z]{3,5}-\d{1,2})\b"#)
+            var number: String? = nil
+            if let match = noticePattern?.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
+               let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: head) {
+                number = String(head[range]).trimmingCharacters(in: .whitespaces).uppercased()
+            }
+            return Known(category: .taxDocument, title: join("GST notice", number),
+                         undated: false, amount: nil, date: nil)
+        }
+        if leads("permanent account number card") || leads("e pan") || leads("e permanent account number"),
+           let pan = match(#"\b([A-Z]{5}[0-9O]{4}[A-Z])\b"#, in: head),
+           String(pan.dropFirst(5).prefix(4).filter { $0.isNumber }).count > 2 {
+            return Known(category: .idDocument,
+                         title: join("PAN card", person(value(in: head, after: ["name"]))),
+                         undated: true, amount: nil, date: nil)
+        }
+        if Classifier.has("pan services unit", in: plain),
+           Classifier.has("card is lost", in: plain) || Classifier.has("lost card is found", in: plain) {
+            return Known(category: .idDocument, title: "PAN card (back)",
+                         undated: true, amount: nil, date: nil)
+        }
+        let aadhaarNumber = match(#"\b(\d{4}\s\d{4}\s\d{4})\b"#, in: head) != nil
+        if leads("unique identification authority of india")
+            || leads("aadhaar") && aadhaarNumber
+            || Classifier.has("aadhaar", in: plain) && aadhaarNumber
+            || Classifier.has("unique identification", in: flat)
+            || Classifier.has("government of india", in: flat) {
+            return Known(category: .idDocument,
+                         title: "Aadhaar " + (Classifier.has("enrolment no", in: plain) ? "letter" : "card"),
+                         undated: true, amount: nil, date: nil)
+        }
+        if leads("election commission of india"),
+           Classifier.has("epic no", in: plain) || Classifier.has("elector", in: plain) {
+            let slip = Classifier.has("voter information slip", in: plain)
+            return Known(category: .idDocument,
+                         title: join(slip ? "Voter information slip" : "Voter ID card",
+                                     person(value(in: head, after: ["elector s name", "elector's name", "name"]))),
+                         undated: !slip, amount: nil, date: nil)
+        }
+        if leads("driving licence") || leads("driving license"),
+           Classifier.has("rto", in: plain) || Classifier.has("cov", in: plain)
+           || match(#"\b([A-Z]{2}\d{2}\s?\d{11})\b"#, in: head) != nil {
+            return Known(category: .idDocument,
+                         title: join("Driving licence", person(value(in: head, after: ["name"]))),
+                         undated: true, amount: nil, date: nil)
+        }
+        if leads("passport"), leads("republic of india"),
+           match(#"\b([A-Z]\d{7})\b"#, in: head) != nil {
+            let given = value(in: head, after: ["given name s", "given name(s)", "given names"])
+            let surname = value(in: head, after: ["surname"])
+            return Known(category: .idDocument,
+                         title: join("Passport", person([given, surname].compactMap { $0 }.joined(separator: " "))),
+                         undated: true, amount: nil, date: nil)
+        }
 
+        let certificates = [
+            ("bonafide certificate", "Bonafide certificate"),
+            ("leaving certificate", "Leaving certificate"),
+            ("school leaving certificate", "School leaving certificate"),
+            ("transfer certificate", "Transfer certificate"),
+            ("certificate of internship", "Internship certificate"),
+            ("internship certificate", "Internship certificate"),
+            ("experience certificate", "Experience certificate"),
+            ("experience letter", "Experience letter"),
+            ("relieving letter", "Relieving letter"),
+            ("character certificate", "Character certificate"),
+            ("certificate of completion", "Completion certificate"),
+            ("completion certificate", "Completion certificate"),
+            ("certificate of participation", "Participation certificate"),
+        ]
+        for (phrase, title) in certificates where leads(phrase) {
+            let name = match(#"[Cc]ertify that\s+(?:(?:Mr|Ms|Mrs|Miss|Shri|Smt)\.?\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})"#, in: head)
+                ?? person(value(in: head, after: ["name of the pupil", "name of the student", "name"]))
+            let date = labelledDate(in: head, labels: ["date of issue", "issue date", "issued on", "date of leaving", "dated", "date"])
+                ?? TextClues.dates(in: head, now: .now, first: false).max()
+            return Known(category: .document, title: join(title, name),
+                         undated: false, amount: nil, date: date)
+        }
+
+        let opening = Classifier.plain(head.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(2).joined(separator: " "))
+        let paid = isPaid(plain) || Classifier.has("total", in: plain) || Classifier.has("fare", in: plain) || Classifier.has("amount", in: plain)
+        let rides = [
+            ("Ola", ["ola"], "ride receipt"), ("Uber", ["uber"], "trip receipt"),
+            ("Rapido", ["rapido"], "ride receipt"), ("Swiggy", ["swiggy"], "order"),
+            ("Zomato", ["zomato"], "order"), ("Zepto", ["zepto"], "order"),
+            ("BigBasket", ["bigbasket"], "order"), ("Blinkit", ["blinkit"], "order"),
+            ("Dunzo", ["dunzo"], "order"),
+        ]
+        if let ride = rides.first(where: { ride in
+            paid && ride.1.contains { word in
+                if Classifier.joinsWords(word) {
+                    if opening.contains(word) { return true }
+                } else {
+                    var surrounded = " "
+                    surrounded += word
+                    surrounded += " "
+                    if opening.contains(surrounded) { return true }
+                    if let first = word.unicodeScalars.first, case 0x620..<0x64B = first.value,
+                       !word.hasPrefix("ال") {
+                        var arabic = " ال"
+                        arabic += word
+                        arabic += " "
+                        if opening.contains(arabic) { return true }
+                    }
+                }
+                return false
+            }
+        }), !isDue(plain) || isPaid(plain) {
+            var title = ride.0
+            title += " "
+            title += ride.2
+            return Known(category: .receipt, title: title, undated: false, amount: nil, date: nil)
+        }
+
+        if leads("irctc") || leads("electronic reservation slip"),
+           Classifier.has("pnr", in: plain) || Classifier.has("train", in: plain) {
+            return Known(category: .ticket, title: join("IRCTC train ticket", trainName(in: head), trainRoute(in: head)),
+                         undated: false, amount: nil, date: nil)
+        }
+        if Classifier.has("redbus", in: flat) {
+            let journey = match(#"(?im)^\s*([A-Za-z ]+?)\s+to\s+([A-Za-z ]+)\s*$"#, in: head) != nil ? route(in: head) : nil
+            return Known(category: .ticket, title: join("redBus ticket", journey),
+                         undated: false, amount: nil, date: nil)
+        }
+        let airlines = [
+            ("IndiGo", "indigo"), ("Air India", "air india"), ("Vistara", "vistara"),
+            ("Akasa Air", "akasa"), ("SpiceJet", "spicejet"), ("Air India Express", "air india express"),
+        ]
+        if Classifier.has("boarding pass", in: plain),
+           let airline = airlines.first(where: { Classifier.has($0.1, in: flat) }) {
+            let flight = match(#"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"#, in: head) != nil ? airportRoute(in: head) : nil
+            return Known(category: .ticket, title: join(airline.0 + " boarding pass", flight),
+                         undated: false, amount: nil, date: nil)
+        }
+        let utilities = [
+            ("MSEDCL", ["msedcl", "maharashtra state electricity"]), ("Tata Power", ["tata power"]),
+            ("Adani Electricity", ["adani electricity"]), ("BESCOM", ["bescom"]),
+            ("BSES", ["bses"]), ("TNEB", ["tneb", "tangedco"]),
+        ]
+        if let utility = utilities.first(where: { $0.1.contains(where: leads) }),
+           Classifier.has("electricity", in: plain), Classifier.has("units", in: plain) {
+            let month = match(#"(?i)for the month of\s+([A-Z]{3})"#, in: head)?.capitalized
+            return Known(category: .invoice, title: join(utility.0 + " electricity bill", month),
+                         undated: false, amount: nil, date: nil)
+        }
+        let carriers: [(name: String, word: String)] = [
+            ("Airtel", "airtel"), ("Jio", "jio"), ("Vodafone Idea", "vodafone idea"), ("BSNL", "bsnl"),
+        ]
+        if let carrier = carriers.first(where: { leads($0.word) }),
+           Classifier.has("postpaid", in: plain) || Classifier.has("bill", in: plain) {
+            var title = carrier.name
+            title += " "
+            title += Classifier.has("broadband", in: plain) ? "broadband" : "postpaid"
+            title += " bill"
+            return Known(category: .invoice, title: title, undated: false, amount: nil, date: nil)
+        }
         return nil
     }
 

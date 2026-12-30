@@ -6911,3 +6911,50 @@ Gates: TidyCore 0 errors / 2 warnings (the new one is the original's own:
 - `Codes.eInvoice(in:)` 0x1003a8730: `CGPDFDocument(url as CFURL)` → `CGPDFDocumentGetCatalog` → "Names" → "EmbeddedFiles" → `embeddedXML(in:depth: 0)` (0x1003a89a8: `depth <= 5`; the "Names" array's odd entries are the file specs, `embeddedText` each; then "Kids" recursively) → first `eInvoice(xml:)` hit. `embeddedText` 0x1003afa50: "UF" or "F" string → `CGPDFStringCopyTextString` → `.xml` suffix; "EF" → stream "F" or "UF"; `CGPDFStreamCopyData` → `count <= 4_999_999` → `String(data:encoding: .utf8)`. `eInvoice(xml:)` 0x1003afc9c + `first #1` 0x1003a8c68: needs "CrossIndustryInvoice" or "urn:oasis:names:specification:ubl"; `first` = `NSRegularExpression(pattern:, options: .dotMatchesLineSeparators)` in `try?`, `firstMatch`, range 1, trimmed, then `&lt; &gt; &quot; &apos; &amp;` decoded in that order; the ten patterns are the `__cstring` literals at 0x1006d0cc0…0x1006d0f00 (verbatim in the source now); UN/CEFACT branch reads SellerTradeParty/Name, GrandTotalAmount (`Double(_)`), InvoiceCurrencyCode or `currencyID="([A-Z]{3})"`, ExchangedDocument/ID, `DateTimeString` `(\d{8})` reformatted `prefix(4)-dropFirst(4).prefix(2)-suffix(2)`; UBL branch: AccountingSupplierParty `cbc:(RegistrationName|Name)`, PayableAmount, DocumentCurrencyCode or the currencyID, `<cbc:ID>`, `cbc:IssueDate`; result `kind = .eInvoice` with payee/amount/currency/reference/date (the binary stores the fields one by one, no memberwise call).
 - Stubs (Linux gate only): CoreGraphics gains the CGPDF dictionary/array/stream API (`CGPDFDocument`, `CGPDFDictionaryRef`…, the six getters, `CGPDFArrayGetCount`), PDFKit's `PDFPage` gains `attributedString` and `thumbnail(of:for:)`.
 - Still stubs, now with the evidence in their doc comments: `Codes.read(in:)` (0x1003aec5c + 0x1003aee58: barcode request through `Eyes.pictures`, 8-second budget, payload routing to gstInvoice/boardingPass/sepa "BC"/swiss "SP"/pix/upi — those six readers are not decoded) and `PaperPictures.kind(ofPage:)` (0x10053bad0: `VNCoreMLRequest` centre-crop through `Eyes.look(_:through: Eyes.pictures)`, first `VNClassificationObservation`'s identifier → `FileCategory(rawValue:)`, confidence). Both wait on the `Vigil` actor (0x100404618 `silent()`; fields turns/misses/restingUntil/hasAnswered/silences) and `Eyes.look`/`onOwnThread`, which `Eyes.swift` does not have yet.
+
+### Session 42 (5) — `recognized(_:name:)` 0x100498e58 (15 612 bytes) decoded whole
+
+- Three parallel decoders covered the unit (A: preamble, `leads`, ay/fy and
+  the six tax blocks 0x100498e58–0x10049a2d0; B: GSTR, GST, PAN, Aadhaar
+  0x10049a2d0–0x10049af84; C: election commission → `return nil`
+  0x10049af84–0x10049cb64 plus the GST tails and both closures); C's slice
+  was then re-read against the dump line by line before integration. The
+  placeholder frame ("boarding pass / GST invoice / bank statement" — never
+  the original) is gone; the body is the binary's, in its order:
+  head/plain/flat/lines/top → nested `func leads` → ay/fy → Form 16A, Form 16,
+  Form 26AS, ITR, Challan 280, 80G → GSTR form + month → GST registration →
+  GST notice → PAN front/back → Aadhaar → voter card/slip → driving licence →
+  passport → 13 certificate pairs → `opening`/`paid` → 9 rides → IRCTC train
+  → redBus → 6 airlines → 6 electricity utilities → 4 carriers (labelled
+  `name:`/`word:` tuples, the labels are in the closure #13 mangling) → nil.
+  Every literal below 16 bytes was checked against the immediates and every
+  outlined table decoded (`outlined_array.py` 0x100738550 (13 × 32 B pairs),
+  0x100738990 (9 × 40 B, nested `[String]` at 0x1007387e0…), 0x100738c58
+  (6 × 24 B, nested at 0x100738b18…), 0x100738da8 (6 × 32 B), 0x100738d08
+  (4 × 32 B), 0x100738710, 0x100738e88, 0x100738ed8, 0x100738f08, 0x100738f38,
+  0x100738760 (6 date labels)).
+- Corrections to the decoders' text, from the dump: the ride helper
+  `opening` is `Classifier.plain(head.split(…).prefix(2).joined(separator: " "))`
+  (`mov w9, #2` + `csel lo` 0x10049b874, separator 0x20 0x10049b898), not
+  `prefix(5).joined("\n")`; "redBus ticket" is the exact small string
+  0x100617c80 (`b'redBus ticket\x00\x00\xed'`); `head + " " + name` IS a `+`
+  chain (reload/retain of the intermediate 0x100498fbc–0x100498fc8 and its
+  release 0x100498fd8), while the ride (`name`, `+= " "`, `+= title`) and
+  carrier (`name`, `+= " "`, `+= word`, `+= " bill"`) titles have appends with
+  nothing between them — the var/+= shape again; `leads` is a nested `func`
+  (its symbol `…recognized_4name…F5leadsL_ySbSSF` is what a nested `func`
+  mangles to on the 6.2 toolchain — checked by compiling both spellings at
+  -Onone; a named `let` closure has no such symbol), capturing `lines`
+  (`[[String]]`, the words of the first five lines, ASCII-only) through x2.
+- Spelling that cannot be settled (same code either way, noted in the doc
+  comment): `for (phrase, title) in certificates where leads(phrase)` vs
+  `first(where:)` for the four tables; `match(…) != nil ? route(in:) : nil` vs
+  an `if` expression for the redBus/airline guards (the nil branch still
+  returns a Known with a nil part); `(0x620...0x64A).contains(Int(value))` vs
+  the `if case 0x620..<0x64B` used here (the same `sub #0x620; cmp #0x2b`
+  as the predicates); explicit `options: []` (none written); local names.
+- Gate: TidyCore 0 errors / 1 warning. Probe 6 `codegen/kd_recognized.swift`
+  (the whole unit + `Classifier.has/plain/joinsWords` verbatim + an
+  `@_optimize(none)` `TextClues.dates` stub, generated by concatenating the
+  sources so the text cannot drift) dispatched to the codegen workflow for a
+  call-sequence diff of the whole function against 0x100498e58.
