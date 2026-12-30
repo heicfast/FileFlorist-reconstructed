@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import TidyCore
 
 // Tidy/SettingsView.swift — reconstructed from demangled symbols + fieldmd
 // + the cstring cluster 0x6cb400-0x6cb900 + the ja strings table.
@@ -28,44 +29,254 @@ import AppKit
 //   "Check for updates automatically" line; the HStack<Text, Spacer,
 //   Button> is the "Check for Updates…" row.
 
-/// The settings window: a Form of panes, opened at the requested pane.
+/// The settings window: six tabs over the panes, opened at the requested pane.
+/// Evidence: body 0x10026b4a0 — `TabView(selection:)` of six
+/// `Tab(_:systemImage:value:content:)` (TabContentBuilder.buildBlock<A…F>,
+/// closure #3 0x10026b9e4: the titles/icons are mov/movk small strings),
+/// `.frame(width: 700, height: nil, alignment: .center)` (0x10026b6a4) and
+/// `.onChange(of: model.settingsRequest, initial: true)` (closure #4
+/// 0x10026cd28: requestedSettingsPane -> Pane(rawValue:) -> pane, then
+/// requestedSettingsPane = nil).  Selection is `Binding(get: { pane }, set:
+/// { pane = $0 })` (closures #1/#2, @Sendable).  Pane has eleven cases
+/// (fieldmd): general, naming, sorting, folders, rules, search, browser,
+/// notifications, pro, about, privacy — the Parts pickers store 2/3/4, 6/5
+/// and 8/10/9 beside their titles.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var pane: Pane = .general
 
-    /// The nine panes, in the binary's case order.
-    /// Evidence: Pane.init?(rawValue:) with the cstrings at 0x6cb418+.
+    /// The eleven panes, in the binary's case order.
+    /// Evidence: fieldmd cases + Pane.init?(rawValue:) (the cstrings at
+    /// 0x6cb418+).
     enum Pane: String, CaseIterable, Hashable {
         case general
         case naming
         case sorting
         case folders
+        case rules
         case search
         case browser
         case notifications
+        case pro
         case about
         case privacy
     }
 
-    var body: some View {
-        SettingsForm {
-            switch pane {
-            case .general: GeneralPane()
-            case .naming: NamingPane()
-            case .sorting: SortingPane()
-            case .folders: FoldersPane()
-            case .search: SearchPane()
-            case .browser: BrowserPane()
-            case .notifications: NotificationsPane()
-            case .about: AboutPane()
-            case .privacy: PrivacyPane()
+    /// A tab that holds several panes behind a segmented picker.
+    /// Evidence: fieldmd — `Parts { _pane: Binding<Pane>, parts: [(title:
+    /// LocalizedStringKey, pane: Pane)], content: (Pane) -> Content }`; body
+    /// 0x10026cf50: `parts.first { $0.pane == pane } ?? parts[0]` (closure #1
+    /// 0x10026d0f0), `VStack(alignment: .center, spacing: nil)` (closure #2
+    /// 0x10026d1f0: `Picker("Part", selection: Binding(get: { current.pane },
+    /// set: { pane = $0 })) { ForEach(parts, id: \.pane) { Text($0.title).tag(
+    /// $0.pane) } }.pickerStyle(.segmented).labelsHidden()` over
+    /// `content(current.pane).padding(.top, 14)` — EdgeInsets(_all: 14) at
+    /// 0x10026d728, Edge.Set.top).
+    struct Parts<Content: View>: View {
+        @Binding var pane: Pane
+        let parts: [(title: LocalizedStringKey, pane: Pane)]
+        let content: (Pane) -> Content
+
+        init(parts: [(title: LocalizedStringKey, pane: Pane)], pane: Binding<Pane>,
+             @ViewBuilder content: @escaping (Pane) -> Content) {
+            self.parts = parts
+            self._pane = pane
+            self.content = content
+        }
+
+        var body: some View {
+            let current = parts.first { $0.pane == pane } ?? parts[0]
+            VStack(alignment: .center, spacing: nil) {
+                Picker("Part", selection: Binding(get: { current.pane }, set: { pane = $0 })) {
+                    ForEach(parts, id: \.pane) { part in
+                        Text(part.title).tag(part.pane)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                content(current.pane)
+                    .padding(.top, 14)
             }
         }
-        .task(id: model.settingsRequest) {
-            if let requested = model.requestedSettingsPane,
-               let target = Pane(rawValue: requested) {
+    }
+
+    var body: some View {
+        TabView(selection: Binding(get: { pane }, set: { pane = $0 })) {
+            Tab("General", systemImage: "gearshape", value: .general) {
+                GeneralPane()
+            }
+            Tab("Naming", systemImage: "character.cursor.ibeam", value: .naming) {
+                NamingPane()
+            }
+            Tab("Sorting", systemImage: "tray.2", value: .sorting) {
+                Parts(parts: [("How", pane: .sorting), ("Folders", pane: .folders),
+                              ("Your Rules", pane: .rules)], pane: $pane) { pane in
+                    switch pane {
+                    case .sorting: SortingPane()
+                    case .folders: FoldersPane()
+                    default: RulesPane()
+                    }
+                }
+            }
+            Tab("Search", systemImage: "magnifyingglass", value: .search) {
+                Parts(parts: [("All Files Browser", pane: .browser),
+                              ("Finding Files", pane: .search)], pane: $pane) { pane in
+                    switch pane {
+                    case .browser: BrowserPane()
+                    default: SearchPane()
+                    }
+                }
+            }
+            Tab("Notifications", systemImage: "bell.badge", value: .notifications) {
+                NotificationsPane()
+            }
+            Tab("Licence & About", systemImage: "seal", value: .about) {
+                Parts(parts: [("Licence", pane: .pro), ("Privacy", pane: .privacy),
+                              ("About", pane: .about)], pane: $pane) { pane in
+                    switch pane {
+                    case .pro: ProPane()
+                    case .privacy: PrivacyPane()
+                    default: AboutPane()
+                    }
+                }
+            }
+        }
+        .frame(width: 700, height: nil, alignment: .center)
+        .onChange(of: model.settingsRequest, initial: true) {
+            if let name = model.requestedSettingsPane, let target = Pane(rawValue: name) {
                 pane = target
             }
+            model.requestedSettingsPane = nil
+        }
+    }
+}
+
+/// Your rules, in your own words.
+/// Evidence: fieldmd — `_model`, `@State draft: String`, `@State reading: Bool`,
+/// `@State problem: String?`; body 0x100280288 -> closure #1 0x1002804d0
+/// (`TupleView<(SuggestedRules, Section<Text, TupleView<(HStack<…>, Text?)>>,
+/// Section<Text, ForEach<[Rule], UUID, …onMove…>>>)`), the HStack 0x100281070
+/// (`TextField<Text>("New rule", text: $draft, prompt: Text("Put Uber
+/// receipts in Finance/Rides")).textFieldStyle(.plain).onSubmit(of: .text)`,
+/// `if reading { ProgressView().controlSize(.small) } else { Button("Add") },
+/// .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)`), the
+/// footer/help Text 0x100281d24, `Section("Your rules")` with the onMove
+/// 0x100281ecc; add() 0x10028197c -> closure #1 0x100282508 ->
+/// `RuleReader.understand(text)` (0x10055e638), resumes (1)/(2) 0x1002825e4/
+/// 0x100282648: reading = false, nil -> problem = "File Florist couldn't
+/// turn that into a rule…", rule -> `withAnimation(Studio.snap) {
+/// model.settings.rules.append(rule) }` + draft = "".
+struct RulesPane: View {
+    @Environment(AppModel.self) private var model
+    @State private var draft = ""
+    @State private var reading = false
+    @State private var problem: String?
+
+    var body: some View {
+        VStack {
+            SuggestedRules()
+            Section {
+                HStack(alignment: .center, spacing: 10) {
+                    TextField("New rule", text: $draft,
+                              prompt: Text("Put Uber receipts in Finance/Rides"))
+                        .textFieldStyle(.plain)
+                        .onSubmit(of: .text) { add() }
+                    if reading {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Button("Add") { add() }
+                            .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+                if let problem {
+                    Text(problem)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Tell File Florist what to do, in your own words")
+            } footer: {
+                Text("“Never touch installers on my Desktop”, “Don't rename screenshots”, “Invoices from Figma go into Work/Bills”. The first rule that fits a file wins over File Florist's own idea.")
+            }
+            Section("Your rules") {
+                ForEach(model.settings.rules) { rule in
+                    RuleRow(rule: rule)
+                }
+                .onMove(perform: model.settings.rules.count > 1 ? moveRules : nil)
+            }
+        }
+    }
+
+    private func add() {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !reading else { return }
+        reading = true
+        problem = nil
+        Task {
+            let rule = await RuleReader.understand(text)
+            reading = false
+            if let rule {
+                withAnimation(Studio.snap) {
+                    model.settings.rules.append(rule)
+                }
+                draft = ""
+            } else {
+                problem = "File Florist couldn't turn that into a rule. Try saying which files and what to do: “Put tax documents in Finance/Tax”."
+            }
+        }
+    }
+
+    private func moveRules(from source: IndexSet, to destination: Int) {
+        model.settings.rules.move(fromOffsets: source, toOffset: destination)
+    }
+}
+
+/// One rule of yours, with its details and a way to delete it.
+/// Evidence: fieldmd — `rule`, `_model`, `@State editing: Bool`, `@State
+/// words/extensions/places/folder: String`; body 0x100282c54 -> closure #1
+/// 0x100282e20 (`HStack<(VStack<(Text, Text)>, Spacer, Button.help)>`),
+/// the detail pair 0x100283ed0 ("You said so once" / "You moved one there
+/// yourself" 0x1002969b0/0x100296e30), the editing Grid closure #2
+/// x100286860 (GridRow<(Text, fixedSize)>, kinds ForEach<Toggle<Text>> — OPEN).
+struct RuleRow: View {
+    @Environment(AppModel.self) private var model
+    let rule: Rule
+    @State private var editing = false
+    @State private var words = ""
+    @State private var extensions = ""
+    @State private var places = ""
+    @State private var folder = ""
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { rule.isOn },
+                            set: { on in change { $0.isOn = on } })) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(rule.text)
+                        .font(.custom("HiraMinProN-W3", fixedSize: 14.5))
+                    Text("\(rule.when) \(rule.then).")
+                        .foregroundStyle(Studio.muted)
+                }
+                Spacer()
+                Button {
+                    withAnimation(Studio.snap) {
+                        model.settings.rules.removeAll { $0.id == rule.id }
+                    }
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                }
+                .buttonStyle(.borderless)
+                .labelsHidden()
+                .help("Delete this rule")
+            }
+        }
+        .toggleStyle(.checkbox)
+    }
+
+    private func change(_ edit: (inout Rule) -> Void) {
+        if let index = model.settings.rules.firstIndex(where: { $0.id == rule.id }) {
+            edit(&model.settings.rules[index])
         }
     }
 }

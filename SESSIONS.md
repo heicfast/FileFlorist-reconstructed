@@ -6474,3 +6474,84 @@ nil (0x10049d9c8). Probe candidates A-D (kd_ldate.swift) differ in
 Gate after the merge: TidyCore 0 errors / 1 warning. Next: `recognized(_:name:)`
 0x100498e58 (15,628 bytes; session 39's string list in reference order), the
 station scan 0x1004a091c-0x1004a0b68, `route(in:)`'s word-keep nesting.
+
+### Session 40 (4) — SettingsView is a TabView of six tabs: root + Parts + RulesPane decoded; Pane has eleven cases
+
+`cstr_gap.py` put SettingsView first (114/139 strings absent). Decoded from the
+unit's symbols (2345 in Tidy/SettingsView.o; `ff_unit.py Tidy/SettingsView
+--all` lists them in address order):
+- **SettingsView.body 0x10026b4a0**: `TabView(selection: Binding(get: { pane },
+  set: { pane = $0 })) { … }` — six `Tab(_:systemImage:value:content:)`
+  (closure #3 0x10026b9e4, `TabContentBuilder.buildBlock<A…F>`; the titles
+  and icons are mov/movk small strings): General/gearshape/.general ->
+  GeneralPane; Naming/character.cursor.ibeam/.naming -> NamingPane;
+  Sorting/tray.2/.sorting -> Parts; Search/magnifyingglass/.search -> Parts;
+  Notifications/bell.badge/.notifications -> NotificationsPane;
+  "Licence & About"/seal/.about -> Parts. Then `.frame(width: 700, height:
+  nil, alignment: .center)` (0x4085E00000000000 at 0x10026b6a4) and
+  `.onChange(of: model.settingsRequest, initial: true)` (w1 = 1; closure #4
+  0x10026cd28: `if let name = model.requestedSettingsPane, let target =
+  Pane(rawValue: name) { pane = target }; model.requestedSettingsPane = nil` —
+  the nil store is split into the direct stp xzr for an already-nil optional
+  and an ObservationRegistrar.withMutation path). The old body was a
+  SettingsForm + nine-case switch with `.task(id:)` — an invention.
+- **Parts** (nested: `Tidy.SettingsView.Parts`, fieldmd `_pane: Binding<Pane>`,
+  `parts: [(title: LocalizedStringKey, pane: Pane)]`, `content: (Pane) ->
+  Content`): body 0x10026cf50 `parts.first { $0.pane == pane } ?? parts[0]`
+  (closure #1 0x10026d0f0 compares the tuple's pane byte at +0x20 with the
+  binding), `VStack(alignment: .center, spacing: nil) { Picker("Part",
+  selection: Binding(get: { current.pane }, set: { pane = $0 })) { ForEach
+  (parts, id: \.pane) { Text($0.title).tag($0.pane) } }.pickerStyle(
+  .segmented).labelsHidden(); content(current.pane).padding(.top, 14) }`
+  (0x10026d1f0; "Part" = w0 0x7472_6150; EdgeInsets(_all: 14) + Edge.top).
+  The three instantiations carry the choices verbatim: Sorting tab
+  0x10026c308 `[("How", .sorting=2), ("Folders", .folders=3), ("Your Rules",
+  .rules=4)]` -> `_ConditionalContent<_ConditionalContent<FoldersPane,
+  RulesPane>, SortingPane>`; Search tab 0x10026c7e8 `[("All Files Browser",
+  .browser=6), ("Finding Files", .search=5)]`; Licence tab 0x10026cabc
+  `[("Licence", .pro=8), ("Privacy", .privacy=10), ("About", .about=9)]` ->
+  `_ConditionalContent<_ConditionalContent<AboutPane, PrivacyPane>, ProPane>`.
+- **Pane**: fieldmd lists ELEVEN cases — general, naming, sorting, folders,
+  rules, search, browser, notifications, pro, about, privacy (the sources had
+  nine: no `rules`, no `pro`). The enum is payload-less (case index stored as
+  the tag byte; raw values are the case names, 0x6cb418+).
+- **RulesPane** (fieldmd `_model`, `@State draft: String`, `@State reading:
+  Bool`, `@State problem: String?`): body 0x100280288 -> `VStack {
+  SuggestedRules(); Section { HStack(alignment: .center, spacing: 10) {
+  TextField("New rule", text: $draft, prompt: Text("Put Uber receipts in
+  Finance/Rides")).textFieldStyle(.plain).onSubmit(of: .text) { add() };
+  if reading { ProgressView().controlSize(.small) } else { Button("Add") {
+  add() }.disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty) } };
+  if let problem { Text(problem).font(.callout).foregroundStyle(.secondary) }
+  } header: { Text("Tell File Florist what to do, in your own words") }
+  footer: { Text("“Never touch installers on my Desktop”, …") }; Section("Your
+  rules") { ForEach(model.settings.rules) { RuleRow(rule: $0) }.onMove(…) } }`
+  (closures 0x1002804d0/0x100280d2c/0x100281070/0x100281d24/0x100281ecc).
+  add() 0x10028197c: trim(.whitespacesAndNewlines), `guard !text.isEmpty,
+  !reading`, reading = true, problem = nil, `Task { let rule = await
+  RuleReader.understand(text); reading = false; if let rule { withAnimation(
+  Studio.snap) { model.settings.rules.append(rule) }; draft = "" } else {
+  problem = "File Florist couldn't turn that into a rule. Try saying which
+  files and what to do: “Put tax documents in Finance/Tax”." } }` (resumes
+  0x1002825e4/0x100282648 + closure 0x100282840 calls settingsChanged(from:)
+  through the settings didSet). `RuleReader` really lives in ContentReader.o
+  (read(String) -> Rule?, rule(_:about:action:folder:), understand(String)
+  async -> Rule? 0x10055e638): the invented `[Rule]?` read in
+  ContentReader.swift corrected to the binary's API (bodies OPEN).
+  **RuleRow** (fieldmd `rule`, `_model`, `@State editing`, `@State words/
+  extensions/places/folder: String`): the Toggle(isOn:) { HStack { VStack {
+  Text(rule.text).font(.custom("HiraMinProN-W3", fixedSize: 14.5)); Text("\(rule.
+  when) \(rule.then).").foregroundStyle(muted) }; Spacer(); Button(Image)…
+  .labelsHidden().help("Delete this rule") } } (closures 0x100282e20/0x100283ed0:
+  the interpolation is literal "" + when + " " + then + "."); the editing
+  Grid (0x100286860: GridRow<(Text, fixedSize())>s, ForEach<FileCategory,
+  Toggle<Text>> 0x100287268 — '”. Nothing is deleted.' is its kinds row) is
+  OPEN and not reproduced.
+Harness: the SwiftUI stub gained the macOS 15 `Tab`/`TabContentBuilder`/
+`TabView(selection:content:)` skeleton, `ForEach.onMove` and
+`MutableCollection(move(fromOffsets:toOffset:))`; the stub's builder cannot
+bind `value: .general`'s implicit member (the real one can), so typecheck.sh
+spells `value: SettingsView.Pane.x` in its copy. Stale-module class: the dep
+block skipped a rebuild after the ContentReader edit (its `find -newer`
+never fired) — `rm -rf /tmp/tc/TidyCore /tmp/stubbuild/TidyCore.swiftmodule`
+before the gate. Tidy 0 errors / 0 DI; TidyCore 0 errors.

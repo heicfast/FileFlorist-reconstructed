@@ -59,6 +59,10 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1: Generable\2', text)
     text = re.sub(r'[ \t]*@Guide\((?:[^()"]|"(?:[^"\\]|\\.)*"|\([^()]*\))*\)[ \t]*\n', '', text)
+    # SettingsView tabs: `Tab(..., value: .general)` infers through the real
+    # TabContentBuilder; the stub's builder cannot bind the implicit member, so
+    # spell the base (harness only)
+    text = re.sub(r'(Tab\("[^"\n]*", (?:systemImage: "[^"\n]*", )?value: )\.(\w+)\)', r'\1SettingsView.Pane.\2)', text)
     text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
@@ -305,6 +309,10 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1: Generable\2', text)
     text = re.sub(r'[ \t]*@Guide\((?:[^()"]|"(?:[^"\\]|\\.)*"|\([^()]*\))*\)[ \t]*\n', '', text)
+    # SettingsView tabs: `Tab(..., value: .general)` infers through the real
+    # TabContentBuilder; the stub's builder cannot bind the implicit member, so
+    # spell the base (harness only)
+    text = re.sub(r'(Tab\("[^"\n]*", (?:systemImage: "[^"\n]*", )?value: )\.(\w+)\)', r'\1SettingsView.Pane.\2)', text)
     text = re.sub(r'([  ]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')

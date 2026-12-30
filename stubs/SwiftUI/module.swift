@@ -178,9 +178,38 @@ public struct NavigationStack<Content: View>: View {
     public init(path: Binding<[Any]>, @ViewBuilder root: () -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
-public struct TabView<Content: View>: View {
-    public init(@ViewBuilder content: () -> Content) {}
+/// macOS 15+ TabView API: `TabView(selection:) { Tab(…) { … } … }` — the
+/// TabContentBuilder chain ties each Tab's SelectionValue to the TabView's
+/// (the real API's shape; only the type-checking skeleton is stubbed).
+public protocol TabContent {
+    associatedtype TabValue: Hashable
+}
+public struct Tab<SelectionValue: Hashable, Content: View>: View, TabContent {
+    public typealias TabValue = SelectionValue
+    public init(_ title: LocalizedStringKey, systemImage: String, value: SelectionValue, @ViewBuilder content: () -> Content) {}
+    public init(_ title: LocalizedStringKey, image: String, value: SelectionValue, @ViewBuilder content: () -> Content) {}
+    public init(_ title: LocalizedStringKey, value: SelectionValue, @ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
+}
+@resultBuilder
+public struct TabContentBuilder<SelectionValue: Hashable> {
+    public static func buildBlock<C: TabContent>(_ c: C) -> C where C.TabValue == SelectionValue { c }
+    public static func buildBlock<A: TabContent, B: TabContent>(_ a: A, _ b: B) -> TupleView<(A, B)> where A.TabValue == SelectionValue, B.TabValue == SelectionValue { TupleView((a, b)) }
+    public static func buildBlock<A: TabContent, B: TabContent, C: TabContent>(_ a: A, _ b: B, _ c: C) -> TupleView<(A, B, C)> where A.TabValue == SelectionValue, B.TabValue == SelectionValue, C.TabValue == SelectionValue { TupleView((a, b, c)) }
+    public static func buildBlock<A: TabContent, B: TabContent, C: TabContent, D: TabContent>(_ a: A, _ b: B, _ c: C, _ d: D) -> TupleView<(A, B, C, D)> where A.TabValue == SelectionValue, B.TabValue == SelectionValue, C.TabValue == SelectionValue, D.TabValue == SelectionValue { TupleView((a, b, c, d)) }
+    public static func buildBlock<A: TabContent, B: TabContent, C: TabContent, D: TabContent, E: TabContent>(_ a: A, _ b: B, _ c: C, _ d: D, _ e: E) -> TupleView<(A, B, C, D, E)> where A.TabValue == SelectionValue, B.TabValue == SelectionValue, C.TabValue == SelectionValue, D.TabValue == SelectionValue, E.TabValue == SelectionValue { TupleView((a, b, c, d, e)) }
+    public static func buildBlock<A: TabContent, B: TabContent, C: TabContent, D: TabContent, E: TabContent, F: TabContent>(_ a: A, _ b: B, _ c: C, _ d: D, _ e: E, _ f: F) -> TupleView<(A, B, C, D, E, F)> where A.TabValue == SelectionValue, B.TabValue == SelectionValue, C.TabValue == SelectionValue, D.TabValue == SelectionValue, E.TabValue == SelectionValue, F.TabValue == SelectionValue { TupleView((a, b, c, d, e, f)) }
+}
+public struct TabView<SelectionValue: Hashable, Content: View>: View {
+    public init(selection: Binding<SelectionValue>?, @TabContentBuilder<SelectionValue> content: () -> Content) { fatalError("stub") }
+    public init(@ViewBuilder content: () -> Content) where SelectionValue == Never { fatalError("unused") }
+    public var body: EmptyView { EmptyView() }
+}
+public extension ForEach {
+    func onMove(perform action: ((IndexSet, Int) -> ())?) -> some View { self }
+}
+public extension MutableCollection {
+    func move(fromOffsets source: IndexSet, toOffset destination: Int) {}
 }
 public struct Divider: View {
     public init() {}
