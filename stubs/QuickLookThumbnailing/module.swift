@@ -16,7 +16,7 @@ public class QLThumbnailGenerator {
         public static let thumbnail = QLThumbnailGenerator.RequestRepresentationType(rawValue: 1 << 2)
     }
     public class QLThumbnail {
-        public var cgImage: CGImage? { fatalError() }
+        public var cgImage: CGImage { fatalError() }
     }
     public func generateBestRepresentation(for request: QLThumbnailGenerator.Request,
                                            completion: @escaping (QLThumbnail?, Error?) -> Void) {}

@@ -280,7 +280,7 @@ final class Island {
                                                    scale: 2, representationTypes: .thumbnail)
         return await withCheckedContinuation { (continuation: CheckedContinuation<NSImage?, Never>) in
             QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { representation, _ in
-                continuation.resume(returning: representation?.cgImage.flatMap { NSImage(cgImage: $0, size: NSSize(width: 44, height: 44)) })
+                continuation.resume(returning: representation.map { NSImage(cgImage: $0.cgImage, size: NSSize(width: 44, height: 44)) })
             }
         }
     }
@@ -630,7 +630,7 @@ private struct IslandContent: View {
     /// What the name line says: the new name, or where the file went.
     private var shown: String {
         if AppModel.shared.islandShowsNames {
-            return item.newName.deletingPathExtension
+            return (item.newName as NSString).deletingPathExtension
         }
         if let folder = item.folder {
             return String(localized: "In \(folder)")
@@ -669,7 +669,7 @@ private struct IslandContent: View {
                     .foregroundStyle(Color.white)
                     .truncationMode(.middle)
                 if !item.oldName.isEmpty {
-                    Text(item.oldName.deletingPathExtension)
+                    Text((item.oldName as NSString).deletingPathExtension)
                         .font(.system(size: 11.5))
                         .foregroundStyle(Color.white.opacity(0.45))
                         .strikethrough(crossedOut, color: Color.white.opacity(0.55))
