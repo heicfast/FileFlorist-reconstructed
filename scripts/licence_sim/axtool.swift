@@ -145,6 +145,39 @@ func postKey(_ pid: Int32, _ code: CGKeyCode) {
     }
 }
 
+/// A key with modifiers held (cmd 55, shift 56, opt 58, ctrl 59), posted to the pid.
+func postKey(_ pid: Int32, _ code: CGKeyCode, modifiers: [String]) {
+    let src = CGEventSource(stateID: .combinedSessionState)
+    let keys: [String: (CGKeyCode, CGEventFlags)] = ["cmd": (55, .maskCommand), "shift": (56, .maskShift),
+                                                     "opt": (58, .maskAlternate), "ctrl": (59, .maskControl)]
+    var flags: CGEventFlags = []
+    for name in modifiers { if let k = keys[name] { flags.insert(k.1) } }
+    func post(_ k: CGKeyCode, _ down: Bool, _ f: CGEventFlags) {
+        guard let e = CGEvent(keyboardEventSource: src, virtualKey: k, keyDown: down) else { return }
+        e.flags = f
+        e.postToPid(pid)
+        usleep(20_000)
+    }
+    for name in modifiers { if let k = keys[name] { post(k.0, true, flags) } }
+    post(code, true, flags)
+    post(code, false, flags)
+    for name in modifiers.reversed() { if let k = keys[name] { post(k.0, false, []) } }
+}
+
+/// Text typed one scalar at a time (each key event carries its UTF-16 units).
+func typeText(_ pid: Int32, _ text: String) {
+    let src = CGEventSource(stateID: .combinedSessionState)
+    for scalar in text.unicodeScalars {
+        var units = Array(String(scalar).utf16)
+        for down in [true, false] {
+            guard let e = CGEvent(keyboardEventSource: src, virtualKey: 0, keyDown: down) else { continue }
+            e.keyboardSetUnicodeString(stringLength: units.count, unicodeString: &units)
+            e.postToPid(pid)
+            usleep(15_000)
+        }
+    }
+}
+
 func click(at point: CGPoint, pid: Int32) {
     let src = CGEventSource(stateID: .combinedSessionState)
     for kind in [CGEventType.leftMouseDown, .leftMouseUp] {
@@ -192,6 +225,16 @@ case "press":
     frontmost(pid)
     usleep(150_000)
     postKey(pid, code)
+case "pressmod":
+    guard args.count >= 5, let pid = Int32(args[2]), let code = UInt16(args[3]) else { fail("pressmod <pid> <keycode> cmd|shift|opt|ctrl...", 1) }
+    frontmost(pid)
+    usleep(150_000)
+    postKey(pid, code, modifiers: Array(args[4...]))
+case "type":
+    guard args.count >= 4, let pid = Int32(args[2]) else { fail("type <pid> <text>", 1) }
+    frontmost(pid)
+    usleep(150_000)
+    typeText(pid, args[3])
 case "clickat":
     guard args.count >= 5, let pid = Int32(args[2]), let x = Double(args[3]), let y = Double(args[4]) else { fail("clickat <pid> <x> <y>", 1) }
     click(at: CGPoint(x: x, y: y), pid: pid)

@@ -673,9 +673,29 @@ fi
 choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
   local start=$(date +%s) tries=0
   while [ $(( $(date +%s) - start )) -lt 60 ]; do
-    if wait_for has 'File Florist Demo' 8; then
-      # Select the row through AX (the browser's selection is AXSelected on the
-      # row), then wait for the panel's button to light up before pressing it.
+    resolve_pid || true
+    # First: Go to Folder (Cmd+Shift+G) with the path typed into its sheet and
+    # Return — the panel then stands INSIDE the demo folder, and "Sort This
+    # Folder" (its confirm button) hands that folder back. Run 52855225543
+    # showed the AX row selection is not enough: both apps closed the panel
+    # with nothing chosen and no sidebar row appeared.
+    if [ "$AXOK" = 1 ] && resolve_pid; then
+      activate_app
+      "$AX" pressmod "$PID" 5 cmd shift >/dev/null 2>&1; sleep 1.2
+      "$AX" type "$PID" "$demo_folder" >/dev/null 2>&1; sleep 0.8
+      "$AX" press "$PID" 36 >/dev/null 2>&1; sleep 1.5
+      if texts | grep -qE 'Backup old\.zip|budget\.xlsx|clip_0001\.avi|config\.json'; then
+        log "the panel went to the demo folder after $(elapsed)"
+        click_label "Sort This Folder"; sleep 1.5
+        open_panel_up || { log "demo folder chosen through Go to Folder after $(elapsed)"; return 0; }
+        log "the panel is still up after Sort This Folder"
+      else
+        log "Go to Folder did not reach the demo folder"
+        key 53; sleep 0.6
+      fi
+    fi
+    # Second: the row itself, selected through AX, then the confirm button.
+    if wait_for has 'File Florist Demo' 6; then
       if [ "$AXOK" = 1 ] && resolve_pid; then
         log "select: $("$AX" select "$PID" "File Florist Demo" 2>&1 | head -1)"
         n=0; until [ "$("$AX" enabled "$PID" "Sort This Folder" 2>/dev/null)" = "1" ] || [ $n -ge 16 ]; do sleep 0.25; n=$((n+1)); done
@@ -689,19 +709,6 @@ choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
       log "the panel is still up after choosing the folder"
     else
       log "the demo folder is not listed in the panel"
-    fi
-    # Fallback: the Go to Folder sheet, through System Events (its Return is
-    # a session key event, not one posted to the pid).
-    osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' 2>/dev/null || true
-    sleep 1.5
-    osascript -e 'tell application "System Events" to keystroke "a" using {command down}' 2>/dev/null || true
-    osascript -e "tell application \"System Events\" to keystroke \"$demo_folder\"" 2>/dev/null || true
-    sleep 0.8
-    osascript -e 'tell application "System Events" to key code 36' 2>/dev/null || true
-    sleep 1.5
-    if wait_for has 'Sort This Folder' 1 && texts | grep -q 'File Florist Demo'; then
-      click_label "Sort This Folder"; sleep 1.2
-      open_panel_up || { log "demo folder chosen through Go to Folder after $(elapsed)"; return 0; }
     fi
     tries=$((tries + 1)); [ $tries -ge 3 ] && break
     key 53                                    # Escape closes a sheet left open
