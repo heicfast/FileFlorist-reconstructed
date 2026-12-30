@@ -307,6 +307,25 @@ public struct FileContent: Codable, Sendable {
     public var artist: String?
     public var camera: String?
     public var software: String?
+
+    /// The theme the vision labels point at.
+    /// Evidence: TidyCore.FileContent.theme.getter 0x1004f9230 — imageLabels'
+    /// buffer (x0 = +0x20), text (+0, +8), faceCount (+0x68), largestFace
+    /// (+0x70) tail-called into Theme.of(labels:text:faces:largestFace:).
+    public var theme: Theme? {
+        Theme.of(labels: imageLabels, text: text, faces: faceCount, largestFace: largestFace)
+    }
+
+    /// Nothing was read or recognised.
+    /// Evidence: TidyCore.FileContent.isEmpty.getter 0x1004f9244 — text.count,
+    /// documentTitle's nil word (+0x18), imageLabels' count, then the fields
+    /// at metadata offsets 0x6c/0x7c/0x88/0x84 = spoken, goodFrames, subtitles,
+    /// chapters, each `count == 0`, any non-empty one returning false.
+    public var isEmpty: Bool {
+        text.isEmpty && documentTitle == nil && imageLabels.isEmpty && spoken.isEmpty
+            && goodFrames.isEmpty && subtitles.isEmpty && chapters.isEmpty
+    }
+
     public init() { }
 }
 
@@ -351,6 +370,47 @@ public struct Proposal: Sendable, Identifiable, Equatable {  // derived == (Tidy
         } ?? false
     }
 
+    /// Whether the file would get another name.
+    /// Evidence: TidyCore.Proposal.renames.getter 0x1004fcbe4 — newName (field
+    /// offset vector +0x14) against original.lastPathComponent (0x1004fcc04)
+    /// by _stringCompareWithSmolCheck expecting equal, inverted (eor #1).
+    public var renames: Bool {
+        newName != original.lastPathComponent
+    }
+
+    /// The tag the destination folder carries: a theme's or video kind's folder
+    /// name, or the folder inside it when the file lands one level deeper.
+    /// Evidence: TidyCore.Proposal.tagName.getter 0x1004fcc90 — nil when
+    /// destinationFolder is nil (getEnumTagSinglePayload, 0x1004fcd28) or its
+    /// lastPathComponent is duplicatesFolder ("Duplicates", 0x7544 6c70 6369
+    /// 7461); eventsFolder ("Events") as the parent's name returns "Events"
+    /// (0x1004fcd98-0x1004fcdfc); otherwise `Set(Theme.allCases.map(\.folderName)
+    /// + VideoKind.allCases.compactMap(\.folderName))` (the 11 folder names at
+    /// 0x1004fce28-0x1004fd0f4, then append(contentsOf:) of the 9 video names
+    /// 0x1004fd160-0x1004fd334, Set.init 0x1004fd350) contains the last
+    /// component → the parent's name (0x1004fd394), else the component itself
+    /// (0x1004fd3c8).
+    public var tagName: String? {
+        guard let folder = destinationFolder else { return nil }
+        if folder.lastPathComponent == Proposal.duplicatesFolder { return nil }
+        if folder.deletingLastPathComponent().lastPathComponent == Proposal.eventsFolder {
+            return Proposal.eventsFolder
+        }
+        let names = Set(Theme.allCases.map(\.folderName) + VideoKind.allCases.compactMap(\.folderName))
+        return names.contains(folder.lastPathComponent)
+            ? folder.deletingLastPathComponent().lastPathComponent
+            : folder.lastPathComponent
+    }
+
+    /// Where the file would end up.
+    /// Evidence: TidyCore.Proposal.target.getter 0x1004fd6f4 — a nil
+    /// destinationFolder takes original.deletingLastPathComponent()
+    /// (0x1004fd778), otherwise the folder itself; then appendingPathComponent(
+    /// newName) (0x1004fd7a8, field offset vector +0x14).
+    public var target: URL {
+        (destinationFolder ?? original.deletingLastPathComponent()).appendingPathComponent(newName)
+    }
+
     /// Whether anything about the file would change: its name or its folder.
     /// Evidence: TidyCore.Proposal.changesSomething.getter 0x1004fd534 —
     /// newName against original.lastPathComponent (0x1004fd5d8, with the
@@ -391,6 +451,16 @@ public struct Proposal: Sendable, Identifiable, Equatable {  // derived == (Tidy
 
 // TidySettings: fields from field metadata
 public struct TidySettings: Codable, Equatable, Sendable {
+    /// Every default folder, once each, in category order.
+    /// Evidence: TidySettings.folders.unsafeMutableAddressor 0x1004fea38 →
+    /// swift_once 0x1004fe718 — FileCategory.allCases.compactMap(\.folderName)
+    /// (a 22-way jump table at 0x10061f152; the .other tag branches straight
+    /// to the increment, 0x1004fe8a4), then a first-occurrence dedupe whose
+    /// inner loop compares against every kept name (0x1004fe95c-0x1004fe988).
+    public static let folders: [String] = FileCategory.allCases.compactMap(\.folderName).reduce(into: [String]()) {
+        if !$0.contains($1) { $0.append($1) }
+    }
+
     public var renameFiles: Bool
     public var tagsFiles: Bool
     public var notesForSpotlight: Bool
@@ -402,7 +472,7 @@ public struct TidySettings: Codable, Equatable, Sendable {
     public var namesFromCalendar: Bool
     public var dateStyle: DateStyle
     public var datePosition: DatePosition
-    public var separator: Separator
+    public var separator: Separator = .space
     public var includeAmount: Bool
     public var sortIntoFolders: Bool
     public var onlyUnclearNames: Bool
@@ -496,6 +566,19 @@ public struct TidySettings: Codable, Equatable, Sendable {
 
     public enum Separator: String, Codable, CaseIterable, Sendable {
         case space, dash, underscore
+
+        /// The character itself.
+        /// Evidence: TidySettings.Separator.character.getter 0x1004fe220 —
+        /// the tag picks one word from the table 0x100620640 = [0x20, 0x2d,
+        /// 0x5f] and the second word is always 0xE100000000000000 (one ASCII
+        /// character).
+        public var character: String {
+            switch self {
+            case .space: return " "
+            case .dash: return "-"
+            case .underscore: return "_"
+            }
+        }
     }
 
     /// The folder name you gave this kind, if you gave one.

@@ -24,7 +24,9 @@ public enum Theme: String, Codable, Hashable, Sendable, CaseIterable {
     /// Evidence: TidyCore.Theme.folderName.getter 0x1005aca84 — a switch whose
     /// arms build these literals: "Selfies & people" (large, 0x1006d2740),
     /// "Food & drinks" (default arm, 13), "Travel & places" (15),
-    /// "Nature" (6), "Pets & animals" (14), "Outfit style" (12),
+    /// "Nature" (6), "Pets & animals" (14), "Outfits & style" (15, mov/movk
+    /// 0x1005acb74-0x1005acb8c: 0x754f 0x7478 0x2620 0x6e20 | 0x2026 0x7473
+    /// 0x6c79 0xef65 — the earlier "Outfit style" (12) was a misread),
     /// "Spaces & interiors" (large, 0x1006d2720), "Sport & wellness" (large,
     /// 0x1006d2700), "Music & hobbies" (15), "Work & desk" (11),
     /// "Text & notes" (12).
@@ -35,7 +37,7 @@ public enum Theme: String, Codable, Hashable, Sendable, CaseIterable {
         case .travel: return "Travel & places"
         case .nature: return "Nature"
         case .animals: return "Pets & animals"
-        case .style: return "Outfit style"
+        case .style: return "Outfits & style"
         case .spaces: return "Spaces & interiors"
         case .sport: return "Sport & wellness"
         case .music: return "Music & hobbies"
@@ -66,6 +68,124 @@ public enum Theme: String, Codable, Hashable, Sendable, CaseIterable {
         case .text: return "Notes and handwriting"
         }
     }
+
+    // MARK: - From a picture's labels
+
+    /// The theme of a picture or a page from what the vision labels say, with
+    /// the faces as a nudge.
+    /// Evidence: static TidyCore.Theme.of(labels:text:faces:largestFace:)
+    /// 0x1005ad148 -> specialization 0x1005b1f44 (3448 bytes).
+    /// - `labels.map { $0.lowercased() }` (0x1005b1fa0-0x1005b2014);
+    /// - `largestFace > 0.06` returns .people at once (fcmp d8, 0x3FAEB851EB851EB8);
+    /// - faces >= 1 and a lowered label: the 9 people words (static array
+    ///   0x100749a98) are matched one by one and the first hit returns .people;
+    /// - `text.count >= 161` (cmp #0xa1) returns .text;
+    /// - `var scores: [Theme: Double] = [:]` (dictionaryLiteral, empty storage);
+    ///   every label (index i) is weighted `Double(max(5 - i, 1))` (subs/csinz
+    ///   0x1005b23bc-c8) against the 10 keyword tables (static 0x1007499d8,
+    ///   entries of theme tag + [String] buffer): `scores[theme, default: 0] += weight`;
+    /// - `faces >= 1` adds 3 to .people (fmov d1, #3.0 at 0x1005b2aa4);
+    /// - the best entry wins, ties broken by the ranking below (people last,
+    ///   `sub w13, w10, #1` + clamp 10), and is returned only when its score
+    ///   is >= 2 (`fcmp d8, #2.0`); otherwise nil (w0 = 11).
+    public static func of(labels: [String], text: String, faces: Int, largestFace: Double) -> Theme? {
+        let lowered = labels.map { $0.lowercased() }
+        if largestFace > 0.06 { return .people }
+        if faces >= 1, !lowered.isEmpty {
+            for label in lowered {
+                for word in peopleCues where hit(label, word) {
+                    return .people
+                }
+            }
+        }
+        if text.count >= 161 { return .text }
+        var scores: [Theme: Double] = [:]
+        for (index, label) in lowered.enumerated() {
+            let weight = Double(max(5 - index, 1))
+            for (theme, words) in cues {
+                for word in words where hit(label, word) {
+                    scores[theme, default: 0] += weight
+                }
+            }
+        }
+        if faces >= 1 {
+            scores[.people, default: 0] += 3
+        }
+        guard let best = scores.max(by: { $0.value < $1.value || ($0.value == $1.value && rank($0.key) > rank($1.key)) }),
+              best.value >= 2 else { return nil }
+        return best.key
+    }
+
+    /// A keyword with a space in it is looked for as a substring
+    /// (`StringProtocol.contains`, 0x1005b24b0); a single word has to be a
+    /// whole word of the label — `label.split(separator: " ", maxSplits: .max,
+    /// omittingEmptySubsequences: true)` (0x1005b2154) then `part == word`
+    /// (Sequence.== 0x100518d94), or `part.hasSuffix("s")` (reversed().starts(
+    /// with:) 0x1004b6560) and `part.dropLast() == word` (0x1005b25f4).
+    private static func hit(_ label: String, _ word: String) -> Bool {
+        if word.contains(" ") {
+            return label.contains(word)
+        }
+        for part in label.split(separator: " ") {
+            if part == word {
+                return true
+            }
+            if part.hasSuffix("s"), part.dropLast() == word {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Where a theme stands when two scores are equal (the earlier wins).
+    /// Evidence: `(tag - 1) & 0xff` clamped to 10 against the other's
+    /// `(tag - 1) & 0xff` (0x1005b2b50-0x1005b2b6c): people is 10, the rest
+    /// are their declaration order minus one.
+    private static func rank(_ theme: Theme) -> Int {
+        switch theme {
+        case .food: return 0
+        case .travel: return 1
+        case .nature: return 2
+        case .animals: return 3
+        case .style: return 4
+        case .spaces: return 5
+        case .sport: return 6
+        case .music: return 7
+        case .work: return 8
+        case .text: return 9
+        case .people: return 10
+        }
+    }
+
+    /// The 9 words that make a picture a people picture (static array 0x100749a98;
+    /// TidyCore.Theme.peopleCues's one-time initialization function).
+    static let peopleCues = ["people", "adult", "child", "baby", "crowd", "portrait", "selfie", "wedding", "groom"]
+
+    /// A theme's words, in theme order, food to text (static 0x1007499d8: ten
+    /// 16-byte entries, the theme tag then the word array's buffer; the five
+    /// outlined values `_WZTv0_r`…`_4_r` of TidyCore.Theme.cues's one-time
+    /// initialization function).
+    static let cues: [(theme: Theme, words: [String])] = [
+        (.food, ["food", "dish", "meal", "cake", "bread", "pizza", "burger", "hamburger", "salad", "sushi", "seafood",
+                 "steak", "fruit", "vegetable", "dessert", "cupcake", "pancake", "bagel", "drink", "coffee", "tea", "juice",
+                 "beer", "wine", "cocktail", "restaurant", "tableware", "cup", "oatmeal", "hotdog"]),
+        (.travel, ["beach", "airport", "airplane", "city", "cityscape", "street", "monument", "tower", "castle", "bridge",
+                   "building", "train", "island", "canyon", "desert", "volcano", "sandcastle", "pool", "hotel", "landmark",
+                   "temple", "church", "ocean", "surfing"]),
+        (.nature, ["mountain", "forest", "tree", "flower", "blossom", "plant", "garden", "sky", "sunset", "sunrise", "lake",
+                   "river", "waterfall", "snow", "park", "field", "hiking", "rose", "leaf", "mushroom"]),
+        (.animals, ["dog", "cat", "bird", "horse", "animal", "fish", "insect", "puppy", "kitten", "pet"]),
+        (.style, ["clothing", "dress", "shoe", "sneaker", "jacket", "hat", "jewelry", "sunglasses", "bag", "handbag", "watch",
+                  "swimsuit", "textile", "wedding dress"]),
+        (.spaces, ["interior", "room", "living room", "bedroom", "kitchen", "bathroom", "furniture", "sofa", "armchair",
+                   "chair", "lamp", "dining", "shop"]),
+        (.sport, ["sport", "gym", "dumbbell", "weight", "yoga", "soccer", "basketball", "tennis", "baseball", "swimming",
+                  "surfing", "skiing", "skateboard", "bicycle", "running", "gymnastics", "ball"]),
+        (.music, ["music", "guitar", "piano", "drum", "violin", "saxophone", "trumpet", "microphone", "headphones", "concert",
+                  "turntable", "record", "instrument", "painting", "art"]),
+        (.work, ["computer", "laptop", "desk", "office", "keyboard", "monitor", "whiteboard", "classroom", "phone"]),
+        (.text, ["document", "handwriting", "sign", "receipt", "book", "paper"]),
+    ]
 }
 
 /// Kinds of video, named from what they show.
