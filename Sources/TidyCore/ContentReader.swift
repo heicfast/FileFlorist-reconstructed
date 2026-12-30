@@ -373,26 +373,42 @@ public enum ContentReader {
         await Eyes.reading(in: image, quick: false, orientation: .up, languages: nil, extra: false, seconds: nil)
     }
 
-    /// Read more of a file than the quick pass did: pages or the whole thing when it is short.
+    /// Whether a second, longer listen is worth it: a sound or film that has not
+    /// been heard and whose sound is mostly speech (or a page whose words were missed).
+    static func canDeepen(_ facts: FileFacts, _ content: FileContent) -> Bool {
+        if content.wordsMissed { return true }
+        guard let type = facts.type, type.conforms(to: .audio) || type.conforms(to: .movie) else { return false }
+        return !content.heard && (content.sounds?.speech ?? 0) >= 0.03
+    }
+
+    /// Read more of a file than the quick pass did: a page whose words were missed
+    /// is read again (and given up on when they still are), a speech-heavy recording
+    /// is transcribed — or, when nothing could be heard, marked unclear when its
+    /// sound is mostly speech; the result is kept for next time.
+    /// Evidence: deepen 0x1003d1350 + resumes 0x1003d140c (wordsMissed, the inlined
+    /// canDeepen, heard = true), 0x1003d16f4 (still wordsMissed -> return),
+    /// 0x1003d17cc (keep), 0x1003d1810 (canDeepen 0x1003deddc, heard = true,
+    /// segments 7200/180), 0x1003d1994 + 0x1003d1b78 (spoken/heardAll/duration, the
+    /// 0.3 unclear branch only on nil), 0x1003d1d20 (speechUnclear), 0x1003d1da8 (keep).
     static func deepen(_ facts: FileFacts, _ content: FileContent) async -> FileContent {
         var deeper = content
-        if facts.fileExtension.lowercased() == "pdf" {
-            let pages = content.pageCount ?? 0
-            if pages == 0, let again = try? await readPDF(facts.url) {
-                deeper = again
-            } else if pages > 1, pages <= 3 {
-                deeper.text = deeper.text + " " + (await pdftkWords(facts.url))
-                deeper.headings = deeper.headings + (await pdftkHeadings(facts.url))
-                deeper.text = deeper.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            }
-            return deeper
+        if deeper.wordsMissed {
+            deeper = await readFresh(facts)
+            if deeper.wordsMissed { return deeper }
+            await ContentCache.shared.keep(deeper, for: facts.url)
         }
-        if deeper.text.isEmpty && deeper.imageLabels.isEmpty {
-            let scanned = await scannedPageWords(facts)
-            deeper.text = scanned.text
-            deeper.scanned = scanned.scanned
-            deeper.headings = scanned.headings
+        guard canDeepen(facts, deeper) else { return deeper }
+        deeper.heard = true
+        if let heard = try? await Stopwatch.time("listen: speech, in all", {
+            await SpeechReader.segments(of: facts.url, longest: 7200, firstSeconds: 180)
+        }) {
+            deeper.spoken = heard.segments
+            deeper.heardAll = heard.whole
+            deeper.duration = deeper.duration ?? heard.duration
+        } else if (deeper.sounds?.speech ?? 0) >= 0.3, await SpeechReader.unclear(facts.url, firstSeconds: 180) {
+            deeper.speechUnclear = true
         }
+        await ContentCache.shared.keep(deeper, for: facts.url)
         return deeper
     }
 
