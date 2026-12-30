@@ -1323,22 +1323,7 @@ struct FolderCard: View {
                         // Image, Image>> (closure #1 0x10012d82c; the "済"
                         // Hanko is the finished card's stamp, 0x10012d814-8c).
                         ZStack(alignment: .center) {                     // 815
-                            if finished, card.id != Proposal.duplicatesFolder {
-                                Hanko(text: "済", size: 15, stamps: sorting)
-                                    .transition(.identity)
-                            } else if card.id == Proposal.duplicatesFolder {
-                                Image(systemName: "trash")
-                                    .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
-                                    .foregroundStyle(Studio.ink.opacity(0.7))
-                                    .transition(.opacity)
-                            } else if card.id.hasPrefix(Proposal.eventsFolder + "/") {
-                                Image(systemName: "sparkles")
-                                    .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
-                                    .foregroundStyle(Studio.ink.opacity(0.7))
-                                    .transition(.opacity)
-                            } else {
-                                FolderGlyph()
-                            }
+                            CardGlyph(card: card, finished: finished, sorting: sorting)
                         }
                         .frame(width: 16, height: 16, alignment: .center)
                         .overlay(alignment: .center) {                   // 827
@@ -2095,6 +2080,36 @@ private struct HistoryRow: View {
         }
         .padding(.vertical, 4)
         .onHover { hovering = $0 }
+    }
+}
+
+/// The stamp or glyph at the left of a sorted card (closure #1 0x10012d82c):
+/// the finished card's "済" Hanko unless it is the duplicates card, the trash or
+/// sparkles glyph for those two, else the folder — a view of its own so the
+/// card's body type-checks on the SDK's compiler.
+private struct CardGlyph: View {
+    let card: CardModel
+    let finished: Bool
+    let sorting: Bool
+
+    var body: some View {
+        if finished, card.id != Proposal.duplicatesFolder {
+            Hanko(text: "済", size: 15, stamps: sorting)
+                .transition(.identity)
+        } else if card.id == Proposal.duplicatesFolder {
+            CardGlyph.small("trash")
+        } else if card.id.hasPrefix(Proposal.eventsFolder + "/") {
+            CardGlyph.small("sparkles")
+        } else {
+            FolderGlyph()
+        }
+    }
+
+    private static func small(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
+            .foregroundStyle(Studio.ink.opacity(0.7))
+            .transition(.opacity)
     }
 }
 
