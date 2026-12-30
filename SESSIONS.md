@@ -6781,3 +6781,41 @@ subject. Harness: `sqlite3_destructor_type` added to the SQLite3 stub.
 Gates: TidyCore 0 errors / 2 warnings (the new one is the original's own:
 `queue.async(execute: work)` converts a non-Sendable closure), Tidy 0 errors /
 9 warnings.
+
+### Session 39 (continued, 2) — OverviewView: the hero is one figure, the first steps are numbered, DetailsCard goes home
+
+- **hero** (closure 0x1001f9c78): not four stat tiles. One `HiraMinProN-W6`
+  26×scale figure — "1 file is ready to sort" / "%lld files are ready to sort"
+  / "Your folders are in order" / "Add a folder to begin" — over a 13.5×scale
+  serif caption — "Each has a new name and a folder waiting. Look them over,
+  then sort them in one go. Undo puts everything back." / "New files that land
+  in your folders will show up here, ready to sort." / "Choose a folder like
+  Downloads or Desktop. Nothing moves until you say." — beside `Bloom.frame(
+  width: 48, height: 48, alignment: .leading)`, then an optional pill row
+  (0x1001fab2c, every button `PillButtonStyle`, `.padding(.top, 4)`): "Look Them
+  Over" → `selection = .folder(…)` (0x1001fb4f8), "Add a Folder…" →
+  `AppModel.addFolder()` (0x10005d90c), "Take the Lesson" → `refreshAIStatus();
+  tourStops = TourStop.lesson(model); withAnimation { showWindow(nil) }`
+  (0x100308e54). The invented "Sorted/Renamed/Copies/Waiting given clear names"
+  tiles are gone.
+- **first steps** (closure #2 0x1001fb6d0 — `step(String, LocalizedStringKey,
+  LocalizedStringKey)` ×3 with the badges "1" "2" "3"): "Sort a folder" — "Look
+  the suggestions over, rename anything, then Sort." · "Turn on auto-sort" —
+  "New downloads and screenshots are filed as they arrive." · "Find files by
+  what they are" — "“the lease”, “coffee receipt”: in the search field."
+- Digest sentence (0x100204a9c): "1 file sorted this week" / "%lld files
+  sorted this week" + ", mostly " + kind (+ " and " + kind) + "." + "1 copy
+  gathered." / "%lld copies gathered." — the "%@/%lld" String(format:) form
+  with "Busiest: %@, %lld files" was invented; "Busiest: " belongs to the
+  Lately header (0x1001fd084: "Each day" / "Busiest: " / ", " / "%lld" / " files").
+- **DetailsCard moved to Paperwork.swift** (its `closure #1 () -> TupleView<
+  (CapsLabel, DetailsCard.row…)>` and the reminder task 0x1002165bc/resumes are
+  in Paperwork.o's stab range; Paperwork.swift's own header already described
+  it). Its confirmation is "In Reminders for " + formatted(date: .abbreviated,
+  time: .omitted) + "." (resume (2) 0x100216790-0x100216814) — "Added to
+  Reminders for …" was invented. OverviewView never schedules reminders itself.
+- OverviewView literal audit 10/34 → 2/38 (the remaining "Downloads, Desktop,
+  and Documents," is a quoted phrase inside a comment — an audit false positive).
+- macOS CI green again after the @Generable fix: 52708788885 (9b2c63f),
+  52710064721 (763e397). 52709406369 (2ae5e4b) died in the runner-pool eviction
+  two minutes in (documented class), not in a build step.

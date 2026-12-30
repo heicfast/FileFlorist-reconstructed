@@ -19,7 +19,7 @@ import TidyCore
 // glance", "Needs you", "Nothing needs you.", "Every file is in its place,
 // and nothing is due.", "Sorted/Renamed/Copies/Waiting this week" with
 // captions "given clear names", "gathered, none deleted", "auto-sort is on",
-// "for you to sort", "Sorted each day", "Busiest: %@, %lld files", "What came
+// "for you to sort", "Sorted each day", "Busiest: \(day), \(count) files", "What came
 // in", "Nothing yet this week.", "Where they came from", "Downloads say which
 // site they came from; they'll be listed here.", "Lately", "All of History",
 // "When File Florist sorts files, each day appears here.", "Review",
@@ -103,7 +103,7 @@ struct OverviewView: View {
             VStack(spacing: 10) {
                 Bloom(size: 40, open: true)
                     .frame(width: 64, height: 64)
-                Text("Choose a folder to watch, then drop files anywhere.")
+                Text("Choose a folder like Downloads or Desktop. Nothing moves until you say.")
                     .font(.system(size: 12.5 * Studio.textScale, design: .serif))
                     .foregroundStyle(Studio.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -130,9 +130,11 @@ struct OverviewView: View {
             // The original applies StudioCard as a modifier after the
             // content's own padding (session 32): padding → frame → card.
             VStack(alignment: .leading, spacing: 12) {
-                step("folder.fill", "Point File Florist at a folder")
-                step("sparkle", "It names and files what lands there")
-                step("clock.arrow.circlepath", "Everything it does is in History, undoable")
+                // closure #2 0x1001fb6d0: step(icon, title, line) ×3 with the
+                // numbered badges "1" "2" "3" — every string a small string.
+                step("1", "Sort a folder", "Look the suggestions over, rename anything, then Sort.")
+                step("2", "Turn on auto-sort", "New downloads and screenshots are filed as they arrive.")
+                step("3", "Find files by what they are", "“the lease”, “coffee receipt”: in the search field.")
             }
                 .padding(20)
                 .studioCard(radius: 16)
@@ -141,15 +143,23 @@ struct OverviewView: View {
 
     /// One numbered step of the first-run card.
     /// Evidence: step(_: String, LocalizedStringKey) from the firstSteps tree.
-    private func step(_ icon: String, _ title: LocalizedStringKey) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 13))
-                .foregroundStyle(Studio.serif)
-                .frame(width: 18)
-            Text(title)
-                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
-                .foregroundStyle(Studio.muted)
+    /// One numbered step (original `step in _56FDA1D2…(String, LocalizedStringKey,
+    /// LocalizedStringKey)`): the badge, the title and its line.
+    private func step(_ number: String, _ title: LocalizedStringKey, _ line: LocalizedStringKey) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(number)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Studio.accent)
+                .frame(width: 18, height: 18)
+                .background(Circle().fill(Studio.accent.opacity(0.12)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.ink)
+                Text(line)
+                    .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            }
         }
     }
 
@@ -178,45 +188,72 @@ struct OverviewView: View {
         Digest(history: _model.history, days: 7, now: .now)
     }
 
-    /// Evidence: hero(_:before:wide:) — the four counters with captions.
+    /// The hero (original closure 0x1001f9c78, session 39): one figure and a
+    /// caption, not four counters —
+    ///   Bloom(size: 44?) .frame(width: 48, height: 48, alignment: .leading);
+    ///   Text(count == 1 ? "1 file is ready to sort" : "\(count) files are ready
+    ///   to sort" / "Your folders are in order" / "Add a folder to begin")
+    ///   .font(.custom("HiraMinProN-W6", fixedSize: 26 * scale)).foregroundStyle(…);
+    ///   Text(caption).font(.system(size: 13.5 * scale, design: .serif));
+    ///   then the optional pill row (closure 0x1001fab2c, every button
+    ///   .buttonStyle(PillButtonStyle()), .padding(.top, 4)):
+    ///   "Look Them Over" → selection = .folder(…) (0x1001fb4f8),
+    ///   "Add a Folder…" → AppModel.addFolder() (0x10005d90c),
+    ///   "Take the Lesson" → refreshAIStatus(); tourStops = TourStop.lesson(model);
+    ///   withAnimation { showWindow(nil) } (0x100308e54).
     private func heroView(_ digest: Digest, before days: Int, wide: Bool) -> some View {
-        let autoOn = _model.automaticSince != nil
-        let sorted = stat("Sorted", _model.sortsFinished, "given clear names")
-        let renamed = stat("Renamed", _model.sortsFinished, "given clear names")
-        let copies = stat("Copies", _model.sortsFinished, "gathered, none deleted")
-        let waiting = stat("Waiting", _model.sortsFinished, autoOn ? "auto-sort is on" : "for you to sort")
-        // The original applies StudioCard as a modifier after the
-        // content's own padding (session 32): padding → frame → card.
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: wide ? 28 : 14) {
-                sorted
-                renamed
-                copies
-                waiting
+        let count = _model.waitingCount
+        let hasFolders = !_model.folders.isEmpty
+        let figure: LocalizedStringKey = count == 1 ? "1 file is ready to sort"
+            : count > 1 ? "\(count) files are ready to sort"
+            : hasFolders ? "Your folders are in order" : "Add a folder to begin"
+        let caption: LocalizedStringKey = count > 0
+            ? "Each has a new name and a folder waiting. Look them over, then sort them in one go. Undo puts everything back."
+            : hasFolders ? "New files that land in your folders will show up here, ready to sort."
+            : "Choose a folder like Downloads or Desktop. Nothing moves until you say."
+        let waitingFolder = _model.folders.first { (_model.states[$0]?.waitingBeyond ?? 0) > 0 }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                Bloom(size: 44, open: true)
+                    .frame(width: 48, height: 48, alignment: .leading)
+                Text(figure)
+                    .font(.custom("HiraMinProN-W6", fixedSize: 26 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
             }
-            .frame(maxWidth: .infinity)
-            Text(digest.sentence)
-                .font(.system(size: 11.5 * Studio.textScale, design: .serif))
+            Text(caption)
+                .font(.system(size: 13.5 * Studio.textScale, design: .serif))
                 .foregroundStyle(Studio.muted)
-                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+            if count > 0 || !hasFolders || !_model.welcomed {
+                HStack(spacing: 8) {
+                    if let waitingFolder {
+                        Button("Look Them Over") {
+                            _model.selection = .folder(waitingFolder)
+                        }
+                        .buttonStyle(PillButtonStyle(prominent: true))
+                    }
+                    if !hasFolders {
+                        Button("Add a Folder…") {
+                            _model.addFolder()
+                        }
+                        .buttonStyle(PillButtonStyle())
+                    }
+                    if !_model.welcomed {
+                        Button("Take the Lesson") {
+                            _model.refreshAIStatus()
+                            _model.tourStops = TourStop.lesson(_model)
+                            withAnimation(Studio.snap) {
+                                _model.showWindow(nil)
+                            }
+                        }
+                        .buttonStyle(PillButtonStyle())
+                    }
+                }
+                .padding(.top, 4)
+            }
         }
             .padding(20)
             .studioCard(radius: 16)
-    }
-
-    private func stat(_ title: String, _ value: Int, _ caption: String) -> some View {
-        VStack(spacing: 3) {
-            Text(title)
-                .font(.custom("HiraginoSans-W6", fixedSize: 11 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
-            Text("\(value)")
-                .font(.custom("HiraMinProN-W6", fixedSize: 26 * Studio.textScale))
-                .foregroundStyle(Studio.ink)
-            Text(caption)
-                .font(.system(size: 10.5 * Studio.textScale, design: .serif))
-                .foregroundStyle(Studio.muted)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: the columns
@@ -397,7 +434,7 @@ struct DashColumns<Leading: View, Trailing: View>: View {
 /// (0x10020d56c — composes the localized sentence via String.localized).
 /// Sentence strings (de 340–344): "%lld files sorted this week" /
 /// "%lld more than the week before" / "%lld fewer than the week before" /
-/// "Busiest: %@, %lld files" / "Nothing sorted this week yet. New files
+/// "Busiest: \(day), \(count) files" / "Nothing sorted this week yet. New files
 /// will show up here as File Florist sorts them.".
 struct Digest: Equatable {
     var history: [TidyCore.HistoryEntry] = []
@@ -439,13 +476,24 @@ struct Digest: Equatable {
     var sentence: String {
         let sorted = window.count
         if sorted == 0 {
-            return "Nothing sorted this week yet. New files will show up here as File Florist sorts them.".localized
+            return "Nothing sorted this week yet. New files will show up here as File Florist files them.".localized
         }
-        var line = "\(sorted) files sorted this week".localized
+        // 0x100204a9c: "1 file sorted this week" / "%lld files sorted this
+        // week" + ", mostly " + kind + " and " + kind + "." + "%lld copies
+        // gathered." / "1 copy gathered."
+        var line = (sorted == 1 ? "1 file sorted this week" : "\(sorted) files sorted this week").localized
         if let top = kinds.first {
-            line += ". " + ("Busiest: %@, %lld files".localized
-                             .replacingOccurrences(of: "%@", with: top.kind.label)
-                             .replacingOccurrences(of: "%lld", with: "\(top.count)"))
+            line += ", mostly ".localized + top.kind.label
+            if kinds.count > 1 {
+                line += " and ".localized + kinds[1].kind.label
+            }
+            line += "."
+        }
+        let copies = window.filter { ($0.tag ?? "").lowercased().contains("copy") }.count
+        if copies == 1 {
+            line += " " + "1 copy gathered.".localized
+        } else if copies > 1 {
+            line += " \(copies) copies gathered.".localized
         }
         return line
     }
@@ -779,73 +827,3 @@ struct Nudge: Equatable, Identifiable {
         case suggestion
     }
 }
-
-// MARK: - DetailsCard
-
-/// The key details of an invoice or receipt: vendor, number, amount, dates.
-/// Evidence: fields url, @Environment _model, @LazyState __details:
-/// KeyDetails?, @LazyState __reminded: String?; body shows the "Key details"
-/// caps label with rows from KeyDetails and a "Remind Me" pill (the Remind Me
-/// string + EventKit reminders); DetailsCard file hash 13B9B40B… (the
-/// Insights.swift neighbourhood — the card is file-private to Viewer's
-/// neighbours but the type name is not nested).
-struct DetailsCard: View {
-    let url: URL
-    @Environment(AppModel.self) private var _model
-    @State private var __details: KeyDetails?
-    @State private var __reminded: String?
-
-    init(url: URL) {
-        self.url = url
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let details = __details {
-                CapsLabel(text: "Key details", color: Studio.muted)
-                if let vendor = details.vendor {
-                    row("Vendor", vendor)
-                }
-                if let amount = details.amount {
-                    row("Amount", amount)
-                }
-                if let number = details.number {
-                    row("Number", number)
-                }
-                if let date = details.date {
-                    row("Date", date.formatted(date: .abbreviated, time: .omitted))
-                }
-                if let due = details.due {
-                    row("Due", due.formatted(date: .abbreviated, time: .omitted))
-                    Button {
-                        // Evidence: the "Remind Me" pill adds an EventKit
-                        // reminder for the due date (Reminders from documents).
-                        __reminded = due.formatted(date: .abbreviated, time: .omitted)
-                    } label: {
-                        Label("Remind Me", systemImage: "bell")
-                    }
-                    .buttonStyle(PillButtonStyle())
-                    if let reminded = __reminded {
-                        Text("Added to Reminders for \(reminded)")
-                            .foregroundStyle(Studio.muted)
-                    }
-                }
-            }
-        }
-        .task(id: url) {
-            __details = await _model.details(for: url)
-        }
-    }
-
-    private func row(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(verbatim: label)
-                .font(.custom("HiraginoSans-W5", fixedSize: 10 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
-            Spacer()
-            Text(verbatim: value)
-                .textSelection(.enabled)
-        }
-    }
-}
-
