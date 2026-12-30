@@ -9792,3 +9792,35 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   parts; what moves is the ORIGINAL PDF, into `<watched folder containing it, else its parent>/Cleanup.folderName`
   through NameBuilder.uniqueURL, with one history entry ("Split into N documents") from its old place to that
   one; the parts stay beside where the PDF was and are revealed in Finder.
+- Run 52829721990 (c3e7970): the watcher fix held — stages 13a and 13b-01/02 compare at 6.8% (alive through
+  the landing's first second) — and the rebuilt then aborted 24 s after the Return with an AppKit NSException in
+  NSPanel.init: Island.presentNext made the panel on a user-initiated cooperative thread. The original's
+  presentNext (0x1001a8dbc) opens with the hop to MainActor.shared (0x1001a8eb8-0x1001a8f08) while show(_:)'s
+  Task closure (0x1001a8cc4) is nonisolated; ours lacked the isolation. `@MainActor` added (15f5257).
+- The same run's practice-tree diff is the first real look at the rebuilt's sorting (taken 5 s after the Return,
+  before the crash): the original at +8 s has Archives/Documents/Finance/Travel with content-named files
+  ("Residential Lease Agreement 2026-03-01.pdf" for the scanned lease, "Blue Bottle Coffee receipt $9.75
+  2026-10-18.jpg" for the photo, "Amazon Web Services invoice $43.12 2026-10-02.pdf"); the rebuilt had RENAMED
+  four files in place and moved none: "2026-11-12 Air India boarding pass.pdf" (date prefixed, the original
+  suffixes it), "2026-12-30 document Q3 2026.pdf" (the Quarterly report, title lost), "2026-12-30 invoice
+  2026.pdf" (the AWS invoice, vendor/amount/date lost), "2026-12-30 document.pdf" (the scanned lease, OCR
+  title lost), IMG_2834.jpg untouched. Two things to chase once the rebuilt survives the whole flow: the
+  content reads (PDF title, vendor/amount/date, OCR) and the moves (no category folders were made).
+- The picker: run 52826617740 (485b939) showed the panel detected ("open panel up after 137 s") for both
+  apps, but the sidebar click on "runner" did not navigate and the Go to Folder sheet took the typed path
+  three times while ignoring the posted Return (original-25-demo-panel-elements.txt: the sheet's text field
+  holds the path three times, Where: still Documents). The panel opens on the runner's empty Documents
+  every time, so the demo folder now lives in ~/Documents and is chosen from the panel's own list
+  (708d088); whether that works is what run 52837398966 shows.
+- Why the rebuilt renamed without moving (run 52829721990's tree): TidySettings.folderName(for:) returned only the
+  custom override. The binary's (0x1004feab8) is a 22-way jump table (0x10061f168) of default names — Finance
+  (invoice/receipt/bankStatement/taxDocument), Documents (contract/resume/studyMaterial/document/spreadsheet/
+  presentation), Personal (idDocument), Travel (ticket), Screenshots, Images (photo/graphic), Books, Installers,
+  Archives, Audio, Video, Code — with .other jumping straight to the epilogue after `mov x0, #0` (nil), then
+  `unsortedFolders.contains(base)` → nil, `folderNames[raw] ?? base`, NameBuilder.sanitize, empty → nil. Fixed.
+- TidySettings.init()'s defaults read from its stores (0x1004ff1a4 → 0x1005083e0): three of ours were wrong —
+  datePosition is .end (byte 1 at +0x24; the practice names carry their date last), namesFromCalendar false (+0x22)
+  and onlyUnclearNames true (+0x28). Layout confirmed on the way: folderNames +8, unsortedFolders +0x10, rules
+  +0x18, the bools from +0x20.
+- The Linux toolchain in /tmp was wiped mid-session (NO TOOLCHAIN); scripts/toolchain_setup.sh reinstalls it
+  (it now streams Swift 6.4.4 into /tmp/swift-full and the gate symlinks /tmp/tc/usr).

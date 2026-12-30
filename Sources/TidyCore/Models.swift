@@ -526,13 +526,24 @@ public struct TidySettings: Codable, Equatable, Sendable {
     public var sortByTheme: Bool
     public var gatherDuplicates: Bool
 
+    /// The defaults are the binary's TidySettings.init() (0x1004ff1a4 → the
+    /// specialization 0x1005083e0), read from its stores: renameFiles /
+    /// tagsFiles 1, 1 (strh 0x101), notesForSpotlight 1 (+2), empty
+    /// folderNames / unsortedFolders / rules (+8, +0x10, +0x18), gathersEvents
+    /// 1 / coversEvents 1 / namesFromCalendar 0 / dateStyle 0 (.day) (str
+    /// 0x101 at +0x20), datePosition 1 (.end) / separator 0 (.space) (strh 1
+    /// at +0x24), includeAmount 1 / sortIntoFolders 1 / onlyUnclearNames 1 /
+    /// useAppleIntelligence 1 (stur 0x01010101 at +0x26), automatic 0 /
+    /// timing 0 (.arrival) / sortByTheme 1 / gatherDuplicates 1 (stur
+    /// 0x01010000 at +0x2a). The rebuilt had .start, namesFromCalendar true
+    /// and onlyUnclearNames false.
     public init(renameFiles: Bool = true, tagsFiles: Bool = true, notesForSpotlight: Bool = true,
                 folderNames: [String: String] = [:], unsortedFolders: Set<String> = [],
                 rules: [Rule] = [], gathersEvents: Bool = true, coversEvents: Bool = true,
-                namesFromCalendar: Bool = true, dateStyle: DateStyle = .day,
-                datePosition: DatePosition = .start, separator: Separator = .space,
+                namesFromCalendar: Bool = false, dateStyle: DateStyle = .day,
+                datePosition: DatePosition = .end, separator: Separator = .space,
                 includeAmount: Bool = true, sortIntoFolders: Bool = true,
-                onlyUnclearNames: Bool = false, useAppleIntelligence: Bool = true,
+                onlyUnclearNames: Bool = true, useAppleIntelligence: Bool = true,
                 automatic: Bool = false, timing: Timing = .arrival, sortByTheme: Bool = true,
                 gatherDuplicates: Bool = true) {
         self.renameFiles = renameFiles
@@ -625,9 +636,26 @@ public struct TidySettings: Codable, Equatable, Sendable {
         }
     }
 
-    /// The folder name you gave this kind, if you gave one.
+    /// The folder this kind goes into — your name for it, else the kind's own.
+    /// Evidence: TidySettings.folderName(for:) 0x1004feab8 (528 B): a 22-way
+    /// jump table (0x10061f168) over the category picks the default with
+    /// small strings — Finance (invoice/receipt/bankStatement/taxDocument),
+    /// Documents (contract/resume/studyMaterial/document/spreadsheet/
+    /// presentation), Personal (idDocument), Travel (ticket), Screenshots,
+    /// Images (photo/graphic), Books, Installers, Archives, Audio, Video,
+    /// Code — and .other returns nil straight away (its slot jumps past the
+    /// body to 0x1004fecb4); `unsortedFolders.contains(base)` → nil (0x1004fec08,
+    /// the +0x10 field); `folderNames[category.rawValue] ?? base` (the find
+    /// at 0x1004fec38 on the +0x8 field); `NameBuilder.sanitize` (0x1004fec68);
+    /// an empty result is nil (0x1004fec7c-0x1004feca0). Our earlier version
+    /// returned only the override, so with default settings every destination
+    /// was nil and the rebuilt renamed files without moving any (run
+    /// 52829721990's practice tree).
     public func folderName(for category: FileCategory) -> String? {
-        folderNames[category.rawValue]
+        guard let base = category.folderName else { return nil }
+        if unsortedFolders.contains(base) { return nil }
+        let name = NameBuilder.sanitize(folderNames[category.rawValue] ?? base)
+        return name.isEmpty ? nil : name
     }
 }
 
