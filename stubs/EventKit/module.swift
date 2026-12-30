@@ -7,6 +7,7 @@ public class EKEventStore {
     public init() {}
     public func requestFullAccessToEvents() async throws -> Bool { false }
     public func requestFullAccessToReminders() async throws -> Bool { false }
+    public func requestFullAccessToReminders(_ completion: @escaping (Bool, Error?) -> Void) { completion(false, nil) }
     public func requestAccessToEvents() async throws -> Bool { false }
     public func defaultCalendarForNewReminders() -> EKCalendar? { nil }
     public var defaultCalendarForNewEvents: EKCalendar? { nil }
@@ -38,4 +39,9 @@ public class EKReminder {
     public var dueDateComponents: DateComponents? { get { nil } set { } }
     public var completed: Bool { get { false } set { } }
     public var notes: String? { get { nil } set { } }
+    public func addAlarm(_ alarm: EKAlarm) {}
+}
+
+public class EKAlarm {
+    public init(absoluteDate: Date) {}
 }

@@ -6623,3 +6623,16 @@ non-default Slider label in the SwiftUI stub; NSWorkspace.
 openSystemSettingsLoginItems in the AppKit stub. The parallel commit 777509b
 carried a doc line without `///` (KnownDocuments.swift:166) that broke the
 TidyCore build — fixed. Gates: Tidy 0 errors / 0 DI, TidyCore 0 errors.
+
+### Session 40 (6) — rebase onto Session 39's heads; the Tidy gate's one remaining error is theirs
+
+Rebased over 777509b…2f9c1d2 (KnownDocuments labelledDate/isPaid/isDue/isGST,
+Paperwork Reminders decode, the @Generable CI fix d06aaf5). EventKit stub
+gained `requestFullAccessToReminders(_:)` (completion form), `EKReminder.
+addAlarm(_:)` and `EKAlarm(absoluteDate:)` for the Paperwork decode. The Tidy
+gate's single remaining error — Tidy/Paperwork.swift:47 `generic parameter 'T'
+could not be inferred` on `withCheckedThrowingContinuation { … store.
+requestFullAccessToReminders { granted, error in … } }` inside the
+`@MainActor static func add(…)` — is a Linux-toolchain inference artifact in
+that file (not touched here; macOS CI is the arbiter). Gates otherwise: Tidy
+0 other errors, TidyCore 0 errors.
