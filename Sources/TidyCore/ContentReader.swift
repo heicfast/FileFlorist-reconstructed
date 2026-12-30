@@ -10,8 +10,8 @@ import Vision
 
 public enum ContentReader {
 
-    /// Bullet characters that mean a line is a heading, not prose.
-    public static let bulletMarks: Set<Unicode.Scalar> = ["•", "‣", "⁃", "·", "▪", "▫", "–", "—", "*", "-"]
+    /// The bullets a letterhead or a numbered clause opens with.
+    static let bulletMarks: Set<Unicode.Scalar> = Set("•●▪■◆◇○◦►▸★☆✓✔➤◉◎".unicodeScalars)
 
     /// The kinds File Florist can pull words or pictures out of.
     public static func canRead(_ type: UTType?) -> Bool {
@@ -120,22 +120,92 @@ public enum ContentReader {
         return (title, author, creator)
     }
 
-    /// The headings of one PDF page: short lines with no sentence end, or bullet lines.
+    /// The lines that stand out on a page: the largest type among its first lines,
+    /// largest first, at most four, each without its bullet or initials.
     static func headings(of page: PDFPage) -> [String] {
-        guard let string = page.string else { return [] }
+        guard let attributed = page.attributedString, attributed.length > 0 else { return [] }
+        var lines: [(text: String, size: CGFloat)] = []
+        let string = attributed.string
+        string.enumerateSubstrings(in: NSRange(location: 0, length: string.length), options: .byLines) { substring, enclosing, _, stop in
+            guard let substring else { return }
+            let text = substring.trimmingCharacters(in: .whitespaces)
+            guard !text.isEmpty else { return }
+            let font = attributed.attribute(.font, at: enclosing.location, effectiveRange: nil) as? NSFont
+            lines.append((text, font?.pointSize ?? 0))
+            if lines.count >= 60 { stop.pointee = true }
+        }
+        guard lines.count >= 2 else { return lines.map(\.text) }
+        let sizes = lines.map(\.size).sorted()
+        let median = sizes[sizes.count / 2]
+        guard median > 0 else { return [] }
+        var big = lines.prefix(max(4, lines.count * 2 / 5)).filter { $0.size >= median * 1.2 }
+        guard !big.isEmpty else { return [] }
+        big.sort { $0.size > $1.size }
         var found: [String] = []
-        string.enumerateLines { line, _ in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty, trimmed.count < 80 else { return }
-            let bare = trimmed.trimmingCharacters(in: CharacterSet(charactersIn: "•‣⁃·▪▫–—*-"))
-            if bare != trimmed && !bare.isEmpty {
-                found.append(bare)
-                return
-            }
-            guard trimmed.first?.isUppercase == true, !trimmed.hasSuffix("."), !trimmed.hasSuffix(",") else { return }
-            found.append(trimmed)
+        found.reserveCapacity(min(big.count, 4))
+        for line in big.prefix(min(big.count, 4)) {
+            let text = line.text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            found.append(withoutMarks(text, inLetterhead: true))
         }
         return found
+    }
+
+    /// A line without the marks that say nothing: a leading bullet, and — on a
+    /// letterhead — an initials token ("IBM" before "International Business Machines").
+    static func withoutMarks(_ text: String, inLetterhead: Bool) -> String {
+        var words = text.split(separator: " ").map(String.init)
+        if words.count > 1, words[0].unicodeScalars.count == 1, let mark = words[0].unicodeScalars.first,
+           bulletMarks.contains(mark) {
+            words.removeFirst()
+        }
+        if inLetterhead, words.count >= 3 {
+            let first = words[0]
+            if first.count >= 1, first.count < 4, first.allSatisfy({ $0.isLetter && $0.isUppercase }), words[1].count >= 3,
+               words[1...].prefix(first.count).compactMap { $0.first.map { String($0).uppercased() } }.joined() == first {
+                words.removeFirst()
+            }
+        }
+        return words.joined(separator: " ")
+    }
+
+    /// Text as the model should see it: one line per line, runs of spaces folded,
+    /// bullets and initials dropped, and a very long document kept as head and tail.
+    static func tidy(_ text: String) -> String {
+        var kept: [String] = []
+        var seen = 0
+        for line in text.split(whereSeparator: \.isNewline) {
+            let joined = line.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            guard !joined.isEmpty else { continue }
+            seen += 1
+            let clean = withoutMarks(joined, inLetterhead: seen < 9)
+            guard !clean.isEmpty else { continue }
+            kept.append(clean)
+        }
+        for index in 0..<min(5, kept.count - 1) {
+            if index + 1 < kept.count, isMonogram(kept[index], of: kept[index + 1]) {
+                kept.remove(at: index)
+            }
+        }
+        let whole = kept.joined(separator: "\n")
+        guard whole.count >= 6001 else { return whole }
+        var part = String(whole.prefix(4500))
+        part += "\n…\n"
+        part += whole.suffix(1500)
+        return part
+    }
+
+    /// Whether a line is somebody's initials ("JFK") spelled out by the line after it.
+    static func isMonogram(_ line: String, of next: String) -> Bool {
+        let text = line.trimmingCharacters(in: .whitespaces)
+        if text.count == 1, Classifier.joinsWords(text),
+           next.trimmingCharacters(in: .whitespaces).hasPrefix(text), next.count >= 3 {
+            return true
+        }
+        guard text.count >= 1, text.count < 4, text.allSatisfy({ $0.isLetter && $0.isUppercase }) else { return false }
+        let initials = Array(next).split(separator: " ").filter { $0.first?.isLetter == true && $0.count > 1 }
+        guard initials.count >= text.count else { return false }
+        if text.count == 1, initials.count == 1, initials[0].count <= 3 { return false }
+        return initials.prefix(text.count).compactMap { $0.first.map { String($0).uppercased() } }.joined() == text
     }
 
     /// Read one image's labels, hints, faces and EXIF facts.
