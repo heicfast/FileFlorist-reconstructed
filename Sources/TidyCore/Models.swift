@@ -132,7 +132,6 @@ enum AIPictureKind {
 
 @Generable
 enum AITheme {
-    @Guide(description: "The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport (balls, sports gear, games, exercise), music (instruments, records, art), work (computers, desks), text (pages, notes), people (a person is the subject), none.")
     case people
     case food
     case travel

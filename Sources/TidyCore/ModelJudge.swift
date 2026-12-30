@@ -76,6 +76,7 @@ struct AIWrittenPicture {
     var title: String
     @Guide(description: "photo for anything photographed, graphic for a drawing, logo or design; the others only when the picture is that document.")
     var kind: AIPictureKind
+    @Guide(description: "The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport (balls, sports gear, games, exercise), music (instruments, records, art), work (computers, desks), text (pages, notes), people (a person is the subject), none.")
     var theme: AITheme
 }
 
@@ -671,7 +672,7 @@ enum ModelJudge {
     /// GenerationErrors, which only say the ask itself was wrong.
     /// Evidence: `function signature specialization <Arg[1] = Dead> of static
     /// TidyCore.ModelJudge.serviceFault(Swift.Error) -> Swift.Bool` 0x1004eda38
-    /// (536 B): `swift_dynamicCast` to GenerationError (0x1004edaf8, flags 6) fails →
+    /// (536 B): `swift_dynamicCast` to `LanguageModelSession.GenerationError` (0x1004edaf8, flags 6) fails →
     /// `true` (0x1004edc34); the case tag (VWT slot 0x58, 0x1004edb30) equals one of
     /// `.unsupportedLanguageOrLocale` (0x100753410), `.decodingFailure` (0x100753418),
     /// `.unsupportedGuide` (0x100753420), `.guardrailViolation` (0x100753428),
@@ -680,7 +681,7 @@ enum ModelJudge {
     /// payload, 0x1004edbe8-0x1004edc04) and released → `false`; any other case →
     /// `true`. The three newer cases are absent from the CI SDK's FoundationModels.
     static func serviceFault(_ error: Error) -> Bool {
-        guard let error = error as? GenerationError else { return true }
+        guard let error = error as? LanguageModelSession.GenerationError else { return true }
         switch error {
         case .exceededContextWindowSize, .refusal, .decodingFailure:
             return false
@@ -746,7 +747,7 @@ enum ModelJudge {
         } catch let error as TidyError {
             if serviceFault(error) { await AppleIntelligence.health.failed() }
             throw error
-        } catch GenerationError.exceededContextWindowSize {
+        } catch LanguageModelSession.GenerationError.exceededContextWindowSize {
             do {
                 answer = try await withTimeout(seconds: seconds) {
                     try await once(type, instructions: instructions, prompt: prompt(1800), images: images, tokens: tokens, seed: nil)

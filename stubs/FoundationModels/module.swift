@@ -48,28 +48,6 @@ public struct GenerationOptions: Sendable {
     }
 }
 
-/// macOS 26 SDK shape of the model's errors; the three 26.4 cases the binary
-/// knows (0x100753410-0x100753428) only exist for the newer toolchains.
-public enum GenerationError: Error, Sendable, Equatable {
-    public struct Context: Sendable, Equatable {
-        public var debugDescription: String { "" }
-        public init(debugDescription: String) {}
-    }
-    public struct Refusal: Sendable, Equatable {
-        public var debugDescription: String { "" }
-    }
-    case exceededContextWindowSize(context: Context)
-    case refusal(context: Context)
-    case invalidPrompt(context: Context)
-    case decodingFailure(context: Context)
-    case assetsNotReady(context: Context)
-    #if compiler(>=6.4)
-    case unsupportedLanguageOrLocale(context: Context)
-    case unsupportedGuide(context: Context)
-    case guardrailViolation(context: Context)
-    #endif
-}
-
 public struct Response<Content>: Sendable where Content: Sendable {
     public let content: Content
 }
@@ -107,6 +85,27 @@ public struct ResponseStream<Content>: AsyncSequence where Content: Generable, C
 }
 
 public struct LanguageModelSession: Sendable {
+    /// macOS 26 SDK shape of the model's errors; the three 26.4 cases the binary
+    /// knows (0x100753410-0x100753428) only exist for the newer toolchains.
+    public enum GenerationError: Error, Sendable, Equatable {
+        public struct Context: Sendable, Equatable {
+            public var debugDescription: String { "" }
+            public init(debugDescription: String) {}
+        }
+        public struct Refusal: Sendable, Equatable {
+            public var debugDescription: String { "" }
+        }
+        case exceededContextWindowSize(context: Context)
+        case refusal(context: Context)
+        case invalidPrompt(context: Context)
+        case decodingFailure(context: Context)
+        case assetsNotReady(context: Context)
+        #if compiler(>=6.4)
+        case unsupportedLanguageOrLocale(context: Context)
+        case unsupportedGuide(context: Context)
+        case guardrailViolation(context: Context)
+        #endif
+    }
     public init(model: SystemLanguageModel = .default, tools: [Any] = [], instructions: String) {}
     public init(model: SystemLanguageModel = .default) {}
     public func respond<Content: Sendable>(to prompt: String, generating type: Content.Type) async throws -> Response<Content> {

@@ -9246,6 +9246,13 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   label in call (have 'samplingMode:…', expected 'sampling:…')`** — `GenerationOptions.init(sampling:…)` is the
   SDK's (and the binary's 0x1004e286c) label; the source said `samplingMode:` and the local stub offered that
   wrong overload, hiding it. Fixed the call and its doc line; the stub overload is gone so the gate sees it.
+- **Error class 14 (CI run 52781751088 on 6d46158): three macOS-SDK errors from this session's work + one
+  older** — `Models.swift:135 '@Guide' can only be used with a stored property` (the `@Guide` macro does not
+  take enum cases: the binary's "The subject: …" literal is referenced by `AIWrittenPicture.generationSchema`,
+  so the guide sits on `AIWrittenPicture.theme`, moved there); `ModelJudge.swift: cannot find
+  'GenerationError' in scope` (the SDK nests it: `LanguageModelSession.GenerationError`; source and stub
+  now say so); `ReaderHelper.swift:282 CGContext has no member 'setGray'` (the binary imports
+  `_CGContextSetGrayFillColor` 0x1005fa694 — `setGrayFillColor(_:alpha:)` on every platform, the `#if` gone).
 - **Tooling.** `scripts/cstr_gap.py` now reads `"""` literals (Swift's indentation rule, `ml()`);
   the baseline without it was 541 → 522 with it → 500 after this session's sources (ModelJudge 36 → 14).
   Gates on this tree: TidyCore 0 errors/16 warnings, Tidy 0 errors/8 warnings.
