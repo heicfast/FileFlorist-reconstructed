@@ -14,6 +14,7 @@ public enum VNRequestTextRecognitionLevel: Sendable {
     case accurate
 }
 public class VNRecognizeTextRequest: VNRequest {
+    public var automaticallyDetectsLanguage: Bool { get { fatalError() } set { fatalError() } }
     public var results: [VNRecognizedTextObservation]? { fatalError() }
 }
 public class VNImageRequestHandler {

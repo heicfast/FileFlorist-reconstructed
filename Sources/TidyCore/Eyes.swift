@@ -37,12 +37,36 @@ public enum Eyes {
     static let languages: [String] = ["en-US", "hi-IN", "de-DE", "es-ES", "ja-JP"]
 
     /// Read one image: lines and their positions.
+    /// One read through the FloristReader helper (the Vision pass lives in
+    /// that process). Evidence: inlined into bestReading's specialization
+    /// (0x1003d6160, 62 resume points): a starting reading with 8 or more
+    /// words (cmp x0, #8 at 0x1003d634c) or fewer than four joined characters
+    /// (0x1003d63bc) is returned as it is; otherwise the Eyes.words gate is
+    /// taken (Turns.enter / leave), the deadline is 8 s (fmov d1, #8.0 at
+    /// 0x1003d7404, capped by `seconds`), waitsForWarmUp is read
+    /// (TaskLocal.get 0x1003d7178) before the helper is brought up
+    /// (swift_once 0x1003d71b4), ReaderHelper.read runs (0x1005545ac) and a
+    /// nil answer counts as a miss (Vigil.silent 0x1003d80c0). The helper
+    /// protocol is decoded in ReaderHelper.read and FloristReader/main.swift.
     static func reading(in image: CGImage, quick: Bool = false,
                                orientation: CGImagePropertyOrientation = .up,
                                languages: [String]? = nil,
                                extra: Bool = false,
                                seconds: Double? = nil) async -> Reading? {
-        Reading(lines: [], confidence: 0)
+        await words.turns.enter()
+        guard let helper = ReaderHelper.shared else {
+            await words.turns.leave()
+            return nil
+        }
+        let limit = min(seconds ?? 8, 8)
+        let answer = await helper.read(image, orientation: orientation, quick: quick,
+                                       languages: languages, seconds: limit)
+        await words.turns.leave()
+        guard let answer else {
+            await words.silent()
+            return nil
+        }
+        return answer
     }
 
     /// Face rectangles as flat doubles (x, y, w, h per face).

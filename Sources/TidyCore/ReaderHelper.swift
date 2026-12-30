@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 
 // TidyCore/ReaderHelper.swift — talking to the FloristReader helper process:
 // frames go in one end, readings come back out the other.
@@ -89,7 +90,14 @@ final class ReaderHelper: @unchecked Sendable {
             (image.width, image.height, orientation.rawValue)
         }()
         let tongues = languages ?? []
-        // One ask, one id, one answer.
+        // One ask, one id, one answer. The picture goes over as a PNG file
+        // (resume (2) 0x100554818: folder/\(id).png through
+        // CGImageDestinationCreateWithURL with UTType.png, onWhite standing in
+        // for a picture that will not encode) and the JSON line names it:
+        // {"id", "image": the path, "orientation", "quick", "languages"} —
+        // the helper's Request has exactly those keys (FloristReader
+        // Request.init(from:) 0x1000048e0). A miss after `seconds` resumes
+        // nil (DispatchQueue.global().asyncAfter, 0x1005550e4).
         let answer = await withCheckedContinuation { (continuation: CheckedContinuation<Answer?, Never>) in
             // Register the ask under one look (closure #1, inlined in Release).
             let (id, up) = { () -> (Int, Bool) in
@@ -104,17 +112,38 @@ final class ReaderHelper: @unchecked Sendable {
             // Off it goes: bring the helper up if it is down, then ask it.
             Task { @Sendable in
                 if !up { _ = await self.start() }
-                guard let input = self.input,
-                      let data = try? JSONSerialization.data(withJSONObject: [
-                          "id": id, "width": frame.0, "height": frame.1,
+                guard let input = self.input else { return }
+                let picture = folder.appendingPathComponent("\(id).png")
+                let drawn = image
+                guard let destination = CGImageDestinationCreateWithURL(picture as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+                    self.resume(id, with: nil)
+                    return
+                }
+                CGImageDestinationAddImage(destination, drawn, nil)
+                _ = CGImageDestinationFinalize(destination)
+                guard                       let data = try? JSONSerialization.data(withJSONObject: [
+                          "id": id, "image": picture.path,
                           "orientation": frame.2, "quick": quick,
-                          "languages": tongues, "seconds": seconds] as [String: Any]),
-                      let line = String(data: data, encoding: .utf8) else { return }
-                try? input.write(contentsOf: Data((line + "\n").utf8))
+                          "languages": tongues] as [String: Any]),
+                      var line = String(data: data, encoding: .utf8) else {
+                    self.resume(id, with: nil)
+                    return
+                }
+                line += "\n"
+                do {
+                    try self.send(Data(line.utf8))
+                } catch {
+                    self.resume(id, with: nil)
+                    return
+                }
+                if seconds > 0 {
+                    DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { [weak self] in
+                        self?.resume(id, with: nil)
+                    }
+                }
             }
         }
-        guard let answer else { return nil }
-        guard let lines = answer.lines, let error = answer.error, error.isEmpty else {
+        guard let answer, let lines = answer.lines, (answer.error ?? "").isEmpty else {
             return nil
         }
         return Eyes.Reading(lines: lines,
@@ -123,6 +152,21 @@ final class ReaderHelper: @unchecked Sendable {
                             lefts: answer.lefts ?? [],
                             rights: answer.rights ?? [],
                             confidence: answer.confidence ?? 0)
+    }
+
+    /// Write under the lock, failing the ask when the pipe is gone.
+    private func send(_ data: Data) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        try input?.write(contentsOf: data)
+    }
+
+    /// Hand an answer (or a miss) to whoever waits for `id`, once.
+    private func resume(_ id: Int, with answer: Answer?) {
+        lock.lock()
+        let continuation = pending.removeValue(forKey: id)
+        lock.unlock()
+        continuation?.resume(returning: answer)
     }
 
     /// A plain white card, whatever frame is handed in.
