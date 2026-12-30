@@ -5298,3 +5298,62 @@ next KnownDocuments decodes: person 0x10049fa6c, route(in:) 0x1004a1544,
 isGST 0x10049f570, trainName 0x100497fe4, company 0x10049f020, value(in:after:)
 0x10049e6c4, labelledDate 0x10049cb64, match(_:in:) 0x10049f808, join
 0x10049f224, and the station scan at 0x1004a091c.
+
+## Session 39 (z.ai, 2026-12-30, parallel) — the committed assets re-verified from the DMG with a fresh extractor; two Sparkle gaps closed
+
+**Independent re-extraction.** `scripts/extract_dmg.py` (UDZO mish → raw HFS+
+image, unchanged) followed by the new `scripts/hfs_extract.py` — a pure-Python
+HFS+ reader (catalog B-tree walk, thread records → paths, data + resource
+forks, extents-overflow tree, symlink targets). The existing `hfs_walk.py` reads
+the wrong BTHeaderRec fields (it printed a 4 TB catalog and extracted 0 entries
+from this image), which is why earlier sessions fell back to pytsk3.
+Result: volume header @21504, blockSize 4096, 9010 blocks, 128 files / 85
+folders, nodeSize 4096; records 86 folder + 128 file + 86 folder-thread + 128
+file-thread; 9 symlinks.
+
+**The catalog is intact.** SESSIONS 2043-2045 and `bundle_app.sh` recorded that
+Sparkle's `ar.lproj` and `da.lproj` `Sparkle.strings` were "damaged catalog
+records pytsk3 cannot read". The new reader returns both without complaint —
+`ar.lproj/Sparkle.strings` 3,554 bytes (sha256 441182787471a399…),
+`da.lproj/Sparkle.strings` 10,280 bytes (64e1f30b75ebc3c4…), both binary
+property lists. They were simply never extracted.
+
+**Byte-for-byte check of every committed asset against the fresh extraction**
+(sha256, path-aware): `Resources/` Info.plist (4,669), CodeResources (1,842),
+AppIcon.icns (60,047), Assets.car (2,284,420), Metadata.appintents (2 files),
+Confidence / ConfidenceRules / PaperWorld / PaperKinds mlmodelc (5+5+2+2),
+de/en/es/hi/ja Localizable.strings (5) — all identical. `Bundled/PlugIns`:
+both appex Info.plists identical. `Bundled/Sparkle.xcframework`: Sparkle
+(976,432) and Autoupdate (707,856) binaries, 23 Headers, 2 Modules, 7
+PrivateHeaders, Updater.app (4), `_CodeSignature/CodeResources`, 38 of 40
+Resources — identical. `DmgFurniture`: `.DS_Store` (10,244),
+`.VolumeIcon.icns` (1,235,138), `.background/background.tiff` (1,287,692) —
+identical. Main binary `24c0bfc997f40f06a9a0cfe1561501b6aa28170ab749b43868d2244c296ea916`.
+
+**Gaps found and closed (this commit):**
+1. `ar.lproj` + `da.lproj` `Sparkle.strings` were absent from the vendored
+   framework; the CI worked around it by mounting the DMG on the runner and
+   copying them across. They are now committed under
+   `Bundled/Sparkle.xcframework/macos-arm64/Sparkle.framework/Resources/` and
+   under `analysis/original-bundle/…/Versions/B/Resources/`; `bundle_app.sh`
+   asserts their presence instead of mounting anything.
+2. The framework layout restore moved seven top-level items into `Versions/B`
+   but left `_CodeSignature` at the framework top level. The original has no
+   `_CodeSignature` there — its seal is `Versions/B/_CodeSignature/
+   CodeResources` (the audit's layout-normalised pass excludes that path, so
+   it never flagged the difference). `_CodeSignature` now moves with the rest.
+   The original top level is exactly: Autoupdate, Headers, Modules,
+   PrivateHeaders, Resources, Sparkle, Updater.app, Versions (the first seven
+   symlinks through `Versions/Current` → `B`).
+
+**DMG facts worth keeping:** this image's symlinks keep their target path in
+the **data fork** as plain text (`/Applications`, `B`, `Versions/Current/…`),
+not as a resource-fork alias record — the committed bundle's text-file
+representation of the eight framework symlinks is therefore the right shape.
+The volume root holds `.DS_Store`, `.VolumeIcon.icns`, `.background/
+background.tiff`, `Applications` → `/Applications`, `File Florist.app` (and a
+`.fseventsd` left by macOS, which `bundle_dmg.sh` rightly does not author).
+
+**Hygiene noted, not yet changed:** `.env` (a sandbox placeholder,
+`DATABASE_URL=file:/home/z/my-project/db/custom.db`), `--out.json` and
+`--out.txt` are tracked at the root; none belongs to the original project.

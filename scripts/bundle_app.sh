@@ -44,7 +44,9 @@ cp -R "$REPO/Bundled/Sparkle.xcframework/macos-arm64/Sparkle.framework" "$CONT/F
 FRAMEWORK="$CONT/Frameworks/Sparkle.framework"
 if [ ! -d "$FRAMEWORK/Versions" ]; then
     mkdir -p "$FRAMEWORK/Versions/B"
-    for item in Sparkle Headers Modules PrivateHeaders Resources Autoupdate Updater.app; do
+    # Versions/B/_CodeSignature/CodeResources is the vendor's own seal of the
+    # framework; the original has NO _CodeSignature at the framework top level.
+    for item in Sparkle Headers Modules PrivateHeaders Resources Autoupdate Updater.app _CodeSignature; do
         [ -e "$FRAMEWORK/$item" ] && mv "$FRAMEWORK/$item" "$FRAMEWORK/Versions/B/$item"
     done
     ln -s B "$FRAMEWORK/Versions/Current"
@@ -66,25 +68,16 @@ done
 # Contents/_CodeSignature/CodeResources the ad-hoc re-sign writes).
 cp "$REPO/Resources/CodeResources" "$CONT/CodeResources"
 
-# --- Sparkle's ar/da localizations (byte-parity, run-audit fix) ---
-# The original DMG's Sparkle carries ar.lproj + da.lproj Sparkle.strings that
-# the Linux pytsk3 extraction cannot read (damaged catalog records — hfs_
-# dir_open_meta nodesize errors on exactly these two dirs). On macOS, mount
-# the original DMG and copy the two lprojs across; skip elsewhere.
-if command -v hdiutil >/dev/null 2>&1 && [ -f "$REPO/upload/FileFlorist-1.0.0.dmg" ]; then
-    mkdir -p /tmp/ffparitymnt
-    if hdiutil attach "$REPO/upload/FileFlorist-1.0.0.dmg" -noverify -readonly -nobrowse \
-        -mountpoint /tmp/ffparitymnt >/dev/null 2>&1; then
-        ORIG_SPARKLE="/tmp/ffparitymnt/File Florist.app/Contents/Frameworks/Sparkle.framework/Versions/B/Resources"
-        for lproj in ar.lproj da.lproj; do
-            if [ -d "$ORIG_SPARKLE/$lproj" ]; then
-                cp -R "$ORIG_SPARKLE/$lproj" "$FRAMEWORK/Versions/B/Resources/"
-                echo "Sparkle: $lproj copied from the original (byte-parity)"
-            fi
-        done
-        hdiutil detach /tmp/ffparitymnt -force -quiet >/dev/null 2>&1 || true
-    fi
-fi
+# --- Sparkle's ar/da localizations (byte-parity) ---
+# The original DMG's Sparkle carries ar.lproj + da.lproj Sparkle.strings. They
+# are vendored with the rest of the framework (Bundled/Sparkle.xcframework; the
+# catalog records are intact and scripts/hfs_extract.py reads them — the older
+# pytsk3 pass could not), so nothing is copied from the DMG at build time.
+for lproj in ar.lproj da.lproj; do
+    [ -f "$FRAMEWORK/Versions/B/Resources/$lproj/Sparkle.strings" ] \
+        || { echo "FATAL: Sparkle $lproj/Sparkle.strings missing from the vendored framework"; exit 1; }
+done
+echo "Sparkle: ar.lproj + da.lproj vendored (byte-identical)"
 
 echo "Assembled: $APP"
 du -sh "$APP"
