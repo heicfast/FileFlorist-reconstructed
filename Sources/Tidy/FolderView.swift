@@ -366,8 +366,13 @@ private struct Notice: View {
                     Image(systemName: "xmark")
                 }
                 .buttonStyle(.borderless)
-                .help("Dismiss")
-                .accessibilityLabel("Dismiss")
+                // Binary (0x100146f94-0x10014702c, FolderView.swift line 115): the
+                // nine-byte literal "Hide this" (0x6948 0x6564 0x7420 0x6968 0x73,
+                // count byte 0xe9) is both the help and the label the original's
+                // element dumps show ("AXButton |  | Hide this", runs 52838995928+);
+                // ours read "Dismiss".
+                .help("Hide this")
+                .accessibilityLabel("Hide this")
             }
         }
         .padding(13)
