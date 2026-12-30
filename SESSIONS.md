@@ -7232,3 +7232,20 @@ committed (analysis/API_PARITY.txt, CSTR_GAP.txt, FN_PARITY.json, LIT_AUDIT.txt)
   different category, answer `fallbackCategory(facts, nil) != category`.
 - CleanupItem.explanation (0x1003830a4, 608 B) decoded whole: the four invented sentences replaced by the binary's — "\(app) is already installed"; `.untouched(days)`: `days >= 365 ? "Not opened in over a year" : "Not opened in \(days / 30) months"` (cmp 0x16d at 0x1003831a4; the smulh/asr pair divides by 30); "Nearly the same as “\(best)”, which is the better shot"; "Takes up \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))" (stringFromByteCount:countStyle: with style 0).
 - TaxPack still differs in shape: the binary's `make(from:period:to:)` (0x1003a4f48, 3,064 B) makes a temporary directory "FileFloristTaxPack-" + … (FileManager.defaultManager.temporaryDirectory, 0x1003a51bc), createDirectoryAtURL:withIntermediateDirectories:attributes:error: twice, copyItemAtURL:toURL:error: per entry, `ReceiptExport.csv(from:kinds:)` (kinds = the static `[FileCategory]` var `TaxPack.kinds`, an `unsafeMutableAddressor` array — not a Set), summaryPDF(_:title:to:), then an NSUserUnixTask-like `init` → `setExecutableURL:` → `setArguments:` (the "--…" fragments at 0x1003a5964-0x1003a5998) → `launchAndReturnError:` → `waitUntilExit` → `terminationStatus`, with a `defer` that removeItemAtURL:error: the temporary folder; the source's make only copies into category folders. Also missing from the source: `TaxPack.totals(of:)` (tuples of kind/count/sums), `months(of:)`, `payees(of:top:)`, `money(_:)` (all four inlined or specialised in the binary) — and `summaryPDF` (0x1003a231c, 11,308 B) is a CoreText/CFDictionary drawing routine ("FILE FLORIST · TAX PACK" at 46 pt, "Hi"…"ro" font fragments, ", copied as filed") left for a later pass.
+
+
+### Session 42 (2) — the last CI site closed; docs synced to 062370d
+
+The parallel session's beb7747 + 062370d closed the remaining macOS SDK error
+classes with better evidence than this session's first attempt had
+(`attributes[PDFDocumentTitleAttribute]` — the imported global the original binds
+at 0x1003cb314, over this session's `PDFDocumentAttribute.titleAttribute` static;
+`document.catalog`; the currency locale under `#if compiler(>=6.3)`, over this
+session's `FloatingPointFormatStyle<Double>.Currency(code:locale:)` — which the
+CI's Swift 6.3.3 SDK would have rejected in the same way). One site 062370d did
+not reach: `Tidy/InsightsView.swift` `describe(.money)` still carried
+`.currency(code: code, locale: .autoupdatingCurrent)` — the Tidy module would
+have failed on the very next run; this session applied the same `#if
+compiler(>=6.3)` split there. All 5 error classes of run 52723595404 are now
+closed; REMAINING.md's P0 is the next dispatch, PARITY-REPORT.md's blocker
+section records the closure trail and the Currency-init evidence.

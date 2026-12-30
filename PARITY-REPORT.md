@@ -23,22 +23,18 @@ regenerate with the cited scripts.
 | App-bundle resource parity (last green build) | 107/113 byte-identical; the 6 diffs are the 4 compiled binaries we build + CodeSignature manifests + one Sparkle `_CodeSignature` path-layout normalization (canonical `Versions/B` restored by the bundler) | CI `resource_audit.sh` on run 52519690623 |
 | Installer window (DMG) | **99.96% pixel-identical** (rms 1.15, 0.04% changed) | session 33/34 screenshot diff |
 | App UI, 23 driven stages | **rms 13.48–30.05, 1.03–17.5% pixels changed** (mean stage: rms ≈ 21, ≈ 6.5%); main-window stage: rms 15.47 / 3.4% | `stage-metrics.json` of green run 52519690623 (licence-simulated drives of both apps) |
-| Build status | Linux gates: TidyCore 0 errors, Tidy 0 errors (residual warnings are Linux-harness artifacts). macOS CI: **red at HEAD** — 2 error classes left (of 5 on 1710d80) listed below; last fully green (all 29 steps) was c9235a7 run 52519690623 | `typecheck.sh` + CI |
+| Build status | Linux gates: TidyCore 0 errors, Tidy 0 errors (residual warnings are Linux-harness artifacts). macOS CI: all 5 error classes of run 52723595404 closed (bcf61e9 + beb7747 + 062370d + the InsightsView site this session) — next dispatch pending; last fully green (all 29 steps) was c9235a7 run 52519690623 | `typecheck.sh` + CI |
 | Byte-level binary parity | Not achievable from a Linux host (different toolchain/entropy); the proxies are the symbol coverage + codegen probe diffs above | — |
 
-## Current CI blockers (2 remaining; of the 5 on 1710d80's run 52723595404)
+## CI error classes — all closed
 
-The ContentReader NSString-bridge trio (classes 2–4) was closed by the parallel
-session in bcf61e9 — `attributed.string as NSString`, the NSString
-`enumerateSubstrings(in: NSRange(0, length), options: .byLines)` overload, and
-`attribute(NSFontAttributeName, at: substringRange.location, …)`, each with the
-binary evidence in the doc comments. Still red at HEAD:
+Run 52723595404 (1710d80) had 5; the state now:
 
-1. `Sources/TidyCore/Codes.swift:40` — `'CGPDFDocumentGetCatalog' has been replaced by property 'CGPDFDocument.catalog'` (macOS 26 SDK renamed the C getter; use `document.catalog`).
-2. `Sources/TidyCore/Insights.swift:258` — `.currency(code: currency, locale: .autoupdatingCurrent)` fails ("extra argument 'locale'"; "cannot infer contextual base for 'autoupdatingCurrent'"). **Binary evidence for whoever fixes it**: `Insights.money`'s specialization (0x10046f864) calls `FloatingPointFormatStyle.Currency.init(code:locale:)` directly — stub symbol `_$s10Foundation24FloatingPointFormatStyleV8CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC` — and also `Locale.autoupdatingCurrent`. So the original passes the locale through the nested `Currency` type's init, in a spelling the macOS 26 SDK accepts; find the form that reaches that init (e.g. the nested type's constructor) rather than the removed `.currency(code:locale:)` factory. The Linux transform in `scripts/typecheck.sh` (`.currency(code:locale:)` → `.number`) must follow whatever spelling lands.
-
-The `CGImage`/CGPDF C-symbol scope errors of run 52720072570 were closed in
-1710d80 (`import CoreGraphics`).
+1. Codes.swift CGPDF C-symbols + `CGImage` scope — closed in 1710d80 (`import CoreGraphics`).
+2. ContentReader NSString-bridge trio (`enumerateSubstrings` / `string.length` / `enclosing.location`) — closed in bcf61e9: the receiver is the bridged NSString.
+3. `.titleAttribute` contextual base — closed in beb7747 as `attributes[PDFDocumentTitleAttribute]` (the imported global; the original binds `_PDFDocumentTitleAttribute` at 0x1003cb314; the SDK types `documentAttributes` as `[AnyHashable: Any]?`).
+4. `CGPDFDocumentGetCatalog` → closed in beb7747 as `document.catalog` (the SDK rename; 0x1003a8784).
+5. `.currency(code:locale:)` — closed in 062370d under `#if compiler(>=6.3)` (`.currency(code:).locale(.autoupdatingCurrent)` on the CI's Swift 6.3.3; the 6.2 branch keeps the original's spelling), and this session applied the same split to the one site 062370d did not reach: `Tidy/InsightsView.swift` `describe(.money)`. Binary evidence: `Insights.money`'s specialization (0x10046f864) calls `FloatingPointFormatStyle.Currency.init(code:locale:)` directly — stub `…CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC` — so a cross-module factory was never inlined; the original spelled the initializer.
 
 ## Per-stage UI metrics (green run 52519690623; left = original, right = rebuilt)
 

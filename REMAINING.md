@@ -1,24 +1,30 @@
-# Remaining Work Map — 2026-12-30 (session 42 snapshot, HEAD 33ed879)
+# Remaining Work Map — 2026-12-30 (session 42 snapshot, updated after 062370d)
 
 Everything not yet at zero parity, prioritized, with the exact lists and the tool
 that produces each. Regenerate any list with the cited script (`FF_REPO=$PWD`,
 needs `capstone`). Fresh snapshots are committed under `analysis/`. The parallel
 decode session is active — Section A dropped 66 → 62 while this map was written.
 
-## P0 — CI is red: 2 error classes left (block everything downstream)
+## P0 — CI: all 5 error classes of run 52723595404 closed; next dispatch pending
 
-Of the 5 on run 52723595404 (1710d80), the parallel session closed the three
-ContentReader classes in bcf61e9 (the NSString bridge spelling, with binary
-evidence in the doc comments). Still open:
+- bcf61e9 (parallel): the ContentReader NSString-bridge trio — `attributed.string
+  as NSString`, the NSString `enumerateSubstrings(in: NSRange(…), options:
+  .byLines)` overload, `attribute(NSFontAttributeName, at: substringRange.location, …)`.
+- beb7747 (parallel): `attributes[PDFDocumentTitleAttribute]` (the imported
+  global — the original binds `_PDFDocumentTitleAttribute` at 0x1003cb314, and
+  the SDK types `documentAttributes` as `[AnyHashable: Any]?`) and
+  `document.catalog` (the SDK rename of `CGPDFDocumentGetCatalog`).
+- 062370d (parallel): the currency locale under `#if compiler(>=6.3)` — the
+  CI's Swift 6.3.3 SDK no longer takes `locale:` in the currency initializer;
+  the 6.2 branch keeps the original's spelling.
+- This session (session 42): the same `#if` split applied to the one site
+  062370d did not reach — `Tidy/InsightsView.swift` `describe(.money)` (the
+  `.currency(code: code, locale:)` that would have failed the Tidy module's
+  compile on the very next run).
 
-| # | Site | Error | Fix direction |
-|---|---|---|---|
-| 1 | `TidyCore/Codes.swift:40` | `'CGPDFDocumentGetCatalog' has been replaced by property 'CGPDFDocument.catalog'` | use `document.catalog` (SDK rename of the C getter) |
-| 2 | `TidyCore/Insights.swift:258` | `.currency(code: currency, locale: .autoupdatingCurrent)` → "extra argument 'locale'" + "cannot infer contextual base" | the binary's own call (specialization 0x10046f864) is `FloatingPointFormatStyle.Currency.init(code:locale:)` — stub `…CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC` — plus `Locale.autoupdatingCurrent`; the SDK removed the `.currency(code:locale:)` factory, so spell the form that reaches the nested `Currency` init. Update the Linux transform in `scripts/typecheck.sh` to match whatever lands. |
-
-After fixing: dispatch `mac-build.yml` (manual only — pushes never auto-trigger),
-watch for runner-pool cancellations (redispatch — not failures). A queued run may
-be pinned to an older head; cancel stale ones before dispatching.
+Next: dispatch `mac-build.yml` (manual only — pushes never auto-trigger), watch
+for runner-pool cancellations (redispatch — not failures). A queued run may be
+pinned to an older head; cancel stale ones before dispatching.
 
 ## P1 — Public API, Section A: 62 exported members we don't have
 

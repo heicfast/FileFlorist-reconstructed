@@ -344,7 +344,14 @@ struct InsightChart: View {
     private func describe(_ value: Double) -> String {
         switch insight.monthUnit {
         case .money(let code):
+            // same SDK split as Insights.money (062370d): the 6.3 SDK no
+            // longer takes locale: in the currency initializer; the 6.2
+            // spelling is the original's (Currency(code:locale:) at 0x1001985ec).
+            #if compiler(>=6.3)
+            value.formatted(.currency(code: code).locale(.autoupdatingCurrent).precision(.fractionLength(0)))
+            #else
             value.formatted(.currency(code: code, locale: .autoupdatingCurrent).precision(.fractionLength(0)))
+            #endif
         case .count: Int(value).formatted()
         case .bytes: ByteCountFormatter.string(fromByteCount: Int64(value), countStyle: .file)
         }
