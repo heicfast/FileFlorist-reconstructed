@@ -9316,3 +9316,40 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   "Copy Path".
 - CommandBar's sort command action was `{ }`: closure #1 0x1000da6f8 sets `selection = .folder(folder)`
   (SidebarItem payload case 0 of 6) and calls `sort(state.proposals, in: folder)`.
+### Session 40 (continued 20) — Scoreboard.golden/explain/calibration, PaperFields, toolchain rebuilt
+
+- Rebase regressions fixed: `namedByHeading(_:)` existed twice after 9cbf547 (the parallel copy kept
+  at its position; both compared with 0x10057f164-0x10057f18c: the first `.read` reason only, the
+  plain-text heading trimmed, the name without its extension and a trailing `YYYY-MM-DD [HH]`), and
+  `RecordingOutline.transcript` was declared twice after bb6e684 (the second copy dropped).
+- `PaperFields` decoded whole (was a bare struct): `of(_:)` 0x100535cf8 (sender = the first printed
+  code's payee else `Letterhead.sender`; total = the first `writtenAmount` else `TextClues.totalAmount`;
+  reference = the first code's else `reference(in:)`; issued = `firstDate`; due = the first date within
+  40 characters after one of 36 due words on a line; issued dropped when on the due day), `summary`
+  0x100536628 (the dates through `ISO8601DateFormatter.string(from:timeZone:formatOptions:)` with
+  options 0x113), `reference(in:)` 0x100536e14 (30 words, a 3-25 character token within 15 characters).
+- `Scoreboard.golden(_:settings:replay:)` 0x10056b2f4 and `Scoreboard.explain(_:settings:)` 0x100565518
+  written from the assembly; closure numbers (#1-#4 + #1-in-#4, #1-#11) checked against the SILGen
+  output of the module (`-emit-silgen` writes the SIL to stderr). Correction in this segment: golden
+  reads truth.json / lists the folder first and warms the reader only afterwards (the warmUp pointer
+  0x10061a918 is branched to at the end of resume (1) 0x10056b84c, after the files array is stored) —
+  the earlier text had it first.
+- `Scoreboard.calibration(_:settings:)` 0x100568c9c decoded: `try Data(contentsOf: truth.json)`,
+  `try JSONDecoder().decode([Truth].self)`, the truths with no `copyOf` and a `group` without the
+  prefix "sealed" kept, `await ContentReader.warmUp()`, settings with `gathersEvents = false`, a
+  `Tidier(settings:lessons: Lessons())`, and per truth `proposal(for:in:)` (firstAnswer 0x10056940c +
+  `sharpens` → `sharpened` 0x1005695c0), `FileInspector.facts(for:)`, `await ContentReader.read`,
+  `Classifier.judge`, `PaperKinds.kind(of:)`, `mistakes(in:against:)` and a sixteen-entry
+  `[String: String]` handed to `Dictionary(dictionaryLiteral:)` 0x100569f98: file, group, right
+  (no mistakes), kindRight (no mistake starting "is "), sure, source, category, rules
+  (`category.rawValue` + ":" + the certainty printed into the string — `+= ":\(certainty)"`, no
+  `grow`), rulesAgree, known (`Tidier.known(facts, content) != nil`, compared through a `.none`
+  temp 0x100569b1c), classifier (`rawValue` + ":" + `String(format: "%.2f")`, "" when nil),
+  classifierAgree, paper (an image that is not `paper` → "0"), scanned (scanned or paper), sender
+  and kindHeading (Letterhead's findings non-nil). The local compiler probe confirmed that
+  `rules += ":\(x)"` lowers to `String.append` + `_print_unlocked` without a `grow`, while
+  `"\(a):\(x)"` would grow.
+- The sandbox's /tmp was wiped mid-session (toolchain, token, scratch). Restored with
+  `scripts/toolchain_setup.sh 6.1.2 ubuntu24.04`; the token file recreated outside the repo; the
+  fetch/rebase/gate/push/dispatch loop checked in as `scripts/sync_push.sh` (SESSIONS.md conflicts
+  keep both sides; any other conflict stops).

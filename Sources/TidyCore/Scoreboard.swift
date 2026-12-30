@@ -285,10 +285,8 @@ public enum Scoreboard {
     /// answer, the seconds and the signals.
     /// Evidence: golden 0x10056b2f4 (entry: the folder 0x350, the settings 0x358, the
     /// replay 0x360, a Golden temp 0x378, a Proposal temp 0x388, two Instant temps
-    /// 0x3a0/0x3a8, four URL temps 0x3c0-0x3d8) → `await ContentReader.warmUp()`
-    /// (the relative async function pointer 0x10061a918 → warmUp's Tf4d_n 0x1003def38,
-    /// `br` at 0x10056b84c; resume (2) 0x10056b854 switches on to (3) 0x10056b89c).
-    /// Resume (1) 0x10056b400: `folder.appendingPathComponent("truth.json")` (small
+    /// 0x3a0/0x3a8, four URL temps 0x3c0-0x3d8, then the task switch 0x10056b3f8
+    /// into resume (1)). Resume (1) 0x10056b400: `folder.appendingPathComponent("truth.json")` (small
     /// string 0x10056b42c), `Data(contentsOf:)` (0x10056b458, options 0), the error
     /// released 0x10056b480; `JSONDecoder()` (0x10056b490-0x10056b4a4) `.decode([Truth].self,
     /// from:)` (0x10056b4e0, witness 0x100580f80), on failure the data, the error and the
@@ -303,7 +301,11 @@ public enum Scoreboard {
     /// `_createNewBuffer` 0x10056b644 / 0x10056b6d8); the kept ones are mapped 0x10056b734-
     /// 0x10056b78c through `folder.appendingPathComponent($0.file)` (closure #2, the
     /// String at element +0, 0x10056b73c) into a fresh URL buffer (`_createNewBuffer`
-    /// 0x10056b724 with the count). Resume (3): the settings copied four times
+    /// 0x10056b724 with the count). The list is stored (count 0x3e0, buffer 0x3e8,
+    /// 0x10056b7e8-0x10056b7ec) and only then `await ContentReader.warmUp()` (the
+    /// relative async function pointer 0x10061a918 → warmUp's Tf4d_n, `br` at
+    /// 0x10056b84c; resume (2) 0x10056b854 switches on to (3) 0x10056b89c).
+    /// Resume (3): the settings copied four times
     /// 0x10056b8d8-0x10056b910 with the byte at +0x20 — `gathersEvents` — cleared
     /// (0x10056b8e8), `Lessons()` as three empty arrays (0x10056b918-0x10056b91c), the
     /// `Tidier(settings:lessons:)` built at 0x1c0 and copied to 0x178 (0x10056c940, the
@@ -343,7 +345,6 @@ public enum Scoreboard {
     /// the next iteration 0x10056c20c-0x10056c414), the end 0x10056c134 releasing the
     /// files, the tidier and the settings and returning the array.
     public static func golden(_ folder: URL, settings: TidySettings, replay: [String: Tidier.ModelAnswer]?) async -> [Golden] {
-        await ContentReader.warmUp()
         let files: [URL]
         if let data = try? Data(contentsOf: folder.appendingPathComponent("truth.json")),
            let truths = try? JSONDecoder().decode([Truth].self, from: data) {
@@ -351,6 +352,9 @@ public enum Scoreboard {
         } else {
             files = allFiles(in: folder).sorted { $0.path < $1.path }
         }
+        // The reader is warmed only once the list is known (the await at the end of
+        // the first resume, 0x10056b7f0-0x10056b84c, after the array is stored).
+        await ContentReader.warmUp()
         var settings = settings
         settings.gathersEvents = false
         let tidier = Tidier(settings: settings, lessons: Lessons())
@@ -510,5 +514,115 @@ public enum Scoreboard {
             lines.append("doubts: " + proposal.doubts.description)
         }
         return lines.joined(separator: "\n")
+    }
+
+    // MARK: - Calibration
+
+    /// One row per open truth: how the tidier did on each file, as text flags for a
+    /// spreadsheet — whether it was right, sure, which source answered, what the rules
+    /// and the paper model alone would have said and whether they agree, whether the
+    /// document is known, and what the page looked like.
+    /// Evidence: calibration 0x100568c9c (entry: the folder 0x3c0, the settings 0x3c8,
+    /// the task switch 0x100568e50 into resume (1) 0x100568e54). Resume (1):
+    /// `JSONDecoder()` (0x100568e84-0x100568e98), `folder.appendingPathComponent("truth.json")`
+    /// (0x100568ec0), `try Data(contentsOf:)` (0x100568ed0; an error is released with
+    /// everything else at 0x100568f7c and rethrown — the function `throws`), `try
+    /// decode([Truth].self, from:)` (0x100568f60); the truths walked 0x100569088-0x1005691b0
+    /// and the ones whose `copyOf` tag (0x128 = +0x80) is nil (0x1005690e4) and whose
+    /// `group` (0x0b8 = +0x10) has no prefix "sealed" (0x100569100-0x100569114) are
+    /// appended (`_createNewBuffer` 0x100569148 / 0x1005691c8); the list stored
+    /// (0x490) and `await ContentReader.warmUp()` (the relative pointer 0x10061a918,
+    /// `br` 0x100569238; resume (2) 0x100569240 switches on to (3) 0x100569288).
+    /// Resume (3): the settings copied with the byte at +0x20 cleared (0x1005692d4),
+    /// `Lessons()` as three empty arrays (0x1005692fc-0x100569318), the Tidier built
+    /// twice (0x100569320-0x100569340), an empty count → `[]` returned (0x1005694dc-
+    /// 0x100569504); per truth: `folder.appendingPathComponent(truth.file)` (0x1005693a8),
+    /// `deletingLastPathComponent()` (0x1005693b4) and `Tidier.firstAnswer(for:in:)`
+    /// (0x10056940c; the back edge 0x10056a1e4-0x10056a248 repeats it for the next
+    /// truth, index 0x4a8 against count 0x4a0, `done` 0x10056a070); resume (5)
+    /// 0x100569550: `sharpens` (field +0x34, 0x10056956c) → `Tidier.sharpened(_:in:)`
+    /// (0x1005695c0, resume (6)/(7)), i.e. `proposal(for:in:)`; then
+    /// `FileInspector.facts(for: url)` (0x1005695f4) and `await ContentReader.read(facts)`
+    /// (0x100569634, resume (8)/(9) 0x100569758). Resume (9): `Classifier.judge(facts,
+    /// content)` (0x10056979c), `PaperKinds.kind(of: content.text)` (0x1005697a8),
+    /// `mistakes(in: proposal, against: truth)` (0x1005697bc, truth at 0x10), then a
+    /// sixteen-pair array (0x220 bytes, 0x1005697d4-0x1005697e0) handed to
+    /// `Dictionary(dictionaryLiteral:)` (0x100569f98, the specialized `Tf4g_n`):
+    /// "file" (0x100569800) = `truth.file` (0x4b8/0x4c0); "group" (0x100569810) =
+    /// `truth.group` (0x100569828); "right" (0x100569834) = `mistakes.isEmpty` (count
+    /// 0x100569844, `cinc` 0x100569850) ? "1" : "0"; "kindRight" (0x10056985c) = no
+    /// mistake with prefix "is " (the loop 0x10056988c-0x1005698e8, `hasPrefix` 0x1005698c4,
+    /// "0" on a hit 0x1005698f4); "sure" (0x100569918) = `proposal.sure` (field +0x28,
+    /// 0x100569924-0x100569934); "source" (0x10056993c) = `proposal.source.rawValue`
+    /// (field +0x24; the three names built 0x100569958-0x1005699ac); "category"
+    /// (0x1005699f8) = `proposal.category.rawValue` (field +0x1c, 0x100569a10); "rules"
+    /// (0x100569a24) = a string starting empty (0x100569a38-0x100569a40) with
+    /// `judged.category.rawValue` appended (0x100569a48-0x100569a54), ":" (0x100569a6c)
+    /// and `judged.certainty` printed into it (0x100569a74-0x100569a98,
+    /// `_print_unlocked` with the TextOutputStream witnesses) — `+= ":\(certainty)"`;
+    /// "rulesAgree" (0x100569aa8) = `proposal.category == judged.category` (0x100569acc-
+    /// 0x100569ad4); "known" (0x100569adc) = `Tidier.known(facts, content)` (0x100569afc)
+    /// against a `.none` stored 0x100569b1c, unequal → "1" (0x100569be4 / 0x100569c54 /
+    /// 0x100569cfc; `!= nil`); "classifier" (0x100569d0c) = `kind` nil → "" (tag 0x16 =
+    /// 22 = the category's spare value, 0x100569d34-0x100569de0) else `kind.category.rawValue`
+    /// (0x100569d44), ":" (0x100569d5c) and `String(format: "%.2f", kind.probability)`
+    /// (0x100569db8) appended; "classifierAgree" (0x100569e08) = `proposal.category ==
+    /// kind.category` (0x100569de8-0x100569e20); "paper" (0x100569e28) = `facts.type`
+    /// (field +0x20) some (0x100569e40-0x100569e58) and `conforms(to: .image)`
+    /// (0x100569e6c-0x100569e78) → `content.paper` (field +0x50) bit → "1" else "0",
+    /// otherwise "1" (0x100569eb4); "scanned" (0x100569ec8) = `content.scanned` (field
+    /// +0x40) or `content.paper` true (0x100569ee0-0x100569f04); "sender" (0x100569f0c)
+    /// = `Letterhead.sender(content)` non-nil (0x100569f20-0x100569f34); "kindHeading"
+    /// (0x100569f48) = `Letterhead.kindHeading(content)` non-nil (0x100569f6c-0x100569f80).
+    /// The row is appended to the rows (0x100569fdc-0x10056a02c, `_consumeAndCreateNew`
+    /// 0x10056a260), the loop's temporaries destroyed 0x10056a03c-0x10056a068.
+    public static func calibration(_ folder: URL, settings: TidySettings) async throws -> [[String: String]] {
+        let data = try Data(contentsOf: folder.appendingPathComponent("truth.json"))
+        let truths = try JSONDecoder().decode([Truth].self, from: data)
+        let open = truths.filter { $0.copyOf == nil && !$0.group.hasPrefix("sealed") }
+        await ContentReader.warmUp()
+        var settings = settings
+        settings.gathersEvents = false
+        let tidier = Tidier(settings: settings, lessons: Lessons())
+        var rows: [[String: String]] = []
+        for truth in open {
+            let url = folder.appendingPathComponent(truth.file)
+            let proposal = await tidier.proposal(for: url, in: url.deletingLastPathComponent())
+            let facts = FileInspector.facts(for: url)
+            let content = await ContentReader.read(facts)
+            let judged = Classifier.judge(facts, content)
+            let kind = PaperKinds.kind(of: content.text)
+            let wrongs = mistakes(in: proposal, against: truth)
+            var rules = ""
+            rules += judged.category.rawValue
+            rules += ":\(judged.certainty)"
+            var classifier = ""
+            if let kind {
+                classifier = kind.category.rawValue
+                classifier += ":"
+                classifier += String(format: "%.2f", kind.probability)
+            }
+            let paper = facts.type?.conforms(to: .image) == true
+            let row: [String: String] = [
+                "file": truth.file,
+                "group": truth.group,
+                "right": wrongs.isEmpty ? "1" : "0",
+                "kindRight": wrongs.contains { $0.hasPrefix("is ") } ? "0" : "1",
+                "sure": proposal.sure ? "1" : "0",
+                "source": proposal.source.rawValue,
+                "category": proposal.category.rawValue,
+                "rules": rules,
+                "rulesAgree": judged.category == proposal.category ? "1" : "0",
+                "known": Tidier.known(facts, content) != nil ? "1" : "0",
+                "classifier": classifier,
+                "classifierAgree": kind?.category == proposal.category ? "1" : "0",
+                "paper": paper && content.paper != true ? "0" : "1",
+                "scanned": content.scanned || content.paper == true ? "1" : "0",
+                "sender": Letterhead.sender(content) != nil ? "1" : "0",
+                "kindHeading": Letterhead.kindHeading(content) != nil ? "1" : "0",
+            ]
+            rows.append(row)
+        }
+        return rows
     }
 }
