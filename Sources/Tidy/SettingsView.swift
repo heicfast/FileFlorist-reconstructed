@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Intents
 import TidyCore
 
 // Tidy/SettingsView.swift — reconstructed from demangled symbols + fieldmd
@@ -166,7 +167,7 @@ struct SettingsView: View {
 /// 0x100282648: reading = false, nil -> problem = "File Florist couldn't
 /// turn that into a rule…", rule -> `withAnimation(Studio.snap) {
 /// model.settings.rules.append(rule) }` + draft = "".
-struct RulesPane: View {
+private struct RulesPane: View {
     @Environment(AppModel.self) private var model
     @State private var draft = ""
     @State private var reading = false
@@ -248,7 +249,7 @@ struct RulesPane: View {
 /// actions: { Button("Forget Everything", role: .destructive) { … } }, message:
 /// { Text("Your rules stay. Sorting goes back to File Florist's own judgement.")
 /// })` (closures #4 0x1002972fc, #5 0x1002975cc).
-struct LearnedSection: View {
+private struct LearnedSection: View {
     @Environment(AppModel.self) private var model
     @State private var confirming = false
 
@@ -310,7 +311,7 @@ struct LearnedSection: View {
 /// the detail pair 0x100283ed0 ("You said so once" / "You moved one there
 /// yourself" 0x1002969b0/0x100296e30), the editing Grid closure #2
 /// x100286860 (GridRow<(Text, fixedSize)>, kinds ForEach<Toggle<Text>> — OPEN).
-struct RuleRow: View {
+private struct RuleRow: View {
     @Environment(AppModel.self) private var model
     let rule: Rule
     @State private var editing = false
@@ -359,7 +360,7 @@ struct RuleRow: View {
 /// memberwise init must be a @ViewBuilder (CI 52269328446: the synthesized
 /// init left the switch closure un-built — "type '() -> ()' cannot conform
 /// to 'View'").
-struct SettingsForm<A: View>: View {
+private struct SettingsForm<A: View>: View {
     let content: A
 
     init(@ViewBuilder content: () -> A) {
@@ -418,7 +419,7 @@ private func setting(_ title: String, _ detail: String) -> some View {
 /// File Florist in Login Items."); Spacer(); Button("Open Login Items") } }`
 /// (#4 0x100272e1c). Labels are bare `Text; Text` builders (TupleView<(Text,
 /// Text)>, no modifiers in their closures).
-struct GeneralPane: View {
+private struct GeneralPane: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -536,7 +537,7 @@ struct GeneralPane: View {
 /// `choose: () -> ()`; body 0x100273188 (contentShape 0x100273658,
 /// preview 0x100273e70 with a GeometryProxy -> Path mask 0x100274118/0x1002741dc,
 /// card 0x100274894/0x100274c40). The drawing is OPEN (not yet decoded).
-struct AppearanceTile: View {
+private struct AppearanceTile: View {
     let appearance: Appearance
     let selected: Bool
     let choose: () -> ()
@@ -550,7 +551,7 @@ struct AppearanceTile: View {
 /// A miniature File Florist window used as a look preview.
 /// Evidence: fieldmd `dark: Bool`; `card: some View` and `preview: some View`
 /// getters (closures 0x100274118-0x100274c40). Body OPEN.
-struct MiniWindow: View {
+private struct MiniWindow: View {
     let dark: Bool
 
     var body: some View {
@@ -588,7 +589,7 @@ private struct UpdatesToggle: View {
 /// Strings: 'Naming with Apple Intelligence' / 'Naming by rules' (the
 /// statusPill pair), 'No switch? Set your Mac and Siri to the same
 /// language, one Apple Intelligence supports.' and the More Languages row.
-struct NamingPane: View {
+private struct NamingPane: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -617,7 +618,7 @@ struct NamingPane: View {
 /// The sorting pane — what auto-sort does.
 /// Strings: 'Turn on auto-sort and new downloads and screenshots are filed
 /// as they arrive. Closing the window keeps them being sorted…'.
-struct SortingPane: View {
+private struct SortingPane: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -639,7 +640,7 @@ struct SortingPane: View {
 /// The folders pane — the watched folders as rows (the SettingsForm
 /// _symbolic carries ForEach<[URL]> + FolderRow — the same rows as the
 /// sidebar's).
-struct FoldersPane: View {
+private struct FoldersPane: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -664,7 +665,7 @@ struct FoldersPane: View {
 }
 
 /// The search pane.
-struct SearchPane: View {
+private struct SearchPane: View {
     var body: some View {
         Section {
             Text("Search")
@@ -675,7 +676,7 @@ struct SearchPane: View {
 }
 
 /// The browser pane.
-struct BrowserPane: View {
+private struct BrowserPane: View {
     var body: some View {
         Section {
             Text("Browser")
@@ -685,39 +686,131 @@ struct BrowserPane: View {
     }
 }
 
-/// The notifications pane — the notch and the sounds.
-/// Strings: 'Send notifications' / 'A macOS notification when new files
-/// have been sorted in the background. Click it to see them in History.',
-/// 'Show file names at the notch', 'When a new file is sorted, a small
-/// pop-up opens from the notch (or the top of the screen) for a moment.',
-/// the sounds quartet, 'Quiet during Focus', "What File Florist sorted
-/// that week, at the notch…".
-struct NotificationsPane: View {
+/// The notifications pane -- the notch and the sounds.
+/// Evidence (unit SettingsView, all `in Tidy.(NotificationsPane in _91AA…)`;
+/// every type of this file but SettingsView and SettingsView.Parts is a
+/// `private struct` at file scope).  Body closure 0x100290b04 returns
+/// `TupleView<(Section<EmptyView, TupleView<(Toggle<(Text, Text)>,
+/// onAppear(…)…, disabled(Bool)…, disabled(Bool)…, disabled(Bool)…>, EmptyView>,
+/// Section<EmptyView, Toggle<(Text, Text)>, EmptyView>,
+/// Section<EmptyView, Toggle<(Text, Text)>, EmptyView>,
+/// Section<EmptyView, HStack<…>, EmptyView>?)>`.
+/// Section 1 (closure 0x100291200, five statements):
+///   Toggle(isOn: \AppModel.showsIsland [kp 0x1006112d8]) { "Show updates at
+///   the notch"; "When a new file is sorted, a small pop-up opens from the
+///   notch (or the top of the screen) for a moment." } (label 0x100291c9c);
+///   Toggle(isOn: \quietDuringFocus [0x100611300]) { "Quiet during Focus";
+///   "While Do Not Disturb or another Focus is on: …"; `if model.
+///   quietDuringFocus, INFocusStatusCenter.defaultCenter().authorizationStatus
+///   == 3 { Text("macOS hasn't let File Florist know when a Focus is on yet,
+///   so this can't work for now.").foregroundStyle(Studio.accentText) }` }
+///   (label 0x100291eb4: ldrb +0x7b, objc authorizationStatus, cmp #3)
+///   .onAppear { if model.quietDuringFocus { FocusWatch.ask() } }
+///   (closure #3 0x100292384: ldrb +0x7b, bl 0x10011094c);
+///   Toggle(isOn: \islandGlowsUntilSeen [0x100611330]) { "Glow until you
+///   look"; "When files are sorted while you're away, a soft gold glow stays
+///   round the notch until you move the pointer to it, and it opens with
+///   everything you missed." } (label 0x100292510)
+///   .disabled(!model.showsIsland) (access kp 0x1006112d8, ldrb +0x52, bic);
+///   Toggle(isOn: \islandShowsNames [0x100611358]) { "Show file names at the
+///   notch"; "Off, it says only how many files and which folder, for when
+///   someone can see your screen. File Florist also asks macOS to leave it
+///   out of screen recordings." } (label 0x100292728)
+///   .disabled(!model.showsIsland);
+///   HStack { Spacer(); Button("Show a Sample") { Island.shared.
+///   showSample() } } (closure #6 0x100292940, action 0x100292ad8: one-time
+///   `Island.shared` then 0x1001abfd8) .disabled(!model.showsIsland)
+///   (HStackLayout: alignment .center, spacing nil).
+/// Section 2: Toggle(isOn: \weeklyNote [0x100611298]) { "A note once a
+///   week"; "What File Florist sorted that week, at the notch: files, copies
+///   gathered, receipts filed. Only when there's something to say." }
+///   (merged closure 0x100292da4, label 0x100292b8c).
+/// Section 3: Toggle(isOn: \sendsNotifications [0x100611270]) { "Send
+///   notifications"; "A macOS notification when new files have been sorted in
+///   the background. Click it to see them in History." } (label 0x100292f88).
+/// Section 4 (Optional, so the Section sits in an `if`; ldrb +0x3a of
+///   settings = automatic): `if !model.settings.automatic { Section {
+///   HStack(alignment: .center, spacing: 8) { Image(systemName: "bolt").
+///   foregroundStyle(Studio.accentText); Text("Both appear when File Florist
+///   sorts new files as they arrive, which is off.").foregroundStyle(
+///   .secondary); Spacer(); Button("Turn On") { model.settings.automatic =
+///   true } } } }` (row 0x1002931a0; action 0x100293524: access/willSet on
+///   \AppModel.settings, strb at +0x3a, then the inlined `didSet {
+///   settingsChanged(from: oldValue) }` of AppModel.settings -- 0x10000418c
+///   -- and the registrar didSet).
+private struct NotificationsPane: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Section {
-            Text("Notifications")
-                .font(.custom("HiraginoSans-W6", fixedSize: 16 * Studio.textScale))
-                .padding(.top, 6)
-        }
-        Section {
-            Toggle(isOn: Binding(get: { model.sendsNotifications },
-                                 set: { model.sendsNotifications = $0 })) {
-                setting("Send notifications",
-                        "A macOS notification when new files have been sorted in the background. Click it to see them in History.")
+        SettingsForm {
+            Section {
+                Toggle(isOn: Bindable(model).showsIsland) {
+                    Text("Show updates at the notch")
+                    Text("When a new file is sorted, a small pop-up opens from the notch (or the top of the screen) for a moment.")
+                }
+                Toggle(isOn: Bindable(model).quietDuringFocus) {
+                    Text("Quiet during Focus")
+                    Text("While Do Not Disturb or another Focus is on: no pop-ups at the notch and no sounds. Sorting goes on, and the notch glows for what you missed.")
+                    if model.quietDuringFocus, INFocusStatusCenter.defaultCenter().authorizationStatus == .restricted {
+                        Text("macOS hasn't let File Florist know when a Focus is on yet, so this can't work for now.")
+                            .foregroundStyle(Studio.accentText)
+                    }
+                }
+                .onAppear {
+                    if model.quietDuringFocus {
+                        FocusWatch.ask()
+                    }
+                }
+                Toggle(isOn: Bindable(model).islandGlowsUntilSeen) {
+                    Text("Glow until you look")
+                    Text("When files are sorted while you're away, a soft gold glow stays round the notch until you move the pointer to it, and it opens with everything you missed.")
+                }
+                .disabled(!model.showsIsland)
+                Toggle(isOn: Bindable(model).islandShowsNames) {
+                    Text("Show file names at the notch")
+                    Text("Off, it says only how many files and which folder, for when someone can see your screen. File Florist also asks macOS to leave it out of screen recordings.")
+                }
+                .disabled(!model.showsIsland)
+                HStack {
+                    Spacer()
+                    Button("Show a Sample") {
+                        Island.shared.showSample()
+                    }
+                }
+                .disabled(!model.showsIsland)
             }
-            Toggle(isOn: Binding(get: { model.islandShowsNames },
-                                 set: { model.islandShowsNames = $0 })) {
-                setting("Show file names at the notch",
-                        "When a new file is sorted, a small pop-up opens from the notch (or the top of the screen) for a moment.")
+            Section {
+                Toggle(isOn: Bindable(model).weeklyNote) {
+                    Text("A note once a week")
+                    Text("What File Florist sorted that week, at the notch: files, copies gathered, receipts filed. Only when there's something to say.")
+                }
+            }
+            Section {
+                Toggle(isOn: Bindable(model).sendsNotifications) {
+                    Text("Send notifications")
+                    Text("A macOS notification when new files have been sorted in the background. Click it to see them in History.")
+                }
+            }
+            if !model.settings.automatic {
+                Section {
+                    HStack(alignment: .center, spacing: 8) {
+                        Image(systemName: "bolt")
+                            .foregroundStyle(Studio.accentText)
+                        Text("Both appear when File Florist sorts new files as they arrive, which is off.")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Turn On") {
+                            model.settings.automatic = true
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 /// The about pane.
-struct AboutPane: View {
+private struct AboutPane: View {
     var body: some View {
         Section {
             Text("About")
@@ -730,7 +823,7 @@ struct AboutPane: View {
 /// The privacy pane.
 /// String: "Your files, their names and what's in them never leave this
 /// Mac. File Florist goes online only to look…" (the privacy line).
-struct PrivacyPane: View {
+private struct PrivacyPane: View {
     var body: some View {
         Section {
             Text("Privacy")

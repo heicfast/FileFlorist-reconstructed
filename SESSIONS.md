@@ -6651,3 +6651,53 @@ that file (not touched here; macOS CI is the arbiter). Gates otherwise: Tidy
 ### Session 39 (continued, 8) — CI 52709406369 (2ae5e4b): the Reminders permission continuation annotated
 
 - macOS build failed at `Tidy/Paperwork.swift:47:33: generic parameter 'T' could not be inferred` (the `withCheckedThrowingContinuation` around `EKEventStore.requestFullAccessToReminders { granted, error in … }`). The Linux stub has only the completion-handler method; the SDK also imports the `async -> Bool` form, and with both overloads present the solver cannot bind `T` from the nested closure (every other continuation in the tree spells its type out). Fixed by `(continuation: CheckedContinuation<Bool, Error>)`, which is what the binary shows (`CheckedContinuation<Bool, Error>` metadata `SbN`/`Error` at 0x1002178d4–0x1002178e0; the predefined block thunk at 0x100061ed0 is `(Bool, NSError?) -> () with result type Bool`). Nothing semantic changes.
+### Session 40 (7) — NotificationsPane decoded; private-access audit (new `scripts/priv_audit.py`)
+
+NotificationsPane rewritten from its closures (unit SettingsView, type
+`Tidy.(NotificationsPane in _91AA5A13…)`, body closure 0x100290b04): four
+Sections — (1) `Toggle(isOn: Bindable(model).showsIsland) { "Show updates at
+the notch"; … }`, the Focus toggle (`quietDuringFocus`) whose label carries a
+third, conditional `Text("macOS hasn't let File Florist know when a Focus is
+on yet, so this can't work for now.").foregroundStyle(Studio.accentText)` under
+`if model.quietDuringFocus, INFocusStatusCenter.defaultCenter().
+authorizationStatus == 3` with `.onAppear { if model.quietDuringFocus {
+FocusWatch.ask() } }`, then `islandGlowsUntilSeen` and `islandShowsNames`
+toggles and `HStack { Spacer(); Button("Show a Sample") { Island.shared.
+showSample() } }` each `.disabled(!model.showsIsland)` (access kp
+0x1006112d8, ldrb +0x52, bic) — a five-element tuple; (2) the `weeklyNote`
+toggle ("A note once a week", kp 0x100611298, merged closure 0x100292da4);
+(3) `sendsNotifications` ("Send notifications", kp 0x100611270); (4) the
+optional Section — `if !model.settings.automatic { Section { HStack(
+alignment: .center, spacing: 8) { Image(systemName: "bolt").foregroundStyle(
+Studio.accentText); Text("Both appear when … which is off.").foregroundStyle(
+.secondary); Spacer(); Button("Turn On") { model.settings.automatic = true } }
+} }`. Its action (0x100293524) is access/willSet/strb +0x3a/`bl 0x10000418c`/
+didSet — the `bl` is the *inlined* `didSet { settingsChanged(from: oldValue) }`
+of AppModel.settings, which also explains why a `private` AppModel method is
+called from seven other units (CommandBar, Commands, OverviewView,
+Permissions, ProView, SettingsView ×11, Welcome): every caller writes
+`model.settings…` and the setter is inlined into the caller's file. `Island.
+showSample()` is reached through the lazy `Island.shared` one-time token.
+
+New tool `scripts/priv_audit.py` (`FF_REPO=$PWD python3 -I scripts/
+priv_audit.py --module Tidy`): every `Tidy.(Name in _DISC)` in the debug map's
+function names is a `private`/`fileprivate` declaration and `_DISC` names its
+file, so (A) private types, (B) private members and (C) source-private
+declarations can each be checked against the sources. Findings: TidyCore has
+**no** missing private types (only nested `CodingKeys`/`Held`/`Guess`/`Frame`/
+`Hearing`/`Line`/`Label`/`VideoLength` lacking `private`, 23); Tidy is missing
+**52 private top-level types** — FolderView ×20 (BoardView, FolderCard,
+GroupPanel, KeepsakeButton, LatelyRow, Notice, PondWater, PressableCardStyle,
+ProposalRow, SectionLabel, SortedBar, SortedRow, SphereStage, StageLabel,
+StatusLine, Stillness, TileButton, TilePeek, TopBar), Browser ×4 (BrowserGrid,
+BrowserIcon, BrowserList, BrowserMenu, Pickable), MainView ×5 (AutoSortSwitch,
+CountPill, PageSwitch, SidebarIcon, StatusPill, WhySheet), Island ×4
+(IslandContent, NotchGlow, ThumbnailStack, WorkingEars), SettingsView ×5
+(CommandRow, FinderBadgesRow, FolderRow, HearingSection, NamePreview),
+TidyApp ×3, Viewer ×2, SearchView ×2, Welcome ×2, plus ProView, SearchView,
+OverviewView, Permissions, Tour, Vortex, FileMapView, ProView singles — the
+PARITY-REPORT's "all types discovered" claim is wrong for Tidy. First fixes
+landed here: all 21 helper types of SettingsView.swift are `private struct` at
+file scope (binary: `Tidy.(NotificationsPane in _91AA5A13…)` etc.), not
+internal; `Parts` is private too. Gate: Tidy 0 own errors (Paperwork.swift:47
+is the parallel session's).
