@@ -1,6 +1,8 @@
 // stub module ServiceManagement (local typecheck harness only — never shipped)
 // macOS shape. Surface from the original binary's objc selectors:
 //   _OBJC_CLASS_$_SMAppService — +mainAppService (objc_opt_self on the class,
+//   the Swift-visible spelling is `mainApp` after the SDK rename (run
+//   52729212588: 'mainAppService' has been renamed to 'mainApp'),
 //   0x100273160), -registerAndReturnError:, -unregisterAndReturnError:,
 //   -status (-statusCode), +openSystemSettingsLoginItems.
 // AppModel.init reads .status (.enabled → opensAtLogin, .requiresApproval →
@@ -9,7 +11,7 @@
 @_exported import Foundation
 
 open class SMAppService: NSObject {
-    public static var mainAppService: SMAppService { SMAppService() }
+    public static var mainApp: SMAppService { SMAppService() }
     public class func agent(plistName: String) -> SMAppService { SMAppService() }
     public class func daemon(plistName: String) -> SMAppService { SMAppService() }
     public class func loginItem(identifier: String) -> SMAppService { SMAppService() }

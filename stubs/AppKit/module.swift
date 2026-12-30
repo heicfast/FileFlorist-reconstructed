@@ -400,6 +400,7 @@ public extension NSWorkspace {
 
 /// The global (any-user) defaults domain name (`NSUserDefaults.globalDomain`).
 public let NSGlobalDomain: String = "NSGlobalDomain"
+public extension UserDefaults { static let globalDomain: String = "NSGlobalDomain" }
 
 public extension NSApplication {
     static let didBecomeActiveNotification = Foundation.Notification.Name("NSApplicationDidBecomeActiveNotification")

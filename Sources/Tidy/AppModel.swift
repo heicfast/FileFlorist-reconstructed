@@ -157,8 +157,8 @@ final class AppModel {
     /// Login item state as macOS has it right now (AppModel.init 0x100012c78:
     /// objc mainAppService → status, `cmp x25, #1; cset` = .enabled → this
     /// field; the second read `cmp x22, #2` = .requiresApproval → the next).
-    var opensAtLogin = SMAppService.mainAppService.status == .enabled
-    var loginItemNeedsApproval = SMAppService.mainAppService.status == .requiresApproval
+    var opensAtLogin = SMAppService.mainApp.status == .enabled
+    var loginItemNeedsApproval = SMAppService.mainApp.status == .requiresApproval
     /// Whether this launch came from the login item (AppDelegate's flag,
     /// consulted by showWindow before activating — 0x100046454).
     var launchedAtLogin = false
@@ -1146,15 +1146,15 @@ extension AppModel {
     func setOpensAtLogin(_ on: Bool) {
         do {
             if on {
-                try SMAppService.mainAppService.register()
+                try SMAppService.mainApp.register()
             } else {
-                try SMAppService.mainAppService.unregister()
+                try SMAppService.mainApp.unregister()
             }
         } catch {
             message = "File Florist couldn’t change its login setting: " + error.localizedDescription
         }
-        opensAtLogin = SMAppService.mainAppService.status == .enabled
-        loginItemNeedsApproval = SMAppService.mainAppService.status == .requiresApproval
+        opensAtLogin = SMAppService.mainApp.status == .enabled
+        loginItemNeedsApproval = SMAppService.mainApp.status == .requiresApproval
     }
     func message(_ text: String) { message = text }
 
