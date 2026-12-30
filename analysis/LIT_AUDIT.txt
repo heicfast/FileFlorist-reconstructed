@@ -3,68 +3,59 @@
              '^(?:Apple )?iPhone|iPad|GoPro|DJI|Canon|NIKON|SONY|FUJIFILM|X100V|Ras
              'iMovie|Final Cut|Premiere|DaVinci|HandBrake|ffmpeg|FilmLab|Negative L
   2/  2   100%  Sources/Tidy/Paperwork.swift
-             'File Florist isn’t allowed to add reminders. Turn it on in System Set
              'There’s no Reminders list to add it to.'
-  1/  1   100%  Sources/TidyCore/ReaderHelper.swift
-             'Contents/MacOS/FloristReader'
-  8/  9    89%  Sources/TidyCore/Licence.swift
-             'Renewals and dues, surfaced before they pass.'
-             'Totals and counts, read straight out of your paperwork.'
-             'Ask questions about any document, answered from the file itself.'
-             'Sum up paperwork'
-             'File Florist sorts new arrivals on its own.'
-             'Automatic sorting'
+             'File Florist isn’t allowed to add reminders. Turn it on in System Set
  12/ 14    86%  Sources/TidyCore/PictureTitle.swift
+             '[A-Za-z0-9_+.-]+\\.(swift|py|js|ts|rs|go|java|c|cpp|h|rb|php|sh|css|h
              '(?i)(presented|presenter|speaker|host) by:? [A-Z][A-Za-z. -]{2,40}'
-             '[a-z_][a-z0-9_-]*@[a-z0-9.-]+:[^ ]* [$%>#]'
+             'about the author'
+             '[A-Z]{2,}-[0-9]{2,}'
              '•‣⁃·▪▫-—–'
-             'table of contents'
-             'update available'
              '^([0-9]{1,2}:[0-9]{2}( ?[ap]m)?|100%|wifi|bluetooth|battery)$'
   3/  4    75%  Sources/TidyCore/OccasionContext.swift
-             'festival of lights'
              'दिवाली'
+             'festival of lights'
              'नववर्ष'
   5/  8    62%  Sources/TidyCore/Commands.swift
-             'Move files with “\\(word)” to \\(folder)'
              'You have called files with “\\(word)” \\(taught.category.plural.lower
              'You put a file called “\\(word)” in \\(placed.folder) yourself'
+             'Move files with “\\(word)” to \\(folder)'
              'You kept \\(kept) of their names exactly as they were'
              '\\(sender) has sent you \\(urls.count) papers with amounts in them'
  13/ 21    62%  Sources/TidyCore/Fuzz.swift
-             'BT /F1 12 Tf 72 720 Td 16 TL\n'
-             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'
+             '\\(rounds) round\\(rounds == 1 ? '
+             '/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>'
              'xref\n0 \\(objects.count + 1)\n0000000000 65535 f \n'
-             'A file inside a file, saying nothing much.'
              '<< /Type /Catalog /Pages 2 0 R >>'
-             'Nothing to sort in \\(folder.lastPathComponent).'
+             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'
+             'trailer\n<< /Size \\(objects.count + 1) /Root 1 0 R >>\n'
  16/ 27    59%  Sources/Tidy/HistoryView.swift
              'The pictures your screen took.'
-             'Occasions the photos remember.'
-             'Bills that came due'
+             'The shape of your spending.'
              'For the tax year'
-             'The papers a tax pack wants.'
+             'Occasions the photos remember.'
              'Running out soon'
+             'The moving pictures you kept.'
   5/  9    56%  Sources/TidyCore/Cleanup.swift
-             'FY \\(year)–\\(String(format: '
-             ', (year + 1) % 100))'
-             '\\(entry.to.lastPathComponent) — \\(entry.category?.label ?? '
              'Taking up a lot of room'
+             'FY \\(year)–\\(String(format: '
              'Left over from installing \\(app)'
+             '\\(entry.to.lastPathComponent) — \\(entry.category?.label ?? '
+             ', (year + 1) % 100))'
   7/ 14    50%  Sources/TidyCore/Classifier.swift
-             'registration form'
-             'party of the first part'
-             'transaction history'
              '^(untitled|document|note|scan|image|img|photo|screenshot|video|record
-             'receipt of payment'
+             'transaction history'
+             'notice of assessment'
+             'party of the first part'
+             'registration form'
              'confirmation code'
   3/  6    50%  Sources/TidyCore/Organizer.swift
-             'The move could not be made.'
              "The file wasn't where File Florist left it."
              'A file with the new name is already there.'
+             'The move could not be made.'
   3/  6    50%  Sources/TidyCore/BasicNamer.swift
-             '\\(kindWords[category]?.noun ?? '
              ', (total % 3_600) / 60))'
+             '\\(kindWords[category]?.noun ?? '
              '\\(total / 3_600) h \\(String(format: '
   1/  2    50%  Sources/TidyCore/HistoryDatabase.swift
              'DELETE FROM history'
@@ -83,43 +74,43 @@
   1/  2    50%  Sources/Tidy/Dashboard.swift
              'arrow.down.forward'
   2/  5    40%  Sources/TidyCore/Tidier.swift
-             'Copy of another file'
              'Its name says one thing, its words another'
+             'Copy of another file'
   2/  6    33%  Sources/TidyCore/Themes.swift
-             '\\(url.pathExtension.lowercased())-\\((try? FileManager.default.attri
              'screen-recording'
+             '\\(url.pathExtension.lowercased())-\\((try? FileManager.default.attri
   2/  6    33%  Sources/Tidy/Permissions.swift
-             'x-apple.systempreferences:com.apple.Apple-Intelligence-Settings'
              'x-apple.systempreferences:com.apple.preference.security?Privacy_Files
+             'x-apple.systempreferences:com.apple.Apple-Intelligence-Settings'
   1/  3    33%  Sources/TidyCore/TitleBlock.swift
              '(Q[1-4]|FY ?)? ?(20[0-9]{2})(/[0-9]{2})?|([0-9]{1,2} )?(January|Febru
   1/  3    33%  Sources/Tidy/Deadlines.swift
              'File Florist couldn’t add the reminder: \\(error.localizedDescription
   4/ 13    31%  Sources/TidyCore/Models.swift
+             "The file wasn't where File Florist left it."
              "%lld files couldn't be sorted: %@. The first said: %@"
              "%lld files couldn't be put back: %@. The first said: %@"
-             "The file wasn't where File Florist left it."
              'File Florist ran out of time waiting for Apple Intelligence.'
   7/ 23    30%  Sources/Tidy/SettingsView.swift
-             'The folders File Florist looks after. Each is read when you open it, 
+             'One payment, no subscription. Every feature, and every update to this
              'Turn on auto-sort and new downloads and screenshots are filed as they
-             'Your files, their names and what’s in them never leave this Mac. File
+             'Two notes rising as a sort starts, a soft note as each file lands (ev
+             'The folders File Florist looks after. Each is read when you open it, 
              'x-apple.systempreferences:com.apple.LoginItems-Settings.extension'
              "While Do Not Disturb or another Focus is on: no pop-ups at the notch 
-             'Two notes rising as a sort starts, a soft note as each file lands (ev
  10/ 34    29%  Sources/Tidy/OverviewView.swift
-             'Busiest: %@, %lld files'
-             'Everything it does is in History, undoable'
-             'given clear names'
+             'gathered, none deleted'
              'Point File Florist at a folder'
-             'It names and files what lands there'
+             'given clear names'
+             'Downloads, Desktop, and Documents,'
+             'Nothing sorted this week yet. New files will show up here as File Flo
              'Choose a folder to watch, then drop files anywhere.'
   5/ 19    26%  Sources/TidyCore/TextClues.swift
-             '0123456789stndrh'
-             '[0-9]{1,2}[ .-][A-Za-z]+[ .][0-9]{2,4}'
              '[0-9]+[.,][0-9]{2}'
-             '[0-9]{4}-[0-9]{2}-[0-9]{2}'
              '[0-9]{1,2}[/.][0-9]{1,2}[/.][0-9]{2,4}'
+             '[0-9]{1,2}[ .-][A-Za-z]+[ .][0-9]{2,4}'
+             '0123456789stndrh'
+             '[0-9]{4}-[0-9]{2}-[0-9]{2}'
   1/  4    25%  Sources/TidyCore/MeaningSearch.swift
              'The kind you asked for'
   1/  4    25%  Sources/Tidy/Pond.swift
@@ -127,8 +118,8 @@
   1/  4    25%  Sources/Tidy/Island.swift
              'Invoice 2026-03-01.pdf'
   3/ 13    23%  Sources/TidyCore/KnownDocuments.swift
-             'dear\\s+([a-z ]+)'
              '\\b\\d{2}[A-Z]{5}\\d{4}[A-Z]\\d[A-Z\\d]\\w\\b'
+             'dear\\s+([a-z ]+)'
              '([a-z ]+)\\s+to\\s+([a-z ]+)'
   3/ 13    23%  Sources/Tidy/Intents.swift
              "Names and sorts every file in a folder, the way File Florist would. E
@@ -140,21 +131,17 @@
   1/  7    14%  Sources/Tidy/TidyApp.swift
              '%lld files sorted this week'
   2/ 15    13%  Sources/TidyCore/Insights.swift
-             'Where the money went, by month and by who was paid.'
              '(invoice|receipt|bill)s?$'
+             'Where the money went, by month and by who was paid.'
   4/ 31    13%  Sources/Tidy/Welcome.swift
-             "It's in your receipt email. Not bought yet? "
-             'bolt.badge.clock'
-             ' (all sales are final, so try the demo first).'
              '%lld loose files'
-  3/ 26    12%  Sources/Tidy/ProView.swift
-             'File Florist Pro'
-             'File Florist Pro is on'
-             'Buy File Florist, or enter your licence key.'
+             ' (all sales are final, so try the demo first).'
+             'bolt.badge.clock'
+             "It's in your receipt email. Not bought yet? "
   3/ 26    12%  Sources/Tidy/AppModel.swift
-             'Free trial · 1 day left'
-             'Free trial ended'
              'https://fileflorist.app/buy'
+             'Free trial ended'
+             'Free trial · 1 day left'
   1/ 10    10%  Sources/TidyCore/Formats.swift
              'QuickLook/Preview.tiff'
   2/ 23     9%  Sources/Tidy/FolderView.swift
@@ -173,9 +160,11 @@
              'It\\u{2019}s on, and its model is downloading. This step ticks itself
              '/System/Library/PreferencePanes/Extensions.prefPane'
   0/ 38     0%  Sources/Tidy/PracticeFiles.swift
+  0/ 34     0%  Sources/Tidy/ProView.swift
   0/ 17     0%  Sources/Tidy/MainView.swift
   0/ 13     0%  Sources/Tidy/Studio.swift
   0/ 11     0%  Sources/TidyCore/ModelJudge.swift
+  0/ 11     0%  Sources/TidyCore/Licence.swift
   0/ 11     0%  Sources/Tidy/SpendingView.swift
   0/ 11     0%  Sources/Tidy/FileMapView.swift
   0/  7     0%  Sources/TidyCore/KeyDetails.swift
@@ -202,6 +191,7 @@
   0/  2     0%  Sources/Tidy/Updates.swift
   0/  1     0%  Sources/TidyCore/Stopwatch.swift
   0/  1     0%  Sources/TidyCore/ReadingGuard.swift
+  0/  1     0%  Sources/TidyCore/ReaderHelper.swift
   0/  1     0%  Sources/TidyCore/NamePatterns.swift
   0/  1     0%  Sources/TidyCore/FolderWatcher.swift
   0/  1     0%  Sources/Tidy/WidgetFeed.swift

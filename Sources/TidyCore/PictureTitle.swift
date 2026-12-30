@@ -9,78 +9,90 @@ public enum PictureTitle {
     // MARK: - Patterns
 
     /// A window's title line, as screenshots print it: "Name — Subtitle".
-    public static let windowTitlePattern = #"[^\n—–]{2,40} [—–] [^\n—–]{2,40}"#
+    public static let windowTitlePattern = #"\s[—–-]\s(safari|google chrome|chrome|firefox|microsoft edge|edge|arc|brave|opera|inbox|mail|finder|preview)$|^(mail|outlook|gmail)\s[—–-]\s"#
 
     /// A code file's name, as editors print it in their title bars.
-    public static let codeTitlePattern = #"[A-Za-z0-9_+.-]+\.(swift|py|js|ts|rs|go|java|c|cpp|h|rb|php|sh|css|html|json|md|ya?ml)"#
+    public static let codeTitlePattern = #"^([\w.-]+\.(?:py|js|ts|swift|java|kt|go|rb|rs|c|cpp|h|cs|php|html|css|sh|json|ya?ml|sql))\s[-—–]\s"#
 
     /// A prompt line, as terminals print it: "name@host:folder $".
-    public static let promptPattern = #"[a-z_][a-z0-9_-]*@[a-z0-9.-]+:[^ ]* [$%>#]"#
+    public static let promptPattern = #"^\S+@\S+\s+\S+\s*[%$#]\s+(\S.*)$"#
 
     /// A presenter's credit, as slide decks and talks print it.
-    public static let presenterPattern = #"(?i)(presented|presenter|speaker|host) by:? [A-Z][A-Za-z. -]{2,40}"#
+    public static let presenterPattern = #"^\p{Lu}[\p{L}.'’-]+(?: \p{Lu}[\p{L}.'’-]+){0,2}\s*[•|·]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(?:19|20)\d{2}$"#
 
     // MARK: - Words that tell
 
     /// The kinds an alert can call itself.
     public static let alertKinds: Set<String> = [
-        "error", "warning", "caution", "critical", "alert", "failure", "failed",
-        "problem", "attention"
+        "error", "alert", "dialog", "warning"
     ]
 
     /// Words that introduce a person, for pictures someone sent along.
-    public static let fromSomeone: Set<String> = ["from", "by", "sender", "sent", "shared"]
+    public static let fromSomeone: Set<String> = [
+        "receipt", "invoice", "bill", "statement",
+        "bank statement", "payslip", "pay slip", "salary slip",
+        "estimate", "quotation", "tax invoice", "cash receipt",
+        "sales receipt"
+    ]
 
     /// The heads of system notices, which never name anything.
     public static let noticeHeads: Set<String> = [
-        "notice", "attention", "important", "system", "software update",
-        "update available", "reminder", "storage almost full"
+        "notice", "important notice", "public notice", "notice board"
     ]
 
     /// The buttons alerts print, which are furniture and not words.
     public static let alertButtons: Set<String> = [
-        "ok", "okay", "cancel", "don't allow", "allow", "later", "remind me later",
-        "install", "not now", "got it", "close", "continue", "retry", "skip",
-        "agree", "disagree", "yes", "no", "next", "back", "done", "save", "open"
+        "ok", "cancel", "try again", "retry",
+        "dismiss", "close", "allow", "don't allow",
+        "got it"
     ]
 
     /// Kinds that stand on a line of their own in a picture.
     public static let ownLineKinds: Set<String> = [
-        "invoice", "receipt", "ticket", "boarding pass", "password", "login",
-        "checkout", "cart", "settings", "preferences", "reservation", "booking"
+        "nutrition label", "notice", "terminal", "code",
+        "video call", "quote", "book cover", "wireframe",
+        "meme", "alert", "email", "balance",
+        "otp", "steps"
     ]
 
     /// Placeholder titles that say nothing at all.
     public static let placeholders: Set<String> = [
-        "untitled", "untitled document", "untitled folder", "new document",
-        "document", "image", "photo", "screenshot", "screen shot", "img", "dsc",
-        "picture", "untitle"
+        "image", "header", "text block", "button",
+        "input", "placeholder", "logo", "nav",
+        "navigation", "footer", "card", "search bar",
+        "sidebar", "icon", "text field"
     ]
 
     /// Words that introduce a reference code: invoice numbers, booking codes.
     public static let referenceWords: Set<String> = [
-        "invoice", "receipt", "order", "reference", "ref", "number", "no",
-        "confirmation", "booking", "ticket", "flight", "account", "tracking", "id"
+        "order", "qty", "quantity", "ref",
+        "reference", "id", "no", "number",
+        "invoice", "receipt", "bill", "booking",
+        "txn", "transaction", "account", "acct",
+        "item", "items", "pnr", "tracking",
+        "awb"
     ]
 
     /// Labels so generic they name nothing.
     public static let generic: Set<String> = [
-        "document", "file", "image", "picture", "photo", "screenshot", "screen",
-        "page", "paper", "text", "window", "app", "application", "website",
-        "webpage", "browser", "desktop", "home screen", "notification"
+        "picture", "image", "photo", "photograph",
+        "pic", "text", "words", "writing",
+        "screen", "screenshot", "graphic", "illustration",
+        "design", "page", "document", "file",
+        "thing", "object", "item"
     ]
 
     /// The furniture of books, which never names the file it's printed in.
     public static let bookLines: Set<String> = [
-        "table of contents", "contents", "chapter", "index", "preface", "foreword",
-        "appendix", "glossary", "bibliography", "copyright", "all rights reserved",
-        "about the author"
+        "a novel", "a memoir", "a thriller", "a mystery",
+        "stories", "poems", "a novella"
     ]
 
     /// Lines that are the headline of what a screenshot shows.
     public static let headlined: Set<String> = [
-        "welcome", "what's new", "get started", "introducing", "now available",
-        "new in", "release notes", "breaking", "top story", "announcing"
+        "article", "post", "blog post", "blog",
+        "story", "news", "news article", "newsletter",
+        "essay"
     ]
 
     // MARK: - Which one it is
@@ -128,48 +140,42 @@ public enum PictureTitle {
 
     /// Whether a line is OCR noise: rune soup, lone numbers, bare codes.
     public static func isJunk(_ line: String) -> Bool {
-        let bare = line.trimmingCharacters(in: .whitespaces)
+        let bare = line.filter { !$0.isWhitespace }
         guard !bare.isEmpty else { return true }
-        guard bare.contains(where: \.isLetter) else { return true }
-        if Double(bare) != nil { return true }
-        let odd = bare.filter { !$0.isLetter && !$0.isNumber && !$0.isWhitespace && !$0.isPunctuation }
-        return odd.count > max(2, bare.count / 3)
+        let letters = bare.filter(\.isLetter)
+        guard Double(letters.count) / Double(bare.count) >= 0.6 else { return true }
+        let allowed = "&’.,:!?-+#/()"
+        for character in line where !character.isLetter && !character.isNumber && !character.isWhitespace {
+            if !allowed.contains(character) { return true }
+        }
+        return false
     }
 
     /// Whether a line is what screens print around their content: buttons,
     /// menus, clocks, and the heads of notices.
     public static func isScreenFurniture(_ line: String) -> Bool {
-        let bare = line.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !bare.isEmpty else { return false }
-        if alertButtons.contains(bare) || noticeHeads.contains(bare) { return true }
-        if bare.hasPrefix("file ") && bare.contains("edit") { return true }
-        if bare.range(of: #"^([0-9]{1,2}:[0-9]{2}( ?[ap]m)?|100%|wifi|bluetooth|battery)$"#,
-                      options: .regularExpression) != nil { return true }
-        return false
+        let bare = line.trimmingCharacters(in: .whitespaces)
+        guard bare.filter(\.isLetter).count >= 2 else { return false }
+        let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+        if bare.range(of: #"^\d{1,2}:\d{2}(\s?(am|pm))?$"#, options: options) != nil { return true }
+        if bare.range(of: #"\b(5g|4g|lte|wi-?fi)\b|•{2,}|^0{3,}"#, options: options) != nil { return true }
+        if bare.range(of: #"^(https?://|www\.)|^[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$"#, options: options) != nil { return true }
+        if bare.range(of: windowTitlePattern, options: options) != nil { return true }
+        return ["safari", "chrome", "messages", "back", "done", "edit", "o a",
+                "now playing", "up next", "playing next"].contains(bare.lowercased())
     }
 
     /// Whether a line is an address: house numbers, post codes, and roads.
     public static func isAddress(_ line: String) -> Bool {
-        let roads = ["street", "st", "road", "rd", "avenue", "ave", "lane", "ln",
-                     "drive", "dr", "boulevard", "blvd", "court", "ct", "place",
-                     "pl", "way", "suite", "ste", "floor", "po box"]
-        let words = line.split(separator: " ")
-        guard words.count >= 2, words.count <= 8 else { return false }
-        let lowered = words.map { $0.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ",.")) }
-        guard lowered.contains(where: roads.contains) else { return false }
-        let startsNumber = lowered.first?.contains(where: \.isNumber) == true
-        let holdsPostCode = lowered.contains { $0.range(of: "[0-9]{4,6}", options: .regularExpression) != nil }
-        return startsNumber || holdsPostCode
+        let bare = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !bare.isEmpty, !bare.contains(" ") else { return false }
+        return bare.range(of: #"(?i)^(https?://)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$"#, options: .regularExpression) != nil
     }
 
     /// Whether a line is a reference code: invoice numbers, booking codes.
     public static func isReference(_ line: String) -> Bool {
-        let bare = line.trimmingCharacters(in: .whitespaces)
-        guard bare.count >= 4, bare.count <= 32,
-              bare.contains(where: \.isNumber) else { return false }
-        let lowered = bare.lowercased()
-        if referenceWords.contains(where: { lowered.contains($0) }) { return true }
-        return bare.range(of: "[A-Z]{2,}-[0-9]{2,}", options: .regularExpression) != nil
+        if line.range(of: #"#?\d{4,}"#, options: .regularExpression) != nil { return false }
+        return line.lowercased().split(separator: " ").allSatisfy { referenceWords.contains(String($0)) }
     }
 
     /// Whether the picture's own labels already say a word, so a title needn't.
@@ -256,14 +262,34 @@ public enum PictureTitle {
     ]
 
     /// The kind a line names outright: "INVOICE", "Boarding Pass".
+    /// Every kind a picture can be, named as a picture would print it.
+    public static let kinds = [
+        "business card", "book cover", "sticky note",
+        "to-do list", "music player", "bank statement",
+        "boarding pass", "quote card", "shop sign",
+        "whiteboard", "email", "chat",
+        "message", "sign", "poster",
+        "flyer", "banner", "advert",
+        "menu", "recipe", "receipt",
+        "ticket", "invitation", "map",
+        "chart", "graph", "dashboard",
+        "slide", "presentation", "meme",
+        "quote", "logo", "wireframe",
+        "mockup", "article", "certificate",
+        "note", "list", "letter",
+        "form", "weather forecast", "forecast",
+        "song", "order", "error",
+        "dialog", "calendar", "invoice",
+        "diagram", "flowchart"
+    ]
+
+    /// The kind a line names, in the singular, when it names one at all.
     public static func kindNamed(in line: String) -> String? {
-        let words = line.lowercased()
-            .split(whereSeparator: { $0.isWhitespace || $0.isPunctuation })
-            .map(String.init)
-        guard !words.isEmpty, words.count <= 3 else { return nil }
-        let held = words.filter { ownLineKinds.contains($0) }
-        guard !held.isEmpty else { return nil }
-        return held.joined(separator: " ")
+        let plain = Classifier.plain(line)
+        for kind in kinds {
+            if Classifier.has(kind, in: plain) || Classifier.has(kind + "s", in: plain) { return kind }
+        }
+        return nil
     }
 
     // MARK: - Putting titles together

@@ -5722,6 +5722,68 @@ TidyCore 0 errors / 0 DI (1 pre-existing Cleanup.swift warning); Tidy
 `Form.formStyle`). Toolchain re-extracted to /tmp/tc (6.0.3, libncurses
 link) after the /tmp recycle.
 
+### Session 39 (continued, 5) — PictureTitle: every static, and five predicates, read from the binary (12 invented literals → 1)
+
+**Tools.** `scripts/static_array.py` decodes a statically emitted `[String]`
+storage (`__DATA_CONST/__const`: 24-byte header, 16-byte entries — small
+strings inline with the `0xE0|count` byte, shared literals as
+count|flags + pointer-to-start−32 whose low 36 bits are a chained-fixup offset
+from 0x100000000); `scripts/static_set.py` finds each `one-time initialization
+function for <name>`, reads the `_SetStorage.allocate(capacity:)` count and the
+adrp/add base of the array walk, and prints the set's contents in source order.
+A plain `static let x = "…"` String is a constant in `__DATA` (word0 count|flags,
+word1 pointer) — decoded the same way from its symbol.
+
+**The fourteen statics** (`Sources/TidyCore/PictureTitle.swift`): the names were
+already right (symbols); every *content* was invented. Decoded verbatim:
+- `windowTitlePattern` (148 B) `\s[—–-]\s(safari|google chrome|chrome|firefox|microsoft edge|edge|arc|brave|opera|inbox|mail|finder|preview)$|^(mail|outlook|gmail)\s[—–-]\s`
+- `codeTitlePattern` (102 B) `^([\w.-]+\.(?:py|js|ts|swift|java|kt|go|rb|rs|c|cpp|h|cs|php|html|css|sh|json|ya?ml|sql))\s[-—–]\s`
+- `promptPattern` (32 B) `^\S+@\S+\s+\S+\s*[%$#]\s+(\S.*)$`
+- `presenterPattern` (224 B) `^\p{Lu}[\p{L}.'’-]+(?: \p{Lu}[\p{L}.'’-]+){0,2}\s*[•|·]\s*(?:January|…|Dec)\.?\s+(?:19|20)\d{2}$`
+- Sets (storage → elements): `alertKinds` 0x100742fb8 ×4; `fromSomeone`
+  0x100742d58 ×13; `headlined` 0x100742f08 ×9; `noticeHeads` 0x100741f78 ×4;
+  `bookLines` 0x100741fd8 ×7; `placeholders` 0x100742068 ×15; `alertButtons`
+  0x100742758 ×9; `ownLineKinds` 0x100741e58 ×14; `generic` 0x100741d08 ×19;
+  `referenceWords` 0x100742988 ×21 — all written in storage order.
+- `kinds` (new; symbol `PictureTitle.kinds_WZTv_r`, storage 0x1007430d8): the
+  50 kinds `kindNamed` walks — "business card", "book cover", … , "flowchart".
+
+**Predicates** (each at its address):
+- `isJunk` 0x10054f86c: `line.filter { !$0.isWhitespace }`; empty → true;
+  `letters = bare.filter(\.isLetter)`; `Double(letters.count) / Double(bare.count)
+  < 0.6` → true (0x3FE3333333333333); then every character of the *original*
+  line that is not letter/number/whitespace must be in the 16-byte literal
+  `&’.,:!?-+#/()` (0x1006d7980), else true.
+- `isAddress` 0x100552810 — a **web** address, not a street: trim
+  (.whitespacesAndNewlines), empty or containing " " → false; else the 58-byte
+  `(?i)^(https?://)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$` with
+  `.regularExpression`.
+- `isReference` 0x10054f5ac: `#?\d{4,}` anywhere → false; else
+  `line.lowercased().split(separator: " ").allSatisfy { referenceWords.contains(String($0)) }`
+  (a hit continues the loop — 0x10054f6f8 — a miss returns false at once; the
+  loop end returns true).
+- `kindNamed` 0x100550d48: `Classifier.plain(line)`, then
+  `for kind in kinds { if Classifier.has(kind, in: plain) || Classifier.has(kind
+  + "s", in: plain) { return kind } }` (the short-circuit is visible: the
+  plural is built only after a singular miss and the *singular* `kind` is
+  returned in both arms); nil after the loop.
+- `isScreenFurniture` 0x10054581c: trim (.whitespaces); `filter(\.isLetter).count
+  < 2` → false; four `range(of:options:)` with `[.regularExpression, .caseInsensitive]`
+  (0x401) — `^\d{1,2}:\d{2}(\s?(am|pm))?$` (0x1006d72a0), `\b(5g|4g|lte|wi-?fi)\b|•{2,}|^0{3,}`
+  (0x1006d72c0, 37 B), `^(https?://|www\.)|^[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$`
+  (0x1006d72f0), and `windowTitlePattern` loaded from its storage; then
+  `["safari", "chrome", "messages", "back", "done", "edit", "o a", "now
+  playing", "up next", "playing next"].contains(bare.lowercased())` (the
+  function's own outlined array, 0x1007425d8).
+- OPEN in this file: `readable` 0x1005490f0 (1,704 B: split, two `Set.contains`
+  word filters, an `i…` prefix case, re-join, first-letter `uppercased`) — the
+  reconstruction's `replacingOccurrences(of: "|")` + trim of "•‣⁃·▪▫-—–" is
+  invented; then `theme(of:)`, `what`, `described`, `message`, `compose`,
+  `tells`, `printed`, `isHeading`, `agrees`, `seen`, `ownWords`, `forRules`,
+  `sharpened`, `forModel`, and the two giants `kind(from:…)` (13,468 B) and
+  `which(for:in:)` (15,784 B).
+Audit: PictureTitle 1/12. Gate: TidyCore 0 errors / 0 warnings.
+
 ## Session 39 (Z.ai, 2026-12-30) — KnownDocuments decoded to the call; the newline-split idiom is a keypath
 
 **Tools.** /tmp was recycled again: re-extracted swift-6.0.3-RELEASE-ubuntu22.04 to
