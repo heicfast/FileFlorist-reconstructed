@@ -1592,7 +1592,48 @@ extension AppModel {
     // HistoryView BatchCard's Undo calls undo(batch) bare.
     func undo(_ batch: Batch, then completion: @escaping @MainActor @Sendable () -> () = {}) { }
     func undo(_ entry: HistoryEntry) { }
-    func undoLastSort(in url: URL) { }
+    /// The Undo pill's action (TopBar.action closure #4 0x10011e658).
+    /// Evidence: undoLastSort(in:) 0x100032f3c (2948 B).
+    ///  - `states[url]` (dict find 0x100033248), `lastBatch` tag 1 → return
+    ///    (getEnumTagSinglePayload 0x100033318, cmp #1 @0x1000333b8);
+    ///  - `batches.first { $0.id == last }` (batches.getter 0x100033430, the
+    ///    loop 0x100033454-0x100033510 calls UUID.== 0x1000334e8; exhaustion
+    ///    returns at 0x100033514);
+    ///  - `states[url]?.sorted` is read a second time (find 0x1000335c4, the
+    ///    +0x48 word 0x10003368c) and `Set(batch.entries.map(\.to))` built
+    ///    (HistoryEntry field #4, the copy loop 0x10003370c, Set.init 0x1000337ac);
+    ///  - `var slots: [String: Int] = [:]` (Dictionary<String, Int>.
+    ///    dictionaryLiteral over the empty storage 0x1000337c8);
+    ///  - compactMap closure #2 0x100033ecc (line 1074): slot = slots[group,
+    ///    default: 0], slots[group] = slot + 1 (setValue 0x100034014), nil unless
+    ///    the set contains file.original (0x100034030), else (url: file.original,
+    ///    group: file.group, slot: slot) — the pre-increment slot;
+    ///  - `deck(for: url).flyHome(flights)` (0x10003394c / 0x100033958);
+    ///  - `undo(batch) { … }` (0x100033a78) with closure #3 0x100034138, a
+    ///    @MainActor @Sendable closure on a weak self: for every entry of the
+    ///    batch `states[url]?.seen.remove(entry.from)` (weakLoadStrong per
+    ///    iteration 0x100034260, states.modify 0x100034274, the +0x48 field
+    ///    0x1000342c4, Set._Variant.remove 0x1000342d4), then
+    ///    `scan(url, onlyNew: false, changed: nil)` (0x10003432c).
+    func undoLastSort(in url: URL) {
+        guard let state = states[url], let last = state.lastBatch,
+              let batch = batches.first(where: { $0.id == last }) else { return }
+        let moved = Set(batch.entries.map(\.to))
+        var slots: [String: Int] = [:]
+        let flights = (states[url]?.sorted ?? []).compactMap { file -> (url: URL, group: String, slot: Int)? in
+            let slot = slots[file.group, default: 0]
+            slots[file.group] = slot + 1
+            guard moved.contains(file.original) else { return nil }
+            return (url: file.original, group: file.group, slot: slot)
+        }
+        deck(for: url).flyHome(flights)
+        undo(batch) { [weak self] in
+            for entry in batch.entries {
+                self?.states[url]?.seen.remove(entry.from)
+            }
+            self?.scan(url, onlyNew: false, changed: nil)
+        }
+    }
     func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }
     func clearHistory() { history.removeAll() }
     /// The sorted-file counts that earn a celebration: the six-element

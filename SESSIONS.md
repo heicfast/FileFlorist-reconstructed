@@ -9004,3 +9004,52 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   OPEN which classes); `hasShadow = false`; `invalidateShadow()`.
 - Harness: NSView.superview/subviews, NSWindow.contentView now `NSView?` (the
   SDK type), NSWindow.invalidateShadow().
+### Session 40 (Z.ai, 2026-12-30, parallel) — continued, 17: the Sort pill was missing
+
+- **The app had no Sort button.** `callers.py 0x10002b6f0` lists six callers of `sort(_:in:)`; three are
+  views — CommandBar's "Sort N files ready" command (closure 0x1000da6f8: `selection = .folder(url)` then
+  `sort(proposals, in: url)`), the Board's tint closure (0x100119168) and `TopBar.action` — and none of
+  them existed in our sources: `grep '\.sort(' Sources/Tidy` matched only `sortNow` (Intents). The driven
+  runs' `click_label "Sort"` loop therefore never clicked anything.
+- `TopBar.action.getter` 0x10011c1d4 (2472 B) decoded whole. The result type is
+  `_ConditionalContent<_ConditionalContent<SortButton, UndoButton>, EmptyView>`: the outer `if` is the
+  inlined phase test (error word @0x10011c3d8, sorting byte +0x50, scanning byte +8, proposals count,
+  sorted count @0x10011c88c → tag 1 = EmptyView for .tidy/.failed); the inner one is Undo for .sorted
+  (tag 1 @0x10011cb58) and Sort otherwise (tag 0 @0x10011c844).
+  - Sort: `Button { model.sort(state.proposals, in: folder) }` (closure #1 0x10011e7bc, line 373) with
+    label closure #2 0x10011e870 (line 376) = `HStack { Bloom(size: 15, open: true); Text(title).contentTransition(
+    .numericText(countsDown: false)) }` where title is "Sorting…" (phase 2), "Sort 1 File" /
+    "Sort \(count) Files" (phase 1, count = proposals.count), else "Sort"; then `.buttonStyle(PillButtonStyle())`,
+    `.overlay { PetalShower(trigger: model.sortsStarted, style: .burst, count: 12).frame(width: 160, height: 120) }`
+    (closure #3 0x10011ed4c, line 386: `sortsStarted` via the observation keypath 0x1006081d0, Style tag 1,
+    count 12 @+0x10, `_FrameLayout(160, 120, .center)`), `.disabled(phase != .ready)` (the
+    `_EnvironmentKeyTransformModifier<Bool>` whose closure is the `View.disabled` partial apply 0x100179604
+    capturing `phase != 1` @0x10011c6dc), `.tourStop(.sort, …)` (TourMark `strh 0x0103` @0x10011c65c),
+    `.keyboardShortcut(.return, modifiers: .command)`, `.help("Move every file into its folder (⌘↩). Undo puts
+    them all back.")` (65 bytes @0x1006c7860), `.transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))`.
+  - Undo: `Button { model.undoLastSort(in: folder) }` (closure #4 0x10011e658, line 396) label
+    `Label("Undo", systemImage: "arrow.uturn.backward")` (closure #5 0x10011e708), `.buttonStyle(PillButtonStyle())`,
+    `.tourStop(.undo, …)` (`strh 0x0104`), `.help("Put every file back where it was, with its old name (⌥⌘Z)")
+    (60 bytes @0x1006c76b0), the same transition; no shortcut, no overlay.
+- `TopBar.body`'s tuple closure 0x10011a348: `HStack(alignment: .center, spacing: 10)` (x27 = 10.0 @0x10011a48c/4c4)
+  `{ VStack(alignment: .leading, spacing: 10) { … } (unchanged); Spacer(); HStack(spacing: 16) { … }.padding(.bottom, 4) }`
+  (16.0 @0x10011a590, Edge.Set.bottom @0x10011a4f0). The inner HStack's closure #2 0x10011b6c0 is
+  `TupleView<((…transition)?, action)>`: a **"Check N Not Sure"** pill when `phase == .ready` and
+  `state.proposals.filter { !$0.sure }.count > 0` (the counting loop 0x10011b8dc-0x10011ba64 reads
+  Proposal.sure at field offset #0x28 with a bounds check per element; `cmp #1` @0x10011bad0):
+  `Button { model.checking = folder }` (closure #2 0x10011be4c → `checking.setter` 0x10000ee58) label
+  `Text(count == 1 ? "Check 1 Not Sure" : "Check \(count) Not Sure")` (closure #3 0x10011bf8c),
+  `.buttonStyle(PillButtonStyle())`, `.help("Go through the files File Florist isn't sure of, one at a time")`
+  (62 bytes @0x1006c7800), the same transition. None of these three strings is localized in the original's
+  tables (checked ja/hi/es/de) — ours match.
+- `AppModel.undoLastSort(in:)` 0x100032f3c (2948 B) decoded and implemented (was `{ }`): guard
+  `states[url]?.lastBatch` (tag 1 → return, 0x1000333b8) and `batches.first { $0.id == last }`
+  (UUID.== loop 0x100033454-0x10003510), `Set(batch.entries.map(\.to))` (HistoryEntry field #4; Set.init
+  0x1000337ac), `var slots: [String: Int] = [:]` (dictionaryLiteral over the empty storage 0x1000337c8),
+  compactMap closure #2 0x100033ecc (line 1074) over `states[url]?.sorted ?? []`: slot = slots[group, default: 0],
+  slots[group] = slot + 1, nil unless the set contains `file.original`, else (url: file.original, group, slot);
+  `deck(for: url).flyHome(flights)` (0x10003394c/958); `undo(batch) { … }` with closure #3 0x100034138 on a
+  weak self: `states[url]?.seen.remove(entry.from)` for every entry of the batch (per-iteration
+  weakLoadStrong 0x100034260, Set._Variant.remove 0x1000342d4), then `scan(url, onlyNew: false, changed: nil)`.
+- CI: 52754263822 (73d16d0) and 52755989929 (d08518c) both ended `build cancelled` without a log —
+  replaced in the concurrency group by the next dispatch (52757136266, fc1f2f9, queued at 13:12).

@@ -988,8 +988,9 @@ private struct HistoryRow: View {
 
 /// The shop's sign over the folder page: the blossom mark, the house name,
 /// the serif headline and the live status line.
-/// Evidence: fieldmd _model / folder / state / board; body = HStack {
-///   VStack(alignment: .leading, spacing: 10) {                 // 0x10011a488
+/// Evidence: fieldmd _model / folder / state / board; body 0x10011a348 (the
+/// outer tuple closure) = HStack(alignment: .center, spacing: 10) {   // x27 = 10.0 @0x10011a48c, .center @0x10011a4c0
+///   VStack(alignment: .leading, spacing: 10) {                 // .leading @0x10011a488
 ///     HStack(alignment: .center, spacing: 8) {                 // 0x10011a770
 ///       Bloom(size: 17); Text("花屋").font(.custom("HiraMinProN-W3",
 ///       fixedSize: 12.5)).accessibilityHidden(true) (0x10011ad00-0x10011aec0);
@@ -997,9 +998,12 @@ private struct HistoryRow: View {
 ///     title(name).transition(.identity)                        // 0x10011a82c
 ///     status?.transition(.scale(0.9, anchor: .center).combined(with: .opacity))
 ///                                                               // 0x10011bca0
-///     action?
-///   }.padding(.bottom, 4)                                     // 0x10011a4f0
-///   Spacer; action?.padding(…, 16)                             // 0x10011a590
+///   }
+///   Spacer
+///   HStack(spacing: 16) {                                      // closure #2 0x10011b6c0; spacing 16.0 @0x10011a590
+///     if phase == .ready, unsure > 0 { Button("Check N Not Sure") … }   // 0x10011bac8-0x10011bcc4
+///     action                                                   // 0x10011c1d4
+///   }.padding(.bottom, 4)                                      // Edge.Set.bottom @0x10011a4f0, 4.0
 /// }
 private struct TopBar: View {
     @Environment(AppModel.self) private var _model
@@ -1034,7 +1038,7 @@ private struct TopBar: View {
     }
 
     var body: some View {
-        HStack(alignment: .center) {
+        HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 8) {
                     Bloom(size: 17, open: true)
@@ -1058,6 +1062,104 @@ private struct TopBar: View {
                 }
             }
             Spacer()
+            HStack(spacing: 16) {
+                // The not-sure counter (0x10011b8dc-0x10011ba64) runs over
+                // state.proposals with a bounds check per element, counting
+                // `!sure` (Proposal field offset #0x28); the button shows for
+                // phase == .ready (cmp #1 @0x10011bad0) and a positive count.
+                let unsure = state.proposals.filter { !$0.sure }.count
+                if phase == .ready, unsure > 0 {
+                    Button {
+                        _model.checking = folder                 // closure #2 0x10011be4c → checking.setter
+                    } label: {
+                        // closure #3 0x10011bf8c: "Check 1 Not Sure" / "Check %lld Not Sure"
+                        Text(unsure == 1 ? "Check 1 Not Sure".localized
+                                         : String(format: "Check %lld Not Sure".localized, unsure))
+                    }
+                    .buttonStyle(PillButtonStyle())
+                    .help("Go through the files File Florist isn't sure of, one at a time".localized)
+                    .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
+                }
+                action
+            }
+            .padding(.bottom, 4)
+        }
+    }
+
+    /// The trailing pill: Sort while the folder has something to do, Undo
+    /// right after a batch. Evidence: action.getter 0x10011c1d4 (2472 B).
+    /// The outer `if` is the inlined phase test (error word @0x10011c3d8,
+    /// sorting byte +0x50, scanning byte +8, proposals count, then the
+    /// sorted count @0x10011c88c): tag 1 (EmptyView) for .tidy/.failed; the
+    /// inner _ConditionalContent (0x1006081b8) is Sort for .reading/.ready/
+    /// .sorting (tag 0 @0x10011c844) and Undo for .sorted (tag 1 @0x10011cb58).
+    /// Sort button (0x10011c458-0x10011c868): action closure #1 0x10011e7bc
+    /// = model.sort(state.proposals, in: folder); label closure #2 0x10011e870
+    /// = HStack { Bloom(size: 15, open: true); Text(title).contentTransition(
+    /// .numericText(countsDown: false)) } with title = "Sorting…" for .sorting,
+    /// "Sort 1 File" / "Sort \(count) Files" for .ready, else "Sort"; then
+    /// .buttonStyle(PillButtonStyle()), .overlay { PetalShower(trigger:
+    /// model.sortsStarted, style: .burst, count: 12).frame(width: 160,
+    /// height: 120) } (closure #3 0x10011ed4c), .disabled(phase != .ready)
+    /// (the _EnvironmentKeyTransformModifier<Bool> closure @0x10011c6dc),
+    /// .tourStop(.sort) (strh 0x0103 @0x10011c65c), .keyboardShortcut(.return,
+    /// modifiers: .command), .help("Move every file into its folder (⌘↩). Undo
+    /// puts them all back." — 65 bytes @0x1006c7860), .transition(.scale(scale:
+    /// 0.9, anchor: .center).combined(with: .opacity)).
+    /// Undo button (0x10011c8a0-0x10011cb78): action closure #4 0x10011e658
+    /// = model.undoLastSort(in: folder); label closure #5 0x10011e708 =
+    /// Label("Undo", systemImage: "arrow.uturn.backward"); .buttonStyle(
+    /// PillButtonStyle()), .tourStop(.undo) (strh 0x0104), .help("Put every
+    /// file back where it was, with its old name (⌥⌘Z)" — 60 bytes @0x1006c76b0),
+    /// the same transition; no shortcut, no overlay.
+    @ViewBuilder
+    var action: some View {
+        if phase != .tidy && phase != .failed {
+            if phase == .sorted {
+                Button {
+                    _model.undoLastSort(in: folder)
+                } label: {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                }
+                .buttonStyle(PillButtonStyle())
+                .tourStop(.undo, arrow: .trailing)
+                .help("Put every file back where it was, with its old name (⌥⌘Z)".localized)
+                .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
+            } else {
+                Button {
+                    _model.sort(state.proposals, in: folder)
+                } label: {
+                    HStack {
+                        Bloom(size: 15, open: true)
+                        Text(sortTitle)
+                            .contentTransition(.numericText(countsDown: false))
+                    }
+                }
+                .buttonStyle(PillButtonStyle())
+                .overlay {
+                    PetalShower(trigger: _model.sortsStarted, style: .burst, count: 12)
+                        .frame(width: 160, height: 120)
+                }
+                .disabled(phase != .ready)
+                .tourStop(.sort, arrow: .trailing)
+                .keyboardShortcut(.return, modifiers: .command)
+                .help("Move every file into its folder (⌘↩). Undo puts them all back.".localized)
+                .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
+            }
+        }
+    }
+
+    /// The Sort pill's wording (label closure 0x10011eacc-0x10011eb50).
+    private var sortTitle: String {
+        switch phase {
+        case .sorting:
+            return "Sorting…".localized
+        case .ready:
+            let count = state.proposals.count
+            return count == 1 ? "Sort 1 File".localized
+                              : String(format: "Sort %lld Files".localized, count)
+        default:
+            return "Sort".localized
         }
     }
 
