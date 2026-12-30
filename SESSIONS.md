@@ -9879,3 +9879,25 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   files in place with a date prefix and moved none — the next run carries the fix.
 - Both apps generate the practice set with different bytes (lease 56753 vs 53958, screenshot 42844 vs 40590,
   IMG 37920 vs 34978, text PDFs ±1–2 bytes): our PracticeFiles generator is not the original's — open.
+- Why the rebuilt's practice sort had no content names (run 52838995928's tree: "document 2026-12-30.pdf" for the
+  scanned lease, IMG_2834.jpg moved unread): `Eyes.reading` was a stub returning an empty Reading — the rebuilt did
+  no OCR at all, and `Eyes.lines`/`Eyes.faces` are stubs too. The original reads through its helper process:
+  ReaderHelper.read (0x1005545ac, resumes 0x10055479c/0x100554818/0x100555194/0x100555214) writes the picture as
+  `<tmp>/florist-reader-<pid>/<id>.png` (CGImageDestinationCreateWithURL + UTType.png, 0x100554818), registers the
+  continuation under the id, writes `{"id","image": path,"orientation","quick","languages"}\n` to the helper's
+  stdin under the lock and schedules `DispatchQueue.global().asyncAfter(.now() + seconds)` to resume nil on a miss
+  (0x1005550e4). The helper (Contents/MacOS/FloristReader, 140 080 B; parsed with capstone + the indirect symbol
+  table since ff_fn's fixup loader assumes the app's layout) — Request {id: Int, image: String, orientation:
+  UInt32?, quick: Bool?, languages: [String]?}, Answer {id, lines, heights, tops, lefts, rights, confidence,
+  error}: main 0x1000011e8 sends an empty id-0 greeting, then per line `turns.wait()` → `work.async { send(ready(r));
+  turns.signal() }` (queue "florist-reader", userInitiated + concurrent); ready 0x100001a10 opens the file with
+  CGImageSourceCreateWithURL/CreateImageAtIndex ("unreadable picture" otherwise), VNRecognizeTextRequest with
+  level = quick ? fast : accurate and usesLanguageCorrection = !quick, a languages list that equals one constant
+  array → automaticallyDetectsLanguage, else non-empty → recognitionLanguages; orientation kept when 1…8 else .up;
+  VNImageRequestHandler(cgImage:orientation:options: [:]).perform; per observation topCandidates(1): lines += string,
+  heights += height, tops += 1 − maxY, lefts += minX, rights += maxX, confidence = Σ confidence / count; catch →
+  "\(error)"; send = JSONEncoder + "\n" under NSLock. Eyes.reading itself is inlined into bestReading's
+  specialization (0x1003d6160, 62 resumes): a starting reading with ≥ 8 words (0x1003d634c) or < 4 joined
+  characters is returned as is; the Eyes.words gate; deadline 8 s (0x1003d7404); waitsForWarmUp; a nil answer is a
+  miss (Vigil.silent 0x1003d80c0). Implemented in 2c56a86 — OPEN: the exact shape of the warm-up wait and the
+  constant language list (written as ["auto"]); Eyes.lines/faces/page and Eyes.labels are still stubs.
