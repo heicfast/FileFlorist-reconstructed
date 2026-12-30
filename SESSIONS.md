@@ -7854,7 +7854,7 @@ In-progress deltas of the parallel session land on top of this green base.
   `FileManager.default.fileExists(atPath: facts.url.path)` → false returns `proposal`
   (0x1005baa84: copy of the parameter); true → `ContentReader.read` 0x1005baa80 → (2)
   0x1005babdc → 0x1005bac3c tail `ContentReader.deepen(facts, read)` (so `deepen` has
-  exactly one caller, found with a capstone `b` sweep — `callers.py` only lists `bl` and
+  two callers — this and `Scoreboard.explain`'s (4) 0x100565b9c — found with a capstone `b` sweep — `callers.py` only lists `bl` and
   the adrp/add scanner misses direct branches) → (3) 0x1005bac88: `Judgement?` temps
   (0x200/0x208), `spokenTitle(facts, deeper)` 0x1005bad10, `known(facts, deeper)`
   0x1005bad70 with `Known.__derived_struct_equals` 0x1005baf60, `modelReady` 0x1005bafc8
@@ -7870,4 +7870,5 @@ In-progress deltas of the parallel session land on top of this green base.
   function-pointer slots a function references (how every awaited async call in another
   function's body is reached — `bl`/`b` only for direct and tail calls); `/tmp/scan_bl.py
   ADDR…` sweeps `bl`/`b` to the given addresses across `__text`; `/tmp/scan_ref.py` the
-  same for adrp/add pairs. Worth moving into `scripts/` if they prove out.
+  same for adrp/add pairs. Both sweeps now live in `scripts/branch_xref.py` (`--bl` default, `--adrp`) and the
+  slot resolver as `scripts/relptrs.py`.
