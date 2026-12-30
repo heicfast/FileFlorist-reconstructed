@@ -1,4 +1,5 @@
 import Foundation
+import FoundationModels
 
 // TidyCore/Cleanup.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
@@ -811,18 +812,132 @@ public struct Tidier {
     // MARK: - Judgements
 
     /// What a recording's own words say it is, when they can be heard.
+    /// Evidence: Tidier.spokenTitle 0x1005bdcfc (636 B): `Classifier.fixedCategory(facts) == .video`
+    /// (tag 0x13, 0x1005bdd6c), `!content.spoken.isEmpty` (FileContent field 23's count, the
+    /// inlined read at 0x1005bdd80), `VideoReader.kind(name: facts.baseName, origins:
+    /// facts.origins, content: content, screenCapture: facts.isScreenshot).kind == .meeting`
+    /// (tag 2, 0x1005bddb8-0x1005bddc4), `SpokenTitle.title(in: content.said)` (0x1005bddd0; nil →
+    /// nil); the line "A meeting or talk: \(title)." (0x1006d97d0, the "." appended 0x1005bde60);
+    /// Judgement(category: nil, title: line, date: nil, amount: nil, summary: line, theme: nil,
+    /// videoKind: .meeting, saw: false, heard: true, whatItIs: nil, whichOne: nil).
     func spokenTitle(_ facts: FileFacts, _ content: FileContent) -> Judgement? {
-        guard let title = content.documentTitle, !title.isEmpty else { return nil }
-        let category = Self.certainKind(facts, content) ?? .other
-        return Judgement(category: category, title: title, date: content.taken,
-                         summary: title, saw: false)
+        guard Classifier.fixedCategory(facts) == .video, !content.spoken.isEmpty,
+              VideoReader.kind(name: facts.baseName, origins: facts.origins, content: content,
+                               screenCapture: facts.isScreenshot).kind == .meeting,
+              let title = SpokenTitle.title(in: content.said) else { return nil }
+        let line = "A meeting or talk: \(title)."
+        return Judgement(category: nil, title: line, date: nil, amount: nil, summary: line, theme: nil,
+                         videoKind: .meeting, saw: false, heard: true, whatItIs: nil, whichOne: nil)
     }
 
     /// Whether a file deserves a second, closer reading before it is placed.
+    /// Evidence: Tidier.wantsCloserLook 0x1005c2cd8 (2548 B) —
+    /// - `content.wordsMissed == true` → true (FileContent field 20, 0x1005c2d08);
+    /// - an audio or movie type with nothing heard whose soundscape is mostly speech
+    ///   (`conforms(to: .audio)` 0x1005c2dac / `.movie` 0x1005c2df0, field 24 `heard`, the
+    ///   `sounds` nil word at +0x18 and `speech > 0.03`, 0x1005c2e28-0x1005c2e54) → true;
+    /// - `known(facts, content) == nil` (the inlined `Optional.==` on `(Known?, Known?)`,
+    ///   0x1005c2ebc-0x1005c305c), `[.ebook, .archive].contains(Classifier.fixedCategory(facts))`
+    ///   false (the static array 0x100749ea8, 0x1005c31a0), `content.locked != true` (field 15),
+    ///   `modelReady`, `!content.isEmpty || canLook(at: facts)` (0x1005c31d4-0x1005c31e8) and
+    ///   `!settledWithoutModel(facts, content)` — otherwise false;
+    /// - settings bytes 0x00 / 0x28 / 0x27 / 0x2c = renameFiles / onlyUnclearNames /
+    ///   sortIntoFolders / sortByTheme: when the name is to come from the file (`renameFiles`,
+    ///   and `!onlyUnclearNames || isScreenshot || NameQuality.isUnclear(baseName)`,
+    ///   0x1005c3244-0x1005c3274 / 0x1005c3444-0x1005c3468), a picture settled by its own
+    ///   writing returns false with the trace note "settled by its own writing: no model"
+    ///   (0x1006d97d0) unless FLORIST_ASK_SETTLED is "1" (0x1006d97b0, 0x1005c3284-0x1005c3418);
+    ///   otherwise true;
+    /// - a video: `!VideoReader.kind(...).certain` (bit 8 of the pair, 0x1005c34a8); no fixed
+    ///   category and an image type (or none): `Classifier.judge(facts, content).certainty != .certain`
+    ///   (0x1005c3660, `tst w0, #0xfe00`); an image under sortByTheme and sortIntoFolders:
+    ///   `Theme.of(...) == nil` and macOS 27 and `SystemLanguageModel.default.capabilities
+    ///   .contains(.vision)` (0x1005c3534-0x1005c3650); any other category: false.
     func wantsCloserLook(_ facts: FileFacts, _ content: FileContent) -> Bool {
-        guard modelReady else { return false }
-        if content.text.isEmpty && content.imageLabels.isEmpty { return true }
-        return Self.wordsDisagree(with: nil, facts, content)
+        if content.wordsMissed == true { return true }
+        if let type = facts.type, type.conforms(to: .audio) || type.conforms(to: .movie),
+           !content.heard, let sounds = content.sounds, sounds.speech > 0.03 { return true }
+        guard Self.known(facts, content) == nil,
+              ![FileCategory.ebook, .archive].contains(Classifier.fixedCategory(facts)),
+              content.locked != true, modelReady,
+              !content.isEmpty || canLook(at: facts),
+              !Self.settledWithoutModel(facts, content) else { return false }
+        if settings.renameFiles,
+           !settings.onlyUnclearNames || facts.isScreenshot || NameQuality.isUnclear(facts.baseName) {
+            if Self.settledPicture(facts, content), ProcessInfo.processInfo.environment["FLORIST_ASK_SETTLED"] != "1" {
+                Self.trace?.note("settled by its own writing: no model")
+                return false
+            }
+            return true
+        }
+        switch Classifier.fixedCategory(facts) {
+        case .video:
+            return !VideoReader.kind(name: facts.baseName, origins: facts.origins, content: content,
+                                     screenCapture: facts.isScreenshot).certain
+        case nil:
+            if facts.type == nil || facts.type!.conforms(to: .image) {
+                return Classifier.judge(facts, content).certainty != .certain
+            }
+            guard settings.sortByTheme, settings.sortIntoFolders,
+                  Theme.of(labels: content.imageLabels, text: content.text, faces: content.faceCount,
+                           largestFace: content.largestFace) == nil else { return false }
+            if #available(macOS 27, *) {
+                return SystemLanguageModel.default.capabilities.contains(.vision)
+            }
+            return false
+        default:
+            return false
+        }
+    }
+
+    /// Whether an image can be looked at again: a recorded replay decides by its answer,
+    /// otherwise macOS 27 and the system model's vision capability.
+    /// Evidence: Tidier.canLook(at:) 0x1005cc690 (624 B): `facts.type` nil (tag 1) or not an
+    /// image → false (0x1005cc8c0); `$replay` read (0x1005cc75c, the TaskLocal get 0x1005cc7c0)
+    /// — `replay.answer == nil` is the answer (tag 1, `cset ne`, 0x1005cc7b0); no replay:
+    /// `_stdlib_isOSVersionAtLeast(27, 0, 0)` and `SystemLanguageModel.default.capabilities.contains(.vision)`.
+    func canLook(at facts: FileFacts) -> Bool {
+        guard let type = facts.type, type.conforms(to: .image) else { return false }
+        if let replay = Self.replay { return replay.answer == nil }
+        if #available(macOS 27, *) {
+            return SystemLanguageModel.default.capabilities.contains(.vision)
+        }
+        return false
+    }
+
+    /// Whether the rules alone settled a page: no fixed category or format, a photographed
+    /// (not scanned) paper or no image at all, 60 characters or more, judged certain, the
+    /// page kind agreeing at 0.9 or more (never a ticket), and a letterhead with a sender and
+    /// a kind heading.
+    /// Evidence: Tidier.settledWithoutModel 0x1005ce620 (440 B): `fixedCategory == nil` (tag 0x16)
+    /// and `formatKind == nil` (0x1005ce678-0x1005ce698); an image type needs `content.paper == true`
+    /// (field 16, 0x1005ce6f8); `text.count >= 60` (0x3c, 0x1005ce714); `Classifier.judge`
+    /// with certainty 2 (0x1005ce728); `PaperKinds.kind(of: text)` (0x1005ce740) non-nil, the
+    /// judged category not 6 (ticket, 0x1005ce778), `kind.category == judged.category`
+    /// (0x1005ce784), `kind.probability >= 0.9` (0x3feccccccccccccd, 0x1005ce79c);
+    /// `Letterhead.sender(content)` (0x1005ce7ac) and `Letterhead.kindHeading(content)`
+    /// (0x1005ce7c0) both non-nil.
+    static func settledWithoutModel(_ facts: FileFacts, _ content: FileContent) -> Bool {
+        guard Classifier.fixedCategory(facts) == nil, Classifier.formatKind(facts) == nil else { return false }
+        if let type = facts.type, type.conforms(to: .image), content.paper != true { return false }
+        guard content.text.count >= 60 else { return false }
+        let judged = Classifier.judge(facts, content)
+        guard judged.certainty == .certain, let kind = PaperKinds.kind(of: content.text),
+              judged.category != .ticket, kind.category == judged.category, kind.probability >= 0.9,
+              Letterhead.sender(content) != nil, Letterhead.kindHeading(content) != nil else { return false }
+        return true
+    }
+
+    /// Whether a photographed, scanned paper's description already says it is settled.
+    /// Evidence: Tidier.settledPicture 0x1005ce7d8 (412 B): `facts.type` nil → false, not an image
+    /// → false, `content.paper == true` (field 16, 0x1005ce8cc) and `content.scanned == true`
+    /// (field 12, 0x1005ce8d8) required; `BasicNamer.describe(facts, content)` (0x1005ce8ec)
+    /// nil → false; the FileDescription field at +6 (0x1005ce954), `settled`, is returned.
+    static func settledPicture(_ facts: FileFacts, _ content: FileContent) -> Bool {
+        guard let type = facts.type, type.conforms(to: .image), content.paper == true,
+              content.scanned == true else { return false }
+        guard let described = BasicNamer.describe(facts, content) else { return false }
+        return described.settled
     }
 
     /// Whether a file's own name is unclear and needs a new one.

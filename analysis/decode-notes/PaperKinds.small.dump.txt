@@ -1,0 +1,288 @@
+### held-init 0x10053804c
+0x10053804c: stp      x29, x30, [sp, #-0x10]!
+0x100538050: mov      x29, sp
+0x100538054: mov      x0, #0x6150
+0x100538058: movk     x0, #0x6570, lsl #16
+0x10053805c: movk     x0, #0x4b72, lsl #32
+0x100538060: movk     x0, #0x6e69, lsl #48
+0x100538064: mov      x1, #0x7364
+0x100538068: movk     x1, #0xea00, lsl #48
+0x10053806c: bl       #0x100538c38  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E
+0x100538070: adrp     x8, #0x100773000
+0x100538074: str      x0, [x8, #0xe60]
+0x100538078: ldp      x29, x30, [sp], #0x10
+0x10053807c: ret      
+### wordReader-init 0x100538080
+0x100538080: stp      x29, x30, [sp, #-0x10]!
+0x100538084: mov      x29, sp
+0x100538088: mov      x0, #0x6150
+0x10053808c: movk     x0, #0x6570, lsl #16
+0x100538090: movk     x0, #0x5772, lsl #32
+0x100538094: movk     x0, #0x726f, lsl #48
+0x100538098: mov      x1, #0x7364
+0x10053809c: movk     x1, #0xea00, lsl #48
+0x1005380a0: bl       #0x100538c38  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E
+0x1005380a4: adrp     x8, #0x100773000
+0x1005380a8: str      x0, [x8, #0xf38]
+0x1005380ac: ldp      x29, x30, [sp], #0x10
+0x1005380b0: ret      
+### worldReader-init 0x1005380b4
+0x1005380b4: stp      x29, x30, [sp, #-0x10]!
+0x1005380b8: mov      x29, sp
+0x1005380bc: mov      x0, #0x6150
+0x1005380c0: movk     x0, #0x6570, lsl #16
+0x1005380c4: movk     x0, #0x5772, lsl #32
+0x1005380c8: movk     x0, #0x726f, lsl #48
+0x1005380cc: mov      x1, #0x646c
+0x1005380d0: movk     x1, #0xea00, lsl #48
+0x1005380d4: bl       #0x100538c38  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E
+0x1005380d8: adrp     x8, #0x100773000
+0x1005380dc: str      x0, [x8, #0xf20]
+0x1005380e0: ldp      x29, x30, [sp], #0x10
+0x1005380e4: ret      
+### available 0x1005380e8
+0x1005380e8: adrp     x8, #0x100773000
+0x1005380ec: ldr      x8, [x8, #0xe40]  ;; [0x100773e40] = one-time initialization token for (held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x1005380f0: cmn      x8, #1
+0x1005380f4: b.ne     #0x10053810c  -> +36
+0x1005380f8: adrp     x8, #0x100773000
+0x1005380fc: ldr      x8, [x8, #0xe60]  ;; [0x100773e60] = static TidyCore.PaperKinds.(held in _CBAE27A59F36202E47411A75EEC2ECDF) : TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)?
+0x100538100: cmp      x8, #0
+0x100538104: cset     w0, ne
+0x100538108: ret      
+0x10053810c: stp      x29, x30, [sp, #-0x10]!
+0x100538110: mov      x29, sp
+0x100538114: adrp     x0, #0x100773000
+0x100538118: add      x0, x0, #0xe40
+0x10053811c: adrp     x1, #0x100538000
+0x100538120: add      x1, x1, #0x4c
+0x100538124: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x100538128: ldp      x29, x30, [sp], #0x10
+0x10053812c: b        #0x1005380f8  -> static TidyCore.PaperKinds.available.getter : Swift.Bool (+16)
+### fineKinds-init 0x100538158
+0x100538158: stp      x26, x25, [sp, #-0x50]!
+0x10053815c: stp      x24, x23, [sp, #0x10]
+0x100538160: stp      x22, x21, [sp, #0x20]
+0x100538164: stp      x20, x19, [sp, #0x30]
+0x100538168: stp      x29, x30, [sp, #0x40]
+0x10053816c: add      x29, sp, #0x40
+0x100538170: adrp     x0, #0x100773000
+0x100538174: add      x0, x0, #0xf10
+0x100538178: adrp     x1, #0x100620000
+0x10053817c: add      x1, x1, #0xeb0
+0x100538180: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+      ;; type _$ss18_DictionaryStorageCySS_$s8TidyCore12FileCategoryOG
+0x100538184: mov      x20, x0
+0x100538188: mov      w22, #0x48
+0x10053818c: mov      w0, #0x48
+0x100538190: bl       #0x1005fa0f4  -> _$ss18_DictionaryStorageC8allocate8capacityAByxq_GSi_tFZ [stub]
+0x100538194: mov      x20, x0
+0x100538198: add      x23, x0, #0x40
+0x10053819c: bl       #0x1005fb204  -> _swift_retain [stub]
+0x1005381a0: adrp     x24, #0x100741000
+0x1005381a4: add      x24, x24, #0x2b8
+0x1005381a8: mov      w25, #1
+0x1005381ac: ldp      x19, x21, [x24, #-0x10]
+0x1005381b0: ldrb     w26, [x24], #0x18
+0x1005381b4: mov      x0, x21
+0x1005381b8: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1005381bc: mov      x0, x19
+0x1005381c0: mov      x1, x21
+0x1005381c4: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x1005381c8: tbnz     w1, #0, #0x100538260  -> +264
+0x1005381cc: lsr      x8, x0, #3
+0x1005381d0: and      x8, x8, #0x1ffffffffffffff8
+0x1005381d4: lsl      x9, x25, x0
+0x1005381d8: ldr      x10, [x23, x8]
+0x1005381dc: orr      x9, x10, x9
+0x1005381e0: str      x9, [x23, x8]
+0x1005381e4: ldr      x8, [x20, #0x30]
+0x1005381e8: add      x8, x8, x0, lsl #4
+0x1005381ec: stp      x19, x21, [x8]
+0x1005381f0: ldr      x8, [x20, #0x38]
+0x1005381f4: strb     w26, [x8, x0]
+0x1005381f8: ldr      x8, [x20, #0x10]
+0x1005381fc: adds     x8, x8, #1
+0x100538200: b.vs     #0x100538264
+0x100538204: str      x8, [x20, #0x10]
+0x100538208: subs     x22, x22, #1
+0x10053820c: b.ne     #0x1005381ac  -> +84
+0x100538210: mov      x0, x20
+0x100538214: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x100538218: adrp     x0, #0x100773000
+0x10053821c: add      x0, x0, #0xf18
+0x100538220: adrp     x1, #0x100620000
+0x100538224: add      x1, x1, #0xeb8
+0x100538228: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+0x10053822c: mov      x2, x0
+0x100538230: adrp     x0, #0x100741000
+0x100538234: add      x0, x0, #0x2a8  ;; "aadhaar"
+0x100538238: mov      w1, #0x48
+0x10053823c: bl       #0x1005faf10  -> _swift_arrayDestroy [stub]
+0x100538240: adrp     x8, #0x100776000
+0x100538244: str      x20, [x8, #0xd8]
+0x100538248: ldp      x29, x30, [sp, #0x40]
+0x10053824c: ldp      x20, x19, [sp, #0x30]
+0x100538250: ldp      x22, x21, [sp, #0x20]
+0x100538254: ldp      x24, x23, [sp, #0x10]
+0x100538258: ldp      x26, x25, [sp], #0x50
+0x10053825c: ret      
+0x100538260: brk      #1
+0x100538264: brk      #1
+### whereLoaded 0x100538ea4
+0x100538ea4: mov      w0, #0
+0x100538ea8: mov      w1, #1
+0x100538eac: mov      w2, #1
+0x100538eb0: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x100538eb4: mov      x27, x0
+0x100538eb8: ldp      x20, x8, [x0, #0x10]
+0x100538ebc: add      x24, x20, #1
+0x100538ec0: cmp      x20, x8, lsr #1
+0x100538ec4: b.hs     #0x100539484  -> +1504
+0x100538ec8: str      x24, [x27, #0x10]
+0x100538ecc: ldrb     w8, [x22, #0x50]
+0x100538ed0: add      x9, x8, #0x20
+0x100538ed4: bic      x8, x9, x8
+0x100538ed8: add      x8, x27, x8
+0x100538edc: ldr      x9, [x22, #0x48]
+0x100538ee0: madd     x0, x9, x20, x8
+0x100538ee4: ldur     x1, [x29, #-0x88]
+0x100538ee8: mov      x2, x28
+0x100538eec: blr      x19
+0x100538ef0: b        #0x100538efc  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+708)
+0x100538ef4: adrp     x27, #0x100756000
+0x100538ef8: ldr      x27, [x27, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100538efc: mov      x23, #0x6d2e
+0x100538f00: movk     x23, #0x6d6c, lsl #16
+0x100538f04: movk     x23, #0x646f, lsl #32
+0x100538f08: movk     x23, #0x6c65, lsl #48
+0x100538f0c: mov      x24, #0x6552
+0x100538f10: movk     x24, #0x6f73, lsl #16
+0x100538f14: movk     x24, #0x7275, lsl #32
+0x100538f18: movk     x24, #0x6563, lsl #48
+0x100538f1c: adrp     x8, #0x100752000
+0x100538f20: ldr      x0, [x8, #0x218]  ;; [0x100752218] = _OBJC_CLASS_$_NSFileManager
+0x100538f24: bl       #0x1005fad6c  -> _objc_opt_self [stub]
+0x100538f28: stur     x0, [x29, #-0x88]
+0x100538f2c: bl       #0x1005fc160  -> _objc_msgSend$defaultManager
+0x100538f30: mov      x29, x29
+0x100538f34: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538f38: mov      x20, x0
+0x100538f3c: bl       #0x1005fc000  -> _objc_msgSend$currentDirectoryPath
+0x100538f40: mov      x29, x29
+0x100538f44: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538f48: mov      x26, x0
+0x100538f4c: mov      x0, x20
+0x100538f50: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538f54: mov      x0, x26
+0x100538f58: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100538f5c: stur     x0, [x29, #-0xb0]
+0x100538f60: mov      x20, x1
+0x100538f64: mov      x0, x26
+0x100538f68: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538f6c: ldur     x19, [x29, #-0x90]
+0x100538f70: mov      x8, x19
+0x100538f74: ldur     x0, [x29, #-0xb0]
+0x100538f78: mov      x1, x20
+0x100538f7c: bl       #0x1005f638c  -> _$s10Foundation3URLV15fileURLWithPathACSSh_tcfC [stub]
+0x100538f80: mov      x0, x20
+0x100538f84: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538f88: mov      x8, #-0x2000000000000000
+0x100538f8c: stp      xzr, x8, [x29, #-0x60]
+0x100538f90: sub      x20, x29, #0x60
+0x100538f94: mov      w0, #0x15
+0x100538f98: bl       #0x1005f9fb0  -> _$ss11_StringGutsV4growyySiF [stub]
+0x100538f9c: ldur     x0, [x29, #-0x58]
+0x100538fa0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538fa4: mov      x8, #0x2f73
+0x100538fa8: movk     x8, #0xea00, lsl #48
+0x100538fac: stp      x24, x8, [x29, #-0x60]  ;; smallstr "Resources/"
+0x100538fb0: ldp      x0, x1, [x29, #-0x78]
+0x100538fb4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x100538fb8: mov      x0, x23
+0x100538fbc: mov      x1, #0x63
+0x100538fc0: movk     x1, #0xe900, lsl #48
+0x100538fc4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x100538fc8: ldp      x0, x26, [x29, #-0x60]
+0x100538fcc: ldur     x8, [x29, #-0x98]
+0x100538fd0: mov      x1, x26
+0x100538fd4: mov      x20, x19
+0x100538fd8: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x100538fdc: mov      x0, x26
+0x100538fe0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538fe4: ldr      x8, [x22, #8]
+0x100538fe8: mov      x0, x19
+0x100538fec: mov      x1, x28
+0x100538ff0: stur     x8, [x29, #-0x90]
+0x100538ff4: blr      x8
+0x100538ff8: mov      x0, x27
+0x100538ffc: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x100539000: tbz      w0, #0, #0x100539444  -> +1440
+0x100539004: ldp      x23, x8, [x27, #0x10]
+0x100539008: add      x20, x23, #1
+0x10053900c: cmp      x23, x8, lsr #1
+0x100539010: b.hs     #0x100539464  -> +1472
+0x100539014: str      x20, [x27, #0x10]
+0x100539018: ldrb     w8, [x22, #0x50]
+0x10053901c: add      x9, x8, #0x20  ;; ptr -> _$sSSs7CVarArg10FoundationMc
+0x100539020: bic      x24, x9, x8
+0x100539024: add      x8, x27, x24
+0x100539028: ldr      x19, [x22, #0x48]
+0x10053902c: madd     x0, x19, x23, x8
+0x100539030: stur     x22, [x29, #-0xb0]
+0x100539034: ldr      x23, [x22, #0x20]
+0x100539038: ldur     x1, [x29, #-0x98]
+0x10053903c: mov      x2, x28
+0x100539040: blr      x23
+0x100539044: bl       #0x1005f9f5c  -> _$ss11CommandLineO9argumentsSaySSGvgZ [stub]
+0x100539048: ldr      x8, [x0, #0x10]
+### fineKind 0x100538268
+0x100538268: stp      x22, x21, [sp, #-0x30]!
+0x10053826c: stp      x20, x19, [sp, #0x10]
+0x100538270: stp      x29, x30, [sp, #0x20]
+0x100538274: add      x29, sp, #0x20
+0x100538278: bl       #0x100539c64  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)]
+0x10053827c: ldr      x8, [x0, #0x10]
+0x100538280: cbz      x8, #0x1005382e8  -> +128
+0x100538284: ldp      x21, x19, [x0, #0x20]
+0x100538288: ldr      x22, [x0, #0x30]
+0x10053828c: mov      x20, x0
+0x100538290: mov      x0, x19
+0x100538294: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100538298: mov      x0, x20
+0x10053829c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005382a0: adrp     x8, #0x100773000
+0x1005382a4: ldr      x8, [x8, #0xe68]  ;; [0x100773e68] = one-time initialization token for fineKinds
+0x1005382a8: cmn      x8, #1
+0x1005382ac: b.ne     #0x100538314  -> +172
+0x1005382b0: adrp     x8, #0x100776000
+0x1005382b4: ldr      x20, [x8, #0xd8]  ;; [0x1007760d8] = static TidyCore.PaperKinds.fineKinds : [Swift.String : TidyCore.FileCategory]
+0x1005382b8: ldr      x8, [x20, #0x10]
+0x1005382bc: cbz      x8, #0x1005382e4  -> +124
+0x1005382c0: mov      x0, x19
+0x1005382c4: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1005382c8: mov      x0, x21
+0x1005382cc: mov      x1, x19
+0x1005382d0: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x1005382d4: mov      x20, x1
+0x1005382d8: mov      x0, x19
+0x1005382dc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005382e0: tbnz     w20, #0, #0x1005382f8  -> +144
+0x1005382e4: mov      x0, x19
+0x1005382e8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005382ec: mov      x21, #0
+0x1005382f0: mov      x19, #0
+0x1005382f4: mov      x22, #0
+0x1005382f8: mov      x0, x21
+0x1005382fc: mov      x1, x19
+0x100538300: mov      x2, x22
+0x100538304: ldp      x29, x30, [sp, #0x20]
+0x100538308: ldp      x20, x19, [sp, #0x10]
+0x10053830c: ldp      x22, x21, [sp], #0x30
+0x100538310: ret      
+0x100538314: adrp     x0, #0x100773000
+0x100538318: add      x0, x0, #0xe68
+0x10053831c: adrp     x1, #0x100538000
+0x100538320: add      x1, x1, #0x158
+0x100538324: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x100538328: b        #0x1005382b0  -> static TidyCore.PaperKinds.fineKind(of: Swift.String) -> (label: Swift.String, probability: Swift.Double)? (+72)

@@ -1,0 +1,913 @@
+0x1003b9864: stp      x28, x27, [sp, #-0x60]!
+0x1003b9868: stp      x26, x25, [sp, #0x10]
+0x1003b986c: stp      x24, x23, [sp, #0x20]
+0x1003b9870: stp      x22, x21, [sp, #0x30]
+0x1003b9874: stp      x20, x19, [sp, #0x40]
+0x1003b9878: stp      x29, x30, [sp, #0x50]
+0x1003b987c: add      x29, sp, #0x50
+0x1003b9880: sub      sp, sp, #0x80
+0x1003b9884: mov      x25, x1
+0x1003b9888: mov      x19, x0
+0x1003b988c: mov      x0, #0
+0x1003b9890: bl       #0x1005f6458  -> _$s10Foundation3URLVMa [stub]
+0x1003b9894: mov      x28, x0
+0x1003b9898: ldur     x21, [x0, #-8]
+0x1003b989c: ldr      x8, [x21, #0x40]
+0x1003b98a0: mov      x9, x8
+0x1003b98a4: adrp     x16, #0x100752000
+0x1003b98a8: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b98ac: blr      x16
+0x1003b98b0: mov      x9, sp
+0x1003b98b4: add      x10, x8, #0xf
+0x1003b98b8: and      x12, x10, #0xfffffffffffffff0
+0x1003b98bc: sub      x9, x9, x12
+0x1003b98c0: stur     x9, [x29, #-0xc0]
+0x1003b98c4: mov      sp, x9
+0x1003b98c8: mov      x9, x8
+0x1003b98cc: adrp     x16, #0x100752000
+0x1003b98d0: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b98d4: blr      x16
+0x1003b98d8: mov      x9, sp
+0x1003b98dc: sub      x9, x9, x12
+0x1003b98e0: stur     x9, [x29, #-0xc8]
+0x1003b98e4: mov      sp, x9
+0x1003b98e8: mov      x9, x8
+0x1003b98ec: adrp     x16, #0x100752000
+0x1003b98f0: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b98f4: blr      x16
+0x1003b98f8: mov      x9, sp
+0x1003b98fc: sub      x9, x9, x12
+0x1003b9900: stur     x9, [x29, #-0xb8]
+0x1003b9904: mov      sp, x9
+0x1003b9908: mov      x9, x8
+0x1003b990c: adrp     x16, #0x100752000
+0x1003b9910: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b9914: blr      x16
+0x1003b9918: mov      x9, sp
+0x1003b991c: sub      x9, x9, x12
+0x1003b9920: stur     x9, [x29, #-0x78]
+0x1003b9924: mov      sp, x9
+0x1003b9928: mov      x9, x8
+0x1003b992c: adrp     x16, #0x100752000
+0x1003b9930: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b9934: blr      x16
+0x1003b9938: mov      x9, sp
+0x1003b993c: sub      x9, x9, x12
+0x1003b9940: stur     x9, [x29, #-0x80]
+0x1003b9944: mov      sp, x9
+0x1003b9948: mov      x9, x8
+0x1003b994c: adrp     x16, #0x100752000
+0x1003b9950: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b9954: blr      x16
+0x1003b9958: mov      x9, sp
+0x1003b995c: sub      x9, x9, x12
+0x1003b9960: stur     x9, [x29, #-0xa8]
+0x1003b9964: mov      sp, x9
+0x1003b9968: mov      x9, x8
+0x1003b996c: adrp     x16, #0x100752000
+0x1003b9970: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b9974: blr      x16
+0x1003b9978: mov      x9, sp
+0x1003b997c: sub      x9, x9, x12
+0x1003b9980: stur     x9, [x29, #-0xa0]
+0x1003b9984: mov      sp, x9
+0x1003b9988: mov      x9, x8
+0x1003b998c: adrp     x16, #0x100752000
+0x1003b9990: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b9994: blr      x16
+0x1003b9998: mov      x9, sp
+0x1003b999c: sub      x23, x9, x12
+0x1003b99a0: mov      sp, x23
+0x1003b99a4: mov      x9, x8
+0x1003b99a8: adrp     x16, #0x100752000
+0x1003b99ac: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b99b0: blr      x16
+0x1003b99b4: mov      x9, sp
+0x1003b99b8: sub      x9, x9, x12
+0x1003b99bc: stur     x9, [x29, #-0x90]
+0x1003b99c0: mov      sp, x9
+0x1003b99c4: mov      x9, x8
+0x1003b99c8: adrp     x16, #0x100752000
+0x1003b99cc: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b99d0: blr      x16
+0x1003b99d4: mov      x9, sp
+0x1003b99d8: sub      x9, x9, x12
+0x1003b99dc: stur     x9, [x29, #-0x98]
+0x1003b99e0: mov      sp, x9
+0x1003b99e4: mov      x9, x8
+0x1003b99e8: adrp     x16, #0x100752000
+0x1003b99ec: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b99f0: blr      x16
+0x1003b99f4: mov      x9, sp
+0x1003b99f8: sub      x22, x9, x12
+0x1003b99fc: mov      sp, x22
+0x1003b9a00: mov      x9, x8
+0x1003b9a04: adrp     x16, #0x100752000
+0x1003b9a08: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003b9a0c: blr      x16
+0x1003b9a10: mov      x8, sp
+0x1003b9a14: sub      x8, x8, x12
+0x1003b9a18: stur     x8, [x29, #-0x88]
+0x1003b9a1c: mov      sp, x8
+0x1003b9a20: adrp     x8, #0x100752000
+0x1003b9a24: ldr      x0, [x8, #0x1f0]  ;; [0x1007521f0] = _OBJC_CLASS_$_NSBundle
+0x1003b9a28: bl       #0x1005fad6c  -> _objc_opt_self [stub]
+0x1003b9a2c: bl       #0x1005fd1e0  -> _objc_msgSend$mainBundle
+0x1003b9a30: mov      x29, x29
+0x1003b9a34: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003b9a38: mov      x27, x0
+0x1003b9a3c: stur     x19, [x29, #-0x70]
+0x1003b9a40: mov      x0, x19
+0x1003b9a44: mov      x1, x25
+0x1003b9a48: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x1003b9a4c: mov      x20, x0
+0x1003b9a50: mov      x0, #0x6c6d
+0x1003b9a54: movk     x0, #0x6f6d, lsl #16
+0x1003b9a58: movk     x0, #0x6564, lsl #32
+0x1003b9a5c: movk     x0, #0x636c, lsl #48
+0x1003b9a60: mov      x1, #-0x1800000000000000
+0x1003b9a64: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x1003b9a68: mov      x19, x0
+0x1003b9a6c: mov      x0, x27
+0x1003b9a70: mov      x2, x20
+0x1003b9a74: mov      x3, x19
+0x1003b9a78: bl       #0x1005fb500  -> _objc_msgSend$URLForResource:withExtension:
+0x1003b9a7c: mov      x29, x29
+0x1003b9a80: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003b9a84: mov      x24, x0
+0x1003b9a88: mov      x0, x27
+0x1003b9a8c: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9a90: mov      x0, x20
+0x1003b9a94: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9a98: mov      x0, x19
+0x1003b9a9c: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9aa0: cbz      x24, #0x1003b9b24  -> +704
+0x1003b9aa4: mov      x8, x22
+0x1003b9aa8: mov      x0, x24
+0x1003b9aac: bl       #0x1005f641c  -> _$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ [stub]
+0x1003b9ab0: mov      x0, x24
+0x1003b9ab4: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9ab8: ldr      x20, [x21, #0x20]
+0x1003b9abc: ldur     x0, [x29, #-0x88]
+0x1003b9ac0: mov      x1, x22
+0x1003b9ac4: mov      x2, x28
+0x1003b9ac8: blr      x20
+0x1003b9acc: adrp     x3, #0x100756000
+0x1003b9ad0: ldr      x3, [x3, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x1003b9ad4: mov      w0, #0
+0x1003b9ad8: mov      w1, #1
+0x1003b9adc: mov      w2, #1
+0x1003b9ae0: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x1003b9ae4: mov      x27, x0
+0x1003b9ae8: ldp      x22, x8, [x0, #0x10]
+0x1003b9aec: add      x19, x22, #1
+0x1003b9af0: cmp      x22, x8, lsr #1
+0x1003b9af4: b.hs     #0x1003ba03c  -> +2008
+0x1003b9af8: str      x19, [x27, #0x10]
+0x1003b9afc: ldrb     w8, [x21, #0x50]
+0x1003b9b00: add      x9, x8, #0x20  ;; ptr -> _$sSSs7CVarArg10FoundationMc
+0x1003b9b04: bic      x8, x9, x8
+0x1003b9b08: add      x8, x27, x8
+0x1003b9b0c: ldr      x9, [x21, #0x48]
+0x1003b9b10: madd     x0, x9, x22, x8
+0x1003b9b14: ldur     x1, [x29, #-0x88]
+0x1003b9b18: mov      x2, x28
+0x1003b9b1c: blr      x20
+0x1003b9b20: b        #0x1003b9b2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+712)
+0x1003b9b24: adrp     x27, #0x100756000
+0x1003b9b28: ldr      x27, [x27, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x1003b9b2c: mov      x22, #0x6d2e
+0x1003b9b30: movk     x22, #0x6d6c, lsl #16
+0x1003b9b34: movk     x22, #0x646f, lsl #32
+0x1003b9b38: movk     x22, #0x6c65, lsl #48
+0x1003b9b3c: mov      x26, #0x6552
+0x1003b9b40: movk     x26, #0x6f73, lsl #16
+0x1003b9b44: movk     x26, #0x7275, lsl #32
+0x1003b9b48: movk     x26, #0x6563, lsl #48
+0x1003b9b4c: adrp     x8, #0x100752000
+0x1003b9b50: ldr      x0, [x8, #0x218]  ;; [0x100752218] = _OBJC_CLASS_$_NSFileManager
+0x1003b9b54: bl       #0x1005fad6c  -> _objc_opt_self [stub]
+0x1003b9b58: stur     x0, [x29, #-0x88]
+0x1003b9b5c: bl       #0x1005fc160  -> _objc_msgSend$defaultManager
+0x1003b9b60: mov      x29, x29
+0x1003b9b64: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003b9b68: mov      x20, x0
+0x1003b9b6c: bl       #0x1005fc000  -> _objc_msgSend$currentDirectoryPath
+0x1003b9b70: mov      x29, x29
+0x1003b9b74: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003b9b78: mov      x24, x0
+0x1003b9b7c: mov      x0, x20
+0x1003b9b80: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9b84: mov      x0, x24
+0x1003b9b88: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x1003b9b8c: stur     x0, [x29, #-0xb0]
+0x1003b9b90: mov      x20, x1
+0x1003b9b94: mov      x0, x24
+0x1003b9b98: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9b9c: ldur     x19, [x29, #-0x90]
+0x1003b9ba0: mov      x8, x19
+0x1003b9ba4: ldur     x0, [x29, #-0xb0]
+0x1003b9ba8: mov      x1, x20
+0x1003b9bac: bl       #0x1005f638c  -> _$s10Foundation3URLV15fileURLWithPathACSSh_tcfC [stub]
+0x1003b9bb0: mov      x0, x20
+0x1003b9bb4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9bb8: mov      x8, #-0x2000000000000000
+0x1003b9bbc: stp      xzr, x8, [x29, #-0x60]
+0x1003b9bc0: sub      x20, x29, #0x60
+0x1003b9bc4: mov      w0, #0x15
+0x1003b9bc8: bl       #0x1005f9fb0  -> _$ss11_StringGutsV4growyySiF [stub]
+0x1003b9bcc: ldur     x0, [x29, #-0x58]
+0x1003b9bd0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9bd4: mov      x8, #0x2f73
+0x1003b9bd8: movk     x8, #0xea00, lsl #48
+0x1003b9bdc: stp      x26, x8, [x29, #-0x60]  ;; smallstr "Resources/"
+0x1003b9be0: ldur     x0, [x29, #-0x70]
+0x1003b9be4: mov      x1, x25
+0x1003b9be8: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1003b9bec: mov      x0, x22
+0x1003b9bf0: mov      x1, #0x63
+0x1003b9bf4: movk     x1, #0xe900, lsl #48
+0x1003b9bf8: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1003b9bfc: ldp      x0, x24, [x29, #-0x60]
+0x1003b9c00: ldur     x8, [x29, #-0x98]
+0x1003b9c04: mov      x1, x24
+0x1003b9c08: mov      x20, x19
+0x1003b9c0c: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x1003b9c10: mov      x0, x24
+0x1003b9c14: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9c18: ldr      x8, [x21, #8]
+0x1003b9c1c: mov      x0, x19
+0x1003b9c20: mov      x1, x28
+0x1003b9c24: stur     x8, [x29, #-0x90]
+0x1003b9c28: blr      x8
+0x1003b9c2c: mov      x0, x27
+0x1003b9c30: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x1003b9c34: tbz      w0, #0, #0x1003b9ffc  -> +1944
+0x1003b9c38: ldp      x19, x8, [x27, #0x10]
+0x1003b9c3c: add      x20, x19, #1
+0x1003b9c40: cmp      x19, x8, lsr #1
+0x1003b9c44: b.hs     #0x1003ba01c  -> +1976
+0x1003b9c48: str      x20, [x27, #0x10]
+0x1003b9c4c: ldrb     w8, [x21, #0x50]
+0x1003b9c50: add      x9, x8, #0x20  ;; ptr -> _$sSSs7CVarArg10FoundationMc
+0x1003b9c54: bic      x22, x9, x8
+0x1003b9c58: add      x8, x27, x22
+0x1003b9c5c: ldr      x26, [x21, #0x48]
+0x1003b9c60: madd     x0, x26, x19, x8
+0x1003b9c64: stur     x21, [x29, #-0xb0]
+0x1003b9c68: ldr      x19, [x21, #0x20]
+0x1003b9c6c: ldur     x1, [x29, #-0x98]
+0x1003b9c70: mov      x2, x28
+0x1003b9c74: blr      x19
+0x1003b9c78: bl       #0x1005f9f5c  -> _$ss11CommandLineO9argumentsSaySSGvgZ [stub]
+0x1003b9c7c: ldr      x8, [x0, #0x10]
+0x1003b9c80: cbz      x8, #0x1003b9ca8  -> +1092
+0x1003b9c84: ldp      x20, x24, [x0, #0x20]
+0x1003b9c88: mov      x21, x28
+0x1003b9c8c: mov      x28, x0
+0x1003b9c90: mov      x0, x24
+0x1003b9c94: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003b9c98: mov      x0, x28
+0x1003b9c9c: mov      x28, x21
+0x1003b9ca0: mov      x21, x20
+0x1003b9ca4: b        #0x1003b9cb0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+1100)
+0x1003b9ca8: mov      x21, #0
+0x1003b9cac: mov      x24, #-0x2000000000000000
+0x1003b9cb0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9cb4: ldur     x20, [x29, #-0xa8]
+0x1003b9cb8: mov      x8, x20
+0x1003b9cbc: mov      x0, x21
+0x1003b9cc0: mov      x1, x24
+0x1003b9cc4: bl       #0x1005f638c  -> _$s10Foundation3URLV15fileURLWithPathACSSh_tcfC [stub]
+0x1003b9cc8: mov      x0, x24
+0x1003b9ccc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9cd0: ldur     x21, [x29, #-0xa0]
+0x1003b9cd4: mov      x8, x21
+0x1003b9cd8: bl       #0x1005f63ec  -> _$s10Foundation3URLV23resolvingSymlinksInPathACyF [stub]
+0x1003b9cdc: mov      x0, x20
+0x1003b9ce0: mov      x1, x28
+0x1003b9ce4: ldur     x24, [x29, #-0x90]
+0x1003b9ce8: blr      x24
+0x1003b9cec: mov      x8, x23
+0x1003b9cf0: mov      x20, x21
+0x1003b9cf4: bl       #0x1005f63f8  -> _$s10Foundation3URLV25deletingLastPathComponentACyF [stub]
+0x1003b9cf8: mov      x0, x21
+0x1003b9cfc: mov      x21, x28
+0x1003b9d00: mov      x1, x28
+0x1003b9d04: blr      x24
+0x1003b9d08: mov      w28, #6
+0x1003b9d0c: mov      x8, #-0x2000000000000000
+0x1003b9d10: stp      xzr, x8, [x29, #-0x60]
+0x1003b9d14: sub      x20, x29, #0x60
+0x1003b9d18: mov      w0, #0x15
+0x1003b9d1c: bl       #0x1005f9fb0  -> _$ss11_StringGutsV4growyySiF [stub]
+0x1003b9d20: ldur     x0, [x29, #-0x58]
+0x1003b9d24: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9d28: mov      x8, #0x6552
+0x1003b9d2c: movk     x8, #0x6f73, lsl #16
+0x1003b9d30: movk     x8, #0x7275, lsl #32
+0x1003b9d34: movk     x8, #0x6563, lsl #48
+0x1003b9d38: stur     x8, [x29, #-0x60]
+0x1003b9d3c: mov      x8, #0x2f73
+0x1003b9d40: movk     x8, #0xea00, lsl #48
+0x1003b9d44: stur     x8, [x29, #-0x58]
+0x1003b9d48: ldur     x0, [x29, #-0x70]
+0x1003b9d4c: mov      x1, x25
+0x1003b9d50: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1003b9d54: mov      x0, #0x6d2e
+0x1003b9d58: movk     x0, #0x6d6c, lsl #16
+0x1003b9d5c: movk     x0, #0x646f, lsl #32
+0x1003b9d60: movk     x0, #0x6c65, lsl #48
+0x1003b9d64: mov      x1, #0x63
+0x1003b9d68: movk     x1, #0xe900, lsl #48
+0x1003b9d6c: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1003b9d70: ldp      x0, x24, [x29, #-0x60]
+0x1003b9d74: ldur     x8, [x29, #-0x80]
+0x1003b9d78: mov      x1, x24
+0x1003b9d7c: mov      x20, x23
+0x1003b9d80: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x1003b9d84: mov      x0, x24
+0x1003b9d88: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9d8c: ldp      x24, x8, [x27, #0x10]
+0x1003b9d90: add      x20, x24, #1
+0x1003b9d94: cmp      x24, x8, lsr #1
+0x1003b9d98: b.hs     #0x1003b9e3c  -> +1496
+0x1003b9d9c: str      x20, [x27, #0x10]
+0x1003b9da0: add      x8, x27, x22
+0x1003b9da4: madd     x0, x24, x26, x8
+0x1003b9da8: ldur     x1, [x29, #-0x80]
+0x1003b9dac: mov      x2, x21
+0x1003b9db0: blr      x19
+0x1003b9db4: ldur     x8, [x29, #-0x70]
+0x1003b9db8: stp      x8, x25, [x29, #-0x60]
+0x1003b9dbc: mov      x0, x25
+0x1003b9dc0: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003b9dc4: sub      x20, x29, #0x60
+0x1003b9dc8: mov      x0, #0x6d2e
+0x1003b9dcc: movk     x0, #0x6d6c, lsl #16
+0x1003b9dd0: movk     x0, #0x646f, lsl #32
+0x1003b9dd4: movk     x0, #0x6c65, lsl #48
+0x1003b9dd8: mov      x1, #0x63
+0x1003b9ddc: movk     x1, #0xe900, lsl #48
+0x1003b9de0: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1003b9de4: ldp      x0, x24, [x29, #-0x60]
+0x1003b9de8: ldur     x8, [x29, #-0x78]
+0x1003b9dec: mov      x1, x24
+0x1003b9df0: mov      x20, x23
+0x1003b9df4: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x1003b9df8: mov      x0, x24
+0x1003b9dfc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9e00: ldp      x24, x8, [x27, #0x10]
+0x1003b9e04: add      x20, x24, #1
+0x1003b9e08: cmp      x24, x8, lsr #1
+0x1003b9e0c: b.hs     #0x1003b9e5c  -> +1528
+0x1003b9e10: str      x20, [x27, #0x10]
+0x1003b9e14: add      x8, x27, x22
+0x1003b9e18: madd     x0, x24, x26, x8
+0x1003b9e1c: ldur     x1, [x29, #-0x78]
+0x1003b9e20: mov      x2, x21
+0x1003b9e24: blr      x19
+0x1003b9e28: mov      x20, x23
+0x1003b9e2c: bl       #0x1005f63e0  -> _$s10Foundation3URLV23deleteLastPathComponentyyF [stub]
+0x1003b9e30: subs     x28, x28, #1
+0x1003b9e34: b.ne     #0x1003b9d0c  -> +1192
+0x1003b9e38: b        #0x1003b9e7c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+1560)
+0x1003b9e3c: cmp      x8, #1
+0x1003b9e40: cset     w0, hi
+0x1003b9e44: mov      x1, x20
+0x1003b9e48: mov      w2, #1
+0x1003b9e4c: mov      x3, x27
+0x1003b9e50: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x1003b9e54: mov      x27, x0
+0x1003b9e58: b        #0x1003b9d9c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+1336)
+0x1003b9e5c: cmp      x8, #1
+0x1003b9e60: cset     w0, hi
+0x1003b9e64: mov      x1, x20
+0x1003b9e68: mov      w2, #1
+0x1003b9e6c: mov      x3, x27
+0x1003b9e70: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x1003b9e74: mov      x27, x0
+0x1003b9e78: b        #0x1003b9e10  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+1452)
+0x1003b9e7c: ldr      x25, [x27, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x1003b9e80: cbz      x25, #0x1003b9ef0  -> +1676
+0x1003b9e84: add      x20, x27, x22
+0x1003b9e88: mov      x28, x21
+0x1003b9e8c: ldur     x0, [x29, #-0x88]
+0x1003b9e90: bl       #0x1005fc160  -> _objc_msgSend$defaultManager
+0x1003b9e94: mov      x29, x29
+0x1003b9e98: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003b9e9c: mov      x21, x0
+0x1003b9ea0: bl       #0x1005f6434  -> _$s10Foundation3URLV4pathSSvg [stub]
+0x1003b9ea4: mov      x22, x1
+0x1003b9ea8: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x1003b9eac: mov      x24, x0
+0x1003b9eb0: mov      x0, x22
+0x1003b9eb4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9eb8: mov      x0, x21
+0x1003b9ebc: mov      x2, x24
+0x1003b9ec0: bl       #0x1005fc580  -> _objc_msgSend$fileExistsAtPath:
+0x1003b9ec4: mov      x22, x0
+0x1003b9ec8: mov      x0, x21
+0x1003b9ecc: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9ed0: mov      x0, x24
+0x1003b9ed4: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9ed8: cbnz     w22, #0x1003b9efc  -> +1688
+0x1003b9edc: add      x20, x20, x26
+0x1003b9ee0: subs     x25, x25, #1
+0x1003b9ee4: b.ne     #0x1003b9e8c  -> +1576
+0x1003b9ee8: mov      x20, #0
+0x1003b9eec: b        #0x1003b9fc0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+1884)
+0x1003b9ef0: mov      x20, #0
+0x1003b9ef4: mov      x28, x21
+0x1003b9ef8: b        #0x1003b9fc0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+1884)
+0x1003b9efc: ldur     x8, [x29, #-0xb0]
+0x1003b9f00: ldr      x21, [x8, #0x10]  ;; [0x100752010] = _$sSS10FoundationE9localized5table6bundle6locale7commentS2SAAE17LocalizationValueV_SSSgSo8NSBundleCSgAA6LocaleVs12StaticStringVSgtcfC
+0x1003b9f04: ldur     x22, [x29, #-0xc8]
+0x1003b9f08: mov      x0, x22
+0x1003b9f0c: mov      x1, x20
+0x1003b9f10: mov      x2, x28
+0x1003b9f14: blr      x21
+0x1003b9f18: ldur     x24, [x29, #-0xb8]
+0x1003b9f1c: mov      x0, x24
+0x1003b9f20: mov      x1, x22
+0x1003b9f24: mov      x2, x28
+0x1003b9f28: blr      x19
+0x1003b9f2c: adrp     x8, #0x100753000
+0x1003b9f30: ldr      x0, [x8, #0x98]  ;; [0x100753098] = _OBJC_CLASS_$_MLModelConfiguration
+0x1003b9f34: bl       #0x1005fad48  -> _objc_allocWithZone [stub]
+0x1003b9f38: bl       #0x1005fc960  -> _objc_msgSend$init
+0x1003b9f3c: mov      x22, x0
+0x1003b9f40: mov      x2, #0
+0x1003b9f44: bl       #0x1005fe140  -> _objc_msgSend$setComputeUnits:
+0x1003b9f48: adrp     x1, #0x100770000
+0x1003b9f4c: add      x1, x1, #0x500
+0x1003b9f50: adrp     x2, #0x100753000
+0x1003b9f54: add      x2, x2, #0x90  ;; ptr -> _OBJC_CLASS_$_MLModel
+0x1003b9f58: mov      x0, #0
+0x1003b9f5c: bl       #0x1003ba848  -> merged type metadata accessor for __C.MLModel
+0x1003b9f60: mov      x20, x0
+0x1003b9f64: ldur     x19, [x29, #-0xc0]
+0x1003b9f68: mov      x0, x19
+0x1003b9f6c: mov      x1, x24
+0x1003b9f70: mov      x2, x28
+0x1003b9f74: blr      x21
+0x1003b9f78: mov      x0, x19
+0x1003b9f7c: mov      x1, x22
+0x1003b9f80: mov      x21, #0
+0x1003b9f84: bl       #0x1003b9740  -> function signature specialization <Arg[1] = Owned To Guaranteed> of @nonobjc __C.MLModel.__allocating_init(contentsOf: Foundation.URL, configuration: __C.MLModelConfiguration) throws -> __C.MLModel
+0x1003b9f88: cbz      x21, #0x1003b9fa4  -> +1856
+0x1003b9f8c: mov      x0, x22
+0x1003b9f90: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9f94: mov      x0, x21
+0x1003b9f98: bl       #0x1005fb048  -> _swift_errorRelease [stub]
+0x1003b9f9c: mov      x20, #0
+0x1003b9fa0: b        #0x1003b9fb0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+1868)
+0x1003b9fa4: mov      x20, x0
+0x1003b9fa8: mov      x0, x22
+0x1003b9fac: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003b9fb0: mov      x0, x24
+0x1003b9fb4: mov      x1, x28
+0x1003b9fb8: ldur     x8, [x29, #-0x90]
+0x1003b9fbc: blr      x8
+0x1003b9fc0: mov      x0, x23
+0x1003b9fc4: mov      x1, x28
+0x1003b9fc8: ldur     x8, [x29, #-0x90]
+0x1003b9fcc: blr      x8
+0x1003b9fd0: mov      x0, x27
+0x1003b9fd4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003b9fd8: mov      x0, x20
+0x1003b9fdc: sub      sp, x29, #0x50
+0x1003b9fe0: ldp      x29, x30, [sp, #0x50]
+0x1003b9fe4: ldp      x20, x19, [sp, #0x40]
+0x1003b9fe8: ldp      x22, x21, [sp, #0x30]
+0x1003b9fec: ldp      x24, x23, [sp, #0x20]
+0x1003b9ff0: ldp      x26, x25, [sp, #0x10]
+0x1003b9ff4: ldp      x28, x27, [sp], #0x60
+0x1003b9ff8: ret      
+0x1003b9ffc: ldr      x8, [x27, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x1003ba000: add      x1, x8, #1
+0x1003ba004: mov      w0, #0
+0x1003ba008: mov      w2, #1
+0x1003ba00c: mov      x3, x27
+0x1003ba010: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x1003ba014: mov      x27, x0
+0x1003ba018: b        #0x1003b9c38  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+980)
+0x1003ba01c: cmp      x8, #1
+0x1003ba020: cset     w0, hi
+0x1003ba024: mov      x1, x20
+0x1003ba028: mov      w2, #1
+0x1003ba02c: mov      x3, x27
+0x1003ba030: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x1003ba034: mov      x27, x0
+0x1003ba038: b        #0x1003b9c48  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+996)
+0x1003ba03c: cmp      x8, #1
+0x1003ba040: cset     w0, hi
+0x1003ba044: mov      x1, x19
+0x1003ba048: mov      w2, #1
+0x1003ba04c: mov      x3, x27
+0x1003ba050: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x1003ba054: mov      x27, x0
+0x1003ba058: b        #0x1003b9af8  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Confidence.(load in _8F8F219651FC97399ADD03F4C857633D)(Swift.String) -> __C.MLModel? (+660)
+=====chance
+0x1003ba1ac: sub      sp, sp, #0xd0
+0x1003ba1b0: stp      d9, d8, [sp, #0x60]
+0x1003ba1b4: stp      x28, x27, [sp, #0x70]
+0x1003ba1b8: stp      x26, x25, [sp, #0x80]
+0x1003ba1bc: stp      x24, x23, [sp, #0x90]
+0x1003ba1c0: stp      x22, x21, [sp, #0xa0]
+0x1003ba1c4: stp      x20, x19, [sp, #0xb0]
+0x1003ba1c8: stp      x29, x30, [sp, #0xc0]
+0x1003ba1cc: add      x29, sp, #0xc0
+0x1003ba1d0: mov      x21, x0
+0x1003ba1d4: adrp     x8, #0x100752000
+0x1003ba1d8: ldr      x8, [x8, #0x358]  ;; [0x100752358] = ___stack_chk_guard
+0x1003ba1dc: ldr      x8, [x8]  ;; [0x100752000] = _$sSS10FoundationE8EncodingV9isoLatin1ACvgZ
+0x1003ba1e0: str      x8, [sp, #0x58]
+0x1003ba1e4: tbz      w1, #0, #0x1003ba204  -> +88
+0x1003ba1e8: adrp     x8, #0x100770000
+0x1003ba1ec: ldr      x8, [x8, #0x538]  ;; [0x100770538] = one-time initialization token for (rulesModel in _8F8F219651FC97399ADD03F4C857633D)
+0x1003ba1f0: cmn      x8, #1
+0x1003ba1f4: b.ne     #0x1003ba7c0  -> +1556
+0x1003ba1f8: adrp     x8, #0x100770000
+0x1003ba1fc: ldr      x0, [x8, #0x4f8]  ;; [0x1007704f8] = static TidyCore.Confidence.(rulesModel in _8F8F219651FC97399ADD03F4C857633D) : __C.MLModel?
+0x1003ba200: cbnz     x0, #0x1003ba220  -> +116
+0x1003ba204: adrp     x8, #0x100770000
+0x1003ba208: ldr      x8, [x8, #0x508]  ;; [0x100770508] = one-time initialization token for (model in _8F8F219651FC97399ADD03F4C857633D)
+0x1003ba20c: cmn      x8, #1
+0x1003ba210: b.ne     #0x1003ba7a8  -> +1532
+0x1003ba214: adrp     x8, #0x100770000
+0x1003ba218: ldr      x0, [x8, #0x510]  ;; [0x100770510] = static TidyCore.Confidence.(model in _8F8F219651FC97399ADD03F4C857633D) : __C.MLModel?
+0x1003ba21c: cbz      x0, #0x1003ba698  -> +1260
+0x1003ba220: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1003ba224: str      x0, [sp, #0x10]
+0x1003ba228: adrp     x8, #0x100756000
+0x1003ba22c: ldr      x8, [x8, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x1003ba230: str      x8, [sp, #0x30]
+0x1003ba234: mov      w19, #0x36
+0x1003ba238: add      x20, sp, #0x30
+0x1003ba23c: mov      w0, #0
+0x1003ba240: mov      w1, #0x36
+0x1003ba244: mov      w2, #0
+0x1003ba248: bl       #0x100501410  -> generic specialization <(Swift.String, __C.MLFeatureValue)> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x1003ba24c: ldr      x22, [sp, #0x30]
+0x1003ba250: adrp     x8, #0x100753000
+0x1003ba254: ldr      x0, [x8, #0x88]  ;; [0x100753088] = _OBJC_CLASS_$_MLFeatureValue
+0x1003ba258: bl       #0x1005fad6c  -> _objc_opt_self [stub]
+0x1003ba25c: mov      x23, x0
+0x1003ba260: adrp     x27, #0x100731000
+0x1003ba264: add      x27, x27, #0x678
+0x1003ba268: ldp      x25, x24, [x27, #-8]
+0x1003ba26c: ldr      x20, [x21, #0x10]
+0x1003ba270: mov      x0, x24
+0x1003ba274: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003ba278: movi     v8.2d, #0000000000000000
+0x1003ba27c: cbz      x20, #0x1003ba29c  -> +240
+0x1003ba280: mov      x0, x25
+0x1003ba284: mov      x1, x24
+0x1003ba288: mov      x20, x21
+0x1003ba28c: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x1003ba290: tbz      w1, #0, #0x1003ba29c  -> +240
+0x1003ba294: ldr      x8, [x21, #0x38]
+0x1003ba298: ldr      d8, [x8, x0, lsl #3]  ;; [0x100753000] = _CGRectGetMinY
+0x1003ba29c: mov      x0, x23
+0x1003ba2a0: mov      v0.16b, v8.16b
+0x1003ba2a4: bl       #0x1005fc560  -> _objc_msgSend$featureValueWithDouble:
+0x1003ba2a8: mov      x29, x29
+0x1003ba2ac: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003ba2b0: str      x22, [sp, #0x30]
+0x1003ba2b4: ldp      x28, x8, [x22, #0x10]
+0x1003ba2b8: add      x26, x28, #1
+0x1003ba2bc: cmp      x28, x8, lsr #1
+0x1003ba2c0: b.hs     #0x1003ba2e8  -> +316
+0x1003ba2c4: add      x27, x27, #0x10
+0x1003ba2c8: str      x26, [x22, #0x10]
+0x1003ba2cc: mov      w8, #0x18
+0x1003ba2d0: madd     x8, x28, x8, x22
+0x1003ba2d4: stp      x25, x24, [x8, #0x20]
+0x1003ba2d8: str      x0, [x8, #0x30]
+0x1003ba2dc: subs     x19, x19, #1
+0x1003ba2e0: b.ne     #0x1003ba268  -> +188
+0x1003ba2e4: b        #0x1003ba314  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+360)
+0x1003ba2e8: cmp      x8, #1
+0x1003ba2ec: cset     w8, hi
+0x1003ba2f0: add      x20, sp, #0x30
+0x1003ba2f4: mov      x22, x0
+0x1003ba2f8: mov      x0, x8
+0x1003ba2fc: mov      x1, x26
+0x1003ba300: mov      w2, #1
+0x1003ba304: bl       #0x100501410  -> generic specialization <(Swift.String, __C.MLFeatureValue)> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x1003ba308: mov      x0, x22
+0x1003ba30c: ldr      x22, [sp, #0x30]
+0x1003ba310: b        #0x1003ba2c4  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+280)
+0x1003ba314: adrp     x0, #0x100770000
+0x1003ba318: add      x0, x0, #0x518
+0x1003ba31c: adrp     x1, #0x10061a000
+0x1003ba320: add      x1, x1, #0x4a8  ;; "P9	"
+0x1003ba324: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+0x1003ba328: mov      x20, x0
+0x1003ba32c: mov      x0, x26
+0x1003ba330: bl       #0x1005fa0f4  -> _$ss18_DictionaryStorageC8allocate8capacityAByxq_GSi_tFZ [stub]
+0x1003ba334: str      x0, [sp, #0x30]
+0x1003ba338: add      x20, sp, #0x30
+0x1003ba33c: mov      x0, x22
+0x1003ba340: bl       #0x10057e108  -> function signature specialization <Arg[0] = Owned To Guaranteed> of generic specialization <Swift.String, __C.MLFeatureValue, [(Swift.String, __C.MLFeatureValue)]> of Swift._NativeDictionary.merge<A w
+0x1003ba344: mov      x0, x22
+0x1003ba348: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x1003ba34c: ldr      x20, [sp, #0x30]
+0x1003ba350: mov      x0, x20
+0x1003ba354: bl       #0x1003b64ec  -> generic specialization <Swift.String, __C.MLFeatureValue, Swift.String, Any> of Swift._dictionaryUpCast<A, B, C, D where A: Swift.Hashable, C: Swift.Hashable>([A : B]) -> [C : D]
+0x1003ba358: mov      x21, x0
+0x1003ba35c: mov      x0, x20
+0x1003ba360: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x1003ba364: adrp     x8, #0x100753000
+0x1003ba368: ldr      x0, [x8, #0x80]  ;; [0x100753080] = _OBJC_CLASS_$_MLDictionaryFeatureProvider
+0x1003ba36c: bl       #0x1005fad48  -> _objc_allocWithZone [stub]
+0x1003ba370: mov      x20, x0
+0x1003ba374: mov      x0, x21
+0x1003ba378: mov      x21, #0
+0x1003ba37c: bl       #0x1003b67c4  -> @nonobjc __C.MLDictionaryFeatureProvider.init(dictionary: [Swift.String : Any]) throws -> __C.MLDictionaryFeatureProvider
+0x1003ba380: cbz      x21, #0x1003ba398  -> +492
+0x1003ba384: ldr      x0, [sp, #0x10]
+0x1003ba388: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba38c: mov      x0, x21
+0x1003ba390: bl       #0x1005fb048  -> _swift_errorRelease [stub]
+0x1003ba394: b        #0x1003ba694  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+1256)
+0x1003ba398: mov      x22, x0
+0x1003ba39c: ldr      x19, [sp, #0x10]
+0x1003ba3a0: cbz      x0, #0x1003ba628  -> +1148
+0x1003ba3a4: adrp     x8, #0x100770000
+0x1003ba3a8: ldr      x8, [x8, #0x520]  ;; [0x100770520] = one-time initialization token for (lock in _8F8F219651FC97399ADD03F4C857633D)
+0x1003ba3ac: cmn      x8, #1
+0x1003ba3b0: b.ne     #0x1003ba7d8  -> +1580
+0x1003ba3b4: adrp     x8, #0x100770000
+0x1003ba3b8: ldr      x20, [x8, #0x528]  ;; [0x100770528] = static TidyCore.Confidence.(lock in _8F8F219651FC97399ADD03F4C857633D) : __C.NSLock
+0x1003ba3bc: mov      x0, x20
+0x1003ba3c0: bl       #0x1005fd180  -> _objc_msgSend$lock
+0x1003ba3c4: str      xzr, [sp, #0x30]
+0x1003ba3c8: add      x3, sp, #0x30
+0x1003ba3cc: mov      x0, x19
+0x1003ba3d0: mov      x2, x22
+0x1003ba3d4: bl       #0x1005fd760  -> _objc_msgSend$predictionFromFeatures:error:
+0x1003ba3d8: mov      x29, x29
+0x1003ba3dc: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003ba3e0: mov      x24, x0
+0x1003ba3e4: ldr      x0, [sp, #0x30]
+0x1003ba3e8: cbz      x24, #0x1003ba64c  -> +1184
+0x1003ba3ec: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1003ba3f0: mov      x0, x20
+0x1003ba3f4: bl       #0x1005ff800  -> _objc_msgSend$unlock
+0x1003ba3f8: mov      x0, x24
+0x1003ba3fc: bl       #0x1005fc520  -> _objc_msgSend$featureNames
+0x1003ba400: mov      x29, x29
+0x1003ba404: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003ba408: mov      x20, x0
+0x1003ba40c: adrp     x1, #0x100756000
+0x1003ba410: ldr      x1, [x1, #0x1e0]  ;; [0x1007561e0] = _$sSSN
+0x1003ba414: adrp     x2, #0x100756000
+0x1003ba418: ldr      x2, [x2, #0x1f0]  ;; [0x1007561f0] = _$sSSSHsWP
+0x1003ba41c: bl       #0x1005f9950  -> _$sSh10FoundationE36_unconditionallyBridgeFromObjectiveCyShyxGSo5NSSetCSgFZ [stub]
+0x1003ba420: mov      x28, x0
+0x1003ba424: mov      x0, x20
+0x1003ba428: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba42c: mov      x25, #0
+0x1003ba430: mov      x23, x28
+0x1003ba434: ldr      x8, [x23, #0x38]!
+0x1003ba438: ldrb     w9, [x28, #0x20]
+0x1003ba43c: and      x10, x9, #0x3f
+0x1003ba440: mov      w11, #1
+0x1003ba444: lsl      x9, x11, x9
+0x1003ba448: mov      x11, #-1
+0x1003ba44c: lsl      x12, x11, x9
+0x1003ba450: cmp      w10, #6
+0x1003ba454: csinv    x10, x11, x12, hs
+0x1003ba458: and      x21, x10, x8
+0x1003ba45c: add      x8, x9, #0x3f
+0x1003ba460: lsr      x19, x8, #6
+0x1003ba464: stp      x28, x24, [sp]
+0x1003ba468: b        #0x1003ba474  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+712)
+0x1003ba46c: mov      x0, x27
+0x1003ba470: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba474: cbnz     x21, #0x1003ba490  -> +740
+0x1003ba478: adds     x25, x25, #1
+0x1003ba47c: b.vs     #0x1003ba6d8
+0x1003ba480: cmp      x25, x19
+0x1003ba484: b.ge     #0x1003ba630  -> +1156
+0x1003ba488: ldr      x21, [x23, x25, lsl #3]
+0x1003ba48c: cbz      x21, #0x1003ba478  -> +716
+0x1003ba490: rbit     x8, x21
+0x1003ba494: clz      x8, x8
+0x1003ba498: sub      x9, x21, #1
+0x1003ba49c: and      x21, x9, x21
+0x1003ba4a0: ldr      x9, [x28, #0x30]
+0x1003ba4a4: add      x8, x9, x8, lsl #4
+0x1003ba4a8: add      x8, x8, x25, lsl #10
+0x1003ba4ac: ldp      x20, x26, [x8]
+0x1003ba4b0: mov      x0, x26
+0x1003ba4b4: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003ba4b8: mov      x0, x20
+0x1003ba4bc: mov      x1, x26
+0x1003ba4c0: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x1003ba4c4: mov      x20, x0
+0x1003ba4c8: mov      x0, x26
+0x1003ba4cc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003ba4d0: mov      x0, x24
+0x1003ba4d4: mov      x2, x20
+0x1003ba4d8: bl       #0x1005fc540  -> _objc_msgSend$featureValueForName:
+0x1003ba4dc: mov      x29, x29
+0x1003ba4e0: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003ba4e4: mov      x27, x0
+0x1003ba4e8: mov      x0, x20
+0x1003ba4ec: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba4f0: cbz      x27, #0x1003ba474  -> +712
+0x1003ba4f4: mov      x0, x27
+0x1003ba4f8: bl       #0x1005ff7e0  -> _objc_msgSend$type
+0x1003ba4fc: cmp      x0, #6
+0x1003ba500: b.ne     #0x1003ba46c  -> +704
+0x1003ba504: mov      x0, x27
+0x1003ba508: bl       #0x1005fc220  -> _objc_msgSend$dictionaryValue
+0x1003ba50c: mov      x29, x29
+0x1003ba510: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003ba514: mov      x26, x0
+0x1003ba518: mov      x0, #0
+0x1003ba51c: adrp     x1, #0x100770000
+0x1003ba520: add      x1, x1, #0x398
+0x1003ba524: adrp     x2, #0x100752000
+0x1003ba528: add      x2, x2, #0x258  ;; ptr -> _OBJC_CLASS_$_NSNumber
+0x1003ba52c: bl       #0x1003ba848  -> merged type metadata accessor for __C.MLModel
+0x1003ba530: mov      x28, x0
+0x1003ba534: mov      x0, x26
+0x1003ba538: adrp     x1, #0x100756000
+0x1003ba53c: ldr      x1, [x1, #0x510]  ;; [0x100756510] = _$ss11AnyHashableVN
+0x1003ba540: mov      x2, x28
+0x1003ba544: adrp     x3, #0x100756000
+0x1003ba548: ldr      x3, [x3, #0x518]  ;; [0x100756518] = _$ss11AnyHashableVSHsWP
+0x1003ba54c: bl       #0x1005f92e4  -> _$sSD10FoundationE36_unconditionallyBridgeFromObjectiveCySDyxq_GSo12NSDictionaryCSgFZ [stub]
+0x1003ba550: mov      x20, x0
+0x1003ba554: mov      x0, x26
+0x1003ba558: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba55c: mov      w8, #0x6579
+0x1003ba560: movk     w8, #0x73, lsl #16
+0x1003ba564: str      x8, [sp, #0x18]
+0x1003ba568: mov      x8, #-0x1d00000000000000
+0x1003ba56c: str      x8, [sp, #0x20]
+0x1003ba570: add      x8, sp, #0x30
+0x1003ba574: add      x0, sp, #0x18
+0x1003ba578: adrp     x1, #0x100756000
+0x1003ba57c: ldr      x1, [x1, #0x1e0]  ;; [0x1007561e0] = _$sSSN
+0x1003ba580: adrp     x2, #0x100756000
+0x1003ba584: ldr      x2, [x2, #0x1f0]  ;; [0x1007561f0] = _$sSSSHsWP
+0x1003ba588: bl       #0x1005f9f50  -> _$ss11AnyHashableVyABxcSHRzlufC [stub]
+0x1003ba58c: ldr      x8, [x20, #0x10]
+0x1003ba590: cbz      x8, #0x1003ba5a0  -> +1012
+0x1003ba594: add      x0, sp, #0x30
+0x1003ba598: bl       #0x1003a9438  -> generic specialization <Swift.AnyHashable> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x1003ba59c: tbnz     w1, #0, #0x1003ba6dc  -> +1328
+0x1003ba5a0: add      x0, sp, #0x30
+0x1003ba5a4: bl       #0x1003acc40  -> outlined destroy of Swift.AnyHashable
+0x1003ba5a8: adrp     x8, #0x100752000
+0x1003ba5ac: ldr      x0, [x8, #0x258]  ;; [0x100752258] = _OBJC_CLASS_$_NSNumber
+0x1003ba5b0: bl       #0x1005fad48  -> _objc_allocWithZone [stub]
+0x1003ba5b4: mov      w2, #1
+0x1003ba5b8: bl       #0x1005fcc00  -> _objc_msgSend$initWithInteger:
+0x1003ba5bc: mov      x26, x0
+0x1003ba5c0: str      x0, [sp, #0x18]
+0x1003ba5c4: bl       #0x1003ba7f4  -> lazy protocol witness table accessor for type __C.NSNumber and conformance __C.NSObject : Swift.Hashable in ObjectiveC
+0x1003ba5c8: mov      x24, x0
+0x1003ba5cc: mov      x0, x26
+0x1003ba5d0: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1003ba5d4: mov      x26, x0
+0x1003ba5d8: add      x8, sp, #0x30
+0x1003ba5dc: add      x0, sp, #0x18
+0x1003ba5e0: mov      x1, x28
+0x1003ba5e4: mov      x2, x24
+0x1003ba5e8: bl       #0x1005f9f50  -> _$ss11AnyHashableVyABxcSHRzlufC [stub]
+0x1003ba5ec: ldr      x8, [x20, #0x10]
+0x1003ba5f0: cbz      x8, #0x1003ba600  -> +1108
+0x1003ba5f4: add      x0, sp, #0x30
+0x1003ba5f8: bl       #0x1003a9438  -> generic specialization <Swift.AnyHashable> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x1003ba5fc: tbnz     w1, #0, #0x1003ba738  -> +1420
+0x1003ba600: mov      x0, x20
+0x1003ba604: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003ba608: mov      x0, x26
+0x1003ba60c: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba610: mov      x0, x27
+0x1003ba614: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba618: add      x0, sp, #0x30
+0x1003ba61c: bl       #0x1003acc40  -> outlined destroy of Swift.AnyHashable
+0x1003ba620: ldp      x28, x24, [sp]
+0x1003ba624: b        #0x1003ba474  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+712)
+0x1003ba628: mov      x0, x19
+0x1003ba62c: b        #0x1003ba690  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+1252)
+0x1003ba630: mov      x0, x24
+0x1003ba634: bl       #0x1005fb300  -> _swift_unknownObjectRelease [stub]
+0x1003ba638: ldr      x0, [sp, #0x10]
+0x1003ba63c: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba640: mov      x0, x28
+0x1003ba644: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x1003ba648: b        #0x1003ba68c  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+1248)
+0x1003ba64c: mov      x21, x0
+0x1003ba650: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1003ba654: mov      x23, x0
+0x1003ba658: mov      x0, x21
+0x1003ba65c: bl       #0x1005f6260  -> _$s10Foundation22_convertNSErrorToErrorys0E0_pSo0C0CSgF [stub]
+0x1003ba660: mov      x24, x0
+0x1003ba664: mov      x0, x23
+0x1003ba668: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba66c: mov      x21, x24
+0x1003ba670: bl       #0x1005fb384  -> _swift_willThrow [stub]
+0x1003ba674: mov      x0, x24
+0x1003ba678: bl       #0x1005fb048  -> _swift_errorRelease [stub]
+0x1003ba67c: mov      x0, x20
+0x1003ba680: bl       #0x1005ff800  -> _objc_msgSend$unlock
+0x1003ba684: mov      x0, x19
+0x1003ba688: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba68c: mov      x0, x22
+0x1003ba690: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba694: mov      x0, #0
+0x1003ba698: mov      w1, #1
+0x1003ba69c: ldr      x8, [sp, #0x58]
+0x1003ba6a0: adrp     x9, #0x100752000
+0x1003ba6a4: ldr      x9, [x9, #0x358]  ;; [0x100752358] = ___stack_chk_guard
+0x1003ba6a8: ldr      x9, [x9]  ;; [0x100752000] = _$sSS10FoundationE8EncodingV9isoLatin1ACvgZ
+0x1003ba6ac: cmp      x9, x8
+0x1003ba6b0: b.ne     #0x1003ba7f0  -> +1604
+0x1003ba6b4: ldp      x29, x30, [sp, #0xc0]
+0x1003ba6b8: ldp      x20, x19, [sp, #0xb0]
+0x1003ba6bc: ldp      x22, x21, [sp, #0xa0]
+0x1003ba6c0: ldp      x24, x23, [sp, #0x90]
+0x1003ba6c4: ldp      x26, x25, [sp, #0x80]
+0x1003ba6c8: ldp      x28, x27, [sp, #0x70]
+0x1003ba6cc: ldp      d9, d8, [sp, #0x60]
+0x1003ba6d0: add      sp, sp, #0xd0
+0x1003ba6d4: ret      
+0x1003ba6d8: brk      #1
+0x1003ba6dc: ldr      x8, [x20, #0x38]
+0x1003ba6e0: ldr      x0, [x8, x0, lsl #3]  ;; [0x100752000] = _$sSS10FoundationE8EncodingV9isoLatin1ACvgZ
+0x1003ba6e4: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1003ba6e8: mov      x24, x0
+0x1003ba6ec: add      x0, sp, #0x30
+0x1003ba6f0: bl       #0x1003acc40  -> outlined destroy of Swift.AnyHashable
+0x1003ba6f4: mov      x0, x20
+0x1003ba6f8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003ba6fc: mov      x0, x24
+0x1003ba700: bl       #0x1005fc320  -> _objc_msgSend$doubleValue
+0x1003ba704: mov      v8.16b, v0.16b
+0x1003ba708: ldr      x0, [sp]
+0x1003ba70c: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x1003ba710: mov      x0, x22
+0x1003ba714: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba718: ldr      x0, [sp, #8]
+0x1003ba71c: bl       #0x1005fb300  -> _swift_unknownObjectRelease [stub]
+0x1003ba720: ldr      x0, [sp, #0x10]
+0x1003ba724: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba728: mov      x0, x27
+0x1003ba72c: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba730: mov      x0, x24
+0x1003ba734: b        #0x1003ba798  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+1516)
+0x1003ba738: ldr      x8, [x20, #0x38]
+0x1003ba73c: ldr      x0, [x8, x0, lsl #3]  ;; [0x100752000] = _$sSS10FoundationE8EncodingV9isoLatin1ACvgZ
+0x1003ba740: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1003ba744: mov      x24, x0
+0x1003ba748: mov      x0, x26
+0x1003ba74c: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba750: add      x0, sp, #0x30
+0x1003ba754: bl       #0x1003acc40  -> outlined destroy of Swift.AnyHashable
+0x1003ba758: mov      x0, x20
+0x1003ba75c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003ba760: mov      x0, x24
+0x1003ba764: bl       #0x1005fc320  -> _objc_msgSend$doubleValue
+0x1003ba768: mov      v8.16b, v0.16b
+0x1003ba76c: ldr      x0, [sp]
+0x1003ba770: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x1003ba774: mov      x0, x22
+0x1003ba778: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba77c: ldr      x0, [sp, #8]
+0x1003ba780: bl       #0x1005fb300  -> _swift_unknownObjectRelease [stub]
+0x1003ba784: mov      x0, x24
+0x1003ba788: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba78c: ldr      x0, [sp, #0x10]
+0x1003ba790: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba794: mov      x0, x27
+0x1003ba798: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003ba79c: mov      w1, #0
+0x1003ba7a0: fmov     x0, d8
+0x1003ba7a4: b        #0x1003ba69c  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+1264)
+0x1003ba7a8: adrp     x0, #0x100770000
+0x1003ba7ac: add      x0, x0, #0x508
+0x1003ba7b0: adrp     x1, #0x1003b6000
+0x1003ba7b4: add      x1, x1, #0x754
+0x1003ba7b8: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x1003ba7bc: b        #0x1003ba214  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+104)
+0x1003ba7c0: adrp     x0, #0x100770000
+0x1003ba7c4: add      x0, x0, #0x538
+0x1003ba7c8: adrp     x1, #0x1003b6000
+0x1003ba7cc: add      x1, x1, #0x788
+0x1003ba7d0: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x1003ba7d4: b        #0x1003ba1f8  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+76)
+0x1003ba7d8: adrp     x0, #0x100770000
+0x1003ba7dc: add      x0, x0, #0x520
+0x1003ba7e0: adrp     x1, #0x1003b6000
+0x1003ba7e4: add      x1, x1, #0x72c
+0x1003ba7e8: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x1003ba7ec: b        #0x1003ba3b4  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Confidence.chance(_: [Swift.String : Swift.Double], rulesOnly: Swift.Bool) -> Swift.Double? (+520)
+0x1003ba7f0: bl       #0x1005fab50  -> ___stack_chk_fail [stub]

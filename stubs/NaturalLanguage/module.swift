@@ -12,6 +12,15 @@ public struct NLLanguage: Hashable, Sendable, RawRepresentable {
     public static let french = NLLanguage(rawValue: "fr")
     public static let simplifiedChinese = NLLanguage(rawValue: "zh-Hans")
     public static let undetermined = NLLanguage(rawValue: "und")
+    public static let italian = NLLanguage(rawValue: "it")
+    public static let portuguese = NLLanguage(rawValue: "pt")
+    public static let dutch = NLLanguage(rawValue: "nl")
+    public static let traditionalChinese = NLLanguage(rawValue: "zh-Hant")
+    public static let korean = NLLanguage(rawValue: "ko")
+    public static let russian = NLLanguage(rawValue: "ru")
+    public static let arabic = NLLanguage(rawValue: "ar")
+    public static let turkish = NLLanguage(rawValue: "tr")
+    public static let indonesian = NLLanguage(rawValue: "id")
 }
 
 public class NLEmbedding {
@@ -79,5 +88,6 @@ public class NLLanguageRecognizer {
 }
 public class NLModel {
     public init(mlModel: AnyObject) { fatalError() }
+    public init(contentsOf url: URL) throws {}
     public func predictedLabelHypotheses(for string: String, maximumCount: Int) -> [String: Double] { [:] }
 }

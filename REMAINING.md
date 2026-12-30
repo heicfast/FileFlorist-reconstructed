@@ -44,16 +44,17 @@ them public:
   but is internal — flip to public after decoding.)
 - **Clusters**: `Scoreboard.{run, golden, explain, calibration, differences,
   regressions, time, namedByHeading}` (8 — Fuzz.swift's harness family);
-  `SearchIndex.{update, clear, count, all, mostFiles}`; `PaperKinds.{available,
-  fineKind, kind, whereLoaded}`; `ContentCache.{count, save, use}`;
-  `PrintedCode.{settles, writtenAmount}`; `Proposal.{renames, tagName, target}`;
+  `SearchIndex.{update, clear, count, all, mostFiles}`; `ContentCache.{count, save, use}`
+  (`PaperKinds` whole unit decoded in session 42 (12));
+  `PrintedCode.settles` (`writtenAmount`, `SpokenTitle.title`, `ScreenApps.name` decoded in
+  session 42); `Proposal.{renames, tagName, target}`;
   `Eyes.{silences, waitsForWarmUp}`; singletons: `FileContent.{isEmpty, theme}`,
   `FileInspector.arrivals`, `FileQuestions.answer(_:from:)`, `KeyDetails.isEmpty`,
   `PhotoLooks.use`, `RecordingOutline.transcript`, `SimilarPhotos.id`,
-  `SpokenTitle.title`, `TaxPack.totals`, `Theme.of` (a ~3 KB scoring routine,
+  `TaxPack.totals`, `Theme.of` (a ~3 KB scoring routine,
   half read — the parallel session's named next target), `TidySettings.{folders,
-  Separator.character}`, `Tidier.certainKind` + `Tidier.trace` (exist but
-  internal).
+  Separator.character}` (`Tidier.certainKind` + `Tidier.trace` made public
+  in 66ca711).
 - In flight per the parallel session's own notes: Theme.of, KeyDetails.isEmpty next.
 
 ## P1 — Original strings absent from our sources: 612/1371 (45%)

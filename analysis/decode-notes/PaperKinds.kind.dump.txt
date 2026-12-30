@@ -1,0 +1,648 @@
+0x100537358 568 merged function signature specialization <Arg[0] = [Closure Propagated : function signature specialization <Arg[3] = [Constant Propagated Function : c
+0x100537590 644 function signature specialization <Arg[0] = [Closure Propagated : closure #1 ((key: Swift.String, value: Swift.String)) -> Swift.String in closure #1 
+0x100537814 952 merged function signature specialization <Arg[2] = [Closure Propagated : closure #1 (Swift.Character) -> Swift.Bool in static TidyCore.PaperKinds.othe
+0x100537bcc 368 merged function signature specialization <Arg[0] = [Closure Propagated : closure #4 ((label: Swift.String, probability: Swift.Double), (label: Swift.S
+0x100537d44 4 static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)?
+0x100537d48 36 TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF).__deallocating_deinit
+0x100537d6c 284 @nonobjc __C.NLModel.__allocating_init(contentsOf: Foundation.URL) throws -> __C.NLModel
+0x100537e88 28 one-time initialization function for loadedPaths
+0x100537ea4 424 static TidyCore.PaperKinds.whereLoaded.getter : Swift.String
+0x10053804c 52 one-time initialization function for (held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100538080 52 one-time initialization function for (wordReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x1005380b4 52 one-time initialization function for (worldReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x1005380e8 72 static TidyCore.PaperKinds.available.getter : Swift.Bool
+0x100538130 40 one-time initialization function for (lock in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100538158 272 one-time initialization function for fineKinds
+0x100538268 196 static TidyCore.PaperKinds.fineKind(of: Swift.String) -> (label: Swift.String, probability: Swift.Double)?
+0x10053832c 784 merged function signature specialization <Arg[3] = [Closure Propagated : closure #8 ((label: Swift.String, probability: Swift.Double), (label: Swift.S
+0x10053863c 312 merged function signature specialization <Arg[2] = [Closure Propagated : closure #8 ((label: Swift.String, probability: Swift.Double), (label: Swift.S
+0x100538774 628 merged function signature specialization <Arg[2] = [Closure Propagated : closure #8 ((label: Swift.String, probability: Swift.Double), (label: Swift.S
+0x1005389e8 592 merged function signature specialization <Arg[4] = [Closure Propagated : closure #8 ((label: Swift.String, probability: Swift.Double), (label: Swift.S
+0x100538c38 2180 function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.
+0x1005394bc 1960 function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage?
+0x100539c64 1784 function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.
+0x10053a35c 2296 function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probabilit
+0x10053ac54 16 type metadata accessor for TidyCore.PaperKinds
+0x10053ac64 32 type metadata accessor for TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x10053ac84 20 outlined consume of [Swift.String : Swift.Double].Index._Variant
+0x10053ac98 68 merged lazy protocol witness table accessor for type [Swift.String] and conformance [A] : Swift.BidirectionalCollection in Swift
+0x10053acdc 68 type metadata accessor for __C.NLModel
+0x10053ad20 4 function signature specialization <Arg[1] = [Constant Propagated Function : implicit closure #3 () -> Swift.Double in static TidyCore.PaperKinds.hypot
+0x10053ad24 4 function signature specialization <Arg[1] = [Constant Propagated Function : implicit closure #2 () -> Swift.Double in static TidyCore.PaperKinds.hypot
+0x10053ad28 4 function signature specialization <Arg[1] = [Constant Propagated Function : implicit closure #2 () -> Swift.Double in static TidyCore.PaperKinds.kind(
+0x0 0 property descriptor for static TidyCore.PaperKinds.available : Swift.Bool
+0x0 0 property descriptor for static TidyCore.PaperKinds.whereLoaded : Swift.String
+0x100620ea0 0 direct field offset for TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF).model : __C.NLModel
+0x100620eb0 0 _$ss18_DictionaryStorageCySS8TidyCore12FileCategoryOGMR
+0x100620eb8 0 _$sSS_8TidyCore12FileCategoryOtMR
+0x100620ec0 0 _$ss23_ContiguousArrayStorageCySo10NLLanguageaGMR
+0x0 0 nominal type descriptor for TidyCore.PaperKinds
+0x100629e34 0 anonymous descriptor TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100629e3c 0 nominal type descriptor for TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x1006b0084 0 _symbolic _____ 8TidyCore10PaperKindsO
+0x1006b008a 0 _symbolic _____ 8TidyCore10PaperKindsO4Held33_CBAE27A59F36202E47411A75EEC2ECDFLLC
+0x1006b0090 0 _symbolic So7NLModelC
+0x1006b009c 0 _symbolic _____ySS_____G s18_DictionaryStorageC 8TidyCore12FileCategoryO
+0x1006b00ac 0 _symbolic SS______t 8TidyCore12FileCategoryO
+0x1006b00b6 0 _symbolic _____y_____G s23_ContiguousArrayStorageC So10NLLanguagea
+0x1006c1ef8 0 reflection metadata field descriptor TidyCore.PaperKinds
+0x1006c1f08 0 reflection metadata field descriptor TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100741268 0 full type metadata for TidyCore.PaperKinds
+0x0 0 type metadata for TidyCore.PaperKinds
+0x100741288 0 outlined read-only object #0 of one-time initialization function for fineKinds
+0x10075b7c0 0 __METACLASS_DATA_TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x10075b808 0 __IVARS_TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x10075b830 0 __DATA_TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773e40 0 one-time initialization token for (held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773e48 0 one-time initialization token for (wordReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773e50 0 one-time initialization token for (worldReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773e58 0 one-time initialization token for loadedPaths
+0x100773e60 0 static TidyCore.PaperKinds.(held in _CBAE27A59F36202E47411A75EEC2ECDF) : TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)?
+0x100773e68 0 one-time initialization token for fineKinds
+0x100773e70 0 metaclass for TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773e98 0 full type metadata for TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773eb0 0 type metadata for TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773f10 0 _$ss18_DictionaryStorageCySS8TidyCore12FileCategoryOGMd
+0x100773f18 0 _$sSS_8TidyCore12FileCategoryOtMd
+0x100773f20 0 static TidyCore.PaperKinds.(worldReader in _CBAE27A59F36202E47411A75EEC2ECDF) : TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)?
+0x100773f28 0 one-time initialization token for (lock in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100773f30 0 static TidyCore.PaperKinds.(lock in _CBAE27A59F36202E47411A75EEC2ECDF) : __C.NSLock
+0x100773f38 0 static TidyCore.PaperKinds.(wordReader in _CBAE27A59F36202E47411A75EEC2ECDF) : TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)?
+0x100773f40 0 _$ss23_ContiguousArrayStorageCySo10NLLanguageaGMd
+0x100773f48 0 lazy cache variable for type metadata for __C.NLModel
+0x1007760c8 0 static TidyCore.PaperKinds.loadedPaths : Synchronization.Mutex<[Swift.String : Swift.String]>
+0x1007760d8 0 static TidyCore.PaperKinds.fineKinds : [Swift.String : TidyCore.FileCategory]
+0x10053a35c: sub      sp, sp, #0x90
+0x10053a360: stp      d9, d8, [sp, #0x20]
+0x10053a364: stp      x28, x27, [sp, #0x30]
+0x10053a368: stp      x26, x25, [sp, #0x40]
+0x10053a36c: stp      x24, x23, [sp, #0x50]
+0x10053a370: stp      x22, x21, [sp, #0x60]
+0x10053a374: stp      x20, x19, [sp, #0x70]
+0x10053a378: stp      x29, x30, [sp, #0x80]
+0x10053a37c: add      x29, sp, #0x80
+0x10053a380: mov      x20, x1
+0x10053a384: mov      x21, x0
+0x10053a388: adrp     x0, #0x100756000
+0x10053a38c: ldr      x0, [x0, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x10053a390: bl       #0x1003aa52c  -> _$sSD17dictionaryLiteralSDyxq_Gx_q_td_tcfC8TidyCore12FileCategoryO_SdTt0g5Tf4g_n
+0x10053a394: mov      x19, x0
+0x10053a398: mov      x0, x21
+0x10053a39c: mov      x1, x20
+0x10053a3a0: bl       #0x100539c64  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)]
+0x10053a3a4: ldr      x26, [x0, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x10053a3a8: str      x0, [sp, #0x10]
+0x10053a3ac: cbz      x26, #0x10053a554  -> +504
+0x10053a3b0: adrp     x8, #0x100773000
+0x10053a3b4: ldr      x8, [x8, #0xe68]  ;; [0x100773e68] = one-time initialization token for fineKinds
+0x10053a3b8: mov      x27, x26
+0x10053a3bc: cmn      x8, #1
+0x10053a3c0: b.ne     #0x10053ac20  -> +2244
+0x10053a3c4: mov      x21, #0
+0x10053a3c8: adrp     x8, #0x100776000
+0x10053a3cc: ldr      x23, [x8, #0xd8]  ;; [0x1007760d8] = static TidyCore.PaperKinds.fineKinds : [Swift.String : TidyCore.FileCategory]
+0x10053a3d0: add      x28, x0, #0x30  ;; ptr -> _$sSJ13_isUppercasedSbvg
+0x10053a3d4: adrp     x22, #0x10053a000
+0x10053a3d8: add      x22, x22, #0xd28
+0x10053a3dc: b        #0x10053a404  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+168)
+0x10053a3e0: ldr      x8, [x19, #0x38]
+0x10053a3e4: ldr      d0, [x8, x0, lsl #3]  ;; [0x100776000] = static TidyCore.ModelJudge.writtenPictures : Swift.String
+0x10053a3e8: fadd     d0, d8, d0
+0x10053a3ec: str      d0, [x8, x0, lsl #3]
+0x10053a3f0: mov      x21, x22
+0x10053a3f4: sub      x27, x27, #1
+0x10053a3f8: add      x28, x28, #0x18
+0x10053a3fc: subs     x26, x26, #1
+0x10053a400: b.eq     #0x10053a558  -> +508
+0x10053a404: cbz      x27, #0x10053ac14  -> +2232
+0x10053a408: ldp      x24, x25, [x28, #-0x10]
+0x10053a40c: ldr      d8, [x28]
+0x10053a410: ldr      x20, [x23, #0x10]
+0x10053a414: mov      x0, x25
+0x10053a418: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x10053a41c: cbz      x20, #0x10053a454  -> +248
+0x10053a420: mov      x0, x24
+0x10053a424: mov      x1, x25
+0x10053a428: mov      x20, x23
+0x10053a42c: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x10053a430: tbz      w1, #0, #0x10053a454  -> +248
+0x10053a434: ldr      x8, [x23, #0x38]
+0x10053a438: ldrb     w24, [x8, x0]
+0x10053a43c: mov      x0, x21
+0x10053a440: mov      x1, #0
+0x10053a444: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x10053a448: mov      x0, x25
+0x10053a44c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053a450: b        #0x10053a47c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+288)
+0x10053a454: mov      x0, x24
+0x10053a458: mov      x1, x25
+0x10053a45c: bl       #0x100506db0  -> function signature specialization <Arg[1] = Dead> of TidyCore.FileCategory.init(rawValue: Swift.String) -> TidyCore.FileCategory?
+0x10053a460: and      w8, w0, #0xff
+0x10053a464: cmp      w8, #0x16
+0x10053a468: b.eq     #0x10053a3f4  -> +152
+0x10053a46c: mov      x24, x0
+0x10053a470: mov      x0, x21
+0x10053a474: mov      x1, #0
+0x10053a478: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x10053a47c: mov      x0, x19
+0x10053a480: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x10053a484: mov      x25, x0
+0x10053a488: str      x19, [sp, #0x18]
+0x10053a48c: mov      x0, x24
+0x10053a490: mov      x20, x19
+0x10053a494: bl       #0x1003a927c  -> generic specialization <TidyCore.FileCategory> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x10053a498: ldr      x8, [x19, #0x10]
+0x10053a49c: mvn      w9, w1
+0x10053a4a0: and      x9, x9, #1
+0x10053a4a4: adds     x8, x8, x9
+0x10053a4a8: b.vs     #0x10053ac18
+0x10053a4ac: mov      x21, x1
+0x10053a4b0: ldr      x9, [x19, #0x18]
+0x10053a4b4: cmp      x9, x8
+0x10053a4b8: b.ge     #0x10053a4f0  -> +404
+0x10053a4bc: add      x20, sp, #0x18
+0x10053a4c0: mov      x0, x8
+0x10053a4c4: mov      x1, x25
+0x10053a4c8: bl       #0x1003ef698  -> generic specialization <TidyCore.FileCategory, Swift.Double> of Swift._NativeDictionary._copyOrMoveAndResize(capacity: Swift.Int, moveElements: Swift.Bool) -> ()
+0x10053a4cc: ldr      x19, [sp, #0x18]
+0x10053a4d0: mov      x0, x24
+0x10053a4d4: mov      x20, x19
+0x10053a4d8: bl       #0x1003a927c  -> generic specialization <TidyCore.FileCategory> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x10053a4dc: and      w8, w1, #1
+0x10053a4e0: and      w9, w21, #1
+0x10053a4e4: cmp      w9, w8
+0x10053a4e8: b.eq     #0x10053a4f4  -> +408
+0x10053a4ec: b        #0x10053ac44  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2280)
+0x10053a4f0: tbz      w25, #0, #0x10053a538  -> +476
+0x10053a4f4: tbnz     w21, #0, #0x10053a3e0  -> +132
+0x10053a4f8: lsr      x8, x0, #6
+0x10053a4fc: add      x8, x19, x8, lsl #3
+0x10053a500: mov      w9, #1
+0x10053a504: lsl      x9, x9, x0
+0x10053a508: ldr      x10, [x8, #0x40]  ;; [0x100776040] = direct field offset for TidyCore.MoveJournal.url : Foundation.URL
+0x10053a50c: orr      x9, x10, x9
+0x10053a510: str      x9, [x8, #0x40]
+0x10053a514: ldr      x8, [x19, #0x30]
+0x10053a518: strb     w24, [x8, x0]
+0x10053a51c: ldr      x8, [x19, #0x38]
+0x10053a520: str      xzr, [x8, x0, lsl #3]
+0x10053a524: ldr      x8, [x19, #0x10]
+0x10053a528: adds     x8, x8, #1
+0x10053a52c: b.vs     #0x10053ac1c
+0x10053a530: str      x8, [x19, #0x10]
+0x10053a534: b        #0x10053a3e0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+132)
+0x10053a538: add      x20, sp, #0x18
+0x10053a53c: mov      x19, x0
+0x10053a540: bl       #0x1003c31ec  -> generic specialization <TidyCore.FileCategory, Swift.Double> of Swift._NativeDictionary.copy() -> ()
+0x10053a544: mov      x0, x19
+0x10053a548: ldr      x19, [sp, #0x18]
+0x10053a54c: tbz      w21, #0, #0x10053a4f8  -> +412
+0x10053a550: b        #0x10053a3e0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+132)
+0x10053a554: mov      x21, #0
+0x10053a558: ldr      x0, [sp, #0x10]
+0x10053a55c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053a560: mov      x24, x19
+0x10053a564: ldr      x8, [x24, #0x40]!
+0x10053a568: ldurb    w9, [x24, #-0x20]
+0x10053a56c: and      x10, x9, #0x3f
+0x10053a570: mov      w11, #1
+0x10053a574: lsl      x9, x11, x9
+0x10053a578: mov      x11, #-1
+0x10053a57c: lsl      x12, x11, x9
+0x10053a580: cmp      w10, #6
+0x10053a584: csinv    x10, x11, x12, hs
+0x10053a588: ands     x10, x10, x8
+0x10053a58c: b.eq     #0x10053ab84  -> +2088
+0x10053a590: mov      x26, #0
+0x10053a594: rbit     x8, x10
+0x10053a598: clz      x8, x8
+0x10053a59c: sub      x11, x10, #1
+0x10053a5a0: and      x27, x11, x10
+0x10053a5a4: add      x9, x9, #0x3f
+0x10053a5a8: lsr      x25, x9, #6
+0x10053a5ac: ldp      x9, x10, [x19, #0x30]
+0x10053a5b0: ldrb     w28, [x9, x8]
+0x10053a5b4: ldr      d9, [x10, x8, lsl #3]
+0x10053a5b8: mov      x0, x19
+0x10053a5bc: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x10053a5c0: mov      v8.16b, v9.16b
+0x10053a5c4: and      x8, x28, #0xff
+0x10053a5c8: stp      x28, x8, [sp, #8]
+0x10053a5cc: cbnz     x27, #0x10053a5dc  -> +640
+0x10053a5d0: b        #0x10053aaf8  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1948)
+0x10053a5d4: b.mi     #0x10053a5c0
+0x10053a5d8: cbz      x27, #0x10053aaf8  -> +1948
+0x10053a5dc: rbit     x8, x27
+0x10053a5e0: clz      x8, x8
+0x10053a5e4: sub      x9, x27, #1
+0x10053a5e8: and      x27, x9, x27
+0x10053a5ec: orr      x8, x8, x26, lsl #6
+0x10053a5f0: ldp      x9, x10, [x19, #0x30]
+0x10053a5f4: ldrb     w28, [x9, x8]
+0x10053a5f8: ldr      d9, [x10, x8, lsl #3]
+0x10053a5fc: fcmp     d8, d9
+0x10053a600: b.ne     #0x10053a5d4  -> +632
+0x10053a604: mov      x20, #-0x1900000000000000
+0x10053a608: adrp     x10, #0x100620000
+0x10053a60c: add      x10, x10, #0xe58
+0x10053a610: ldr      x11, [sp, #0x10]
+0x10053a614: adr      x8, #0x10053a634
+0x10053a618: ldrb     w9, [x10, x11]
+0x10053a61c: add      x8, x8, x9, lsl #2
+0x10053a620: mov      x2, #0x6e69
+0x10053a624: movk     x2, #0x6f76, lsl #16
+0x10053a628: movk     x2, #0x6369, lsl #32
+0x10053a62c: movk     x2, #0x65, lsl #48
+0x10053a630: br       x8
+0x10053a634: mov      x2, #0x6572
+0x10053a638: movk     x2, #0x6563, lsl #16
+0x10053a63c: movk     x2, #0x7069, lsl #32
+0x10053a640: movk     x2, #0x74, lsl #48
+0x10053a644: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a648: mov      x20, #0x72
+0x10053a64c: movk     x20, #0xe900, lsl #48
+0x10053a650: mov      x2, #0x6e69
+0x10053a654: movk     x2, #0x7473, lsl #16
+0x10053a658: movk     x2, #0x6c61, lsl #32
+0x10053a65c: movk     x2, #0x656c, lsl #48
+0x10053a660: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a664: mov      x2, #0x7270
+0x10053a668: movk     x2, #0x7365, lsl #16
+0x10053a66c: movk     x2, #0x6e65, lsl #32
+0x10053a670: movk     x2, #0x6174, lsl #48
+0x10053a674: mov      x20, #0x6974
+0x10053a678: movk     x20, #0x6e6f, lsl #16
+0x10053a67c: movk     x20, #0xec00, lsl #48
+0x10053a680: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a684: mov      x20, #-0x1b00000000000000
+0x10053a688: mov      x2, #0x6870
+0x10053a68c: movk     x2, #0x746f, lsl #16
+0x10053a690: b        #0x10053a830  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1236)
+0x10053a694: mov      x20, #-0x1800000000000000
+0x10053a698: mov      x2, #0x6f63
+0x10053a69c: movk     x2, #0x746e, lsl #16
+0x10053a6a0: movk     x2, #0x6172, lsl #32
+0x10053a6a4: movk     x2, #0x7463, lsl #48
+0x10053a6a8: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a6ac: mov      x2, #0x7267
+0x10053a6b0: movk     x2, #0x7061, lsl #16
+0x10053a6b4: movk     x2, #0x6968, lsl #32
+0x10053a6b8: movk     x2, #0x63, lsl #48
+0x10053a6bc: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a6c0: mov      x20, #-0x1800000000000000
+0x10053a6c4: mov      x2, #0x6f64
+0x10053a6c8: movk     x2, #0x7563, lsl #16
+0x10053a6cc: movk     x2, #0x656d, lsl #32
+0x10053a6d0: movk     x2, #0x746e, lsl #48
+0x10053a6d4: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a6d8: mov      x2, #0x6162
+0x10053a6dc: movk     x2, #0x6b6e, lsl #16
+0x10053a6e0: movk     x2, #0x7453, lsl #32
+0x10053a6e4: movk     x2, #0x7461, lsl #48
+0x10053a6e8: mov      x20, #0x6d65
+0x10053a6ec: movk     x20, #0x6e65, lsl #16
+0x10053a6f0: movk     x20, #0x74, lsl #32
+0x10053a6f4: movk     x20, #0xed00, lsl #48
+0x10053a6f8: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a6fc: mov      x20, #-0x1b00000000000000
+0x10053a700: mov      x2, #0x6265
+0x10053a704: movk     x2, #0x6f6f, lsl #16
+0x10053a708: movk     x2, #0x6b, lsl #32
+0x10053a70c: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a710: mov      x8, #0x6565
+0x10053a714: movk     x8, #0x74, lsl #16
+0x10053a718: movk     x8, #0xeb00, lsl #48
+0x10053a71c: add      x20, x8, #0x900
+0x10053a720: mov      x2, #0x6174
+0x10053a724: movk     x2, #0x4478, lsl #16
+0x10053a728: movk     x2, #0x636f, lsl #32
+0x10053a72c: movk     x2, #0x6d75, lsl #48
+0x10053a730: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a734: mov      x20, #-0x1a00000000000000
+0x10053a738: mov      x2, #0x6572
+0x10053a73c: movk     x2, #0x7573, lsl #16
+0x10053a740: movk     x2, #0x656d, lsl #32
+0x10053a744: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a748: mov      x2, #0x7261
+0x10053a74c: movk     x2, #0x6863, lsl #16
+0x10053a750: movk     x2, #0x7669, lsl #32
+0x10053a754: movk     x2, #0x65, lsl #48
+0x10053a758: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a75c: mov      x20, #-0x1c00000000000000
+0x10053a760: mov      w2, #0x6f63
+0x10053a764: movk     w2, #0x6564, lsl #16
+0x10053a768: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a76c: mov      x20, #0x746e
+0x10053a770: movk     x20, #0xea00, lsl #48
+0x10053a774: mov      x2, #0x6469
+0x10053a778: movk     x2, #0x6f44, lsl #16
+0x10053a77c: movk     x2, #0x7563, lsl #32
+0x10053a780: movk     x2, #0x656d, lsl #48
+0x10053a784: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a788: mov      x20, #-0x1b00000000000000
+0x10053a78c: mov      x2, #0x746f
+0x10053a790: movk     x2, #0x6568, lsl #16
+0x10053a794: movk     x2, #0x72, lsl #32
+0x10053a798: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a79c: mov      x2, #0x7073
+0x10053a7a0: movk     x2, #0x6572, lsl #16
+0x10053a7a4: movk     x2, #0x6461, lsl #32
+0x10053a7a8: movk     x2, #0x6873, lsl #48
+0x10053a7ac: mov      x20, #0x6565
+0x10053a7b0: movk     x20, #0x74, lsl #16
+0x10053a7b4: movk     x20, #0xeb00, lsl #48
+0x10053a7b8: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a7bc: mov      x20, #-0x1a00000000000000
+0x10053a7c0: mov      x2, #0x6974
+0x10053a7c4: movk     x2, #0x6b63, lsl #16
+0x10053a7c8: movk     x2, #0x7465, lsl #32
+0x10053a7cc: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a7d0: mov      x20, #-0x1b00000000000000
+0x10053a7d4: mov      x2, #0x7561
+0x10053a7d8: movk     x2, #0x6964, lsl #16
+0x10053a7dc: b        #0x10053a830  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1236)
+0x10053a7e0: mov      x8, #0x746e
+0x10053a7e4: movk     x8, #0xea00, lsl #48
+0x10053a7e8: orr      x20, x8, #1
+0x10053a7ec: mov      x2, #0x6373
+0x10053a7f0: movk     x2, #0x6572, lsl #16
+0x10053a7f4: movk     x2, #0x6e65, lsl #32
+0x10053a7f8: movk     x2, #0x6873, lsl #48
+0x10053a7fc: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a800: mov      x2, #0x7473
+0x10053a804: movk     x2, #0x6475, lsl #16
+0x10053a808: movk     x2, #0x4d79, lsl #32
+0x10053a80c: movk     x2, #0x7461, lsl #48
+0x10053a810: mov      x20, #0x7265
+0x10053a814: movk     x20, #0x6169, lsl #16
+0x10053a818: movk     x20, #0x6c, lsl #32
+0x10053a81c: movk     x20, #0xed00, lsl #48
+0x10053a820: b        #0x10053a834  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1240)
+0x10053a824: mov      x20, #-0x1b00000000000000
+0x10053a828: mov      x2, #0x6976
+0x10053a82c: movk     x2, #0x6564, lsl #16
+0x10053a830: movk     x2, #0x6f, lsl #32
+0x10053a834: mov      x22, #-0x1900000000000000
+0x10053a838: adrp     x10, #0x100620000
+0x10053a83c: add      x10, x10, #0xe6e
+0x10053a840: adr      x8, #0x10053a860
+0x10053a844: ldrb     w9, [x10, x28]
+0x10053a848: add      x8, x8, x9, lsl #2
+0x10053a84c: mov      x0, #0x6e69
+0x10053a850: movk     x0, #0x6f76, lsl #16
+0x10053a854: movk     x0, #0x6369, lsl #32
+0x10053a858: movk     x0, #0x65, lsl #48
+0x10053a85c: br       x8
+0x10053a860: mov      x0, #0x6572
+0x10053a864: movk     x0, #0x6563, lsl #16
+0x10053a868: movk     x0, #0x7069, lsl #32
+0x10053a86c: movk     x0, #0x74, lsl #48
+0x10053a870: cmp      x0, x2
+0x10053a874: b.eq     #0x10053aadc  -> +1920
+0x10053a878: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a87c: mov      x22, #0x72
+0x10053a880: movk     x22, #0xe900, lsl #48
+0x10053a884: mov      x0, #0x6e69
+0x10053a888: movk     x0, #0x7473, lsl #16
+0x10053a88c: movk     x0, #0x6c61, lsl #32
+0x10053a890: movk     x0, #0x656c, lsl #48
+0x10053a894: cmp      x0, x2
+0x10053a898: b.eq     #0x10053aadc  -> +1920
+0x10053a89c: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a8a0: mov      x0, #0x7270
+0x10053a8a4: movk     x0, #0x7365, lsl #16
+0x10053a8a8: movk     x0, #0x6e65, lsl #32
+0x10053a8ac: movk     x0, #0x6174, lsl #48
+0x10053a8b0: mov      x22, #0x6974
+0x10053a8b4: movk     x22, #0x6e6f, lsl #16
+0x10053a8b8: movk     x22, #0xec00, lsl #48
+0x10053a8bc: cmp      x0, x2
+0x10053a8c0: b.eq     #0x10053aadc  -> +1920
+0x10053a8c4: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a8c8: mov      x22, #-0x1b00000000000000
+0x10053a8cc: mov      x0, #0x6870
+0x10053a8d0: movk     x0, #0x746f, lsl #16
+0x10053a8d4: b        #0x10053ab20  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1988)
+0x10053a8d8: mov      x22, #-0x1800000000000000
+0x10053a8dc: mov      x0, #0x6f63
+0x10053a8e0: movk     x0, #0x746e, lsl #16
+0x10053a8e4: movk     x0, #0x6172, lsl #32
+0x10053a8e8: movk     x0, #0x7463, lsl #48
+0x10053a8ec: cmp      x0, x2
+0x10053a8f0: b.eq     #0x10053aadc  -> +1920
+0x10053a8f4: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a8f8: mov      x0, #0x7267
+0x10053a8fc: movk     x0, #0x7061, lsl #16
+0x10053a900: movk     x0, #0x6968, lsl #32
+0x10053a904: movk     x0, #0x63, lsl #48
+0x10053a908: cmp      x0, x2
+0x10053a90c: b.eq     #0x10053aadc  -> +1920
+0x10053a910: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a914: mov      x22, #-0x1800000000000000
+0x10053a918: mov      x0, #0x6f64
+0x10053a91c: movk     x0, #0x7563, lsl #16
+0x10053a920: movk     x0, #0x656d, lsl #32
+0x10053a924: movk     x0, #0x746e, lsl #48
+0x10053a928: cmp      x0, x2
+0x10053a92c: b.eq     #0x10053aadc  -> +1920
+0x10053a930: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a934: mov      x0, #0x6162
+0x10053a938: movk     x0, #0x6b6e, lsl #16
+0x10053a93c: movk     x0, #0x7453, lsl #32
+0x10053a940: movk     x0, #0x7461, lsl #48
+0x10053a944: mov      x22, #0x6d65
+0x10053a948: movk     x22, #0x6e65, lsl #16
+0x10053a94c: movk     x22, #0x74, lsl #32
+0x10053a950: movk     x22, #0xed00, lsl #48
+0x10053a954: cmp      x0, x2
+0x10053a958: b.eq     #0x10053aadc  -> +1920
+0x10053a95c: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a960: mov      x22, #-0x1b00000000000000
+0x10053a964: mov      x0, #0x6265
+0x10053a968: movk     x0, #0x6f6f, lsl #16
+0x10053a96c: movk     x0, #0x6b, lsl #32
+0x10053a970: cmp      x0, x2
+0x10053a974: b.eq     #0x10053aadc  -> +1920
+0x10053a978: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a97c: mov      x8, #0x6565
+0x10053a980: movk     x8, #0x74, lsl #16
+0x10053a984: movk     x8, #0xeb00, lsl #48
+0x10053a988: add      x22, x8, #0x900
+0x10053a98c: mov      x0, #0x6174
+0x10053a990: movk     x0, #0x4478, lsl #16
+0x10053a994: movk     x0, #0x636f, lsl #32
+0x10053a998: movk     x0, #0x6d75, lsl #48
+0x10053a99c: cmp      x0, x2
+0x10053a9a0: b.eq     #0x10053aadc  -> +1920
+0x10053a9a4: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a9a8: mov      x22, #-0x1a00000000000000
+0x10053a9ac: mov      x0, #0x6572
+0x10053a9b0: movk     x0, #0x7573, lsl #16
+0x10053a9b4: movk     x0, #0x656d, lsl #32
+0x10053a9b8: cmp      x0, x2
+0x10053a9bc: b.eq     #0x10053aadc  -> +1920
+0x10053a9c0: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a9c4: mov      x0, #0x7261
+0x10053a9c8: movk     x0, #0x6863, lsl #16
+0x10053a9cc: movk     x0, #0x7669, lsl #32
+0x10053a9d0: movk     x0, #0x65, lsl #48
+0x10053a9d4: cmp      x0, x2
+0x10053a9d8: b.eq     #0x10053aadc  -> +1920
+0x10053a9dc: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a9e0: mov      x22, #-0x1c00000000000000
+0x10053a9e4: mov      w0, #0x6f63
+0x10053a9e8: movk     w0, #0x6564, lsl #16
+0x10053a9ec: cmp      x0, x2
+0x10053a9f0: b.eq     #0x10053aadc  -> +1920
+0x10053a9f4: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053a9f8: mov      x22, #0x746e
+0x10053a9fc: movk     x22, #0xea00, lsl #48
+0x10053aa00: mov      x0, #0x6469
+0x10053aa04: movk     x0, #0x6f44, lsl #16
+0x10053aa08: movk     x0, #0x7563, lsl #32
+0x10053aa0c: movk     x0, #0x656d, lsl #48
+0x10053aa10: cmp      x0, x2
+0x10053aa14: b.eq     #0x10053aadc  -> +1920
+0x10053aa18: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053aa1c: mov      x22, #-0x1b00000000000000
+0x10053aa20: mov      x0, #0x746f
+0x10053aa24: movk     x0, #0x6568, lsl #16
+0x10053aa28: movk     x0, #0x72, lsl #32
+0x10053aa2c: cmp      x0, x2
+0x10053aa30: b.eq     #0x10053aadc  -> +1920
+0x10053aa34: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053aa38: mov      x0, #0x7073
+0x10053aa3c: movk     x0, #0x6572, lsl #16
+0x10053aa40: movk     x0, #0x6461, lsl #32
+0x10053aa44: movk     x0, #0x6873, lsl #48
+0x10053aa48: mov      x22, #0x6565
+0x10053aa4c: movk     x22, #0x74, lsl #16
+0x10053aa50: movk     x22, #0xeb00, lsl #48
+0x10053aa54: cmp      x0, x2
+0x10053aa58: b.eq     #0x10053aadc  -> +1920
+0x10053aa5c: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053aa60: mov      x22, #-0x1a00000000000000
+0x10053aa64: mov      x0, #0x6974
+0x10053aa68: movk     x0, #0x6b63, lsl #16
+0x10053aa6c: movk     x0, #0x7465, lsl #32
+0x10053aa70: cmp      x0, x2
+0x10053aa74: b.eq     #0x10053aadc  -> +1920
+0x10053aa78: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053aa7c: mov      x22, #-0x1b00000000000000
+0x10053aa80: mov      x0, #0x7561
+0x10053aa84: movk     x0, #0x6964, lsl #16
+0x10053aa88: b        #0x10053ab20  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+1988)
+0x10053aa8c: mov      x8, #0x746e
+0x10053aa90: movk     x8, #0xea00, lsl #48
+0x10053aa94: orr      x22, x8, #1
+0x10053aa98: mov      x0, #0x6373
+0x10053aa9c: movk     x0, #0x6572, lsl #16
+0x10053aaa0: movk     x0, #0x6e65, lsl #32
+0x10053aaa4: movk     x0, #0x6873, lsl #48
+0x10053aaa8: cmp      x0, x2
+0x10053aaac: b.eq     #0x10053aadc  -> +1920
+0x10053aab0: b        #0x10053ab2c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2000)
+0x10053aab4: mov      x0, #0x7473
+0x10053aab8: movk     x0, #0x6475, lsl #16
+0x10053aabc: movk     x0, #0x4d79, lsl #32
+0x10053aac0: movk     x0, #0x7461, lsl #48
+0x10053aac4: mov      x22, #0x7265
+0x10053aac8: movk     x22, #0x6169, lsl #16
+0x10053aacc: movk     x22, #0x6c, lsl #32
+0x10053aad0: movk     x22, #0xed00, lsl #48
+0x10053aad4: cmp      x0, x2
+0x10053aad8: b.ne     #0x10053ab2c  -> +2000
+0x10053aadc: cmp      x22, x20
+0x10053aae0: b.ne     #0x10053ab2c  -> +2000
+0x10053aae4: mov      x0, x22
+0x10053aae8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053aaec: mov      x0, x20
+0x10053aaf0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053aaf4: cbnz     x27, #0x10053a5dc  -> +640
+0x10053aaf8: adds     x26, x26, #1
+0x10053aafc: b.vs     #0x10053ac10
+0x10053ab00: cmp      x26, x25
+0x10053ab04: b.ge     #0x10053ab58  -> +2044
+0x10053ab08: ldr      x27, [x24, x26, lsl #3]
+0x10053ab0c: cbz      x27, #0x10053aaf8  -> +1948
+0x10053ab10: b        #0x10053a5dc  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+640)
+0x10053ab14: mov      x22, #-0x1b00000000000000
+0x10053ab18: mov      x0, #0x6976
+0x10053ab1c: movk     x0, #0x6564, lsl #16
+0x10053ab20: movk     x0, #0x6f, lsl #32
+0x10053ab24: cmp      x0, x2
+0x10053ab28: b.eq     #0x10053aadc  -> +1920
+0x10053ab2c: mov      x1, x22
+0x10053ab30: mov      x3, x20
+0x10053ab34: mov      w4, #1
+0x10053ab38: bl       #0x1005fa2d4  -> _$ss27_stringCompareWithSmolCheck__9expectingSbs11_StringGutsV_ADs01_G16ComparisonResultOtF [stub]
+0x10053ab3c: mov      x23, x0
+0x10053ab40: mov      x0, x22
+0x10053ab44: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053ab48: mov      x0, x20
+0x10053ab4c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053ab50: tbz      w23, #0, #0x10053a5d8  -> +636
+0x10053ab54: b        #0x10053a5c0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+612)
+0x10053ab58: mov      x0, x21
+0x10053ab5c: mov      x1, #0
+0x10053ab60: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x10053ab64: mov      x0, x19
+0x10053ab68: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x10053ab6c: mov      x0, x19
+0x10053ab70: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053ab74: ldr      x8, [sp, #8]
+0x10053ab78: and      x0, x8, #0xff
+0x10053ab7c: fmov     x1, d8
+0x10053ab80: b        #0x10053abd4  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+2168)
+0x10053ab84: add      x8, x9, #0x3f
+0x10053ab88: lsr      x25, x8, #6
+0x10053ab8c: cmp      x25, #1
+0x10053ab90: b.eq     #0x10053abb8  -> +2140
+0x10053ab94: add      x9, x19, #0x48
+0x10053ab98: mov      x8, #-0x40
+0x10053ab9c: mov      w26, #1
+0x10053aba0: ldr      x10, [x9], #8
+0x10053aba4: cbnz     x10, #0x10053abf8  -> +2204
+0x10053aba8: add      x26, x26, #1
+0x10053abac: sub      x8, x8, #0x40
+0x10053abb0: cmp      x25, x26
+0x10053abb4: b.ne     #0x10053aba0  -> +2116
+0x10053abb8: mov      x0, x21
+0x10053abbc: mov      x1, #0
+0x10053abc0: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x10053abc4: mov      x0, x19
+0x10053abc8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053abcc: mov      x1, #0
+0x10053abd0: mov      w0, #0x16
+0x10053abd4: ldp      x29, x30, [sp, #0x80]
+0x10053abd8: ldp      x20, x19, [sp, #0x70]
+0x10053abdc: ldp      x22, x21, [sp, #0x60]
+0x10053abe0: ldp      x24, x23, [sp, #0x50]
+0x10053abe4: ldp      x26, x25, [sp, #0x40]
+0x10053abe8: ldp      x28, x27, [sp, #0x30]
+0x10053abec: ldp      d9, d8, [sp, #0x20]
+0x10053abf0: add      sp, sp, #0x90
+0x10053abf4: ret      
+0x10053abf8: rbit     x9, x10
+0x10053abfc: clz      x9, x9
+0x10053ac00: sub      x11, x10, #1
+0x10053ac04: and      x27, x11, x10
+0x10053ac08: sub      x8, x9, x8
+0x10053ac0c: b        #0x10053a5ac  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+592)
+0x10053ac10: brk      #1
+0x10053ac14: brk      #1
+0x10053ac18: brk      #1
+0x10053ac1c: brk      #1
+0x10053ac20: mov      x20, x0
+0x10053ac24: adrp     x0, #0x100773000
+0x10053ac28: add      x0, x0, #0xe68
+0x10053ac2c: adrp     x1, #0x100538000
+0x10053ac30: add      x1, x1, #0x158
+0x10053ac34: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x10053ac38: mov      x0, x20
+0x10053ac3c: ldr      x27, [x20, #0x10]
+0x10053ac40: b        #0x10053a3c4  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)? (+104)
+0x10053ac44: adrp     x0, #0x10073c000
+0x10053ac48: add      x0, x0, #0xa00
+0x10053ac4c: bl       #0x1005fa310  -> _$ss53KEY_TYPE_OF_DICTIONARY_VIOLATES_HASHABLE_REQUIREMENTSys5NeverOypXpF [stub]
+0x10053ac50: brk      #1

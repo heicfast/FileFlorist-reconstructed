@@ -1,0 +1,492 @@
+0x1005394bc: sub      sp, sp, #0x180
+0x1005394c0: stp      d9, d8, [sp, #0x110]
+0x1005394c4: stp      x28, x27, [sp, #0x120]
+0x1005394c8: stp      x26, x25, [sp, #0x130]
+0x1005394cc: stp      x24, x23, [sp, #0x140]
+0x1005394d0: stp      x22, x21, [sp, #0x150]
+0x1005394d4: stp      x20, x19, [sp, #0x160]
+0x1005394d8: stp      x29, x30, [sp, #0x170]
+0x1005394dc: add      x29, sp, #0x170
+0x1005394e0: mov      x21, x1
+0x1005394e4: mov      x19, x0
+0x1005394e8: adrp     x8, #0x100753000
+0x1005394ec: ldr      x0, [x8, #0x6c8]  ;; [0x1007536c8] = _OBJC_CLASS_$_NLLanguageRecognizer
+0x1005394f0: bl       #0x1005fad48  -> _objc_allocWithZone [stub]
+0x1005394f4: bl       #0x1005fc960  -> _objc_msgSend$init
+0x1005394f8: mov      x24, x0
+0x1005394fc: str      x0, [sp, #0x48]
+0x100539500: mov      x0, x21
+0x100539504: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539508: mov      w0, #0x5dc
+0x10053950c: str      x19, [sp, #0x20]
+0x100539510: mov      x1, x19
+0x100539514: mov      x2, x21
+0x100539518: bl       #0x100373028  -> function signature specialization <Arg[1] = Owned To Guaranteed> of generic specialization <Swift.String> of (extension in Swift):Swift.Collection.prefix(Swift.Int) -> A.SubSequence
+0x10053951c: mov      x19, x0
+0x100539520: mov      x20, x1
+0x100539524: mov      x22, x2
+0x100539528: mov      x23, x3
+0x10053952c: str      x21, [sp, #0x28]
+0x100539530: mov      x0, x21
+0x100539534: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539538: mov      x0, x19
+0x10053953c: mov      x1, x20
+0x100539540: mov      x2, x22
+0x100539544: mov      x3, x23
+0x100539548: bl       #0x1005f9554  -> _$sSS14_fromSubstringySSSshFZ [stub]
+0x10053954c: mov      x19, x0
+0x100539550: mov      x20, x1
+0x100539554: mov      x0, x23
+0x100539558: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053955c: mov      x0, x19
+0x100539560: mov      x1, x20
+0x100539564: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x100539568: mov      x19, x0
+0x10053956c: mov      x0, x20
+0x100539570: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539574: mov      x0, x24
+0x100539578: mov      x2, x19
+0x10053957c: bl       #0x1005fd800  -> _objc_msgSend$processString:
+0x100539580: mov      x0, x19
+0x100539584: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539588: adrp     x0, #0x100773000
+0x10053958c: add      x0, x0, #0xf40
+0x100539590: adrp     x1, #0x100620000
+0x100539594: add      x1, x1, #0xec0
+0x100539598: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+      ;; type _$ss23_ContiguousArrayStorageCy_$sSo10NLLanguageaG
+0x10053959c: add      x1, sp, #0x78
+0x1005395a0: bl       #0x1005fb180  -> _swift_initStackObject [stub]
+0x1005395a4: mov      x19, x0
+0x1005395a8: adrp     x8, #0x100617000
+0x1005395ac: ldr      q0, [x8, #0xd10]  ;; raw 0xe dbl=7e-323
+0x1005395b0: str      q0, [x0, #0x10]
+0x1005395b4: adrp     x8, #0x100753000
+0x1005395b8: ldr      x8, [x8, #0x668]  ;; [0x100753668] = _NLLanguageGerman
+0x1005395bc: ldr      x0, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x1005395c0: mov      x8, x19
+0x1005395c4: str      x0, [x8, #0x20]!
+0x1005395c8: str      x8, [sp, #0x58]
+0x1005395cc: adrp     x8, #0x100753000
+0x1005395d0: ldr      x8, [x8, #0x660]  ;; [0x100753660] = _NLLanguageFrench
+0x1005395d4: adrp     x9, #0x100753000
+0x1005395d8: ldr      x9, [x9, #0x6a8]  ;; [0x1007536a8] = _NLLanguageSpanish
+0x1005395dc: ldr      x22, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x1005395e0: ldr      x23, [x9]  ;; [0x100753000] = _CGRectGetMinY
+0x1005395e4: stp      x22, x23, [x19, #0x28]
+0x1005395e8: adrp     x8, #0x100753000
+0x1005395ec: ldr      x8, [x8, #0x678]  ;; [0x100753678] = _NLLanguageItalian
+0x1005395f0: ldr      x24, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x1005395f4: adrp     x8, #0x100753000
+0x1005395f8: ldr      x8, [x8, #0x690]  ;; [0x100753690] = _NLLanguagePortuguese
+0x1005395fc: ldr      x25, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x100539600: stp      x24, x25, [x19, #0x38]
+0x100539604: adrp     x8, #0x100753000
+0x100539608: ldr      x8, [x8, #0x650]  ;; [0x100753650] = _NLLanguageDutch
+0x10053960c: ldr      x27, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x100539610: adrp     x8, #0x100753000
+0x100539614: ldr      x8, [x8, #0x680]  ;; [0x100753680] = _NLLanguageJapanese
+0x100539618: ldr      x28, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x10053961c: stp      x27, x28, [x19, #0x48]
+0x100539620: adrp     x8, #0x100753000
+0x100539624: ldr      x8, [x8, #0x6a0]  ;; [0x1007536a0] = _NLLanguageSimplifiedChinese
+0x100539628: adrp     x9, #0x100753000
+0x10053962c: ldr      x9, [x9, #0x6b0]  ;; [0x1007536b0] = _NLLanguageTraditionalChinese
+0x100539630: ldr      x26, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x100539634: ldr      x21, [x9]  ;; [0x100753000] = _CGRectGetMinY
+0x100539638: stp      x26, x21, [x19, #0x58]
+0x10053963c: adrp     x8, #0x100753000
+0x100539640: ldr      x8, [x8, #0x688]  ;; [0x100753688] = _NLLanguageKorean
+0x100539644: ldr      x9, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x100539648: str      x9, [sp, #0x30]
+0x10053964c: adrp     x8, #0x100753000
+0x100539650: ldr      x8, [x8, #0x698]  ;; [0x100753698] = _NLLanguageRussian
+0x100539654: ldr      x8, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x100539658: str      x8, [sp, #0x40]
+0x10053965c: stp      x9, x8, [x19, #0x68]
+0x100539660: adrp     x8, #0x100753000
+0x100539664: ldr      x8, [x8, #0x648]  ;; [0x100753648] = _NLLanguageArabic
+0x100539668: ldr      x9, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x10053966c: str      x9, [sp, #0x38]
+0x100539670: adrp     x8, #0x100753000
+0x100539674: ldr      x8, [x8, #0x6b8]  ;; [0x1007536b8] = _NLLanguageTurkish
+0x100539678: ldr      x20, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x10053967c: stp      x9, x20, [x19, #0x78]
+0x100539680: adrp     x8, #0x100753000
+0x100539684: ldr      x8, [x8, #0x670]  ;; [0x100753670] = _NLLanguageIndonesian
+0x100539688: ldr      x8, [x8]  ;; [0x100753000] = _CGRectGetMinY
+0x10053968c: str      x8, [sp, #0x50]
+0x100539690: str      x8, [x19, #0x88]
+0x100539694: bl       #0x1005fad84  -> _objc_retain [stub]
+0x100539698: mov      x0, x22
+0x10053969c: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396a0: mov      x0, x23
+0x1005396a4: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396a8: mov      x0, x24
+0x1005396ac: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396b0: mov      x0, x25
+0x1005396b4: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396b8: mov      x0, x27
+0x1005396bc: ldr      x27, [sp, #0x48]
+0x1005396c0: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396c4: mov      x0, x28
+0x1005396c8: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396cc: mov      x28, x0
+0x1005396d0: mov      x0, x26
+0x1005396d4: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396d8: mov      x25, x0
+0x1005396dc: mov      x0, x21
+0x1005396e0: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396e4: mov      x24, x0
+0x1005396e8: ldr      x0, [sp, #0x30]
+0x1005396ec: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396f0: ldr      x0, [sp, #0x40]
+0x1005396f4: bl       #0x1005fad84  -> _objc_retain [stub]
+0x1005396f8: ldr      x0, [sp, #0x38]
+0x1005396fc: bl       #0x1005fad84  -> _objc_retain [stub]
+0x100539700: mov      x0, x20
+0x100539704: bl       #0x1005fad84  -> _objc_retain [stub]
+0x100539708: ldr      x0, [sp, #0x50]
+0x10053970c: bl       #0x1005fad84  -> _objc_retain [stub]
+0x100539710: mov      x0, x19
+0x100539714: bl       #0x100379558  -> _$sSh21_nonEmptyArrayLiteralShyxGSayxG_tcfCSo10NLLanguagea_Tt0g5Tf4g_n
+0x100539718: mov      x22, x0
+0x10053971c: mov      x0, x19
+0x100539720: bl       #0x1005fb21c  -> _swift_setDeallocating [stub]
+0x100539724: mov      x0, #0
+0x100539728: bl       #0x100360694  -> type metadata accessor for __C.NLLanguage
+0x10053972c: mov      x2, x0
+0x100539730: ldr      x0, [sp, #0x58]
+0x100539734: mov      w1, #0xe
+0x100539738: bl       #0x1005faf10  -> _swift_arrayDestroy [stub]
+0x10053973c: mov      w0, #1
+0x100539740: mov      x20, x27
+0x100539744: bl       #0x1005f9c20  -> _$sSo20NLLanguageRecognizerC15NaturalLanguageE18languageHypotheses11withMaximumSDySo0A0aSdGSi_tF [stub]
+0x100539748: mov      x21, x0
+0x10053974c: bl       #0x1004c3800  -> generic specialization <[__C.NLLanguage : Swift.Double]> of (extension in Swift):Swift.Collection.first.getter : A.Element?
+0x100539750: mov      x23, x0
+0x100539754: mov      x19, x1
+0x100539758: mov      x0, x21
+0x10053975c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539760: cbz      x23, #0x100539794  -> +728
+0x100539764: fmov     d0, x19
+0x100539768: mov      x8, #-0x6666666666666667
+0x10053976c: movk     x8, #0x999a
+0x100539770: movk     x8, #0x3fe9, lsl #48
+0x100539774: fmov     d1, x8
+0x100539778: fcmp     d0, d1
+0x10053977c: b.ge     #0x1005397a8  -> +748
+0x100539780: mov      x0, x23
+0x100539784: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539788: mov      x0, x22
+0x10053978c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539790: b        #0x100539a54  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1432)
+0x100539794: mov      x0, x27
+0x100539798: bl       #0x1005fad78  -> _objc_release [stub]
+0x10053979c: mov      x0, x22
+0x1005397a0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005397a4: b        #0x100539a5c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1440)
+0x1005397a8: mov      x0, x23
+0x1005397ac: mov      x1, x22
+0x1005397b0: bl       #0x100375888  -> generic specialization <__C.NLLanguage> of Swift.Set.contains(A) -> Swift.Bool
+0x1005397b4: mov      x19, x0
+0x1005397b8: mov      x0, x22
+0x1005397bc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005397c0: tbz      w19, #0, #0x100539a4c  -> +1424
+0x1005397c4: stp      x25, x28, [sp, #8]
+0x1005397c8: str      x24, [sp, #0x18]
+0x1005397cc: str      x23, [sp, #0x30]
+0x1005397d0: ldr      x19, [sp, #0x28]
+0x1005397d4: mov      x0, x19
+0x1005397d8: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1005397dc: mov      x0, #0x7fffffffffffffff
+0x1005397e0: mov      w1, #1
+0x1005397e4: ldr      x2, [sp, #0x20]
+0x1005397e8: mov      x3, x19
+0x1005397ec: mov      x21, #0
+0x1005397f0: bl       #0x100537814  -> merged function signature specialization <Arg[2] = [Closure Propagated : closure #1 (Swift.Character) -> Swift.Bool in static TidyCore.PaperKinds.otherLanguage(Swift.String) -> Swift.Optional<__C.NLLa
+0x1005397f4: mov      x26, x0
+0x1005397f8: ldr      x8, [x0, #0x10]  ;; [0x100773010] = 0x1004f63a8 (_$s8TidyCore11AIRecordingV18PartiallyGeneratedVwst) _$s8TidyCore11AIRecordingV18PartiallyGeneratedVwst
+0x1005397fc: str      x8, [sp, #0x58]
+0x100539800: cbz      x8, #0x100539a8c  -> +1488
+0x100539804: mov      x27, #0
+0x100539808: adrp     x20, #0x100756000
+0x10053980c: ldr      x20, [x20, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100539810: add      x9, x26, #0x20
+0x100539814: str      x9, [sp, #0x50]
+0x100539818: str      x26, [sp, #0x40]
+0x10053981c: str      x20, [sp, #0x38]
+0x100539820: ldr      x8, [x26, #0x10]
+0x100539824: cmp      x27, x8
+0x100539828: b.hs     #0x100539c60  -> +1956
+0x10053982c: ldr      x8, [sp, #0x50]
+0x100539830: add      x8, x8, x27, lsl #5
+0x100539834: ldp      x23, x19, [x8]
+0x100539838: ldp      x28, x25, [x8, #0x10]
+0x10053983c: eor      x21, x23, x19
+0x100539840: mov      x0, x25
+0x100539844: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539848: adrp     x20, #0x100756000
+0x10053984c: ldr      x20, [x20, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100539850: cmp      x21, #4, lsl #12
+0x100539854: b.hs     #0x1005398e0  -> +1060
+0x100539858: add      x27, x27, #1
+0x10053985c: str      x20, [sp, #0x60]
+0x100539860: adrp     x21, #0x100771000
+0x100539864: add      x21, x21, #0x20
+0x100539868: mov      x0, x21
+0x10053986c: adrp     x22, #0x10061b000
+0x100539870: add      x22, x22, #0x168
+0x100539874: mov      x1, x22
+0x100539878: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+      ;; type _$ss23_ContiguousArrayStorageCy_$sSo10NLLanguageaG
+0x10053987c: mov      x20, x0
+0x100539880: adrp     x0, #0x100771000
+0x100539884: add      x0, x0, #0x28
+0x100539888: mov      x1, x21
+0x10053988c: mov      x2, x22
+0x100539890: adrp     x3, #0x100756000
+0x100539894: ldr      x3, [x3, #0x2c8]  ;; [0x1007562c8] = _$sSayxGSTsMc
+0x100539898: bl       #0x10053ac98  -> merged lazy protocol witness table accessor for type [Swift.String] and conformance [A] : Swift.BidirectionalCollection in Swift
+0x10053989c: mov      x2, x0
+0x1005398a0: add      x0, sp, #0x60
+0x1005398a4: mov      x1, x20
+0x1005398a8: bl       #0x1005f96f8  -> _$sSSySSxcSTRzSJ7ElementRtzlufC [stub]
+0x1005398ac: mov      x20, x1
+0x1005398b0: bl       #0x1005f95e4  -> _$sSS5countSivg [stub]
+0x1005398b4: mov      x21, x0
+0x1005398b8: mov      x0, x20
+0x1005398bc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005398c0: cmp      x21, #2
+0x1005398c4: b.gt     #0x1005399cc  -> +1296
+0x1005398c8: mov      x0, x25
+0x1005398cc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005398d0: ldr      x8, [sp, #0x58]
+0x1005398d4: cmp      x27, x8
+0x1005398d8: b.ne     #0x100539820  -> +868
+0x1005398dc: b        #0x100539a84  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1480)
+0x1005398e0: mov      x24, x23
+0x1005398e4: mov      x0, x24
+0x1005398e8: mov      x1, x23
+0x1005398ec: mov      x2, x19
+0x1005398f0: mov      x3, x28
+0x1005398f4: mov      x4, x25
+0x1005398f8: bl       #0x1005f9e0c  -> _$sSsySJSS5IndexVcig [stub]
+0x1005398fc: mov      x22, x0
+0x100539900: mov      x21, x1
+0x100539904: mov      x0, x24
+0x100539908: mov      x1, x23
+0x10053990c: mov      x2, x19
+0x100539910: mov      x3, x28
+0x100539914: mov      x4, x25
+0x100539918: bl       #0x1005f9dc4  -> _$sSs5index5afterSS5IndexVAD_tF [stub]
+0x10053991c: mov      x24, x0
+0x100539920: mov      x0, x22
+0x100539924: mov      x1, x21
+0x100539928: bl       #0x1005f9374  -> _$sSJ8isLetterSbvg [stub]
+0x10053992c: tbnz     w0, #0, #0x100539948  -> +1164
+0x100539930: mov      x0, x21
+0x100539934: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539938: eor      x8, x24, x19
+0x10053993c: cmp      x8, #4, lsl #12
+0x100539940: b.hs     #0x1005398e4  -> +1064
+0x100539944: b        #0x100539858  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+924)
+0x100539948: mov      x0, x20
+0x10053994c: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x100539950: str      x20, [sp, #0x60]
+0x100539954: tbnz     w0, #0, #0x100539974  -> +1208
+0x100539958: ldr      x8, [x20, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x10053995c: add      x1, x8, #1
+0x100539960: add      x20, sp, #0x60
+0x100539964: mov      w0, #0
+0x100539968: mov      w2, #1
+0x10053996c: bl       #0x10050118c  -> generic specialization <Swift.Character> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x100539970: ldr      x20, [sp, #0x60]
+0x100539974: ldp      x26, x8, [x20, #0x10]
+0x100539978: add      x9, x26, #1
+0x10053997c: cmp      x26, x8, lsr #1
+0x100539980: b.hs     #0x1005399a4  -> +1256
+0x100539984: str      x9, [x20, #0x10]
+0x100539988: add      x8, x20, x26, lsl #4
+0x10053998c: stp      x22, x21, [x8, #0x20]
+0x100539990: eor      x8, x24, x19
+0x100539994: cmp      x8, #4, lsl #12
+0x100539998: ldr      x26, [sp, #0x40]
+0x10053999c: b.hs     #0x1005398e4  -> +1064
+0x1005399a0: b        #0x100539858  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+924)
+0x1005399a4: cmp      x8, #1
+0x1005399a8: cset     w0, hi
+0x1005399ac: add      x20, sp, #0x60
+0x1005399b0: str      x9, [sp, #0x28]
+0x1005399b4: mov      x1, x9
+0x1005399b8: mov      w2, #1
+0x1005399bc: bl       #0x10050118c  -> generic specialization <Swift.Character> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x1005399c0: ldr      x9, [sp, #0x28]
+0x1005399c4: ldr      x20, [sp, #0x60]
+0x1005399c8: b        #0x100539984  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1224)
+0x1005399cc: ldr      x20, [sp, #0x38]
+0x1005399d0: mov      x0, x20
+0x1005399d4: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x1005399d8: str      x20, [sp, #0x68]
+0x1005399dc: tbnz     w0, #0, #0x1005399fc  -> +1344
+0x1005399e0: ldr      x8, [x20, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x1005399e4: add      x1, x8, #1
+0x1005399e8: add      x20, sp, #0x68
+0x1005399ec: mov      w0, #0
+0x1005399f0: mov      w2, #1
+0x1005399f4: bl       #0x100501170  -> generic specialization <Swift.Substring> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x1005399f8: ldr      x20, [sp, #0x68]
+0x1005399fc: ldp      x22, x8, [x20, #0x10]
+0x100539a00: add      x21, x22, #1  ;; "3	"
+0x100539a04: cmp      x22, x8, lsr #1
+0x100539a08: b.hs     #0x100539a2c  -> +1392
+0x100539a0c: str      x21, [x20, #0x10]
+0x100539a10: add      x8, x20, x22, lsl #5
+0x100539a14: stp      x23, x19, [x8, #0x20]
+0x100539a18: stp      x28, x25, [x8, #0x30]
+0x100539a1c: ldr      x8, [sp, #0x58]
+0x100539a20: cmp      x27, x8
+0x100539a24: b.ne     #0x10053981c  -> +864
+0x100539a28: b        #0x100539a94  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1496)
+0x100539a2c: cmp      x8, #1
+0x100539a30: cset     w0, hi
+0x100539a34: add      x20, sp, #0x68
+0x100539a38: mov      x1, x21
+0x100539a3c: mov      w2, #1
+0x100539a40: bl       #0x100501170  -> generic specialization <Swift.Substring> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x100539a44: ldr      x20, [sp, #0x68]
+0x100539a48: b        #0x100539a0c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1360)
+0x100539a4c: mov      x0, x23
+0x100539a50: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539a54: mov      x0, x27
+0x100539a58: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539a5c: mov      x0, #0
+0x100539a60: ldp      x29, x30, [sp, #0x170]
+0x100539a64: ldp      x20, x19, [sp, #0x160]
+0x100539a68: ldp      x22, x21, [sp, #0x150]
+0x100539a6c: ldp      x24, x23, [sp, #0x140]
+0x100539a70: ldp      x26, x25, [sp, #0x130]
+0x100539a74: ldp      x28, x27, [sp, #0x120]
+0x100539a78: ldp      d9, d8, [sp, #0x110]
+0x100539a7c: add      sp, sp, #0x180
+0x100539a80: ret      
+0x100539a84: ldr      x20, [sp, #0x38]
+0x100539a88: b        #0x100539a94  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1496)
+0x100539a8c: adrp     x20, #0x100756000
+0x100539a90: ldr      x20, [x20, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100539a94: ldr      x22, [x20, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x100539a98: mov      x0, x20
+0x100539a9c: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x100539aa0: ldr      x0, [sp, #0x30]
+0x100539aa4: mov      x24, x0
+0x100539aa8: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100539aac: mov      x19, x0
+0x100539ab0: mov      x20, x1
+0x100539ab4: ldr      x0, [sp, #0x10]
+0x100539ab8: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100539abc: mov      x2, x0
+0x100539ac0: mov      x0, x19
+0x100539ac4: mov      x19, x1
+0x100539ac8: cmp      x0, x2
+0x100539acc: ldr      x25, [sp, #0x18]
+0x100539ad0: b.ne     #0x100539b04  -> +1608
+0x100539ad4: cmp      x20, x19
+0x100539ad8: b.ne     #0x100539b04  -> +1608
+0x100539adc: mov      x0, x26
+0x100539ae0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539ae4: ldr      x0, [sp, #0x48]
+0x100539ae8: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539aec: mov      x0, x20
+0x100539af0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539af4: mov      x0, x19
+0x100539af8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539afc: mov      x0, x24
+0x100539b00: b        #0x100539a60  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1444)
+0x100539b04: mov      x1, x20
+0x100539b08: mov      x3, x19
+0x100539b0c: mov      w4, #0
+0x100539b10: bl       #0x1005fa2d4  -> _$ss27_stringCompareWithSmolCheck__9expectingSbs11_StringGutsV_ADs01_G16ComparisonResultOtF [stub]
+0x100539b14: mov      x21, x0
+0x100539b18: mov      x0, x20
+0x100539b1c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539b20: mov      x0, x19
+0x100539b24: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539b28: ldr      x23, [sp, #0x48]
+0x100539b2c: tbz      w21, #0, #0x100539b48  -> +1676
+0x100539b30: mov      x0, x26
+0x100539b34: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539b38: mov      x0, x23
+0x100539b3c: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539b40: mov      x0, x24
+0x100539b44: b        #0x100539a60  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1444)
+0x100539b48: mov      x0, x24
+0x100539b4c: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100539b50: mov      x19, x0
+0x100539b54: mov      x20, x1
+0x100539b58: ldr      x0, [sp, #8]
+0x100539b5c: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100539b60: mov      x2, x0
+0x100539b64: mov      x0, x19
+0x100539b68: mov      x19, x1
+0x100539b6c: cmp      x0, x2
+0x100539b70: b.ne     #0x100539b8c  -> +1744
+0x100539b74: cmp      x20, x19
+0x100539b78: b.ne     #0x100539b8c  -> +1744
+0x100539b7c: mov      x0, x26
+0x100539b80: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539b84: mov      x0, x23
+0x100539b88: b        #0x100539ae8  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1580)
+0x100539b8c: mov      x1, x20
+0x100539b90: mov      x3, x19
+0x100539b94: mov      w4, #0
+0x100539b98: bl       #0x1005fa2d4  -> _$ss27_stringCompareWithSmolCheck__9expectingSbs11_StringGutsV_ADs01_G16ComparisonResultOtF [stub]
+0x100539b9c: mov      x21, x0
+0x100539ba0: mov      x0, x20
+0x100539ba4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539ba8: mov      x0, x19
+0x100539bac: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539bb0: tbnz     w21, #0, #0x100539b30  -> +1652
+0x100539bb4: mov      x0, x24
+0x100539bb8: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100539bbc: mov      x19, x0
+0x100539bc0: mov      x20, x1
+0x100539bc4: mov      x0, x25
+0x100539bc8: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100539bcc: mov      x2, x0
+0x100539bd0: mov      x0, x19
+0x100539bd4: mov      x19, x1
+0x100539bd8: cmp      x0, x2
+0x100539bdc: b.ne     #0x100539bfc  -> +1856
+0x100539be0: cmp      x20, x19
+0x100539be4: b.ne     #0x100539bfc  -> +1856
+0x100539be8: mov      x0, x23
+0x100539bec: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539bf0: mov      x0, x26
+0x100539bf4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539bf8: b        #0x100539aec  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1584)
+0x100539bfc: mov      x1, x20
+0x100539c00: mov      x3, x19
+0x100539c04: mov      w4, #0
+0x100539c08: bl       #0x1005fa2d4  -> _$ss27_stringCompareWithSmolCheck__9expectingSbs11_StringGutsV_ADs01_G16ComparisonResultOtF [stub]
+0x100539c0c: mov      x21, x0
+0x100539c10: mov      x0, x23
+0x100539c14: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539c18: mov      x0, x20
+0x100539c1c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539c20: mov      x0, x19
+0x100539c24: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539c28: tbz      w21, #0, #0x100539c34  -> +1912
+0x100539c2c: mov      x0, x26
+0x100539c30: b        #0x100539af8  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1596)
+0x100539c34: ucvtf    d8, x22
+0x100539c38: ldr      d9, [x26, #0x10]
+0x100539c3c: mov      x0, x26
+0x100539c40: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539c44: ucvtf    d0, d9
+0x100539c48: fmov     d1, #0.50000000
+0x100539c4c: fmul     d0, d0, d1
+0x100539c50: mov      x0, x24
+0x100539c54: fcmp     d0, d8
+0x100539c58: b.hi     #0x100539a58  -> +1436
+0x100539c5c: b        #0x100539a60  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage? (+1444)
+0x100539c60: brk      #1

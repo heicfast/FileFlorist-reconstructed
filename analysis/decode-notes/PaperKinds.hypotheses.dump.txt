@@ -1,0 +1,446 @@
+0x100539c64: sub      sp, sp, #0xa0
+0x100539c68: stp      d9, d8, [sp, #0x30]
+0x100539c6c: stp      x28, x27, [sp, #0x40]
+0x100539c70: stp      x26, x25, [sp, #0x50]
+0x100539c74: stp      x24, x23, [sp, #0x60]
+0x100539c78: stp      x22, x21, [sp, #0x70]
+0x100539c7c: stp      x20, x19, [sp, #0x80]
+0x100539c80: stp      x29, x30, [sp, #0x90]
+0x100539c84: add      x29, sp, #0x90
+0x100539c88: mov      x19, x1
+0x100539c8c: mov      x20, x0
+0x100539c90: mov      x0, x1
+0x100539c94: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539c98: mov      x0, #0x7fffffffffffffff
+0x100539c9c: mov      w1, #1
+0x100539ca0: mov      x2, x20
+0x100539ca4: mov      x3, x19
+0x100539ca8: mov      x21, #0
+0x100539cac: bl       #0x100537814  -> merged function signature specialization <Arg[2] = [Closure Propagated : closure #1 (Swift.Character) -> Swift.Bool in static TidyCore.PaperKinds.otherLanguage(Swift.String) -> Swift.Optional<__C.NLLa
+0x100539cb0: ldr      x26, [x0, #0x10]
+0x100539cb4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539cb8: mov      x0, x19
+0x100539cbc: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539cc0: mov      w0, #0x5dc
+0x100539cc4: mov      x1, x20
+0x100539cc8: mov      x2, x19
+0x100539ccc: bl       #0x100373028  -> function signature specialization <Arg[1] = Owned To Guaranteed> of generic specialization <Swift.String> of (extension in Swift):Swift.Collection.prefix(Swift.Int) -> A.SubSequence
+0x100539cd0: mov      x22, x0
+0x100539cd4: mov      x23, x1
+0x100539cd8: mov      x24, x2
+0x100539cdc: mov      x25, x3
+0x100539ce0: mov      x0, x19
+0x100539ce4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539ce8: mov      x0, x22
+0x100539cec: mov      x1, x23
+0x100539cf0: mov      x2, x24
+0x100539cf4: mov      x3, x25
+0x100539cf8: bl       #0x1005f9554  -> _$sSS14_fromSubstringySSSshFZ [stub]
+0x100539cfc: mov      x22, x0
+0x100539d00: mov      x24, x1
+0x100539d04: mov      x0, x25
+0x100539d08: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539d0c: adrp     x8, #0x100773000
+0x100539d10: ldr      x8, [x8, #0xe50]  ;; [0x100773e50] = one-time initialization token for (worldReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100539d14: cmn      x8, #1
+0x100539d18: b.ne     #0x10053a2b8  -> +1620
+0x100539d1c: adrp     x8, #0x100773000
+0x100539d20: ldr      x23, [x8, #0xf20]  ;; [0x100773f20] = static TidyCore.PaperKinds.(worldReader in _CBAE27A59F36202E47411A75EEC2ECDF) : TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)?
+0x100539d24: cbz      x23, #0x100539dd8  -> +372
+0x100539d28: mov      x0, x20
+0x100539d2c: mov      x1, x19
+0x100539d30: bl       #0x1005394bc  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.otherLanguage(Swift.String) -> __C.NLLanguage?
+0x100539d34: cbz      x0, #0x100539dd8  -> +372
+0x100539d38: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539d3c: cmp      x26, #7
+0x100539d40: b.hi     #0x100539d58  -> +244
+0x100539d44: mov      x0, x20
+0x100539d48: mov      x1, x19
+0x100539d4c: bl       #0x1005f95e4  -> _$sSS5countSivg [stub]
+0x100539d50: cmp      x0, #0x3c
+0x100539d54: b.lt     #0x100539ee8  -> +644
+0x100539d58: adrp     x8, #0x100773000
+0x100539d5c: ldr      x8, [x8, #0xf28]  ;; [0x100773f28] = one-time initialization token for (lock in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100539d60: cmn      x8, #1
+0x100539d64: b.ne     #0x10053a2f0  -> +1676
+0x100539d68: adrp     x8, #0x100773000
+0x100539d6c: ldr      x19, [x8, #0xf30]  ;; [0x100773f30] = static TidyCore.PaperKinds.(lock in _CBAE27A59F36202E47411A75EEC2ECDF) : __C.NSLock
+0x100539d70: mov      x0, x19
+0x100539d74: bl       #0x1005fd180  -> _objc_msgSend$lock
+0x100539d78: ldr      x20, [x23, #0x10]
+0x100539d7c: mov      x0, x22
+0x100539d80: mov      x1, x24
+0x100539d84: mov      w2, #8
+0x100539d88: bl       #0x1005f9d04  -> _$sSo7NLModelC15NaturalLanguageE24predictedLabelHypotheses3for12maximumCountSDySSSdGSS_SitF [stub]
+0x100539d8c: mov      x20, x0
+0x100539d90: mov      x0, x19
+0x100539d94: bl       #0x1005ff800  -> _objc_msgSend$unlock
+0x100539d98: mov      x0, x24
+0x100539d9c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539da0: mov      x0, x20
+0x100539da4: bl       #0x100537358  -> merged function signature specialization <Arg[0] = [Closure Propagated : function signature specialization <Arg[3] = [Constant Propagated Function : closure #3 ((key: Swift.String, value: Swift.Double
+0x100539da8: mov      x19, x0
+0x100539dac: mov      x0, x20
+0x100539db0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539db4: str      x19, [sp, #0x20]
+0x100539db8: mov      x0, x19
+0x100539dbc: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539dc0: add      x0, sp, #0x20
+0x100539dc4: bl       #0x100537bcc  -> merged function signature specialization <Arg[0] = [Closure Propagated : closure #4 ((label: Swift.String, probability: Swift.Double), (label: Swift.String, probability: Swift.Double)) -> Swift.Bool i
+0x100539dc8: cbnz     x21, #0x10053a350  -> +1772
+0x100539dcc: mov      x0, x19
+0x100539dd0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539dd4: b        #0x10053a288  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1572)
+0x100539dd8: cmp      x26, #8
+0x100539ddc: b.lo     #0x100539ee8  -> +644
+0x100539de0: adrp     x8, #0x100773000
+0x100539de4: ldr      x8, [x8, #0xe40]  ;; [0x100773e40] = one-time initialization token for (held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100539de8: cmn      x8, #1
+0x100539dec: b.ne     #0x10053a2d8  -> +1652
+0x100539df0: adrp     x8, #0x100773000
+0x100539df4: ldr      x19, [x8, #0xe60]  ;; [0x100773e60] = static TidyCore.PaperKinds.(held in _CBAE27A59F36202E47411A75EEC2ECDF) : TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)?
+0x100539df8: cbz      x19, #0x100539ee8  -> +644
+0x100539dfc: adrp     x8, #0x100773000
+0x100539e00: ldr      x8, [x8, #0xf28]  ;; [0x100773f28] = one-time initialization token for (lock in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100539e04: cmn      x8, #1
+0x100539e08: b.ne     #0x10053a310  -> +1708
+0x100539e0c: adrp     x8, #0x100773000
+0x100539e10: ldr      x23, [x8, #0xf30]  ;; [0x100773f30] = static TidyCore.PaperKinds.(lock in _CBAE27A59F36202E47411A75EEC2ECDF) : __C.NSLock
+0x100539e14: mov      x0, x23
+0x100539e18: bl       #0x1005fd180  -> _objc_msgSend$lock
+0x100539e1c: ldr      x20, [x19, #0x10]
+0x100539e20: mov      x0, x22
+0x100539e24: mov      x1, x24
+0x100539e28: mov      w2, #8
+0x100539e2c: bl       #0x1005f9d04  -> _$sSo7NLModelC15NaturalLanguageE24predictedLabelHypotheses3for12maximumCountSDySSSdGSS_SitF [stub]
+0x100539e30: mov      x19, x0
+0x100539e34: mov      x0, x23
+0x100539e38: bl       #0x1005ff800  -> _objc_msgSend$unlock
+0x100539e3c: adrp     x8, #0x100773000
+0x100539e40: ldr      x8, [x8, #0xe48]  ;; [0x100773e48] = one-time initialization token for (wordReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100539e44: cmn      x8, #1
+0x100539e48: b.ne     #0x10053a328  -> +1732
+0x100539e4c: adrp     x8, #0x100773000
+0x100539e50: ldr      x20, [x8, #0xf38]  ;; [0x100773f38] = static TidyCore.PaperKinds.(wordReader in _CBAE27A59F36202E47411A75EEC2ECDF) : TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)?
+0x100539e54: cbz      x20, #0x10053a230  -> +1484
+0x100539e58: str      x21, [sp, #0x10]
+0x100539e5c: mov      x0, x23
+0x100539e60: bl       #0x1005fd180  -> _objc_msgSend$lock
+0x100539e64: ldr      x20, [x20, #0x10]
+0x100539e68: mov      x0, x22
+0x100539e6c: mov      x1, x24
+0x100539e70: mov      w2, #8
+0x100539e74: bl       #0x1005f9d04  -> _$sSo7NLModelC15NaturalLanguageE24predictedLabelHypotheses3for12maximumCountSDySSSdGSS_SitF [stub]
+0x100539e78: str      x0, [sp, #0x18]
+0x100539e7c: mov      x0, x23
+0x100539e80: bl       #0x1005ff800  -> _objc_msgSend$unlock
+0x100539e84: mov      x0, x24
+0x100539e88: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539e8c: adrp     x0, #0x100756000
+0x100539e90: ldr      x0, [x0, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100539e94: bl       #0x1003aa208  -> _$sSD17dictionaryLiteralSDyxq_Gx_q_td_tcfCSS_SdTt0g5Tf4g_n
+0x100539e98: mov      x20, x0
+0x100539e9c: mov      x27, x19
+0x100539ea0: ldr      x8, [x27, #0x40]!
+0x100539ea4: ldrb     w9, [x19, #0x20]
+0x100539ea8: and      x10, x9, #0x3f
+0x100539eac: mov      w11, #1
+0x100539eb0: lsl      x9, x11, x9
+0x100539eb4: mov      x11, #-1
+0x100539eb8: lsl      x12, x11, x9
+0x100539ebc: cmp      w10, #6
+0x100539ec0: csinv    x10, x11, x12, hs
+0x100539ec4: and      x22, x10, x8
+0x100539ec8: add      x8, x9, #0x3f
+0x100539ecc: lsr      x28, x8, #6
+0x100539ed0: mov      x0, x19
+0x100539ed4: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539ed8: mov      x23, #0
+0x100539edc: mov      x21, #0
+0x100539ee0: fmov     d8, #0.50000000
+0x100539ee4: b        #0x100539f3c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+728)
+0x100539ee8: mov      x0, x24
+0x100539eec: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539ef0: adrp     x0, #0x100756000
+0x100539ef4: ldr      x0, [x0, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100539ef8: b        #0x10053a28c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1576)
+0x100539efc: str      x8, [x20, #0x10]
+0x100539f00: mov      x23, x0
+0x100539f04: mov      x0, x24
+0x100539f08: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539f0c: mov      x0, x23
+0x100539f10: sub      x8, x22, #1
+0x100539f14: and      x22, x8, x22
+0x100539f18: fmul     d0, d9, d8
+0x100539f1c: ldr      x8, [x20, #0x38]
+0x100539f20: ldr      d1, [x8, x0, lsl #3]  ;; [0x100773000] = 0x1004f6288 (_$s8TidyCore11AIRecordingV18PartiallyGeneratedVwta) _$s8TidyCore11AIRecordingV18PartiallyGeneratedVwta
+0x100539f24: fadd     d0, d0, d1
+0x100539f28: str      d0, [x8, x0, lsl #3]
+0x100539f2c: mov      x0, x24
+0x100539f30: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539f34: adrp     x23, #0x10053a000
+0x100539f38: add      x23, x23, #0xd24
+0x100539f3c: cbnz     x22, #0x100539f58  -> +756
+0x100539f40: adds     x21, x21, #1
+0x100539f44: b.vs     #0x10053a2b0
+0x100539f48: cmp      x21, x28
+0x100539f4c: b.ge     #0x10053a060  -> +1020
+0x100539f50: ldr      x22, [x27, x21, lsl #3]
+0x100539f54: cbz      x22, #0x100539f40  -> +732
+0x100539f58: rbit     x8, x22
+0x100539f5c: clz      x8, x8
+0x100539f60: orr      x8, x8, x21, lsl #6
+0x100539f64: ldp      x9, x10, [x19, #0x30]
+0x100539f68: add      x9, x9, x8, lsl #4
+0x100539f6c: ldp      x25, x24, [x9]
+0x100539f70: ldr      d9, [x10, x8, lsl #3]
+0x100539f74: mov      x0, x24
+0x100539f78: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539f7c: mov      x0, x23
+0x100539f80: mov      x1, #0
+0x100539f84: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x100539f88: mov      x0, x20
+0x100539f8c: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x100539f90: mov      x26, x0
+0x100539f94: str      x20, [sp, #0x20]
+0x100539f98: mov      x0, x25
+0x100539f9c: mov      x1, x24
+0x100539fa0: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x100539fa4: ldr      x8, [x20, #0x10]
+0x100539fa8: mvn      w9, w1
+0x100539fac: and      x9, x9, #1
+0x100539fb0: adds     x8, x8, x9
+0x100539fb4: b.vs     #0x10053a2d0
+0x100539fb8: mov      x23, x1
+0x100539fbc: ldr      x9, [x20, #0x18]
+0x100539fc0: cmp      x9, x8
+0x100539fc4: b.ge     #0x100539ffc  -> +920
+0x100539fc8: add      x20, sp, #0x20
+0x100539fcc: mov      x0, x8
+0x100539fd0: mov      x1, x26
+0x100539fd4: bl       #0x1003ef130  -> generic specialization <Swift.String, Swift.Double> of Swift._NativeDictionary._copyOrMoveAndResize(capacity: Swift.Int, moveElements: Swift.Bool) -> ()
+0x100539fd8: ldr      x20, [sp, #0x20]
+0x100539fdc: mov      x0, x25
+0x100539fe0: mov      x1, x24
+0x100539fe4: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x100539fe8: and      w8, w1, #1
+0x100539fec: and      w9, w23, #1
+0x100539ff0: cmp      w9, w8
+0x100539ff4: b.eq     #0x10053a000  -> +924
+0x100539ff8: b        #0x10053a340  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1756)
+0x100539ffc: tbz      w26, #0, #0x10053a044  -> +992
+0x10053a000: tbnz     w23, #0, #0x100539f10  -> +684
+0x10053a004: lsr      x8, x0, #6
+0x10053a008: add      x8, x20, x8, lsl #3
+0x10053a00c: mov      w9, #1
+0x10053a010: lsl      x9, x9, x0
+0x10053a014: ldr      x10, [x8, #0x40]  ;; [0x100773040] = full type metadata for TidyCore.AIRecording.PartiallyGenerated
+0x10053a018: orr      x9, x10, x9
+0x10053a01c: str      x9, [x8, #0x40]
+0x10053a020: ldr      x8, [x20, #0x30]
+0x10053a024: add      x8, x8, x0, lsl #4
+0x10053a028: stp      x25, x24, [x8]
+0x10053a02c: ldr      x8, [x20, #0x38]
+0x10053a030: str      xzr, [x8, x0, lsl #3]
+0x10053a034: ldr      x8, [x20, #0x10]
+0x10053a038: adds     x8, x8, #1
+0x10053a03c: b.vc     #0x100539efc
+0x10053a040: b        #0x10053a308  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1700)
+0x10053a044: add      x20, sp, #0x20
+0x10053a048: mov      x26, x0
+0x10053a04c: bl       #0x1003c2f10  -> generic specialization <Swift.String, Swift.Double> of Swift._NativeDictionary.copy() -> ()
+0x10053a050: mov      x0, x26
+0x10053a054: ldr      x20, [sp, #0x20]
+0x10053a058: tbnz     w23, #0, #0x100539f10  -> +684
+0x10053a05c: b        #0x10053a004  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+928)
+0x10053a060: str      x23, [sp, #8]
+0x10053a064: mov      x0, x19
+0x10053a068: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x10053a06c: mov      x25, #0
+0x10053a070: mov      x28, #0
+0x10053a074: ldr      x22, [sp, #0x18]
+0x10053a078: ldr      x8, [x22, #0x40]!
+0x10053a07c: ldurb    w9, [x22, #-0x20]
+0x10053a080: and      x10, x9, #0x3f
+0x10053a084: mov      w11, #1
+0x10053a088: lsl      x9, x11, x9
+0x10053a08c: mov      x11, #-1
+0x10053a090: cmp      w10, #6
+0x10053a094: lsl      x10, x11, x9
+0x10053a098: csinv    x10, x11, x10, hs
+0x10053a09c: and      x23, x10, x8
+0x10053a0a0: add      x8, x9, #0x3f
+0x10053a0a4: lsr      x21, x8, #6
+0x10053a0a8: fmov     d8, #0.50000000
+0x10053a0ac: b        #0x10053a0f0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1164)
+0x10053a0b0: mov      x25, x0
+0x10053a0b4: str      x8, [x20, #0x10]
+0x10053a0b8: mov      x0, x24
+0x10053a0bc: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x10053a0c0: mov      x0, x25
+0x10053a0c4: sub      x8, x23, #1
+0x10053a0c8: and      x23, x8, x23
+0x10053a0cc: fmul     d0, d9, d8
+0x10053a0d0: ldr      x8, [x20, #0x38]
+0x10053a0d4: ldr      d1, [x8, x0, lsl #3]  ;; [0x100773000] = 0x1004f6288 (_$s8TidyCore11AIRecordingV18PartiallyGeneratedVwta) _$s8TidyCore11AIRecordingV18PartiallyGeneratedVwta
+0x10053a0d8: fadd     d0, d0, d1
+0x10053a0dc: str      d0, [x8, x0, lsl #3]
+0x10053a0e0: mov      x0, x24
+0x10053a0e4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053a0e8: adrp     x25, #0x10053a000
+0x10053a0ec: add      x25, x25, #0xd20
+0x10053a0f0: cbnz     x23, #0x10053a10c  -> +1192
+0x10053a0f4: adds     x28, x28, #1
+0x10053a0f8: b.vs     #0x10053a2b4
+0x10053a0fc: cmp      x28, x21
+0x10053a100: b.ge     #0x10053a218  -> +1460
+0x10053a104: ldr      x23, [x22, x28, lsl #3]
+0x10053a108: cbz      x23, #0x10053a0f4  -> +1168
+0x10053a10c: rbit     x8, x23
+0x10053a110: clz      x8, x8
+0x10053a114: orr      x8, x8, x28, lsl #6
+0x10053a118: ldr      x10, [sp, #0x18]
+0x10053a11c: ldp      x9, x10, [x10, #0x30]
+0x10053a120: add      x9, x9, x8, lsl #4
+0x10053a124: ldp      x26, x24, [x9]
+0x10053a128: ldr      d9, [x10, x8, lsl #3]
+0x10053a12c: mov      x0, x24
+0x10053a130: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x10053a134: mov      x0, x25
+0x10053a138: mov      x1, #0
+0x10053a13c: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x10053a140: mov      x0, x20
+0x10053a144: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x10053a148: mov      x27, x0
+0x10053a14c: str      x20, [sp, #0x20]
+0x10053a150: mov      x0, x26
+0x10053a154: mov      x1, x24
+0x10053a158: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x10053a15c: ldr      x8, [x20, #0x10]
+0x10053a160: mvn      w9, w1
+0x10053a164: and      x9, x9, #1
+0x10053a168: adds     x8, x8, x9
+0x10053a16c: b.vs     #0x10053a2d4
+0x10053a170: mov      x25, x1
+0x10053a174: ldr      x9, [x20, #0x18]
+0x10053a178: cmp      x9, x8
+0x10053a17c: b.ge     #0x10053a1b4  -> +1360
+0x10053a180: add      x20, sp, #0x20
+0x10053a184: mov      x0, x8
+0x10053a188: mov      x1, x27
+0x10053a18c: bl       #0x1003ef130  -> generic specialization <Swift.String, Swift.Double> of Swift._NativeDictionary._copyOrMoveAndResize(capacity: Swift.Int, moveElements: Swift.Bool) -> ()
+0x10053a190: ldr      x20, [sp, #0x20]
+0x10053a194: mov      x0, x26
+0x10053a198: mov      x1, x24
+0x10053a19c: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x10053a1a0: and      w8, w1, #1
+0x10053a1a4: and      w9, w25, #1
+0x10053a1a8: cmp      w9, w8
+0x10053a1ac: b.eq     #0x10053a1b8  -> +1364
+0x10053a1b0: b        #0x10053a340  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1756)
+0x10053a1b4: tbz      w27, #0, #0x10053a1fc  -> +1432
+0x10053a1b8: tbnz     w25, #0, #0x10053a0c4  -> +1120
+0x10053a1bc: lsr      x8, x0, #6
+0x10053a1c0: add      x8, x20, x8, lsl #3
+0x10053a1c4: mov      w9, #1
+0x10053a1c8: lsl      x9, x9, x0
+0x10053a1cc: ldr      x10, [x8, #0x40]  ;; [0x100773040] = full type metadata for TidyCore.AIRecording.PartiallyGenerated
+0x10053a1d0: orr      x9, x10, x9
+0x10053a1d4: str      x9, [x8, #0x40]
+0x10053a1d8: ldr      x8, [x20, #0x30]
+0x10053a1dc: add      x8, x8, x0, lsl #4
+0x10053a1e0: stp      x26, x24, [x8]
+0x10053a1e4: ldr      x8, [x20, #0x38]
+0x10053a1e8: str      xzr, [x8, x0, lsl #3]
+0x10053a1ec: ldr      x8, [x20, #0x10]
+0x10053a1f0: adds     x8, x8, #1
+0x10053a1f4: b.vc     #0x10053a0b0
+0x10053a1f8: b        #0x10053a30c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1704)
+0x10053a1fc: add      x20, sp, #0x20
+0x10053a200: mov      x27, x0
+0x10053a204: bl       #0x1003c2f10  -> generic specialization <Swift.String, Swift.Double> of Swift._NativeDictionary.copy() -> ()
+0x10053a208: mov      x0, x27
+0x10053a20c: ldr      x20, [sp, #0x20]
+0x10053a210: tbnz     w25, #0, #0x10053a0c4  -> +1120
+0x10053a214: b        #0x10053a1bc  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1368)
+0x10053a218: ldr      x0, [sp, #0x18]
+0x10053a21c: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x10053a220: mov      x24, x19
+0x10053a224: mov      x19, x20
+0x10053a228: ldp      x22, x21, [sp, #8]
+0x10053a22c: b        #0x10053a238  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+1492)
+0x10053a230: mov      x22, #0
+0x10053a234: mov      x25, #0
+0x10053a238: mov      x0, x24
+0x10053a23c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053a240: mov      x0, x19
+0x10053a244: bl       #0x100537358  -> merged function signature specialization <Arg[0] = [Closure Propagated : function signature specialization <Arg[3] = [Constant Propagated Function : closure #3 ((key: Swift.String, value: Swift.Double
+0x10053a248: mov      x20, x0
+0x10053a24c: str      x0, [sp, #0x20]
+0x10053a250: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x10053a254: add      x0, sp, #0x20
+0x10053a258: bl       #0x100537bcc  -> merged function signature specialization <Arg[0] = [Closure Propagated : closure #4 ((label: Swift.String, probability: Swift.Double), (label: Swift.String, probability: Swift.Double)) -> Swift.Bool i
+0x10053a25c: cbnz     x21, #0x10053a350  -> +1772
+0x10053a260: mov      x0, x20
+0x10053a264: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053a268: mov      x0, x19
+0x10053a26c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053a270: mov      x0, x22
+0x10053a274: mov      x1, #0
+0x10053a278: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x10053a27c: mov      x0, x25
+0x10053a280: mov      x1, #0
+0x10053a284: bl       #0x10047f04c  -> outlined consume of (@escaping @callee_guaranteed @substituted <A where A: ~Swift.Copyable, A: ~Swift.Escapable> () -> (@out A) for <Swift.Double>)?
+0x10053a288: ldr      x0, [sp, #0x20]
+0x10053a28c: ldp      x29, x30, [sp, #0x90]
+0x10053a290: ldp      x20, x19, [sp, #0x80]
+0x10053a294: ldp      x22, x21, [sp, #0x70]
+0x10053a298: ldp      x24, x23, [sp, #0x60]
+0x10053a29c: ldp      x26, x25, [sp, #0x50]
+0x10053a2a0: ldp      x28, x27, [sp, #0x40]
+0x10053a2a4: ldp      d9, d8, [sp, #0x30]
+0x10053a2a8: add      sp, sp, #0xa0
+0x10053a2ac: ret      
+0x10053a2b0: brk      #1
+0x10053a2b4: brk      #1
+0x10053a2b8: adrp     x0, #0x100773000
+0x10053a2bc: add      x0, x0, #0xe50
+0x10053a2c0: adrp     x1, #0x100538000
+0x10053a2c4: add      x1, x1, #0xb4
+0x10053a2c8: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x10053a2cc: b        #0x100539d1c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+184)
+0x10053a2d0: brk      #1
+0x10053a2d4: brk      #1
+0x10053a2d8: adrp     x0, #0x100773000
+0x10053a2dc: add      x0, x0, #0xe40
+0x10053a2e0: adrp     x1, #0x100538000
+0x10053a2e4: add      x1, x1, #0x4c
+0x10053a2e8: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x10053a2ec: b        #0x100539df0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+396)
+0x10053a2f0: adrp     x0, #0x100773000
+0x10053a2f4: add      x0, x0, #0xf28
+0x10053a2f8: adrp     x1, #0x100538000
+0x10053a2fc: add      x1, x1, #0x130
+0x10053a300: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x10053a304: b        #0x100539d68  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+260)
+0x10053a308: brk      #1
+0x10053a30c: brk      #1
+0x10053a310: adrp     x0, #0x100773000
+0x10053a314: add      x0, x0, #0xf28
+0x10053a318: adrp     x1, #0x100538000
+0x10053a31c: add      x1, x1, #0x130
+0x10053a320: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x10053a324: b        #0x100539e0c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+424)
+0x10053a328: adrp     x0, #0x100773000
+0x10053a32c: add      x0, x0, #0xe48
+0x10053a330: adrp     x1, #0x100538000
+0x10053a334: add      x1, x1, #0x80
+0x10053a338: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x10053a33c: b        #0x100539e4c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.hypotheses(Swift.String) -> [(label: Swift.String, probability: Swift.Double)] (+488)
+0x10053a340: adrp     x0, #0x100756000
+0x10053a344: ldr      x0, [x0, #0x1e0]  ;; [0x1007561e0] = _$sSSN
+0x10053a348: bl       #0x1005fa310  -> _$ss53KEY_TYPE_OF_DICTIONARY_VIOLATES_HASHABLE_REQUIREMENTSys5NeverOypXpF [stub]
+0x10053a34c: brk      #1
+0x10053a350: ldr      x0, [sp, #0x20]
+0x10053a354: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x10053a358: brk      #1

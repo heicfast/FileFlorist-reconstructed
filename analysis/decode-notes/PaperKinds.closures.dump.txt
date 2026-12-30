@@ -1,0 +1,236 @@
+### closure #4 0x100537bcc
+0x100537bcc: sub      sp, sp, #0x70
+0x100537bd0: stp      x25, x24, [sp, #0x30]
+0x100537bd4: stp      x23, x22, [sp, #0x40]
+0x100537bd8: stp      x20, x19, [sp, #0x50]
+0x100537bdc: stp      x29, x30, [sp, #0x60]
+0x100537be0: add      x29, sp, #0x60
+0x100537be4: mov      x20, x21
+0x100537be8: mov      x19, x0
+0x100537bec: ldr      x22, [x0]
+0x100537bf0: mov      x0, x22
+0x100537bf4: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x100537bf8: tbnz     w0, #0, #0x100537c08  -> +60
+0x100537bfc: mov      x0, x22
+0x100537c00: bl       #0x10039dec0  -> generic specialization <(label: Swift.String, probability: Swift.Double)> of Swift._ContiguousArrayBuffer._consumeAndCreateNew() -> Swift._ContiguousArrayBuffer<A>
+0x100537c04: mov      x22, x0
+0x100537c08: ldr      x23, [x22, #0x10]
+0x100537c0c: add      x8, x22, #0x20
+0x100537c10: stp      x8, x23, [sp, #0x20]
+0x100537c14: mov      x0, x23
+0x100537c18: bl       #0x1005fa280  -> _$ss22_minimumMergeRunLengthyS2iF [stub]
+0x100537c1c: cmp      x0, x23
+0x100537c20: b.ge     #0x100537c40  -> +116
+0x100537c24: mov      x24, x0
+0x100537c28: lsr      x25, x23, #1
+0x100537c2c: cmp      x23, #2
+0x100537c30: b.hs     #0x100537cc4  -> +248
+0x100537c34: adrp     x23, #0x100756000
+0x100537c38: ldr      x23, [x23, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100537c3c: b        #0x100537cec  -> merged function signature specialization <Arg[0] = [Closure Propagated : closure #4 ((label: Swift.String, probability: Swift.Double), (label: Swift.String, probability: Swift.Double)) -> Swift.Bool i (+288)
+0x100537c40: cmp      x23, #2
+0x100537c44: b.lo     #0x100537d1c  -> +336
+0x100537c48: add      x8, x22, #0x30
+0x100537c4c: add      x9, x22, #0x40
+0x100537c50: mov      x10, #-1
+0x100537c54: mov      w11, #1
+0x100537c58: mov      w12, #0x18
+0x100537c5c: b        #0x100537c74  -> merged function signature specialization <Arg[0] = [Closure Propagated : closure #4 ((label: Swift.String, probability: Swift.Double), (label: Swift.String, probability: Swift.Double)) -> Swift.Bool i (+168)
+0x100537c60: add      x11, x11, #1
+0x100537c64: add      x9, x9, #0x18
+0x100537c68: sub      x10, x10, #1
+0x100537c6c: cmp      x11, x23
+0x100537c70: b.eq     #0x100537d1c  -> +336
+0x100537c74: mul      x13, x11, x12
+0x100537c78: ldr      d0, [x8, x13]
+0x100537c7c: mov      x13, x10
+0x100537c80: mov      x14, x9
+0x100537c84: ldur     d1, [x14, #-0x10]
+0x100537c88: fcmp     d1, d0
+0x100537c8c: b.pl     #0x100537c60
+0x100537c90: sub      x15, x14, #0x20
+0x100537c94: ldr      x16, [x14]
+0x100537c98: ldr      q1, [x15]
+0x100537c9c: ldr      x15, [x15, #0x10]
+0x100537ca0: str      x16, [x14, #-0x18]!
+0x100537ca4: ldr      x16, [x14, #0x10]
+0x100537ca8: str      x15, [x14, #0x20]
+0x100537cac: str      q1, [x14, #0x10]
+0x100537cb0: stur     x16, [x14, #-8]
+0x100537cb4: str      d0, [x14, #8]
+0x100537cb8: adds     x13, x13, #1
+0x100537cbc: b.lo     #0x100537c84  -> +184
+0x100537cc0: b        #0x100537c60  -> merged function signature specialization <Arg[0] = [Closure Propagated : closure #4 ((label: Swift.String, probability: Swift.Double), (label: Swift.String, probability: Swift.Double)) -> Swift.Bool i (+148)
+0x100537cc4: adrp     x0, #0x100773000
+0x100537cc8: add      x0, x0, #0x758
+0x100537ccc: adrp     x1, #0x100620000
+0x100537cd0: add      x1, x1, #0x3b8
+0x100537cd4: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+0x100537cd8: mov      x1, x0
+0x100537cdc: mov      x0, x25
+0x100537ce0: bl       #0x1005fa028  -> _$ss15ContiguousArrayV28_allocateBufferUninitialized15minimumCapacitys01_abD0VyxGSi_tFZ [stub]
+0x100537ce4: mov      x23, x0
+0x100537ce8: str      x25, [x0, #0x10]
+0x100537cec: add      x8, x23, #0x20  ;; ptr -> _$sSJ12isWhitespaceSbvg
+0x100537cf0: stp      x8, x25, [sp, #8]
+0x100537cf4: add      x0, sp, #8
+0x100537cf8: add      x1, sp, #0x18
+0x100537cfc: add      x2, sp, #0x20
+0x100537d00: mov      x3, x24
+0x100537d04: mov      x21, x20
+0x100537d08: bl       #0x10053832c  -> merged function signature specialization <Arg[3] = [Closure Propagated : closure #8 ((label: Swift.String, probability: Swift.Double), (label: Swift.String, probability: Swift.Double)) -> Swift.Bool i
+0x100537d0c: mov      x20, x21
+0x100537d10: str      xzr, [x23, #0x10]
+0x100537d14: mov      x0, x23
+0x100537d18: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x100537d1c: str      x22, [x19]
+0x100537d20: mov      x21, x20
+0x100537d24: ldp      x29, x30, [sp, #0x60]
+0x100537d28: ldp      x20, x19, [sp, #0x50]
+0x100537d2c: ldp      x23, x22, [sp, #0x40]
+0x100537d30: ldp      x25, x24, [sp, #0x30]
+0x100537d34: add      sp, sp, #0x70
+0x100537d38: ret      
+### merged 0x100537358
+0x100537358: sub      sp, sp, #0xa0
+0x10053735c: str      d8, [sp, #0x40]
+0x100537360: str      x28, [sp, #0x48]
+0x100537364: stp      x27, x26, [sp, #0x50]
+0x100537368: stp      x25, x24, [sp, #0x60]
+0x10053736c: stp      x23, x22, [sp, #0x70]
+0x100537370: stp      x20, x19, [sp, #0x80]
+0x100537374: stp      x29, x30, [sp, #0x90]
+0x100537378: add      x29, sp, #0x90
+0x10053737c: ldr      x27, [x0, #0x10]
+0x100537380: adrp     x20, #0x100756000
+0x100537384: ldr      x20, [x20, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100537388: cbz      x27, #0x100537554  -> +508
+0x10053738c: mov      x25, x0
+0x100537390: str      x21, [sp, #8]
+0x100537394: str      x20, [sp, #0x38]
+0x100537398: add      x20, sp, #0x38
+0x10053739c: mov      w0, #0
+0x1005373a0: mov      x1, x27
+0x1005373a4: mov      w2, #0
+0x1005373a8: bl       #0x1005013d4  -> generic specialization <(label: Swift.String, probability: Swift.Double)> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -
+0x1005373ac: ldr      x20, [sp, #0x38]
+0x1005373b0: add      x0, x25, #0x40
+0x1005373b4: ldrb     w8, [x25, #0x20]
+0x1005373b8: mov      x9, #-1
+0x1005373bc: lsl      x8, x9, x8
+0x1005373c0: mvn      x1, x8
+0x1005373c4: str      x0, [sp, #0x30]
+0x1005373c8: bl       #0x1005f9f08  -> _$ss10_HashTableV11startBucketAB0D0Vvg [stub]
+0x1005373cc: mov      x24, x0
+0x1005373d0: mov      x28, #0
+0x1005373d4: add      x8, x25, #0x48
+0x1005373d8: stp      x8, x27, [sp, #0x10]
+0x1005373dc: b        #0x100537400  -> merged function signature specialization <Arg[0] = [Closure Propagated : function signature specialization <Arg[3] = [Constant Propagated Function : closure #3 ((key: Swift.String, value: Swift.Double (+168)
+0x1005373e0: rbit     x8, x8
+0x1005373e4: clz      x8, x8
+0x1005373e8: and      x9, x24, #0x7fffffffffffffc0
+0x1005373ec: orr      x24, x8, x9
+0x1005373f0: ldr      x27, [sp, #0x18]
+0x1005373f4: add      x28, x28, #1
+0x1005373f8: cmp      x28, x27
+0x1005373fc: b.eq     #0x100537550  -> +504
+0x100537400: ldrb     w8, [x25, #0x20]
+0x100537404: lsr      x8, x24, x8
+0x100537408: cbnz     x8, #0x10053757c  -> +548
+0x10053740c: lsr      x22, x24, #6
+0x100537410: ldr      x8, [sp, #0x30]
+0x100537414: ldr      x8, [x8, x22, lsl #3]
+0x100537418: mov      w9, #1
+0x10053741c: lsl      x23, x9, x24
+0x100537420: tst      x8, x23
+0x100537424: b.eq     #0x100537580  -> +552
+0x100537428: ldr      w8, [x25, #0x24]
+0x10053742c: str      x8, [sp, #0x20]
+0x100537430: ldp      x8, x9, [x25, #0x30]
+0x100537434: add      x8, x8, x24, lsl #4
+0x100537438: ldp      x10, x26, [x8]
+0x10053743c: str      x10, [sp, #0x28]
+0x100537440: ldr      d8, [x9, x24, lsl #3]
+0x100537444: str      x20, [sp, #0x38]
+0x100537448: ldp      x19, x21, [x20, #0x10]
+0x10053744c: add      x27, x19, #1
+0x100537450: mov      x0, x26
+0x100537454: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100537458: cmp      x19, x21, lsr #1
+0x10053745c: b.hs     #0x100537530  -> +472
+0x100537460: str      x27, [x20, #0x10]
+0x100537464: mov      w8, #0x18
+0x100537468: madd     x8, x19, x8, x20
+0x10053746c: ldr      x9, [sp, #0x28]
+0x100537470: stp      x9, x26, [x8, #0x20]
+0x100537474: str      d8, [x8, #0x30]
+0x100537478: ldrb     w8, [x25, #0x20]
+0x10053747c: mov      w9, #1
+0x100537480: lsl      x26, x9, x8
+0x100537484: cmp      x24, x26
+0x100537488: b.hs     #0x100537584  -> +556
+0x10053748c: ldr      x8, [sp, #0x30]
+0x100537490: ldr      x8, [x8, x22, lsl #3]
+0x100537494: tst      x8, x23
+0x100537498: b.eq     #0x100537588  -> +560
+0x10053749c: ldr      w9, [x25, #0x24]
+0x1005374a0: ldr      x1, [sp, #0x20]
+0x1005374a4: cmp      w1, w9
+0x1005374a8: b.ne     #0x10053758c  -> +564
+0x1005374ac: and      x9, x24, #0x3f
+0x1005374b0: mov      x10, #-2
+0x1005374b4: lsl      x9, x10, x9
+0x1005374b8: ands     x8, x8, x9
+0x1005374bc: b.ne     #0x1005373e0  -> +136
+0x1005374c0: add      x8, x26, #0x3f
+0x1005374c4: lsr      x8, x8, #6
+0x1005374c8: add      x9, x22, #1
+0x1005374cc: cmp      x9, x8
+0x1005374d0: ldr      x27, [sp, #0x18]
+0x1005374d4: b.hs     #0x100537500  -> +424
+0x1005374d8: lsl      x10, x22, #6
+0x1005374dc: add      x23, x10, #0x40
+0x1005374e0: ldr      x10, [sp, #0x10]
+0x1005374e4: add      x10, x10, x22, lsl #3
+0x1005374e8: ldr      x19, [x10], #8
+0x1005374ec: cbnz     x19, #0x100537514  -> +444
+0x1005374f0: add      x9, x9, #1
+0x1005374f4: add      x23, x23, #0x40
+0x1005374f8: cmp      x9, x8
+0x1005374fc: b.lo     #0x1005374e8  -> +400
+0x100537500: mov      x0, x24
+0x100537504: mov      w2, #0
+0x100537508: bl       #0x10053ac84  -> outlined consume of [Swift.String : Swift.Double].Index._Variant
+0x10053750c: mov      x24, x26
+0x100537510: b        #0x1005373f4  -> merged function signature specialization <Arg[0] = [Closure Propagated : function signature specialization <Arg[3] = [Constant Propagated Function : closure #3 ((key: Swift.String, value: Swift.Double (+156)
+0x100537514: mov      x0, x24
+0x100537518: mov      w2, #0
+0x10053751c: bl       #0x10053ac84  -> outlined consume of [Swift.String : Swift.Double].Index._Variant
+0x100537520: rbit     x8, x19
+0x100537524: clz      x8, x8
+0x100537528: add      x24, x8, x23
+0x10053752c: b        #0x1005373f4  -> merged function signature specialization <Arg[0] = [Closure Propagated : function signature specialization <Arg[3] = [Constant Propagated Function : closure #3 ((key: Swift.String, value: Swift.Double (+156)
+0x100537530: cmp      x21, #1
+0x100537534: cset     w0, hi
+0x100537538: add      x20, sp, #0x38
+0x10053753c: mov      x1, x27
+0x100537540: mov      w2, #1
+0x100537544: bl       #0x1005013d4  -> generic specialization <(label: Swift.String, probability: Swift.Double)> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -
+0x100537548: ldr      x20, [sp, #0x38]
+0x10053754c: b        #0x100537460  -> merged function signature specialization <Arg[0] = [Closure Propagated : function signature specialization <Arg[3] = [Constant Propagated Function : closure #3 ((key: Swift.String, value: Swift.Double (+264)
+0x100537550: ldr      x21, [sp, #8]
+0x100537554: mov      x0, x20
+0x100537558: ldp      x29, x30, [sp, #0x90]
+0x10053755c: ldp      x20, x19, [sp, #0x80]
+0x100537560: ldp      x23, x22, [sp, #0x70]
+0x100537564: ldp      x25, x24, [sp, #0x60]
+0x100537568: ldp      x27, x26, [sp, #0x50]
+0x10053756c: ldr      x28, [sp, #0x48]
+0x100537570: ldr      d8, [sp, #0x40]
+0x100537574: add      sp, sp, #0xa0
+0x100537578: ret      
+0x10053757c: brk      #1
+0x100537580: brk      #1
+0x100537584: brk      #1
+0x100537588: brk      #1
+0x10053758c: brk      #1

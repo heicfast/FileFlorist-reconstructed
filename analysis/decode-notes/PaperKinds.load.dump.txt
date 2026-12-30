@@ -1,0 +1,652 @@
+0x100538c38: stp      x28, x27, [sp, #-0x60]!
+0x100538c3c: stp      x26, x25, [sp, #0x10]
+0x100538c40: stp      x24, x23, [sp, #0x20]
+0x100538c44: stp      x22, x21, [sp, #0x30]
+0x100538c48: stp      x20, x19, [sp, #0x40]
+0x100538c4c: stp      x29, x30, [sp, #0x50]
+0x100538c50: add      x29, sp, #0x50
+0x100538c54: sub      sp, sp, #0x80
+0x100538c58: mov      x19, x1
+0x100538c5c: mov      x20, x0
+0x100538c60: mov      x0, #0
+0x100538c64: bl       #0x1005f6458  -> _$s10Foundation3URLVMa [stub]
+0x100538c68: mov      x28, x0
+0x100538c6c: ldur     x22, [x0, #-8]
+0x100538c70: ldr      x8, [x22, #0x40]
+0x100538c74: mov      x9, x8
+0x100538c78: adrp     x16, #0x100752000
+0x100538c7c: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538c80: blr      x16
+0x100538c84: mov      x9, sp
+0x100538c88: add      x10, x8, #0xf
+0x100538c8c: and      x12, x10, #0xfffffffffffffff0
+0x100538c90: sub      x9, x9, x12
+0x100538c94: stur     x9, [x29, #-0xc0]
+0x100538c98: mov      sp, x9
+0x100538c9c: mov      x9, x8
+0x100538ca0: adrp     x16, #0x100752000
+0x100538ca4: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538ca8: blr      x16
+0x100538cac: mov      x9, sp
+0x100538cb0: sub      x9, x9, x12
+0x100538cb4: stur     x9, [x29, #-0xc8]
+0x100538cb8: mov      sp, x9
+0x100538cbc: mov      x9, x8
+0x100538cc0: adrp     x16, #0x100752000
+0x100538cc4: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538cc8: blr      x16
+0x100538ccc: mov      x9, sp
+0x100538cd0: sub      x9, x9, x12
+0x100538cd4: stur     x9, [x29, #-0xb8]
+0x100538cd8: mov      sp, x9
+0x100538cdc: mov      x9, x8
+0x100538ce0: adrp     x16, #0x100752000
+0x100538ce4: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538ce8: blr      x16
+0x100538cec: mov      x9, sp
+0x100538cf0: sub      x9, x9, x12
+0x100538cf4: stur     x9, [x29, #-0x80]
+0x100538cf8: mov      sp, x9
+0x100538cfc: mov      x9, x8
+0x100538d00: adrp     x16, #0x100752000
+0x100538d04: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538d08: blr      x16
+0x100538d0c: mov      x9, sp
+0x100538d10: sub      x21, x9, x12
+0x100538d14: mov      sp, x21
+0x100538d18: mov      x9, x8
+0x100538d1c: adrp     x16, #0x100752000
+0x100538d20: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538d24: blr      x16
+0x100538d28: mov      x9, sp
+0x100538d2c: sub      x9, x9, x12
+0x100538d30: stur     x9, [x29, #-0xa8]
+0x100538d34: mov      sp, x9
+0x100538d38: mov      x9, x8
+0x100538d3c: adrp     x16, #0x100752000
+0x100538d40: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538d44: blr      x16
+0x100538d48: mov      x9, sp
+0x100538d4c: sub      x9, x9, x12
+0x100538d50: stur     x9, [x29, #-0xa0]
+0x100538d54: mov      sp, x9
+0x100538d58: mov      x9, x8
+0x100538d5c: adrp     x16, #0x100752000
+0x100538d60: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538d64: blr      x16
+0x100538d68: mov      x9, sp
+0x100538d6c: sub      x25, x9, x12
+0x100538d70: mov      sp, x25
+0x100538d74: mov      x9, x8
+0x100538d78: adrp     x16, #0x100752000
+0x100538d7c: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538d80: blr      x16
+0x100538d84: mov      x9, sp
+0x100538d88: sub      x9, x9, x12
+0x100538d8c: stur     x9, [x29, #-0x90]
+0x100538d90: mov      sp, x9
+0x100538d94: mov      x9, x8
+0x100538d98: adrp     x16, #0x100752000
+0x100538d9c: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538da0: blr      x16
+0x100538da4: mov      x9, sp
+0x100538da8: sub      x9, x9, x12
+0x100538dac: stur     x9, [x29, #-0x98]
+0x100538db0: mov      sp, x9
+0x100538db4: mov      x9, x8
+0x100538db8: adrp     x16, #0x100752000
+0x100538dbc: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538dc0: blr      x16
+0x100538dc4: mov      x9, sp
+0x100538dc8: sub      x23, x9, x12
+0x100538dcc: mov      sp, x23
+0x100538dd0: mov      x9, x8
+0x100538dd4: adrp     x16, #0x100752000
+0x100538dd8: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x100538ddc: blr      x16
+0x100538de0: mov      x8, sp
+0x100538de4: sub      x8, x8, x12
+0x100538de8: stur     x8, [x29, #-0x88]
+0x100538dec: mov      sp, x8
+0x100538df0: adrp     x8, #0x100752000
+0x100538df4: ldr      x0, [x8, #0x1f0]  ;; [0x1007521f0] = _OBJC_CLASS_$_NSBundle
+0x100538df8: bl       #0x1005fad6c  -> _objc_opt_self [stub]
+0x100538dfc: bl       #0x1005fd1e0  -> _objc_msgSend$mainBundle
+0x100538e00: mov      x29, x29
+0x100538e04: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538e08: mov      x27, x0
+0x100538e0c: stp      x20, x19, [x29, #-0x78]
+0x100538e10: mov      x0, x20
+0x100538e14: mov      x1, x19
+0x100538e18: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x100538e1c: mov      x20, x0
+0x100538e20: mov      x0, #0x6c6d
+0x100538e24: movk     x0, #0x6f6d, lsl #16
+0x100538e28: movk     x0, #0x6564, lsl #32
+0x100538e2c: movk     x0, #0x636c, lsl #48
+0x100538e30: mov      x1, #-0x1800000000000000
+0x100538e34: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x100538e38: mov      x24, x0
+0x100538e3c: mov      x0, x27
+0x100538e40: mov      x2, x20
+0x100538e44: mov      x3, x24
+0x100538e48: bl       #0x1005fb500  -> _objc_msgSend$URLForResource:withExtension:
+0x100538e4c: mov      x29, x29
+0x100538e50: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538e54: mov      x26, x0
+0x100538e58: mov      x0, x27
+0x100538e5c: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538e60: mov      x0, x20
+0x100538e64: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538e68: mov      x0, x24
+0x100538e6c: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538e70: cbz      x26, #0x100538ef4  -> +700
+0x100538e74: mov      x8, x23
+0x100538e78: mov      x0, x26
+0x100538e7c: bl       #0x1005f641c  -> _$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ [stub]
+0x100538e80: mov      x0, x26
+0x100538e84: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538e88: ldr      x19, [x22, #0x20]
+0x100538e8c: ldur     x0, [x29, #-0x88]
+0x100538e90: mov      x1, x23
+0x100538e94: mov      x2, x28
+0x100538e98: blr      x19
+0x100538e9c: adrp     x3, #0x100756000
+0x100538ea0: ldr      x3, [x3, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100538ea4: mov      w0, #0
+0x100538ea8: mov      w1, #1
+0x100538eac: mov      w2, #1
+0x100538eb0: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x100538eb4: mov      x27, x0
+0x100538eb8: ldp      x20, x8, [x0, #0x10]
+0x100538ebc: add      x24, x20, #1
+0x100538ec0: cmp      x20, x8, lsr #1
+0x100538ec4: b.hs     #0x100539484  -> +2124
+0x100538ec8: str      x24, [x27, #0x10]
+0x100538ecc: ldrb     w8, [x22, #0x50]
+0x100538ed0: add      x9, x8, #0x20  ;; ptr -> _$sSSs7CVarArg10FoundationMc
+0x100538ed4: bic      x8, x9, x8
+0x100538ed8: add      x8, x27, x8
+0x100538edc: ldr      x9, [x22, #0x48]
+0x100538ee0: madd     x0, x9, x20, x8
+0x100538ee4: ldur     x1, [x29, #-0x88]
+0x100538ee8: mov      x2, x28
+0x100538eec: blr      x19
+0x100538ef0: b        #0x100538efc  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+708)
+0x100538ef4: adrp     x27, #0x100756000
+0x100538ef8: ldr      x27, [x27, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100538efc: mov      x23, #0x6d2e
+0x100538f00: movk     x23, #0x6d6c, lsl #16
+0x100538f04: movk     x23, #0x646f, lsl #32
+0x100538f08: movk     x23, #0x6c65, lsl #48
+0x100538f0c: mov      x24, #0x6552
+0x100538f10: movk     x24, #0x6f73, lsl #16
+0x100538f14: movk     x24, #0x7275, lsl #32
+0x100538f18: movk     x24, #0x6563, lsl #48
+0x100538f1c: adrp     x8, #0x100752000
+0x100538f20: ldr      x0, [x8, #0x218]  ;; [0x100752218] = _OBJC_CLASS_$_NSFileManager
+0x100538f24: bl       #0x1005fad6c  -> _objc_opt_self [stub]
+0x100538f28: stur     x0, [x29, #-0x88]
+0x100538f2c: bl       #0x1005fc160  -> _objc_msgSend$defaultManager
+0x100538f30: mov      x29, x29
+0x100538f34: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538f38: mov      x20, x0
+0x100538f3c: bl       #0x1005fc000  -> _objc_msgSend$currentDirectoryPath
+0x100538f40: mov      x29, x29
+0x100538f44: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538f48: mov      x26, x0
+0x100538f4c: mov      x0, x20
+0x100538f50: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538f54: mov      x0, x26
+0x100538f58: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100538f5c: stur     x0, [x29, #-0xb0]
+0x100538f60: mov      x20, x1
+0x100538f64: mov      x0, x26
+0x100538f68: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538f6c: ldur     x19, [x29, #-0x90]
+0x100538f70: mov      x8, x19
+0x100538f74: ldur     x0, [x29, #-0xb0]
+0x100538f78: mov      x1, x20
+0x100538f7c: bl       #0x1005f638c  -> _$s10Foundation3URLV15fileURLWithPathACSSh_tcfC [stub]
+0x100538f80: mov      x0, x20
+0x100538f84: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538f88: mov      x8, #-0x2000000000000000
+0x100538f8c: stp      xzr, x8, [x29, #-0x60]
+0x100538f90: sub      x20, x29, #0x60
+0x100538f94: mov      w0, #0x15
+0x100538f98: bl       #0x1005f9fb0  -> _$ss11_StringGutsV4growyySiF [stub]
+0x100538f9c: ldur     x0, [x29, #-0x58]
+0x100538fa0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538fa4: mov      x8, #0x2f73
+0x100538fa8: movk     x8, #0xea00, lsl #48
+0x100538fac: stp      x24, x8, [x29, #-0x60]  ;; smallstr "Resources/"
+0x100538fb0: ldp      x0, x1, [x29, #-0x78]
+0x100538fb4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x100538fb8: mov      x0, x23
+0x100538fbc: mov      x1, #0x63
+0x100538fc0: movk     x1, #0xe900, lsl #48
+0x100538fc4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x100538fc8: ldp      x0, x26, [x29, #-0x60]
+0x100538fcc: ldur     x8, [x29, #-0x98]
+0x100538fd0: mov      x1, x26
+0x100538fd4: mov      x20, x19
+0x100538fd8: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x100538fdc: mov      x0, x26
+0x100538fe0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538fe4: ldr      x8, [x22, #8]
+0x100538fe8: mov      x0, x19
+0x100538fec: mov      x1, x28
+0x100538ff0: stur     x8, [x29, #-0x90]
+0x100538ff4: blr      x8
+0x100538ff8: mov      x0, x27
+0x100538ffc: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x100539000: tbz      w0, #0, #0x100539444  -> +2060
+0x100539004: ldp      x23, x8, [x27, #0x10]
+0x100539008: add      x20, x23, #1
+0x10053900c: cmp      x23, x8, lsr #1
+0x100539010: b.hs     #0x100539464  -> +2092
+0x100539014: str      x20, [x27, #0x10]
+0x100539018: ldrb     w8, [x22, #0x50]
+0x10053901c: add      x9, x8, #0x20  ;; ptr -> _$sSSs7CVarArg10FoundationMc
+0x100539020: bic      x24, x9, x8
+0x100539024: add      x8, x27, x24
+0x100539028: ldr      x19, [x22, #0x48]
+0x10053902c: madd     x0, x19, x23, x8
+0x100539030: stur     x22, [x29, #-0xb0]
+0x100539034: ldr      x23, [x22, #0x20]
+0x100539038: ldur     x1, [x29, #-0x98]
+0x10053903c: mov      x2, x28
+0x100539040: blr      x23
+0x100539044: bl       #0x1005f9f5c  -> _$ss11CommandLineO9argumentsSaySSGvgZ [stub]
+0x100539048: ldr      x8, [x0, #0x10]
+0x10053904c: cbz      x8, #0x100539074  -> +1084
+0x100539050: ldp      x20, x26, [x0, #0x20]
+0x100539054: mov      x22, x28
+0x100539058: mov      x28, x0
+0x10053905c: mov      x0, x26
+0x100539060: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539064: mov      x0, x28
+0x100539068: mov      x28, x22
+0x10053906c: mov      x22, x20
+0x100539070: b        #0x10053907c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+1092)
+0x100539074: mov      x22, #0
+0x100539078: mov      x26, #-0x2000000000000000
+0x10053907c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539080: ldur     x20, [x29, #-0xa8]
+0x100539084: mov      x8, x20
+0x100539088: mov      x0, x22
+0x10053908c: mov      x1, x26
+0x100539090: bl       #0x1005f638c  -> _$s10Foundation3URLV15fileURLWithPathACSSh_tcfC [stub]
+0x100539094: mov      x0, x26
+0x100539098: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10053909c: ldur     x22, [x29, #-0xa0]
+0x1005390a0: mov      x8, x22
+0x1005390a4: bl       #0x1005f63ec  -> _$s10Foundation3URLV23resolvingSymlinksInPathACyF [stub]
+0x1005390a8: mov      x0, x20
+0x1005390ac: mov      x1, x28
+0x1005390b0: ldur     x26, [x29, #-0x90]
+0x1005390b4: blr      x26
+0x1005390b8: mov      x8, x25
+0x1005390bc: mov      x20, x22
+0x1005390c0: bl       #0x1005f63f8  -> _$s10Foundation3URLV25deletingLastPathComponentACyF [stub]
+0x1005390c4: mov      x0, x22
+0x1005390c8: mov      x22, x28
+0x1005390cc: mov      x1, x28
+0x1005390d0: blr      x26
+0x1005390d4: mov      w28, #6
+0x1005390d8: mov      x8, #-0x2000000000000000
+0x1005390dc: stp      xzr, x8, [x29, #-0x60]
+0x1005390e0: sub      x20, x29, #0x60
+0x1005390e4: mov      w0, #0x15
+0x1005390e8: bl       #0x1005f9fb0  -> _$ss11_StringGutsV4growyySiF [stub]
+0x1005390ec: ldur     x0, [x29, #-0x58]
+0x1005390f0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005390f4: mov      x8, #0x6552
+0x1005390f8: movk     x8, #0x6f73, lsl #16
+0x1005390fc: movk     x8, #0x7275, lsl #32
+0x100539100: movk     x8, #0x6563, lsl #48
+0x100539104: stur     x8, [x29, #-0x60]
+0x100539108: mov      x8, #0x2f73
+0x10053910c: movk     x8, #0xea00, lsl #48
+0x100539110: stur     x8, [x29, #-0x58]
+0x100539114: ldp      x0, x1, [x29, #-0x78]
+0x100539118: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x10053911c: mov      x0, #0x6d2e
+0x100539120: movk     x0, #0x6d6c, lsl #16
+0x100539124: movk     x0, #0x646f, lsl #32
+0x100539128: movk     x0, #0x6c65, lsl #48
+0x10053912c: mov      x1, #0x63
+0x100539130: movk     x1, #0xe900, lsl #48
+0x100539134: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x100539138: ldp      x0, x26, [x29, #-0x60]
+0x10053913c: mov      x8, x21
+0x100539140: mov      x1, x26
+0x100539144: mov      x20, x25
+0x100539148: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x10053914c: mov      x0, x26
+0x100539150: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539154: ldp      x26, x8, [x27, #0x10]
+0x100539158: add      x20, x26, #1
+0x10053915c: cmp      x26, x8, lsr #1
+0x100539160: b.hs     #0x100539200  -> +1480
+0x100539164: str      x20, [x27, #0x10]
+0x100539168: add      x8, x27, x24
+0x10053916c: madd     x0, x26, x19, x8
+0x100539170: mov      x1, x21
+0x100539174: mov      x2, x22
+0x100539178: blr      x23
+0x10053917c: ldp      x8, x0, [x29, #-0x78]
+0x100539180: stp      x8, x0, [x29, #-0x60]
+0x100539184: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100539188: sub      x20, x29, #0x60
+0x10053918c: mov      x0, #0x6d2e
+0x100539190: movk     x0, #0x6d6c, lsl #16
+0x100539194: movk     x0, #0x646f, lsl #32
+0x100539198: movk     x0, #0x6c65, lsl #48
+0x10053919c: mov      x1, #0x63
+0x1005391a0: movk     x1, #0xe900, lsl #48
+0x1005391a4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1005391a8: ldp      x0, x26, [x29, #-0x60]
+0x1005391ac: ldur     x8, [x29, #-0x80]
+0x1005391b0: mov      x1, x26
+0x1005391b4: mov      x20, x25
+0x1005391b8: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x1005391bc: mov      x0, x26
+0x1005391c0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005391c4: ldp      x26, x8, [x27, #0x10]
+0x1005391c8: add      x20, x26, #1
+0x1005391cc: cmp      x26, x8, lsr #1
+0x1005391d0: b.hs     #0x100539220  -> +1512
+0x1005391d4: str      x20, [x27, #0x10]
+0x1005391d8: add      x8, x27, x24
+0x1005391dc: madd     x0, x26, x19, x8
+0x1005391e0: ldur     x1, [x29, #-0x80]
+0x1005391e4: mov      x2, x22
+0x1005391e8: blr      x23
+0x1005391ec: mov      x20, x25
+0x1005391f0: bl       #0x1005f63e0  -> _$s10Foundation3URLV23deleteLastPathComponentyyF [stub]
+0x1005391f4: subs     x28, x28, #1
+0x1005391f8: b.ne     #0x1005390d8  -> +1184
+0x1005391fc: b        #0x100539240  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+1544)
+0x100539200: cmp      x8, #1
+0x100539204: cset     w0, hi
+0x100539208: mov      x1, x20
+0x10053920c: mov      w2, #1
+0x100539210: mov      x3, x27
+0x100539214: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x100539218: mov      x27, x0
+0x10053921c: b        #0x100539164  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+1324)
+0x100539220: cmp      x8, #1
+0x100539224: cset     w0, hi
+0x100539228: mov      x1, x20
+0x10053922c: mov      w2, #1
+0x100539230: mov      x3, x27
+0x100539234: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x100539238: mov      x27, x0
+0x10053923c: b        #0x1005391d4  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+1436)
+0x100539240: ldr      x28, [x27, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x100539244: cbz      x28, #0x1005392a8  -> +1648
+0x100539248: add      x20, x27, x24
+0x10053924c: ldur     x0, [x29, #-0x88]
+0x100539250: bl       #0x1005fc160  -> _objc_msgSend$defaultManager
+0x100539254: mov      x29, x29
+0x100539258: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x10053925c: mov      x21, x0
+0x100539260: bl       #0x1005f6434  -> _$s10Foundation3URLV4pathSSvg [stub]
+0x100539264: mov      x24, x1
+0x100539268: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x10053926c: mov      x26, x0
+0x100539270: mov      x0, x24
+0x100539274: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539278: mov      x0, x21
+0x10053927c: mov      x2, x26
+0x100539280: bl       #0x1005fc580  -> _objc_msgSend$fileExistsAtPath:
+0x100539284: mov      x24, x0
+0x100539288: mov      x0, x21
+0x10053928c: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539290: mov      x0, x26
+0x100539294: bl       #0x1005fad78  -> _objc_release [stub]
+0x100539298: tbnz     w24, #0, #0x1005392bc  -> +1668
+0x10053929c: add      x20, x20, x19
+0x1005392a0: subs     x28, x28, #1
+0x1005392a4: b.ne     #0x10053924c  -> +1556
+0x1005392a8: mov      x0, x25
+0x1005392ac: mov      x1, x22
+0x1005392b0: ldur     x8, [x29, #-0x90]
+0x1005392b4: blr      x8
+0x1005392b8: b        #0x100539340  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+1800)
+0x1005392bc: ldur     x8, [x29, #-0xb0]
+0x1005392c0: ldr      x19, [x8, #0x10]  ;; [0x100752010] = _$sSS10FoundationE9localized5table6bundle6locale7commentS2SAAE17LocalizationValueV_SSSgSo8NSBundleCSgAA6LocaleVs12StaticStringVSgtcfC
+0x1005392c4: ldur     x21, [x29, #-0xc8]
+0x1005392c8: mov      x0, x21
+0x1005392cc: mov      x1, x20
+0x1005392d0: mov      x2, x22
+0x1005392d4: blr      x19
+0x1005392d8: ldur     x28, [x29, #-0xb8]
+0x1005392dc: mov      x0, x28
+0x1005392e0: mov      x1, x21
+0x1005392e4: mov      x2, x22
+0x1005392e8: blr      x23
+0x1005392ec: mov      x0, #0
+0x1005392f0: bl       #0x10053acdc  -> type metadata accessor for __C.NLModel
+0x1005392f4: mov      x20, x0
+0x1005392f8: ldur     x21, [x29, #-0xc0]
+0x1005392fc: mov      x0, x21
+0x100539300: mov      x1, x28
+0x100539304: mov      x2, x22
+0x100539308: blr      x19
+0x10053930c: mov      x0, x21
+0x100539310: mov      x21, #0
+0x100539314: bl       #0x100537d6c  -> @nonobjc __C.NLModel.__allocating_init(contentsOf: Foundation.URL) throws -> __C.NLModel
+0x100539318: cbz      x21, #0x10053936c  -> +1844
+0x10053931c: mov      x0, x21
+0x100539320: bl       #0x1005fb048  -> _swift_errorRelease [stub]
+0x100539324: mov      x0, x28
+0x100539328: mov      x1, x22
+0x10053932c: ldur     x19, [x29, #-0x90]
+0x100539330: blr      x19
+0x100539334: mov      x0, x25
+0x100539338: mov      x1, x22
+0x10053933c: blr      x19
+0x100539340: mov      x0, x27
+0x100539344: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539348: mov      x0, #0
+0x10053934c: sub      sp, x29, #0x50
+0x100539350: ldp      x29, x30, [sp, #0x50]
+0x100539354: ldp      x20, x19, [sp, #0x40]
+0x100539358: ldp      x22, x21, [sp, #0x30]
+0x10053935c: ldp      x24, x23, [sp, #0x20]
+0x100539360: ldp      x26, x25, [sp, #0x10]
+0x100539364: ldp      x28, x27, [sp], #0x60
+0x100539368: ret      
+0x10053936c: cbz      x0, #0x100539324  -> +1772
+0x100539370: mov      x19, x0
+0x100539374: adrp     x8, #0x100773000
+0x100539378: ldr      x8, [x8, #0xe58]  ;; [0x100773e58] = one-time initialization token for loadedPaths
+0x10053937c: cmn      x8, #1
+0x100539380: b.ne     #0x1005394a4  -> +2156
+0x100539384: adrp     x21, #0x100776000
+0x100539388: add      x21, x21, #0xc8
+0x10053938c: mov      x0, x21
+0x100539390: bl       #0x1005fadb4  -> _os_unfair_lock_lock [stub]
+0x100539394: ldur     x23, [x29, #-0x70]
+0x100539398: mov      x0, x23
+0x10053939c: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1005393a0: mov      x20, x28
+0x1005393a4: bl       #0x1005f6434  -> _$s10Foundation3URLV4pathSSvg [stub]
+0x1005393a8: mov      x24, x0
+0x1005393ac: mov      x26, x1
+0x1005393b0: mov      x0, x1
+0x1005393b4: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1005393b8: ldr      x0, [x21, #8]  ;; raw 0x0 dbl=0.0
+0x1005393bc: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x1005393c0: mov      x4, x0
+0x1005393c4: ldr      x8, [x21, #8]  ;; raw 0x0 dbl=0.0
+0x1005393c8: stur     x8, [x29, #-0x60]
+0x1005393cc: sub      x20, x29, #0x60
+0x1005393d0: mov      x0, x24
+0x1005393d4: mov      x1, x26
+0x1005393d8: ldur     x2, [x29, #-0x78]
+0x1005393dc: mov      x3, x23
+0x1005393e0: bl       #0x100505390  -> generic specialization <Swift.String, Swift.String> of Swift._NativeDictionary.setValue(_: __owned B, forKey: A, isUnique: Swift.Bool) -> ()
+0x1005393e4: mov      x0, x26
+0x1005393e8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005393ec: mov      x0, x23
+0x1005393f0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005393f4: ldur     x8, [x29, #-0x60]
+0x1005393f8: str      x8, [x21, #8]
+0x1005393fc: mov      x0, x21
+0x100539400: bl       #0x1005fadc0  -> _os_unfair_lock_unlock [stub]
+0x100539404: mov      x0, x28
+0x100539408: mov      x1, x22
+0x10053940c: ldur     x20, [x29, #-0x90]
+0x100539410: blr      x20
+0x100539414: mov      x0, x25
+0x100539418: mov      x1, x22
+0x10053941c: blr      x20
+0x100539420: mov      x0, x27
+0x100539424: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100539428: mov      x0, #0
+0x10053942c: bl       #0x10053ac64  -> type metadata accessor for TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100539430: mov      w1, #0x18
+0x100539434: mov      w2, #7
+0x100539438: bl       #0x1005faeec  -> _swift_allocObject [stub]
+0x10053943c: str      x19, [x0, #0x10]
+0x100539440: b        #0x10053934c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+1812)
+0x100539444: ldr      x8, [x27, #0x10]  ;; [0x100756010] = _$sSJ11isLowercaseSbvg
+0x100539448: add      x1, x8, #1
+0x10053944c: mov      w0, #0
+0x100539450: mov      w2, #1
+0x100539454: mov      x3, x27
+0x100539458: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x10053945c: mov      x27, x0
+0x100539460: b        #0x100539004  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+972)
+0x100539464: cmp      x8, #1
+0x100539468: cset     w0, hi
+0x10053946c: mov      x1, x20
+0x100539470: mov      w2, #1
+0x100539474: mov      x3, x27
+0x100539478: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x10053947c: mov      x27, x0
+0x100539480: b        #0x100539014  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+988)
+0x100539484: cmp      x8, #1
+0x100539488: cset     w0, hi
+0x10053948c: mov      x1, x24
+0x100539490: mov      w2, #1
+0x100539494: mov      x3, x27
+0x100539498: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x10053949c: mov      x27, x0
+0x1005394a0: b        #0x100538ec8  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+656)
+0x1005394a4: adrp     x0, #0x100773000
+0x1005394a8: add      x0, x0, #0xe58
+0x1005394ac: adrp     x1, #0x100537000
+0x1005394b0: add      x1, x1, #0xe88
+0x1005394b4: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x1005394b8: b        #0x100539384  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+1868)
+### whereLoaded
+0x100538ea4: mov      w0, #0
+0x100538ea8: mov      w1, #1
+0x100538eac: mov      w2, #1
+0x100538eb0: bl       #0x10036c514  -> generic specialization <Foundation.URL> of Swift._ArrayBuffer._consumeAndCreateNew(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> Swift._ArrayBuffer<A>
+0x100538eb4: mov      x27, x0
+0x100538eb8: ldp      x20, x8, [x0, #0x10]
+0x100538ebc: add      x24, x20, #1
+0x100538ec0: cmp      x20, x8, lsr #1
+0x100538ec4: b.hs     #0x100539484  -> +1504
+0x100538ec8: str      x24, [x27, #0x10]
+0x100538ecc: ldrb     w8, [x22, #0x50]
+0x100538ed0: add      x9, x8, #0x20
+0x100538ed4: bic      x8, x9, x8
+0x100538ed8: add      x8, x27, x8
+0x100538edc: ldr      x9, [x22, #0x48]
+0x100538ee0: madd     x0, x9, x20, x8
+0x100538ee4: ldur     x1, [x29, #-0x88]
+0x100538ee8: mov      x2, x28
+0x100538eec: blr      x19
+0x100538ef0: b        #0x100538efc  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.(load in _CBAE27A59F36202E47411A75EEC2ECDF)(Swift.String) -> TidyCore.PaperKinds.(Held in _CBAE27A59F36202E47411A75EEC2E (+708)
+0x100538ef4: adrp     x27, #0x100756000
+0x100538ef8: ldr      x27, [x27, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x100538efc: mov      x23, #0x6d2e
+0x100538f00: movk     x23, #0x6d6c, lsl #16
+0x100538f04: movk     x23, #0x646f, lsl #32
+0x100538f08: movk     x23, #0x6c65, lsl #48
+0x100538f0c: mov      x24, #0x6552
+0x100538f10: movk     x24, #0x6f73, lsl #16
+0x100538f14: movk     x24, #0x7275, lsl #32
+0x100538f18: movk     x24, #0x6563, lsl #48
+0x100538f1c: adrp     x8, #0x100752000
+0x100538f20: ldr      x0, [x8, #0x218]  ;; [0x100752218] = _OBJC_CLASS_$_NSFileManager
+0x100538f24: bl       #0x1005fad6c  -> _objc_opt_self [stub]
+0x100538f28: stur     x0, [x29, #-0x88]
+0x100538f2c: bl       #0x1005fc160  -> _objc_msgSend$defaultManager
+0x100538f30: mov      x29, x29
+0x100538f34: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538f38: mov      x20, x0
+0x100538f3c: bl       #0x1005fc000  -> _objc_msgSend$currentDirectoryPath
+0x100538f40: mov      x29, x29
+0x100538f44: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x100538f48: mov      x26, x0
+0x100538f4c: mov      x0, x20
+0x100538f50: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538f54: mov      x0, x26
+0x100538f58: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x100538f5c: stur     x0, [x29, #-0xb0]
+0x100538f60: mov      x20, x1
+0x100538f64: mov      x0, x26
+0x100538f68: bl       #0x1005fad78  -> _objc_release [stub]
+0x100538f6c: ldur     x19, [x29, #-0x90]
+0x100538f70: mov      x8, x19
+0x100538f74: ldur     x0, [x29, #-0xb0]
+0x100538f78: mov      x1, x20
+0x100538f7c: bl       #0x1005f638c  -> _$s10Foundation3URLV15fileURLWithPathACSSh_tcfC [stub]
+0x100538f80: mov      x0, x20
+0x100538f84: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538f88: mov      x8, #-0x2000000000000000
+0x100538f8c: stp      xzr, x8, [x29, #-0x60]
+0x100538f90: sub      x20, x29, #0x60
+0x100538f94: mov      w0, #0x15
+0x100538f98: bl       #0x1005f9fb0  -> _$ss11_StringGutsV4growyySiF [stub]
+0x100538f9c: ldur     x0, [x29, #-0x58]
+0x100538fa0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538fa4: mov      x8, #0x2f73
+0x100538fa8: movk     x8, #0xea00, lsl #48
+0x100538fac: stp      x24, x8, [x29, #-0x60]  ;; smallstr "Resources/"
+0x100538fb0: ldp      x0, x1, [x29, #-0x78]
+0x100538fb4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x100538fb8: mov      x0, x23
+0x100538fbc: mov      x1, #0x63
+0x100538fc0: movk     x1, #0xe900, lsl #48
+0x100538fc4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x100538fc8: ldp      x0, x26, [x29, #-0x60]
+0x100538fcc: ldur     x8, [x29, #-0x98]
+0x100538fd0: mov      x1, x26
+0x100538fd4: mov      x20, x19
+0x100538fd8: bl       #0x1005f63c8  -> _$s10Foundation3URLV22appendingPathComponentyACSSF [stub]
+0x100538fdc: mov      x0, x26
+0x100538fe0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100538fe4: ldr      x8, [x22, #8]
+0x100538fe8: mov      x0, x19
+0x100538fec: mov      x1, x28
+0x100538ff0: stur     x8, [x29, #-0x90]
+0x100538ff4: blr      x8
+0x100538ff8: mov      x0, x27
+0x100538ffc: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x100539000: tbz      w0, #0, #0x100539444  -> +1440
+0x100539004: ldp      x23, x8, [x27, #0x10]
+0x100539008: add      x20, x23, #1
+0x10053900c: cmp      x23, x8, lsr #1
+0x100539010: b.hs     #0x100539464  -> +1472
+0x100539014: str      x20, [x27, #0x10]
+0x100539018: ldrb     w8, [x22, #0x50]
+0x10053901c: add      x9, x8, #0x20  ;; ptr -> _$sSSs7CVarArg10FoundationMc
+0x100539020: bic      x24, x9, x8
+0x100539024: add      x8, x27, x24
+0x100539028: ldr      x19, [x22, #0x48]
+0x10053902c: madd     x0, x19, x23, x8
+0x100539030: stur     x22, [x29, #-0xb0]
+0x100539034: ldr      x23, [x22, #0x20]
+0x100539038: ldur     x1, [x29, #-0x98]
+0x10053903c: mov      x2, x28
+0x100539040: blr      x23
+0x100539044: bl       #0x1005f9f5c  -> _$ss11CommandLineO9argumentsSaySSGvgZ [stub]
+0x100539048: ldr      x8, [x0, #0x10]

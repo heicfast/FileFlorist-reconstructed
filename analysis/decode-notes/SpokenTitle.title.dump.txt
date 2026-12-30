@@ -1,0 +1,251 @@
+0x10059f434: sub      sp, sp, #0xb0
+0x10059f438: stp      x28, x27, [sp, #0x50]
+0x10059f43c: stp      x26, x25, [sp, #0x60]
+0x10059f440: stp      x24, x23, [sp, #0x70]
+0x10059f444: stp      x22, x21, [sp, #0x80]
+0x10059f448: stp      x20, x19, [sp, #0x90]
+0x10059f44c: stp      x29, x30, [sp, #0xa0]
+0x10059f450: add      x29, sp, #0xa0
+0x10059f454: mov      x19, x1
+0x10059f458: mov      x20, x0
+0x10059f45c: adrp     x8, #0x100752000
+0x10059f460: ldr      x8, [x8, #0x358]  ;; [0x100752358] = ___stack_chk_guard
+0x10059f464: ldr      x8, [x8]  ;; [0x100752000] = _$sSS10FoundationE8EncodingV9isoLatin1ACvgZ
+0x10059f468: str      x8, [sp, #0x48]
+0x10059f46c: mov      x0, x1
+0x10059f470: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x10059f474: mov      w0, #0x2bc
+0x10059f478: mov      x1, x20
+0x10059f47c: mov      x2, x19
+0x10059f480: bl       #0x100373028  -> function signature specialization <Arg[1] = Owned To Guaranteed> of generic specialization <Swift.String> of (extension in Swift):Swift.Collection.prefix(Swift.Int) -> A.SubSequence
+0x10059f484: mov      x20, x0
+0x10059f488: mov      x21, x1
+0x10059f48c: mov      x22, x2
+0x10059f490: mov      x23, x3
+0x10059f494: mov      x0, x19
+0x10059f498: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f49c: mov      x0, x20
+0x10059f4a0: mov      x1, x21
+0x10059f4a4: mov      x2, x22
+0x10059f4a8: mov      x3, x23
+0x10059f4ac: bl       #0x1005f9554  -> _$sSS14_fromSubstringySSSshFZ [stub]
+0x10059f4b0: mov      x22, x0
+0x10059f4b4: mov      x19, x1
+0x10059f4b8: mov      x0, x23
+0x10059f4bc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f4c0: mov      x20, #0
+0x10059f4c4: adrp     x23, #0x100747000
+0x10059f4c8: add      x23, x23, #0x5d8  ;; ptr -> _$ss20__StaticArrayStorageCN
+0x10059f4cc: adrp     x26, #0x100752000
+0x10059f4d0: b        #0x10059f514  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.title(in: Swift.String) -> Swift.String? (+224)
+0x10059f4d4: mov      x21, x0
+0x10059f4d8: bl       #0x1005fad84  -> _objc_retain [stub]
+0x10059f4dc: mov      x24, x0
+0x10059f4e0: mov      x0, x21
+0x10059f4e4: bl       #0x1005f6260  -> _$s10Foundation22_convertNSErrorToErrorys0E0_pSo0C0CSgF [stub]
+0x10059f4e8: mov      x25, x0
+0x10059f4ec: mov      x0, x24
+0x10059f4f0: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f4f4: mov      x21, x25
+0x10059f4f8: bl       #0x1005fb384  -> _swift_willThrow [stub]
+0x10059f4fc: mov      x0, x25
+0x10059f500: bl       #0x1005fb048  -> _swift_errorRelease [stub]
+0x10059f504: str      xzr, [sp]
+0x10059f508: add      x20, x20, #1
+0x10059f50c: cmp      x20, #4
+0x10059f510: b.eq     #0x10059f800  -> +972
+0x10059f514: add      x8, x23, x20, lsl #4
+0x10059f518: ldp      x24, x21, [x8, #0x20]
+0x10059f51c: ldr      x0, [x26, #0x288]  ;; [0x100752288] = _OBJC_CLASS_$_NSRegularExpression
+0x10059f520: bl       #0x1005fad48  -> _objc_allocWithZone [stub]
+0x10059f524: mov      x25, x0
+0x10059f528: mov      x0, x24
+0x10059f52c: mov      x1, x21
+0x10059f530: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x10059f534: mov      x24, x0
+0x10059f538: str      xzr, [sp, #0x28]
+0x10059f53c: add      x4, sp, #0x28
+0x10059f540: mov      x0, x25
+0x10059f544: mov      x2, x24
+0x10059f548: mov      w3, #1
+0x10059f54c: bl       #0x1005fcce0  -> _objc_msgSend$initWithPattern:options:error:
+0x10059f550: mov      x27, x0
+0x10059f554: mov      x0, x24
+0x10059f558: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f55c: ldr      x0, [sp, #0x28]
+0x10059f560: cbz      x27, #0x10059f4d4  -> +160
+0x10059f564: bl       #0x1005fad84  -> _objc_retain [stub]
+0x10059f568: mov      x0, x22
+0x10059f56c: mov      x1, x19
+0x10059f570: bl       #0x1005f947c  -> _$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF [stub]
+0x10059f574: mov      x24, x0
+0x10059f578: mov      w8, #0xf
+0x10059f57c: stp      x19, x8, [sp, #0x30]
+0x10059f580: str      x22, [sp, #0x28]
+0x10059f584: mov      x0, x19
+0x10059f588: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x10059f58c: adrp     x21, #0x100770000
+0x10059f590: add      x21, x21, #8
+0x10059f594: mov      x0, x21
+0x10059f598: adrp     x26, #0x100619000
+0x10059f59c: add      x26, x26, #0xba0
+0x10059f5a0: mov      x1, x26
+0x10059f5a4: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+0x10059f5a8: mov      x25, x0
+0x10059f5ac: adrp     x0, #0x100770000
+0x10059f5b0: add      x0, x0, #0x10
+0x10059f5b4: mov      x1, x21
+0x10059f5b8: mov      x2, x26
+0x10059f5bc: adrp     x3, #0x100756000
+0x10059f5c0: ldr      x3, [x3, #0x608]  ;; [0x100756608] = _$ss16PartialRangeFromVyxGSXsMc
+0x10059f5c4: bl       #0x10059f830  -> merged lazy protocol witness table accessor for type Swift.PartialRangeFrom<Swift.String.Index> and conformance Swift.PartialRangeFrom<A> : Swift.RangeExpression in Swift
+0x10059f5c8: mov      x26, x0
+0x10059f5cc: bl       #0x10036039c  -> lazy protocol witness table accessor for type Swift.String and conformance Swift.String : Swift.StringProtocol in Swift
+0x10059f5d0: mov      x5, x0
+0x10059f5d4: add      x0, sp, #0x38
+0x10059f5d8: add      x1, sp, #0x28
+0x10059f5dc: mov      x2, x25
+0x10059f5e0: adrp     x3, #0x100756000
+0x10059f5e4: ldr      x3, [x3, #0x1e0]  ;; [0x1007561e0] = _$sSSN
+0x10059f5e8: mov      x4, x26
+0x10059f5ec: bl       #0x1005f9d7c  -> _$sSo8_NSRangeV10FoundationE_2inABx_q_tcSXRzSyR_SS5IndexV5BoundRtzr0_lufC [stub]
+0x10059f5f0: mov      x4, x0
+0x10059f5f4: str      x27, [sp, #0x10]
+0x10059f5f8: mov      x0, x27
+0x10059f5fc: mov      x2, x24
+0x10059f600: mov      x3, #0
+0x10059f604: mov      x5, x1
+0x10059f608: bl       #0x1005fd2a0  -> _objc_msgSend$matchesInString:options:range:
+0x10059f60c: mov      x29, x29
+0x10059f610: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x10059f614: mov      x25, x0
+0x10059f618: mov      x0, x24
+0x10059f61c: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f620: mov      x0, #0
+0x10059f624: bl       #0x100497ecc  -> type metadata accessor for __C.NSTextCheckingResult
+0x10059f628: mov      x1, x0
+0x10059f62c: mov      x0, x25
+0x10059f630: bl       #0x1005f9788  -> _$sSa10FoundationE36_unconditionallyBridgeFromObjectiveCySayxGSo7NSArrayCSgFZ [stub]
+0x10059f634: mov      x27, x0
+0x10059f638: mov      x0, x25
+0x10059f63c: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f640: lsr      x8, x27, #0x3e
+0x10059f644: cbnz     x8, #0x10059f778  -> +836
+0x10059f648: and      x8, x27, #0xffffffffffffff8
+0x10059f64c: ldr      x28, [x8, #0x10]  ;; [0x100752010] = _$sSS10FoundationE9localized5table6bundle6locale7commentS2SAAE17LocalizationValueV_SSSgSo8NSBundleCSgAA6LocaleVs12StaticStringVSgtcfC
+0x10059f650: cbz      x28, #0x10059f790  -> +860
+0x10059f654: str      x20, [sp, #8]
+0x10059f658: and      x21, x27, #0xc000000000000001
+0x10059f65c: and      x8, x27, #0xffffffffffffff8
+0x10059f660: stp      x8, x27, [sp, #0x18]
+0x10059f664: mov      w23, #4
+0x10059f668: b        #0x10059f680  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.title(in: Swift.String) -> Swift.String? (+588)
+0x10059f66c: mov      x0, x24
+0x10059f670: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f674: add      x23, x23, #1  ;; "laude"
+0x10059f678: cmp      x20, x28
+0x10059f67c: b.eq     #0x10059f754  -> +800
+0x10059f680: sub      x25, x23, #4
+0x10059f684: cbz      x21, #0x10059f698  -> +612
+0x10059f688: mov      x0, x25
+0x10059f68c: mov      x1, x27
+0x10059f690: bl       #0x1005f9fd4  -> _$ss12_ArrayBufferV19_getElementSlowPathyyXlSiFyXl_Ts5 [stub]
+0x10059f694: b        #0x10059f6b0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.title(in: Swift.String) -> Swift.String? (+636)
+0x10059f698: ldr      x8, [sp, #0x18]
+0x10059f69c: ldr      x8, [x8, #0x10]  ;; [0x100752010] = _$sSS10FoundationE9localized5table6bundle6locale7commentS2SAAE17LocalizationValueV_SSSgSo8NSBundleCSgAA6LocaleVs12StaticStringVSgtcfC
+0x10059f6a0: cmp      x25, x8
+0x10059f6a4: b.hs     #0x10059f818  -> +996
+0x10059f6a8: ldr      x0, [x27, x23, lsl #3]
+0x10059f6ac: bl       #0x1005fad84  -> _objc_retain [stub]
+0x10059f6b0: mov      x24, x0
+0x10059f6b4: adds     x20, x25, #1
+0x10059f6b8: b.vs     #0x10059f814
+0x10059f6bc: mov      x0, x24
+0x10059f6c0: mov      w2, #1
+0x10059f6c4: bl       #0x1005fd880  -> _objc_msgSend$rangeAtIndex:
+0x10059f6c8: mov      x2, x22
+0x10059f6cc: mov      x3, x19
+0x10059f6d0: bl       #0x1005f99c8  -> _$sSn10FoundationSS5IndexVRszrlE_2inSnyACGSgSo8_NSRangeV_SShtcfC [stub]
+0x10059f6d4: and      w8, w2, #0xff
+0x10059f6d8: cmp      w8, #1
+0x10059f6dc: b.eq     #0x10059f66c  -> +568
+0x10059f6e0: mov      x2, x22
+0x10059f6e4: mov      x3, x19
+0x10059f6e8: bl       #0x1005f9710  -> _$sSSySsSnySS5IndexVGcig [stub]
+0x10059f6ec: mov      x25, x3
+0x10059f6f0: bl       #0x1005f9554  -> _$sSS14_fromSubstringySSSshFZ [stub]
+0x10059f6f4: mov      x26, x0
+0x10059f6f8: mov      x27, x28
+0x10059f6fc: mov      x28, x21
+0x10059f700: mov      x21, x19
+0x10059f704: mov      x19, x22
+0x10059f708: mov      x22, x1
+0x10059f70c: mov      x0, x25
+0x10059f710: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f714: mov      x0, x26
+0x10059f718: mov      x1, x22
+0x10059f71c: bl       #0x10059eeac  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.cleaned(Swift.String) -> Swift.String?
+0x10059f720: mov      x25, x0
+0x10059f724: mov      x26, x1
+0x10059f728: mov      x0, x22
+0x10059f72c: mov      x22, x19
+0x10059f730: mov      x19, x21
+0x10059f734: mov      x21, x28
+0x10059f738: mov      x28, x27
+0x10059f73c: ldr      x27, [sp, #0x20]
+0x10059f740: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f744: mov      x0, x24
+0x10059f748: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f74c: cbz      x26, #0x10059f674  -> +576
+0x10059f750: b        #0x10059f7a8  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.title(in: Swift.String) -> Swift.String? (+884)
+0x10059f754: mov      x0, x27
+0x10059f758: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f75c: ldr      x0, [sp, #0x10]
+0x10059f760: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f764: ldr      x20, [sp, #8]
+0x10059f768: adrp     x23, #0x100747000
+0x10059f76c: add      x23, x23, #0x5d8  ;; ptr -> _$ss20__StaticArrayStorageCN
+0x10059f770: adrp     x26, #0x100752000
+0x10059f774: b        #0x10059f508  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.title(in: Swift.String) -> Swift.String? (+212)
+0x10059f778: and      x8, x27, #0xffffffffffffff8
+0x10059f77c: cmn      x27, #1
+0x10059f780: csel     x0, x8, x27, gt
+0x10059f784: bl       #0x1005fa0c4  -> _$ss18_CocoaArrayWrapperV8endIndexSivg [stub]
+0x10059f788: mov      x28, x0
+0x10059f78c: cbnz     x28, #0x10059f654  -> +544
+0x10059f790: mov      x0, x27
+0x10059f794: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f798: ldr      x0, [sp, #0x10]
+0x10059f79c: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f7a0: adrp     x26, #0x100752000
+0x10059f7a4: b        #0x10059f508  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.title(in: Swift.String) -> Swift.String? (+212)
+0x10059f7a8: mov      x0, x27
+0x10059f7ac: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f7b0: mov      x0, x19
+0x10059f7b4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f7b8: ldr      x0, [sp, #0x10]
+0x10059f7bc: bl       #0x1005fad78  -> _objc_release [stub]
+0x10059f7c0: ldr      x8, [sp, #0x48]
+0x10059f7c4: adrp     x9, #0x100752000
+0x10059f7c8: ldr      x9, [x9, #0x358]  ;; [0x100752358] = ___stack_chk_guard
+0x10059f7cc: ldr      x9, [x9]  ;; [0x100752000] = _$sSS10FoundationE8EncodingV9isoLatin1ACvgZ
+0x10059f7d0: cmp      x9, x8
+0x10059f7d4: b.ne     #0x10059f81c  -> +1000
+0x10059f7d8: mov      x0, x25
+0x10059f7dc: mov      x1, x26
+0x10059f7e0: ldp      x29, x30, [sp, #0xa0]
+0x10059f7e4: ldp      x20, x19, [sp, #0x90]
+0x10059f7e8: ldp      x22, x21, [sp, #0x80]
+0x10059f7ec: ldp      x24, x23, [sp, #0x70]
+0x10059f7f0: ldp      x26, x25, [sp, #0x60]
+0x10059f7f4: ldp      x28, x27, [sp, #0x50]
+0x10059f7f8: add      sp, sp, #0xb0
+0x10059f7fc: ret      
+0x10059f800: mov      x0, x19
+0x10059f804: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x10059f808: mov      x25, #0
+0x10059f80c: mov      x26, #0
+0x10059f810: b        #0x10059f7c0  -> function signature specialization <Arg[1] = Dead> of static TidyCore.SpokenTitle.title(in: Swift.String) -> Swift.String? (+908)
+0x10059f814: brk      #1
+0x10059f818: brk      #1
+0x10059f81c: bl       #0x1005fab50  -> ___stack_chk_fail [stub]

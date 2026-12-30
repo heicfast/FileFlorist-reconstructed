@@ -1,0 +1,269 @@
+### whereLoaded 0x100537ea4
+0x100537ea4: sub      sp, sp, #0x50
+0x100537ea8: stp      x22, x21, [sp, #0x20]
+0x100537eac: stp      x20, x19, [sp, #0x30]
+0x100537eb0: stp      x29, x30, [sp, #0x40]
+0x100537eb4: add      x29, sp, #0x40
+0x100537eb8: adrp     x8, #0x100773000
+0x100537ebc: ldr      x8, [x8, #0xe40]  ;; [0x100773e40] = one-time initialization token for (held in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100537ec0: cmn      x8, #1
+0x100537ec4: b.ne     #0x100537fec  -> +328
+0x100537ec8: adrp     x8, #0x100773000
+0x100537ecc: ldr      x8, [x8, #0xe48]  ;; [0x100773e48] = one-time initialization token for (wordReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100537ed0: cmn      x8, #1
+0x100537ed4: b.ne     #0x100538004  -> +352
+0x100537ed8: adrp     x8, #0x100773000
+0x100537edc: ldr      x8, [x8, #0xe50]  ;; [0x100773e50] = one-time initialization token for (worldReader in _CBAE27A59F36202E47411A75EEC2ECDF)
+0x100537ee0: cmn      x8, #1
+0x100537ee4: b.ne     #0x10053801c  -> +376
+0x100537ee8: adrp     x8, #0x100773000
+0x100537eec: ldr      x8, [x8, #0xe58]  ;; [0x100773e58] = one-time initialization token for loadedPaths
+0x100537ef0: cmn      x8, #1
+0x100537ef4: b.ne     #0x100538034  -> +400
+0x100537ef8: adrp     x19, #0x100776000
+0x100537efc: add      x19, x19, #0xc8
+0x100537f00: mov      x0, x19
+0x100537f04: bl       #0x1005fadb4  -> _os_unfair_lock_lock [stub]
+0x100537f08: ldr      x0, [x19, #8]  ;; raw 0x0 dbl=0.0
+0x100537f0c: mov      x21, #0
+0x100537f10: bl       #0x100537590  -> function signature specialization <Arg[0] = [Closure Propagated : closure #1 ((key: Swift.String, value: Swift.String)) -> Swift.String in closure #1 (sending inout Swift.Dictionary<Swift.String, Swif
+0x100537f14: mov      x19, x0
+0x100537f18: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x100537f1c: bl       #0x1005fb1c8  -> _swift_isUniquelyReferenced_nonNull_native [stub]
+0x100537f20: mov      x22, x19
+0x100537f24: tbnz     w0, #0, #0x100537f34  -> +144
+0x100537f28: mov      x0, x19
+0x100537f2c: bl       #0x10039de98  -> generic specialization <Swift.String> of Swift._ContiguousArrayBuffer._consumeAndCreateNew() -> Swift._ContiguousArrayBuffer<A>
+0x100537f30: mov      x22, x0
+0x100537f34: ldr      x8, [x22, #0x10]
+0x100537f38: add      x9, x22, #0x20
+0x100537f3c: stp      x9, x8, [sp, #8]
+0x100537f40: adrp     x0, #0x100593000
+0x100537f44: add      x0, x0, #0x274
+0x100537f48: add      x20, sp, #8
+0x100537f4c: mov      x1, #0
+0x100537f50: bl       #0x10038e230  -> generic specialization <Swift.String> of Swift.UnsafeMutableBufferPointer._stableSortImpl(by: (A, A) throws -> Swift.Bool) throws -> ()
+0x100537f54: mov      x0, x19
+0x100537f58: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x100537f5c: str      x22, [sp, #8]
+0x100537f60: adrp     x19, #0x10076f000
+0x100537f64: add      x19, x19, #0x5e0
+0x100537f68: adrp     x20, #0x100618000
+0x100537f6c: add      x20, x20, #0x610
+0x100537f70: mov      x0, x19
+0x100537f74: mov      x1, x20
+0x100537f78: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+0x100537f7c: mov      x21, x0
+0x100537f80: adrp     x0, #0x100775000
+0x100537f84: add      x0, x0, #0x540
+0x100537f88: adrp     x3, #0x100756000
+0x100537f8c: ldr      x3, [x3, #0x2b8]  ;; [0x1007562b8] = _$sSayxGSKsMc
+0x100537f90: mov      x1, x19
+0x100537f94: mov      x2, x20
+0x100537f98: bl       #0x10053ac98  -> merged lazy protocol witness table accessor for type [Swift.String] and conformance [A] : Swift.BidirectionalCollection in Swift
+0x100537f9c: mov      x3, x0
+0x100537fa0: add      x20, sp, #8
+0x100537fa4: mov      w0, #0xa
+0x100537fa8: mov      x1, #-0x1f00000000000000
+0x100537fac: mov      x2, x21
+0x100537fb0: bl       #0x1005f9398  -> _$sSKsSS7ElementRtzrlE6joined9separatorS2S_tF [stub]
+0x100537fb4: mov      x19, x0
+0x100537fb8: mov      x20, x1
+0x100537fbc: mov      x0, x22
+0x100537fc0: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x100537fc4: adrp     x0, #0x100776000
+0x100537fc8: add      x0, x0, #0xc8
+0x100537fcc: bl       #0x1005fadc0  -> _os_unfair_lock_unlock [stub]
+0x100537fd0: mov      x0, x19
+0x100537fd4: mov      x1, x20
+0x100537fd8: ldp      x29, x30, [sp, #0x40]
+0x100537fdc: ldp      x20, x19, [sp, #0x30]
+0x100537fe0: ldp      x22, x21, [sp, #0x20]
+0x100537fe4: add      sp, sp, #0x50
+0x100537fe8: ret      
+0x100537fec: adrp     x0, #0x100773000
+0x100537ff0: add      x0, x0, #0xe40
+0x100537ff4: adrp     x1, #0x100538000
+0x100537ff8: add      x1, x1, #0x4c
+0x100537ffc: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x100538000: b        #0x100537ec8  -> static TidyCore.PaperKinds.whereLoaded.getter : Swift.String (+36)
+0x100538004: adrp     x0, #0x100773000
+0x100538008: add      x0, x0, #0xe48
+0x10053800c: adrp     x1, #0x100538000
+0x100538010: add      x1, x1, #0x80
+0x100538014: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x100538018: b        #0x100537ed8  -> static TidyCore.PaperKinds.whereLoaded.getter : Swift.String (+52)
+0x10053801c: adrp     x0, #0x100773000
+0x100538020: add      x0, x0, #0xe50
+0x100538024: adrp     x1, #0x100538000
+0x100538028: add      x1, x1, #0xb4
+0x10053802c: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x100538030: b        #0x100537ee8  -> static TidyCore.PaperKinds.whereLoaded.getter : Swift.String (+68)
+0x100538034: adrp     x0, #0x100773000
+0x100538038: add      x0, x0, #0xe58
+0x10053803c: adrp     x1, #0x100537000
+0x100538040: add      x1, x1, #0xe88
+0x100538044: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x100538048: b        #0x100537ef8  -> static TidyCore.PaperKinds.whereLoaded.getter : Swift.String (+84)
+### closure 0x100537590
+0x100537590: sub      sp, sp, #0xb0
+0x100537594: str      x28, [sp, #0x50]
+0x100537598: stp      x27, x26, [sp, #0x60]
+0x10053759c: stp      x25, x24, [sp, #0x70]
+0x1005375a0: stp      x23, x22, [sp, #0x80]
+0x1005375a4: stp      x20, x19, [sp, #0x90]
+0x1005375a8: stp      x29, x30, [sp, #0xa0]
+0x1005375ac: add      x29, sp, #0xa0
+0x1005375b0: mov      x27, x0
+0x1005375b4: ldr      x24, [x0, #0x10]
+0x1005375b8: adrp     x0, #0x100756000
+0x1005375bc: ldr      x0, [x0, #0xa28]  ;; [0x100756a28] = __swiftEmptyArrayStorage
+0x1005375c0: cbz      x24, #0x1005377e0  -> +592
+0x1005375c4: str      x21, [sp, #8]
+0x1005375c8: stur     x0, [x29, #-0x48]
+0x1005375cc: sub      x20, x29, #0x48
+0x1005375d0: mov      w0, #0
+0x1005375d4: mov      x1, x24
+0x1005375d8: mov      w2, #0
+0x1005375dc: bl       #0x100501108  -> generic specialization <Swift.String> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x1005375e0: ldur     x8, [x29, #-0x48]
+0x1005375e4: str      x8, [sp, #0x38]
+0x1005375e8: add      x28, x27, #0x40
+0x1005375ec: ldrb     w8, [x27, #0x20]
+0x1005375f0: mov      x9, #-1
+0x1005375f4: lsl      x8, x9, x8
+0x1005375f8: mvn      x1, x8
+0x1005375fc: mov      x0, x28
+0x100537600: bl       #0x1005f9f08  -> _$ss10_HashTableV11startBucketAB0D0Vvg [stub]
+0x100537604: mov      x25, x0
+0x100537608: mov      x9, #0
+0x10053760c: add      x8, x27, #0x48
+0x100537610: stp      x8, x24, [sp, #0x10]
+0x100537614: str      x28, [sp, #0x20]
+0x100537618: b        #0x100537640  -> function signature specialization <Arg[0] = [Closure Propagated : closure #1 ((key: Swift.String, value: Swift.String)) -> Swift.String in closure #1 (sending inout Swift.Dictionary<Swift.String, Swif (+176)
+0x10053761c: rbit     x8, x8
+0x100537620: clz      x8, x8
+0x100537624: and      x9, x25, #0x7fffffffffffffc0
+0x100537628: orr      x25, x8, x9
+0x10053762c: ldr      x24, [sp, #0x18]
+0x100537630: ldr      x9, [sp, #0x28]
+0x100537634: add      x9, x9, #1
+0x100537638: cmp      x9, x24
+0x10053763c: b.eq     #0x1005377d8  -> +584
+0x100537640: ldrb     w8, [x27, #0x20]
+0x100537644: lsr      x8, x25, x8
+0x100537648: cbnz     x8, #0x100537800  -> +624
+0x10053764c: lsr      x26, x25, #6
+0x100537650: ldr      x8, [x28, x26, lsl #3]
+0x100537654: mov      w10, #1
+0x100537658: lsl      x23, x10, x25
+0x10053765c: tst      x8, x23
+0x100537660: b.eq     #0x100537804  -> +628
+0x100537664: ldr      w8, [x27, #0x24]
+0x100537668: stp      x9, x8, [sp, #0x28]
+0x10053766c: lsl      x8, x25, #4
+0x100537670: ldp      x9, x10, [x27, #0x30]
+0x100537674: add      x9, x9, x8
+0x100537678: mov      x24, x27
+0x10053767c: ldp      x11, x27, [x9]
+0x100537680: add      x8, x10, x8
+0x100537684: ldp      x28, x22, [x8]
+0x100537688: stp      x11, x27, [sp, #0x40]
+0x10053768c: mov      x0, x27
+0x100537690: mov      w1, #2
+0x100537694: bl       #0x1005faf94  -> _swift_bridgeObjectRetain_n [stub]
+0x100537698: mov      x0, x22
+0x10053769c: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1005376a0: add      x20, sp, #0x40
+0x1005376a4: mov      w0, #0x203a
+0x1005376a8: mov      x1, #-0x1e00000000000000
+0x1005376ac: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1005376b0: add      x20, sp, #0x40
+0x1005376b4: mov      x0, x28
+0x1005376b8: mov      x1, x22
+0x1005376bc: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1005376c0: mov      x0, x22
+0x1005376c4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005376c8: mov      x0, x27
+0x1005376cc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005376d0: ldp      x22, x28, [sp, #0x40]
+0x1005376d4: ldr      x9, [sp, #0x38]
+0x1005376d8: stur     x9, [x29, #-0x48]
+0x1005376dc: ldp      x19, x8, [x9, #0x10]
+0x1005376e0: add      x27, x19, #1
+0x1005376e4: cmp      x19, x8, lsr #1
+0x1005376e8: b.hs     #0x1005377b8  -> +552
+0x1005376ec: str      x27, [x9, #0x10]
+0x1005376f0: add      x8, x9, x19, lsl #4
+0x1005376f4: stp      x22, x28, [x8, #0x20]
+0x1005376f8: ldrb     w8, [x24, #0x20]
+0x1005376fc: mov      w10, #1
+0x100537700: lsl      x20, x10, x8
+0x100537704: cmp      x25, x20
+0x100537708: b.hs     #0x100537808  -> +632
+0x10053770c: ldr      x28, [sp, #0x20]
+0x100537710: ldr      x8, [x28, x26, lsl #3]
+0x100537714: tst      x8, x23
+0x100537718: b.eq     #0x10053780c  -> +636
+0x10053771c: mov      x27, x24
+0x100537720: str      x9, [sp, #0x38]
+0x100537724: ldr      w9, [x24, #0x24]
+0x100537728: ldr      x1, [sp, #0x30]
+0x10053772c: cmp      w1, w9
+0x100537730: b.ne     #0x100537810  -> +640
+0x100537734: and      x9, x25, #0x3f
+0x100537738: mov      x10, #-2
+0x10053773c: lsl      x9, x10, x9
+0x100537740: ands     x8, x8, x9
+0x100537744: b.ne     #0x10053761c  -> +140
+0x100537748: add      x8, x20, #0x3f
+0x10053774c: lsr      x8, x8, #6
+0x100537750: add      x9, x26, #1
+0x100537754: cmp      x9, x8
+0x100537758: ldr      x24, [sp, #0x18]
+0x10053775c: b.hs     #0x100537788  -> +504
+0x100537760: lsl      x10, x26, #6
+0x100537764: add      x22, x10, #0x40
+0x100537768: ldr      x10, [sp, #0x10]
+0x10053776c: add      x10, x10, x26, lsl #3
+0x100537770: ldr      x19, [x10], #8
+0x100537774: cbnz     x19, #0x10053779c  -> +524
+0x100537778: add      x9, x9, #1
+0x10053777c: add      x22, x22, #0x40
+0x100537780: cmp      x9, x8
+0x100537784: b.lo     #0x100537770  -> +480
+0x100537788: mov      x0, x25
+0x10053778c: mov      w2, #0
+0x100537790: bl       #0x10053ac84  -> outlined consume of [Swift.String : Swift.Double].Index._Variant
+0x100537794: mov      x25, x20
+0x100537798: b        #0x100537630  -> function signature specialization <Arg[0] = [Closure Propagated : closure #1 ((key: Swift.String, value: Swift.String)) -> Swift.String in closure #1 (sending inout Swift.Dictionary<Swift.String, Swif (+160)
+0x10053779c: mov      x0, x25
+0x1005377a0: mov      w2, #0
+0x1005377a4: bl       #0x10053ac84  -> outlined consume of [Swift.String : Swift.Double].Index._Variant
+0x1005377a8: rbit     x8, x19
+0x1005377ac: clz      x8, x8
+0x1005377b0: add      x25, x8, x22
+0x1005377b4: b        #0x100537630  -> function signature specialization <Arg[0] = [Closure Propagated : closure #1 ((key: Swift.String, value: Swift.String)) -> Swift.String in closure #1 (sending inout Swift.Dictionary<Swift.String, Swif (+160)
+0x1005377b8: cmp      x8, #1
+0x1005377bc: cset     w0, hi
+0x1005377c0: sub      x20, x29, #0x48
+0x1005377c4: mov      x1, x27
+0x1005377c8: mov      w2, #1
+0x1005377cc: bl       #0x100501108  -> generic specialization <Swift.String> of Swift.ContiguousArray._createNewBuffer(bufferIsUnique: Swift.Bool, minimumCapacity: Swift.Int, growForAppend: Swift.Bool) -> ()
+0x1005377d0: ldur     x9, [x29, #-0x48]
+0x1005377d4: b        #0x1005376ec  -> function signature specialization <Arg[0] = [Closure Propagated : closure #1 ((key: Swift.String, value: Swift.String)) -> Swift.String in closure #1 (sending inout Swift.Dictionary<Swift.String, Swif (+348)
+0x1005377d8: ldr      x21, [sp, #8]
+0x1005377dc: ldr      x0, [sp, #0x38]
+0x1005377e0: ldp      x29, x30, [sp, #0xa0]
+0x1005377e4: ldp      x20, x19, [sp, #0x90]
+0x1005377e8: ldp      x23, x22, [sp, #0x80]
+0x1005377ec: ldp      x25, x24, [sp, #0x70]
+0x1005377f0: ldp      x27, x26, [sp, #0x60]
+0x1005377f4: ldr      x28, [sp, #0x50]
+0x1005377f8: add      sp, sp, #0xb0
+0x1005377fc: ret      
+0x100537800: brk      #1
+0x100537804: brk      #1
+0x100537808: brk      #1
+0x10053780c: brk      #1
+0x100537810: brk      #1

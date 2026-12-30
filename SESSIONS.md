@@ -8273,3 +8273,69 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
   NSWorkspace call); 9fed218 on SNResultsStreamObserving (the parallel agent fixed it, 778d202
   green); 23251fb on Pond's SDK names (parallel agent fixed; I added FlightView's missing
   layerContentsRedrawPolicy). Run 52742516079 (a21398f) pending at the time of writing.
+
+### Session 42 (12) — `ScreenApps.name`, `SpokenTitle`, `spokenTitle`, `wantsCloserLook` (+ `canLook`/`settledWithoutModel`/`settledPicture`) and the whole `PaperKinds` unit decoded
+
+- `ScreenApps.name(for:title:)` (0x1005d449c, 2768 B) decoded whole: lines split on newlines,
+  trimmed, empties dropped; `head = Classifier.plain(lines.prefix(2).joined(separator: " "))`; the
+  first line then the second probed with `Classifier.has(alias, in: Classifier.plain(line))` for
+  every alias of the 30-entry table at 0x10074b160 (WhatsApp, Telegram, Messages/imessage, Slack —
+  the four conversation apps carry the `chats` byte — Figma, Gmail, Outlook, Google Maps, System
+  Settings/system preferences, Notion, Instagram, YouTube, LinkedIn, Swiggy, Zomato, Paytm,
+  PhonePe, Google Pay/gpay, Amazon, Flipkart, Zoom, Microsoft Teams, Xcode, Visual Studio Code,
+  Excel/microsoft excel, Google Sheets, Google Docs, Canva, Spotify, Netflix); then the head is
+  matched again with script-aware boundaries (`held(_:in:)`: the bare alias for scripts written
+  without the alias between spaces — [0x1100,0x1200), [0xE00,0xE80), [0x3040,0x3100),
+  [0x3400,0x346C) — " alias " otherwise, plus " ال" + alias + " " for an Arabic first letter
+  that is not itself the article); the line after the matched one is a person for a conversation
+  app (`"App chat Person"`), otherwise cut to 48 characters (or `title` when there is no such
+  line), stripped of the app's name case-insensitively, trimmed and dropped when empty.
+- `SpokenTitle` written from the binary: four opening regexes (static array 0x1007475d8), the
+  28 non-topics, the 16 loose ends (Set), the 6 leading words, `title(in:)` (0x10059f434: the
+  text cut to 700 characters, each pattern a case-insensitive `NSRegularExpression`, the first
+  capture group cleaned) and `cleaned(_:)` (0x10059eeac). `Tidier.spokenTitle` (0x1005bdcfc)
+  replaced: a video with something spoken that `VideoReader.kind` calls a meeting and whose
+  `said` yields a title → `Judgement(category: nil, title: "A meeting or talk: \(title).", …,
+  videoKind: .meeting, saw: false, heard: true)`.
+- `Tidier.wantsCloserLook` (0x1005c2cd8, 2548 B) replaced, with its three helpers:
+  - `wordsMissed` → true; audio/movie with nothing heard and `sounds.speech > 0.03` → true;
+    then `known == nil`, not ebook/archive, `locked != true`, `modelReady`,
+    `!isEmpty || canLook(at:)`, `!settledWithoutModel`;
+    - `renameFiles` with `!onlyUnclearNames || isScreenshot || isUnclear(baseName)` → true,
+      unless a settled picture (and FLORIST_ASK_SETTLED is not "1") notes "settled by its own
+      writing: no model" and returns false;
+    - video → `!VideoReader.kind(...).certain`; no fixed category + image (or no type) →
+      `judge(...).certainty != .certain`; image under sortByTheme + sortIntoFolders →
+      `Theme.of(...) == nil`, macOS 27 and `SystemLanguageModel.default.capabilities
+      .contains(.vision)`; anything else false.
+  - `canLook(at:)` (0x1005cc690): image type; a replay decides by `answer == nil`, else macOS 27
+    and the vision capability. `settledWithoutModel` (0x1005ce620): no fixed category/format,
+    an image needs `paper == true`, 60+ characters, judged certain, `PaperKinds.kind` agreeing at
+    0.9 (never ticket), `Letterhead.sender` and `kindHeading` present. `settledPicture`
+    (0x1005ce7d8): image, `paper == true`, `scanned == true`, `BasicNamer.describe(...)?.settled`.
+- `PaperKinds` written from the binary (the model resources were already in Resources/):
+  - `Held` (model: NLModel), `held = load("PaperKinds")`, `wordReader = load("PaperWorld")`,
+    `worldReader = load("PaperWorld")` (both readers read the same file — the two inits pass the
+    same name), `NSLock`, `loadedPaths: Synchronization.Mutex<[String: String]>`,
+    `fineKinds` (72 labels → categories, the static array 0x100741288);
+  - `available` (`held != nil`), `whereLoaded` ("name: path" lines sorted, joined by "\n");
+  - `kind(of:)` (0x10053a35c): the hypotheses' labels mapped through `fineKinds` or
+    `FileCategory(rawValue:)`, probabilities summed per category, the largest wins (ties by
+    `key != key`); `hypotheses(_:)` (0x100539c64): head = first 1500 characters; the world
+    reader for a page of > 7 lines or 60+ characters in another language; from 8 lines the
+    page model plus half of the word model; `otherLanguage` (0x1005394bc): NLLanguageRecognizer
+    at 0.8 among fourteen languages, direct for Japanese/Indonesian/Korean/Arabic, otherwise
+    half the lines with three letters or more; `fineKind(of:)`; `load` (0x100538c38): bundle →
+    cwd "Resources/<name>.mlmodelc" → six levels above the executable.
+- `Confidence.load` and `chance` replaced (the invented lock/cached shape and the `min(…, 0.99)`/
+  `isOn` frame removed): `model`/`rulesModel` are `let`s initialised once; `load` (0x1003b9864)
+  reads bundle → cwd "Resources/<name>.mlmodelc" → six levels above the executable with
+  `MLModelConfiguration.computeUnits = .cpuOnly`; `chance` (0x1003ba1ac) picks `rulesModel` when
+  rules-only (falling back to `model`), builds `MLFeatureValue(double:)` features, predicts under
+  the lock and returns the first dictionary output's "yes" (or `NSNumber(1)`) entry as is.
+- Harness: `#available` cannot be a Swift 5 boolean (`if #available(macOS 27, *) { … }` instead);
+  FoundationModels stub gains `capabilities`/`.vision`; NaturalLanguage stub gains
+  `NLModel(contentsOf:)` and nine more `NLLanguage` constants; `autoreleasepool` fix from
+  the last block kept.
+- REMAINING.md: `PrintedCode.writtenAmount` closed, `Tidier.certainKind`/`trace` public.
+- Gate: TidyCore 0 errors / 6 warnings; Tidy 0 errors / 5 warnings (Linux), on the tree rebased over 06f0c27.

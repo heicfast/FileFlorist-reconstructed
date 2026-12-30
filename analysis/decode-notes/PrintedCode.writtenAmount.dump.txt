@@ -1,0 +1,213 @@
+0x1003a6fe8: stp      d9, d8, [sp, #-0x70]!
+0x1003a6fec: stp      x28, x27, [sp, #0x10]
+0x1003a6ff0: stp      x26, x25, [sp, #0x20]
+0x1003a6ff4: stp      x24, x23, [sp, #0x30]
+0x1003a6ff8: stp      x22, x21, [sp, #0x40]
+0x1003a6ffc: stp      x20, x19, [sp, #0x50]
+0x1003a7000: stp      x29, x30, [sp, #0x60]
+0x1003a7004: add      x29, sp, #0x60
+0x1003a7008: sub      sp, sp, #0x10
+0x1003a700c: mov      x0, #0
+0x1003a7010: bl       #0x1005f698c  -> _$s10Foundation6LocaleVMa [stub]
+0x1003a7014: mov      x21, x0
+0x1003a7018: ldur     x27, [x0, #-8]
+0x1003a701c: ldr      x8, [x27, #0x40]
+0x1003a7020: mov      x9, x8
+0x1003a7024: adrp     x16, #0x100752000
+0x1003a7028: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1003a702c: blr      x16
+0x1003a7030: mov      x9, sp
+0x1003a7034: add      x8, x8, #0xf
+0x1003a7038: and      x8, x8, #0xfffffffffffffff0
+0x1003a703c: sub      x22, x9, x8
+0x1003a7040: mov      sp, x22
+0x1003a7044: mov      x0, #0
+0x1003a7048: ldrb     w8, [x20, #0x20]
+0x1003a704c: cmp      w8, #1
+0x1003a7050: b.eq     #0x1003a7100  -> +280
+0x1003a7054: ldr      d8, [x20, #0x18]
+0x1003a7058: fcmp     d8, #0.0
+0x1003a705c: mov      x1, x0
+0x1003a7060: b.le     #0x1003a7314  -> +812
+0x1003a7064: adrp     x19, #0x100730000
+0x1003a7068: add      x19, x19, #0xfa8  ;; ptr -> _$ss20__StaticArrayStorageCN
+0x1003a706c: mov      x0, x19
+0x1003a7070: bl       #0x1003a9f9c  -> _$sSD17dictionaryLiteralSDyxq_Gx_q_td_tcfCSS_SSTt0g5Tf4g_n
+0x1003a7074: mov      x23, x0
+0x1003a7078: adrp     x0, #0x10076f000
+0x1003a707c: add      x0, x0, #0xca8
+0x1003a7080: adrp     x1, #0x100619000
+0x1003a7084: add      x1, x1, #0x760
+0x1003a7088: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+0x1003a708c: mov      x2, x0
+0x1003a7090: add      x0, x19, #0x20  ;; "seats"
+0x1003a7094: mov      w1, #6
+0x1003a7098: bl       #0x1005faf10  -> _swift_arrayDestroy [stub]
+0x1003a709c: ldp      x24, x25, [x20, #0x28]
+0x1003a70a0: mov      x8, #-0x2000000000000000
+0x1003a70a4: cmp      x25, #0
+0x1003a70a8: csel     x26, x8, x25, eq
+0x1003a70ac: ldr      x8, [x23, #0x10]
+0x1003a70b0: cbz      x8, #0x1003a7108  -> +288
+0x1003a70b4: cmp      x25, #0
+0x1003a70b8: csel     x19, xzr, x24, eq
+0x1003a70bc: mov      x0, x25
+0x1003a70c0: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003a70c4: mov      x0, x19
+0x1003a70c8: mov      x1, x26
+0x1003a70cc: mov      x20, x23
+0x1003a70d0: bl       #0x1003a9218  -> generic specialization <Swift.String> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(A) -> (bucket: Swift._HashTable.Bucket, found: Swift.Bool)
+0x1003a70d4: tbz      w1, #0, #0x1003a7110  -> +296
+0x1003a70d8: ldr      x8, [x23, #0x38]
+0x1003a70dc: add      x8, x8, x0, lsl #4
+0x1003a70e0: ldp      x28, x19, [x8]
+0x1003a70e4: mov      x0, x19
+0x1003a70e8: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003a70ec: mov      x0, x23
+0x1003a70f0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003a70f4: mov      x0, x26
+0x1003a70f8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003a70fc: b        #0x1003a7150  -> TidyCore.PrintedCode.writtenAmount.getter : Swift.String? (+360)
+0x1003a7100: mov      x1, x0
+0x1003a7104: b        #0x1003a7314  -> TidyCore.PrintedCode.writtenAmount.getter : Swift.String? (+812)
+0x1003a7108: mov      x0, x25
+0x1003a710c: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003a7110: mov      x0, x23
+0x1003a7114: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003a7118: mov      x0, x26
+0x1003a711c: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003a7120: cbz      x25, #0x1003a7148  -> +352
+0x1003a7124: stp      x24, x25, [x29, #-0x70]
+0x1003a7128: mov      x0, x25
+0x1003a712c: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003a7130: sub      x20, x29, #0x70
+0x1003a7134: mov      w0, #0x20
+0x1003a7138: mov      x1, #-0x1f00000000000000
+0x1003a713c: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1003a7140: ldp      x28, x19, [x29, #-0x70]
+0x1003a7144: b        #0x1003a7150  -> TidyCore.PrintedCode.writtenAmount.getter : Swift.String? (+360)
+0x1003a7148: mov      x28, #0
+0x1003a714c: mov      x19, #-0x2000000000000000
+0x1003a7150: adrp     x8, #0x100752000
+0x1003a7154: ldr      x0, [x8, #0x260]  ;; [0x100752260] = _OBJC_CLASS_$_NSNumberFormatter
+0x1003a7158: bl       #0x1005fad48  -> _objc_allocWithZone [stub]
+0x1003a715c: bl       #0x1005fc960  -> _objc_msgSend$init
+0x1003a7160: mov      x23, x0
+0x1003a7164: mov      w2, #1
+0x1003a7168: bl       #0x1005fe980  -> _objc_msgSend$setNumberStyle:
+0x1003a716c: mov      x0, x23
+0x1003a7170: mov      w2, #2
+0x1003a7174: bl       #0x1005fe900  -> _objc_msgSend$setMinimumFractionDigits:
+0x1003a7178: mov      x0, x23
+0x1003a717c: mov      w2, #2
+0x1003a7180: bl       #0x1005fe880  -> _objc_msgSend$setMaximumFractionDigits:
+0x1003a7184: cbz      x25, #0x1003a71dc  -> +500
+0x1003a7188: mov      x0, #0x6e65
+0x1003a718c: movk     x0, #0x495f, lsl #16
+0x1003a7190: movk     x0, #0x4e, lsl #32
+0x1003a7194: mov      w8, #0x4e49
+0x1003a7198: movk     w8, #0x52, lsl #16
+0x1003a719c: cmp      x24, x8
+0x1003a71a0: b.ne     #0x1003a71b0  -> +456
+0x1003a71a4: mov      x8, #-0x1d00000000000000
+0x1003a71a8: cmp      x25, x8
+0x1003a71ac: b.eq     #0x1003a71e8  -> +512
+0x1003a71b0: mov      x20, x0
+0x1003a71b4: mov      x0, x24
+0x1003a71b8: mov      x1, x25
+0x1003a71bc: mov      w2, #0x4e49
+0x1003a71c0: movk     w2, #0x52, lsl #16
+0x1003a71c4: mov      x3, #-0x1d00000000000000
+0x1003a71c8: mov      w4, #0
+0x1003a71cc: bl       #0x1005fa2d4  -> _$ss27_stringCompareWithSmolCheck__9expectingSbs11_StringGutsV_ADs01_G16ComparisonResultOtF [stub]
+0x1003a71d0: mov      x8, x0
+0x1003a71d4: mov      x0, x20
+0x1003a71d8: tbnz     w8, #0, #0x1003a71e8  -> +512
+0x1003a71dc: mov      x0, #0x6e65
+0x1003a71e0: movk     x0, #0x555f, lsl #16
+0x1003a71e4: movk     x0, #0x53, lsl #32
+0x1003a71e8: mov      x8, x22
+0x1003a71ec: mov      x1, #-0x1b00000000000000
+0x1003a71f0: bl       #0x1005f68a8  -> _$s10Foundation6LocaleV10identifierACSS_tcfC [stub]
+0x1003a71f4: mov      x20, x22
+0x1003a71f8: bl       #0x1005f6908  -> _$s10Foundation6LocaleV19_bridgeToObjectiveCSo8NSLocaleCyF [stub]
+0x1003a71fc: mov      x20, x0
+0x1003a7200: ldr      x8, [x27, #8]
+0x1003a7204: mov      x0, x22
+0x1003a7208: mov      x1, x21
+0x1003a720c: blr      x8
+0x1003a7210: mov      x0, x23
+0x1003a7214: mov      x2, x20
+0x1003a7218: bl       #0x1005fe820  -> _objc_msgSend$setLocale:
+0x1003a721c: mov      x0, x20
+0x1003a7220: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003a7224: adrp     x8, #0x100752000
+0x1003a7228: ldr      x0, [x8, #0x258]  ;; [0x100752258] = _OBJC_CLASS_$_NSNumber
+0x1003a722c: bl       #0x1005fad48  -> _objc_allocWithZone [stub]
+0x1003a7230: mov      v0.16b, v8.16b
+0x1003a7234: bl       #0x1005fcb80  -> _objc_msgSend$initWithDouble:
+0x1003a7238: mov      x21, x0
+0x1003a723c: mov      x0, x23
+0x1003a7240: mov      x2, x21
+0x1003a7244: bl       #0x1005ff4c0  -> _objc_msgSend$stringFromNumber:
+0x1003a7248: mov      x29, x29
+0x1003a724c: bl       #0x1005fad90  -> _objc_retainAutoreleasedReturnValue [stub]
+0x1003a7250: mov      x20, x0
+0x1003a7254: mov      x0, x21
+0x1003a7258: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003a725c: cbz      x20, #0x1003a727c  -> +660
+0x1003a7260: mov      x0, x20
+0x1003a7264: bl       #0x1005f94a0  -> _$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ [stub]
+0x1003a7268: mov      x22, x0
+0x1003a726c: mov      x21, x1
+0x1003a7270: mov      x0, x20
+0x1003a7274: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003a7278: b        #0x1003a72dc  -> TidyCore.PrintedCode.writtenAmount.getter : Swift.String? (+756)
+0x1003a727c: adrp     x0, #0x10076f000
+0x1003a7280: add      x0, x0, #0x9b0
+0x1003a7284: adrp     x1, #0x10061e000
+0x1003a7288: add      x1, x1, #0x990
+0x1003a728c: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+      ;; type _$ss23_ContiguousArrayStorageCy_$ss7CVarArgMp_pG
+0x1003a7290: mov      w1, #0x48
+0x1003a7294: mov      w2, #7
+0x1003a7298: bl       #0x1005faeec  -> _swift_allocObject [stub]
+0x1003a729c: mov      x2, x0
+0x1003a72a0: adrp     x8, #0x100600000
+0x1003a72a4: ldr      q0, [x8, #0x3f0]  ;; raw 0x1 dbl=5e-324
+0x1003a72a8: adrp     x8, #0x100756000
+0x1003a72ac: ldr      x8, [x8, #0x308]  ;; [0x100756308] = _$sSdN
+0x1003a72b0: str      q0, [x0, #0x10]
+0x1003a72b4: adrp     x9, #0x100756000
+0x1003a72b8: ldr      x9, [x9, #0x338]  ;; [0x100756338] = _$sSds7CVarArgsWP
+0x1003a72bc: stp      x8, x9, [x0, #0x38]
+0x1003a72c0: str      d8, [x0, #0x20]
+0x1003a72c4: mov      w0, #0x2e25
+0x1003a72c8: movk     w0, #0x6632, lsl #16
+0x1003a72cc: mov      x1, #-0x1c00000000000000
+0x1003a72d0: bl       #0x1005f94d0  -> _$sSS10FoundationE6format_S2Sh_s7CVarArg_pdtcfC [stub]
+0x1003a72d4: mov      x22, x0
+0x1003a72d8: mov      x21, x1
+0x1003a72dc: stp      x28, x19, [x29, #-0x70]
+0x1003a72e0: mov      x0, x19
+0x1003a72e4: bl       #0x1005faf88  -> _swift_bridgeObjectRetain [stub]
+0x1003a72e8: sub      x20, x29, #0x70
+0x1003a72ec: mov      x0, x22
+0x1003a72f0: mov      x1, x21
+0x1003a72f4: bl       #0x1005f9638  -> _$sSS6appendyySSF [stub]
+0x1003a72f8: mov      x0, x19
+0x1003a72fc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003a7300: mov      x0, x21
+0x1003a7304: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1003a7308: mov      x0, x23
+0x1003a730c: bl       #0x1005fad78  -> _objc_release [stub]
+0x1003a7310: ldp      x0, x1, [x29, #-0x70]
+0x1003a7314: sub      sp, x29, #0x60
+0x1003a7318: ldp      x29, x30, [sp, #0x60]
+0x1003a731c: ldp      x20, x19, [sp, #0x50]
+0x1003a7320: ldp      x22, x21, [sp, #0x40]
+0x1003a7324: ldp      x24, x23, [sp, #0x30]
+0x1003a7328: ldp      x26, x25, [sp, #0x20]
+0x1003a732c: ldp      x28, x27, [sp, #0x10]
+0x1003a7330: ldp      d9, d8, [sp], #0x70
+0x1003a7334: ret      

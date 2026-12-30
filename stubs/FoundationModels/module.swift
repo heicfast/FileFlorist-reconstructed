@@ -6,6 +6,7 @@ public protocol Generable {}
 
 public struct SystemLanguageModel: Sendable {
     public static let `default` = SystemLanguageModel()
+    public var capabilities: LanguageModelCapabilities { LanguageModelCapabilities() }
     public var availability: Availability { .available }
     public enum Availability: Sendable, Equatable {
         case available
@@ -16,6 +17,15 @@ public struct SystemLanguageModel: Sendable {
         case modelNotReady
         case deviceNotEligible
     }
+}
+
+public struct LanguageModelCapabilities: Sendable {
+    public struct Capability: Sendable, Hashable {
+        public static var vision: Capability { Capability() }
+        public static var textGeneration: Capability { Capability() }
+        private init() {}
+    }
+    public func contains(_ capability: Capability) -> Bool { false }
 }
 
 public struct Response<Content>: Sendable where Content: Sendable {

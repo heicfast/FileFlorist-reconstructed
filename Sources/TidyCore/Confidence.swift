@@ -74,26 +74,52 @@ enum Confidence {
     static let cut = ProcessInfo.processInfo.environment["FLORIST_CONFIDENCE_CUT"].flatMap { Double($0) } ?? 0.75
     static let rulesCut = ProcessInfo.processInfo.environment["FLORIST_CONFIDENCE_RULES_CUT"].flatMap { Double($0) } ?? 0.9
 
-    /// The loaded confidence model, and the rules-only twin. The binary keeps
-    /// both behind private discriminators and initialises each once with
-    /// `load` (one-time initialisers 0x1003b6754 / 0x1003b6788 call the private
-    /// `load` with "Confidence" and "ConfidenceRules" — small strings, 9 and 14 bytes).
-    static var model: MLModel?
-    // (the binary's symbol carries a private discriminator, yet Tidier.build reads the
-    // static directly from another unit — so at least internal here)
-    static var rulesModel: MLModel? = load("ConfidenceRules")
+    /// The confidence model and the rules-only twin, each read once.
+    /// Evidence: the one-time initialisers 0x1003b6754 / 0x1003b6788 call the private `load`
+    /// with "Confidence" and "ConfidenceRules" and store to the two statics (0x100770510 /
+    /// 0x1007704f8); `chance` reads them directly (0x1003ba1f8 / 0x1003ba218), so both are
+    /// internal here.
+    static let model: MLModel? = load("Confidence")
+    static let rulesModel: MLModel? = load("ConfidenceRules")
     static let lock = NSLock()
 
-    /// Load a model by name from the app bundle, once.
+    /// Reads a model by name: from the bundle, then from "Resources/<name>.mlmodelc" beside
+    /// the working directory, then up to six levels above the executable (both
+    /// "Resources/<name>.mlmodelc" and "<name>.mlmodelc"), the first file that loads — on the
+    /// CPU alone.
+    /// Evidence: Confidence.load 0x1003b9864 (2040 B) — `Bundle.main.url(forResource:withExtension:)`
+    /// with "mlmodelc" (0x1003b9a50-0x1003b9aa0); `FileManager.default.currentDirectoryPath`
+    /// (0x1003b9b64) → `URL(fileURLWithPath:)` → "Resources/" + name + ".mlmodelc"
+    /// (0x1003b9bd4-0x1003b9c0c); `CommandLine.arguments.first` (0x1003b9c78) →
+    /// `resolvingSymlinksInPath().deletingLastPathComponent()` (0x1003b9cd8 / 0x1003b9cf4), the
+    /// six passes (w28 = 6, 0x1003b9d08-0x1003b9e30) each adding "Resources/<name>.mlmodelc"
+    /// and "<name>.mlmodelc" and stepping up with `deleteLastPathComponent` (0x1003b9e2c);
+    /// `fileExists(atPath:)` (0x1003b9ec0); `MLModelConfiguration()` with `computeUnits = 0`
+    /// (`setComputeUnits:` with x2 = 0, 0x1003b9f44 → .cpuOnly) and `try? MLModel(contentsOf:
+    /// configuration:)` (0x1003b9f84, the error released 0x1003ba004). No lock is taken here.
     static func load(_ name: String) -> MLModel? {
-        lock.lock()
-        defer { lock.unlock() }
-        if let model { return model }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "mlmodelc") else { return nil }
-        let configuration = MLModelConfiguration()
-        guard let loaded = try? MLModel(contentsOf: url, configuration: configuration) else { return nil }
-        model = loaded
-        return loaded
+        var candidates: [URL] = []
+        if let bundled = Bundle.main.url(forResource: name, withExtension: "mlmodelc") {
+            candidates.append(bundled)
+        }
+        let working = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        candidates.append(working.appendingPathComponent("Resources/\(name).mlmodelc"))
+        if let first = CommandLine.arguments.first {
+            var folder = URL(fileURLWithPath: first).resolvingSymlinksInPath().deletingLastPathComponent()
+            for _ in 0..<6 {
+                candidates.append(folder.appendingPathComponent("Resources/\(name).mlmodelc"))
+                candidates.append(folder.appendingPathComponent("\(name).mlmodelc"))
+                folder.deleteLastPathComponent()
+            }
+        }
+        for candidate in candidates where FileManager.default.fileExists(atPath: candidate.path) {
+            let configuration = MLModelConfiguration()
+            configuration.computeUnits = .cpuOnly
+            if let model = try? MLModel(contentsOf: candidate, configuration: configuration) {
+                return model
+            }
+        }
+        return nil
     }
 
     /// The signals one set of inputs gives off, named for the rules model.
@@ -117,15 +143,33 @@ enum Confidence {
         return signals
     }
 
-    /// The chance an answer is right, from the rules model (or a plain guess).
+    /// The chance an answer is right, from whichever model is there: the rules-only twin when
+    /// asked (falling back to the main model), otherwise the main model.
+    /// Evidence: Confidence.chance 0x1003ba1ac (1608 B) — `rulesOnly` (w1) selects `rulesModel`
+    /// (0x1003ba1e4-0x1003ba200), a nil falls through to `model` (0x1003ba204-0x1003ba21c),
+    /// nil again → nil (0x1003ba698); the signals become `MLFeatureValue(double:)` pairs
+    /// (0x1003ba2a4) in a dictionary (capacity 0x36, 0x1003ba248-0x1003ba354) for
+    /// `MLDictionaryFeatureProvider(dictionary:)` (0x1003ba37c, a throw → nil 0x1003ba694);
+    /// `prediction(from:)` under `lock` (0x1003ba3c0-0x1003ba3f4, a throw → nil); every
+    /// `featureNames` entry's `featureValue(for:)` with `type == 6` (.dictionary, 0x1003ba4f8)
+    /// has its `dictionaryValue` (0x1003ba508) asked for the key "yes" (0x1003ba55c) and then
+    /// the key `NSNumber(value: 1)` (0x1003ba5a8-0x1003ba5b8); the first hit's `doubleValue`
+    /// (0x1003ba700 / 0x1003ba764) is returned as is — no cap, no `isOn` test.
     static func chance(_ signals: [String: Double], rulesOnly: Bool) -> Double? {
-        guard isOn, let model = load("ConfidenceRules") else { return nil }
-        guard let features = try? MLDictionaryFeatureProvider(dictionary: signals as [String: Any]),
-              let prediction = try? model.prediction(from: features),
-              let chance = prediction.featureValue(for: "rightProbability")?.doubleValue else {
-            return nil
+        let chosen = (rulesOnly ? rulesModel : nil) ?? model
+        guard let model = chosen else { return nil }
+        let features = Dictionary(uniqueKeysWithValues: signals.map { ($0.key, MLFeatureValue(double: $0.value)) })
+        guard let provider = try? MLDictionaryFeatureProvider(dictionary: features) else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        guard let prediction = try? model.prediction(from: provider) else { return nil }
+        for name in prediction.featureNames {
+            guard let value = prediction.featureValue(for: name), value.type == .dictionary else { continue }
+            let probabilities = value.dictionaryValue
+            if let yes = probabilities["yes"] as? NSNumber { return yes.doubleValue }
+            if let one = probabilities[1] as? NSNumber { return one.doubleValue }
         }
-        return rulesOnly ? chance : min(chance, 0.99)
+        return nil
     }
 
     /// Human string for the confidence gauge.

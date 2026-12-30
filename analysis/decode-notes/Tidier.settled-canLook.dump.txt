@@ -1,0 +1,372 @@
+### settledWithoutModel 0x1005ce620
+0x1005ce620: stp      x24, x23, [sp, #-0x40]!
+0x1005ce624: stp      x22, x21, [sp, #0x10]
+0x1005ce628: stp      x20, x19, [sp, #0x20]
+0x1005ce62c: stp      x29, x30, [sp, #0x30]
+0x1005ce630: add      x29, sp, #0x30
+0x1005ce634: mov      x19, x1
+0x1005ce638: mov      x21, x0
+0x1005ce63c: mov      x0, #0
+0x1005ce640: bl       #0x1005f70ac  -> _$s22UniformTypeIdentifiers6UTTypeVMa [stub]
+0x1005ce644: mov      x22, x0
+0x1005ce648: ldur     x24, [x0, #-8]
+0x1005ce64c: ldr      x8, [x24, #0x40]
+0x1005ce650: mov      x9, x8
+0x1005ce654: adrp     x16, #0x100752000
+0x1005ce658: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005ce65c: blr      x16
+0x1005ce660: mov      x9, sp
+0x1005ce664: add      x8, x8, #0xf
+0x1005ce668: and      x8, x8, #0xfffffffffffffff0
+0x1005ce66c: sub      x23, x9, x8
+0x1005ce670: mov      sp, x23
+0x1005ce674: mov      x0, x21
+0x1005ce678: bl       #0x10037d1c4  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Classifier.fixedCategory(TidyCore.FileFacts) -> TidyCore.FileCategory?
+0x1005ce67c: and      w8, w0, #0xff
+0x1005ce680: cmp      w8, #0x16
+0x1005ce684: b.ne     #0x1005ce750  -> +304
+0x1005ce688: mov      x0, x21
+0x1005ce68c: bl       #0x10037ec44  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Classifier.formatKind(TidyCore.FileFacts) -> TidyCore.FileCategory?
+0x1005ce690: and      w8, w0, #0xff
+0x1005ce694: cmp      w8, #0x16
+0x1005ce698: b.ne     #0x1005ce750  -> +304
+0x1005ce69c: mov      x0, #0
+0x1005ce6a0: bl       #0x100506e00  -> type metadata accessor for TidyCore.FileFacts
+0x1005ce6a4: ldrsw    x20, [x0, #0x20]
+0x1005ce6a8: ldr      x8, [x24, #0x30]
+0x1005ce6ac: add      x0, x21, x20
+0x1005ce6b0: mov      w1, #1
+0x1005ce6b4: mov      x2, x22
+0x1005ce6b8: blr      x8
+0x1005ce6bc: cmp      w0, #1
+0x1005ce6c0: b.eq     #0x1005ce704  -> +228
+0x1005ce6c4: mov      x8, x23
+0x1005ce6c8: bl       #0x1005f7040  -> _$s22UniformTypeIdentifiers6UTTypeV5imageACvgZ [stub]
+0x1005ce6cc: add      x20, x21, x20
+0x1005ce6d0: mov      x0, x23
+0x1005ce6d4: bl       #0x1005f7088  -> _$s22UniformTypeIdentifiers6UTTypeV8conforms2toSbAC_tF [stub]
+0x1005ce6d8: mov      x20, x0
+0x1005ce6dc: ldr      x8, [x24, #8]
+0x1005ce6e0: mov      x0, x23
+0x1005ce6e4: mov      x1, x22
+0x1005ce6e8: blr      x8
+0x1005ce6ec: tbz      w20, #0, #0x1005ce704  -> +228
+0x1005ce6f0: mov      x0, #0
+0x1005ce6f4: bl       #0x100500e28  -> type metadata accessor for TidyCore.FileContent
+0x1005ce6f8: ldrsw    x8, [x0, #0x50]
+0x1005ce6fc: ldrb     w8, [x19, x8]
+0x1005ce700: tbz      w8, #0, #0x1005ce750  -> +304
+0x1005ce704: ldp      x20, x22, [x19]
+0x1005ce708: mov      x0, x20
+0x1005ce70c: mov      x1, x22
+0x1005ce710: bl       #0x1005f95e4  -> _$sSS5countSivg [stub]
+0x1005ce714: cmp      x0, #0x3c
+0x1005ce718: b.lt     #0x1005ce750  -> +304
+0x1005ce71c: mov      x0, x21
+0x1005ce720: mov      x1, x19
+0x1005ce724: bl       #0x10037eee4  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Classifier.judge(TidyCore.FileFacts, TidyCore.FileContent) -> (category: TidyCore.FileCategory, certainty: TidyCore.Classifier.Cert
+0x1005ce728: and      w8, w0, #0xff00
+0x1005ce72c: cmp      w8, #0x200
+0x1005ce730: b.ne     #0x1005ce750  -> +304
+0x1005ce734: mov      x21, x0
+0x1005ce738: mov      x0, x20
+0x1005ce73c: mov      x1, x22
+0x1005ce740: bl       #0x10053a35c  -> function signature specialization <Arg[1] = Dead> of static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)?
+0x1005ce744: and      x9, x0, #0xff
+0x1005ce748: cmp      x9, #0x16
+0x1005ce74c: b.ne     #0x1005ce76c  -> +332
+0x1005ce750: mov      w0, #0
+0x1005ce754: sub      sp, x29, #0x30
+0x1005ce758: ldp      x29, x30, [sp, #0x30]
+0x1005ce75c: ldp      x20, x19, [sp, #0x20]
+0x1005ce760: ldp      x22, x21, [sp, #0x10]
+0x1005ce764: ldp      x24, x23, [sp], #0x40
+0x1005ce768: ret      
+0x1005ce76c: mov      x8, x0
+0x1005ce770: mov      w0, #0
+0x1005ce774: and      w9, w21, #0xff
+0x1005ce778: cmp      w9, #6
+0x1005ce77c: b.eq     #0x1005ce754  -> +308
+0x1005ce780: and      w8, w8, #0xff
+0x1005ce784: cmp      w8, w9
+0x1005ce788: b.ne     #0x1005ce754  -> +308
+0x1005ce78c: fmov     d0, x1
+0x1005ce790: mov      x8, #-0x3333333333333334
+0x1005ce794: movk     x8, #0xcccd
+0x1005ce798: movk     x8, #0x3fec, lsl #48
+0x1005ce79c: fmov     d1, x8
+0x1005ce7a0: fcmp     d0, d1
+0x1005ce7a4: b.lt     #0x1005ce754  -> +308
+0x1005ce7a8: mov      x0, x19
+0x1005ce7ac: bl       #0x1004ae0bc  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Letterhead.sender(TidyCore.FileContent) -> Swift.String?
+0x1005ce7b0: cbz      x1, #0x1005ce750  -> +304
+0x1005ce7b4: mov      x0, x1
+0x1005ce7b8: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005ce7bc: mov      x0, x19
+0x1005ce7c0: bl       #0x1004aee88  -> function signature specialization <Arg[1] = Dead> of static TidyCore.Letterhead.kindHeading(TidyCore.FileContent) -> Swift.String?
+0x1005ce7c4: cbz      x1, #0x1005ce750  -> +304
+0x1005ce7c8: mov      x0, x1
+0x1005ce7cc: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005ce7d0: mov      w0, #1
+0x1005ce7d4: b        #0x1005ce754  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Tidier.settledWithoutModel(TidyCore.FileFacts, TidyCore.FileContent) -> Swift.Bool (+308)
+### settledPicture 0x1005ce7d8
+0x1005ce7d8: stp      x26, x25, [sp, #-0x50]!
+0x1005ce7dc: stp      x24, x23, [sp, #0x10]
+0x1005ce7e0: stp      x22, x21, [sp, #0x20]
+0x1005ce7e4: stp      x20, x19, [sp, #0x30]
+0x1005ce7e8: stp      x29, x30, [sp, #0x40]
+0x1005ce7ec: add      x29, sp, #0x40
+0x1005ce7f0: mov      x21, x1
+0x1005ce7f4: mov      x22, x0
+0x1005ce7f8: adrp     x0, #0x100770000
+0x1005ce7fc: add      x0, x0, #0x568
+0x1005ce800: adrp     x1, #0x10061a000
+0x1005ce804: add      x1, x1, #0x4b8  ;; "f9	"
+0x1005ce808: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+0x1005ce80c: ldur     x8, [x0, #-8]
+0x1005ce810: ldr      x9, [x8, #0x40]
+0x1005ce814: add      x8, x9, #0xf
+0x1005ce818: and      x8, x8, #0xfffffffffffffff0
+0x1005ce81c: adrp     x16, #0x100752000
+0x1005ce820: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005ce824: blr      x16
+0x1005ce828: mov      x9, sp
+0x1005ce82c: sub      x19, x9, x8
+0x1005ce830: mov      sp, x19
+0x1005ce834: mov      x0, #0
+0x1005ce838: bl       #0x1005f70ac  -> _$s22UniformTypeIdentifiers6UTTypeVMa [stub]
+0x1005ce83c: mov      x23, x0
+0x1005ce840: ldur     x25, [x0, #-8]
+0x1005ce844: ldr      x8, [x25, #0x40]
+0x1005ce848: mov      x9, x8
+0x1005ce84c: adrp     x16, #0x100752000
+0x1005ce850: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005ce854: blr      x16
+0x1005ce858: mov      x9, sp
+0x1005ce85c: add      x8, x8, #0xf
+0x1005ce860: and      x8, x8, #0xfffffffffffffff0
+0x1005ce864: sub      x24, x9, x8
+0x1005ce868: mov      sp, x24
+0x1005ce86c: mov      x0, #0
+0x1005ce870: bl       #0x100506e00  -> type metadata accessor for TidyCore.FileFacts
+0x1005ce874: ldrsw    x20, [x0, #0x20]
+0x1005ce878: ldr      x8, [x25, #0x30]
+0x1005ce87c: add      x0, x22, x20
+0x1005ce880: mov      w1, #1
+0x1005ce884: mov      x2, x23
+0x1005ce888: blr      x8
+0x1005ce88c: cmp      w0, #1
+0x1005ce890: b.eq     #0x1005ce934  -> +348
+0x1005ce894: mov      x8, x24
+0x1005ce898: bl       #0x1005f7040  -> _$s22UniformTypeIdentifiers6UTTypeV5imageACvgZ [stub]
+0x1005ce89c: add      x20, x22, x20
+0x1005ce8a0: mov      x0, x24
+0x1005ce8a4: bl       #0x1005f7088  -> _$s22UniformTypeIdentifiers6UTTypeV8conforms2toSbAC_tF [stub]
+0x1005ce8a8: mov      x20, x0
+0x1005ce8ac: ldr      x8, [x25, #8]
+0x1005ce8b0: mov      x0, x24
+0x1005ce8b4: mov      x1, x23
+0x1005ce8b8: blr      x8
+0x1005ce8bc: tbz      w20, #0, #0x1005ce934  -> +348
+0x1005ce8c0: mov      x0, #0
+0x1005ce8c4: bl       #0x100500e28  -> type metadata accessor for TidyCore.FileContent
+0x1005ce8c8: ldrsw    x8, [x0, #0x50]
+0x1005ce8cc: ldrb     w8, [x21, x8]
+0x1005ce8d0: tbnz     w8, #0, #0x1005ce934  -> +348
+0x1005ce8d4: ldrsw    x8, [x0, #0x40]
+0x1005ce8d8: ldrb     w8, [x21, x8]
+0x1005ce8dc: tbnz     w8, #0, #0x1005ce934  -> +348
+0x1005ce8e0: mov      x8, x19
+0x1005ce8e4: mov      x0, x22
+0x1005ce8e8: mov      x1, x21
+0x1005ce8ec: bl       #0x100362b14  -> static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.FileDescription?
+0x1005ce8f0: mov      x0, #0
+0x1005ce8f4: bl       #0x100501124  -> type metadata accessor for TidyCore.FileDescription
+0x1005ce8f8: mov      x20, x0
+0x1005ce8fc: ldur     x8, [x0, #-8]
+0x1005ce900: ldr      x8, [x8, #0x30]
+0x1005ce904: mov      x0, x19
+0x1005ce908: mov      w1, #1
+0x1005ce90c: mov      x2, x20
+0x1005ce910: blr      x8
+0x1005ce914: cmp      w0, #1
+0x1005ce918: b.ne     #0x1005ce954  -> +380
+0x1005ce91c: adrp     x1, #0x100770000
+0x1005ce920: add      x1, x1, #0x568
+0x1005ce924: adrp     x2, #0x10061a000
+0x1005ce928: add      x2, x2, #0x4b8  ;; "f9	"
+0x1005ce92c: mov      x0, x19
+0x1005ce930: bl       #0x1005cec18  -> merged outlined destroy of TidyCore.Tidier.ModelAnswer?
+0x1005ce934: mov      w0, #0
+0x1005ce938: sub      sp, x29, #0x40
+0x1005ce93c: ldp      x29, x30, [sp, #0x40]
+0x1005ce940: ldp      x20, x19, [sp, #0x30]
+0x1005ce944: ldp      x22, x21, [sp, #0x20]
+0x1005ce948: ldp      x24, x23, [sp, #0x10]
+0x1005ce94c: ldp      x26, x25, [sp], #0x50
+0x1005ce950: ret      
+0x1005ce954: ldrsw    x8, [x20, #0x28]
+0x1005ce958: ldrb     w20, [x19, x8]
+0x1005ce95c: adrp     x1, #0x100501000
+0x1005ce960: add      x1, x1, #0x124
+0x1005ce964: mov      x0, x19
+0x1005ce968: bl       #0x1005c72a0  -> merged outlined destroy of TidyCore.Proposal
+0x1005ce96c: mov      x0, x20
+0x1005ce970: b        #0x1005ce938  -> function signature specialization <Arg[2] = Dead> of static TidyCore.Tidier.settledPicture(TidyCore.FileFacts, TidyCore.FileContent) -> Swift.Bool (+352)
+### canLook 0x1005cc690
+0x1005cc690: stp      x28, x27, [sp, #-0x60]!
+0x1005cc694: stp      x26, x25, [sp, #0x10]
+0x1005cc698: stp      x24, x23, [sp, #0x20]
+0x1005cc69c: stp      x22, x21, [sp, #0x30]
+0x1005cc6a0: stp      x20, x19, [sp, #0x40]
+0x1005cc6a4: stp      x29, x30, [sp, #0x50]
+0x1005cc6a8: add      x29, sp, #0x50
+0x1005cc6ac: sub      sp, sp, #0x10
+0x1005cc6b0: mov      x19, x0
+0x1005cc6b4: mov      x0, #0
+0x1005cc6b8: bl       #0x100506e00  -> type metadata accessor for TidyCore.FileFacts
+0x1005cc6bc: ldrsw    x20, [x0, #0x20]
+0x1005cc6c0: mov      x0, #0
+0x1005cc6c4: bl       #0x1005f70ac  -> _$s22UniformTypeIdentifiers6UTTypeVMa [stub]
+0x1005cc6c8: mov      x21, x0
+0x1005cc6cc: ldur     x23, [x0, #-8]
+0x1005cc6d0: ldr      x8, [x23, #0x30]
+0x1005cc6d4: add      x0, x19, x20
+0x1005cc6d8: mov      w1, #1
+0x1005cc6dc: mov      x2, x21
+0x1005cc6e0: blr      x8
+0x1005cc6e4: cmp      w0, #1
+0x1005cc6e8: b.eq     #0x1005cc8c0  -> +560
+0x1005cc6ec: mov      x24, sp
+0x1005cc6f0: ldr      x8, [x23, #0x40]
+0x1005cc6f4: mov      x9, x8
+0x1005cc6f8: adrp     x16, #0x100752000
+0x1005cc6fc: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005cc700: blr      x16
+0x1005cc704: mov      x9, sp
+0x1005cc708: add      x8, x8, #0xf
+0x1005cc70c: and      x8, x8, #0xfffffffffffffff0
+0x1005cc710: sub      x22, x9, x8
+0x1005cc714: mov      sp, x22
+0x1005cc718: mov      x8, x22
+0x1005cc71c: bl       #0x1005f7040  -> _$s22UniformTypeIdentifiers6UTTypeV5imageACvgZ [stub]
+0x1005cc720: add      x20, x19, x20
+0x1005cc724: mov      x0, x22
+0x1005cc728: bl       #0x1005f7088  -> _$s22UniformTypeIdentifiers6UTTypeV8conforms2toSbAC_tF [stub]
+0x1005cc72c: mov      x19, x0
+0x1005cc730: ldr      x8, [x23, #8]
+0x1005cc734: mov      x0, x22
+0x1005cc738: mov      x1, x21
+0x1005cc73c: blr      x8
+0x1005cc740: mov      sp, x24
+0x1005cc744: tbz      w19, #0, #0x1005cc8c0  -> +560
+0x1005cc748: adrp     x8, #0x100775000
+0x1005cc74c: ldr      x8, [x8, #0xf8]  ;; [0x1007750f8] = one-time initialization token for $replay
+0x1005cc750: cmn      x8, #1
+0x1005cc754: b.ne     #0x1005cc8e8  -> +600
+0x1005cc758: adrp     x8, #0x100776000
+0x1005cc75c: ldr      x20, [x8, #0x1e8]  ;; [0x1007761e8] = static TidyCore.Tidier.$replay : Swift.TaskLocal<TidyCore.Tidier.Replay?>
+0x1005cc760: mov      x0, x20
+0x1005cc764: bl       #0x1005fb2b8  -> _swift_task_localValueGet [stub]
+0x1005cc768: cbz      x0, #0x1005cc7bc  -> +300
+0x1005cc76c: ldr      x19, [x0]
+0x1005cc770: mov      x0, x19
+0x1005cc774: bl       #0x1005fb204  -> _swift_retain [stub]
+0x1005cc778: cbz      x19, #0x1005cc7cc  -> +316
+0x1005cc77c: adrp     x8, #0x100776000
+0x1005cc780: ldr      x20, [x8, #0x1f0]  ;; [0x1007761f0] = direct field offset for TidyCore.Tidier.Replay.answer : TidyCore.Tidier.ModelAnswer?
+0x1005cc784: mov      x0, #0
+0x1005cc788: bl       #0x1005c724c  -> type metadata accessor for TidyCore.Tidier.ModelAnswer
+0x1005cc78c: mov      x2, x0
+0x1005cc790: ldur     x8, [x0, #-8]
+0x1005cc794: ldr      x8, [x8, #0x30]  ;; [0x100776030] = static TidyCore.TidySettings.folders : [Swift.String]
+0x1005cc798: add      x0, x19, x20
+0x1005cc79c: mov      w1, #1
+0x1005cc7a0: blr      x8
+0x1005cc7a4: mov      x20, x0
+0x1005cc7a8: mov      x0, x19
+0x1005cc7ac: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x1005cc7b0: cmp      w20, #1
+0x1005cc7b4: cset     w20, ne
+0x1005cc7b8: b        #0x1005cc8c4  -> function signature specialization <Arg[1] = Dead> of TidyCore.Tidier.canLook(at: TidyCore.FileFacts) -> Swift.Bool (+564)
+0x1005cc7bc: sub      x8, x29, #0x58
+0x1005cc7c0: bl       #0x1005fa4f0  -> _$ss9TaskLocalC3getxyF [stub]
+0x1005cc7c4: ldur     x19, [x29, #-0x58]
+0x1005cc7c8: cbnz     x19, #0x1005cc77c  -> +236
+0x1005cc7cc: mov      w0, #0x1b
+0x1005cc7d0: mov      x1, #0
+0x1005cc7d4: mov      x2, #0
+0x1005cc7d8: bl       #0x1005fa2bc  -> _$ss26_stdlib_isOSVersionAtLeastyBi1_Bw_BwBwtF [stub]
+0x1005cc7dc: tbz      w0, #0, #0x1005cc8c0  -> +560
+0x1005cc7e0: mov      x0, #0
+0x1005cc7e4: bl       #0x1005f6dac  -> _$s16FoundationModels19SystemLanguageModelCMa [stub]
+0x1005cc7e8: mov      x20, x0
+0x1005cc7ec: bl       #0x1005f6d94  -> _$s16FoundationModels19SystemLanguageModelC7defaultACvgZ [stub]
+0x1005cc7f0: mov      x20, x0
+0x1005cc7f4: mov      x0, #0
+0x1005cc7f8: bl       #0x1005f6e84  -> _$s16FoundationModels25LanguageModelCapabilitiesVMa [stub]
+0x1005cc7fc: mov      x19, x0
+0x1005cc800: mov      x24, sp
+0x1005cc804: ldur     x25, [x0, #-8]
+0x1005cc808: ldr      x8, [x25, #0x40]
+0x1005cc80c: mov      x9, x8
+0x1005cc810: adrp     x16, #0x100752000
+0x1005cc814: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005cc818: blr      x16
+0x1005cc81c: mov      x9, sp
+0x1005cc820: add      x8, x8, #0xf
+0x1005cc824: and      x8, x8, #0xfffffffffffffff0
+0x1005cc828: sub      x21, x9, x8
+0x1005cc82c: mov      sp, x21
+0x1005cc830: mov      x8, x21
+0x1005cc834: bl       #0x1005f6d70  -> _$s16FoundationModels19SystemLanguageModelC12capabilitiesAA0dE12CapabilitiesVvg [stub]
+0x1005cc838: mov      x0, x20
+0x1005cc83c: bl       #0x1005fb1ec  -> _swift_release [stub]
+0x1005cc840: mov      x0, #0
+0x1005cc844: bl       #0x1005f6e6c  -> _$s16FoundationModels25LanguageModelCapabilitiesV10CapabilityVMa [stub]
+0x1005cc848: mov      x22, x0
+0x1005cc84c: mov      x26, sp
+0x1005cc850: ldur     x27, [x0, #-8]
+0x1005cc854: ldr      x8, [x27, #0x40]
+0x1005cc858: mov      x9, x8
+0x1005cc85c: adrp     x16, #0x100752000
+0x1005cc860: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005cc864: blr      x16
+0x1005cc868: mov      x9, sp
+0x1005cc86c: add      x8, x8, #0xf
+0x1005cc870: and      x8, x8, #0xfffffffffffffff0
+0x1005cc874: sub      x23, x9, x8
+0x1005cc878: mov      sp, x23
+0x1005cc87c: mov      x8, x23
+0x1005cc880: bl       #0x1005f6e60  -> _$s16FoundationModels25LanguageModelCapabilitiesV10CapabilityV6visionAEvgZ [stub]
+0x1005cc884: mov      x0, x23
+0x1005cc888: mov      x20, x21
+0x1005cc88c: bl       #0x1005f6e78  -> _$s16FoundationModels25LanguageModelCapabilitiesV8containsySbAC10CapabilityVF [stub]
+0x1005cc890: mov      x20, x0
+0x1005cc894: ldr      x8, [x27, #8]
+0x1005cc898: mov      x0, x23
+0x1005cc89c: mov      x1, x22
+0x1005cc8a0: blr      x8  -> via GOT 4302790671
+0x1005cc8a4: ldr      x8, [x25, #8]
+0x1005cc8a8: mov      x0, x21
+0x1005cc8ac: mov      x1, x19
+0x1005cc8b0: blr      x8  -> via GOT 4302790671
+0x1005cc8b4: mov      sp, x26
+0x1005cc8b8: mov      sp, x24
+0x1005cc8bc: b        #0x1005cc8c4  -> function signature specialization <Arg[1] = Dead> of TidyCore.Tidier.canLook(at: TidyCore.FileFacts) -> Swift.Bool (+564)
+0x1005cc8c0: mov      w20, #0
+0x1005cc8c4: and      w0, w20, #1
+0x1005cc8c8: sub      sp, x29, #0x50
+0x1005cc8cc: ldp      x29, x30, [sp, #0x50]
+0x1005cc8d0: ldp      x20, x19, [sp, #0x40]
+0x1005cc8d4: ldp      x22, x21, [sp, #0x30]
+0x1005cc8d8: ldp      x24, x23, [sp, #0x20]
+0x1005cc8dc: ldp      x26, x25, [sp, #0x10]
+0x1005cc8e0: ldp      x28, x27, [sp], #0x60
+0x1005cc8e4: ret      
+0x1005cc8e8: adrp     x0, #0x100775000
+0x1005cc8ec: add      x0, x0, #0xf8
+0x1005cc8f0: adrp     x1, #0x1005b9000
+0x1005cc8f4: add      x1, x1, #0xad0
+0x1005cc8f8: bl       #0x1005fb1d4  -> _swift_once [stub]
+0x1005cc8fc: b        #0x1005cc758  -> function signature specialization <Arg[1] = Dead> of TidyCore.Tidier.canLook(at: TidyCore.FileFacts) -> Swift.Bool (+200)
