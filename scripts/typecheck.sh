@@ -84,6 +84,9 @@ for f in sorted(os.listdir(src)):
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
     text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
+    # the Swift 6.3.3 SDK name of the global defaults domain (NSGlobalDomain is
+    # obsoleted on macOS, run 52729212588); corelibs spells it only as NSGlobalDomain
+    text = text.replace('UserDefaults.globalDomain', 'NSGlobalDomain')
     # KVO on Progress (macOS-only on Linux's Foundation): route the one use
     # through a harness helper defined in the same transformed file
     if 'progress.observe(\\.fractionCompleted, options: [.new])' in text:
@@ -354,6 +357,9 @@ for f in sorted(os.listdir(src)):
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
     text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
+    # the Swift 6.3.3 SDK name of the global defaults domain (NSGlobalDomain is
+    # obsoleted on macOS, run 52729212588); corelibs spells it only as NSGlobalDomain
+    text = text.replace('UserDefaults.globalDomain', 'NSGlobalDomain')
     # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')

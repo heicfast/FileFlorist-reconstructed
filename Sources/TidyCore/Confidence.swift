@@ -58,6 +58,22 @@ enum Confidence {
     /// Whether the confidence models are taking part at all.
     static var isOn = true
 
+    /// The chance below which a sure answer waits for a person, and its twin
+    /// for rules-only runs (when the rules model was loaded). Either can be
+    /// overridden through the environment. Evidence: one-time initialization
+    /// function for cut 0x1003b62c8 (268 B) / rulesCut 0x1003b63d4 (280 B):
+    /// `ProcessInfo.processInfo.environment` (objc_msgSend processInfo /
+    /// environment 0x1003b62e8/0x1003b62f8, bridged `[String: String]`
+    /// 0x1003b6328), the dictionary `find` for the literal key ("FLORIST_CONFIDENCE_CUT"
+    /// 0x1006d1150 / "FLORIST_CONFIDENCE_RULES_CUT" 0x1006d1130) — not found →
+    /// the default without any parse (0x1003b63ac/0x1003b64b8: no `Double.init` on
+    /// an empty string, so not `?? ""`); found → `Double.init<String>` (0x1003b6390,
+    /// specialization 0x1005a7048); nil → default `fmov d0, #0.75` (0x1003b63b4)
+    /// / 0x3feccccccccccd = 0.9 (0x1003b64c0-0x1003b64cc); stored to 0x100775e78
+    /// / 0x100775e70.
+    static let cut = ProcessInfo.processInfo.environment["FLORIST_CONFIDENCE_CUT"].flatMap { Double($0) } ?? 0.75
+    static let rulesCut = ProcessInfo.processInfo.environment["FLORIST_CONFIDENCE_RULES_CUT"].flatMap { Double($0) } ?? 0.9
+
     /// The loaded ConfidenceRules model, once found.
     static var model: MLModel?
     static let lock = NSLock()

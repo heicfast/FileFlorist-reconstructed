@@ -7573,3 +7573,48 @@ tables).
   `Tidier.certainKind` (0x1005c611c) and the `Tidier.trace` TaskLocal (getter/`$trace`) —
   both now `public`; `Trace.note`/`keepSignals` are not exported and stay internal.
   Gate: TidyCore 0 errors / 4 warnings, Tidy 0 errors / 11 warnings on the rebased tree.
+
+### Session 42 (9) — the 7th CI error class; `wantsName`, `destination`, `moment` decoded; Confidence's two cuts
+
+- macOS run 52729212588 (0178c57) failed on a 7th class, both in the Tidy module (the
+  parallel lane's 9fed218 landed the same rename first; this lane adds the Linux side —
+  the harness rewrite, without which the gate says "ambiguous use of 'globalDomain'"):
+  `SMAppService.mainAppService` ("renamed to mainApp", AppModel.swift 6 sites) and
+  `NSGlobalDomain` ("renamed to UserDefaults.globalDomain", Browser.swift 1 site) — Swift-3-
+  obsoleted ObjC constants on the Swift 6.3.3 SDK. Spelled the SDK's names (the original binds
+  `+mainAppService` at 0x100273160 and the `NSGlobalDomain` global; same ObjC members), with
+  the original names kept in the evidence comments; the harness rewrites `UserDefaults.globalDomain`
+  back to `NSGlobalDomain` for corelibs (corelibs' `UserDefaults` has an instance member of that
+  name — "ambiguous use" — so no stub extension), and the ServiceManagement stub gains `mainApp`.
+  Gate: Tidy 0 errors / 11 warnings.
+- `Tidier.wantsName(_:)` 0x1005bd364 (100 B) decoded: `renameFiles` clear → false;
+  `onlyUnclearNames` (+0x28) clear → true; else `isScreenshot` → true, otherwise
+  `NameQuality.isUnclear(facts.baseName)` (tail call 0x1005bd3b0). The invented
+  `vagueNameWords` set and digit count are gone.
+- `Tidier.destination(for:in:theme:kind:)` 0x1005c5048 (512 B) decoded: a custom
+  `settings.folderName(for:)` is required (no `category.folderName` fallback); video kinds
+  other than camera/other get `VideoKind.folderName` and return at once; the theme folder
+  (`Theme.folderName`, no `rawValue.capitalized`) needs `sortByTheme`, a theme, and
+  photo/graphic — or on a video a theme other than `.text`; camera then adds "Camera clips".
+- `Tidier.moment(_:_:)` 0x1005c3cc4 (832 B) decoded: the type must conform to image or movie
+  and the file must not be a screenshot (the invented `text.isEmpty`/`labels` gate is wrong);
+  `taken ?? Capture.inName(baseName)`; labels = imageLabels + `String(text.prefix(300))`;
+  `text: String(baseName.prefix(300))`.
+- `Confidence.cut` / `rulesCut` decoded from their one-time initialisers (0x1003b62c8,
+  0x1003b63d4): `Double(env["FLORIST_CONFIDENCE_CUT"]) ?? 0.75` and
+  `Double(env["FLORIST_CONFIDENCE_RULES_CUT"]) ?? 0.9` (no parse when unset — `flatMap`, not
+  `?? ""`). The private statics `model`/`rulesModel` are `load("Confidence")` /
+  `load("ConfidenceRules")` (one-time initialisers 0x1003b6754/0x1003b6788 — their small
+  strings decode to "Confidence" and "ConfidenceRules"); `load` (2040 B) and `chance`
+  (1608 B) are still the repo's invented shapes — OPEN.
+- `Tidier.spokenTitle` 0x1005bdcfc (636 B) read but not yet written: needs `fixedCategory ==
+  .video`, `!content.spoken.isEmpty`, `VideoReader.kind(...).kind == .meeting`,
+  `let title = SpokenTitle.title(in: content.said)`; result `Judgement(category: nil,
+  title: line, date: nil, amount: nil, summary: line, theme: nil, videoKind: .meeting,
+  saw: false, heard: true)` with `line = "A meeting or talk: \(title)."` — waits for
+  `VideoReader.kind` and `SpokenTitle.title(in:)` to exist.
+- `Tidier.build` (19 808 B): slices A (0x1005bdf78–0x1005bf774) and C (0x1005c2cd4 back to
+  0x1005c0f78) are decoded — reports committed under analysis/decode-notes/ — with three
+  helper decodes in flight (weigh + Lessons.kind/place; doubts + reasons + weakName;
+  printedSum + billLike + excerpt + VideoReader.kind). Nothing of `build` is integrated yet;
+  the invented frame stays until the middle slice lands.

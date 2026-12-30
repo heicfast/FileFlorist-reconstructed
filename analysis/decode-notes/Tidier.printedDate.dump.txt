@@ -1,0 +1,196 @@
+0x1005c4c10: stp      x28, x27, [sp, #-0x60]!
+0x1005c4c14: stp      x26, x25, [sp, #0x10]
+0x1005c4c18: stp      x24, x23, [sp, #0x20]
+0x1005c4c1c: stp      x22, x21, [sp, #0x30]
+0x1005c4c20: stp      x20, x19, [sp, #0x40]
+0x1005c4c24: stp      x29, x30, [sp, #0x50]
+0x1005c4c28: add      x29, sp, #0x50
+0x1005c4c2c: sub      sp, sp, #0x40
+0x1005c4c30: mov      x26, x2
+0x1005c4c34: mov      x23, x1
+0x1005c4c38: stur     x0, [x29, #-0x58]
+0x1005c4c3c: mov      x19, x8
+0x1005c4c40: adrp     x0, #0x100775000
+0x1005c4c44: add      x0, x0, #0x500
+0x1005c4c48: adrp     x1, #0x100619000
+0x1005c4c4c: add      x1, x1, #0x4d8
+0x1005c4c50: bl       #0x10035ead8  -> ___swift_instantiateConcreteTypeFromMangledNameV2
+      ;; type _$s10Foundation4DateVSg
+0x1005c4c54: ldur     x8, [x0, #-8]
+0x1005c4c58: ldr      x9, [x8, #0x40]
+0x1005c4c5c: add      x8, x9, #0xf
+0x1005c4c60: and      x8, x8, #0xfffffffffffffff0
+0x1005c4c64: adrp     x16, #0x100752000
+0x1005c4c68: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005c4c6c: blr      x16
+0x1005c4c70: mov      x9, sp
+0x1005c4c74: sub      x28, x9, x8
+0x1005c4c78: mov      sp, x28
+0x1005c4c7c: mov      x0, #0
+0x1005c4c80: bl       #0x1005f6aa0  -> _$s10Foundation8CalendarVMa [stub]
+0x1005c4c84: mov      x24, x0
+0x1005c4c88: ldur     x21, [x0, #-8]
+0x1005c4c8c: ldr      x8, [x21, #0x40]
+0x1005c4c90: mov      x9, x8
+0x1005c4c94: adrp     x16, #0x100752000
+0x1005c4c98: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005c4c9c: blr      x16
+0x1005c4ca0: mov      x9, sp
+0x1005c4ca4: add      x8, x8, #0xf
+0x1005c4ca8: and      x8, x8, #0xfffffffffffffff0
+0x1005c4cac: sub      x20, x9, x8
+0x1005c4cb0: mov      sp, x20
+0x1005c4cb4: mov      x0, #0
+0x1005c4cb8: bl       #0x1005f6860  -> _$s10Foundation4DateVMa [stub]
+0x1005c4cbc: mov      x27, x0
+0x1005c4cc0: ldur     x22, [x0, #-8]
+0x1005c4cc4: ldr      x8, [x22, #0x40]
+0x1005c4cc8: mov      x9, x8
+0x1005c4ccc: adrp     x16, #0x100752000
+0x1005c4cd0: ldr      x16, [x16, #0x340]  ;; [0x100752340] = ___chkstk_darwin
+0x1005c4cd4: blr      x16
+0x1005c4cd8: mov      x9, sp
+0x1005c4cdc: add      x8, x8, #0xf
+0x1005c4ce0: and      x8, x8, #0xfffffffffffffff0
+0x1005c4ce4: sub      x25, x9, x8
+0x1005c4ce8: mov      sp, x25
+0x1005c4cec: mov      x0, x26
+0x1005c4cf0: bl       #0x1004f6e40  -> TidyCore.FileCategory.datedByCreation.getter : Swift.Bool
+0x1005c4cf4: tbz      w0, #0, #0x1005c4d18  -> +264
+0x1005c4cf8: adrp     x2, #0x100775000
+0x1005c4cfc: add      x2, x2, #0x500
+0x1005c4d00: adrp     x3, #0x100619000
+0x1005c4d04: add      x3, x3, #0x4d8
+0x1005c4d08: ldur     x0, [x29, #-0x58]
+0x1005c4d0c: mov      x1, x19
+0x1005c4d10: bl       #0x1005ceb74  -> merged outlined init with copy of TidyCore.Tidier.ModelAnswer?
+0x1005c4d14: b        #0x1005c4ef8  -> static TidyCore.Tidier.printedDate(_: Foundation.Date?, _: TidyCore.FileContent, category: TidyCore.FileCategory) -> Foundation.Date? (+744)
+0x1005c4d18: stp      x28, x19, [x29, #-0x70]
+0x1005c4d1c: ldp      x19, x23, [x23]
+0x1005c4d20: mov      x8, x25
+0x1005c4d24: bl       #0x1005f6830  -> _$s10Foundation4DateV3nowACvgZ [stub]
+0x1005c4d28: stp      x23, x19, [x29, #-0x88]
+0x1005c4d2c: mov      x0, x19
+0x1005c4d30: mov      x1, x23
+0x1005c4d34: mov      x2, x25
+0x1005c4d38: mov      w3, #0
+0x1005c4d3c: bl       #0x1005a2268  -> static TidyCore.TextClues.dates(in: Swift.String, now: Foundation.Date, first: Swift.Bool) -> [Foundation.Date]
+0x1005c4d40: ldur     x19, [x29, #-0x58]
+0x1005c4d44: mov      x28, x0
+0x1005c4d48: ldr      x8, [x22, #8]
+0x1005c4d4c: mov      x0, x25
+0x1005c4d50: mov      x1, x27
+0x1005c4d54: stur     x8, [x29, #-0x90]
+0x1005c4d58: blr      x8
+0x1005c4d5c: ldr      x8, [x22, #0x30]
+0x1005c4d60: mov      x23, x19
+0x1005c4d64: mov      x0, x19
+0x1005c4d68: mov      w1, #1
+0x1005c4d6c: stur     x27, [x29, #-0x60]
+0x1005c4d70: mov      x2, x27
+0x1005c4d74: stur     x8, [x29, #-0x78]
+0x1005c4d78: blr      x8
+0x1005c4d7c: cmp      w0, #1
+0x1005c4d80: b.eq     #0x1005c4dec  -> +476
+0x1005c4d84: ldr      x26, [x28, #0x10]
+0x1005c4d88: cbz      x26, #0x1005c4dec  -> +476
+0x1005c4d8c: mov      x27, #0
+0x1005c4d90: ldr      x8, [x28, #0x10]
+0x1005c4d94: cmp      x27, x8
+0x1005c4d98: b.hs     #0x1005c4f18  -> +776
+0x1005c4d9c: ldrb     w8, [x22, #0x50]
+0x1005c4da0: add      x9, x8, #0x20
+0x1005c4da4: bic      x8, x9, x8
+0x1005c4da8: add      x8, x28, x8
+0x1005c4dac: ldr      x9, [x22, #0x48]
+0x1005c4db0: madd     x19, x9, x27, x8
+0x1005c4db4: mov      x8, x20
+0x1005c4db8: bl       #0x1005f6a64  -> _$s10Foundation8CalendarV7currentACvgZ [stub]
+0x1005c4dbc: mov      x0, x19
+0x1005c4dc0: mov      x1, x23
+0x1005c4dc4: bl       #0x1005f6a4c  -> _$s10Foundation8CalendarV6isDate_11inSameDayAsSbAA0D0V_AGtF [stub]
+0x1005c4dc8: mov      x19, x0
+0x1005c4dcc: ldr      x8, [x21, #8]
+0x1005c4dd0: mov      x0, x20
+0x1005c4dd4: mov      x1, x24
+0x1005c4dd8: blr      x8
+0x1005c4ddc: tbnz     w19, #0, #0x1005c4ec0  -> +688
+0x1005c4de0: add      x27, x27, #1
+0x1005c4de4: cmp      x26, x27
+0x1005c4de8: b.ne     #0x1005c4d90  -> +384
+0x1005c4dec: mov      x0, x28
+0x1005c4df0: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005c4df4: mov      x8, x25
+0x1005c4df8: bl       #0x1005f6830  -> _$s10Foundation4DateV3nowACvgZ [stub]
+0x1005c4dfc: ldur     x20, [x29, #-0x70]
+0x1005c4e00: mov      x8, x20
+0x1005c4e04: ldp      x1, x0, [x29, #-0x88]
+0x1005c4e08: mov      x2, x25
+0x1005c4e0c: bl       #0x1005a19fc  -> static TidyCore.TextClues.firstDate(in: Swift.String, now: Foundation.Date) -> Foundation.Date?
+0x1005c4e10: mov      x0, x25
+0x1005c4e14: ldur     x21, [x29, #-0x60]
+0x1005c4e18: mov      x1, x21
+0x1005c4e1c: ldur     x8, [x29, #-0x90]
+0x1005c4e20: blr      x8
+0x1005c4e24: mov      x0, x20
+0x1005c4e28: mov      w1, #1
+0x1005c4e2c: mov      x2, x21
+0x1005c4e30: ldur     x19, [x29, #-0x78]
+0x1005c4e34: blr      x19
+0x1005c4e38: cmp      w0, #1
+0x1005c4e3c: b.ne     #0x1005c4e90  -> +640
+0x1005c4e40: adrp     x2, #0x100775000
+0x1005c4e44: add      x2, x2, #0x500
+0x1005c4e48: adrp     x3, #0x100619000
+0x1005c4e4c: add      x3, x3, #0x4d8
+0x1005c4e50: mov      x0, x23
+0x1005c4e54: ldur     x1, [x29, #-0x68]
+0x1005c4e58: bl       #0x1005ceb74  -> merged outlined init with copy of TidyCore.Tidier.ModelAnswer?
+0x1005c4e5c: mov      x0, x20
+0x1005c4e60: mov      w1, #1
+0x1005c4e64: mov      x2, x21
+0x1005c4e68: blr      x19
+0x1005c4e6c: cmp      w0, #1
+0x1005c4e70: b.eq     #0x1005c4ef8  -> +744
+0x1005c4e74: adrp     x1, #0x100775000
+0x1005c4e78: add      x1, x1, #0x500
+0x1005c4e7c: adrp     x2, #0x100619000
+0x1005c4e80: add      x2, x2, #0x4d8
+0x1005c4e84: mov      x0, x20
+0x1005c4e88: bl       #0x1005cec18  -> merged outlined destroy of TidyCore.Tidier.ModelAnswer?
+0x1005c4e8c: b        #0x1005c4ef8  -> static TidyCore.Tidier.printedDate(_: Foundation.Date?, _: TidyCore.FileContent, category: TidyCore.FileCategory) -> Foundation.Date? (+744)
+0x1005c4e90: ldr      x8, [x22, #0x20]
+0x1005c4e94: ldur     x19, [x29, #-0x68]
+0x1005c4e98: mov      x0, x19
+0x1005c4e9c: mov      x1, x20
+0x1005c4ea0: mov      x2, x21
+0x1005c4ea4: blr      x8
+0x1005c4ea8: ldr      x8, [x22, #0x38]
+0x1005c4eac: mov      x0, x19
+0x1005c4eb0: mov      w1, #0
+0x1005c4eb4: mov      w2, #1
+0x1005c4eb8: mov      x3, x21
+0x1005c4ebc: b        #0x1005c4ef4  -> static TidyCore.Tidier.printedDate(_: Foundation.Date?, _: TidyCore.FileContent, category: TidyCore.FileCategory) -> Foundation.Date? (+740)
+0x1005c4ec0: mov      x0, x28
+0x1005c4ec4: bl       #0x1005faf70  -> _swift_bridgeObjectRelease [stub]
+0x1005c4ec8: ldr      x8, [x22, #0x10]
+0x1005c4ecc: ldp      x19, x20, [x29, #-0x68]
+0x1005c4ed0: mov      x0, x19
+0x1005c4ed4: mov      x1, x23
+0x1005c4ed8: mov      x2, x20
+0x1005c4edc: blr      x8
+0x1005c4ee0: ldr      x8, [x22, #0x38]
+0x1005c4ee4: mov      x0, x19
+0x1005c4ee8: mov      w1, #0
+0x1005c4eec: mov      w2, #1
+0x1005c4ef0: mov      x3, x20
+0x1005c4ef4: blr      x8
+0x1005c4ef8: sub      sp, x29, #0x50
+0x1005c4efc: ldp      x29, x30, [sp, #0x50]
+0x1005c4f00: ldp      x20, x19, [sp, #0x40]
+0x1005c4f04: ldp      x22, x21, [sp, #0x30]
+0x1005c4f08: ldp      x24, x23, [sp, #0x20]
+0x1005c4f0c: ldp      x26, x25, [sp, #0x10]
+0x1005c4f10: ldp      x28, x27, [sp], #0x60
+0x1005c4f14: ret      
+0x1005c4f18: brk      #1

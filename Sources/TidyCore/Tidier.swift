@@ -170,11 +170,31 @@ public struct Tidier {
     }
 
     /// The moment a photo or video captures, for occasions and their covers.
+    /// Evidence: static TidyCore.Tidier.moment(_:_:) 0x1005c3cc4 (832 B):
+    /// - `facts.type` nil (entry +0x20, tag 0x1005c3d84) → nil; `conforms(to:
+    ///   .image)` (0x1005c3da0) or `conforms(to: .movie)` (0x1005c3dcc), neither
+    ///   → nil (0x1005c3de0); `facts.isScreenshot` (entry +0x34, 0x1005c3de8)
+    ///   set → nil (0x1005c3dec).
+    /// - `content.taken` (entry +0x34) nil → `Capture.inName(facts.baseName)`
+    ///   (0x1005c3e80; the +0x18 entry), some → the copy (0x1005c3e94).
+    /// - `labels`: `content.imageLabels` (raw +0x20) with `Array.append(contentsOf:)`
+    ///   of `String(content.text.prefix(300))` in a one-element array (0x1005c3ef4:
+    ///   `<String, [String]>`, `prefix(0x12c)` 0x1005c3f1c, `String(Substring)`
+    ///   0x1005c3f48).
+    /// - `Moment(taken:latitude:longitude:labels:faces:text:)` written field by
+    ///   field: the `Date?` taken at offset 0 (assign-with-take 0x1005c3fa4),
+    ///   latitude/longitude from `content.latitude`/`longitude` (entries +0x38,
+    ///   +0x3c; 9 bytes each: Double + tag), faces = `content.faceCount` (raw
+    ///   +0x68), text = `String(facts.baseName.prefix(300))` (0x1005c3f1c-0x1005c3f48,
+    ///   stored 0x1005c3fe4).
     static func moment(_ facts: FileFacts, _ content: FileContent) -> Moment? {
-        guard content.text.isEmpty, content.imageLabels.isEmpty == false || content.faceCount > 0 else { return nil }
-        let taken = content.taken ?? facts.created
+        guard let type = facts.type, type.conforms(to: .image) || type.conforms(to: .movie),
+              !facts.isScreenshot else { return nil }
+        let taken = content.taken ?? Capture.inName(facts.baseName)
+        var labels = content.imageLabels
+        labels += [String(content.text.prefix(300))]
         return Moment(taken: taken, latitude: content.latitude, longitude: content.longitude,
-                      labels: content.imageLabels, faces: content.faceCount, text: facts.baseName)
+                      labels: labels, faces: content.faceCount, text: String(facts.baseName.prefix(300)))
     }
 
     /// The date a proposal carries: the model's own date when the kind is dated
@@ -370,21 +390,39 @@ public struct Tidier {
     // MARK: - Where files go
 
     /// The folder a kind goes into, or nil to leave it at the top level.
+    /// Evidence: TidyCore.Tidier.destination(for:in:theme:kind:) 0x1005c5048 (512 B).
+    /// - `settings` copied from self (0x1005c50b4-0x1005c50c0); `sortIntoFolders`
+    ///   (the +0x27 byte) clear → nil (0x1005c50c8); `TidySettings.folderName(for:)`
+    ///   (0x1005c50d4) nil → nil (0x1005c50d8) — a custom folder is required, there
+    ///   is no `FileCategory.folderName` fallback; else `folder.appendingPathComponent(
+    ///   custom, isDirectory: true)` (0x1005c50ec) into [x22].
+    /// - `category == .video` (0x13, 0x1005c50f8): `kind` in {nil(9), .camera(0),
+    ///   .other(8)} — one mask `1 << kind & 0x301` (0x1005c5110-0x1005c5120) — skips
+    ///   to the theme test; otherwise `VideoKind.folderName` (0x1005c51dc), nil →
+    ///   theme test, some → `appendingPathComponent` on the base (0x1005c51f4) and
+    ///   return `.some` (0x1005c5204) — kinds named by the getter never get a theme.
+    /// - theme test: `sortByTheme` (+0x2c byte) and on the video path `theme ∉ {nil,
+    ///   .text}` (`(theme & ~1) == 0xa`, 0x1005c512c-0x1005c5138), on every other
+    ///   path `theme != nil` and `category ∈ {.photo 0xb, .graphic 0xc}` (0x1005c5190-
+    ///   0x1005c51a8) → `Theme.folderName` (0x1005c51b0), `appendingPathComponent`
+    ///   (0x1005c51f4) and return `.some`.
+    /// - back on the video path with kind `.camera` (0x1005c513c: zero tag only):
+    ///   `VideoKind.folderName(kind)` (0x1005c5148) some → append, nil → the base;
+    ///   `.other`/nil → the base (0x1005c51c0 `assignWithCopy`, `.some` 0x1005c5210).
     public func destination(for category: FileCategory, in folder: URL,
                             theme: Theme?, kind: VideoKind?) -> URL? {
-        guard settings.sortIntoFolders else { return nil }
-        if let custom = settings.folderName(for: category) {
-            return folder.appendingPathComponent(custom, isDirectory: true)
+        guard settings.sortIntoFolders, let custom = settings.folderName(for: category) else { return nil }
+        var place = folder.appendingPathComponent(custom, isDirectory: true)
+        if category == .video, let kind, kind != .camera, kind != .other, let named = kind.folderName {
+            return place.appendingPathComponent(named, isDirectory: true)
         }
-        guard let plain = category.folderName else { return nil }
-        var sub = plain
-        if settings.sortByTheme, let theme = theme {
-            sub = plain + "/" + theme.rawValue.capitalized
+        if settings.sortByTheme, let theme, category == .photo || category == .graphic || (category == .video && theme != .text) {
+            return place.appendingPathComponent(theme.folderName, isDirectory: true)
         }
-        if let kind = kind, category == .video {
-            sub = plain + "/" + kind.rawValue.capitalized
+        if category == .video, kind == .camera, let named = kind?.folderName {
+            place = place.appendingPathComponent(named, isDirectory: true)
         }
-        return folder.appendingPathComponent(sub, isDirectory: true)
+        return place
     }
 
     // MARK: - Judgements
@@ -405,20 +443,20 @@ public struct Tidier {
     }
 
     /// Whether a file's own name is unclear and needs a new one.
+    /// Evidence: TidyCore.Tidier.wantsName(_:) 0x1005bd364 (100 B): `renameFiles`
+    /// (the first settings byte, 0x1005bd370) clear → false; `onlyUnclearNames`
+    /// (the +0x28 byte, 0x1005bd378) clear → true (0x1005bd398); otherwise
+    /// `facts.isScreenshot` (the 10th FileFacts field, entry +0x34, 0x1005bd38c)
+    /// set → true, clear → tail call `NameQuality.isUnclear(facts.baseName)` (the
+    /// +0x18 entry, 0x1005bd3b0, specialization 0x1005252d0). No word list of
+    /// its own — the "vague name" words live in NameQuality.
     func wantsName(_ facts: FileFacts) -> Bool {
         guard settings.renameFiles else { return false }
-        guard settings.onlyUnclearNames else { return true }
-        let lowered = facts.baseName.lowercased()
-        if Self.vagueNameWords.contains(lowered) { return true }
-        let digits = lowered.filter(\.isNumber).count
-        return digits > 2
+        if settings.onlyUnclearNames, !facts.isScreenshot {
+            return NameQuality.isUnclear(facts.baseName)
+        }
+        return true
     }
-
-    /// Words that tell nothing about what a file is.
-    static let vagueNameWords: Set<String> = [
-        "untitled", "document", "scan", "image", "img", "photo", "picture",
-        "file", "new", "copy", "download", "screenshot", "recording"
-    ]
 
     /// Whether the rules' reading of a file disagrees with what the model
     /// called it — `sharpened` asks this before trusting a judgement.
