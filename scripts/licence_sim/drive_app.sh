@@ -525,13 +525,19 @@ check_black "23-tour-ended"
 # 5c. REAL FILES: samples fetched from the web (a PDF with text, a second
 #     PDF, two JPEGs — one with EXIF — a PNG, an MP4, a text file, a HEIC, a
 #     WAV, a portrait JPEG and an AVI — plus a duplicate copy and locally
-#     made ZIP/CSV/DOCX/XLSX/HTML/JSON/Markdown files) go into "~/File Florist Demo"
-#     under messy names and are opened the way a user would: Add Folder… →
-#     Go to Folder → Open. The app reads them (still "N waiting to bloom" with
+#     made ZIP/CSV/DOCX/XLSX/HTML/JSON/Markdown files) go into
+#     "~/Documents/File Florist Demo" under messy names and are opened the way
+#     a user would: Add Folder… → the folder's row → Sort This Folder. The app
+#     reads them (still "N waiting to bloom" with
 #     the cards on the right), a burst of stills records the reading, the
 #     tree on disk and the AX dump record what each app made of them, and a
 #     Sort click (when a button says so) records the sorting animation.
-demo_assets="/tmp/ff-demo-assets"; demo_folder="$HOME/File Florist Demo"
+# The picker opens on the runner's empty Documents (NSOpenPanel's default once
+# the defaults are cleared — run 52826617740 showed it there for both apps,
+# while a sidebar click on "runner" did not navigate and the Go to Folder
+# sheet took the typed path but ignored the posted Return), so the demo
+# folder lives INSIDE Documents: the panel's first column lists it by name.
+demo_assets="/tmp/ff-demo-assets"; demo_folder="$HOME/Documents/File Florist Demo"
 UA="FileFloristParityHarness/1.0 (https://github.com/heicfast/FileFlorist-reconstructed; CI sample fetch)"
 make_demo_folder() {
   mkdir -p "$demo_assets"
@@ -639,38 +645,37 @@ open_panel_up() {  # the app's open panel (the window titled "Open") is showing
 }
 choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
   local start=$(date +%s) tries=0
-  while [ $(( $(date +%s) - start )) -lt 75 ]; do
-    if click_label "runner"; then
-      sleep 0.6
-      if wait_for has 'File Florist Demo' 6; then
-        click_label "File Florist Demo"; sleep 0.8
-        key 36                                   # the panel's default button: Sort This Folder
-        sleep 1.2
-        open_panel_up || { log "demo folder chosen through the sidebar after $(elapsed)"; return 0; }
-        log "sidebar: the panel is still up after Return"
-      else
-        log "sidebar: the demo folder is not listed under home"
-      fi
+  while [ $(( $(date +%s) - start )) -lt 60 ]; do
+    if wait_for has 'File Florist Demo' 8; then
+      click_label "File Florist Demo"; sleep 0.8
+      click_label "Sort This Folder" && sleep 1.2
+      open_panel_up || { log "demo folder chosen from the panel's list after $(elapsed)"; return 0; }
+      key 36                                   # the default button, should the press have missed
+      sleep 1.2
+      open_panel_up || { log "demo folder chosen from the panel's list + Return after $(elapsed)"; return 0; }
+      log "the panel is still up after choosing the folder"
+    else
+      log "the demo folder is not listed in the panel"
     fi
-    # Fallback: the Go to Folder sheet, the path typed into its field.
+    # Fallback: the Go to Folder sheet, through System Events (its Return is
+    # a session key event, not one posted to the pid).
     osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' 2>/dev/null || true
     sleep 1.5
+    osascript -e 'tell application "System Events" to keystroke "a" using {command down}' 2>/dev/null || true
     osascript -e "tell application \"System Events\" to keystroke \"$demo_folder\"" 2>/dev/null || true
     sleep 0.8
-    key 36; sleep 1.5
-    open_panel_up || { log "demo folder chosen through Go to Folder after $(elapsed)"; return 0; }
-    key 36; sleep 1.2
-    open_panel_up || { log "demo folder chosen through Go to Folder + Return after $(elapsed)"; return 0; }
+    osascript -e 'tell application "System Events" to key code 36' 2>/dev/null || true
+    sleep 1.5
+    if wait_for has 'Sort This Folder' 1 && texts | grep -q 'File Florist Demo'; then
+      click_label "Sort This Folder"; sleep 1.2
+      open_panel_up || { log "demo folder chosen through Go to Folder after $(elapsed)"; return 0; }
+    fi
     tries=$((tries + 1)); [ $tries -ge 3 ] && break
     key 53                                    # Escape closes a sheet left open
     sleep 0.8
   done
   return 1
 }
-click_label "Add Folder…" || log "sidebar Add Folder… not clicked"
-start=$(date +%s)
-while ! open_panel_up && [ $(( $(date +%s) - start )) -lt 8 ]; do sleep 0.3; done
-open_panel_up && log "open panel up after $(elapsed)" || log "open panel not seen"
 if choose_demo_folder; then
   wait_for has 'Sort [0-9]+ File|Nothing waiting|waiting to bloom' 30 || true
 else
