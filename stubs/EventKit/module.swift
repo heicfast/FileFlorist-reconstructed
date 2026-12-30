@@ -55,3 +55,20 @@ public class EKAlarm {
     public init(absoluteDate: Date) {}
     public init(relativeOffset: TimeInterval) {}
 }
+
+/// SDK shape (session 40): MacPermissions.refreshCalendar / askCalendar read the
+/// authorization statuses; PersonalContext.requestAccess asks for full event access.
+public enum EKEntityType: Int { case event = 0, reminder = 1 }
+
+public enum EKAuthorizationStatus: Int {
+    case notDetermined = 0
+    case restricted
+    case denied
+    case authorized
+    case fullAccess
+    case writeOnly
+}
+
+extension EKEventStore {
+    public class func authorizationStatus(for type: EKEntityType) -> EKAuthorizationStatus { .notDetermined }
+}

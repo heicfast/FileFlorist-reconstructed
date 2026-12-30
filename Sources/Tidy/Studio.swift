@@ -471,7 +471,8 @@ struct StudioCard: ViewModifier {
 extension View {
     /// The usual unhighlighted card. Radii decoded per site: 16 for the dash
     /// cards, the Welcome licence card, the Insights/Spending empty states,
-    /// BatchCard, FolderCard, AnswerCard, SplitSheet; 14 for PermissionRow;
+    /// BatchCard, FolderCard, AnswerCard, SplitSheet; 16 for PermissionRow
+    /// (16.0 at 0x1002226a0, highlighted = answer == .allowed);
     /// 22 for GroupPanel.
     func studioCard(radius: CGFloat = 16, highlighted: Bool = false) -> some View {
         modifier(StudioCard(radius: radius, highlighted: highlighted))

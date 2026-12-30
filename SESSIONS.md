@@ -9507,3 +9507,147 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   plain-truth path (the copy path's are #1-#3 and fold away), which fixes the two-branch shape with
   the accumulations written in both branches. An x86 -O build of the module keeps #1-#6 and so
   confirms the numbering.
+
+### Session 40 (16) — Permissions.swift reconstructed whole: MacPermissions, FinderExtension, the steps, PermissionsPage, PermissionRow
+
+- Debug map + lines.py (14 MainActor checks, lines 14–418) put every permissions
+  thing in Tidy/Permissions.swift: the `@MainActor @Observable final class
+  MacPermissions` (its deinit check at line 14), `enum FinderExtension`, `enum
+  IntelligenceSteps`, `NumberedSteps` (250), `FinderSteps`, `PermissionsPage`
+  (folderNames 276, body 280/281, rows 289, Calendar card 316, the task at 325)
+  and `private struct PermissionRow` (373–418). The older free `ask*`/`refresh*`
+  functions and OverviewView's struct MacPermissions/PermissionsPage/PermissionRow
+  approximation are gone; `Sources/Tidy/Permissions.swift` now holds the unit in
+  that order and OverviewView.swift keeps only its own types.
+- MacPermissions (fields: folders, refusedFolders, notifications, finder, finderOpened,
+  calendar, intelligence, `let model`, `private let pretend`, `private var faked`;
+  Answer unasked/asking/allowed/some/refused/unavailable = tags 0–5). Decoded whole with
+  every resume point: `init(model:)` (pretend = model.profile.isTest);
+  `refresh(folders:)` = guard !faked → `if defaults.bool("foldersAsked") ||
+  profile.isTest { await look(at:) }` → await refreshNotifications(), refreshFinder(),
+  refreshCalendar(), refreshIntelligence(); `look(at:)` skips URLs that don't exist,
+  `if await Self.canRead(url) { readable += 1 } else { refused.append(displayName(atPath:)) }`,
+  then refusedFolders = refused and folders = refused.isEmpty ? .allowed : (readable ==
+  0 ? .refused : .some); `canRead` = withCheckedContinuation { Thread.detachNewThread {
+  resume(returning: (try? contentsOfDirectory(atPath:)) != nil) } }; refreshNotifications
+  (guard !pretend; getNotificationSettings; .denied → .refused, .notDetermined →
+  .unasked, default → .allowed); refreshFinder (guard !faked; on = AppModel.shared
+  .profile.isTest ? FinderExtension.pretendedOn : FIFinderSyncController.isExtensionEnabled);
+  refreshCalendar (guard !pretend; events/contacts statuses, authorized on either →
+  settings.namesFromCalendar ? .allowed : .unasked, both != .notDetermined → .refused,
+  else → .unasked); refreshIntelligence is a switch over AppleIntelligence.status read
+  through the byte table 0x000401050002 (ready → .allowed, notEnabled → .unasked,
+  notSupported → .unavailable, preparing → .asking, unavailable → .refused — the old
+  "ready ? .allowed : .unasked" reading was incomplete); openIntelligenceSettings and
+  openFinderSettings (the faked Tasks with two sleeps / one sleep, then the real
+  settings URL / FinderExtension.openSettings()); askFolders(at:) (folders = .asking;
+  if pretend sleep 0.6; if faked { folders = .allowed; refusedFolders = [] } else await
+  look(at:); defaults.set(true, forKey: "foldersAsked")); askNotifications (if pretend
+  sleep → .allowed; else `_ = try? await requestAuthorization(options: [.alert, .sound])`
+  (options 6) then refreshNotifications); askCalendar (if pretend → .allowed; already
+  authorized → model.settings.namesFromCalendar = true + refreshCalendar; else
+  `let granted = (try? await PersonalContext.requestAccess()) ?? false`, calendar =
+  .allowed, `if granted { model.settings.namesFromCalendar = true }`, refreshCalendar —
+  the settingsChanged(from:) calls in these functions are AppModel's own `didSet` of
+  `settings`, inlined: the source only assigns namesFromCalendar); static openSettings(_:)
+  (x-apple.systempreferences: + pane) and notificationsPane.
+  `faked` is never written anywhere in the binary (the setter 0x10021a554 has no
+  caller, the only keypath refs are the reads): kept as the decoded private var.
+- FinderExtension: `static let steps` (outlined read-only object 0x100725920, the three
+  cstrings at 0x1006c9d00–0x1006c9db0), `fileprivate static var pretendedOn` (private
+  discriminator _D10FBF…, read from MacPermissions), openSettings() (isTest → Task with
+  one 0.6 s sleep then pretendedOn = true, else showExtensionManagementInterface()).
+  IntelligenceSteps.steps (0x1007258d0; read by the Intelligence row at 0x100220a48
+  and the Overview card): the three "Press Turn On…, and System Settings opens Apple
+  Intelligence & Siri." / "Switch on Apple Intelligence. Its model then downloads: …" /
+  "No switch? Set your Mac and Siri to the same language…" strings.
+- NumberedSteps is a VStack(.leading, 5) around the ForEach, with
+  HStack(alignment: .firstTextBaseline, spacing: 8) { Text("\(offset + 1)%lld")
+  .font(.custom("HiraginoSans-W6", fixedSize: 10.5).monospacedDigit())
+  .foregroundStyle(Studio.onInk).frame(width: 17, height: 17, alignment: .center)
+  .background(Studio.accent, alignment: .center); Text(element.localized).font(.system(
+  size: 12 * Studio.textScale, weight: .medium, design: nil)).foregroundStyle(Studio.ink)
+  .fixedSize(horizontal: false, vertical: true) }.accessibilityElement(children: .combine)
+  — the old 9/16/9.5 numbers were invented. FinderSteps.body = NumberedSteps(steps:
+  FinderExtension.steps) (its witness 0x10021ec50 reads the static array).
+- PermissionsPage { let access: MacPermissions; let folders: [URL] }: VStack(.leading,
+  18) { header VStack(.leading, 8) { CapsLabel "1 of 3"; MixedTitle("A few ",
+  "permissions", size 32, localizesAccent: true — the flag halfword 0x0100 is
+  localizesAccent true / translated false); explainer Text.font(13.5×).foregroundStyle
+  (muted).fixedSize }; VStack(spacing: 8) { four rows }; VStack(.leading, 8) { CapsLabel
+  "If you like"; Calendar row } }.task { await access.refresh(folders:); while
+  !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)); refreshFinder();
+  refreshIntelligence() } } (closure #2 async 0x1002218cc, isCancelled 0x100221a24,
+  the 1.5 s sleeps at 0x100221a80 (loop head) and 0x100221f88 (loop tail), the two try? copies 0x100221c64/0x10022202c;
+  _TaskModifier2 "View.task @ Tidy/Permissions.swift:325" priority .userInitiated — the
+  API default). Welcome passes `PermissionsPage(access: access, folders: suggested)` (page
+  switch closure 0x1003466e0) and its `@State private var access = MacPermissions(model:
+  .shared)` (the `_initialStoredValue` thunk 0x100345360, line 16 of Welcome.swift).
+  Welcome also gains the private `suggested` getter the binary has (0x100345448: under
+  the test profile `_model.folders`; else AppModel.defaultFolders() + Documents), with
+  `offered` = (suggested + extra).filter { seen.insert($0.standardizedFileURL.path)
+  .inserted } (0x1003456c4) as before.
+- Rows (closure #2 0x1002202a0): "folder"/"Your folders"/String(format: "%@, so File
+  Florist can read the loose files there and sort them. macOS asks once for each.",
+  ListFormatter.localizedString(byJoining: folders.map(displayName))) — NSListFormatter +
+  localizedStringByJoiningStrings: at 0x10022511c, a Darwin-only class the Linux harness
+  now shims — note foldersNote, steps nil, busy "Asking…", allowed "Allowed", ask
+  "Allow…", onAsk Task { await access.askFolders(at: folders) }, onSettings openSettings
+  ("com.apple.preference.security?Privacy_FilesAndFolders"); "bell"/"Notifications"/
+  "A short note when new files are sorted as they arrive, with what each one became.",
+  note = .refused ? "Not allowed. You can change that in System Settings." : nil, onAsk
+  Task { await access.askNotifications() }, onSettings openSettings(notificationsPane);
+  "cursorarrow.click.2"/"Rename in Finder"/"Right-click files in Finder and choose
+  Rename with File Florist. Files it sorted wear a small blossom.", note nil, steps =
+  (finderOpened && finder != .allowed) ? FinderExtension.steps : nil (0x100220780–
+  0x1002207cc), busy "Asking…", allowed "Allowed", ask "Turn On…", onAsk = onSettings =
+  { access.openFinderSettings() } (forwarders 0x1002255b0/0x10022681c → closure #5);
+  "sparkles"/"Apple Intelligence"/"Reads each file and names it, on this Mac only. …",
+  note = switch intelligence { .asking: "Its model is downloading. The tick appears
+  once it’s ready." / .unavailable: "This Mac can’t run Apple Intelligence. File Florist
+  names your files with its own rules instead." / .refused: "Apple Intelligence isn’t
+  available right now. File Florist uses its own rules until it is." / default nil }
+  (0x100220990–0x100220a10), steps = intelligence == .unasked ? IntelligenceSteps.steps
+  : nil, busy "Downloading…", allowed "Turned on", ask "Turn On…", onAsk = onSettings =
+  { access.openIntelligenceSettings() }. Calendar row (closure #3, line 316): "calendar"/
+  "Calendar and Contacts"/"Names photos after the day, like “Sam & Aisha’s wedding” or a
+  birthday. Read on this Mac while sorting, never kept.", note = .refused ? "Not allowed…"
+  : nil, "Asking…"/"Allowed"/"Allow…", onAsk Task { await access.askCalendar() },
+  onSettings openSettings("com.apple.preference.security?Privacy_Calendars").
+  The detail/note strings are `.localized` at the row sites; the titles and button
+  titles are not (PermissionRow localizes title/ask/busy/allowed itself). Small strings
+  decode as (isASCII ? 0xE0 : 0xA0) | count in the count word ("Allow…" 0xA8,
+  "Downloading…" 0xAE).
+- PermissionRow (fields symbol, title, detail, answer, note, steps, busy, allowed,
+  ask, `@MainActor () -> Void` onAsk, onSettings): the icon's fill is `answer ==
+  .allowed ? Studio.accent.opacity(0.16) : Studio.slot` (was unconditional); the chain is
+  padding(.horizontal, 16).padding(.vertical, 12).studioCard(radius: 16, highlighted:
+  answer == .allowed) (was 14, no highlight).animation(Studio.snap, value: answer)
+  .animation(Studio.settle, value: steps) (was value: busy).accessibilityElement(
+  children: .contain); the text stack as decoded before (14×, 12×, 11.5×medium, note
+  .accentText, NumberedSteps.padding(.top, 6).transition(.move(.top)+.opacity)).
+  `trailing` is a switch over answer whose five leaves the ViewBuilder folds pairwise
+  (the _ConditionalContent.Storage types at 0x100768428/438/440 and 0x100768430):
+  .unasked → Button(ask.localized, action: onAsk).buttonStyle(PillButtonStyle());
+  .asking → HStack(alignment: .center, spacing: 7) { DottedRing(dots: 10, size: 13,
+  spinning: true); Text(busy.localized).font(.system(size: 12×, weight: .medium))
+  .foregroundStyle(Studio.muted) }; .allowed → HStack(alignment: .center, spacing: 6)
+  { Image(systemName: "checkmark.circle.fill").font(.system(size: 17×))
+  .foregroundStyle(Studio.accent); Text(allowed.localized).font(.custom(
+  "HiraginoSans-W6", fixedSize: 12.5×)).foregroundStyle(Studio.ink) }; .some, .refused →
+  Button("Open Settings…", action: onSettings).buttonStyle(PillButtonStyle()) (the
+  16-byte key at 0x1006c9ee0); .unavailable → Text("Not on this Mac").font(.system(
+  size: 12×, weight: .medium)).foregroundStyle(Studio.muted). In the body the trailing
+  wears .frame(minWidth: 104, alignment: .trailing).transition(.blurReplace(.downUp)).
+- PersonalContext.requestAccess() corrected to the binary: `events = (try? await
+  EKEventStore().requestFullAccessToEvents()) ?? false; contacts = (try? await
+  CNContactStore().requestAccess(for: .contacts)) ?? false; return events || contacts`
+  (the (5) resume ORs the two bytes at 0x10022886c) — the repo's early `guard` on the
+  calendar answer was wrong.
+- Harness: stubs gain EKEntityType/EKAuthorizationStatus + authorizationStatus(for:),
+  CNAuthorizationStatus + authorizationStatus(for:), SwiftUI `background(_:alignment:)`;
+  typecheck.sh shims ListFormatter for corelibs and borrows the main actor for
+  Welcome's `@State` initial value (the 26.4 macro runs it in a @MainActor thunk, the
+  6.0.3 wrapper evaluates it in the nonisolated memberwise init). ff_small.py no longer
+  dies on a register consumed as a partner word (KeyError 'x8'/'x9'); ff_fn.py's
+  pointer() survives an unnamed import slot. Gate: Tidy 0 errors.

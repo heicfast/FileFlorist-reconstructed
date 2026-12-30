@@ -205,6 +205,16 @@ for f in sorted(os.listdir(src)):
     if '@MainActor func render(into layer: CALayer)' in text or '@MainActor func makeImage()' in text:
         for m in ('@MainActor func render(into layer: CALayer)', '@MainActor func makeImage()'):
             text = text.replace(m, m[len('@MainActor '):])
+    # The 26.4 SDK's @State macro runs the initial value in a @MainActor thunk
+    # (Welcome's `_initialStoredValue` 0x100345360 carries the executor check);
+    # corelibs 6.0's property wrapper evaluates it in the nonisolated memberwise
+    # init, so MacPermissions' isolated init needs the isolation borrowed here.
+    text = text.replace('@State private var access = MacPermissions(model: .shared)',
+                        '@State private var access = MainActor.assumeIsolated({ MacPermissions(model: .shared) })')
+    # The SDK's View protocol is @MainActor, so a body may read the @MainActor
+    # MacPermissions; the Linux stub's body requirement is not — borrow the
+    # isolation for the one page whose body reads it.
+    text = text.replace('struct PermissionsPage: View {', '@MainActor struct PermissionsPage: View {')
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)
@@ -406,6 +416,12 @@ extension URL {
 }
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<NSURL?>?) throws {}
+}
+// corelibs Foundation has no ListFormatter (Darwin-only): Permissions.swift joins
+// the folder display names with the class method the binary calls
+// (NSListFormatter + localizedStringByJoiningStrings:).
+enum ListFormatter {
+    static func localizedString(byJoining list: [String]) -> String { list.joined(separator: ", ") }
 }
 SHIM
 
@@ -644,6 +660,12 @@ extension URL {
 }
 extension FileManager {
     public func trashItem(at url: URL, resultingItemURL: UnsafeMutablePointer<NSURL?>?) throws {}
+}
+// corelibs Foundation has no ListFormatter (Darwin-only): Permissions.swift joins
+// the folder display names with the class method the binary calls
+// (NSListFormatter + localizedStringByJoiningStrings:).
+enum ListFormatter {
+    static func localizedString(byJoining list: [String]) -> String { list.joined(separator: ", ") }
 }
 SHIM
     fi

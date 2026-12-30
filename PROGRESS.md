@@ -1384,3 +1384,17 @@ declared in Island.swift with the evidence; IslandView's `.working` case builds 
 private top-level types. MacPermissions (an @Observable class with fifteen methods in the
 binary, a struct + three free functions in the repo) and PermissionsPage/PermissionRow
 belonging to Permissions.swift are the next whole-unit job.
+
+**Session 40 (16) — Permissions.swift reconstructed whole (SESSIONS.md 40/16).**
+Tidy/Permissions.swift now holds the unit as the debug map has it: the `@MainActor
+@Observable final class MacPermissions` (every method through its resume points — the
+refused-folder list, the detached-thread readability probe, the five refreshes, the
+AppleIntelligence status switch, the three ask* flows, the settings panes), FinderExtension
+(static steps, fileprivate pretendedOn, openSettings), IntelligenceSteps.steps,
+NumberedSteps (VStack(.leading, 5), firstTextBaseline rows, 17-point badge), FinderSteps,
+PermissionsPage (four cards + the Calendar card, the ListFormatter-joined folder names, the
+1.5 s Finder/Intelligence polling task) and the private PermissionRow (slot-filled icon,
+radius 16 with highlight, the five-leaf trailing). Welcome passes `access` and the restored
+`suggested` getter. PersonalContext.requestAccess is `events || contacts`. Harness:
+EventKit/Contacts authorization stubs, ListFormatter shim, the State initial value's
+borrowed isolation. The audit's four MacPermissions private members are declared now.

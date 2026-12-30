@@ -25,3 +25,15 @@ public class CNContactFetchRequest {
     /// both work at the call sites we reconstruct.
     public init(keysToFetch keys: [NSObject]) {}
 }
+
+/// SDK shape (session 40): MacPermissions reads the Contacts authorization status.
+public enum CNAuthorizationStatus: Int {
+    case notDetermined = 0
+    case restricted
+    case denied
+    case authorized
+}
+
+extension CNContactStore {
+    public class func authorizationStatus(for entityType: CNEntityType) -> CNAuthorizationStatus { .notDetermined }
+}

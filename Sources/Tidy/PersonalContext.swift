@@ -25,13 +25,17 @@ enum PersonalContext {
         var birthdays: [TidyCore.Birthday] = []
     }
 
-    /// Ask for Calendar (and Contacts) access. Calendar is what naming needs;
-    /// Contacts only sweetens it with birthdays. False if the calendar says no.
+    /// Ask for Calendar and Contacts access; either one is enough.
+    /// Evidence (session 40): requestAccess() 0x100228468 + resumes (1)–(7) —
+    /// each request is the completion-handler form wrapped in a checked throwing
+    /// continuation (requestFullAccessToEventsWithCompletion: 0x100228618,
+    /// requestAccessForEntityType:completionHandler: 0x1002287b0) under `try?`;
+    /// the (5) resume at 0x100228838 ORs the two Bool bytes (0x10022886c):
+    /// `events || contacts`.
     static func requestAccess() async -> Bool {
-        let store = EKEventStore()
-        guard (try? await store.requestFullAccessToEvents()) ?? false else { return false }
-        _ = try? await CNContactStore().requestAccess(for: .contacts)
-        return true
+        let events = (try? await EKEventStore().requestFullAccessToEvents()) ?? false
+        let contacts = (try? await CNContactStore().requestAccess(for: .contacts)) ?? false
+        return events || contacts
     }
 
     /// Load the events and birthdays around the given occasions.

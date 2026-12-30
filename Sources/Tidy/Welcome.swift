@@ -51,7 +51,10 @@ struct WelcomeView: View {
     /// automatic sorting.
     @State private var automatic = true
     @State private var loose: [URL: Int] = [:]
-    @State private var access = MacPermissions()
+    /// Evidence (the LazyState initialiser thunk 0x100345360, line 16 of
+    /// this file): MacPermissions(model: .shared) — AppModel.shared, the
+    /// once-token at 0x10075f410.
+    @State private var access = MacPermissions(model: .shared)
 
     private let pageCount = 4
 
@@ -62,7 +65,7 @@ struct WelcomeView: View {
                 Group {
                     switch page {
                     case 0: hello
-                    case 1: PermissionsPage(access: $access)
+                    case 1: PermissionsPage(access: access, folders: suggested)
                     case 2: folders
                     default: howToSort
                     }
@@ -276,16 +279,27 @@ struct WelcomeView: View {
     }
 
     /// Evidence (suggested getter 0x100345448 / offered getter 0x1003456c4):
-    /// outside the test profile `suggested` is AppModel.defaultFolders() plus
+    /// under the test profile `suggested` is `_model.folders` (the registrar
+    /// access with the AppModel.folders keypath + beginAccess at
+    /// 0x100345590–0x1003455ac); otherwise AppModel.defaultFolders() plus
     /// FileManager.default.homeDirectoryForCurrentUser/"Documents"
     /// (0x100345658: "Documents" appended once, straight-line), i.e.
-    /// Downloads, Desktop, Documents on a standard account (stage-06 still);
+    /// Downloads, Desktop, Documents on a standard account (stage-06 still).
+    /// It is what the permissions page refreshes (page switch closure 0x1003466e0).
+    private var suggested: [URL] {
+        if _model.profile.isTest {
+            return _model.folders
+        }
+        var base = AppModel.defaultFolders()
+        base.append(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents"))
+        return base
+    }
+
     /// `offered` is suggested + the extra picks, de-duplicated by
     /// standardizedFileURL.path (a Set<String> of paths, 0x100345768-0x100345830).
     private var offered: [URL] {
         var seen: Set<String> = []
-        let documents = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents")
-        return (AppModel.defaultFolders() + [documents] + extra).filter { url in
+        return (suggested + extra).filter { url in
             seen.insert(url.standardizedFileURL.path).inserted
         }
     }

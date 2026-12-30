@@ -61,6 +61,8 @@ def scan(b, addr, size):
             continue
         # report strings: any two live registers forming a small string (lo, hi)
         for r in list(val):
+            if r not in val:      # consumed as a partner word by an earlier pair
+                continue
             v = val[r]
             if v >> 56 == 0xE0 or (0xE1 <= (v >> 56) <= 0xEF):
                 # count word in r: find a partner register with a lo word

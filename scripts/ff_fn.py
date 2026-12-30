@@ -162,6 +162,8 @@ class Bin:
                 do, ds = struct.unpack_from("<II", d, off + 8)
                 ver, starts_off, imports_off, symbols_off, imports_cnt, imports_format, symbols_format = struct.unpack_from("<7I", d, do)
                 def name_of(idx):
+                    if not 0 <= idx < imports_cnt:     # a slot misread as a bind: no such import
+                        return None
                     if imports_format == 1:
                         e = struct.unpack_from("<I", d, do + imports_off + idx * 4)[0]; no = e >> 9
                     elif imports_format == 2:
@@ -287,8 +289,13 @@ class Bin:
                 self._load_fixup_imports()
             if a in self.fx_got_bind:
                 ordinal, addend = self.fx_got_bind[a]
-                nm = self.swift_demangle_name(self.fx_name_of(ordinal))
-                return nm
+                try:
+                    nm = self.fx_name_of(ordinal)
+                except Exception:          # malformed entry: report the raw slot instead of stopping the dump
+                    nm = None
+                if not nm:
+                    return raw
+                return self.swift_demangle_name(nm)
             if a in getattr(self, "fx_got_rebase", {}):
                 t = self.fx_got_rebase[a]
                 s = self.sym(t)
