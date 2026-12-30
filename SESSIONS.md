@@ -7671,3 +7671,30 @@ tables).
   scan misses or `sharpened` does not call it. `readImage` (0x1003cccec + 34 resumes,
   two 2260-byte duplicated tails at (16)/(20)) and `bestReading` (0x1003d6160 + 4
   resumes, `$defer #1` 0x1003d21b4) are the next ContentReader units.
+### Session 42 (10) — `reasons`, `doubts`, `weakName`, `excerpt`, `vagueNameWords` decoded whole; `Tidier.build` slice B and three helper decodes still in flight
+
+- Helper decode (background agent, report committed as analysis/decode-notes/Tidier.helpers-2.md with the
+  per-statement address tables):
+  - `Tidier.reasons` 0x1005caca4 (1332 B): `taught` → `learned` first (an empty string still counts);
+    `!spoken.isEmpty` → `heard` = `excerpt(content.said, length: 90)`; `judged.saw && !summary.isEmpty`
+    → `seen`, else `PictureWords.subject(imageLabels)` → `seen`; `spoken.isEmpty && !text.isEmpty` →
+    the first `TextClues.titleLikeLines(in:limit: 25)` → `read` (excerpt 90); `content.camera` →
+    `record`; the first origin with no "/" and a "." → `from` = `SiteNames.name(ofHost:)`. The invented
+    three-lines/labels/from-name fallback is gone (nothing is appended when nothing matches).
+  - `Tidier.excerpt(_:length:)` 0x1005caaf0 (436 B): fits → unchanged; else `prefix(length)` stepped
+    back to the last space + "…" (U+2026).
+  - `Tidier.vagueNameWords`: one-time init 0x1005c56ac = `NamePicker.vague.union([49 words])` (array
+    0x100749ed0 decoded with outlined_array.py: text, texts, written, with, details, …, languages …, "s").
+  - `Tidier.doubts` 0x1005cba48 (2140 B): locked → `[]`; image-but-not-paper with < 6 whitespace words
+    → `[]`; certainty string ("Its words don't say much about what it is." / "Its words point to X." /
+    "Its words say X."); the paper-kind lean ("The paper-kind reader leans to X (N%)."); "Apple Intelligence
+    read it as X."; `pageKind` ≥ 0.85 → "It's shaped like an ID card." / "… till receipt." / "It looks
+    like X."; the lesson doubt "You said “X”files are Y, but this one reads as something else." (the
+    missing space after `”` is in the bytes).
+  - `Tidier.weakName` 0x1005cb1d8 (2160 B; `facts` never read): every held word vague → "Its name says
+    only that it's a document; what it is wasn't clear."; finance category + "rent" → "Its name doesn't
+    say who it's from." unless the trimmed heading is a world heading.
+- `PaperKinds.kind(of:)` declared as an OPEN stub (nil) — its 2296-byte body 0x10053a35c is the next
+  decode; `PaperKinds.swift` was an empty enum.
+- Gate: TidyCore 0 errors / 4 warnings.
+- Slice B of `Tidier.build` (0x1005bf778–0x1005c0f74) landed as well — analysis/decode-notes/Tidier.build.slice-B.md: the description branch (`known` → FileDescription / `BasicNamer.describe` / `Letterhead.withoutRecipient(spelledAsPrinted(withSender))`), `NamePicker.best`, `printedDate`, the FLORIST_PICKER switch, the amount ladder (`codes?.lazy.compactMap(\.writtenAmount).first` → `TextClues.totalAmount` → nil when judged), `TitleBlock.completed` / `NameDetails.completed` trace notes, `NamePatterns.apply` + `ScreenApps.name` + `Versions.marked`, `NameBuilder.fileName ?? facts.name`, `Lessons.place` → `folder.appendingPathComponent(placed.word)`. All three slices of `build` are now decoded; integration waits for the weigh/Lessons and printedSum/VideoKind helper decodes.

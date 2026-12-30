@@ -505,26 +505,197 @@ public struct Tidier {
     // MARK: - Private
 
     /// The lines that explain a proposal: what was read, shown, heard, or taught.
+    /// Evidence: static TidyCore.Tidier.reasons(_:judged:taught:) 0x1005caca4
+    /// (1332 B; `Reason.Kind` tags heard 0, seen 1, read 2, from 3, record 4,
+    /// learned 5; the full address table is in analysis/decode-notes/Tidier.helpers-2.md):
+    /// `taught` non-nil → `learned` first (0x1005cacd0 `cbz x4` — an empty string
+    /// still yields it); `!content.spoken.isEmpty` (entry +0x6c, 0x1005cad48) →
+    /// `heard` = `excerpt(content.said, length: 90)` (0x1005cad58 `w2 = 0x5a`);
+    /// `judged.saw` (entry +0x2c == 1) and a non-empty `judged.summary` (entry +0x20)
+    /// → `seen` = the summary, otherwise `PictureWords.subject(content.imageLabels)`
+    /// (0x1005cae0c) → `seen`; `content.spoken.isEmpty` (0x1005cae50) and
+    /// `!content.text.isEmpty` → the first `TextClues.titleLikeLines(in:limit: 25)`
+    /// (0x1005caff4) → `read` = `excerpt(line, length: 90)`; `content.camera` (entry
+    /// +0x94) → `record` (not gated on spoken or text); the first `facts.origins`
+    /// element for which `"/".contains(origin)` is false and `".".contains(origin)`
+    /// is true (0x1005caf28/0x1005caf50 — the literal is the receiver, the generic
+    /// `StringProtocol` overload) → `from` = `SiteNames.name(ofHost: origin)`, then
+    /// stop (0x1005cafac). No fallback reason when nothing matches.
     static func reasons(_ facts: FileFacts, _ content: FileContent,
                         judged: Judgement?, taught: String?) -> [Reason] {
         var why: [Reason] = []
-        if !content.text.isEmpty {
-            let lines = content.text.split(separator: "\n").prefix(3).map(String.init)
-            why.append(contentsOf: lines.map { Reason(kind: .read, text: $0) })
+        if let taught {
+            why.append(Reason(kind: .learned, text: taught))
         }
-        if !content.imageLabels.isEmpty {
-            why.append(Reason(kind: .seen, text: content.imageLabels.joined(separator: ", ")))
+        if !content.spoken.isEmpty {
+            why.append(Reason(kind: .heard, text: excerpt(content.said, length: 90)))
         }
-        if let heard = content.spoken.first?.text, content.heard, !heard.isEmpty {
-            why.append(Reason(kind: .heard, text: heard))
+        if let judged, judged.saw, !judged.summary.isEmpty {
+            why.append(Reason(kind: .seen, text: judged.summary))
+        } else if let subject = PictureWords.subject(content.imageLabels) {
+            why.append(Reason(kind: .seen, text: subject))
         }
-        if let taught, !taught.isEmpty {
-            why.append(Reason(kind: .record, text: taught))
+        if content.spoken.isEmpty, !content.text.isEmpty {
+            if let line = TextClues.titleLikeLines(in: content.text, limit: 25).first {
+                why.append(Reason(kind: .read, text: excerpt(line, length: 90)))
+            }
         }
-        if why.isEmpty {
-            why.append(Reason(kind: .from, text: facts.name))
+        if let camera = content.camera {
+            why.append(Reason(kind: .record, text: camera))
+        }
+        if !facts.origins.isEmpty {
+            for origin in facts.origins where !"/".contains(origin) && ".".contains(origin) {
+                why.append(Reason(kind: .from, text: SiteNames.name(ofHost: origin)))
+                break
+            }
         }
         return why
+    }
+
+    /// A line cut to `length` characters, stepped back to the last space inside
+    /// the cut, with an ellipsis. Evidence: Tidier.excerpt(_:length:) 0x1005caaf0
+    /// (436 B): `String.count` 0x1005cab1c, `cmp; b.ge → return s` 0x1005cab2c;
+    /// `prefix(length)` 0x1005cab40; a backward walk (`Substring.index(before:)`
+    /// 0x1005cab90, `Substring[i]` 0x1005f9e0c, `cmp x0, #0x20` / compare) to the
+    /// first space → `head[..<i]` (0x1005cabe4) + "…" (U+2026, 0x1005cac5c,
+    /// `String.append` 0x1005cac6c); start reached → `String(head)` + "…"
+    /// (0x1005cac28).
+    static func excerpt(_ s: String, length: Int) -> String {
+        if length >= s.count { return s }
+        let head = s.prefix(length)
+        if let cut = head.lastIndex(of: " ") { return head[..<cut] + "…" }
+        return head + "…"
+    }
+
+    /// Words that say only that a file is a file. Evidence: the one-time
+    /// initialiser 0x1005c56ac (140 B) — `NamePicker.vague` (static 0x100776090)
+    /// `.formUnion` (0x1005c56ec) with the outlined 49-element array at
+    /// 0x100749ed0 (elements at 0x100749ef0; `swift_arrayDestroy` count 0x31),
+    /// stored at 0x100776200.
+    static let vagueNameWords: Set<String> = NamePicker.vague.union([
+        "text", "texts", "written", "with", "details", "detail", "personal",
+        "financial", "legal", "official", "letter", "page", "pages", "in", "it",
+        "a", "an", "the", "of", "and", "own", "person", "persons", "showing",
+        "containing", "some", "various", "account", "printed", "handwritten",
+        "words", "writing", "content", "contents", "hindi", "korean", "japanese",
+        "chinese", "arabic", "german", "french", "spanish", "english", "turkish",
+        "italian", "portuguese", "dutch", "russian", "s"
+    ])
+
+    /// The doubts that make a sure answer wait. Evidence: static
+    /// TidyCore.Tidier.doubts(_:reading:judged:lessonDoubt:) 0x1005cba48 (2140 B):
+    /// `content.locked == true` (bit 0 of the `Bool?`, entry +0x4c) → `[]`
+    /// (0x1005cbad4; the static empty array 0x100749e78); `onPaper` = type nil or
+    /// `conforms(to: .image)` false → true (0x1005cbafc `w22 = 1`), else the
+    /// `content.paper` byte (entry +0x50, read only for image types); `onPaper` and
+    /// `split(omittingEmptySubsequences: true,
+    /// whereSeparator: \.isWhitespace).count < 6` (0x1005cbb7c) → `[]`; the certainty switch (0x1005cbb90 `ands; b.eq`,
+    /// 0x1005cbb98 `cmp #1`) appends "Its words don't say much about what it is."
+    /// (42 B, 0x1006d9610) / "Its words point to \(label.lowercased())." (19 B,
+    /// 0x1006d9700) / "Its words say \(…)." (small, 14 B); `onPaper` and
+    /// `PaperKinds.kind(of: content.text)` (0x1005cbcf0) → "The paper-kind reader
+    /// leans to \(label.lowercased()) (\(Int((probability * 100).rounded()))%)." (31 B,
+    /// 0x1006d96e0, `fmul` 100.0, `frinta`, `fcvtzs`); `judged` non-nil (0x1005cbe3c,
+    /// never compared with the reading) → "Apple Intelligence read it as
+    /// \(label.lowercased())." (30 B, 0x1006d96c0); `content.pageKind` (entry +0x54)
+    /// as a `FileCategory` with `pageKindProbability >= 0.85` (0x1005cbf34,
+    /// 0x3feb333333333333) → "It's shaped like an ID card." (28 B, 0x1006d9670) /
+    /// "It's shaped like a till receipt." (32 B, 0x1006d9690) / "It looks like
+    /// \(label.lowercased())."; `lessonDoubt` → "You said “\(because)”files are
+    /// \(category.plural.lowercased()), but this one reads as something else." (the
+    /// missing space after `”` is in the bytes: x0 = 0x656c6966209d80e2; "You said “"
+    /// 12 B, "”files are " 14 B, the tail 39 B at 0x1006d9640).
+    static func doubts(_ facts: FileFacts, _ content: FileContent,
+                       reading: (category: FileCategory, certainty: Classifier.Certainty),
+                       judged: FileCategory?,
+                       lessonDoubt: (category: FileCategory, because: String)?) -> [String] {
+        if content.locked == true { return [] }
+        let onPaper = facts.type?.conforms(to: .image) != true || content.paper == true
+        if onPaper, content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isWhitespace).count < 6 {
+            return []
+        }
+        var doubts: [String] = []
+        switch reading.certainty {
+        case .weak:
+            doubts.append("Its words don't say much about what it is.")
+        case .likely:
+            doubts.append("Its words point to \(reading.category.label.lowercased()).")
+        default:
+            doubts.append("Its words say \(reading.category.label.lowercased()).")
+        }
+        if onPaper, let lean = PaperKinds.kind(of: content.text) {
+            doubts.append("The paper-kind reader leans to \(lean.category.label.lowercased()) (\(Int((lean.probability * 100).rounded())))%.")
+        }
+        if let judged {
+            doubts.append("Apple Intelligence read it as \(judged.label.lowercased()).")
+        }
+        if let pageKind = content.pageKind, let kind = FileCategory(rawValue: pageKind),
+           let probability = content.pageKindProbability, probability >= 0.85 {
+            switch kind {
+            case .idDocument:
+                doubts.append("It's shaped like an ID card.")
+            case .receipt:
+                doubts.append("It's shaped like a till receipt.")
+            default:
+                doubts.append("It looks like \(kind.label.lowercased()).")
+            }
+        }
+        if let lessonDoubt {
+            doubts.append("You said “\(lessonDoubt.because)”files are \(lessonDoubt.category.plural.lowercased()), but this one reads as something else.")
+        }
+        return doubts
+    }
+
+    /// The "ladder" that doubts a name it cannot place — gated in `build` by the
+    /// environment FLORIST_NO_LADDER. Evidence: static TidyCore.Tidier.weakName(
+    /// _:category:facts:content:) 0x1005cb1d8 (2160 B; `facts` is never read):
+    /// `Classifier.plain(about.title)` (0x1005cb248) `.split(separator: " ",
+    /// maxSplits: Int.max, omittingEmptySubsequences: true)` (0x1005cb254-68: x2 =
+    /// 0x7fffffffffffffff, w3 = 1) `.map(String.init)` (0x1005cb278-0x1005cb2dc);
+    /// `held = words.filter { $0.contains { $0.isLetter } }` (loop 0x1005cb368-
+    /// 0x1005cb41c, `Character.isLetter` 0x1005f9374).
+    /// - rung 1: `!held.isEmpty` (0x1005cb444 — plain `allSatisfy` would be vacuously
+    ///   true) and every word in `vagueNameWords` (lookup loop 0x1005cb4a0-0x1005cb54c,
+    ///   static 0x100776200) → "Its name says only that it's a document; what it is
+    ///   wasn't clear." (65 B, 0x1006d9d70, 0x1005cb970).
+    /// - rung 2: category tag `< 4` (0x1005cb560: invoice, receipt, bankStatement,
+    ///   taxDocument) and `held.contains("rent")` (0x1005cb570-0x1005cb580):
+    ///   `(Letterhead.kindHeading(content) ?? "")` (0x1005cb5b8-cc) split and
+    ///   mapped the same way; `Set(headings)` (0x1005cb6b0) `.union` with
+    ///   `kindNouns.union(kindQualifiers).union(vagueNameWords).union(genericWords)
+    ///   .union(companyEnds)` (formUnion 0x1005cb708/0x1005cb730/0x1005cb758/
+    ///   0x1005cb784, then 0x1005cb788); `trimmed = Classifier.plain(about.title)
+    ///   .trimmingCharacters(in: .whitespaces)` (0x1005cb798-0x1005cb7c8); every
+    ///   held word of `count < 2` or in the set (0x1005cb7ec, empty → the string)
+    ///   → "Its name doesn't say who it's from." (35 B, 0x1006d9d40, 0x1005cb948);
+    ///   `Letterhead.worldHeadings.contains(trimmed)` (0x1005cb918) → nil; else the
+    ///   same string.
+    /// - otherwise nil (0x1005cb590).
+    static func weakName(_ about: FileDescription, category: FileCategory,
+                         facts: FileFacts, content: FileContent) -> String? {
+        let words = Classifier.plain(about.title)
+            .split(separator: " ", maxSplits: Int.max, omittingEmptySubsequences: true)
+            .map(String.init)
+        let held = words.filter { $0.contains { $0.isLetter } }
+        if !held.isEmpty, held.allSatisfy({ Tidier.vagueNameWords.contains($0) }) {
+            return "Its name says only that it's a document; what it is wasn't clear."
+        }
+        if category == .invoice || category == .receipt || category == .bankStatement || category == .taxDocument,
+           held.contains("rent") {
+            let headings = (Letterhead.kindHeading(content) ?? "")
+                .split(separator: " ", maxSplits: Int.max, omittingEmptySubsequences: true)
+                .map(String.init)
+            let boring = Set(headings).union(Letterhead.kindNouns.union(Letterhead.kindQualifiers)
+                .union(Tidier.vagueNameWords).union(NameQuality.genericWords)
+                .union(Letterhead.companyEnds))
+            let trimmed = Classifier.plain(about.title).trimmingCharacters(in: .whitespaces)
+            if held.allSatisfy({ $0.count < 2 || boring.contains($0) }) {
+                return "Its name doesn't say who it's from."
+            }
+            if Letterhead.worldHeadings.contains(trimmed) { return nil }
+            return "Its name doesn't say who it's from."
+        }
+        return nil
     }
 }
 
