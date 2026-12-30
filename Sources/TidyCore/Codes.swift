@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 // TidyCore/Codes.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd descriptors + demangled symbols

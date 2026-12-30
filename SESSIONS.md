@@ -7088,3 +7088,29 @@ Section A now 66 (was 91 at (7)); B 0.
 - Darwin field-offset convention recorded above (vector at +0x10, 4-byte entries) — the Linux runtime's differs, so `[meta+N]` must be read with the Darwin layout.
 - The `trimmingCharacters(in:)` generic passes `self` as a pointer in x20 even for String (x20 = the stack slot holding the string), `set` indirectly in x0, empty String in x1, the StringProtocol witness in x2.
 - Events.swift: `Occasion.init(kind:name:start:end:members:)` back to **public** — the export-trie audit (e6c3e50) made it internal because no symbol exists (inlined everywhere), but AppModel.occasions(among:) in Tidy constructs one at 0x100049ef4; the local Tidy gate was red (2 errors, "missing argument for parameter 'from'") on that. Now 0 errors / 10 warnings (the new one is InsightsView "immutable value 'code' was never used", upstream's).
+
+### Session 42 (6) — CI after f128ec5: macOS run 52720072570 failed in a parallel lane; `waiting` decoded; the probe made faithful
+
+- macOS build 52720072570 (f128ec5) fails before Tidy: `Sources/TidyCore/Codes.swift`
+  (000e94b, another session) uses `CGImage`, `CGPDFDocument`, `CGPDFDictionaryRef`,
+  `CGPDFArrayRef` with only `import Foundation` — the Linux stubs re-export CoreGraphics
+  through Foundation, the macOS SDK does not. `import CoreGraphics` added; the local
+  gate stays 0 errors (4 warnings, 3 of them from 000e94b's NameDetails.swift).
+- `Tidier.waiting(_:in:)` 0x1005bd938 (872 B) decoded — the invented
+  `build(facts, FileContent(), judged: nil, folder:)` forward is gone: `facts =
+  FileInspector.facts(for: url)`, `category = fixedCategory(facts) ??
+  fallbackCategory(facts, nil)`, `var place: URL? = nil; if settings.sortIntoFolders,
+  let name = settings.folderName(for: category) { place = folder.appendingPathComponent(name,
+  isDirectory: true) }`, `Proposal(original: url, newName: facts.name, destinationFolder:
+  place, category: category, summary: category.label, source: .unchanged, sure: false, …)`
+  (empty why/doubts, videoKind `.none` tag 9, moment `.none`, amount/rule/occasion nil).
+- Codegen probe run 52719757491 (f128ec5, macos-26) compiled kd_recognized.swift clean;
+  a first comparison of the whole `recognized` with the original shows ONE systematic
+  difference: the original never inlines `Classifier.has` (5 sites stay
+  `specialization <Arg[2] = Dead> of Classifier.has`) nor `join`/`value`/… inside
+  `recognized`, while the single-file probe inlines them (they were concatenated into one
+  file). That is the package's per-file optimisation: helpers from another FILE are not
+  inlined. The probe is split: `codegen/kd_recognized_parts/Classifier.swift` is built
+  as its own module `kd_parts` by the workflow (new step in codegen.yml, generic for any
+  `codegen/*_parts/`), and `kd_recognized.swift` imports it — a cross-MODULE call is
+  never inlined at -O, like the original's cross-file calls.

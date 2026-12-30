@@ -40,6 +40,15 @@ jobs:
             swiftc "${flags[@]}" "$f" -o "out/$b.s" >> "out/$b.log" 2>&1 || echo "COMPILE FAILED: $f" >> "out/$b.log"
             swiftc "${flags[@]}" -emit-sil "$f" -o "out/$b.sil" >> "out/$b.log" 2>&1 || true
           done
+          # multi-file probes: codegen/<name>_parts/*.swift is built as the module
+          # <name>_parts first, then <name>.swift is compiled against it (helpers in
+          # another module are never inlined, as in the original package).
+          for d in codegen/*_parts; do
+            [ -d "$d" ] || continue
+            n=$(basename "$d" _parts); m=${n}_parts
+            swiftc -O -parse-as-library -emit-module -module-name "$m" -module-cache-path "$RUNNER_TEMP/mc" "$d"/*.swift -o "out/$m.swiftmodule" >> "out/$m.log" 2>&1 || { echo "PARTS FAILED: $d" >> "out/$m.log"; continue; }
+            swiftc -O -emit-assembly -target arm64-apple-macos26.0 -module-cache-path "$RUNNER_TEMP/mc" -I out "codegen/$n.swift" -o "out/$n.s" >> "out/$n.log" 2>&1 || echo "COMPILE FAILED: codegen/$n.swift (with $m)" >> "out/$n.log"
+          done
           ls -la out
 
       - uses: actions/upload-artifact@v4

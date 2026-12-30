@@ -1,4 +1,5 @@
 import Foundation
+import kd_parts
 
 // Probe 6 for KnownDocuments: the whole unit as reconstructed — above all the
 // 15.6 KB recognized(_:name:) 0x100498e58 with its nested `leads`
@@ -9,6 +10,10 @@ import Foundation
 // match, station, trainName, trainRoute, route, airportRoute, sum, isPaid,
 // isDue, isGST, labelledDate) plus Classifier.has/plain/joinsWords verbatim;
 // TextClues.dates is an opaque stub (its real body lives in TextClues.swift).
+// Classifier.has/plain/joinsWords sit in the kd_parts module
+// (codegen/kd_recognized_parts/Classifier.swift, built first by the workflow):
+// helpers from another module are never inlined at -O, matching the original,
+// where the helpers of Classifier.swift stay calls inside KnownDocuments.o.
 
 public enum FileCategory: Equatable, Sendable {
     case invoice, receipt, bankStatement, taxDocument, contract, idDocument, ticket, resume, studyMaterial
@@ -21,24 +26,6 @@ enum TextClues {
     public static func dates(in text: String, now: Date, first: Bool) -> [Date] { [now.addingTimeInterval(first ? 1 : 2)] }
 }
 
-enum Classifier {
-    static func has(_ needle: String, in haystack: String) -> Bool {
-        haystack.range(of: needle, options: .caseInsensitive) != nil
-    }
-
-    static func plain(_ s: String) -> String {
-        let flattened = s.lowercased().map { ($0.isLetter || $0.isNumber) ? String($0) : " " }.joined()
-        return flattened.split(separator: " ").joined(separator: " ")
-    }
-
-    static func joinsWords(_ name: String) -> Bool {
-        let pattern = try? NSRegularExpression(pattern: "([a-z])([A-Z])")
-        let range = NSRange(name.startIndex..., in: name)
-        if pattern?.firstMatch(in: name, range: range) != nil { return true }
-        return name.contains("_") || name.contains("-")
-    }
-
-}
 
 /// Documents whose shape is known well enough to read without a model.
 enum KnownDocuments {

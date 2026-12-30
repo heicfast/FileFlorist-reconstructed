@@ -243,10 +243,42 @@ public struct Tidier {
         return changed
     }
 
-    /// The proposal for a file that came back with nothing: keep it, say why.
+    /// The proposal for a file that came back with nothing: the rules' own
+    /// reading, kept as it is. Evidence: Tidier.waiting(_:in:) 0x1005bd938
+    /// (872 bytes) — it does NOT go through `build`:
+    /// - `FileInspector.facts(for: url)` (0x1005bda58); `category =
+    ///   Classifier.fixedCategory(facts) ?? Classifier.fallbackCategory(facts,
+    ///   nil)` (0x1005bda60, tag 0x16 = `.none` at 0x1005bda6c, a `.none`
+    ///   FileContent? stored first at 0x1005bda98, `fallbackCategory`
+    ///   0x1005bdaa0) — the same two calls as `duplicate`.
+    /// - `settings` is copied off self (48 bytes, 0x1005bdad0-0x1005bdadc);
+    ///   `if settings.sortIntoFolders, let name = settings.folderName(for:
+    ///   category)` (`tbz w20, #0` 0x1005bdae8, `TidySettings.folderName(for:)`
+    ///   0x1005bdaf4, `cbz x1` 0x1005bdaf8) then `folder.appendingPathComponent(name,
+    ///   isDirectory: true)` (0x1005bdb0c) — otherwise nil; the optional is
+    ///   finished with `storeEnumTagSinglePayload` `.some` (0x1005bdb34) / `.none`
+    ///   (0x1005bdb3c) after the copy through the URL VWT (0x1005bdb2c).
+    /// - `Proposal(original: url, newName: facts.name, destinationFolder: …,
+    ///   category: category, summary: category.label, source: .unchanged, …)`:
+    ///   `facts.name` = the FileFacts +0x14 entry (0x1005bdac0, stored at +0x14
+    ///   0x1005bdc30), `FileCategory.label` (0x1005bdb5c) stored at +0x20, the
+    ///   category tag `strb` at +0x1c (0x1005bdc54), `.unchanged` = tag 2 at +0x24
+    ///   (0x1005bdc6c), `sure` false (`strb wzr` 0x1005bdc7c), `why`/`doubts` empty
+    ///   (`__swiftEmptyArrayStorage` 0x1005bdb9c-0x1005bdba4), `videoKind` `.none`
+    ///   (tag 9, 0x1005bdbb8), `amount`/`rule` nil (`stp xzr, xzr` 0x1005bdbc8),
+    ///   `moment` `.none` (0x1005bdbf0), `occasion` nil (0x1005bdbfc).
     func waiting(_ url: URL, in folder: URL) -> Proposal {
         let facts = FileInspector.facts(for: url)
-        return build(facts, FileContent(), judged: nil, folder: folder)
+        let category = Classifier.fixedCategory(facts) ?? Classifier.fallbackCategory(facts, nil)
+        var place: URL? = nil
+        if settings.sortIntoFolders, let name = settings.folderName(for: category) {
+            place = folder.appendingPathComponent(name, isDirectory: true)
+        }
+        return Proposal(original: url, newName: facts.name, destinationFolder: place,
+                        category: category, summary: category.label,
+                        source: .unchanged, sure: false, why: [], doubts: [],
+                        sharpens: false, videoKind: nil, amount: nil, rule: nil,
+                        moment: nil, occasion: nil)
     }
 
     /// A copy of another file: the same file, under its own name, in the
