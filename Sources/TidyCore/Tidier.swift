@@ -228,45 +228,84 @@ public struct Tidier {
 
     // MARK: - Proposals
 
-    /// The first pass for one file: facts, a reading, and one proposal.
+    /// The first pass for one file: facts, a fixed category, and — when the name must
+    /// come from the file — a reading; then the rules.
+    /// Evidence: firstAnswer 0x1005b9ce0 + resumes 0x1005b9e5c (facts 0x1005b9e8c,
+    /// fixedCategory 0x1005b9ed4 with nil = tag 0x16, the rename test on settings bytes
+    /// 0x00 / 0x28 / 0x27 = renameFiles / onlyUnclearNames / sortIntoFolders (the
+    /// toolchain's 46-byte TidySettings layout), isScreenshot and NameQuality.isUnclear
+    /// 0x1005ba2c4, ReadingGuard.isSuspect inlined -> waiting 0x1005b9fbc,
+    /// Eyes.$waitsForWarmUp.withValue(false) around closure #1 0x1005bdca0 =
+    /// ContentReader.read) and 0x1005ba4ec (heard -> spokenTitle 0x1005ba56c, build
+    /// 0x1005ba5c8, sharpens = wantsCloserLook 0x1005ba5ec, following 0x1005ba608); the
+    /// quick path builds the Proposal in place (0x1005ba070 for a fixed category,
+    /// 0x1005ba0f0 with fallbackCategory(facts, nil) 0x1005ba138): source 2 = unchanged,
+    /// sure, empty why and doubts, nil videoKind/amount/rule/moment/occasion, then
+    /// following(rulesFor:in:).
     public func firstAnswer(for url: URL, in folder: URL) async -> Proposal {
-        await firstAnswer(for: url, in: folder, within: 8)
-    }
-
-    public func firstAnswer(for url: URL, in folder: URL, within seconds: Double) async -> Proposal {
         let facts = FileInspector.facts(for: url)
-        let content = await ContentReader.read(facts)
-        var judged: Judgement? = nil
-        if modelReady {
-            judged = await AnswerBook.shared.answer(
-                for: AnswerBook.key(facts, content, wantsName: wantsName(facts))) {
-                await ModelJudge.judge(facts, content, wantsName: wantsName(facts), lessons: lessons)
+        let fixed = Classifier.fixedCategory(facts)
+        let rename = settings.renameFiles
+            && (!settings.onlyUnclearNames || facts.isScreenshot || NameQuality.isUnclear(facts.name))
+        if fixed == nil || (Classifier.namedFromContent(fixed!)
+                            && (rename || (fixed == .video && settings.sortIntoFolders))) {
+            if let guard_ = ReadingGuard.shared, guard_.isSuspect(url) { return waiting(url, in: folder) }
+            if rename || settings.sortIntoFolders {
+                let content = await Eyes.$waitsForWarmUp.withValue(false) { await ContentReader.read(facts) }
+                let judged = content.heard ? spokenTitle(facts, content) : nil
+                var made = build(facts, content, judged: judged, folder: folder)
+                made.sharpens = wantsCloserLook(facts, content)
+                return following(rulesFor: made, in: folder)
             }
         }
-        return build(facts, content, judged: judged, folder: folder)
-    }
-
-    /// The full proposal for one file: read, name, place, then your rules.
-    public func proposal(for url: URL, in folder: URL) async -> Proposal {
-        await proposal(for: url, in: folder, within: 30) ?? waiting(url, in: folder)
-    }
-
-    public func proposal(for url: URL, in folder: URL, within seconds: Double) async -> Proposal? {
-        var made = await firstAnswer(for: url, in: folder, within: seconds)
-        let facts = FileInspector.facts(for: url)
-        let content = await ContentReader.read(facts)
-        if wantsCloserLook(facts, content) {
-            made = await sharpened(made, in: folder, within: seconds)
-        }
+        let category = fixed ?? Classifier.fallbackCategory(facts, nil)
+        let made = Proposal(original: facts.url, newName: facts.name,
+                            destinationFolder: settings.sortIntoFolders
+                                ? settings.folderName(for: category).map { folder.appendingPathComponent($0, isDirectory: true) }
+                                : nil,
+                            category: category, summary: category.label, source: .unchanged, sure: true,
+                            why: [], doubts: [], sharpens: false, videoKind: nil, amount: nil, rule: nil,
+                            moment: nil, occasion: nil)
         return following(rulesFor: made, in: folder)
     }
 
-    /// A second, closer look at a file the first answer was unsure about.
-    public func sharpened(_ proposal: Proposal, in folder: URL) async -> Proposal {
-        await sharpened(proposal, in: folder, within: 8)
+    /// The first pass within a time limit; a file that is still being read when the
+    /// time is up gets its waiting proposal.
+    /// Evidence: 0x1005c4004 + resume 0x1005c40ac (withTimeout <Proposal> 0x1003e9f70
+    /// around closure #1 0x1005c4348 -> firstAnswer 0x1005b9ce0), (3) 0x1005c4264 returns
+    /// the answer, (4) 0x1005c42e4 the error path -> waiting 0x1005bd938.
+    public func firstAnswer(for url: URL, in folder: URL, within seconds: Double) async -> Proposal {
+        (try? await withTimeout(seconds: seconds) { await firstAnswer(for: url, in: folder) })
+            ?? waiting(url, in: folder)
     }
 
-    public func sharpened(_ proposal: Proposal, in folder: URL, within seconds: Double) async -> Proposal {
+    /// The full proposal for one file: the first answer, sharpened when it asks to be.
+    /// Evidence: proposal 0x1005b8b98 -> firstAnswer 0x1005b9ce0; resume (2) 0x1005b8c74
+    /// reads field 9 (sharpens) and tail-calls sharpened 0x1005ba6d0, else returns made.
+    public func proposal(for url: URL, in folder: URL) async -> Proposal {
+        let made = await firstAnswer(for: url, in: folder)
+        if made.sharpens { return await sharpened(made, in: folder) }
+        return made
+    }
+
+    /// The first answer within a time limit; nil when the time ran out.
+    /// Evidence: 0x1005b869c + resume 0x1005b8718 (withTimeout <Proposal> around closure
+    /// #1 0x1005c4784 -> firstAnswer), (3) 0x1005b88d0 storeEnumTag 0 = some, (4)
+    /// 0x1005b893c storeEnumTag 1 = none.
+    public func proposal(for url: URL, in folder: URL, within seconds: Double) async -> Proposal? {
+        try? await withTimeout(seconds: seconds) { await firstAnswer(for: url, in: folder) }
+    }
+
+    /// A second, closer look at a file the first answer was unsure about.
+    /// Evidence: sharpened 0x1005ba6d0 + 16 resumes: (1) 0x1005ba9a8 calls
+    /// FileInspector.facts(for: proposal.original) 0x1005ba9d8 and ContentReader.read
+    /// 0x1005baa80; (2) 0x1005bac3c tail-calls ContentReader.deepen on the reading; the
+    /// rest reaches spokenTitle 0x1005bad10, known 0x1005bad70, modelReady 0x1005bafc8,
+    /// FileContent.isEmpty 0x1005bafd4, canLook(at:) 0x1005bafe0, wordsDisagree
+    /// 0x1005bb078, build 0x1005bb0bc, Classifier.judge 0x1005bb110, doubts 0x1005bb168,
+    /// moment 0x1005bb1a8, following 0x1005bb204 and ModelJudge.judge (closure 0x1005bc910)
+    /// — the middle is still the repo's invented shape: OPEN.
+    public func sharpened(_ proposal: Proposal, in folder: URL) async -> Proposal {
         var changed = proposal
         changed.sharpens = true
         let facts = FileInspector.facts(for: proposal.original)
@@ -276,6 +315,15 @@ public struct Tidier {
             changed.sharpens = true
         }
         return changed
+    }
+
+    /// The same within a time limit; the unsharpened proposal when the time ran out.
+    /// Evidence: 0x1005c43f8 + resume 0x1005c449c (withTimeout <Proposal> around closure
+    /// #1 0x1005c4714 -> sharpened(_:in:) 0x1005ba6d0, self and the proposal captured),
+    /// (2) 0x1005c45f4 releases the error, (3) 0x1005c4668 returns the answer, (4)
+    /// 0x1005c46c0 returns a copy of the proposal.
+    public func sharpened(_ proposal: Proposal, in folder: URL, within seconds: Double) async -> Proposal {
+        (try? await withTimeout(seconds: seconds) { await sharpened(proposal, in: folder) }) ?? proposal
     }
 
     /// What your rules say about a proposal, once it is made.

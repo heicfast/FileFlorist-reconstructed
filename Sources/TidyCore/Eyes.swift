@@ -36,6 +36,12 @@ public enum Eyes {
     /// OCR languages, from the Vision recognizer.
     static let languages: [String] = ["en-US", "hi-IN", "de-DE", "es-ES", "ja-JP"]
 
+    /// Whether a reading may wait for the recognizer to warm up; the first answer reads
+    /// without waiting (Tidier.firstAnswer 0x1005b9fe0 pushes false around its read).
+    /// Evidence: $waitsForWarmUp TaskLocal with default true (one-time initialiser
+    /// 0x1003fe638: `mov w8, #1`), getter 0x1003fe714.
+    @TaskLocal static var waitsForWarmUp: Bool = true
+
     /// Read one image: lines and their positions.
     static func reading(in image: CGImage, quick: Bool = false,
                                orientation: CGImagePropertyOrientation = .up,
