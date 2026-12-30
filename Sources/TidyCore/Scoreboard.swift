@@ -834,7 +834,7 @@ public enum Scoreboard {
         var total: [String: Int] = [:]
         var seconds: [String: Double] = [:]
         var copies: [URL: URL] = [:]
-        let folders = Set(kept.filter { $0.copyOf != nil }.map { $0.copyOf ?? "" }.map { $0.deletingLastPathComponent })
+        let folders = Set(kept.filter { $0.copyOf != nil }.map { $0.copyOf ?? "" }.map { ($0 as NSString).deletingLastPathComponent })
         for name in folders {
             let listed = try FileManager.default.contentsOfDirectory(at: folder.appendingPathComponent(name),
                                                                       includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
@@ -855,7 +855,7 @@ public enum Scoreboard {
             let sealed = truth.group.hasPrefix("sealed")
             if let copyOf = truth.copyOf {
                 var notes: [String] = []
-                let wanted = copyOf.lastPathComponent
+                let wanted = (copyOf as NSString).lastPathComponent
                 if let taken = copies.first(where: { $0.key.standardizedFileURL == url.standardizedFileURL })?.value.lastPathComponent {
                     if wanted.isEmpty {
                         notes = ["taken for a copy of " + taken]
