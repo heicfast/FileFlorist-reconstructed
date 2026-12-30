@@ -7,7 +7,6 @@ public class EKEventStore {
     public init() {}
     public func requestFullAccessToEvents() async throws -> Bool { false }
     public func requestFullAccessToReminders() async throws -> Bool { false }
-    public func requestFullAccessToReminders(_ completion: @escaping (Bool, Error?) -> Void) { completion(false, nil) }
 
     /// SDK shape (session 39): the completion-handler forms the decoded
     /// Paperwork.add(_:on:file:) wraps in withCheckedThrowingContinuation.
@@ -44,13 +43,6 @@ public class EKReminder {
     public var dueDateComponents: DateComponents? { get { nil } set { } }
     public var completed: Bool { get { false } set { } }
     public var notes: String? { get { nil } set { } }
-    public func addAlarm(_ alarm: EKAlarm) {}
-}
-
-public class EKAlarm {
-    public init(absoluteDate: Date) {}
-
-    /// SDK shape (session 39): EKReminder.addAlarm(_:) / EKCalendarItem.alarms.
     public func addAlarm(_ alarm: EKAlarm) {}
 }
 
