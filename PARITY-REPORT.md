@@ -1,6 +1,6 @@
 # Parity Report — Reconstructed vs Original (File Florist 1.0.0)
 
-Measured fresh at **HEAD fd7a18d on 2026-12-30 (session 42, post-fd7a18d refresh)** unless a row names
+Measured fresh at **HEAD 778d202+ on 2026-12-30 (session 42, after the GREEN run 52733835039)** unless a row names
 its session. Scripts cited per row; every number below was re-run this session,
 not copied forward. The parallel decode session is active — expect these to move;
 regenerate with the cited scripts.
@@ -15,15 +15,15 @@ regenerate with the cited scripts.
 | Field mutability (let/var) | **1231/1233 = 99.8%**; the 2 documented exceptions are intentional (see code) | `scripts/var_parity.py` reads FieldRecord bit 1 |
 | Public API — original exports we still lack | **50** members (incl. 4 whole types: `Engine`, `Journal`, `ReadingHelperStatus`; `HighlightReel` under-public) — fd7a18d added `SpeechLanguages`+`Language` whole | export trie vs sources, both directions (`api_parity.py`, snapshot `analysis/API_PARITY.txt`) |
 | Public API — over-public (ours public, binary internal) | **1** member (`Occasion.init` — deliberate: AppModel constructs across modules; binary evidence says the memberwise init is not exported) | same |
-| Base-function symbol coverage | **716/838 = 85.4%** of the original's base (non-specialization) functions appear by name in the last green build's per-module symbol dumps (270/306 Tidy, 446/532 TidyCore) | `parity/*.symbols.txt` artifact of green run 52519690623 vs `fn_parity.py` |
+| Base-function symbol coverage | **774/844 = 91.7%** of the original's base (non-specialization) functions appear by name in the GREEN build's symbol dumps (Tidy 38,961 + TidyCore 24,298 symbol lines) | `parity/*.symbols.txt` artifact of green run 52733835039 vs `fn_parity.py` |
 | Function-body density proxy | 461 dense-decoded / 10 partial / **373 stub-suspect** (ratio ≥ 8 B/body-line) of the 844 base functions; **388** further named functions with real code size have no source candidate yet | `scripts/fn_parity.py` (snapshot `analysis/FN_PARITY.json`) |
 | Original strings missing from our sources | **612/1371 (45%)** of the original's ≥16-byte `__cstring`s referenced by debug-map functions (worst units: FolderView 47/75, PictureTitle 47/52, ModelJudge 39/56, Tidier 36/37, Scoreboard 29/33 — SettingsView collapsed 82→5 in fd7a18d) | `scripts/cstr_gap.py` (snapshot `analysis/CSTR_GAP.txt`) |
 | Our long literals not in the original | 90/1409 = **6.4%** of our ≥16-byte literals are real bytes of the original — the rest are placeholder text in not-yet-decoded view bodies | `scripts/lit_audit.py` (`analysis/LIT_AUDIT.txt`) |
 | Vendored resource byte-parity | **23/23 = 100%** in `Resources/` vs the original bundle (2 repo-only extras: Info.plist staging copy + CodeResources) | SHA-256 tree compare, this session |
-| App-bundle resource parity (last green build) | 107/113 byte-identical; the 6 diffs are the 4 compiled binaries we build + CodeSignature manifests + one Sparkle `_CodeSignature` path-layout normalization (canonical `Versions/B` restored by the bundler) | CI `resource_audit.sh` on run 52519690623 |
+| App-bundle resource parity (green build 52733835039) | **108/113 byte-identical, 0 missing, 0 extra**; the 5 diffs are exactly the 4 compiled binaries we build + the CodeResources signature manifest | CI `resource_audit.sh` |
 | Installer window (DMG) | **99.96% pixel-identical** (rms 1.15, 0.04% changed) | session 33/34 screenshot diff |
-| App UI, 23 driven stages | **rms 13.48–30.05, 1.03–17.5% pixels changed** (mean stage: rms ≈ 21, ≈ 6.5%); main-window stage: rms 15.47 / 3.4% | `stage-metrics.json` of green run 52519690623 (licence-simulated drives of both apps) |
-| Build status | Linux gates: TidyCore 0 errors, Tidy 0 errors (residual warnings are Linux-harness artifacts). macOS CI: all 5 error classes of run 52723595404 closed (bcf61e9 + beb7747 + 062370d + the InsightsView site this session); runs 52726927685 (fd7a18d) + 52727415999 (7fe56ea) dispatched; last fully green (all 29 steps) was c9235a7 run 52519690623 | `typecheck.sh` + CI |
+| App UI, 23 driven stages | **rms 12.75–29.73, 0.96–17.13% pixels changed**; main-window stage rms 14.84 / 3.32% (improved from 15.47/3.4%); page-folders 12.75/0.96% (best) | `stage-metrics.json` of green run 52733835039 |
+| Build status | **GREEN end-to-end on 778d202 (run 52733835039, all 29 steps)** — the first green head since c9235a7. Linux gates: TidyCore 0 errors, Tidy 0 errors. Warnings: 306 in the debug build, 8 unique sites (Text `+` deprecations ×4 sites, `try` on non-throwing ×2, one unsafeBitCast tuple-pointer in Cleanup.swift:139, one unused `head` in InsightsView.swift:441) | `typecheck.sh` + CI |
 | Byte-level binary parity | Not achievable from a Linux host (different toolchain/entropy); the proxies are the symbol coverage + codegen probe diffs above | — |
 
 ## CI error classes — all closed
@@ -37,27 +37,34 @@ Run 52723595404 (1710d80) had 5; the state now:
 5. `.currency(code:locale:)` — closed in 062370d under `#if compiler(>=6.3)` (`.currency(code:).locale(.autoupdatingCurrent)` on the CI's Swift 6.3.3; the 6.2 branch keeps the original's spelling), and this session applied the same split to the one site 062370d did not reach: `Tidy/InsightsView.swift` `describe(.money)`. Binary evidence: `Insights.money`'s specialization (0x10046f864) calls `FloatingPointFormatStyle.Currency.init(code:locale:)` directly — stub `…CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC` — so a cross-module factory was never inlined; the original spelled the initializer.
 6. **6th class, found by run 52727743832 (a9a83c4)**: the ObjC attribute constants are obsoleted in Swift 3 — `PDFDocumentTitleAttribute` → `attributes[PDFDocumentAttribute.titleAttribute]` and `NSFontAttributeName` → `attribute(.font, at: …)` — closed in 0178c57 (the ObjC constants the binary binds at 0x1003cb314 / 0x100752870 are the same string values, so the lookups match either spelling).
 7. **7th class, found by run 52729212588 (0178c57)**: `SMAppService.mainAppService` → `mainApp` (6 sites, AppModel.swift) and `NSGlobalDomain` → `UserDefaults.globalDomain` (Browser.swift:293) — closed in 9fed218, stubs follow.
-8. **8th class, found by run 52731590275 (9fed218)**: `SNResultsStreamObserving` was invented — the SDK protocol is `SNResultsObserving` (the binary's ObjC protocol references are `__OBJC_PROTOCOL_$_SNResultsObserving`) — closed in 778d202; run 52733835039 (778d202) is the live probe.
+8. **8th class, found by run 52731590275 (9fed218)**: `SNResultsStreamObserving` was invented — the SDK protocol is `SNResultsObserving` (the binary's ObjC protocol references are `__OBJC_PROTOCOL_$_SNResultsObserving`) — closed in 778d202, and **run 52733835039 on that head went GREEN end-to-end (all 29 steps)**.
 
-## Per-stage UI metrics (green run 52519690623; left = original, right = rebuilt)
+## Per-stage UI metrics (GREEN run 52733835039; left = original, right = rebuilt)
 
 | Stage | rms | changed % |
 |---|---|---|
-| 01 first-window / 02 dialogs-cleared | 24.8 | 7.1% |
-| 03 key-entered | 27.0 | 8.2% |
-| 04 after-unlock | 18.9 | 3.8% |
-| 05 page-permissions | **30.1** | **12.0%** |
-| 06 page-folders | 13.5 | 1.0% |
-| 07 page-sorting | 16.9 | 3.1% |
-| 08–12 main-window / browse-down / history / file-map / tour-start | 15.5 | 3.4% |
-| 13–18 tour stops | 21.3–21.5 | 5.2–5.5% |
-| 19 tour-stop8 | 22.9 | 13.5% |
-| 20 tour-stop9 | **29.8** | **17.5%** |
-| 21 tour-stop10 / 23 tour-ended | 23.4 / 22.1 | 5.3% / 6.9% |
+| 01 first-window | 29.2 | 10.4% |
+| 02 dialogs-cleared | 24.4 | 7.0% |
+| 03 key-entered | 27.3 | 8.3% |
+| 04 after-unlock | 18.4 | 3.7% |
+| 05 page-permissions | **29.7** | **12.0%** |
+| 06 page-folders | **12.75** | **0.96%** |
+| 07 page-sorting | 16.3 | 3.1% |
+| 08–12 main-window / browse-down / history / file-map / tour-start | 14.84 | 3.32% |
+| 13–18 tour stops | 20.96–21.51 | 5.35–5.69% |
+| 19 tour-stop8 | 22.4 | 13.4% |
+| 20 tour-stop9 | **26.8** | **17.1%** |
+| 21 tour-stop10 / 23 tour-ended | 23.25 / 22.1 | 5.39% / 6.92% |
 
-Worst stages — the tour stops 8–9 and the permissions page — are exactly the units
-with the largest unresolved string/view gaps (Tour 10/37 strings missing, Permissions
-12/28).
+The worst three stages are exactly the largest unresolved view gaps. The fresh VLM
+pass names the concrete defects: the permissions page's card text column is
+narrower in ours (buttons take more right-side space; wrap points differ) plus
+the "Not on this Mac" element is pill-button chrome in ours vs plain text in the
+original, and two icon glyphs differ; tour-stop9 is missing the TRIPS insight
+card and its dashed divider, the "Turn On…" button in the lesson footer, and
+shows page dots the original does not; the main window's residual is dominated
+by a systematic ~10–20 px vertical offset and slightly larger scale of the whole
+right-side content, plus gold-blob placement and a visible scrollbar.
 
 ## Method (what every number above rests on)
 

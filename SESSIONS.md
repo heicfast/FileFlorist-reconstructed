@@ -7755,3 +7755,38 @@ and the file rebuilt (commit c2478eb):
   CAGradientLayer/CAShapeLayer/CAMediaTimingFunction/CAFrameRateRange).
 - InsightsView.hero: the binary's hero getter never reads `heading` — the unused lookup
   (the other real warning) removed; only the title uses it.
+
+
+### Session 42 (5) — GREEN: run 52733835039 (778d202) passes all 29 steps
+
+The 8th error class (the invented SNResultsStreamObserving; the SDK protocol is
+SNResultsObserving, which is also what the binary's ObjC protocol references
+name) closed the loop: **run 52733835039 on 778d202 completed success end-to-end**
+— the first green head since c9235a7 — through build, release, bundle, DMG, the
+licence-simulated drives of BOTH apps, the 23-stage screenshot comparison, the
+resource audit and the symbol dumps. Fresh evidence from that run:
+
+- **Symbol coverage 774/844 = 91.7%** (was 85.4% at the last green build) — the
+  Tidy dump grew 35,738 → 38,961 lines, TidyCore 21,191 → 24,298 (fd7a18d's
+  SettingsView/SearchIndex/SpeechLanguages decodes land in the build).
+- **Resource audit 108/113, 0 missing, 0 extra** — only the 4 compiled binaries
+  + CodeResources differ (the Sparkle `_CodeSignature` layout normalization is
+  resolved by the bundler now).
+- **Stage metrics improved across the board**: main-window 15.47 → 14.84 rms
+  (3.4% → 3.32%), page-folders 13.48 → 12.75 (1.03% → 0.96%), tour-stop9
+  29.75 → 26.79 (17.5% → 17.13%), first-window 24.76 → 29.15 (a regression:
+  7.08% → 10.41% — likely the fd7a18d welcome changes; needs the VLM look).
+- **Warnings 306 (8 unique sites)** — a new cleanup target recorded in
+  REMAINING.md P0 (Text `+` deprecations ×4, try-on-non-throwing ×2, the
+  unsafeBitCast tuple pointer in Cleanup.swift:139, an unused head in
+  InsightsView.swift:441); the original builds at zero warnings, so each is a
+  candidate wrong-spelling to verify against the binary.
+- **Fresh VLM inventory** of the worst stages: permissions' card column width +
+  the "Not on this Mac" chrome + a heavier folder glyph; tour-stop9's missing
+  TRIPS card/dashed divider/Turn On button + extra page dots + the practice-row
+  badge; the main window's systematic ~10–20 px vertical offset with slightly
+  larger scale + gold-blob placement + a visible scrollbar.
+
+Docs all carry the green-run numbers now (PARITY-REPORT.md headline table,
+per-stage table, and the eight-class CI trail; REMAINING.md P0/P2). The
+In-progress deltas of the parallel session land on top of this green base.

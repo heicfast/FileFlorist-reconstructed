@@ -1,43 +1,30 @@
-# Remaining Work Map — 2026-12-30 (session 42 snapshot, refreshed at fd7a18d)
+# Remaining Work Map — 2026-12-30 (session 42, refreshed after the GREEN run 52733835039)
 
 Everything not yet at zero parity, prioritized, with the exact lists and the tool
 that produces each. Regenerate any list with the cited script (`FF_REPO=$PWD`,
 needs `capstone`). Fresh snapshots are committed under `analysis/`. The parallel
 decode session is active — Section A dropped 66 → 62 while this map was written.
 
-## P0 — CI: all 5 error classes of run 52723595404 closed; runs in flight
+## P0 — CI GREEN: run 52733835039 (778d202) passed all 29 steps end-to-end
 
-- bcf61e9 (parallel): the ContentReader NSString-bridge trio — `attributed.string
-  as NSString`, the NSString `enumerateSubstrings(in: NSRange(…), options:
-  .byLines)` overload, `attribute(NSFontAttributeName, at: substringRange.location, …)`.
-- beb7747 (parallel): `attributes[PDFDocumentTitleAttribute]` (the imported
-  global — the original binds `_PDFDocumentTitleAttribute` at 0x1003cb314, and
-  the SDK types `documentAttributes` as `[AnyHashable: Any]?`) and
-  `document.catalog` (the SDK rename of `CGPDFDocumentGetCatalog`).
-- 062370d (parallel): the currency locale under `#if compiler(>=6.3)` — the
-  CI's Swift 6.3.3 SDK no longer takes `locale:` in the currency initializer;
-  the 6.2 branch keeps the original's spelling.
-- This session (session 42): the same `#if` split applied to the one site
-  062370d did not reach — `Tidy/InsightsView.swift` `describe(.money)` (the
-  `.currency(code: code, locale:)` that would have failed the Tidy module's
-  compile on the very next run).
+Eight error classes were closed across the sessions (the trail in
+PARITY-REPORT.md): 1) CGPDF/CGImage scope (1710d80 import CoreGraphics);
+2) the ContentReader NSString bridge (bcf61e9); 3) `.titleAttribute` base
+(beb7747); 4) `CGPDFDocumentGetCatalog` → `catalog` (beb7747); 5) the currency
+locale under `#if compiler(>=6.3)` (062370d + the InsightsView site this
+session); 6) Swift-3-obsoleted ObjC constants `PDFDocumentTitleAttribute`/
+`NSFontAttributeName` (0178c57); 7) `SMAppService.mainAppService` → `mainApp` +
+`NSGlobalDomain` → `UserDefaults.globalDomain` (9fed218); 8) the invented
+`SNResultsStreamObserving` → the SDK's `SNResultsObserving` (778d202).
 
-- 6th error class (run 52727743832 on a9a83c4): the ObjC attribute constants are
-  Swift-3-obsoleted — `PDFDocumentTitleAttribute` → `PDFDocumentAttribute.
-  titleAttribute`, `NSFontAttributeName` → `NSAttributedString.Key.font` — closed
-  in 0178c57.
-- 7th error class (run 52729212588 on 0178c57): `SMAppService.mainAppService` →
-  `mainApp` (6 sites) and `NSGlobalDomain` → `UserDefaults.globalDomain` — closed
-  in 9fed218 (stubs follow).
-- 8th error class (run 52731590275 on 9fed218): `SNResultsStreamObserving` was
-  invented — the SDK protocol is `SNResultsObserving` (the binary's ObjC protocol
-  refs are `__OBJC_PROTOCOL_$_SNResultsObserving`) — closed in 778d202; run
-  **52733835039** (778d202) is the live probe.
-
-Pattern to know: the binary's own selectors/constant spellings are what the decode
-naturally writes, but the macOS SDK marks many ObjC constants Swift-3-obsoleted —
-when a run fails on "'X' has been renamed to 'Y'", the fix is the SDK's Y (same
-runtime member); keep the selector evidence in the doc comments.
+**Known residual: 306 warnings, 8 unique sites** — worth cleaning next since the
+original builds at zero warnings: Text `+` deprecations (CleanupView.swift:113,
+143; Studio.swift:242, 245 — the original may predate the deprecation or use
+interpolation), `try` on non-throwing expressions (NameDetails.swift:108, 112 —
+the original's `try?` there marks a throwing overload), the unsafeBitCast
+tuple-pointer in Cleanup.swift:139, and the unused `head` at
+InsightsView.swift:441. Verify each against the binary before changing — the
+warning is sometimes the evidence of a still-wrong spelling.
 
 Watch for runner-pool cancellations (redispatch — not failures); cancel queued
 runs pinned to older heads when dispatching a fresher one.
@@ -114,22 +101,35 @@ steady progress, keep the loop.
   (1344 B) and the Tidy view bodies. Full list in `analysis/FN_PARITY.json`
   (`missing` array; filter `size > 0`).
 
-## P2 — UI pixel parity (green run 52519690623)
+## P2 — UI pixel parity (green run 52733835039) + the VLM-named defects
 
-Structurally rendering everywhere (no blank screens); remaining visual gaps ranked:
+Structurally rendering everywhere; the fresh VLM pass over the side-by-side
+stills names the concrete defects behind the metrics (left = original,
+right = rebuilt):
 
-1. **05-permissions** rms 30.05 / 12.0% — Permissions pane text/controls.
-2. **20-tour-stop9** rms 29.75 / 17.5% — tour late-stop content.
-3. **19-tour-stop8** rms 22.94 / 13.5%.
-4. **03-key-entered** rms 27.0 / 8.2% — KeyPage/licence field styling.
-5. **01/02 first-window** rms 24.8 / 7.1% — welcome/hero chrome.
-6. **13–18, 21, 23 tour** rms ~21–23 / 5–7% — consistent moderate drift (fonts/
-   gradients/spacing).
-7. **06 page-folders 13.5/1.0%, 08–12 15.5/3.4%** — closest.
+1. **05-permissions** (rms 29.73/11.95%): the cards' description text column is
+   narrower in ours — the permission buttons take more right-side space, so every
+   card wraps at different points; the "Not on this Mac" element renders as pill
+   button chrome in ours vs plain right-aligned text in the original; the "Your
+   folders" icon is a heavier/filled glyph vs the original's lighter outline;
+   cards slightly taller with more inner padding.
+2. **20-tour-stop9** (rms 26.79/17.13%): the TRIPS insight card ("TRIPS / TRIP
+   COMING UP / 1 / Most: December, 1") behind the lesson sheet is missing; the
+   dashed divider is absent; the lesson footer's "Turn On…" button is missing
+   (only Back/Skip); extra page dots under the description; the practice-row
+   count badge (10) shows in ours.
+3. **08–12 main window** (rms 14.84/3.32%): a systematic ~10–20 px vertical
+   offset of the whole right-side content with slightly larger scale (search
+   field, Folders header, banner, lesson card all sit lower/larger); the gold
+   blob/fish illustration is larger with different placement; a visible vertical
+   scrollbar in ours.
+4. **01 first-window** (rms 29.15/10.41%): welcome/hero chrome — still to VLM.
+5. **03 key-entered** (rms 27.28/8.25%): KeyPage/licence field styling.
+6. **06 page-folders is the best** (12.75/0.96%).
 
 Method note: composites are left=original, right=rebuilt (`compare_stages.py`);
-metrics in `verification/stage-metrics.json` of each run. Use the VLM on the
-side-by-side PNGs to name the concrete differences before coding.
+metrics in `verification/stage-metrics.json` of each run; regenerate the VLM
+inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
 
 ## P2 — Named open structural items (from SESSIONS.md, still open)
 
