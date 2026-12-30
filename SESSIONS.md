@@ -8118,3 +8118,94 @@ In-progress deltas of the parallel session land on top of this green base.
 - Gates: Tidy 0 errors / 5 warnings. CI run for f8b52b8 (52741983012) queued behind
   a21398f's; the two runs before it (09f2e28, 23251fb) are red on the parallel session's
   Pond.swift.
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued, 15: the demo does not auto-sort — `scan`/`tidyArrivals`/`sortArrivals` decoded and the scan engine written; 9th CI error class (macOS 26 SDK renames); CI harness gains the landing burst, a real-files demo and on-disk trees
+
+**The finding (last green run 52531531523, stages 13a/13/23 + the session video).**
+On *Make Practice Files* the ORIGINAL's pond stays empty from the first frame
+("Your File Florist Practice folder is in order · Nothing waiting", no sidebar
+badge, the Bloom open) while the `ls` 3 s later still shows the ten files at
+the folder's top level — with auto-sort on, fresh arrivals never land on the
+pond. The REBUILT (old build) flew ten tiles in and never sorted them ("10
+waiting to bloom", badge 10, several small koi): its `scan`/`read`/`tidyArrivals`
+were sketches that never named a file and never called an arrival run.
+
+**Decoded to the instruction** (all in `Sources/Tidy/AppModel.swift` doc comments with addresses):
+- `scan(_:onlyNew:changed:)` 0x10001c018 whole: `_scans[url]?.cancel()`, `_aiStatus`
+  refresh, `closerLooks[url] = []` on full scans, `states[url]?.scanning = true;
+  total = 0` unless an only-new scan of a big folder, the listing window
+  `done + 5000 + _ignored.count + 1000`, `since = automaticSince` only for
+  automatic-at-arrival (licensed copies only for the practice folder), the
+  Task whose child (0x10001d8b4) builds the arriving set (`listing(among:
+  Array(changed)).files.filter { dateAdded ?? .distantPast > since }`) and
+  `try listing(of:newest:now:)`, `guard let self, !Task.isCancelled` → `read`.
+- `isBig` (`listedCount > 5000`), `tidiedFiles` / `putBackFiles` (history,
+  undone byte, `standardizedFileURL`), `lookAgainSoon` (3.1 s, then 4 × 0.5 s
+  rescans), `checkAgainIfUnfinished` (`.utility` Task → `hasUnfinishedFiles`).
+- `tidyArrivals(in:changed:)` 0x100017520 whole (automatic / licence /
+  `_automaticSince` gates, `_arrivalRuns`, `_arrivalsAgain`, `sorting`), its
+  Task (`arrivals(among:)` or `try arrivals(in:)`, then `_arrivalRuns[url] =
+  nil` → `sortArrivals`), `stillAnArrival(_:since:)` 0x10003e4dc whole.
+- `sortArrivals(_:in:since:)` 0x10003f428 sync part whole: standardize, drop
+  tidied/put-back/`_handledArrivals`/`_ignored`, empty → return, ≥ 10 001 at
+  once → the "… at once. Auto-sort leaves a batch this big for you: open the
+  folder to sort it." notice into `openGroup`, `_arrivalsAgain.remove`, fresh
+  Tidier, `Island.shared.working(on:)`, then the MainActor Task: UUID batch,
+  `tidier.proposal(for:in:within: 180)` per file, `stillAnArrival`,
+  `changesSomething`, `Organizer.apply`, rescan, `saveHistory`,
+  `Island.shared.show`, `_handledArrivals.insert`, re-run when `_arrivalsAgain`.
+- `FileInspector.arrivals(among:since:now:)` 0x100409090 and
+  `arrivals(in:since:now:)` 0x1004095c4 (`newest: 10_000`) — both missing
+  from TidyCore, added whole. `watch(URL)` 0x10005de60 (append + scan),
+  `folders.didSet` 0x100004ffc (fileMapCache = nil, saveFolders 0x100005148 →
+  "folders", `watcher.watch(folders)`, `!easyGoing → indexWaitsForPower`,
+  refreshSearchIndex), `folderChanged(URL, Set<URL>?)` 0x100045bac + closure
+  (2 s debounce, `changedFiles`/`changedEverything`, `_pendingChanges`, then
+  `easyGoing ? tidyArrivals : refreshSearchIndex` and `scan(onlyNew: true)`),
+  `startPractice` 0x1002362e4 (folders → selection → scan), `read`'s sync
+  body: the two error strings (0x1006c5760 / 0x1006c5820 — both were missing
+  from our sources), `tidiedFiles`/`_handledArrivals`/`_ignored` filtering,
+  the by-name comparator (closure #5 0x100020c38, line 723) that orders the
+  sphere, `deck.reset(files:sortedSoFar:)` with `Dictionary(grouping:
+  sorted, by:)`, the naming child (closure #3: `duplicate(_:of:in:)` else
+  `firstAnswer(for:in:within: 60)`), `lookCloser` 0x1000298ec
+  (`closerLooks[url] += …; pumpCloserLooks()`), `settleSphere` 0x10002a1ec
+  (`deck(for:)`, a Set test per sphere file, `withAnimation(Studio.settle)`).
+- Field names to the binary's: `_scans`, `_pendingChanges`, `_arrivalRuns`,
+  `_arrivalsAgain`, `_handledArrivals`, `_automaticSince`, `_ignored` (the
+  defaults keys stay "automaticSince"/"ignored").
+- **Open / hypothesis**: `read`'s 18-resume Task (0x10002197c…0x100025fa4, the
+  flush closure 0x100026520, the TaskGroup body resume 0x100027ec8) is
+  implemented by shape (name the sphere in a TaskGroup, flush per answer,
+  `settleSphere`, `lookCloser`, `gatherOccasions`); the rule that keeps fresh
+  arrivals off the pond with auto-sort on is taken as "added after
+  `_automaticSince`" (no `dateAdded` call exists in the sync body — the
+  predicate lives in the resumes and is still to be decoded);
+  `startPractice` additionally starts the arrival run so the lesson's files
+  get sorted (the binary relies on the watcher there). `lookCloser` /
+  `pumpCloserLooks` / `settleSphere`'s closure writes remain stubs by shape.
+
+**9th CI error class — macOS 26 SDK renames** (runs 52735388388 / 52738424553
+/ 52738473307, the pond commit): `CALayer.presentation()` (not
+`presentationLayer()`), `affineTransform()` is a method with
+`setAffineTransform(_:)`, `CAAnimation.isAdditive`, `NSView.LayerContentsRedrawPolicy`
+has no `.none` (the binary stores 0 = `.duringViewResize` at 0x10022a7cc), and
+`PondView()` does not compile for an NSView subclass (`init(layer:)` wins) —
+`PondView(frame: .zero)`. Stubs follow (Linux gate mirrors the SDK).
+
+**CI harness (`scripts/licence_sim/drive_app.sh`)**: ten stills at ~0.35 s
+after *Make Practice Files* (`13b-landing-01…10` — the landing and the
+auto-sort, frame-paired by `compare_stages.py`), the practice tree on disk
+(`*-practice-tree.txt`), and a REAL-FILES demo: ten web samples (W3C dummy
+PDF, a 146 KB PDF, an EXIF JPEG, two httpbin images, a 1 MB Big Buck Bunny
+MP4, a text file, a duplicate PDF, a local ZIP + CSV) under messy names in
+"~/File Florist Demo", opened through *Add Folder… → Go to Folder → Open*,
+read for 12 s (`24-demo-reading-*`), dumped (`25-demo-read`), sorted by a
+button click when one says so (`26-demo-sorting-*`, `27-demo-sorted`), with
+the folder tree before and after (`*-demo-tree-*.txt`). The text files land
+beside the stills so the next session can read what each app made of the
+same ten files.
+
+**Gates**: Tidy 0 errors (the two `checkAgainIfUnfinished` self warnings
+fixed), TidyCore 0 errors; harness warning about the orphaned `let code`
+binding silenced in the copy (`typecheck.sh` currency rewrite).
