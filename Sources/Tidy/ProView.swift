@@ -44,9 +44,9 @@ enum LicenceServer {
     /// This Mac's hardware model, the way the server knows it by.
     static var macName: String {
         var size = 0
-        sysctlbyname("hw.model", nil, &size, nil, 0)
+        _ = sysctlbyname("hw.model", nil, &size, nil, 0)
         var model = [CChar](repeating: 0, count: max(size, 1))
-        sysctlbyname("hw.model", &model, &size, nil, 0)
+        _ = sysctlbyname("hw.model", &model, &size, nil, 0)
         return String(cString: model)
     }
 

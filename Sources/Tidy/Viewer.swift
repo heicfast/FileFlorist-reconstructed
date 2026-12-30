@@ -625,7 +625,7 @@ private struct RecordingCard: View {
                     Button("Copy Transcript") {
                         let board = NSPasteboard.general
                         board.clearContents()
-                        board.setString(outline.transcript, forType: .string)
+                        _ = board.setString(outline.transcript, forType: .string)
                     }
                     Button("Save…") { save(outline) }
                 }

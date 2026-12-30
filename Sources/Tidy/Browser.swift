@@ -101,7 +101,7 @@ final class Browser {
         loading = items.isEmpty
         reading = Task { [weak self] in
             let (listed, total) = await Task.detached(priority: .userInitiated) {
-                await Self.list(url)
+                Self.list(url)
             }.value
             guard !Task.isCancelled, let self, url == self.location else { return }
             self.items = listed

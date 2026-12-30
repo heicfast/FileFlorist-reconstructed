@@ -9084,3 +9084,21 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   only ".DS_Store" is left; no `coversEvents` guard, errors swallowed per folder.
 - Harness: `axtool click` accepts a "~prefix" label; the demo-sort loop waits (≤ 20 s) for "Sort N File(s)"
   to appear and clicks it by prefix — the exact-label loop could never press the real pill.
+
+### Session 40 (continued 19) — rebase onto ec855ff, warning sweep before the dispatch
+
+- Rebased 4de8bee/2e1b150 onto d46e0b1/d77508d/ec855ff (SESSIONS.md keep-both twice; Tidier.swift's
+  `visionCapable` gate took the remote's `#if compiler(>=6.4)` — identical in effect to the local
+  `>=6.4 && canImport(FoundationModels)`). The transcript property was restored on both sides; the
+  local copy dropped again (one declaration, ec855ff's).
+- Local Tidy gate after the rebase (Swift 6.0.3, Linux stubs) — the warnings that would also show on
+  the Xcode 26.6 runner: `NSPasteboard.setString(_:forType:)` returns a Bool that is not
+  `@discardableResult` on the macOS SDK (Viewer.swift:629 "Copy Transcript", SettingsView.swift:1584
+  "Copy" the launch command) → `_ =`; `sysctlbyname` likewise (ProView.macName, both calls) → `_ =`;
+  Browser.list(_:) is a nonisolated synchronous function, so `await Self.list(url)` inside the
+  detached task was a no-op await (the 6.0.3 gate: "no 'async' operations occur within 'await'")
+  → the plain call. Three remaining Linux-only warnings are stub artefacts and left alone:
+  Browser.Pickable's explicit `@MainActor body(content:)` (the real SDK's ViewModifier requirement is
+  main-actor already), OverviewView's `Button(ask, action: onAsk)` with `onAsk: @MainActor () -> Void`
+  (the real Button.init takes a @MainActor action), and InsightChart's `case let .money(code)` under
+  the `#if compiler(>=6.3)` split (both branches use `code`).

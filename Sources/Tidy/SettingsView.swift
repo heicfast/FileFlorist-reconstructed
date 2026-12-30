@@ -1581,7 +1581,7 @@ private struct CommandRow: View {
                     )
                 Button(copied ? "Copied" : "Copy") {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(command, forType: .string)
+                    _ = NSPasteboard.general.setString(command, forType: .string)
                     copied = true
                 }
             }
