@@ -1552,13 +1552,15 @@ extension AppModel {
             for occasion in found {
                 let known = occasion.members.compactMap { moments[$0] }
                 let dates = known.compactMap(\.taken)
-                let named: Occasion
+                // 0x10004b1d4-0x10004b1e8: a copy of the occasion, the old name
+                // released and the new String stored straight into its `name`
+                // field (stp at +8) — no memberwise init (none is exported).
+                var named = occasion
                 if let name = OccasionContext.name(for: occasion, moments: dates,
                                                    events: snapshot?.events ?? [],
                                                    birthdays: snapshot?.birthdays ?? [],
                                                    calendar: .current) {
-                    named = Occasion(kind: occasion.kind, name: name, start: occasion.start,
-                                     end: occasion.end, members: occasion.members)
+                    named.name = name
                 } else {
                     named = await EventFinder.named(occasion, moments: known)
                 }
