@@ -277,4 +277,111 @@ public enum Scoreboard {
             return "\(group): \(latestCounts[0]) of \(latestCounts[1]), best was \(best)"
         }
     }
+
+    // MARK: - Golden runs
+
+    /// Runs the florist over a folder the way `run` does, but keeps one `Golden` per
+    /// file: what it was called, where it went, how sure, the trace's lines, the model's
+    /// answer, the seconds and the signals.
+    /// Evidence: golden 0x10056b2f4 (entry: the folder 0x350, the settings 0x358, the
+    /// replay 0x360, a Golden temp 0x378, a Proposal temp 0x388, two Instant temps
+    /// 0x3a0/0x3a8, four URL temps 0x3c0-0x3d8) → `await ContentReader.warmUp()`
+    /// (the relative async function pointer 0x10061a918 → warmUp's Tf4d_n 0x1003def38,
+    /// `br` at 0x10056b84c; resume (2) 0x10056b854 switches on to (3) 0x10056b89c).
+    /// Resume (1) 0x10056b400: `folder.appendingPathComponent("truth.json")` (small
+    /// string 0x10056b42c), `Data(contentsOf:)` (0x10056b458, options 0), the error
+    /// released 0x10056b480; `JSONDecoder()` (0x10056b490-0x10056b4a4) `.decode([Truth].self,
+    /// from:)` (0x10056b4e0, witness 0x100580f80), on failure the data, the error and the
+    /// decoder released 0x10056b4f0-0x10056b500; both failures continue at 0x10056b504
+    /// `allFiles(in: folder)` (0x10058166c) `.sorted(by:)` (0x100563fdc, closure #3
+    /// propagated; the comparison 0x10057c0a8-0x10057c0f0 is `path` on both and
+    /// `_stringCompareWithSmolCheck` expecting 1 = less on elements[i + 1], elements[i]
+    /// — the binary insertion sort's `(x, elements[j - 1])` — so `$0.path < $1.path`).
+    /// The decoded array (0x98-byte Truths) is walked 0x10056b59c-0x10056b6fc for the
+    /// entries whose byte pair at +0x80 — `copyOf`'s optional tag — is nil (0x10056b5ec,
+    /// `cbz` keeps it; the others skip 0x10056b5f4) and appended (closure #1, inlined:
+    /// `_createNewBuffer` 0x10056b644 / 0x10056b6d8); the kept ones are mapped 0x10056b734-
+    /// 0x10056b78c through `folder.appendingPathComponent($0.file)` (closure #2, the
+    /// String at element +0, 0x10056b73c) into a fresh URL buffer (`_createNewBuffer`
+    /// 0x10056b724 with the count). Resume (3): the settings copied four times
+    /// 0x10056b8d8-0x10056b910 with the byte at +0x20 — `gathersEvents` — cleared
+    /// (0x10056b8e8), `Lessons()` as three empty arrays (0x10056b918-0x10056b91c), the
+    /// `Tidier(settings:lessons:)` built at 0x1c0 and copied to 0x178 (0x10056c940, the
+    /// 0x1c0 copy destroyed 0x10056b94c); the loop 0x10056b974- over `files` (count
+    /// 0x10056b950, none → 0x10056bb60 returns the empty array 0x10056bbe8): a new
+    /// `Tidier.Trace` (0x10056b9a0-0x10056ba0c), `ContinuousClock.now` (0x10056ba14),
+    /// `String(url.path.dropFirst(folder.path.count + 1))` (0x10056ba18-0x10056ba7c:
+    /// `path` ×2, `String.count` + 1, `dropFirst` 0x100379004, `_fromSubstring`),
+    /// `Tidier.$trace` (the TaskLocal at 0x1007750e0, key 0x1007761e8's sibling
+    /// 0x1007761e0 = `$trace.unsafeMutableAddressor`, `swift_once` 0x1005b9218) pushed
+    /// with the trace (0x10056baf4, `retain_n` 2 at 0x10056bad0) and closure #4 awaited
+    /// (partial apply forwarder 0x100581c30, 0x10056bb5c). Closure #4 0x10056c478
+    /// captures the replay, the tidier, the url and the relative path: the replay nil
+    /// (0x10056c538) → `proposal(for:in:)` 0x1005b8b98 inlined — `url.deletingLastPathComponent()`
+    /// (0x10056c700) → `firstAnswer(for: url, in: that)` (0x10056c758, x1 = url,
+    /// x2 = the folder), resume (2) 0x10056c7bc reading Proposal field 9 `sharpens`
+    /// (metadata + 0x34) → `sharpened(_:in:)` (0x10056c824, resume (3) 0x10056c888);
+    /// the replay present → `replay[relpath]` (`__RawDictionaryStorage.find` 0x10056c568,
+    /// `.some` tag 0x10056c5c0 / `.none` 0x10056c5e8), `Tidier.Replay(answer, modelOn:
+    /// !replay.isEmpty)` (0x10056c5f4-0x10056c650) pushed on `Tidier.$replay` (0x10056c688,
+    /// key 0x1007761e8) around closure #1 0x10056c9c8 — the same inlined `proposal(for:in:)`
+    /// (0x10056ca44, 0x10056ca90, 0x10056cadc, 0x10056cb44) — popped 0x10056c970, the
+    /// replay released 0x10056c988; the result moved into the caller's Proposal temp
+    /// (0x10056c84c / 0x10056cb6c). Resume (4) 0x10056bc34 pops `$trace` (0x10056bc70),
+    /// builds the Golden 0x10056bcc4-0x10056c068: `file` as the relative path again
+    /// (0x10056bccc-0x10056bd74), `name` = `newName` (field 1), `folder` = the
+    /// destination's path under the folder (`getEnumTagSinglePayload` 0x10056bda0, `.some`
+    /// → `path.dropFirst(folder.path.count)` 0x10056bdd0-0x10056be24, `.none` → "",
+    /// 0x10056bdc4), `category.rawValue` (0x10056be4c), `kind` = `videoKind?.rawValue`
+    /// (field 10, the tables 0x100621f80 / 0x100621fd0), `sure` (field 6), `summary`
+    /// (field 4), `why` = `trace.lines` twice (lock 0x10056beac, empty → nil 0x10056bf10),
+    /// `model` = `trace.model` (0x10056bf40-0x10056bf84), `seconds` = `start.duration(to:
+    /// ContinuousClock.now)` (0x10056bf8c-0x10056bfac) as `Double(components.seconds) +
+    /// Double(components.attoseconds) / 1e18` (0x10056bfb8-0x10056bfe8, the 1e18
+    /// 0x43abc16d674ec800), `signals` = `trace.signals` (0x10056bfec-0x10056c00c);
+    /// appended 0x10056c06c; the loop's back edge 0x10056c1ec (index + 1 at 0x10056c1f0,
+    /// the next iteration 0x10056c20c-0x10056c414), the end 0x10056c134 releasing the
+    /// files, the tidier and the settings and returning the array.
+    public static func golden(_ folder: URL, settings: TidySettings, replay: [String: Tidier.ModelAnswer]?) async -> [Golden] {
+        await ContentReader.warmUp()
+        let files: [URL]
+        if let data = try? Data(contentsOf: folder.appendingPathComponent("truth.json")),
+           let truths = try? JSONDecoder().decode([Truth].self, from: data) {
+            files = truths.filter { $0.copyOf == nil }.map { folder.appendingPathComponent($0.file) }
+        } else {
+            files = allFiles(in: folder).sorted { $0.path < $1.path }
+        }
+        var settings = settings
+        settings.gathersEvents = false
+        let tidier = Tidier(settings: settings, lessons: Lessons())
+        var goldens: [Golden] = []
+        for url in files {
+            let trace = Tidier.Trace()
+            let start = ContinuousClock.now
+            let relpath = String(url.path.dropFirst(folder.path.count + 1))
+            let proposal = await Tidier.$trace.withValue(trace) {
+                if let replay = replay {
+                    await Tidier.$replay.withValue(Tidier.Replay(replay[relpath], modelOn: !replay.isEmpty)) {
+                        await tidier.proposal(for: url, in: url.deletingLastPathComponent())
+                    }
+                } else {
+                    await tidier.proposal(for: url, in: url.deletingLastPathComponent())
+                }
+            }
+            let taken = start.duration(to: ContinuousClock.now)
+            goldens.append(Golden(
+                file: String(url.path.dropFirst(folder.path.count + 1)),
+                name: proposal.newName,
+                folder: proposal.destinationFolder.map { String($0.path.dropFirst(folder.path.count)) } ?? "",
+                category: proposal.category.rawValue,
+                kind: proposal.videoKind?.rawValue,
+                sure: proposal.sure,
+                summary: proposal.summary,
+                why: trace.lines.isEmpty ? nil : trace.lines,
+                model: trace.model,
+                seconds: Double(taken.components.seconds) + Double(taken.components.attoseconds) / 1e18,
+                signals: trace.signals))
+        }
+        return goldens
+    }
 }
