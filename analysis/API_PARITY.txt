@@ -1,6 +1,6 @@
-module TidyCore: binary exports 836 members of 130 types; sources declare 589 public members of 124 public types
+module TidyCore: binary exports 836 members of 130 types; sources declare 599 public members of 126 public types
 
-A. exported in the binary but not public in the sources: 62
+A. exported in the binary but not public in the sources: 50
    member missing   ContentCache.count   TidyCore/ContentCache.swift
    member missing   ContentCache.save   TidyCore/ContentCache.swift
    member missing   ContentCache.use   TidyCore/ContentCache.swift
@@ -38,18 +38,8 @@ A. exported in the binary but not public in the sources: 62
    member missing   Scoreboard.regressions   TidyCore/Scoreboard.swift
    member missing   Scoreboard.run   TidyCore/Scoreboard.swift
    member missing   Scoreboard.time   TidyCore/Scoreboard.swift
-   member missing   SearchIndex.all   TidyCore/SearchIndex.swift
-   member missing   SearchIndex.clear   TidyCore/SearchIndex.swift
-   member missing   SearchIndex.count   TidyCore/SearchIndex.swift
-   member missing   SearchIndex.mostFiles   TidyCore/SearchIndex.swift
-   member missing   SearchIndex.update   TidyCore/SearchIndex.swift
+   not public       SearchIndex.mostFiles   TidyCore/SearchIndex.swift
    member missing   SimilarPhotos.id   TidyCore/BestShot.swift
-   member missing   SpeechLanguages.all   
-   member missing   SpeechLanguages.download   
-   member missing   SpeechLanguages.Language.id   
-   member missing   SpeechLanguages.Language.installed   
-   member missing   SpeechLanguages.Language.locale   
-   member missing   SpeechLanguages.Language.name   
    member missing   SpokenTitle.title   TidyCore/SpokenTitle.swift
    member missing   TaxPack.totals   TidyCore/Cleanup.swift
    member missing   Theme.of   TidyCore/Themes.swift
@@ -61,8 +51,6 @@ A. exported in the binary but not public in the sources: 62
    type not public  HighlightReel.<type>   TidyCore/BestShot.swift
    type missing     Journal.<type>   
    type missing     ReadingHelperStatus.<type>   
-   type missing     SpeechLanguages.<type>   
-   type missing     SpeechLanguages.Language.<type>   
 
 B. public in the sources but not exported by the binary: 1 members, 0 types
    member not exported        TidyCore/Events.swift:193  Occasion.init (init)

@@ -1,6 +1,6 @@
 # Parity Report — Reconstructed vs Original (File Florist 1.0.0)
 
-Measured fresh at **HEAD 33ed879 on 2026-12-30 (session 42)** unless a row names
+Measured fresh at **HEAD fd7a18d on 2026-12-30 (session 42, post-fd7a18d refresh)** unless a row names
 its session. Scripts cited per row; every number below was re-run this session,
 not copied forward. The parallel decode session is active — expect these to move;
 regenerate with the cited scripts.
@@ -13,12 +13,12 @@ regenerate with the cited scripts.
 | Named app types | 338/338 = **100%** (measured session 35–40) | `__swift5_types` + field metadata (`FF_FIELDS.json`) |
 | Field-level parity (names + types) | exact for every type decoded from `__swift5_fieldmd` | `scripts/ff_fields.py` |
 | Field mutability (let/var) | **1231/1233 = 99.8%**; the 2 documented exceptions are intentional (see code) | `scripts/var_parity.py` reads FieldRecord bit 1 |
-| Public API — original exports we still lack | **62** members (incl. 6 whole types: `Engine`, `Journal`, `SpeechLanguages`+`Language`, `ReadingHelperStatus`; `HighlightReel` under-public) | export trie vs sources, both directions (`api_parity.py`, snapshot `analysis/API_PARITY.txt`) |
+| Public API — original exports we still lack | **50** members (incl. 4 whole types: `Engine`, `Journal`, `ReadingHelperStatus`; `HighlightReel` under-public) — fd7a18d added `SpeechLanguages`+`Language` whole | export trie vs sources, both directions (`api_parity.py`, snapshot `analysis/API_PARITY.txt`) |
 | Public API — over-public (ours public, binary internal) | **1** member (`Occasion.init` — deliberate: AppModel constructs across modules; binary evidence says the memberwise init is not exported) | same |
 | Base-function symbol coverage | **716/838 = 85.4%** of the original's base (non-specialization) functions appear by name in the last green build's per-module symbol dumps (270/306 Tidy, 446/532 TidyCore) | `parity/*.symbols.txt` artifact of green run 52519690623 vs `fn_parity.py` |
-| Function-body density proxy | 458 dense-decoded / 10 partial / **370 stub-suspect** (ratio ≥ 8 B/body-line) of the 838 base functions; **391** further named functions with real code size have no source candidate yet | `scripts/fn_parity.py` (snapshot `analysis/FN_PARITY.json`) |
-| Original strings missing from our sources | **707/1371 (52%)** of the original's ≥16-byte `__cstring`s referenced by debug-map functions (worst units: SettingsView 82/139, FolderView 48/75, PictureTitle 47/52, ModelJudge 39/56, Tidier 36/37, Scoreboard 29/33) | `scripts/cstr_gap.py` (snapshot `analysis/CSTR_GAP.txt`) |
-| Our long literals not in the original | 94/1310 = **7.2%** of our ≥16-byte literals are real bytes of the original — the rest are placeholder text in not-yet-decoded view bodies | `scripts/lit_audit.py` (`analysis/LIT_AUDIT.txt`) |
+| Function-body density proxy | 461 dense-decoded / 10 partial / **373 stub-suspect** (ratio ≥ 8 B/body-line) of the 844 base functions; **388** further named functions with real code size have no source candidate yet | `scripts/fn_parity.py` (snapshot `analysis/FN_PARITY.json`) |
+| Original strings missing from our sources | **612/1371 (45%)** of the original's ≥16-byte `__cstring`s referenced by debug-map functions (worst units: FolderView 47/75, PictureTitle 47/52, ModelJudge 39/56, Tidier 36/37, Scoreboard 29/33 — SettingsView collapsed 82→5 in fd7a18d) | `scripts/cstr_gap.py` (snapshot `analysis/CSTR_GAP.txt`) |
+| Our long literals not in the original | 90/1409 = **6.4%** of our ≥16-byte literals are real bytes of the original — the rest are placeholder text in not-yet-decoded view bodies | `scripts/lit_audit.py` (`analysis/LIT_AUDIT.txt`) |
 | Vendored resource byte-parity | **23/23 = 100%** in `Resources/` vs the original bundle (2 repo-only extras: Info.plist staging copy + CodeResources) | SHA-256 tree compare, this session |
 | App-bundle resource parity (last green build) | 107/113 byte-identical; the 6 diffs are the 4 compiled binaries we build + CodeSignature manifests + one Sparkle `_CodeSignature` path-layout normalization (canonical `Versions/B` restored by the bundler) | CI `resource_audit.sh` on run 52519690623 |
 | Installer window (DMG) | **99.96% pixel-identical** (rms 1.15, 0.04% changed) | session 33/34 screenshot diff |

@@ -1,176 +1,8 @@
-# units 97; strings referenced 1371; missing from sources 707 (52%)
+# units 97; strings referenced 1371; missing from sources 612 (45%)
 
-== Tidy/SettingsView  missing 82/139
-   0x1006cb400 <- 0x10026ac98 closure #1 () -> Tidy.SettingsView.Pane in static Tidy.SettingsView.($s4Tidy12SettingsView
-        'Tidy/SettingsView.swift'
-   0x1006cb870 <- 0x100270960 closure #1 (Tidy.Season) -> <<opaque return type of (extension in SwiftUI):SwiftUI.View.ta
-        'Follow the calendar (now '
-   0x1006cb670 <- 0x1002714cc closure #7 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        "Two notes rising as a sort starts, a soft note as each file lands (every folder its own), a warm low chord as a folder is stamped 済, and a gentle rising chime when it's done. Made for File Florist, an"
-   0x1006cba50 <- 0x100275e64 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        "File Florist names each file from what's inside it. Turn this off and File Florist only sorts files into folders; every name stays as it is."
-   0x1006cb9b0 <- 0x100276558 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        'Only rename files with unclear names'
-   0x1006cb9e0 <- 0x100276558 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        'Leaves names like “Lease agreement 2026” alone and renames ones like “IMG_2834” or “document (3)”.'
-   0x1006cb990 <- 0x10027676c closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        'Use Apple Intelligence'
-   0x1006c7320 <- 0x10027676c closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        'Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.'
-   0x1006cb940 <- 0x100276afc closure #3 () -> SwiftUI.TupleView<(SwiftUI.Picker<SwiftUI.Text, TidyCore.TidySettings.Dat
-        'Add the total to invoices and receipts'
-   0x1006cb970 <- 0x1002777d4 closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'Day (2026-10-14)'
-   0x1006cd440 <- 0x100278938 closure #1 () -> SwiftUI.TupleView<(Tidy.Bloom, <<opaque return type of (extension in Swif
-        'Name kept, sorted into Finance'
-   0x1006cd070 <- 0x10027a580 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Sort files into folders'
-   0x1006cd090 <- 0x10027a580 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        "Finance, Documents, Screenshots, Images, Video, Installers, Archives and more, made inside the folder being sorted when they're needed."
-   0x1006ccfd0 <- 0x10027a798 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Sort photos and videos by what they show'
-   0x1006cd000 <- 0x10027a798 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Images/Food & drinks, Images/Travel & places, Video/Selfies & people and more, worked out on this Mac.'
-   0x1006cced0 <- 0x10027a9b0 closure #3 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Gather occasions'
-   0x1006ccef0 <- 0x10027a9b0 closure #3 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Photos and videos from one occasion (a wedding, a birthday, a concert, Diwali, a trip) go together into Events, named for it. Only with clear signs, like a cake with candles or a bride; never from fil'
-   0x1006ccde0 <- 0x10027ae98 closure #6 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Name occasions from Calendar and Contacts'
-   0x1006cce10 <- 0x10027ae98 closure #6 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        '“Sam & Aisha’s wedding” when it’s on your calendar then; “Riya’s birthday” when it’s Riya’s birthday in Contacts. Read on this Mac, only while sorting, never kept.'
-   0x1006ccd30 <- 0x10027b0ac closure #7 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Give each occasion a cover'
-   0x1006ccd50 <- 0x10027b0ac closure #7 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        "Its best photo becomes the folder's icon in Finder, and a note says when it was: “4 photos · Wed 14 Oct, 6:12 – 8:45 pm”."
-   0x1006ccca0 <- 0x10027b2c0 closure #8 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Gather duplicates'
-   0x1006cccc0 <- 0x10027b2c0 closure #8 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Copies of the same file go into a Duplicates folder. The oldest stays where it is, and nothing is deleted.'
-   0x1006ccbd0 <- 0x10027b4d8 closure #9 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Offer to import from camera cards'
-   0x1006ccc00 <- 0x10027b4d8 closure #9 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'When a card or camera with a DCIM folder is plugged in, its new photos and videos can be copied to '
-   0x1006c6070 <- 0x10027b4d8 closure #9 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'File Florist Imports'
-   0x1006ccc70 <- 0x10027b4d8 closure #9 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        ' and sorted. The card is never changed.'
-   0x1006ccb40 <- 0x10027c0ec closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        'Tag files with their folder'
-   0x1006ccb60 <- 0x10027c0ec closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        "A “Finance” or “Screenshots” tag on each file File Florist sorts, so Finder's sidebar can gather them."
-   0x1006cca70 <- 0x10027c300 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        'Make files findable by what they are'
-   0x1006ccaa0 <- 0x10027c300 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #2 () -> Swift
-        "Each file's one-line summary goes where Spotlight searches, so “Uber receipt” finds it. Your own comments are never replaced, and Undo takes both off."
-   0x1006cc9b0 <- 0x10027cb98 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #3 () -> Swift
-        'Sort new files by themselves'
-   0x1006cc9d0 <- 0x10027cb98 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #3 () -> Swift
-        'New files are named and sorted without you, even with the window closed. Files already there wait for you. Every change is in History and can be undone.'
-   0x1006cc970 <- 0x10027cdb0 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'As soon as they arrive'
-   0x1006cc990 <- 0x10027cdb0 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'Every evening at six'
-   0x1006cd2c0 <- 0x10027d324 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Section<SwiftUI.Text, SwiftUI.ForEach<[Tidy.Ap
-        'More places to watch'
-   0x1006cd2e0 <- 0x10027d324 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Section<SwiftUI.Text, SwiftUI.ForEach<[Tidy.Ap
-        'Folders File Florist makes'
-   0x1006cd300 <- 0x10027e1d8 closure #5 () -> SwiftUI.Text in closure #1 () -> SwiftUI.TupleView<(SwiftUI.Section<Swift
-        "Give a folder your own name, or turn it off to leave those files where they are (they're still renamed). Folders already made keep their old name; new files go to the new one."
-   0x1006cb020 <- 0x100287268 closure #1 () -> SwiftUI.ForEach<[TidyCore.FileCategory], TidyCore.FileCategory, SwiftUI.T
-        '”. Nothing is deleted.'
-   0x1006cc7f0 <- 0x10028a800 closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'checkmark.seal.fill'
-   0x1006cc810 <- 0x10028ab5c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Finder opens “Show in Finder”'
-   0x1006cc8d0 <- 0x10028ab5c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'File Florist opens “Show in Finder”'
-   0x1006cc840 <- 0x10028ab5c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        "You can have File Florist's browser open instead, from any app."
-   0x1006cc880 <- 0x10028ab5c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        "When an app shows you a file, it opens in File Florist's browser."
-   0x1006cc900 <- 0x10028ae98 closure #2 () -> SwiftUI.Text in closure #1 () -> SwiftUI.TupleView<(SwiftUI.Section<Swift
-        'Finder still looks after the Desktop, the Trash, and Open and Save windows; no app can take those over.'
-   0x1006cc780 <- 0x10028b040 closure #3 () -> SwiftUI.TupleView<(Tidy.(CommandRow in _91AA5A132A687AA62DC0AB03724E3C0C)
-        'defaults write -g NSFileViewer -string '
-   0x1006cc760 <- 0x10028b040 closure #3 () -> SwiftUI.TupleView<(Tidy.(CommandRow in _91AA5A132A687AA62DC0AB03724E3C0C)
-        'Use File Florist'
-   0x1006cc7b0 <- 0x10028b040 closure #3 () -> SwiftUI.TupleView<(Tidy.(CommandRow in _91AA5A132A687AA62DC0AB03724E3C0C)
-        'Go back to Finder'
-   0x1006cc7d0 <- 0x10028b040 closure #3 () -> SwiftUI.TupleView<(Tidy.(CommandRow in _91AA5A132A687AA62DC0AB03724E3C0C)
-        'defaults delete -g NSFileViewer'
-   0x1006cc6a0 <- 0x10028b2ec closure #5 () -> SwiftUI.Text in closure #1 () -> SwiftUI.TupleView<(SwiftUI.Section<Swift
-        "This is a system setting, so it's yours to change: paste a line into Terminal and press Return, then log out and back in (or restart the apps you use). File Florist never changes it for you."
-   0x1006cd460 <- 0x10028c254 Tidy.(HearingSection in _91AA5A132A687AA62DC0AB03724E3C0C).body.getter : some
-        'What File Florist can hear'
-   0x1006cd480 <- 0x10028c254 Tidy.(HearingSection in _91AA5A132A687AA62DC0AB03724E3C0C).body.getter : some
-        'View.task @ Tidy/SettingsView.swift:'
-   0x1006cd560 <- 0x10028c764 closure #1 () -> SwiftUI.TupleView<(SwiftUI.ForEach<[TidyCore.SpeechLanguages.Language], S
-        'More Languages…'
-   0x1006cd4b0 <- 0x10028dde0 closure #3 () -> SwiftUI.Text in Tidy.(HearingSection in _91AA5A132A687AA62DC0AB03724E3C0C
-        "For naming and finding videos and recordings by what's said in them. A language comes from Apple when you ask for it, then works on this Mac with nothing sent anywhere."
-   0x1006cc580 <- 0x10028f59c closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> <<opa
-        'How File Florist searches'
-   0x1006cc5a0 <- 0x10028f59c closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> <<opa
-        "Like Finder's search: every word in a file's name, or in the text Spotlight knows. Nothing more clever."
-   0x1006cc610 <- 0x10028f59c closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> <<opa
-        'Understands what you ask: “selfies from March” is photos of people, dated March. Only files that really match are shown, each with why.'
-   0x1006cc520 <- 0x10028f8dc closure #2 () -> SwiftUI.Text in closure #1 () -> SwiftUI.TupleView<(SwiftUI.Section<Swift
-        'Either way, “Search in Finder” on the results page runs the same search in Finder.'
-   0x1006cc440 <- 0x10028fe38 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #3 () -> Swift
-        'Look inside pictures and documents'
-   0x1006cc470 <- 0x10028fe38 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #3 () -> Swift
-        'What each photo shows, the faces in it, and the words in pictures and PDFs, read on this Mac and kept in a small index there. Off, search knows names and what Spotlight has.'
-   0x1006cc3d0 <- 0x100290050 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Spacer, <<opaque return type of 
-        'Read Everything Again'
-   0x1006cc3f0 <- 0x100290488 Tidy.(SearchPane in _91AA5A132A687AA62DC0AB03724E3C0C).status.getter : Swift.String
-        ' files in the index.'
-   0x1006cc410 <- 0x100290488 Tidy.(SearchPane in _91AA5A132A687AA62DC0AB03724E3C0C).status.getter : Swift.String
-        'The index fills in while File Florist is open.'
-   0x1006cbc80 <- 0x100292728 closure #5 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        "Off, it says only how many files and which folder, for when someone can see your screen. File Florist also asks macOS to leave it out of screen recordings and shares, though some recording apps don't "
-   0x1006cc2b0 <- 0x1002939d4 closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'Your files are read on this Mac and never uploaded, and Apple Intelligence runs on-device. File Florist never deletes a file, and every change can be undone.'
-   0x1006cc390 <- 0x10029439c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text, <<opaque return type of (e
-        'Every file in its place.'
-   0x1006cd580 <- 0x10029547c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'Smart Rename and blossoms in Finder'
-   0x1006cd5b0 <- 0x10029547c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        '“Smart Rename with File Florist” in Finder’s right-click menu, and a small gold plum blossom on sorted files. Turn on “File Florist” under Finder extensions.'
-   0x1006cd660 <- 0x10029547c closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
-        'On. Right-click any file in Finder for “Smart Rename with File Florist”, and sorted files wear a small gold plum blossom.'
-   0x1006cd700 <- 0x1002976bc closure #3 () -> SwiftUI.Text in Tidy.(LearnedSection in _91AA5A132A687AA62DC0AB03724E3C0C
-        'Followed only when a file is what you said by its name, sender or heading, never by a word it mentions, and never against what a paper clearly is: then it waits for you. Said twice, a lesson is offere'
-   0x1006cbfb0 <- 0x100298db4 closure #4 () -> SwiftUI.TupleView<(SwiftUI.Section<SwiftUI.EmptyView, <<opaque return typ
-        'changes, all on this Mac'
-   0x1006cbfd0 <- 0x100298db4 closure #4 () -> SwiftUI.TupleView<(SwiftUI.Section<SwiftUI.EmptyView, <<opaque return typ
-        'What happens where'
-   0x1006cc100 <- 0x100299bcc closure #2 () -> SwiftUI.TupleView<(<<opaque return type of Tidy.(PrivacyPane in _91AA5A13
-        "Text, pictures and sound are read by Apple's frameworks on this Mac."
-   0x1006cc150 <- 0x100299bcc closure #2 () -> SwiftUI.TupleView<(<<opaque return type of Tidy.(PrivacyPane in _91AA5A13
-        'Apple Intelligence runs on this Mac. No file, name or word is sent to a server.'
-   0x1006cc1a0 <- 0x100299bcc closure #2 () -> SwiftUI.TupleView<(<<opaque return type of Tidy.(PrivacyPane in _91AA5A13
-        'Files go nowhere'
-   0x1006cc1c0 <- 0x100299bcc closure #2 () -> SwiftUI.TupleView<(<<opaque return type of Tidy.(PrivacyPane in _91AA5A13
-        "Your files, their names and what's in them never leave this Mac. File Florist goes online only to look for updates (if you let it) and to check a licence key."
-   0x1006cc260 <- 0x100299bcc closure #2 () -> SwiftUI.TupleView<(<<opaque return type of Tidy.(PrivacyPane in _91AA5A13
-        'Every change can be undone; Clean Up only moves to Old files or the Trash.'
-   0x1006cbff0 <- 0x10029a830 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, <<opaque return type of (extension in Sw
-        'What File Florist keeps'
-   0x1006cc010 <- 0x10029a830 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, <<opaque return type of (extension in Sw
-        "History, the search index, what it learned from you, and readings, so files aren't read twice."
-   0x1006cc070 <- 0x10029aefc closure #4 () -> SwiftUI.Text in closure #4 () -> SwiftUI.TupleView<(SwiftUI.Section<Swift
-        'Forget what was learned under Sorting › Your Rules. Remove a folder and File Florist stops reading it.'
-   0x1006cd3d0 <- 0x10029c0b8 closure #1 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in Tidy.(UpdatesToggle in
-        "Once a day, File Florist asks fileflorist.com whether there's a newer version. Nothing else is sent."
-   0x1006cc3b0 <- 0x10029e45c function signature specialization <Arg[0] = Dead> of Tidy.(AboutPane in _91AA5A132A687AA62
-        'CFBundleShortVersionString'
-
-== Tidy/FolderView  missing 48/75
+== Tidy/FolderView  missing 47/75
    0x1006c7130 <- 0x100111010 closure #1 () -> SwiftUI.ScrollPosition in static Tidy.FolderView.($s4Tidy10FolderViewV14s
         'Tidy/FolderView.swift'
-   0x1006c7320 <- 0x10011557c Tidy.FolderView.(notices in _3174B0A1C0656B9B453690C3136EB24F).getter : some
-        'Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.'
    0x1006c7800 <- 0x10011b6c0 closure #2 () -> SwiftUI.TupleView<((<<opaque return type of (extension in SwiftUI):SwiftU
         "Go through the files File Florist isn't sure of, one at a time"
    0x1006c7840 <- 0x10011bf8c closure #3 () -> SwiftUI.Text in closure #2 () -> SwiftUI.TupleView<((<<opaque return type
@@ -360,7 +192,7 @@
    0x1006d79a0 <- 0x100552f6c function signature specialization <Arg[1] = Dead> of static TidyCore.PictureTitle.describe
         '^(?i)(a|an|the)\\s+'
 
-== TidyCore/Insights  missing 43/55
+== TidyCore/Insights  missing 42/55
    0x1006d2800 <- 0x100450ed8 static TidyCore.Insights.bills(TidyCore.Insights.Context) -> TidyCore.Insight?
         'the next 30 days'
    0x1006d2ae0 <- 0x100450ed8 static TidyCore.Insights.bills(TidyCore.Insights.Context) -> TidyCore.Insight?
@@ -391,8 +223,6 @@
         ' take the most space'
    0x1006d2b80 <- 0x10045b2d4 closure #8 (Swift.String, [TidyCore.InsightFile]) -> TidyCore.Insight.Row in static TidyCo
         ' · the same as last time'
-   0x1006d27e0 <- 0x10045c50c closure #7 (Swift.String, [TidyCore.InsightFile]) -> TidyCore.Insight.Row in static TidyCo
-        'photos and videos'
    0x1006d24e0 <- 0x10046d9c8 function signature specialization <Arg[1] = Dead> of static TidyCore.Insights.subject(of: 
         '^(q|no\\.?|#)?\\d+(st|nd|rd|th)?\\.?$'
    0x1006d2510 <- 0x10046d9c8 function signature specialization <Arg[1] = Dead> of static TidyCore.Insights.subject(of: 
@@ -662,15 +492,13 @@
    0x1006d7fa0 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
         " isn't printed on it"
 
-== Tidy/SearchView  missing 23/25
+== Tidy/SearchView  missing 22/25
    0x1006cafb0 <- 0x100252adc Tidy.SearchView.body.getter : some
         'Tidy/SearchView.swift'
    0x1006cb1d0 <- 0x100254c90 closure #1 () -> SwiftUI.TupleView<(SwiftUI._ConditionalContent<Tidy.MixedTitle, Tidy.Mixe
         'The same search in Finder, as Spotlight does it'
    0x1006cb200 <- 0x100254c90 closure #1 () -> SwiftUI.TupleView<(SwiftUI._ConditionalContent<Tidy.MixedTitle, Tidy.Mixe
         'Nothing about %@'
-   0x1006cb220 <- 0x1002554b4 closure #2 () -> SwiftUI.Label<SwiftUI.Text, SwiftUI.Image> in closure #1 () -> SwiftUI.Tu
-        'Search in Finder'
    0x1006cb100 <- 0x100255ec8 Tidy.SearchView.(caption in _0E62B3AB38FEA1C55B62ED6E27330F04)(Swift.Int) -> Swift.String
         'Only files that really match, best first. Double-click to open.'
    0x1006cb0a0 <- 0x100255ec8 Tidy.SearchView.(caption in _0E62B3AB38FEA1C55B62ED6E27330F04)(Swift.Int) -> Swift.String
@@ -754,7 +582,7 @@
    0x1006c5c20 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
         'Library/Mobile Documents/com~apple~CloudDocs/Downloads'
 
-== Tidy/OverviewView  missing 17/50
+== Tidy/OverviewView  missing 16/50
    0x1006c8df0 <- 0x1001ef5d0 function signature specialization <Arg[0] = [Closure Propagated : closure #5 ((key: TidyCo
         'Tidy/OverviewView.swift'
    0x1006c8e30 <- 0x1001f1784 Tidy.AppModel.nudges(rules: [TidyCore.RuleSuggestion]) -> [Tidy.Nudge]
@@ -775,8 +603,6 @@
         ' sets of nearly the same photo'
    0x1006c8f00 <- 0x1001f1784 Tidy.AppModel.nudges(rules: [TidyCore.RuleSuggestion]) -> [Tidy.Nudge]
         'Keep the best of each; the rest are set aside, never deleted'
-   0x1006c7320 <- 0x1001f1784 Tidy.AppModel.nudges(rules: [TidyCore.RuleSuggestion]) -> [Tidy.Nudge]
-        'Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.'
    0x1006c9000 <- 0x1001f5c20 Tidy.OverviewView.body.getter : some
         'View.task @ Tidy/OverviewView.swift:'
    0x1006c9480 <- 0x1001f839c Tidy.OverviewView.(hero in _56FDA1D2B7275E0BCD29604EE7291F34)(_: Tidy.Digest, before: Swif
@@ -882,32 +708,6 @@
    0x1006d6480 <- 0x10051a5a0 function signature specialization <Arg[4] = Dead> of static TidyCore.NameDetails.completed
         '(?i)^(paid|sent|transferred|to)\\b|\\bupi\\b|\\bref\\b|\\d{6,}'
 
-== Tidy/MainView  missing 12/33
-   0x1006c8a10 <- 0x1001c8ea4 closure #1 () -> Swift.Bool in static Tidy.MainView.($s4Tidy8MainViewV8dropping33_6164D24B
-        'Tidy/MainView.swift'
-   0x1006c8a50 <- 0x1001c93d0 Tidy.MainView.body.getter : some
-        'View.task @ Tidy/MainView.swift:'
-   0x1006c8c50 <- 0x1001d6448 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'What File Florist saw'
-   0x1006c8c90 <- 0x1001d6448 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        "It went by the file's own name and details, as nothing inside said more."
-   0x1006c8c70 <- 0x1001d6448 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        "Why it wasn't sure"
-   0x1006c8ce0 <- 0x1001d74f0 closure #3 () -> SwiftUI.TupleView<(Tidy.DottedRing, SwiftUI.Text)> in closure #1 () -> Sw
-        'Reading it again…'
-   0x1006c7320 <- 0x1001ddb08 closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.'
-   0x1006e58d0 <- 0x1001e08d0 generic specialization <Tidy.Season> of SwiftUI.Environment.wrappedValue.getter : A
-        "Accessing Environment<%s>'s value outside of being installed on a View. This will always read the default value and will not update."
-   0x1006c6ec0 <- 0x1001e08d0 generic specialization <Tidy.Season> of SwiftUI.Environment.wrappedValue.getter : A
-        "Accessing Environment's value outside of being installed on a View. This will always read the default value and will not update."
-   0x1006c8dc0 <- 0x1001e2530 generic specialization <SwiftUI.ControlActiveState> of SwiftUI.Environment.wrappedValue.ge
-        'ControlActiveState'
-   0x1006c8b50 <- 0x1001e2b28 generic specialization <SwiftUI.OpenWindowAction> of SwiftUI.Environment.wrappedValue.gett
-        'OpenWindowAction'
-   0x1006c8b30 <- 0x1001e2e20 generic specialization <SwiftUI.OpenSettingsAction> of SwiftUI.Environment.wrappedValue.ge
-        'OpenSettingsAction'
-
 == Tidy/Permissions  missing 12/28
    0x1006c9770 <- 0x10021b280 (1) suspend resume partial function for Tidy.MacPermissions.(refreshNotifications in _D10F
         '_createCheckedContinuation(_:)'
@@ -958,6 +758,30 @@
    0x1006c5fd0 <- 0x1000af4b4 closure #8 @Swift.MainActor () -> () in Tidy.(BrowserMenu in _7A7FCEE484EA5A8C6DAF27FC2EBE
         '/System/Library/CoreServices/Finder.app'
 
+== Tidy/MainView  missing 11/33
+   0x1006c8a10 <- 0x1001c8ea4 closure #1 () -> Swift.Bool in static Tidy.MainView.($s4Tidy8MainViewV8dropping33_6164D24B
+        'Tidy/MainView.swift'
+   0x1006c8a50 <- 0x1001c93d0 Tidy.MainView.body.getter : some
+        'View.task @ Tidy/MainView.swift:'
+   0x1006c8c50 <- 0x1001d6448 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
+        'What File Florist saw'
+   0x1006c8c90 <- 0x1001d6448 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
+        "It went by the file's own name and details, as nothing inside said more."
+   0x1006c8c70 <- 0x1001d6448 closure #2 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
+        "Why it wasn't sure"
+   0x1006c8ce0 <- 0x1001d74f0 closure #3 () -> SwiftUI.TupleView<(Tidy.DottedRing, SwiftUI.Text)> in closure #1 () -> Sw
+        'Reading it again…'
+   0x1006e58d0 <- 0x1001e08d0 generic specialization <Tidy.Season> of SwiftUI.Environment.wrappedValue.getter : A
+        "Accessing Environment<%s>'s value outside of being installed on a View. This will always read the default value and will not update."
+   0x1006c6ec0 <- 0x1001e08d0 generic specialization <Tidy.Season> of SwiftUI.Environment.wrappedValue.getter : A
+        "Accessing Environment's value outside of being installed on a View. This will always read the default value and will not update."
+   0x1006c8dc0 <- 0x1001e2530 generic specialization <SwiftUI.ControlActiveState> of SwiftUI.Environment.wrappedValue.ge
+        'ControlActiveState'
+   0x1006c8b50 <- 0x1001e2b28 generic specialization <SwiftUI.OpenWindowAction> of SwiftUI.Environment.wrappedValue.gett
+        'OpenWindowAction'
+   0x1006c8b30 <- 0x1001e2e20 generic specialization <SwiftUI.OpenSettingsAction> of SwiftUI.Environment.wrappedValue.ge
+        'OpenSettingsAction'
+
 == Tidy/CommandBar  missing 10/28
    0x1006c6630 <- 0x1000d1e74 closure #1 () -> Swift.String in static Tidy.CommandBar.($s4Tidy10CommandBarV4text33_0F041
         'Tidy/CommandBar.swift'
@@ -1002,9 +826,7 @@
    0x1006ce0d0 <- 0x10030c090 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
         'It’s on, and its model is downloading. This step ticks itself once it’s ready.'
 
-== TidyCore/AppleIntelligence  missing 10/23
-   0x1006c7320 <- 0x100359f2c TidyCore.AppleIntelligence.Status.explanation.getter : Swift.String
-        'Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.'
+== TidyCore/AppleIntelligence  missing 9/23
    0x1006cf870 <- 0x10035a054 one-time initialization function for settingsURL
         'x-apple.systempreferences:com.apple.Siri-Settings.extension'
    0x1006cf650 <- 0x10035a654 (1) suspend resume partial function for static TidyCore.AppleIntelligence.rule(from: Swift
@@ -1136,22 +958,6 @@
    0x1006d1b10 <- 0x10041a324 (1) suspend resume partial function for function signature specialization <Arg[2] = Dead> 
         "You answer questions about the user's own files, using only the text given from them. Answer in one or two short sentences. Copy amounts, dates and names exactly as they are written. Say which numbere"
 
-== Tidy/Commands  missing 7/8
-   0x1006c6a20 <- 0x1000dd584 (1) suspend resume partial function for Tidy.AppModel.ruleSuggestions() async -> [TidyCore
-        'Tidy/Commands.swift'
-   0x1006c6af0 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
-        'No files match “'
-   0x1006c6b10 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
-        '”, so nothing would move.'
-   0x1006c6b90 <- 0x1000e0030 closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
-        'arrow.turn.down.right'
-   0x1006c6b30 <- 0x1000e01a4 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Spacer, <<opaque return type of 
-        "They're listed below. Nothing moves until you press the button, and Undo is in History."
-   0x1006c6bb0 <- 0x1000e0d5c Tidy.SuggestedRules.body.getter : some
-        'Suggested from what you do'
-   0x1006c6bd0 <- 0x1000e0d5c Tidy.SuggestedRules.body.getter : some
-        'View.task @ Tidy/Commands.swift:'
-
 == Tidy/FileMapView  missing 7/18
    0x1006c6df0 <- 0x1000fb470 closure #1 () -> Swift.String in static Tidy.FileMapView.($s4Tidy11FileMapViewV6search33_A
         'Tidy/FileMapView.swift'
@@ -1167,22 +973,6 @@
         'Nothing matches.'
    0x1006c6e60 <- 0x100107e8c closure #7 () -> SwiftUI.Text? in closure #4 () -> SwiftUI.TupleView<(SwiftUI.VStack<Swift
         'Files appear here once File Florist has sorted some.'
-
-== TidyCore/Cleanup  missing 7/7
-   0x1006d0b30 <- 0x1003830a4 TidyCore.CleanupItem.explanation.getter : Swift.String
-        ' is already installed'
-   0x1006d0ad0 <- 0x1003830a4 TidyCore.CleanupItem.explanation.getter : Swift.String
-        'Nearly the same as “'
-   0x1006d0af0 <- 0x1003830a4 TidyCore.CleanupItem.explanation.getter : Swift.String
-        '”, which is the better shot'
-   0x1006d0b10 <- 0x1003830a4 TidyCore.CleanupItem.explanation.getter : Swift.String
-        'Not opened in over a year'
-   0x1006d0c10 <- 0x1003a231c function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.summaryPDF(_:
-        'FILE FLORIST · TAX PACK'
-   0x1006d0c30 <- 0x1003a231c function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.summaryPDF(_:
-        ', copied as filed'
-   0x1006d0bf0 <- 0x1003a4f48 function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.make(from: [T
-        'FileFloristTaxPack-'
 
 == TidyCore/VideoReader  missing 7/7
    0x1006c58f0 <- 0x1005d5dbc (3) suspend resume partial function for static TidyCore.VideoReader.read(TidyCore.FileFact
@@ -1228,6 +1018,18 @@
    0x1006d20b0 <- 0x100437c48 (6) suspend resume partial function for static TidyCore.Fuzz.run(_: Foundation.URL, settin
         ': extension changed to '
 
+== Tidy/Commands  missing 5/8
+   0x1006c6a20 <- 0x1000dd584 (1) suspend resume partial function for Tidy.AppModel.ruleSuggestions() async -> [TidyCore
+        'Tidy/Commands.swift'
+   0x1006c6af0 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
+        'No files match “'
+   0x1006c6b10 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
+        '”, so nothing would move.'
+   0x1006c6b30 <- 0x1000e01a4 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Spacer, <<opaque return type of 
+        "They're listed below. Nothing moves until you press the button, and Undo is in History."
+   0x1006c6bd0 <- 0x1000e0d5c Tidy.SuggestedRules.body.getter : some
+        'View.task @ Tidy/Commands.swift:'
+
 == Tidy/ProView  missing 5/41
    0x1006ca5c0 <- 0x10023d180 (3) suspend resume partial function for Tidy.AppModel.recheckLicence() async -> ()
         'Your File Florist licence key was turned off, so File Florist is locked again. History and Undo still work.'
@@ -1239,6 +1041,18 @@
         'Enter your licence key, or buy File Florist.'
    0x1006cae10 <- 0x10024c34c function signature specialization <Arg[0] = Dead> of static Tidy.LicenceServer.macName.get
         'File Florist on a Mac'
+
+== Tidy/SettingsView  missing 5/139
+   0x1006cb400 <- 0x10026ac98 closure #1 () -> Tidy.SettingsView.Pane in static Tidy.SettingsView.($s4Tidy12SettingsView
+        'Tidy/SettingsView.swift'
+   0x1006cce10 <- 0x10027ae98 closure #6 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
+        '“Sam & Aisha’s wedding” when it’s on your calendar then; “Riya’s birthday” when it’s Riya’s birthday in Contacts. Read on this Mac, only while sorting, never kept.'
+   0x1006c6070 <- 0x10027b4d8 closure #9 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Text)> in closure #1 () -> Swift
+        'File Florist Imports'
+   0x1006cb020 <- 0x100287268 closure #1 () -> SwiftUI.ForEach<[TidyCore.FileCategory], TidyCore.FileCategory, SwiftUI.T
+        '”. Nothing is deleted.'
+   0x1006cd480 <- 0x10028c254 Tidy.(HearingSection in _91AA5A132A687AA62DC0AB03724E3C0C).body.getter : some
+        'View.task @ Tidy/SettingsView.swift:'
 
 == TidyCore/PDFSplitter  missing 5/6
    0x1006d1460 <- 0x100530970 (1) suspend resume partial function for static TidyCore.PDFSplitter.parts(of: Foundation.U
@@ -1296,16 +1110,6 @@
    0x1006c8690 <- 0x10019af00 closure #1 (Swift.Int, TidyCore.Insight.Row) -> SwiftUI.TupleView<(Tidy.RowRule?, <<opaque
         'Click to look through them'
 
-== Tidy/Viewer  missing 4/15
-   0x1006ceae0 <- 0x10031e28c closure #1 () -> () in Tidy.AppModel.preview(_: Foundation.URL, among: [Foundation.URL], a
-        'Tidy/Viewer.swift'
-   0x1006cebb0 <- 0x100323d04 Tidy.PhotoView.body.getter : some
-        'View.task @ Tidy/Viewer.swift:'
-   0x1006c7320 <- 0x100327618 closure #1 () -> SwiftUI.TupleView<(Tidy.CapsLabel, SwiftUI._ConditionalContent<SwiftUI._C
-        'Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules.'
-   0x1006cec60 <- 0x10032a474 closure #1 () -> SwiftUI.TupleView<(Tidy.CapsLabel, SwiftUI._ConditionalContent<SwiftUI._C
-        "No speech this Mac can read in this recording. Transcripts need Apple's speech model, which comes with Dictation."
-
 == Tidy/Vortex  missing 4/4
    0x1006cda50 <- 0x1003329e4 function signature specialization <Arg[1] = [Closure Propagated : closure #1 (Swift.Int, S
         'Tidy/Sounds.swift'
@@ -1335,16 +1139,6 @@
         'You kept the old name of '
    0x1006d0fb0 <- 0x1003b1294 static TidyCore.Habits.suggestions(history: [TidyCore.HistoryEntry], keptNames: [TidyCore.
         ' with everything else.'
-
-== TidyCore/IndexStore  missing 4/6
-   0x1006d23e0 <- 0x10044b954 TidyCore.IndexStore.init(url: Foundation.URL) -> TidyCore.IndexStore?
-        'CREATE TABLE IF NOT EXISTS items (path TEXT PRIMARY KEY, item BLOB NOT NULL, vector BLOB)'
-   0x1006d23c0 <- 0x10044bbf0 TidyCore.IndexStore.load() -> [TidyCore.SearchItem]
-        'SELECT item, vector FROM items'
-   0x1006d2340 <- 0x10044bfe8 TidyCore.IndexStore.write(_: [TidyCore.SearchItem], removing: [Swift.String]) -> ()
-        'INSERT OR REPLACE INTO items (path, item, vector) VALUES (?, ?, ?)'
-   0x1006d2390 <- 0x10044bfe8 TidyCore.IndexStore.write(_: [TidyCore.SearchItem], removing: [Swift.String]) -> ()
-        'DELETE FROM items WHERE path = ?'
 
 == Tidy/CleanupView  missing 3/18
    0x1006c61d0 <- 0x1000c3834 closure #1 () -> [TidyCore.CleanupItem] in static Tidy.CleanupView.($s4Tidy11CleanupViewV8
@@ -1377,6 +1171,22 @@
         'View.task @ Tidy/Paperwork.swift:'
    0x1006c58f0 <- 0x10021782c (1) suspend resume partial function for function signature specialization <Arg[3] = Dead> 
         '_createCheckedThrowingContinuation(_:)'
+
+== Tidy/Viewer  missing 3/15
+   0x1006ceae0 <- 0x10031e28c closure #1 () -> () in Tidy.AppModel.preview(_: Foundation.URL, among: [Foundation.URL], a
+        'Tidy/Viewer.swift'
+   0x1006cebb0 <- 0x100323d04 Tidy.PhotoView.body.getter : some
+        'View.task @ Tidy/Viewer.swift:'
+   0x1006cec60 <- 0x10032a474 closure #1 () -> SwiftUI.TupleView<(Tidy.CapsLabel, SwiftUI._ConditionalContent<SwiftUI._C
+        "No speech this Mac can read in this recording. Transcripts need Apple's speech model, which comes with Dictation."
+
+== TidyCore/Cleanup  missing 3/7
+   0x1006d0c10 <- 0x1003a231c function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.summaryPDF(_:
+        'FILE FLORIST · TAX PACK'
+   0x1006d0c30 <- 0x1003a231c function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.summaryPDF(_:
+        ', copied as filed'
+   0x1006d0bf0 <- 0x1003a4f48 function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.make(from: [T
+        'FileFloristTaxPack-'
 
 == TidyCore/Confidence  missing 3/3
    0x1006d1150 <- 0x1003b62c8 one-time initialization function for cut

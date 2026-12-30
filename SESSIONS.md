@@ -7324,3 +7324,40 @@ FinderSync isExtensionEnabled/showExtensionManagementInterface; typecheck.sh
 routes the one KVO use (Progress.observe) through a harness helper.  Gates:
 Tidy 0 errors, TidyCore 0 errors.  SettingsView's cstring gap 114/139 →
 14/139 (2 of those are the unit's own "Tidy/SettingsView.swift" strings).
+
+### Session 42 (3) — fd7a18d refresh; VLM difference inventory for the worst stages
+
+The parallel session's fd7a18d (SettingsView's every pane decoded, SpeechLanguages
++ Language + SearchIndex actor + IndexStore + FileViewer + SuggestedRules) moved
+every metric again; all snapshots re-run and committed at this head:
+Section A 62 → 50 (SpeechLanguages+Language landed; SearchIndex.mostFiles now
+internal-not-public), strings 707 → 612/1371 (45% present; SettingsView's gap
+collapsed 82 → 5), fn density 461 dense / 10 partial / 373 stub of 844 rows and
+388 missing functions, forward literals 90/1409. PARITY-REPORT.md and
+REMAINING.md carry the refreshed numbers.
+
+**VLM difference inventory** (z-ai vision over the green run's side-by-side PNGs;
+the concrete gaps behind the pixel metrics — left = original, right = rebuilt):
+- **05-permissions** (rms 30.05/12%): text columns wrap at different points —
+  the cards' description column is narrower in ours (the buttons take more right
+  side space); the "Your folders" icon glyph differs (original: open-folder
+  outline; ours: a closed box/archive); the "Rename in Finder" glyph differs
+  (original: broadcast/ripple with small dot; ours: radar with larger dot); the
+  "Not on this Mac" element renders as plain text on the original vs button chrome
+  in ours; dot row tighter and shifted; "Turn On…"/"Allow…" buttons narrower.
+- **20-tour-stop9** (rms 29.75/17.5%): ours adds an orange "10" pill badge on the
+  sidebar practice row the original does not show at this stage; the SPENDING card
+  and its underlying background text ("Most: October, $96") are missing behind the
+  lesson card; the header's textured beige background renders flat/textureless in
+  ours; the "Turn On…" button is missing from the lesson footer (only Skip); card
+  is wider with more internal padding; the dashed divider at the bottom is absent.
+- **08-main-window** (rms 15.47/3.4%): the decorative gold blob pair under the
+  lesson card is shifted right in ours with an extra gold fish shape added; the
+  small gold fish near bottom-center is shifted/scaled differently; a visible
+  vertical scrollbar shows in ours (none in the original at this state). Dock/mail
+  icon and menu-bar name/clock differences are harness artifacts (renamed bundle,
+  different drive times), not parity defects.
+
+These name the next concrete UI targets: the permissions card column widths and
+the two glyph choices, the tour-stop9 backdrop (SPENDING card, texture), the
+lesson footer's Turn On button, and the pond/fish placement under the main card.

@@ -1,4 +1,4 @@
-# Remaining Work Map — 2026-12-30 (session 42 snapshot, updated after 062370d)
+# Remaining Work Map — 2026-12-30 (session 42 snapshot, refreshed at fd7a18d)
 
 Everything not yet at zero parity, prioritized, with the exact lists and the tool
 that produces each. Regenerate any list with the cited script (`FF_REPO=$PWD`,
@@ -27,19 +27,19 @@ five closures). Watch for runner-pool cancellations (redispatch — not failures
 a queued run pinned to an older head should be cancelled before dispatching a
 fresher one.
 
-## P1 — Public API, Section A: 62 exported members we don't have
+## P1 — Public API, Section A: 50 exported members we don't have
 
-`python3 -I scripts/api_parity.py` / `analysis/API_PARITY.txt` (62 after the
-parallel session's batch 2 at 33ed879 closed SiteNames.name, InsightFile.title,
-Insight.Row.id, Insight.Section.id). Six whole types plus 56 members of existing
+`python3 -I scripts/api_parity.py` / `analysis/API_PARITY.txt` (66 → 62 → 50 as
+the parallel session decodes). Four whole types plus 46 members of existing
 types. Decode each with `api_decode.py` (the sessions 40–41 method), then make
 them public:
 
 - **Whole types missing**: `Engine` (reading, version), `Journal` (make),
-  `SpeechLanguages` + `Language` (all, download; id/installed/locale/name),
   `ReadingHelperStatus` (describe — note `ReaderHelper.swift:57` already carries a
   `ReadingHelperStatus.describe` decode at 0x100557e38), `HighlightReel`
   (exists in `BestShot.swift` but internal: fps/width/height/make are exported).
+  (`SpeechLanguages`+`Language` landed in fd7a18d; `SearchIndex.mostFiles` exists
+  but is internal — flip to public after decoding.)
 - **Clusters**: `Scoreboard.{run, golden, explain, calibration, differences,
   regressions, time, namedByHeading}` (8 — Fuzz.swift's harness family);
   `SearchIndex.{update, clear, count, all, mostFiles}`; `PaperKinds.{available,
@@ -54,17 +54,16 @@ them public:
   internal).
 - In flight per the parallel session's own notes: Theme.of, KeyDetails.isEmpty next.
 
-## P1 — Original strings absent from our sources: 707/1371 (52%)
+## P1 — Original strings absent from our sources: 612/1371 (45%)
 
 `python3 -I scripts/cstr_gap.py` / `analysis/CSTR_GAP.txt` (per-string with the
 referencing function address). Worst units:
 
 | Unit | Missing | Note |
 |---|---|---|
-| Tidy/SettingsView | 82/139 | the settings panes' long explanatory texts |
-| Tidy/FolderView | 48/75 | folder/browsing UI |
-| Tidy/Welcome | 34/34 | welcome overlay text (invented labels present) |
+| Tidy/FolderView | 47/75 | folder/browsing UI |
 | TidyCore/PictureTitle | 47/52 | picture-title word/casing tables |
+| Tidy/Welcome | 4/34 | collapsed in the parallel decode (was 34/34) |
 | Tidy/OverviewView | 17/50 | overview cards (partly decoded in 494363b) |
 | Tidy/SearchView | 23/25 | search UI |
 | TidyCore/ModelJudge | 39/56 | judgement prompts/results |
@@ -75,14 +74,14 @@ referencing function address). Worst units:
 | TidyCore/TextClues | 15/15 | TidyCore/Classifier 8/8, NameQuality 3/3, Cleanup 7/7, VideoReader 7/7, BasicNamer 5/5 — whole units of format strings |
 
 Each string carries the referencing function address — decode the function, then
-write the string verbatim. 707 is down from 903 (session 39) and 712 (1710d80) —
+write the string verbatim. 612 is down from 903 (session 39) → 712 (1710d80) → 707 (33ed879) —
 steady progress, keep the loop.
 
-## P1 — Function bodies: 370 stub-suspect + 391 missing functions
+## P1 — Function bodies: 373 stub-suspect + 388 missing functions
 
 `scripts/fn_parity.py` / `analysis/FN_PARITY.json` (rows carry addr/size/ratio/site).
 
-- **370 stub-suspect** (compiled size ÷ body-lines ≥ 8): top offenders by size —
+- **373 stub-suspect** (compiled size ÷ body-lines ≥ 8): top offenders by size —
   `AppModel.recheckLicence()` (308 B), `Tidier.certainKind` (312 B),
   `LayerClock.run` (220 B), `PageArrival.body` (368 B), `VideoReader.read`
   (336 B), `SortDownloadsIntent.perform` (220 B), `BestShot.sets` (300 B),
@@ -93,7 +92,7 @@ steady progress, keep the loop.
   (632 B — body decoded; gated by the P0 fix), `Translator.translate` (348 B),
   `Journal.make` (412 B), `PDFSplitter.parts` (264 B), `ReaderHelper.read`
   (496 B), `ReadingHelperStatus.describe` (676 B), `Formats.read` (296 B).
-- **391 missing functions** (no source candidate): dominated by `AppModel`
+- **388 missing functions** (no source candidate): dominated by `AppModel`
   property `didset` observers (`settingsChanged` 2988 B, `_selection.didset`,
   `_previewing.didset` 1636 B, `pumpCloserLooks` 1420 B, …) — the original's
   `@Observable` didSet side-effects; plus `SidebarItem.init(saved:folders:)`
