@@ -52,7 +52,7 @@ public class NSStatusBar {
     public func statusItem(withLength length: CGFloat) -> NSStatusItem { NSStatusItem() }
 }
 // Not @MainActor in the stub: the Linux harness has no MainActor View.body/
-// NSViewRepresentable to call it from, and Pond.swift's Timer blocks would trip
+// NSViewRepresentable to call it from (Pond.swift's CALayer tree rides on it)
 // Sendable checks the macOS SDK accepts (CI green).
 open class NSView {
     open var bounds: CGRect { get { fatalError() } }
@@ -74,6 +74,22 @@ open class NSView {
     open func layout() {}
     open func hitTest(_ point: CGPoint) -> NSView? { nil }
     open func draw(_ dirtyRect: CGRect) {}
+    // real API: the inherited convenience init (the pond's FileSphere makes
+    // its view with PondView(), 0x100228a80 objc_msgSend$init)
+    public convenience init() { self.init(frame: .zero) }
+    open var window: NSWindow? { nil }
+    open var layerContentsRedrawPolicy: NSViewLayerContentsRedrawPolicy { get { .none } set { } }
+    open func viewDidMoveToWindow() {}
+}
+
+public enum NSViewLayerContentsRedrawPolicy: UInt, Sendable {
+    case none = 0, onSetNeedsDisplay = 1, duringViewResize = 2, beforeViewResize = 3, never = 4
+}
+
+/// Foundation's NSValue box gains the AppKit geometry initialisers (the pond
+/// packs CGPoints and CATransform3Ds into CAKeyframeAnimation values).
+extension NSValue {
+    public convenience init(caTransform3D: CATransform3D) { self.init() }
 }
 public class NSAffineTransform {
     public init() {}
@@ -170,6 +186,7 @@ public let NSApp = NSApplication.shared
 public class NSWindow {
     // real API: visibility, and NSObject's className (MenuBarPond.closeMenu scans the windows)
     public var isVisible: Bool { false }
+    public var backingScaleFactor: CGFloat { 2 }
     public var className: String { "NSWindow" }
     public struct StyleMask: OptionSet { public let rawValue: Int; public init(rawValue: Int) { self.rawValue = rawValue }
         public static let borderless = StyleMask(rawValue: 1)

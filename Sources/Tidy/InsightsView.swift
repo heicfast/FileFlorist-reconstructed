@@ -438,7 +438,8 @@ struct InsightDetailView: View {
     /// spacing: 24) { closure #2 0x10019a598: TupleView<(VStack<(HeroFigure,
     /// MiniFigures?)>, InsightChart?)> } } }.padding(… 28).
     private var hero: some View {
-        let head = Self.heading[insight.kind] ?? ("", "")
+        // (the hero getter 0x1001993c8 never reads `heading` — only the
+        // title does; the lookup that stood here was invented)
         let figure = HeroFigure(label: insight.figureLabel, value: insight.figure,
                                  change: nil)
         let minis: MiniFigures? = insight.minis.isEmpty

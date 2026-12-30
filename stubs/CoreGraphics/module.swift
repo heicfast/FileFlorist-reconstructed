@@ -170,6 +170,12 @@ public class CGMutablePath: CGPath {
     public func addEllipse(in rect: CGRect, transform: CGAffineTransform? = nil) {}
     public func addArc(center: CGPoint, radius: CGFloat, startAngle: CGFloat, endAngle: CGFloat, clockwise: Bool) {}
     public func closeSubpath() {}
+    // real API: every path-taking method has a `transform:` sibling; the
+    // mutable path exposes the pen position (the koi loop starts at currentPoint)
+    public func move(to point: CGPoint, transform: CGAffineTransform) {}
+    public func addLine(to point: CGPoint, transform: CGAffineTransform) {}
+    public func addQuadCurve(to point: CGPoint, control: CGPoint, transform: CGAffineTransform) {}
+    public var currentPoint: CGPoint { .zero }
 }
 public enum CGPathDrawingMode: UInt32 { case fill = 0, eofFill = 1, stroke = 2, fillStroke = 3 }
 extension CGPath {
@@ -184,10 +190,28 @@ public struct CGVector: Sendable, Equatable {
     public init(dx: CGFloat, dy: CGFloat) { self.dx = dx; self.dy = dy }
 }
 
-// QuartzCore surface (re-exported through CoreGraphics for the harness)
+// QuartzCore surface (re-exported through CoreGraphics for the harness).
+// Session 40: the real CA animation surface the pond uses (Tidy/Pond.swift) —
+// CALayer is OPEN on macOS (PondTile subclasses it) with the copy initializer
+// init(layer:) and the media-time / presentation / KVC members.
 public struct CAFrameRateRange { public var minimum: Float; public var maximum: Float; public var preferred: Float; public init(minimum: Float, maximum: Float, preferred: Float) { self.minimum = minimum; self.maximum = maximum; self.preferred = preferred } }
-public class CALayer {
-    public init() {}
+public func CACurrentMediaTime() -> CFTimeInterval { 0 }
+public func CGAffineTransformMakeScale(_ sx: CGFloat, _ sy: CGFloat) -> CGAffineTransform { CGAffineTransform(a: sx, b: 0, c: 0, d: sy, tx: 0, ty: 0) }
+open class CALayer {
+    public convenience init() { self.init(layer: NSObject()) }
+    public init(layer: Any) {}
+    public required init?(coder: NSCoder) { nil }
+    open func presentationLayer() -> CALayer? { nil }
+    open func convertTime(_ t: CFTimeInterval, from layer: CALayer?) -> CFTimeInterval { t }
+    open func convert(_ p: CGPoint, to layer: CALayer?) -> CGPoint { p }
+    open func value(forKey key: String) -> Any? { nil }
+    open func value(forKeyPath keyPath: String) -> Any? { nil }
+    open func setValue(_ value: Any?, forKey key: String) {}
+    open func setValue(_ value: Any?, forKeyPath keyPath: String) {}
+    open func add(_ a: CAAnimation, forKey key: String?) {}
+    open func removeAllAnimations() {}
+    open func removeAnimation(forKey key: String) {}
+    open func action(forKey event: String) -> CAAction? { nil }
     public var frame: CGRect { get { .zero } set { } }
     public var position: CGPoint { get { .zero } set { } }
     public var bounds: CGRect { get { .zero } set { } }
@@ -195,6 +219,7 @@ public class CALayer {
     public var contents: Any? { get { nil } set { } }
     public var speed: Float { get { 1 } set { } }
     public var timeOffset: CFTimeInterval { get { 0 } set { } }
+    public var beginTime: CFTimeInterval { get { 0 } set { } }
     // real API surface (macOS 26 SDK): background/gravity/hidden/shadow/transform
     public var backgroundColor: CGColor? { get { nil } set { } }
     public var contentsGravity: CAGravity { get { CAGravity.resize } set { } }
@@ -203,13 +228,16 @@ public class CALayer {
     public var shadowOpacity: Float { get { 0 } set { } }
     public var shadowRadius: CGFloat { get { 3 } set { } }
     public var shadowOffset: CGSize { get { .zero } set { } }
+    public var shadowPath: CGPath? { get { nil } set { } }
+    public var mask: CALayer? { get { nil } set { } }
     public var transform: CATransform3D { get { CATransform3DIdentity } set { } }
-    public func add(_ a: Any, forKey key: String?) {}
-    public func removeAllAnimations() {}
+    public var affineTransform: CGAffineTransform {
+        get { .identity } set { transform = CATransform3DMakeAffineTransform(newValue) } }
     public func setNeedsDisplay() {}
     public func layoutIfNeeded() {}
     public func addSublayer(_ l: CALayer) {}
     public func removeFromSuperlayer() {}
+    public func insertSublayer(_ l: CALayer, at index: Int) {}
     public var borderWidth: CGFloat { get { 0 } set { } }
     public var borderColor: CGColor? { get { nil } set { } }
     public var cornerRadius: CGFloat { get { 0 } set { } }
@@ -224,7 +252,6 @@ public class CALayer {
     public var anchorPoint: CGPoint { get { CGPoint(x: 0.5, y: 0.5) } set { } }
     public var isOpaque: Bool { get { false } set { } }
     public func setAffineTransform(_ t: CGAffineTransform) {}
-    public func affineTransform() -> CGAffineTransform { .identity }
     public func setNeedsLayout() {}
     public func layoutSublayers() {}
     public func render(in ctx: CGContext) {}
@@ -257,6 +284,109 @@ public struct CATransform3D: Sendable {
 }
 public let CATransform3DIdentity = CATransform3D()
 public func CATransform3DMakeRotation(_ angle: CGFloat, _ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CATransform3D { CATransform3D() }
+public func CATransform3DScale(_ t: CATransform3D, _ sx: CGFloat, _ sy: CGFloat, _ sz: CGFloat) -> CATransform3D { t }
+public func CATransform3DMakeAffineTransform(_ m: CGAffineTransform) -> CATransform3D { CATransform3D() }
+public protocol CAAction {}
+/// CAAnimation and its concrete subclasses (the pond drives CABasicAnimation,
+/// CAKeyframeAnimation and CAAnimationGroup; `fillMode`/`calculationMode`/
+/// `rotationMode` are the String-backed enums of the real SDK).
+public class CAAnimation: NSObject, CAAction {
+    public var beginTime: CFTimeInterval = 0
+    public var duration: CFTimeInterval = 0
+    public var speed: Float = 1
+    public var timeOffset: CFTimeInterval = 0
+    public var repeatCount: Float = 0
+    public var repeatDuration: CFTimeInterval = 0
+    public var autoreverses = false
+    public var fillMode: CAAnimationFillMode = .removed
+    public var timingFunction: CAMediaTimingFunction?
+    public var removedOnCompletion = true
+    public var preferredFrameRateRange = CAFrameRateRange(minimum: 0, maximum: 0, preferred: 0)
+    public func setValue(_ value: Any?, forKey key: String) {}
+}
+public struct CAAnimationFillMode: RawRepresentable, Sendable, Equatable {
+    public let rawValue: String
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+    public static let removed = CAAnimationFillMode("removed")
+    public static let forwards = CAAnimationFillMode("forwards")
+    public static let backwards = CAAnimationFillMode("backwards")
+    public static let both = CAAnimationFillMode("both")
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+public struct CAAnimationCalculationMode: RawRepresentable, Sendable, Equatable {
+    public let rawValue: String
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+    public static let linear = CAAnimationCalculationMode("linear")
+    public static let discrete = CAAnimationCalculationMode("discrete")
+    public static let paced = CAAnimationCalculationMode("paced")
+    public static let cubic = CAAnimationCalculationMode("cubic")
+    public static let cubicPaced = CAAnimationCalculationMode("cubicPaced")
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+public struct CAAnimationRotationMode: RawRepresentable, Sendable, Equatable {
+    public let rawValue: String
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+    public static let auto = CAAnimationRotationMode("auto")
+    public static let autoReverse = CAAnimationRotationMode("autoReverse")
+    public static let rotateAuto = CAAnimationRotationMode("rotateAuto")
+    public static let rotateAutoReverse = CAAnimationRotationMode("rotateAutoReverse")
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+public class CAMediaTimingFunction: NSObject {
+    public init(name: CAMediaTimingFunctionName) {}
+    public init(controlPoints c0x: Float, _ c0y: Float, _ c1x: Float, _ c1y: Float) {}
+}
+public struct CAMediaTimingFunctionName: RawRepresentable, Sendable, Equatable {
+    public let rawValue: String
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+    public static let linear = CAMediaTimingFunctionName("linear")
+    public static let easeIn = CAMediaTimingFunctionName("easeIn")
+    public static let easeOut = CAMediaTimingFunctionName("easeOut")
+    public static let easeInEaseOut = CAMediaTimingFunctionName("easeInEaseOut")
+    public static let `default` = CAMediaTimingFunctionName("default")
+    public init(rawValue: String) { self.rawValue = rawValue }
+}
+public class CABasicAnimation: CAAnimation {
+    public init(keyPath path: String?) {}
+    public var fromValue: Any?
+    public var toValue: Any?
+    public var byValue: Any?
+    public var additive = false
+}
+public class CAKeyframeAnimation: CAAnimation {
+    public init(keyPath path: String?) {}
+    public var values: [Any]?
+    public var path: CGPath?
+    public var keyTimes: [NSNumber]?
+    public var timingFunctions: [CAMediaTimingFunction]?
+    public var calculationMode: CAAnimationCalculationMode = .linear
+    public var rotationMode: CAAnimationRotationMode = .auto
+    public var additive = false
+}
+public class CAAnimationGroup: CAAnimation {
+    public var animations: [CAAnimation]?
+}
+public class CAGradientLayer: CALayer {
+    public struct CAGradientLayerType: RawRepresentable, Sendable, Equatable {
+        public let rawValue: String
+        public init(_ rawValue: String) { self.rawValue = rawValue }
+        public static let axial = CAGradientLayerType("axial")
+        public static let radial = CAGradientLayerType("radial")
+        public static let conic = CAGradientLayerType("conic")
+        public init(rawValue: String) { self.rawValue = rawValue }
+    }
+    public var type: CAGradientLayerType = .axial
+    public var colors: [Any]?
+    public var locations: [NSNumber]?
+    public var startPoint: CGPoint = CGPoint(x: 0.5, y: 0)
+    public var endPoint: CGPoint = CGPoint(x: 0.5, y: 1)
+}
+public class CAShapeLayer: CALayer {
+    public var path: CGPath?
+    public var fillColor: CGColor?
+    public var strokeColor: CGColor?
+    public var lineWidth: CGFloat = 1
+}
 /// The real CATransaction (explicit transaction scoping around layer edits).
 public class CAEmitterLayer: CALayer {}  // FallView's emitter (Tidy/LivingBranch.o)
 public class CATransaction {
@@ -265,6 +395,7 @@ public class CATransaction {
     public class func setDisableActions(_ disable: Bool) {}
     public class func setAnimationDuration(_ dur: CFTimeInterval) {}
     public class func setCompletionHandler(_ handler: @escaping () -> Void) {}
+    public class func setCompletionBlock(_ block: (@MainActor @Sendable () -> Void)?) {}
 }
 public typealias CFTimeInterval = Double
 public enum CGLineCap: Int32 { case butt, round, square }

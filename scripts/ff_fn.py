@@ -501,10 +501,18 @@ def dump(b, addr, size, raw=False, show_bytes=False):
                 v = dbl(ops[1].imm)
                 if v is not None and 1e-6 < abs(v) < 1e7:
                     note = f"  ;; dbl-bits {ops[1].imm:#x} = {v!r}"
+            elif file_str is not None and ins.reg_name(r) in ("w1", "x1") and ops[1].imm == len(file_str):
+                # _swift_task_reportUnexpectedExecutor(file: StaticString, line:) — the
+                # StaticString is (ptr, utf8CodeUnitCount, isASCII): w1 is the FILENAME
+                # LENGTH ("Tidy/Pond.swift" = 15), the line number rides in w3 (session 40)
+                note = f"  ;; filelen {ops[1].imm} (== len({file_str}); line is in w3)"
             elif file_str is not None and ins.reg_name(r) in ("w1", "x1"):
                 note = f"  ;; LINE {ops[1].imm} in {file_str}"
             elif file_str is not None and ins.reg_name(r) in ("w3", "x3") and ops[1].imm < 0x2000:
-                note = f"  ;; arg3 {ops[1].imm}"
+                if len(file_str) in (v for v in last_imm.values() if isinstance(v, int)):
+                    note = f"  ;; LINE {ops[1].imm} in {file_str} (reportUnexpectedExecutor)"
+                else:
+                    note = f"  ;; arg3 {ops[1].imm}"
         elif m == "movk" and ops[0].type == capstone.arm64.ARM64_OP_REG and ops[1].type == capstone.arm64.ARM64_OP_IMM:
             r = ops[0].reg
             if r in ss_val:

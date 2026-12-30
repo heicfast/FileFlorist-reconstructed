@@ -518,12 +518,14 @@ final class Thumbnails {
     /// baked["<url>-<dark>"] hit -> the CGImage; else failed.contains(url)
     /// -> nil; else plain.contains(url) -> nil; else a second baked lookup
     /// after the checks; nil when it must be baked.
-    private func cachedTile(_ url: URL, dark: Bool) -> CGImage? {
-        let key = "\(url.absoluteString)-\(dark)"
-        if let tile = baked[key] { return tile }
-        if failed.contains(url) { return nil }
-        if plain.contains(url) { return nil }
-        return baked[key]
+    func cachedTile(for url: URL, dark: Bool) -> CGImage? {
+        lock.withLock {
+            let key = "\(url.absoluteString)-\(dark)"
+            if let tile = baked[key] { return tile }
+            if failed.contains(url) { return nil }
+            if plain.contains(url) { return nil }
+            return baked[key]
+        }
     }
 
     /// True when a file has no art of its own (isPlain closure 0x1002db348):
@@ -630,7 +632,7 @@ final class Thumbnails {
     /// "<url>-<dark>" key.
     func tile(for url: URL, dark: Bool) async -> CGImage? {
         let key = "\(url.absoluteString)-\(dark)"
-        if let tile = lock.withLock({ cachedTile(url, dark: dark) }) { return tile }
+        if let tile = cachedTile(for: url, dark: dark) { return tile }
         guard let thumbnail = await thumbnail(for: url),
               let tile = thumbnail.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
         lock.withLock { baked[key] = tile }
