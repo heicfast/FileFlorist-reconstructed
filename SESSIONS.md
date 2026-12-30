@@ -6701,3 +6701,83 @@ landed here: all 21 helper types of SettingsView.swift are `private struct` at
 file scope (binary: `Tidy.(NotificationsPane in _91AA5A13…)` etc.), not
 internal; `Parts` is private too. Gate: Tidy 0 own errors (Paperwork.swift:47
 is the parallel session's).
+
+## Session 41 (Z.ai, 2026-12-30, parallel) — HistoryDatabase and HistoryStore decoded to the call; the Reminders permission call is the async import
+
+**HistoryDatabase.swift (TidyCore/HistoryDatabase.swift, 50 functions in the
+.o inventory).** The invented 13-column `history` table is gone; the unit is
+the binary's `entries (id TEXT PRIMARY KEY, batch TEXT NOT NULL, entry BLOB
+NOT NULL)` + `entries_batch` index, every entry a binary property list.
+- fieldmd: `database` is **var** (`&database` into sqlite3_open_v2), `queue`
+  let, `written` var; nlist: public init?(url:)/isEmpty/newest/batch/write/
+  flush/clear; private select/store/transient (the `_9A4A…` discriminator on
+  all three fields and the three helpers). `transient` is
+  `unsafeBitCast(-1, to: sqlite3_destructor_type.self)` (one-time init
+  0x100449208 stores -1; demangled type `@convention(c) (UnsafeMutableRawPointer?) -> ()`).
+- init 0x100449250: `try? FileManager.default.createDirectory(at:
+  url.deletingLastPathComponent(), withIntermediateDirectories: true)`;
+  `sqlite3_open_v2(url.path, &database, READWRITE | CREATE | FULLMUTEX
+  (0x10006: `mov w2,#6; movk w2,#1,lsl#16`), nil)`, non-OK → `sqlite3_close
+  (database); return nil`; four `sqlite3_exec` with dropped results (WAL,
+  synchronous NORMAL, table, index). Queue: label "file-florist.history",
+  qos .utility, attributes [], autoreleaseFrequency .inherit, target nil.
+- isEmpty (0x100449744): COUNT(*); guard-else returns without finalize, then
+  `defer { sqlite3_finalize }` — the failure path skips it (0x1004497ac
+  → 0x1004497e8). select (0x100449e40): only column 0 (the blob) →
+  `Data(bytes:count:)` → PropertyListDecoder; rows that fail to decode are
+  skipped. newest (0x100449888): `SELECT entry FROM (… ORDER BY rowid DESC
+  LIMIT ?) ORDER BY rowid ASC`, `sqlite3_bind_int64($0, 1, Int64(count))`, then
+  `for entry in entries { written[entry.id] = entry }` — the dictionary
+  setter is `find` (0x1003a9498, `<UUID>` find) + `mutatingFind`'s
+  `ensureUnique(count + !found)` + `_insert` (occupancy bit, UUID key copied
+  from the entry's first field, HistoryEntry init-with-copy, count+1); the
+  found path is assign-with-copy (0x10044b898), not a skip. batch (0x10044a1c8):
+  `WHERE batch = ? ORDER BY rowid ASC`, `sqlite3_bind_text($0, 1,
+  batch.uuidString, -1, transient)`.
+- write (0x10044a2d4, closure 0x10044a658): one `let work` closure used by
+  both `queue.sync(execute:)`/`queue.async(group: nil, qos: .unspecified,
+  flags: [], execute:)` (no closure #2, no @Sendable in the symbol). Body:
+  `for entry in entries where self.written[entry.id] != entry { fresh.append
+  (entry) }` (Optional `==` with `.some(entry)` built at 0x10044a888, tags
+  via getEnumTagSinglePayload, `HistoryEntry.__derived_struct_equals` spec
+  0x10052d170); `if !fresh.isEmpty { self.store(fresh) }`; `if let mirror {
+  entries.count > 5000 ? Array(entries.suffix(5000)) : entries; try?
+  JSONEncoder().encode(kept).write(to: mirror, options: .atomic) }`.
+- store (0x10044ac40): prepare the upsert `INSERT … ON CONFLICT(id) DO
+  UPDATE SET entry = excluded.entry` (guard-else returns before COMMIT and
+  finalize); PropertyListEncoder with `outputFormat = .binary` (0xC8);
+  BEGIN; per entry `guard let data = try? encoder.encode(entry) else {
+  continue }`, bind_text id/batch (uuidString), `withUnsafeBytes {
+  sqlite3_bind_blob(statement, 3, $0.baseAddress, Int32($0.count), …) }` (the
+  `lsr x8, x3, #31; cbnz` trap is the Int→Int32 check), `if sqlite3_step(…)
+  == SQLITE_DONE { written[entry.id] = entry }`, `sqlite3_reset`; COMMIT,
+  finalize. clear (0x10044b3d0): `DELETE FROM entries` + `written = [:]`.
+  flush (0x10044b21c): `queue.sync {}` (its closure is a bare `ret`).
+- HistoryStore: `init(fileURL:)` opens `fileURL.deletingPathExtension().
+  appendingPathExtension("sqlite")` (0x10052c41c, "sqlite" as immediates);
+  `static var standard` (0x10052c4a4, was missing): `FileManager.default.urls
+  (for: .applicationSupportDirectory, in: .userDomainMask)[0].
+  appendingPathComponent("Tidy/history.json")`; save's JSON write is
+  `options: .atomic` (w1 = 1 at 0x10052cd00); clear also does `try?
+  FileManager.default.removeItem(at: fileURL)` (0x10052cfa4).
+- A note on the Sendable question: the object files emit no conformance
+  descriptor symbol for Sendable at all (test compiled locally), so "0
+  Sendable descriptors in the nlist" says nothing — the conformances in our
+  sources are unverified either way and were left as they are.
+
+**Reminders.add (Tidy/Paperwork.swift) — the macOS build was red on it.**
+(Session 39's typed-continuation spelling compiles too, but the binary has no
+user closure in add — the async import is the source form; kept here.)
+CI run 52709406369 (2ae5e4b) fails at "Build package" with
+`Paperwork.swift:47:33: generic parameter 'T' could not be inferred` — the
+same error the Linux gate reports, so not a Linux artifact. The binary has
+`predefined @objc completion handler block implementation for … (Bool,
+NSError?) -> () with result type Bool` (0x100061ed0) — the compiler's own glue
+for the async import — and no user closure in add; i.e. the source is `let
+granted = try await store.requestFullAccessToReminders()`, not a
+withCheckedThrowingContinuation. Paperwork.swift fixed to that; the harness
+transform that pinned the continuation's Bool (2ae5e4b) removed with its
+subject. Harness: `sqlite3_destructor_type` added to the SQLite3 stub.
+Gates: TidyCore 0 errors / 2 warnings (the new one is the original's own:
+`queue.async(execute: work)` converts a non-Sendable closure), Tidy 0 errors /
+9 warnings.

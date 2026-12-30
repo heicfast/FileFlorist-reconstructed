@@ -44,11 +44,7 @@ enum Reminders {
     /// Add the reminder; throws if Reminders says no.
     @MainActor static func add(_ title: String, on date: Date, file: URL) async throws {
         let store = EKEventStore()
-        let granted = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
-            store.requestFullAccessToReminders { granted, error in
-                if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: granted) }
-            }
-        }
+        let granted = try await store.requestFullAccessToReminders()
         guard granted else { throw Problem.notAllowed }
         guard let calendar = store.defaultCalendarForNewReminders() else { throw Problem.noList }
 

@@ -4,9 +4,11 @@ import SQLite3
 // TidyCore/HistoryDatabase.swift — the SQLite store of what was done, for
 // History and Undo. Holds HistoryEntry (the record of one change) and
 // HistoryStore (the file the app keeps it in).
-// Evidence: __swift5_fieldmd (HistoryEntry 13 fields, HistoryStore fileURL +
-// database) + demangled symbols (init?(url:), batch, newest, isEmpty, write,
-// clear, flush; HistoryStore load/entries(inBatch:)/clear/flush/recent).
+// Evidence: __swift5_fieldmd (HistoryEntry 13 fields; HistoryStore fileURL +
+// database; HistoryDatabase database var / queue let / written var), the
+// nlist (public: init?(url:), isEmpty, newest, batch, write, flush, clear;
+// private: select, store, transient, the three fields) and every body decoded
+// off the binary (addresses in the comments).
 
 /// One change File Florist made: where a file was, where it went, and what it was.
 public struct HistoryEntry: Codable, Hashable, Identifiable, Sendable {
@@ -52,9 +54,20 @@ public struct HistoryStore: Sendable {
     /// How many entries the History pane shows at once.
     public static var recent = 50
 
+    /// The database is the history file with its extension swapped for
+    /// "sqlite" (init(fileURL:) 0x10052c388: deletingPathExtension() then
+    /// appendingPathExtension("sqlite") before HistoryDatabase(url:)).
     public init(fileURL: URL) {
         self.fileURL = fileURL
-        self.database = HistoryDatabase(url: fileURL)
+        self.database = HistoryDatabase(url: fileURL.deletingPathExtension().appendingPathExtension("sqlite"))
+    }
+
+    /// The store every launch opens (standard 0x10052c4a4): the first
+    /// Application Support URL of the user domain, joined with
+    /// "Tidy/history.json" in one appendingPathComponent call.
+    public static var standard: HistoryStore {
+        HistoryStore(fileURL: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Tidy/history.json"))
     }
 
     /// Every entry in the store, newest first — and the old JSON history
@@ -85,7 +98,8 @@ public struct HistoryStore: Sendable {
     /// Everything to disk (save(_:) 0x10052ca34): the folder is made if it
     /// is missing (a failure here is the thrown error), then the SQLite
     /// database is handed the entries without waiting; with no database the
-    /// newest 5000 entries are written as JSON instead.
+    /// newest 5000 entries are written as JSON instead, atomically
+    /// (Data.write(to:options:) with 0x1 at 0x10052cd00).
     public func save(_ entries: [HistoryEntry]) throws {
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
@@ -93,7 +107,7 @@ public struct HistoryStore: Sendable {
             database.write(entries, alsoTo: nil, wait: false)
         } else {
             let kept = entries.count > 5000 ? Array(entries.suffix(5000)) : entries
-            try JSONEncoder().encode(kept).write(to: fileURL)
+            try JSONEncoder().encode(kept).write(to: fileURL, options: .atomic)
         }
     }
 
@@ -102,9 +116,11 @@ public struct HistoryStore: Sendable {
         database?.batch(batch) ?? []
     }
 
-    /// Forget everything ever recorded.
+    /// Forget everything ever recorded (clear() 0x10052ce60): the database's
+    /// clear, then the history file itself removed with try?.
     public mutating func clear() {
         database?.clear()
+        try? FileManager.default.removeItem(at: fileURL)
     }
 
     /// Make sure everything written has reached the disk.
@@ -116,196 +132,125 @@ public struct HistoryStore: Sendable {
 /// Every change File Florist made, kept in SQLite so History and Undo survive restarts.
 public final class HistoryDatabase: @unchecked Sendable {
 
-    var database: OpaquePointer?
-    let queue = DispatchQueue(label: "com.fileflorist.app.history")
+    /// The SQLite handle, opened straight into this field.
+    private var database: OpaquePointer?
 
-    /// SQLITE_TRANSIENT as a real C destructor, so bound blobs are copied by SQLite.
-    static let transient: @convention(c) (UnsafeMutableRawPointer?) -> () = { pointer in
-        // Nothing to free: the bytes were copied out of Swift before being handed over.
-    }
+    /// Serial queue: label "file-florist.history", qos .utility, attributes
+    /// [], autoreleaseFrequency .inherit, target nil (0x10035d4f8, inlined in
+    /// init 0x10044936c-0x100449450).
+    private let queue = DispatchQueue(label: "file-florist.history", qos: .utility, attributes: [], autoreleaseFrequency: .inherit, target: nil)
 
+    /// SQLITE_TRANSIENT as a real C function pointer, so bound blobs are copied by SQLite
+    /// (one-time init 0x100449208 stores -1).
+    private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+
+    /// Entries this process has seen come back from or go into the database.
+    private var written: [UUID: HistoryEntry] = [:]
+
+    /// Opens the database next to the history file. Evidence (0x100449250):
+    /// the folder is made with try? (createDirectoryAtURL:withIntermediateDirectories:
+    /// true, 0x1004494c8); sqlite3_open_v2(url.path, &database, 0x10006
+    /// = READWRITE | CREATE | FULLMUTEX, nil) (0x100449568) — anything but
+    /// SQLITE_OK closes the handle and returns nil; then four sqlite3_exec
+    /// calls whose results are dropped (0x1004495b0-0x100449608).
     public init?(url: URL) {
-        var handle: OpaquePointer? = nil
-        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
-        guard sqlite3_open_v2(url.path, &handle, flags, nil) == SQLITE_OK, let opened = handle else {
-            sqlite3_close(handle)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard sqlite3_open_v2(url.path, &database, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
+            sqlite3_close(database)
             return nil
         }
-        database = opened
-        let table = """
-            CREATE TABLE IF NOT EXISTS history (
-                id TEXT PRIMARY KEY,
-                batch TEXT NOT NULL,
-                date REAL NOT NULL,
-                fromPath TEXT NOT NULL,
-                toPath TEXT NOT NULL,
-                undone INTEGER NOT NULL,
-                tag TEXT,
-                noted INTEGER,
-                summary TEXT,
-                category TEXT,
-                amount TEXT,
-                fileID INTEGER,
-                device INTEGER
-            )
-            """
-        var statement: OpaquePointer? = nil
-        guard sqlite3_prepare_v2(opened, table, -1, &statement, nil) == SQLITE_OK,
-              sqlite3_step(statement) == SQLITE_DONE else {
-            sqlite3_finalize(statement)
-            sqlite3_close(opened)
-            return nil
-        }
-        sqlite3_finalize(statement)
+        _ = sqlite3_exec(database, "PRAGMA journal_mode = WAL", nil, nil, nil)
+        _ = sqlite3_exec(database, "PRAGMA synchronous = NORMAL", nil, nil, nil)
+        _ = sqlite3_exec(database, "CREATE TABLE IF NOT EXISTS entries (id TEXT PRIMARY KEY, batch TEXT NOT NULL, entry BLOB NOT NULL)", nil, nil, nil)
+        _ = sqlite3_exec(database, "CREATE INDEX IF NOT EXISTS entries_batch ON entries (batch)", nil, nil, nil)
     }
 
     deinit {
-        if let database { sqlite3_close(database) }
+        sqlite3_close(database)
     }
 
     // MARK: - Reading
 
-    /// Run a SELECT, bind what it needs, and turn the rows back into entries.
-    private func select(_ sql: String, bind: (OpaquePointer?) -> Void) -> [HistoryEntry] {
-        var statement: OpaquePointer? = nil
-        guard let database, sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else {
-            sqlite3_finalize(statement)
-            return []
+    /// Whether anything has been written at all (isEmpty 0x1004496f4, closure
+    /// 0x100449744): COUNT(*) on the queue; a prepare or step failure counts
+    /// as empty, the statement is finalized only on the way past the guard.
+    public var isEmpty: Bool {
+        queue.sync {
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(database, "SELECT COUNT(*) FROM entries", -1, &statement, nil) == SQLITE_OK else { return true }
+            defer { sqlite3_finalize(statement) }
+            guard sqlite3_step(statement) == SQLITE_ROW else { return true }
+            return sqlite3_column_int64(statement, 0) == 0
         }
+    }
+
+    /// The newest entries across all runs, newest last (newest 0x100449820,
+    /// closure 0x100449888): the newest `count` rows re-read oldest first by
+    /// the inner rowid sort, then each one cached in `written` (the
+    /// subscript setter's find at 0x10044997c: found assigns (0x1004499dc
+    /// → 0x1004498e8), absent inserts (0x1004499e0-0x100449a48)).
+    public func newest(_ count: Int) -> [HistoryEntry] {
+        queue.sync {
+            let entries = select("SELECT entry FROM (SELECT rowid, entry FROM entries ORDER BY rowid DESC LIMIT ?) ORDER BY rowid ASC") {
+                sqlite3_bind_int64($0, 1, Int64(count))
+            }
+            for entry in entries {
+                written[entry.id] = entry
+            }
+            return entries
+        }
+    }
+
+    /// Run a SELECT, bind what it needs, and turn the rows back into entries
+    /// (select 0x100449e40): only the `entry` BLOB is read, as a property
+    /// list (PropertyListDecoder, 0x100449f58); rows that do not decode are
+    /// skipped (0x100449f84).
+    private func select(_ sql: String, bind: (OpaquePointer?) -> Void) -> [HistoryEntry] {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+        defer { sqlite3_finalize(statement) }
         bind(statement)
+        let decoder = PropertyListDecoder()
         var entries: [HistoryEntry] = []
         while sqlite3_step(statement) == SQLITE_ROW {
-            let id = sqlite3_column_text(statement, 0).flatMap { UUID(uuidString: String(cString: $0)) } ?? UUID()
-            let batch = sqlite3_column_text(statement, 1).flatMap { UUID(uuidString: String(cString: $0)) } ?? UUID()
-            let date = Date(timeIntervalSince1970: sqlite3_column_double(statement, 2))
-            let from = URL(fileURLWithPath: sqlite3_column_text(statement, 3).map { String(cString: $0) } ?? "")
-            let to = URL(fileURLWithPath: sqlite3_column_text(statement, 4).map { String(cString: $0) } ?? "")
-            let undone = sqlite3_column_int(statement, 5) != 0
-            let tag = sqlite3_column_text(statement, 6).map { String(cString: $0) }
-            let noted = sqlite3_column_type(statement, 7) == SQLITE_NULL ? nil : sqlite3_column_int(statement, 7) != 0
-            let summary = sqlite3_column_text(statement, 8).map { String(cString: $0) }
-            let category = sqlite3_column_text(statement, 9).flatMap { FileCategory(rawValue: String(cString: $0)) }
-            let amount = sqlite3_column_text(statement, 10).map { String(cString: $0) }
-            let fileID = sqlite3_column_type(statement, 11) == SQLITE_NULL ? nil : UInt64(bitPattern: sqlite3_column_int64(statement, 11))
-            let device = sqlite3_column_type(statement, 12) == SQLITE_NULL ? nil : sqlite3_column_int(statement, 12)
-            entries.append(HistoryEntry(id: id, batch: batch, date: date, from: from, to: to,
-                                        undone: undone, tag: tag, noted: noted, summary: summary,
-                                        category: category, amount: amount, fileID: fileID, device: device))
+            guard let blob = sqlite3_column_blob(statement, 0) else { continue }
+            let data = Data(bytes: blob, count: Int(sqlite3_column_bytes(statement, 0)))
+            if let entry = try? decoder.decode(HistoryEntry.self, from: data) { entries.append(entry) }
         }
-        sqlite3_finalize(statement)
         return entries
     }
 
-    /// The entries of one sorting run, in the order they were made.
+    /// The entries of one sorting run, in the order they were made (batch
+    /// 0x10044a1c8): WHERE batch = ? ORDER BY rowid ASC, the UUID bound as
+    /// its uuidString (closure 0x10044a238).
     public func batch(_ batch: UUID) -> [HistoryEntry] {
         queue.sync {
-            let sql = """
-                SELECT id, batch, date, fromPath, toPath, undone, tag, noted, summary, category, amount, fileID, device
-                FROM history WHERE batch = ? ORDER BY date
-                """
-            return select(sql) { statement in
-                let key = batch.uuidString
-                _ = key.withCString { sqlite3_bind_text(statement, 1, $0, -1, Self.transient) }
+            select("SELECT entry FROM entries WHERE batch = ? ORDER BY rowid ASC") {
+                sqlite3_bind_text($0, 1, batch.uuidString, -1, Self.transient)
             }
-        }
-    }
-
-    /// The newest entries across all runs, newest first.
-    public func newest(_ count: Int) -> [HistoryEntry] {
-        queue.sync {
-            let sql = """
-                SELECT id, batch, date, fromPath, toPath, undone, tag, noted, summary, category, amount, fileID, device
-                FROM history ORDER BY date DESC LIMIT ?
-                """
-            return select(sql) { statement in
-                sqlite3_bind_int(statement, 1, Int32(count))
-            }
-        }
-    }
-
-    /// Whether anything has been written at all.
-    public var isEmpty: Bool {
-        queue.sync {
-            let entries = select("""
-                SELECT id, batch, date, fromPath, toPath, undone, tag, noted, summary, category, amount, fileID, device
-                FROM history LIMIT 1
-                """) { _ in }
-            return entries.isEmpty
         }
     }
 
     // MARK: - Writing
 
-    /// Insert entries in one transaction.
-    private func store(_ entries: [HistoryEntry]) {
-        guard let database else { return }
-        sqlite3_exec(database, "BEGIN", nil, nil, nil)
-        var statement: OpaquePointer? = nil
-        let sql = """
-            INSERT OR REPLACE INTO history
-                (id, batch, date, fromPath, toPath, undone, tag, noted, summary, category, amount, fileID, device)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """
-        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else {
-            sqlite3_finalize(statement)
-            sqlite3_exec(database, "COMMIT", nil, nil, nil)
-            return
-        }
-        for entry in entries {
-            sqlite3_reset(statement)
-            _ = entry.id.uuidString.withCString { sqlite3_bind_text(statement, 1, $0, -1, Self.transient) }
-            _ = entry.batch.uuidString.withCString { sqlite3_bind_text(statement, 2, $0, -1, Self.transient) }
-            sqlite3_bind_double(statement, 3, entry.date.timeIntervalSince1970)
-            _ = entry.from.path.withCString { sqlite3_bind_text(statement, 4, $0, -1, Self.transient) }
-            _ = entry.to.path.withCString { sqlite3_bind_text(statement, 5, $0, -1, Self.transient) }
-            sqlite3_bind_int(statement, 6, entry.undone ? 1 : 0)
-            if let tag = entry.tag {
-                _ = tag.withCString { sqlite3_bind_text(statement, 7, $0, -1, Self.transient) }
-            } else {
-                sqlite3_bind_null(statement, 7)
-            }
-            if let noted = entry.noted {
-                sqlite3_bind_int(statement, 8, noted ? 1 : 0)
-            } else {
-                sqlite3_bind_null(statement, 8)
-            }
-            if let summary = entry.summary {
-                _ = summary.withCString { sqlite3_bind_text(statement, 9, $0, -1, Self.transient) }
-            } else {
-                sqlite3_bind_null(statement, 9)
-            }
-            if let category = entry.category {
-                _ = category.rawValue.withCString { sqlite3_bind_text(statement, 10, $0, -1, Self.transient) }
-            } else {
-                sqlite3_bind_null(statement, 10)
-            }
-            if let amount = entry.amount {
-                _ = amount.withCString { sqlite3_bind_text(statement, 11, $0, -1, Self.transient) }
-            } else {
-                sqlite3_bind_null(statement, 11)
-            }
-            if let fileID = entry.fileID {
-                sqlite3_bind_int64(statement, 12, Int64(bitPattern: fileID))
-            } else {
-                sqlite3_bind_null(statement, 12)
-            }
-            if let device = entry.device {
-                sqlite3_bind_int(statement, 13, device)
-            } else {
-                sqlite3_bind_null(statement, 13)
-            }
-            sqlite3_step(statement)
-        }
-        sqlite3_finalize(statement)
-        sqlite3_exec(database, "COMMIT", nil, nil, nil)
-    }
-
-    /// Write a batch's entries, and maybe wait for the disk.
+    /// The entries still worth writing (write 0x10044a2d4, closure
+    /// 0x10044a658): those not already cached unchanged in `written` (the
+    /// Optional == against the cached entry, 0x10044a780-0x10044a9dc), which
+    /// are stored when there are any; then, with a mirror URL, the newest 5000
+    /// of the whole batch as JSON written atomically (0x10044aacc-0x10044abe0).
+    /// The same closure goes to queue.sync when `wait`, else queue.async.
     public func write(_ entries: [HistoryEntry], alsoTo mirror: URL?, wait: Bool) {
-        let work: @Sendable () -> Void = {
-            self.store(entries)
+        let work = {
+            var fresh: [HistoryEntry] = []
+            for entry in entries where self.written[entry.id] != entry {
+                fresh.append(entry)
+            }
+            if !fresh.isEmpty {
+                self.store(fresh)
+            }
             if let mirror {
-                _ = mirror
+                let kept = entries.count > 5000 ? Array(entries.suffix(5000)) : entries
+                try? JSONEncoder().encode(kept).write(to: mirror, options: .atomic)
             }
         }
         if wait {
@@ -315,19 +260,43 @@ public final class HistoryDatabase: @unchecked Sendable {
         }
     }
 
-    /// Forget everything: clear the table.
-    public func clear() {
-        queue.sync {
-            if let database { sqlite3_exec(database, "DELETE FROM history", nil, nil, nil) }
+    /// Insert entries in one transaction (store 0x10044ac40): each entry
+    /// encoded as a binary property list (PropertyListEncoder, outputFormat
+    /// .binary, 0x10044acc-0x10044acd8); id and batch bound as text, the
+    /// blob through withUnsafeBytes; SQLITE_DONE caches the entry in
+    /// `written`; every row ends in sqlite3_reset.
+    private func store(_ entries: [HistoryEntry]) {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(database, "INSERT INTO entries (id, batch, entry) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET entry = excluded.entry", -1, &statement, nil) == SQLITE_OK else { return }
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        _ = sqlite3_exec(database, "BEGIN", nil, nil, nil)
+        for entry in entries {
+            guard let data = try? encoder.encode(entry) else { continue }
+            sqlite3_bind_text(statement, 1, entry.id.uuidString, -1, Self.transient)
+            sqlite3_bind_text(statement, 2, entry.batch.uuidString, -1, Self.transient)
+            _ = data.withUnsafeBytes { bytes in
+                sqlite3_bind_blob(statement, 3, bytes.baseAddress, Int32(bytes.count), Self.transient)
+            }
+            if sqlite3_step(statement) == SQLITE_DONE {
+                written[entry.id] = entry
+            }
+            sqlite3_reset(statement)
         }
+        _ = sqlite3_exec(database, "COMMIT", nil, nil, nil)
+        sqlite3_finalize(statement)
     }
 
-    /// Make sure everything written has reached the disk.
+    /// Make sure everything written has reached the disk: an empty sync on the queue (flush 0x10044b21c).
     public func flush() {
+        queue.sync {}
+    }
+
+    /// Forget everything: the table is emptied and the cache dropped (clear 0x10044b2c8, closure 0x10044b3d0).
+    public func clear() {
         queue.sync {
-            if let database {
-                sqlite3_wal_checkpoint_v2(database, nil, SQLITE_CHECKPOINT_FULL, nil, nil)
-            }
+            _ = sqlite3_exec(database, "DELETE FROM entries", nil, nil, nil)
+            written = [:]
         }
     }
 }

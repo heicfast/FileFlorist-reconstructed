@@ -15,6 +15,7 @@ public let SQLITE_OPEN_FULLMUTEX: Int32 = 0x00010000
 public let SQLITE_CHECKPOINT_PASSIVE: Int32 = 0
 public let SQLITE_CHECKPOINT_FULL: Int32 = 1
 public let SQLITE_CHECKPOINT_RESTART: Int32 = 2
+public typealias sqlite3_destructor_type = @convention(c) (UnsafeMutableRawPointer?) -> Void
 
 public func sqlite3_open_v2(_ filename: UnsafePointer<CChar>, _ ppDb: UnsafeMutablePointer<OpaquePointer?>,
                             _ flags: Int32, _ zVfs: UnsafePointer<CChar>?) -> Int32 { 0 }
