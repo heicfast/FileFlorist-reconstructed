@@ -510,7 +510,9 @@ capture "13a-post-return"; dump_tree "13a-post-return"
 # flying in and (with auto-sort on) leaving again — the "bloom" and the
 # sorting animation both apps must share. Both drives take them at the same
 # moments after the Return, so compare_stages.py can diff them pair by pair.
-for i in 01 02 03 04 05 06 07 08 09 10; do capture "13b-landing-$i"; sleep 0.35; done
+# The landing itself comes after the lesson's wait (the original's pond is still
+# empty at +9 s, run 52855225543), so the frames cover twelve seconds.
+for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do capture "13b-landing-$i"; sleep 0.5; done
 tree_of "$HOME/File Florist Practice" "practice-tree"
 capture "13-tour-pond"; dump_tree "13-tour-pond"
 prev="$(tour_counter)"; log "tour at: ${prev:-?}"
@@ -536,6 +538,7 @@ done
 click_label "Keep It and Finish" || click_nth_button 2
 sleep 1.5
 capture "23-tour-ended"; dump_tree "23-tour-ended"
+tree_of "$HOME/File Florist Practice" "practice-tree-after-tour"   # the settled tree: the first one is taken mid-sort
 check_black "23-tour-ended"
 
 # 5c. REAL FILES: samples fetched from the web (a PDF with text, a second
