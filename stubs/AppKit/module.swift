@@ -68,6 +68,9 @@ open class NSView {
     public init(frame: CGRect) {}
     public required init?(coder: NSCoder) { nil }
     open func addSubview(_ view: NSView) {}
+    // SDK shapes (SeeThroughWindow.Clearer walks the chain and clears subviews)
+    open var superview: NSView? { nil }
+    open var subviews: [NSView] { [] }
     open func removeFromSuperview() {}
     open func setNeedsDisplay(_ invalid: Bool) {}
     open func lockFocus() {}
@@ -235,7 +238,9 @@ public class NSWindow {
     public var collectionBehavior: CollectionBehavior { get { CollectionBehavior(rawValue: 0) } set { } }
     public var sharingType: SharingType { get { SharingType(rawValue: 0) } set { } }
     public var appearance: NSAppearance? { get { nil } set { } }
-    public var contentView: Any? { get { nil } set { } }
+    public var contentView: NSView? { get { nil } set { } }
+    /// SDK shape: `func invalidateShadow()` (SeeThroughWindow.Clearer calls it last).
+    public func invalidateShadow() {}
     public var styleMask: StyleMask { get { StyleMask(rawValue: 0) } set { } }
     public var identifier: NSUserInterfaceItemIdentifier? { get { nil } set { } }
     public var titlebarAppearsTransparent: Bool { get { false } set { } }

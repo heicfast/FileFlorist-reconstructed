@@ -344,3 +344,85 @@ struct DockFace: View {
             .monospacedDigit()
     }
 }
+
+
+// MARK: - the pond's menu-bar face (private, TidyApp.swift)
+
+/// The small pond: sky-to-water gradient, the water picture when PondArt has
+/// one, and the petals drifting over it.
+/// Evidence (closure 0x1002ff804 in MiniPond.body, witness 0x1002ffc5c):
+/// `ZStack(alignment: .center) { LinearGradient(colors: [Studio.canvasTop,
+/// Studio.glow.opacity(0.6)], startPoint: .top, endPoint: .bottom); if let
+/// water = PondArt.water(size: CGSize(width: 320, height: 144), scale: 2, dark:
+/// _scheme == .dark) { Image(decorative: water, scale: 2, orientation: .up)
+/// .resizable().scaledToFill() }; DriftingPetals(…) }`; fieldmd: only
+/// `_scheme: Environment<ColorScheme>`. The petals' arguments are OPEN.
+private struct MiniPond: View {
+    @Environment(\.colorScheme) private var _scheme
+
+    @MainActor var body: some View {
+        ZStack(alignment: .center) {
+            LinearGradient(colors: [Studio.canvasTop, Studio.glow.opacity(0.6)],
+                           startPoint: .top, endPoint: .bottom)
+            if let water = PondArt.water(size: CGSize(width: 320, height: 144), scale: 2,
+                                         dark: _scheme == .dark) {
+                Image(decorative: water, scale: 2, orientation: .up)
+                    .resizable()
+                    .scaledToFill()
+            }
+            DriftingPetals()
+        }
+    }
+}
+
+// MARK: - the see-through window (private, L451-465)
+
+/// A view that makes the window it lands in a clear shell, so whatever is
+/// drawn behind shows through the menu-bar panel.
+/// Evidence (unit TidyApp): makeNSView witness 0x1002ff6f8 = `Clearer(frame:)`
+/// (`objc_allocWithZone` + `init`); `Clearer` is an NSView subclass with
+/// `@objc init(frame:)` (L451, 0x1002ff4dc: `super.init(frame:)` under the
+/// executor check), `@objc init?(coder:)` (L451, 0x1002ff5c4) and
+/// `@objc viewDidMoveToWindow()` (L452, 0x1002ff440 → 0x1002ff014):
+/// `super`; `guard let window`; `isOpaque = false`, `backgroundColor =
+/// .clear`; the superview chain is walked into a Set<ObjectIdentifier> and the
+/// content view cleared through `clear(_:)` (L465, 0x1002ff248 — recursive over
+/// `subviews`, two dynamic casts — OPEN which classes it skips); `hasShadow =
+/// false`; `invalidateShadow()`.
+private struct SeeThroughWindow: NSViewRepresentable {
+    func makeNSView(context: Context) -> Clearer {
+        Clearer(frame: .zero)
+    }
+
+    func updateNSView(_ nsView: Clearer, context: Context) {}
+
+    final class Clearer: NSView {
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+        }
+
+        required init?(coder: NSCoder) {
+            super.init(coder: coder)
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            var seen: Set<ObjectIdentifier> = []
+            var up = superview
+            while let view = up, seen.insert(ObjectIdentifier(view)).inserted {
+                up = view.superview
+            }
+            if let content = window.contentView { clear(content) }
+            window.hasShadow = false
+            window.invalidateShadow()
+        }
+
+        /// L465: clears a view and everything under it (recursion over subviews).
+        func clear(_ view: NSView) {
+            for subview in view.subviews { clear(subview) }
+        }
+    }
+}

@@ -1365,3 +1365,9 @@ dropped one of the two copies) — restored once. Harness: NSRunningApplication,
 NSWorkspace.open(_:withApplicationAt:configuration:completionHandler:),
 OpenConfiguration, onDrag returning NSItemProvider. PARITY-REPORT: 18 → 17
 missing private types.
+
+**Session 40 (cont.) — TidyApp: MiniPond and SeeThroughWindow (SESSIONS.md 40/13).**
+Both private types declared from the binary: the pond face (gradient + PondArt
+water 320×144 ×2 + DriftingPetals, dark by `colorScheme`) and the clear-shell
+NSView (Clearer.viewDidMoveToWindow). Harness: NSView.superview/subviews,
+NSWindow.contentView: NSView?, invalidateShadow. PARITY-REPORT: 17 → 15.

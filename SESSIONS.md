@@ -8981,3 +8981,26 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   .linear(duration: 0.9).repeatForever(autoreverses: false) : nil, value: spin)`;
   `.onAppear { spin = true }` (0x1001b7520); `@LazyState spin` (initialiser
   closure 0x1001b5dd4 returns a constant Bool), `@Environment(\.accessibilityReduceMotion)`.
+
+### Session 40 (13) — TidyApp's MiniPond and SeeThroughWindow
+
+- `MiniPond` (private; fieldmd `_scheme: Environment<ColorScheme>` only): body
+  witness 0x1002ffc5c passes `_scheme == .dark` to the content closure
+  0x1002ff804 → `ZStack(alignment: .center) { LinearGradient(colors:
+  [Studio.canvasTop, Studio.glow.opacity(0.6)], startPoint: .top, endPoint:
+  .bottom); if let water = PondArt.water(size: CGSize(width: 320, height: 144),
+  scale: 2, dark: …) { Image(decorative: water, scale: 2, orientation: .up)
+  .resizable().scaledToFill() }; DriftingPetals() }` (tuple type
+  `(LinearGradient, (scaledToFill<…>)?, DriftingPetals)`). Which card of the
+  menu-bar pond holds it, and the pond card's own layout, remain OPEN.
+- `SeeThroughWindow` (private NSViewRepresentable, L451-465): `makeNSView` =
+  `Clearer(frame:)` (0x1002ff6f8: alloc + init); `Clearer: NSView` with
+  `override init(frame:)` (L451 — `super.init(frame:)` under an executor
+  check, i.e. the MainActor NSView context), `required init?(coder:)` (L451)
+  and `@objc viewDidMoveToWindow()` (L452): `super`; `guard let window`;
+  `isOpaque = false`; `backgroundColor = .clear`; the superview chain walked
+  into a `Set<ObjectIdentifier>`; `window.contentView` cleared through
+  `clear(_:)` (L465, recursive over `subviews` with two ObjC-class casts —
+  OPEN which classes); `hasShadow = false`; `invalidateShadow()`.
+- Harness: NSView.superview/subviews, NSWindow.contentView now `NSView?` (the
+  SDK type), NSWindow.invalidateShadow().
