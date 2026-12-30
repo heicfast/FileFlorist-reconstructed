@@ -3058,6 +3058,28 @@ extension AppModel {
             startTour()
         }
     }
+    /// OPEN. What the binary's nudges(rules:) 0x1001f1784 (11 464 B, with
+    /// the local helpers days #1 (until:) 0x1001f444c — Calendar.dateComponents(
+    /// [.day], from: startOfDay(now), to: startOfDay(date))?.day — and when #1
+    /// 0x1004f465c) shows by its strings: "Named and ready to go into their
+    /// folders" with "1 file waiting in " / "N files waiting in " + the
+    /// folder's display name (DiskFacts.displayName) and " here, with a way to
+    /// undo it." (the .waiting nudge, on pendingCount 0x10001bdd4); a History
+    /// nudge ending "s a file, it shows up here, with a way to undo it."; "Let
+    /// new files sort themselves" with "With auto-sort, downloads and
+    /// screenshots are filed as they arrive. Undo is always in History." (the
+    /// .autoSort nudge); "Apple Intelligence is off" / "Apple Intelligence is
+    /// naming your files on this Mac." with "Turn on Apple Intelligence in
+    /// System Settings for smarter names. Until then File Florist uses basic
+    /// rules." (the .intelligence nudge, keyed "apple.intelligence"); the
+    /// expiry wording built from KeyDetails through days(until:)/when(_:)
+    /// (.due / .expires); "1 file you may not need" / "N files you may not
+    /// need", "N of installers already installed, and old or large files"
+    /// (.cleanup); "N sets of nearly the same photo" with "Keep the best of
+    /// each; the rest are set aside, never deleted" (.similar). The CSV header
+    /// "File,Was,From,Now in,When,Vendor,Number,Amount,Value,Currency,Dated,
+    /// Due,Runs out" and "File Florist file map.csv" nearby belong to the file
+    /// map export, not to a nudge.
     func nudges(rules: [RuleSuggestion]) -> [Nudge] { [] }
     /// Once a week, with the setting on: the last showing is remembered under
     /// "weeklyNoteShown" (a Date), and seven days must pass (604800 s, the
