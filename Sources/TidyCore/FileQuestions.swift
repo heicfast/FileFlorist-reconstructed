@@ -365,12 +365,6 @@ public struct RecordingOutline: Sendable, Equatable {
         self.title = title
         self.chapters = chapters
     }
-
-    /// Every chapter's text, separated by a blank line.
-    /// Evidence: TidyCore.RecordingOutline.transcript.getter 0x1004149ec —
-    /// an inlined map over the 40-byte chapters taking the String at +0x18
-    /// (`text`), then joined(separator: "\n\n") (0x0a0a).
-    public var transcript: String { chapters.map(\.text).joined(separator: "\n\n") }
 }
 
 extension FileQuestions {
