@@ -1,118 +1,110 @@
 # Parity Report — Reconstructed vs Original (File Florist 1.0.0)
 
-## Current metrics (evidence-based)
-| Metric | Result |
-|---|---|
-| Source-file structure parity | **100%** — 46 Tidy + 75 TidyCore + FloristWidgetFace + FloristWidgets + FloristBadges + FloristReader, names match the original .o lists |
-| Type coverage (named app types) | 338/338 = **100%** |
-| Field-level parity (names + types) | exact for all types decoded from __swift5_fieldmd (FF_FIELDS.json) |
-| Field mutability parity (let/var) | **99.8%** — 1231/1233 stored properties carry the keyword their FieldRecord flags give (bit 1 = isVar, `scripts/var_parity.py`, session 35); the 2 exceptions (`PermissionsPage.access`, `PondView.koi`) are documented stubs in code |
-| Public API parity | method signatures follow demangled symbols (ffmain_demangled.txt, 50k symbols) |
-| Byte-parity resources | **100%** — Info.plist, AppIcon.icns, Assets.car, 4 mlmodelc, Metadata.appintents, Localizable.strings ×5, Sparkle.framework, DMG furniture (.DS_Store/.VolumeIcon/background.tiff) committed byte-identical |
-| Behavioural parity clusters | Licence flow **end-to-end crypto**: FF1- key format ("FF1-" + b64url(payload) + "." + b64url(Ed25519 signature)), embedded pubkey constant, Licence.read(_:publicKey:) gate, offline founder-key activation path (defaults key "licenceKey"), Info.plist-driven server (FFLicenceServer), Dodo licenses/activate\|validate\|deactivate + hw.model mac identification + status mapping; FinderMarks xattr protocol; SpeechReader confidence reading; PhotoLooks Codable print; flight-card animation architecture — all from disassembly |
-| Exact values recovered from binary | Pro prices ($19.99/$9.99/$54.99/₹1,499/₹999), Edition seats (2/5), xattr keys, licence API paths, error-status mapping, widget palette hexes, HiraMinProN-W3 font stack |
-| Build status | **GREEN end-to-end (session 11)**: 6/6 targets compile with ZERO warnings on macos-26/Xcode 26; File Florist.app assembled (canonical Sparkle Versions/B layout), DMG built with original furniture, installed, launched — SMOKE TEST PASS (app alive >20s), WindowGroup window live (CGWindowList: 1040x712 @ (0,31)), menu-bar pond + app menus + dock icon render |
-| Installer window parity | **99.96% pixel-identical** (rms 1.15, 0.04% changed) rebuilt-DMG vs original-DMG window |
-| Resource byte-parity (final app) | 104/113 — the ONLY differences are our 4 compiled binaries + code-signature manifests; every vendored resource byte-identical |
-| Commands placement parity | locked by stub-call-order disassembly: after:.appInfo (updates), replacing:.help (links), after:.undoRedo (put-back) |
-| AppModel.shared | singleton present (original symbol confirmed), used by Commands; MenuBarExtra scene restored in original TupleScene order |
-| Remaining fidelity gap | View bodies (MainView/sidebar/browser/…) are still skeleton placeholders — the window renders transparent; next phase: fill in the UI from the original's View field metadata + screenshots |
-| Byte-level binary parity | Not achievable on Linux x86_64 host; symbol-level parity is the proxy (CI dumps per-module .o symbols) |
+Measured fresh at **HEAD 33ed879 on 2026-12-30 (session 42)** unless a row names
+its session. Scripts cited per row; every number below was re-run this session,
+not copied forward. The parallel decode session is active — expect these to move;
+regenerate with the cited scripts.
 
-## Method
-1. Mach-O __swift5_fieldmd/__swift5_types/__constg_swiftt decoded (scripts/parse_swift5.py)
-   — symbolic refs (0x01 direct / 0x02 GOT) fully resolved via a self-contained
-   chained-fixups decoder (scripts/parse_fixups.py)
-2. swift-demangle (Swift 6.4.4) for all 50,241 symbols → API reference
-3. __swift5_reflstr link-order analysis (scripts/reflstr_groups.py) → exact type→file map
-4. Deterministic restructure (scripts/restructure.py) to the original file layout
-5. Parallel evidence-driven reconstruction of stub files (agents, API packs in analysis/api/)
-6. CI loop on GitHub Actions macos-26 (Xcode 26.6 = same toolchain major as the original build)
-7. NEW (session 10): call-site disassembly with GOT-aware stub resolution
-   (scripts/resolve_stubs.py) → named API calls; whole-module local gate
-   (scripts/wmo_check.sh) mirrors CI's compile mode
-8. NEW: byte-parity bundle furniture committed (Resources/, DmgFurniture/, Bundled/) +
-   bundle_app.sh/bundle_dmg.sh assemble the .app and DMG from SwiftPM products
+## Headline metrics
+
+| Metric | Result | How measured |
+|---|---|---|
+| Source-file structure parity | **100%** — 45 Tidy + 69 TidyCore + FloristWidgetFace + FloristWidgets + FloristBadges + FloristReader (118 files, 30,789 lines), file names match the original `.o` unit lists | debug-map `__swift5_reflstr` link-order analysis (`reflstr_groups.py`, `FF_FILE_MAP.json`) |
+| Named app types | 338/338 = **100%** (measured session 35–40) | `__swift5_types` + field metadata (`FF_FIELDS.json`) |
+| Field-level parity (names + types) | exact for every type decoded from `__swift5_fieldmd` | `scripts/ff_fields.py` |
+| Field mutability (let/var) | **1231/1233 = 99.8%**; the 2 documented exceptions are intentional (see code) | `scripts/var_parity.py` reads FieldRecord bit 1 |
+| Public API — original exports we still lack | **62** members (incl. 6 whole types: `Engine`, `Journal`, `SpeechLanguages`+`Language`, `ReadingHelperStatus`; `HighlightReel` under-public) | export trie vs sources, both directions (`api_parity.py`, snapshot `analysis/API_PARITY.txt`) |
+| Public API — over-public (ours public, binary internal) | **1** member (`Occasion.init` — deliberate: AppModel constructs across modules; binary evidence says the memberwise init is not exported) | same |
+| Base-function symbol coverage | **716/838 = 85.4%** of the original's base (non-specialization) functions appear by name in the last green build's per-module symbol dumps (270/306 Tidy, 446/532 TidyCore) | `parity/*.symbols.txt` artifact of green run 52519690623 vs `fn_parity.py` |
+| Function-body density proxy | 458 dense-decoded / 10 partial / **370 stub-suspect** (ratio ≥ 8 B/body-line) of the 838 base functions; **391** further named functions with real code size have no source candidate yet | `scripts/fn_parity.py` (snapshot `analysis/FN_PARITY.json`) |
+| Original strings missing from our sources | **707/1371 (52%)** of the original's ≥16-byte `__cstring`s referenced by debug-map functions (worst units: SettingsView 82/139, FolderView 48/75, PictureTitle 47/52, ModelJudge 39/56, Tidier 36/37, Scoreboard 29/33) | `scripts/cstr_gap.py` (snapshot `analysis/CSTR_GAP.txt`) |
+| Our long literals not in the original | 94/1310 = **7.2%** of our ≥16-byte literals are real bytes of the original — the rest are placeholder text in not-yet-decoded view bodies | `scripts/lit_audit.py` (`analysis/LIT_AUDIT.txt`) |
+| Vendored resource byte-parity | **23/23 = 100%** in `Resources/` vs the original bundle (2 repo-only extras: Info.plist staging copy + CodeResources) | SHA-256 tree compare, this session |
+| App-bundle resource parity (last green build) | 107/113 byte-identical; the 6 diffs are the 4 compiled binaries we build + CodeSignature manifests + one Sparkle `_CodeSignature` path-layout normalization (canonical `Versions/B` restored by the bundler) | CI `resource_audit.sh` on run 52519690623 |
+| Installer window (DMG) | **99.96% pixel-identical** (rms 1.15, 0.04% changed) | session 33/34 screenshot diff |
+| App UI, 23 driven stages | **rms 13.48–30.05, 1.03–17.5% pixels changed** (mean stage: rms ≈ 21, ≈ 6.5%); main-window stage: rms 15.47 / 3.4% | `stage-metrics.json` of green run 52519690623 (licence-simulated drives of both apps) |
+| Build status | Linux gates: TidyCore 0 errors, Tidy 0 errors (residual warnings are Linux-harness artifacts). macOS CI: **red at HEAD** — 2 error classes left (of 5 on 1710d80) listed below; last fully green (all 29 steps) was c9235a7 run 52519690623 | `typecheck.sh` + CI |
+| Byte-level binary parity | Not achievable from a Linux host (different toolchain/entropy); the proxies are the symbol coverage + codegen probe diffs above | — |
+
+## Current CI blockers (2 remaining; of the 5 on 1710d80's run 52723595404)
+
+The ContentReader NSString-bridge trio (classes 2–4) was closed by the parallel
+session in bcf61e9 — `attributed.string as NSString`, the NSString
+`enumerateSubstrings(in: NSRange(0, length), options: .byLines)` overload, and
+`attribute(NSFontAttributeName, at: substringRange.location, …)`, each with the
+binary evidence in the doc comments. Still red at HEAD:
+
+1. `Sources/TidyCore/Codes.swift:40` — `'CGPDFDocumentGetCatalog' has been replaced by property 'CGPDFDocument.catalog'` (macOS 26 SDK renamed the C getter; use `document.catalog`).
+2. `Sources/TidyCore/Insights.swift:258` — `.currency(code: currency, locale: .autoupdatingCurrent)` fails ("extra argument 'locale'"; "cannot infer contextual base for 'autoupdatingCurrent'"). **Binary evidence for whoever fixes it**: `Insights.money`'s specialization (0x10046f864) calls `FloatingPointFormatStyle.Currency.init(code:locale:)` directly — stub symbol `_$s10Foundation24FloatingPointFormatStyleV8CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC` — and also `Locale.autoupdatingCurrent`. So the original passes the locale through the nested `Currency` type's init, in a spelling the macOS 26 SDK accepts; find the form that reaches that init (e.g. the nested type's constructor) rather than the removed `.currency(code:locale:)` factory. The Linux transform in `scripts/typecheck.sh` (`.currency(code:locale:)` → `.number`) must follow whatever spelling lands.
+
+The `CGImage`/CGPDF C-symbol scope errors of run 52720072570 were closed in
+1710d80 (`import CoreGraphics`).
+
+## Per-stage UI metrics (green run 52519690623; left = original, right = rebuilt)
+
+| Stage | rms | changed % |
+|---|---|---|
+| 01 first-window / 02 dialogs-cleared | 24.8 | 7.1% |
+| 03 key-entered | 27.0 | 8.2% |
+| 04 after-unlock | 18.9 | 3.8% |
+| 05 page-permissions | **30.1** | **12.0%** |
+| 06 page-folders | 13.5 | 1.0% |
+| 07 page-sorting | 16.9 | 3.1% |
+| 08–12 main-window / browse-down / history / file-map / tour-start | 15.5 | 3.4% |
+| 13–18 tour stops | 21.3–21.5 | 5.2–5.5% |
+| 19 tour-stop8 | 22.9 | 13.5% |
+| 20 tour-stop9 | **29.8** | **17.5%** |
+| 21 tour-stop10 / 23 tour-ended | 23.4 / 22.1 | 5.3% / 6.9% |
+
+Worst stages — the tour stops 8–9 and the permissions page — are exactly the units
+with the largest unresolved string/view gaps (Tour 10/37 strings missing, Permissions
+12/28).
+
+## Method (what every number above rests on)
+
+1. Mach-O `__swift5_fieldmd`/`__swift5_types`/`__constg_swiftt` decoded
+   (`scripts/parse_swift5.py`) — symbolic refs (0x01 direct / 0x02 GOT) resolved via a
+   self-contained chained-fixups decoder (`scripts/parse_fixups.py`).
+2. `swift-demangle` (Swift 6.4.4) over all 50,241 symbols → API reference
+   (`analysis/ffmain_demangled.txt`).
+3. `LC_DYLD_EXPORTS_TRIE` fully decoded (`scripts/export_trie.py`, 4,341 nodes,
+   2,977 exports, every address verified against nlist) → `analysis/EXPORTS.tsv`;
+   exports are exactly the `public`/`open` declarations → two-direction API audit.
+4. `__swift5_reflstr` link-order → exact type→file map (`FF_FILE_MAP.json`) →
+   deterministic file restructure to the original layout.
+5. Per-function disassembly with stub/GOT resolution (`ff_fn.py`, `api_decode.py`,
+   `resolve_stubs.py`, `enum_switch.py`, `outlined_array.py`, `litdump.py`) → every
+   decoded unit cites its addresses in doc comments; `SESSIONS.md` records the decode.
+6. Whole-module local gate `scripts/typecheck.sh` (+ `-emit-module` DI pass) on Linux
+   with `stubs/` SDK shapes; the real-SDK oracle is the CI loop on macos-26.
+7. CI: build (6 targets) → release → `bundle_app.sh`/`bundle_dmg.sh` →
+   licence-simulated drive of BOTH apps (patched Ed25519 keypair + local fake-Dodo
+   server, deterministic seed) → 23 stage screenshots + metrics → resource audit →
+   symbol dumps. Codegen probes (`codegen/*.swift`, workflow `probe.yml`) diff candidate
+   decodings' instruction streams against the original function.
+8. Byte-parity furniture: `Resources/`, `DmgFurniture/`, `Bundled/` committed
+   byte-identical; DMG rebuilt with the original furniture.
+
+## Behavioural parity already locked end-to-end (from disassembly)
+
+Licence flow (FF1- key format `"FF1-" + b64url(payload) + "." + b64url(Ed25519 sig)`,
+embedded pubkey, `Licence.read(_:publicKey:)` gate, offline founder-key path via
+defaults key `licenceKey`, Info.plist-driven `FFLicenceServer`, Dodo
+licenses/activate|validate|deactivate + `hw.model` identification + status mapping);
+FinderMarks xattr protocol; SpeechReader confidence reading; PhotoLooks Codable
+print; flight-card (Vortex) animation architecture; HistoryDatabase/HistoryStore
+sqlite schema and write paths; login item via SMAppService; Focus notice via
+INFocusStatusCenter; the Indian-document recognizer (`KnownDocuments.recognized`)
+in full; `ContentReader.readPDF` end-to-end; WashiPaper fibre tile to 1e-9 against
+an independent emulation; the ten bare-regex literals; occasions(among:) mutation
+semantics; Tidier.duplicate/sharpened/waiting/certainKind families; the Section A
+batch decoded in sessions 40–41 (Theme.searchName, VideoKind.folderName,
+OccasionKind.title, InsightKind.title/symbol, MeaningSearch.clock, Insights.money,
+SiteNames table, NameDetails.addressee/logName, DetailReader, KnownDocuments…).
 
 ## Known residual gaps
-- CI: macos-26 runner-pool evictions are the current blocker (3 dispatches claimed-then-cancelled with zero steps run; keep dispatching). Last REAL build failures were fixed in 72ca94e + 117848a; session-14 licence changes validated locally (TidyCore 0 errors, Tidy clean modulo known Linux stub gaps)
-- Method bodies: ~65% real logic (licence, xattr, speech, photo cache, flight deck now evidence-driven); the rest are declaration-level stubs
-- MainView.swift still holds restructure leftovers that belong in sibling files
-- Session 14: the licence group (StoreLicence/LicenceServer/LicenceProblem/Access/ProOffer/ProSheet/KeyPage/BuyChoices/LicenceField/ProPane) moved to ProView.swift per #file-string evidence; KeyPage (the licence activation screen) fully reconstructed; MainView.page locked-first branch restored
-- Remaining local WMO noise is stub-gap only (NSPanel etc. exist on real macOS)
 
-## Session 10 delta (Z.ai)
-- All 10 CI error classes from run 51572675464 decoded at the disassembly level and fixed
-- Licence/payment pipeline reconstructed end-to-end from binary evidence
-- Flying-card animation (Vortex) reconstructed as AppKit NSView + observable flight deck
-- Resources + DMG furniture committed byte-identical; app/DMG bundlers added
-- Local typecheck: 6/6 modules 0 errors; WMO gate introduced and clean for all new code
-
-## Session 10 close
-- Every real CI error class from runs 51596382446 → db424b07 → bfbf176 closed:
-  @Generable enum AIRuleAction; AnswerBook.answer + withTimeout work params @escaping
-  (mangling 't' marker proof); SpeechReader: AttributeScopes.SpeechAttributes.ConfidenceAttribute.self
-  subscript, await installedLocales, plain SpeechTranscriber inits; PhotoLooks Entry Codable
-  via Vision's own FeaturePrintObservation Codable; FinderMarks over raw getxattr/setxattr/
-  removexattr; PrintedCode/ContentCache.Entry property defaults; Sparkle vendored (binaryTarget
-  from the original's own framework) + evidence-written Updates.swift.
-- Resources byte-parity (parallel merge): Assets.car md5 identical; Info.plist, icns, 4 mlmodelc,
-  5-language Localizable.strings, DmgFurniture, Sparkle.framework byte-identical.
-- Local typecheck: Tidy 0e/15w (warnings are Linux-harness artifacts), TidyCore 0/0,
-  FloristWidgetFace/FloristWidgets/FloristBadges/FloristReader 0/0.
-- Repo state: e4cc3cd on main, all work pushed. Next session: watch the CI run on e4cc3cd
-  (Tidy UI views compile on the real macOS SDK — the final large surface), then release-build
-  + symbol-diff parity vs the original's 83,105 symbols.
-
-## Session 35 delta (Z.ai, this side)
-- **macOS CI green on three heads this stretch**: 52516777378 (68ecf7c —
-  EventCover.icon decode), 52519690623 (c9235a7 — Capture.video + bare regex
-  literals + `-enable-bare-slash-regex`), plus the parallel 52505776825
-  (79123d8) and 52510813498 (cfcbe89): every one of the 29 steps (build,
-  release, bundle, DMG, both licence-simulated app drives, screenshot compare,
-  resource audit). 52522776858 (568b66a — sum(in:) + closeMenu) queued at the
-  time of writing.
-- Decoded to the instruction this stretch: `EventCover.icon(from:side:)`
-  (0x1003e0d18; `.high` = kCGInterpolationHigh raw 3), `Capture.video`
-  (0x1003e7b1c, resumes 1-13), `KnownDocuments.sum(in:)` (0x1004a1db8),
-  `MenuBarPond.closeMenu` (0x1003069e0 — `MainActor.assumeIsolated` per
-  window, line 441), `MenuBarPond.find()` (0x1002fc37c), the
-  `AppModel.coverOccasions` chain, `EventCover.note(for:)`/`apply`/`remove`.
-- **Regex literals**: all ten regex strings in the original are bare `/…/`
-  literals; Swift 5 mode needs `-enable-bare-slash-regex`, so TidyCore now
-  passes it and the three `#/…/#` spellings were corrected — a strings-table
-  difference removed.
-- **Field mutability**: 1231/1233 (see the table row; `scripts/var_parity.py`).
-- Gates: Linux TidyCore 0 errors / 0 DI, Tidy 0 errors / 0 DI / 9 warnings
-  (down from 15); macOS warnings inventory green.
-- **Newly found residual gaps** (not yet closed): `Sources/Tidy/HistoryView.swift`
-  carries 34 string literals that are not in the original bundle (labels
-  invented around a correct structural frame — SESSIONS 35 (19));
-  `AppModel.(read in _8EE52FBD…)` is a partial decode of a 10 KB function
-  plus ~20 KB of closure resumes (SESSIONS 35 (18)); PondView.rebuildTiles
-  structure; the remaining `_model` files.
-
-## Session 39 delta (Z.ai, this side) — 2026-12-30
-- **KnownDocuments.swift rebuilt from the binary in __text order**: the ten
-  helpers decoded to the call (addresses in every doc comment). The invented
-  `join` separator `" · "` is `" "`; `isGST` is a word loop, not a regex;
-  `company`/`person`/`trainName`/`route`/`match`/`value(in:after:)`/
-  `labelledDate` carry the real strings (German/French deadline markers,
-  "train no./name", `(?i)\s+(pvt\.?|private)?\s*(ltd\.?|limited|llp)$`).
-  `recognized(_:name:)` (11.5 KB Indian-document recognizer) is the next unit;
-  its full string map is in the file.
-- **Line splitting is `split(omittingEmptySubsequences: true, whereSeparator:
-  \.isNewline)`** wherever the original calls the merged keypath specialization
-  (15 isNewline + 3 isWhitespace specializations; `scripts/split_audit.py` →
-  `analysis/SPLIT_AUDIT.txt`). 10 more sites converted (Classifier ×5, Letterhead
-  ×2, PictureTitle ×3, TextClues ×1); 13 functions still lack a split the original
-  makes (list in SESSIONS 39).
-- **Invented function names found** (not in the binary's static inventory):
-  `ContentReader.readPDF`/`pdftkHeadings`, `PDFSplitter.name`,
-  `PDFSplitter.startsNewDocument(_:)` (binary takes `_:after:`),
-  `Formats.displayName`, `KeyDetails.clean`/`vendor`, `MoveJournal.unsaved`.
-- Tools: `scripts/litdump.py` (array literals; large strings' bytes at bridge
-  ptr + 32), `scripts/callers.py`, `scripts/split_audit.py`; codegen probe
-  `codegen/kd39_verbatim.swift` dispatched on macos-26 for the instruction-stream
-  diff. Gate: TidyCore 0 errors / 1 warning (Linux artifact). Junk `.env`,
-  `--out.*` untracked.
+See [REMAINING.md](REMAINING.md) — the prioritized, complete work map (CI blockers,
+the 62-member Section A list, the per-unit string gaps, the 370 stub-suspect and
+391 missing functions, the UI stages, and the named open structural items from
+SESSIONS.md).

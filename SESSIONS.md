@@ -7146,3 +7146,56 @@ Section A now 66 (was 91 at (7)); B 0.
   `Insight.Section.id` = title (0x10044f7ec).
 Section A: 66 -> 62. Next: Theme.of (a ~3 KB scoring routine, half read), KeyDetails.isEmpty.
 >>>>>>> 34b29a3 (Section A batch 2: SiteNames decoded whole (known/shown tables, site(from:), name(ofHost:)); NameBuilder.withoutStamp and stamp(in:) are regex-based (two patterns, NSRegularExpression firstMatch, range 1); InsightFile.title, Insight.Row.id, Insight.Section.id)
+
+### Session 42 (1) — the full-state measurement pass; docs rebuilt for handover
+
+**The state, re-measured (not copied forward).** Every audit re-run at HEAD
+33ed879; every metric dated and reproducible from the cited script. The point of
+this session: a verified snapshot any next agent can trust without re-deriving it.
+
+- **API parity** (`api_parity.py`, both directions; snapshot `analysis/API_PARITY.txt`):
+  binary exports 836 members of 130 types; A (exported, we lack) = 62 — six whole
+  types (Engine, Journal, SpeechLanguages+Language, ReadingHelperStatus,
+  HighlightReel under-public) plus 56 members of existing types (Scoreboard's 8,
+  SearchIndex's 5, PaperKinds' 4, ContentCache's 3, PrintedCode's 2, Proposal's 3,
+  Eyes' 2 and the singletons in REMAINING.md); B (ours public, binary internal) = 1 —
+  Occasion.init, kept deliberately (AppModel constructs across modules; the
+  memberwise init has no export). (66 at 1710d80 → 62 after the parallel session's
+  batch 2: SiteNames.name, InsightFile.title, Insight.Row.id, Insight.Section.id.)
+- **Symbol coverage**: the green run 52519690623's per-module symbol dumps hold
+  716/838 = 85.4% of the original's base functions by name (Tidy 270/306,
+  TidyCore 446/532).
+- **Function-body density** (`fn_parity.py` → `analysis/FN_PARITY.json`): 838
+  base functions — 458 dense-decoded (ratio < 3 B/body-line), 10 partial, 370
+  stub-suspect (ratio ≥ 8); plus 391 unique named functions with real code size
+  and no source candidate, dominated by the AppModel @Observable didset observers
+  (settingsChanged 2988 B, _previewing.didset 1636 B, pumpCloserLooks 1420 B)
+  and SidebarItem.init(saved:folders:) 1344 B.
+- **Strings**: reverse 707/1371 = 52% of the original's ≥16-byte referenced
+  cstrings absent (was 903 at session 39, 712 at 1710d80 — steady closure); forward
+  only 94/1310 = 7.2% of our long literals are original bytes — the views still
+  carry placeholder text.
+- **Resources**: vendored 23/23 byte-identical re-verified (SHA-256 tree compare);
+  green-run bundle audit 107/113 with the six expected diffs (4 compiled binaries +
+  CodeResources + Sparkle `_CodeSignature` path normalization).
+- **UI**: all 23 stages render; main-window rms 15.47/3.4%; the three worst
+  stages are exactly the largest string-gap units (Permissions 30.05/12.0%,
+  tour-stop9 29.75/17.5%, key-entered 27.0/8.2%).
+- **CI**: red with 2 error classes left. Run 52723595404 (1710d80) had 5; bcf61e9
+  (parallel session) closed the ContentReader NSString-bridge trio (the receiver
+  is the bridged NSString — `attributed.string as NSString`, the imported
+  `enumerateSubstringsInRange:options:usingBlock:` overload, `attribute(
+  NSFontAttributeName, at: substringRange.location, …)`); still open: Codes.swift:40
+  (`CGPDFDocumentGetCatalog` → the `catalog` property rename) and Insights.swift:258
+  (`.currency(code:locale:)` — the SDK removed the factory overload; **the binary's
+  own call** in the specialization 0x10046f864 is `FloatingPointFormatStyle.Currency.
+  init(code:locale:)` (stub `…CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC`) plus
+  `Locale.autoupdatingCurrent`, so the fix must reach the nested Currency init in a
+  spelling the macOS 26 SDK accepts).
+
+**Docs rebuilt** (the handover): README.md created (there was none — the agent
+entry point: layout, the loop, the hard rules); PARITY-REPORT.md rewritten with
+only re-measured numbers, the per-stage UI table and the current blockers;
+REMAINING.md created as the prioritized work map (P0 CI blockers → P1 Section A
++ strings + bodies → P2 UI + structural → P3 environment); audit snapshots
+committed (analysis/API_PARITY.txt, CSTR_GAP.txt, FN_PARITY.json, LIT_AUDIT.txt).

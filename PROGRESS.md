@@ -1201,3 +1201,34 @@ literal (ten in __cstring, none `#/…/#`), which Swift 5 mode only accepts with
 CommandReader/KeyDetails literals are spelled bare as in the binary.
 Gates: TidyCore 0 errors / 0 DI; Tidy 0 errors / 0 DI / 9 warnings. CI on
 c9235a7 pending at the time of writing.
+
+
+**Session 42 (2026-12-30) — full-state measurement pass; documentation rebuilt for handover.**
+Fresh measurement of every parity axis (audits re-run at HEAD 33ed879, not copied
+forward; the parallel session closed 4 more Section-A members and the three
+ContentReader CI errors while this was measured): public API 62 exported members
+still missing (6 whole types: Engine, Journal, SpeechLanguages+Language,
+ReadingHelperStatus, HighlightReel under-public) + 1 deliberate over-public
+(Occasion.init — cross-module construction, the memberwise init is not in the
+binary's export trie); base-function symbol coverage 716/838 = 85.4% against the
+last green build's symbol dumps (52519690623); function-body density 458 dense /
+10 partial / 370 stub-suspect of 838 base functions + 391 named functions with
+real code size and no source candidate (AppModel didset observers dominate);
+original strings missing 707/1371 = 52% (down from 903 at session 39), worst
+units SettingsView 82, FolderView 48, Welcome 34, PictureTitle 47, ModelJudge 39,
+Tidier 36; our long literals only 94/1310 = 7.2% are original bytes (placeholder
+text in not-yet-decoded views); vendored Resources 23/23 byte-identical (SHA-256
+tree compare re-verified); app-bundle 107/113 with only compiled-binary +
+signature diffs; UI 23 stages rms 13.48–30.05 with the worst three stages mapping
+exactly to the largest string gaps (Permissions 30.05/12%, tour-stop9 29.75/17.5%,
+key-entered 27.0/8.2%). CI red with 2 error classes left (of the 5 on 1710d80 —
+bcf61e9 closed the ContentReader NSString-bridge trio): Codes.swift:40's
+CGPDFDocumentGetCatalog→catalog property rename, and Insights.swift:258's
+`.currency(code:locale:)` — the binary itself calls
+`FloatingPointFormatStyle.Currency(code:locale:)` (init stub
+`…CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC`), so the fix needs the spelling
+the macOS 26 SDK accepts for that init. Docs rebuilt: README.md (agent entry
+point, was missing), PARITY-REPORT.md (all metrics re-measured and dated),
+REMAINING.md (the prioritized work map with every list); audit snapshots
+committed (analysis/API_PARITY.txt, CSTR_GAP.txt, FN_PARITY.json, LIT_AUDIT.txt
+refreshed).

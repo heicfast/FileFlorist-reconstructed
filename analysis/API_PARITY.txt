@@ -1,0 +1,68 @@
+module TidyCore: binary exports 836 members of 130 types; sources declare 589 public members of 124 public types
+
+A. exported in the binary but not public in the sources: 62
+   member missing   ContentCache.count   TidyCore/ContentCache.swift
+   member missing   ContentCache.save   TidyCore/ContentCache.swift
+   member missing   ContentCache.use   TidyCore/ContentCache.swift
+   member missing   Engine.reading   
+   member missing   Engine.version   
+   member missing   Eyes.silences   TidyCore/Eyes.swift
+   member missing   Eyes.waitsForWarmUp   TidyCore/Eyes.swift
+   member missing   FileContent.isEmpty   TidyCore/Models.swift
+   member missing   FileContent.theme   TidyCore/Models.swift
+   member missing   FileInspector.arrivals   TidyCore/FileInspector.swift
+   member missing   FileQuestions.answer   TidyCore/FileQuestions.swift
+   member missing   HighlightReel.fps   TidyCore/BestShot.swift
+   member missing   HighlightReel.height   TidyCore/BestShot.swift
+   member missing   HighlightReel.make   TidyCore/BestShot.swift
+   member missing   HighlightReel.width   TidyCore/BestShot.swift
+   member missing   Journal.make   
+   member missing   KeyDetails.isEmpty   TidyCore/KeyDetails.swift
+   member missing   PaperKinds.available   TidyCore/PaperKinds.swift
+   member missing   PaperKinds.fineKind   TidyCore/PaperKinds.swift
+   member missing   PaperKinds.kind   TidyCore/PaperKinds.swift
+   member missing   PaperKinds.whereLoaded   TidyCore/PaperKinds.swift
+   member missing   PhotoLooks.use   TidyCore/PhotoLooks.swift
+   member missing   PrintedCode.settles   TidyCore/Codes.swift
+   member missing   PrintedCode.writtenAmount   TidyCore/Codes.swift
+   member missing   Proposal.renames   TidyCore/Models.swift
+   member missing   Proposal.tagName   TidyCore/Models.swift
+   member missing   Proposal.target   TidyCore/Models.swift
+   member missing   ReadingHelperStatus.describe   
+   member missing   RecordingOutline.transcript   TidyCore/FileQuestions.swift
+   member missing   Scoreboard.calibration   TidyCore/Scoreboard.swift
+   member missing   Scoreboard.differences   TidyCore/Scoreboard.swift
+   member missing   Scoreboard.explain   TidyCore/Scoreboard.swift
+   member missing   Scoreboard.golden   TidyCore/Scoreboard.swift
+   member missing   Scoreboard.namedByHeading   TidyCore/Scoreboard.swift
+   member missing   Scoreboard.regressions   TidyCore/Scoreboard.swift
+   member missing   Scoreboard.run   TidyCore/Scoreboard.swift
+   member missing   Scoreboard.time   TidyCore/Scoreboard.swift
+   member missing   SearchIndex.all   TidyCore/SearchIndex.swift
+   member missing   SearchIndex.clear   TidyCore/SearchIndex.swift
+   member missing   SearchIndex.count   TidyCore/SearchIndex.swift
+   member missing   SearchIndex.mostFiles   TidyCore/SearchIndex.swift
+   member missing   SearchIndex.update   TidyCore/SearchIndex.swift
+   member missing   SimilarPhotos.id   TidyCore/BestShot.swift
+   member missing   SpeechLanguages.all   
+   member missing   SpeechLanguages.download   
+   member missing   SpeechLanguages.Language.id   
+   member missing   SpeechLanguages.Language.installed   
+   member missing   SpeechLanguages.Language.locale   
+   member missing   SpeechLanguages.Language.name   
+   member missing   SpokenTitle.title   TidyCore/SpokenTitle.swift
+   member missing   TaxPack.totals   TidyCore/Cleanup.swift
+   member missing   Theme.of   TidyCore/Themes.swift
+   not public       Tidier.certainKind   TidyCore/Tidier.swift
+   not public       Tidier.trace   TidyCore/Tidier.swift
+   member missing   TidySettings.folders   TidyCore/Models.swift
+   member missing   TidySettings.Separator.character   TidyCore/Models.swift
+   type missing     Engine.<type>   
+   type not public  HighlightReel.<type>   TidyCore/BestShot.swift
+   type missing     Journal.<type>   
+   type missing     ReadingHelperStatus.<type>   
+   type missing     SpeechLanguages.<type>   
+   type missing     SpeechLanguages.Language.<type>   
+
+B. public in the sources but not exported by the binary: 1 members, 0 types
+   member not exported        TidyCore/Events.swift:193  Occasion.init (init)
