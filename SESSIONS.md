@@ -6208,3 +6208,21 @@ the original. Call-sequence diff (emitted → original), by function:
   and it has no retain/release pair around the second append (`+=` rather
   than a `+`-chain). `KDP39.mentions(_:in:)` (private helper, `var` + `+=`)
   is in the probe to settle it; run 52702355397 queued.
+
+### Session 39 (continued, 2) — PDFSplitter: the invented `name(of:spanning:)` replaced by the binary's `title(from:fallback:)` + `pageNumber(in:)`
+
+The audit's "not in the binary" list started closing. `PDFSplitter.title(from:fallback:)`
+0x1005341ac (956 B, `<Arg[2] = Dead>`) decodes to two `first(where:)` passes over
+`from.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }`:
+pass 1 wants `(2..<9).contains(split(separator: " ").count)` (`sub x8, x20, #2;
+cmp x8, #7`), a letter (`rangeOfCharacter(from: .letters)`) and `pageNumber(in:) ==
+nil`; pass 2 (index reset at 0x100534440) wants `count >= 4` and a letter; both
+return `BasicNamer.shorten(line)`, else `fallback` (0x100534528). Its four callers
+are `parts(of:)` resumes 1/3/6/8 with the fallback "Document " + an Int
+(0x10053107c-0x1005310c8) — `parts(of:)` now calls `title(from: page text,
+fallback: "Document \\(parts.count + 1)")`. `pageNumber(in:)` 0x100533bcc (1504 B)
+was absent from the sources: regex `(?i)\b(?:page\s*)?(\d{1,3})\s*(?:of|/)\s*(\d{1,3})\b`,
+lines, `candidates += lines.prefix(5)`, per candidate `lowercased().contains("page")`,
+`count > 13` (that branch OPEN), firstMatch → `Int` on both captures. Gate: TidyCore
+0 errors. Remaining invented names: ContentReader.readPDF/pdftkHeadings, Formats.displayName,
+KeyDetails.clean/vendor, MoveJournal.unsaved.
