@@ -105,11 +105,11 @@ enum NameDetails {
     /// the first; "System log" when none.
     static func logName(_ lines: [String]) -> String? {
         let stamp = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?\S*\s+(?:\[?(?:INFO|WARN|WARNING|ERROR|DEBUG|TRACE|FATAL)\]?)\s+(.+)/
-        let messages = lines.prefix(20).compactMap { try? $0.wholeMatch(of: stamp)?.output.1 }.map(String.init)
+        let messages = lines.prefix(20).compactMap { $0.wholeMatch(of: stamp)?.output.1 }.map(String.init)
         guard messages.count > 2 else { return nil }
         let service = /^([A-Za-z][\w.-]*[-_.][\w.-]+|[a-z]+d)\b/
         for (index, message) in messages.enumerated() {
-            if let stem = try? message.prefix(15).firstMatch(of: service)?.output.1, index > 0 {
+            if let stem = message.prefix(15).firstMatch(of: service)?.output.1, index > 0 {
                 return "\(stem) log"
             }
         }

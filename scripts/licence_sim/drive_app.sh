@@ -640,7 +640,14 @@ sleep 6
 capture "25-demo-read"; dump_tree "25-demo-read"
 tree_of "$demo_folder" "demo-tree-before-sort"
 log "demo texts: $(texts | grep -iE 'sort|waiting|bloom|tidy' | tr '\n' '|' | cut -c1-300)"
-for label in "Sort All" "Sort all" "Sort Now" "Sort now" "Sort" "Tidy"; do
+# The real pill (TopBar.action) reads "Sort 1 File" / "Sort N Files" while the
+# folder is ready and "Sorting…" once pressed, so the exact names go first and a
+# prefix ("~sort ") catches the count; it is disabled until the read is done.
+for i in $(seq 1 20); do            # the pill is disabled until the read ends
+  texts | grep -qE 'Sort [0-9]+ File' && break; sleep 1
+done
+log "demo sort pill: $(texts | grep -E 'Sort [0-9]+ File|Sorting|Reading|Looking' | head -1)"
+for label in "~sort " "Sort All" "Sort all" "Sort Now" "Sort now" "Sort" "Tidy"; do
   if click_label "$label"; then log "demo sort click: $label"; break; fi
 done
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "26-demo-sorting-$i"; sleep 0.5; done

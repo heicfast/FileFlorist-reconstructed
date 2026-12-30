@@ -9053,3 +9053,34 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   weakLoadStrong 0x100034260, Set._Variant.remove 0x1000342d4), then `scan(url, onlyNew: false, changed: nil)`.
 - CI: 52754263822 (73d16d0) and 52755989929 (d08518c) both ended `build cancelled` without a log —
   replaced in the concurrency group by the next dispatch (52757136266, fc1f2f9, queued at 13:12).
+- **CI 52757136266 (fc1f2f9) was a real build failure, mine**: `#if hasSymbol(FoundationModels.LanguageModelCapabilities)`
+  (7566058) is rejected by the runner's Xcode 26.6 / Swift 6.3.3 as an "invalid conditional compilation
+  expression" (46 errors) although the Linux 6.0.3 gate accepts it — restored `#if compiler(>=6.4)`; the
+  Linux gate does not validate `#if` spellings the way CI does. The same log's warnings fixed:
+  NameDetails 108/112 (`try?` over non-throwing `wholeMatch`/`firstMatch`), Confidence 169/170
+  (`as? NSNumber` on an `NSNumber?` dictionary — `[AnyHashable: Any]` on corelibs, so via `as Any`),
+  Cleanup 139 (`unsafeBitCast` of the dirent name → `withMemoryRebound`), Tidier 571 (`var sent` →
+  `let`), Tidier 689 (`if let doubt` → `if doubt != nil`). stubs/FoundationModels: the parallel session's
+  `next(isolation:)` spelling does not compile on 6.0.3 (missing-module errors in both gates); the
+  stub now uses the 6.0 requirement.
+- `AppModel.undo(_:then:)` 0x100035004 decoded and implemented (was `{ }`): `.undo` sound; `stored =
+  profile.history.entries(inBatch:)`; when the store lists more entries than the batch, a
+  `Dictionary(uniqueKeysWithValues: batch.entries.map { ($0.id, $0) })` and `stored.filter { byID[$0.id] != nil }`,
+  else `batch.entries`; `pending = entries.reversed().filter { !$0.undone && !undoing.contains($0.id) }`;
+  `undoing.formUnion(pending.map(\.id))`; `Task { @MainActor in … }`: `await Task.detached { pending.map {
+  ($0, Result { try Organizer.undo($0) }) } }.value` (closure #1 0x1000508ec, resume 0x100050988); per result
+  `.success` → `restoredBatches.insert(entry.batch)` + observed `handledArrivals.insert(url)`, `.failure`
+  → `missing` when the error is `TidyError.missing`, else `failed`; `undoing.subtract(ids)`;
+  `withAnimation(results.count <= 40 ? Studio.float : nil)` (cmp #0x28) over closure #2 0x100050b30:
+  `history[index].undone = true` (+ `batchCache = nil; fileMapCache = nil`) for the ids,
+  `alive = Set(history.map(\.id))`, `lost = results.filter { !alive.contains($0.0.id) }`, and
+  `profile.history.database?.write(lost.map { $0.undone = true }, alsoTo: nil, wait: false)`;
+  then `saveHistory()`, `uncoverOccasions(batch.entries)`, `message = UndoReport.summary(missing:failed:)`
+  (the merged String? setter 0x100016d24 carries message's willSet thunk 0x100090c44), `completion()`.
+  `handledArrivals` is observed in the original (keypath getter/setter symbols; insert wrapped in
+  access/willSet/didSet) — it was `@ObservationIgnored private var _handledArrivals` here.
+- `uncoverOccasions(_:)` 0x100092db0 (was missing): the event folders of `entry.to`; when a folder holds
+  nothing but ".DS_Store" / "Icon\r" → `EventCover.remove(from:)`, list again, and `removeItem(at:)` when
+  only ".DS_Store" is left; no `coversEvents` guard, errors swallowed per folder.
+- Harness: `axtool click` accepts a "~prefix" label; the demo-sort loop waits (≤ 20 s) for "Sort N File(s)"
+  to appear and clicks it by prefix — the exact-label loop could never press the real pill.

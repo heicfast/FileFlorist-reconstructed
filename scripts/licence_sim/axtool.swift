@@ -13,7 +13,7 @@
 //   axtool dump <pid> [maxdepth]         → full AX tree of every window (role | title | desc | value | x,y,w,h | enabled)
 //   axtool texts <pid>                   → every static text / button label, one per line (for state polling)
 //   axtool buttons <pid>                 → buttons in depth-first order: idx|labels|x,y,w,h|enabled
-//   axtool click <pid> <label>           → press the first element whose title/description/value == label
+//   axtool click <pid> <label>           → press the first element whose title/description/value == label ("~text" = prefix)
 //   axtool clickn <pid> <n>              → press the n-th button (depth-first, 1-based)
 //   axtool settext <pid> <text>          → focus + set the value of the first text field
 //   axtool press <pid> <keycode>         → post a key down/up to the app (36 = Return, 53 = Escape)
@@ -237,7 +237,11 @@ case "buttons":
     }
 case "click":
     guard args.count >= 4, let pid = Int32(args[2]) else { fail("click <pid> <label>", 1) }
-    let want = args[3].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    // A label written "~prefix" matches any title/description/value that starts
+    // with it (the Sort pill reads "Sort 12 Files" / "Sort 1 File", a moving count).
+    let raw = args[3].trimmingCharacters(in: .whitespacesAndNewlines)
+    let prefix = raw.hasPrefix("~")
+    let want = raw.dropFirst(prefix ? 1 : 0).lowercased()
     var found = false
     outer: for w in windows(app(pid)) {
         var candidates: [AXUIElement] = []
@@ -248,7 +252,10 @@ case "click":
             }
         }
         for el in candidates {
-            if labels(el).contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == want }) {
+            if labels(el).contains(where: {
+                let l = $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                return prefix ? l.hasPrefix(want) : l == want
+            }) {
                 if press(el, pid: pid) { found = true; break outer }
             }
         }

@@ -136,7 +136,9 @@ public enum Cleanup {
             while let entry = readdir(dir) {
                 guard found.count < mostFiles else { break }
                 let name = withUnsafePointer(to: &entry.pointee.d_name) {
-                    String(cString: unsafeBitCast($0, to: UnsafePointer<CChar>.self))
+                    $0.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: entry.pointee.d_name)) {
+                        String(cString: $0)
+                    }
                 }
                 if name.hasPrefix(".") { continue }
                 var full = url.path

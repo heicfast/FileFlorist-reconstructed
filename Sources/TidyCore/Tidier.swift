@@ -680,7 +680,7 @@ public struct Tidier {
             } else {
                 let title = judged!.title!
                 var described: FileDescription? = nil
-                var sent = Letterhead.withSender(title, content, category: category)
+                let sent = Letterhead.withSender(title, content, category: category)
                 if let type = facts.type, type.conforms(to: .image), content.paper == true {
                     // the picture rungs (slice C 0x1005c1c44-0x1005c2c10, entered from
                     // slice A 0x1005bf73c): only when the category is not a finance kind
@@ -798,7 +798,7 @@ public struct Tidier {
                 if let doubt { Self.trace?.note("name not sure: \(doubt)") }
             }
         }
-        if let doubt, lesson == nil, fileName != facts.name {
+        if doubt != nil, lesson == nil, fileName != facts.name {
             sure = false
             renamed = true
         }

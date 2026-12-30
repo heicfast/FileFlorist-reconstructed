@@ -166,8 +166,10 @@ enum Confidence {
         for name in prediction.featureNames {
             guard let value = prediction.featureValue(for: name), value.type == .dictionary else { continue }
             let probabilities = value.dictionaryValue
-            if let yes = probabilities["yes"] as? NSNumber { return yes.doubleValue }
-            if let one = probabilities[1] as? NSNumber { return one.doubleValue }
+            // dictionaryValue is [AnyHashable: NSNumber] on the SDK and
+            // [AnyHashable: Any] on corelibs: through `as Any` so neither warns.
+            if let yes = probabilities["yes"].map({ $0 as Any }) as? NSNumber { return yes.doubleValue }
+            if let one = probabilities[1].map({ $0 as Any }) as? NSNumber { return one.doubleValue }
         }
         return nil
     }

@@ -258,7 +258,9 @@ final class AppModel {
     @ObservationIgnored private(set) var changedEverything: Set<URL> = []
     @ObservationIgnored private var _arrivalRuns: [URL: Task<(), Never>] = [:]
     @ObservationIgnored private var _arrivalsAgain: Set<URL> = []
-    @ObservationIgnored private var _handledArrivals: Set<URL> = []
+    /// Observed in the original (keypath getter/setter symbols for
+    /// `handledArrivals`; undo's insert is wrapped in access/willSet/didSet).
+    private var handledArrivals: Set<URL> = []
     let watcher = FolderWatcher()
     /// The naming engine, rebuilt when settings change. Evidence: AppModel
     /// owns no Tidier field in fieldmd — the original passes a fresh Tidier
@@ -795,7 +797,7 @@ extension AppModel {
         if listing.unfinished { lookAgainSoon(at: url) }
         let tidied = tidiedFiles, putBack = putBackFiles
         // Files the arrival run is about to sort never land on the pond. The
-        // sync body reads `_settings`, `_handledArrivals` (0x10075e980 after the
+        // sync body reads `_settings`, `handledArrivals` (0x10075e980 after the
         // keypath at 0x10001ed9c) and `_ignored` (0x10075e940 at 0x10001edc4)
         // right after `tidiedFiles` (0x10001ed38) and filters with them; the
         // recording of the original (run 52531531523, 13:45:20-13:45:35) shows
@@ -812,7 +814,7 @@ extension AppModel {
         for file in files {
             let standard = file.standardizedFileURL
             if tidied.contains(standard) || putBack.contains(standard)
-                || _handledArrivals.contains(standard) || ignored.contains(file.path) || arriving.contains(file) {
+                || handledArrivals.contains(standard) || ignored.contains(file.path) || arriving.contains(file) {
                 already += 1
                 continue
             }
@@ -1008,7 +1010,7 @@ extension AppModel {
     /// files are standardized (0x10003f774) and dropped when history tidied
     /// or put them back (tidiedFiles 0x10003f624, putBackFiles 0x10003f62c,
     /// the URL equality 0x10003f8a0/0x10003faa0), when the run already
-    /// handled them (`_handledArrivals`, 0x10003f64c, the equality at
+    /// handled them (`handledArrivals`, 0x10003f64c, the equality at
     /// 0x10003eac0) or when `_ignored` holds their path (path 0x10003f938,
     /// the string compare 0x10003f9bc); nothing left → return (0x10003fcf0);
     /// 10 001 or more at once is left for the user with a notice (mov w8,
@@ -1030,7 +1032,7 @@ extension AppModel {
     /// settings:)` (0x10052a428, throwing), `saveHistory()` (0x100040ec0),
     /// `Island.shared.show([(entry, category)])` (0x100040f20, gated on
     /// showsIsland +0x52 and sendsNotifications +0x53), the handled set
-    /// (`_handledArrivals.insert` 0x100041dd4…, `remove` 0x100040f0c) and at
+    /// (`handledArrivals.insert` 0x100041dd4…, `remove` 0x100040f0c) and at
     /// the end `if _arrivalsAgain.contains(url) { tidyArrivals(in: url,
     /// changed: nil) }` (0x100040428, 0x10004120c).
     private func sortArrivals(_ arrived: [URL], in url: URL, since: Date) {
@@ -1038,7 +1040,7 @@ extension AppModel {
         let kept = arrived.filter { file in
             let standard = file.standardizedFileURL
             if tidied.contains(standard) || putBack.contains(standard) { return false }
-            if _handledArrivals.contains(file) { return false }
+            if handledArrivals.contains(file) { return false }
             return !ignored.contains(file.path)
         }
         guard !kept.isEmpty else { return }
@@ -1062,7 +1064,7 @@ extension AppModel {
             if !shown.isEmpty { scan(url, onlyNew: true, changed: nil) }
             saveHistory()
             if showsIsland { Island.shared.show(shown) }
-            for file in kept { _handledArrivals.insert(file) }
+            for file in kept { handledArrivals.insert(file) }
             if _arrivalsAgain.contains(url) { tidyArrivals(in: url, changed: nil) }
         }
     }
@@ -1590,7 +1592,103 @@ extension AppModel {
     // argument 1 of Tidy.AppModel.undo(_: Batch, then:)" (merged symbol at
     // 0x100180bf4) — `then` is an escaping closure with a default, so the
     // HistoryView BatchCard's Undo calls undo(batch) bare.
-    func undo(_ batch: Batch, then completion: @escaping @MainActor @Sendable () -> () = {}) { }
+    /// Puts a batch back. Evidence: undo(_:then:) 0x100035004 (3324 B).
+    ///  - `Sounds.play(.undo, note: 0)` (w0 = 4, 0x1000351e0);
+    ///  - `stored = profile.history.entries(inBatch: batch.id)` (0x100035220;
+    ///    the receiver is profile.history at field #1, 0x100035204);
+    ///  - the count test 0x10003522c: when the store lists MORE entries than
+    ///    `batch.entries`, `byID = Dictionary(uniqueKeysWithValues: batch.entries.map
+    ///    { ($0.id, $0) })` (pairs 0x10003526c, storage allocate 0x1000335e4) and
+    ///    `entries = stored.filter { byID[$0.id] != nil }` (subscript 0x100035678,
+    ///    keep on the some tag); otherwise `entries = batch.entries` (0x1000353ac);
+    ///  - `pending = entries.reversed().filter { !$0.undone && !undoing.contains($0.id) }`
+    ///    (the backward loop 0x1000357d4-0x100035960: undone byte at field #5
+    ///    0x100035870, the observed `undoing` read 0x1000358bc, Set.contains 0x1000358e4);
+    ///  - `ids = pending.map(\.id)` (0x10003599c-0x100035a68), `undoing.formUnion(ids)`
+    ///    (access 0x100035ae4, willSet 0x100035b10, formUnion 0x100035b4c, didSet 0x100035b80);
+    ///  - `Task { @MainActor in … }` (Task.init(name:priority:operation:) 0x100035c90
+    ///    with closure #5 0x10004fcc0 — it hops to the main executor first):
+    ///      - `results = await Task.detached { pending.map { ($0, Result { try
+    ///        Organizer.undo($0) }) } }.value` (the detached operation closure #1
+    ///        0x1000508ec hops to the generic executor, its resume 0x100050988 builds
+    ///        the pairs with Organizer.undo 0x100050a2c and the Result tags 0x100050a44/58;
+    ///        Task.value awaited from 0x10004ffa4, back on main at resume (3) 0x10004fff4);
+    ///      - per result (0x1000500c4-0x1000503ac): `.success(url)` → `restoredBatches.insert(
+    ///        entry.batch)` (0x10005017c) and the observed `handledArrivals.insert(url)`
+    ///        (willSet 0x100050228, insert 0x10005025c, didSet 0x100050288 — the keypath
+    ///        is handledArrivals, 0x100600bd0); `.failure(error)` → `missing.append(entry.from)`
+    ///        when the error casts to TidyError and is `.missing` (dynamicCast 0x1000502fc,
+    ///        tag test 0x100050320), else `failed.append((file: entry.from, error: error))`;
+    ///      - `undoing.subtract(ids)` (0x100050730, observed);
+    ///      - `if !results.isEmpty { withAnimation(results.count <= 40 ? Studio.float : nil)
+    ///        { … } }` (cmp #0x28 @0x100050780, Studio.float 0x100775c98, withAnimation
+    ///        0x1000507e0 with closure #2 0x100050b30): for every history entry whose id is
+    ///        in ids `history[index].undone = true` (the strb at 0x10005106c inside the
+    ///        observed subscript setter) and `batchCache = nil; fileMapCache = nil` on
+    ///        each hit (0x100051088-0x1000510a0); then `alive = Set(history.map(\.id))`
+    ///        (0x10005120c), `lost = results.filter { !alive.contains($0.0.id) }`
+    ///        (0x100051258-0x1000515e8) and, when non-empty, `profile.history.write(lost.map
+    ///        { var e = $0; e.undone = true; return e }, alsoTo: nil, wait: false)` on
+    ///        `profile.history.database?` (the nil check 0x1000517bc, write 0x1000517f8);
+    ///      - `saveHistory()` (0x1000507f0), `uncoverOccasions(batch.entries)` (0x100050804),
+    ///        `message = UndoReport.summary(missing: missing, failed: failed)` (0x10005080c,
+    ///        the merged String? setter 0x100016d24 called with message's willSet thunk
+    ///        0x100090c44), `completion()` (0x100050850).
+    func undo(_ batch: Batch, then completion: @escaping @MainActor @Sendable () -> () = {}) {
+        Sounds.play(.undo, note: 0)
+        let stored = profile.history.entries(inBatch: batch.id)
+        let entries: [HistoryEntry]
+        if stored.count > batch.entries.count {
+            let byID = Dictionary(uniqueKeysWithValues: batch.entries.map { ($0.id, $0) })
+            entries = stored.filter { byID[$0.id] != nil }
+        } else {
+            entries = batch.entries
+        }
+        let pending = entries.reversed().filter { !$0.undone && !undoing.contains($0.id) }
+        let ids = pending.map(\.id)
+        undoing.formUnion(ids)
+        Task { @MainActor [self] in
+            let results = await Task.detached {
+                pending.map { entry in (entry, Result { try Organizer.undo(entry) }) }
+            }.value
+            var restored = Set<UUID>()
+            var missing: [URL] = []
+            var failed: [(file: URL, error: Error)] = []
+            for (entry, result) in results {
+                switch result {
+                case .success(let url):
+                    restored.insert(entry.batch)
+                    handledArrivals.insert(url)
+                case .failure(let error):
+                    if let tidy = error as? TidyError, case .missing = tidy {
+                        missing.append(entry.from)
+                    } else {
+                        failed.append((file: entry.from, error: error))
+                    }
+                }
+            }
+            undoing.subtract(ids)
+            if !results.isEmpty {
+                withAnimation(results.count <= 40 ? Studio.float : nil as Animation?) {
+                    for index in history.indices where ids.contains(history[index].id) {
+                        history[index].undone = true
+                        batchCache = nil
+                        fileMapCache = nil
+                    }
+                    let alive = Set(history.map(\.id))
+                    let lost = results.filter { !alive.contains($0.0.id) }.map(\.0)
+                    if !lost.isEmpty {
+                        profile.history.database?.write(lost.map { var entry = $0; entry.undone = true; return entry },
+                                                     alsoTo: nil, wait: false)
+                    }
+                }
+            }
+            saveHistory()
+            uncoverOccasions(batch.entries)
+            message = UndoReport.summary(missing: missing, failed: failed)
+            completion()
+        }
+    }
     func undo(_ entry: HistoryEntry) { }
     /// The Undo pill's action (TopBar.action closure #4 0x10011e658).
     /// Evidence: undoLastSort(in:) 0x100032f3c (2948 B).
@@ -2550,6 +2648,35 @@ extension AppModel {
     /// The code laid out after it (states[…].sorting write 0x100032c58, the 0.35 s
     /// ContinuousClock sleep, two Cue-3 sounds, a Batch + UUID) belongs to a
     /// closure of sort(_:in:), not here.
+    /// Takes the cover off an event folder that undo has emptied.
+    /// Evidence: uncoverOccasions 0x100092db0 (2720 B, the specialization undo calls).
+    /// Same folder list as coverOccasions but from `entry.to` (field #4, 0x100092f0c),
+    /// no `coversEvents` guard; `Set(folders)` (0x1000931a4); per folder
+    /// `try FileManager.default.contentsOfDirectory(atPath:)` (0x1000932a8) and
+    /// `contents.filter { $0 != ".DS_Store" && $0 != "Icon\r" }` (the small strings at
+    /// 0x1000933b8 / 0x10009340c); a non-empty remainder moves on (0x100093570),
+    /// otherwise `EventCover.remove(from: folder)` (0x10009357c), a second listing,
+    /// and `try FileManager.default.removeItem(at: folder)` when only ".DS_Store"
+    /// is left (0x100093760-0x100093798); each throw is caught and the loop goes on.
+    func uncoverOccasions(_ entries: [HistoryEntry]) {
+        let parents = entries.map { $0.to.deletingLastPathComponent() }
+        var folders: [URL] = []
+        for parent in parents
+        where parent.deletingLastPathComponent().lastPathComponent == Proposal.eventsFolder {
+            if !folders.contains(parent) { folders.append(parent) }
+        }
+        for folder in Set(folders) {
+            let contents = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            let real = contents.filter { $0 != ".DS_Store" && $0 != "Icon\r" }
+            guard real.isEmpty else { continue }
+            EventCover.remove(from: folder)
+            let after = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            if after.allSatisfy({ $0 == ".DS_Store" }) {
+                try? FileManager.default.removeItem(at: folder)
+            }
+        }
+    }
+
     func coverOccasions(_ entries: [HistoryEntry]) {
         guard settings.coversEvents else { return }
         if profile.isTest, ["yes", "true", "1"].contains(LaunchArguments.string("covers")?.lowercased() ?? "") {
