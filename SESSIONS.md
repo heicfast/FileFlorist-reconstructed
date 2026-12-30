@@ -6182,3 +6182,29 @@ default argument 1 of Tidy.AppModel.undo(_: Batch, then:)" 0x100180bf4).
 
 **Audit note**: all 215 Swift `String` constants in __const point into
 __cstring, so the byte-search literal audit is sound for them too.
+
+### Session 39 (continued) — macos-26 codegen diff of the verbatim decodes (run 52701883673)
+
+`codegen/kd39_verbatim.swift` carries the nine decoded functions under their real
+names; `codegen.yml` emits `-O` arm64 assembly for the same toolchain major as
+the original. Call-sequence diff (emitted → original), by function:
+- **match 28/28** and **join 18/18** — identical call sequences, same order.
+- **trainName 39/38**, **person 52/53** — one-to-one alignment (one extra
+  retain/release pair each from the `+`-chain vs `+=`); `value`'s first 20 calls
+  identical, then only inlining-budget differences (the original inlines
+  `Character.isWhitespace`'s ASCII fast path and calls the slicing subscript;
+  the probe keeps the call). `company` 17/21 — same structure, the `first`
+  unwrap spelled with retain_n/release_n in the probe.
+- **The keypath hash matches**: the probe's `value` emits the specialization
+  `…split(…whereSeparator:)…SbSJcfu_33_3b2a2a44c852d2f2300b53d4c8ffe498SJSbTf3npk_nTf1nncn_n`
+  — the same `_3b2a2a44…` keypath type as the original's merged 0x1004983c0 — so
+  `\.isNewline` is proven by codegen, not inferred. `value` also thunks onto
+  `…Tf4nnd_n`, the original's `<Arg[2] = Dead>` specialization.
+- **isPaid 19/21 — one real miss found**: the original's Arabic branch has TWO
+  appends (0x10049e330 `" ال" + word`, 0x10049e340 `+ " "`), so the probe is
+  `" ال" + word + " "`. Fixed in the source and the probe (777509b). The other
+  two deltas: the original's exits call `_swift_arrayDestroy(_, 15)` — the
+  shape of an inlined function that takes the words as an owned parameter —
+  and it has no retain/release pair around the second append (`+=` rather
+  than a `+`-chain). `KDP39.mentions(_:in:)` (private helper, `var` + `+=`)
+  is in the probe to settle it; run 52702355397 queued.
