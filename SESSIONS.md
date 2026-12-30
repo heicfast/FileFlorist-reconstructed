@@ -8339,3 +8339,21 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
   the last block kept.
 - REMAINING.md: `PrintedCode.writtenAmount` closed, `Tidier.certainKind`/`trace` public.
 - Gate: TidyCore 0 errors / 6 warnings; Tidy 0 errors / 5 warnings (Linux), on the tree rebased over 06f0c27.
+
+### Session 42 (13) — 11th CI error class: the macOS 27 FoundationModels capability on the macOS 26 SDK (run 52748900345)
+
+- fcd5221's macOS build fails on exactly one class: `Tidier.swift:885/903` — "value of type
+  'SystemLanguageModel' has no member 'capabilities'" / "cannot infer contextual base in
+  reference to member 'vision'" (the vision-capability test in `wantsCloserLook` and `canLook`,
+  both behind `#available(macOS 27, *)`). Everything else in the push compiled on the runner:
+  PaperKinds (NaturalLanguage + Synchronization.Mutex), SpokenTitle (NSRegularExpression),
+  ScreenApps (the 30-app table and the Unicode ranges), the decoded `wantsCloserLook` and
+  `Confidence.load`/`chance` (CoreML's MLFeatureValue/MLModelPrediction), `spokenTitle`.
+- The original's SDK declares `LanguageModelCapabilities.Capability.vision` (its symbols are
+  imported by the binary: `LanguageModelCapabilitiesV10CapabilityV6visionAEvgZ`,
+  `LanguageModelCapabilitiesV8containsySbAC10CapabilityVF`); the CI runner's newest Xcode 26
+  SDK does not, with the same Swift 6.3.3 compiler. The test now lives in `Tidier.visionCapable()`
+  under `#if compiler(>=6.4)` (false on CI, returns false); OPEN — a compile-time condition that
+  matches the original's SDK exactly. Recorded in REMAINING.md as a P0 SDK gap.
+- The sandbox was recycled mid-session: the Linux toolchain (/tmp/tc, /tmp/swift-full) is gone,
+  so this fix was not gated locally; CI is the gate for it.

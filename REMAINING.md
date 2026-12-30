@@ -57,6 +57,16 @@ them public:
   in 66ca711).
 - In flight per the parallel session's own notes: Theme.of, KeyDetails.isEmpty next.
 
+## P0 — SDK gaps: the original was built against a newer SDK than CI's macOS 26
+
+- `SystemLanguageModel.default.capabilities.contains(.vision)` (macOS 27, FoundationModels'
+  `LanguageModelCapabilities`): declared in the original's SDK, absent from the CI runner's
+  macOS 26 SDK (run 52748900345: "value of type 'SystemLanguageModel' has no member
+  'capabilities'"). `Tidier.visionCapable()` makes the ask only under `#if compiler(>=6.4)`
+  and returns false otherwise — OPEN: the exact condition that matches the original toolchain
+  (same Swift 6.3.3 compiler, newer SDK), so a build on the original's SDK would need the
+  guard widened.
+
 ## P1 — Original strings absent from our sources: 612/1371 (45%)
 
 `python3 -I scripts/cstr_gap.py` / `analysis/CSTR_GAP.txt` (per-string with the

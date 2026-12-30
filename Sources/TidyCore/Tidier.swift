@@ -881,10 +881,7 @@ public struct Tidier {
             guard settings.sortByTheme, settings.sortIntoFolders,
                   Theme.of(labels: content.imageLabels, text: content.text, faces: content.faceCount,
                            largestFace: content.largestFace) == nil else { return false }
-            if #available(macOS 27, *) {
-                return SystemLanguageModel.default.capabilities.contains(.vision)
-            }
-            return false
+            return visionCapable()
         default:
             return false
         }
@@ -899,9 +896,22 @@ public struct Tidier {
     func canLook(at facts: FileFacts) -> Bool {
         guard let type = facts.type, type.conforms(to: .image) else { return false }
         if let replay = Self.replay { return replay.answer == nil }
+        return visionCapable()
+    }
+
+    /// Whether the system model can look at pictures: macOS 27 and its vision capability.
+    /// Evidence: `_stdlib_isOSVersionAtLeast(27, 0, 0)` (0x1005c3570 in wantsCloserLook,
+    /// 0x1005cc7d8 in canLook) then `SystemLanguageModel.default.capabilities.contains(.vision)`
+    /// (0x1005c3578-0x1005c3624 / 0x1005cc7e4-0x1005cc8b4). The original was built against an
+    /// SDK that declares `capabilities`; the macOS 26 SDK on the CI runner does not (run
+    /// 52748900345: "value of type 'SystemLanguageModel' has no member 'capabilities'"), so
+    /// the ask is only made where the SDK knows it — OPEN: the exact SDK condition.
+    func visionCapable() -> Bool {
+        #if compiler(>=6.4)
         if #available(macOS 27, *) {
             return SystemLanguageModel.default.capabilities.contains(.vision)
         }
+        #endif
         return false
     }
 
