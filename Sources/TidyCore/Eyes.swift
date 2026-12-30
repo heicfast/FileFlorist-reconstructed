@@ -62,20 +62,79 @@ public enum Eyes {
 }
 
 extension Eyes.Reading {
-    /// Fraction of glyphs Vision misread (odd runes heuristic).
-    var garbled: Double { 0 }
+    /// Fraction of glyphs Vision misread: the tokens that read like codes —
+    /// the lines' space-separated tokens, punctuation trimmed, kept when longer
+    /// than two characters (garbled 0x100405fb0: count 2 at 0x100406248); with
+    /// four or fewer kept tokens it is 0 (0x100406314), otherwise the share of
+    /// them the closure below calls odd. With no tokens at all, 0.
+    var garbled: Double {
+        let kept = lines.flatMap { $0.split(separator: " ") }
+            .map { $0.trimmingCharacters(in: .punctuationCharacters) }
+            .filter { $0.count > 2 }
+        guard kept.count > 3 else { return 0 }
+        let odd = kept.filter { word in
+            // closure #4 (0x1003ffaf0): the word's letters, and how often they
+            // change case; more than two changes is odd on its own.
+            let letters = String(word.filter(\.isLetter))
+            guard letters.count > 1 else { return false }
+            var flips = 0
+            var previous: Bool?
+            for letter in letters {
+                let upper = letter.isUppercase
+                if let previous, previous != upper { flips += 1 }
+                previous = upper
+            }
+            if flips > 2 { return true }
+            // a word with a digit in it, two characters or more, whose ends
+            // disagree about being letters, shaped like a code: ab12, x-345, 12ab
+            guard word.contains(where: \.isNumber), word.count >= 2,
+                  let first = word.first, let last = word.last, first.isLetter != last.isLetter else { return false }
+            return word.range(of: "(?i)^[a-z]{1,5}-?\\d+$|^\\d+[a-z]{1,3}$", options: .regularExpression) != nil
+        }
+        return Double(odd.count) / Double(kept.count)
+    }
 
     /// Headings: lines notably taller than the median.
     var headings: [String] { [] }
 
-    /// Word count across lines.
-    var words: Int { lines.reduce(0) { $0 + $1.split(separator: " ").count } }
+    /// Tokens with three or more letters in them (words 0x100405714): each line
+    /// split where a character is neither a letter nor a number (the merged
+    /// split 0x1003f8c54 with closure #1: isLetter, then isNumber), the token
+    /// kept when `String(token.filter(\.isLetter)).count > 2` (0x100405950);
+    /// the per-line counts are summed.
+    var words: Int {
+        lines.reduce(0) { $0 + $1.split { !($0.isLetter || $0.isNumber) }.filter { String($0.filter(\.isLetter)).count > 2 }.count }
+    }
 
-    /// Letter count.
-    var letters: Int { lines.reduce(0) { $0 + $1.count } }
+    /// Letter count: the same tokens, each's letter count (letters 0x100406438,
+    /// 0x100406674), only those of three or more kept (0x100406724) and summed.
+    var letters: Int {
+        lines.reduce(0) { $0 + $1.split { !($0.isLetter || $0.isNumber) }.map { String($0.filter(\.isLetter)).count }.filter { $0 >= 3 }.reduce(0, +) }
+    }
 
-    /// First lines, for previews.
-    var summary: String { lines.prefix(3).joined(separator: " ") }
+    /// Share of the space-separated tokens that are neither words nor numbers
+    /// (junk 0x100405a58): a token is junk when its letters are fewer than
+    /// three (0x100405ccc) and it holds no number at all (0x100405bf8); 0 with
+    /// no tokens.
+    var junk: Double {
+        let tokens = lines.flatMap { $0.split(separator: " ") }
+        guard !tokens.isEmpty else { return 0 }
+        let junk = tokens.filter { String($0.filter(\.isLetter)).count < 3 && String($0.filter(\.isNumber)).isEmpty }
+        return Double(junk.count) / Double(tokens.count)
+    }
+
+    /// One line of statistics for the debug log (summary 0x100406828):
+    /// `String(format: "%d words, %d letters, junk %.2f, sure %.2f%@: %@", …)`
+    /// with ", misread" for %@ when the joined lines hold more than one
+    /// non-ASCII letter (the merged `unicodeScalars.filter` 0x1003d3448,
+    /// closure #1 in looksMisread, keeps alphabetic scalars that are not ASCII
+    /// letters), or junk > 0.35, or garbled > 0.3; the last %@ is the lines
+    /// joined with " / ", cut to 70 characters.
+    var summary: String {
+        let foreign = lines.joined().unicodeScalars.filter { $0.properties.isAlphabetic && !("A"..."Z").contains($0) && !("a"..."z").contains($0) }.count
+        let misread = foreign > 1 || junk > 0.35 || garbled > 0.3 ? ", misread" : ""
+        return String(format: "%d words, %d letters, junk %.2f, sure %.2f%@: %@", words, letters, junk, confidence, misread, String(lines.joined(separator: " / ").prefix(70)))
+    }
 
     /// Devanagari rune count (Hindi OCR sanity).
     var devanagari: Int {
