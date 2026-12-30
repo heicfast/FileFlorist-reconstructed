@@ -1356,7 +1356,8 @@ struct FolderCard: View {
                         }
                         // "Duplicates".localized (0x10012d1ac) for the
                         // duplicates card, else card.title (0x10012d1bc).
-                        Text(card.id == Proposal.duplicatesFolder ? "Duplicates".localized : card.title)
+                        let title = card.id == Proposal.duplicatesFolder ? "Duplicates".localized : card.title
+                        Text(title)
                             .font(.custom("HiraginoSans-W5", fixedSize: 12.5 * Studio.textScale))
                             .foregroundStyle(Studio.ink)
                             .lineLimit(1)        // Optional<Int> (1, tag 0) at 0x10012d64c
