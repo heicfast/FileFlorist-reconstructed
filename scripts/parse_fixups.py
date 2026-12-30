@@ -5,11 +5,19 @@ Decodes LC_DYLD_CHAINED_FIXUPS:
   header: 7 x u32 {version, starts_offset, imports_offset, symbols_offset,
                    imports_count, imports_format, symbols_format}
   imports (fmt 1): u32 {lib_ordinal:8, weak:1, name_offset:23} -> blob cstring
-  pointer entries (fmt 6, empirically offset-based targets):
-    rebase: {target:43 (offset from base), high8:8, next:11, bind:1, auth:1}
-    bind:   {ordinal:16, zero:16, addend:19, next:11, bind:1, auth:1}
+  starts_in_image: {seg_count u32, seg_info_offset u32 x seg_count}; each segment info
+    is {size u32, page_size u16, pointer_format u16, segment_offset u64,
+        max_valid_pointer u32, page_count u16, page_starts u16 x page_count} --
+    22 bytes before page_starts (the first version of this script read the table
+    at +20 and so lost ~13,000 of the 16,881 fixups).
+  pointer entries (format 6 as laid out in this image):
+    rebase: {target:36 (offset from the image base), high8:8 (bits 36-43 -> the
+             target's bits 56-63: Swift's immortal-string flag lands here),
+             reserved:7, rebase:1 (bit 51), next:11 (bits 51-61, stride/4)}
+    bind:   {ordinal:16, reserved:16, addend:19, next:11, bind:1 (bit 63)}
 
-Outputs JSON: {"got": {"va": symbol_name}, "rebase": {"va": target_va}}
+Outputs JSON: {"got": {"va": symbol_name}, "rebase": {"va": target_va (base + low 36)},
+               "rebase_full": {"va": target | high8 << 56}}
 """
 import sys, struct, json
 
@@ -45,7 +53,7 @@ def main():
                     return fileoff + d
         return None
 
-    result = {"got": {}, "rebase": {}}
+    result = {"got": {}, "rebase": {}, "rebase_full": {}}
     if not fixups:
         print("no chained fixups")
         json.dump(result, open(out, "w"))
@@ -81,7 +89,7 @@ def main():
         (size, page_size, pointer_format, segment_offset, max_valid_pointer,
          page_count) = struct.unpack_from("<IHHQIH", fx, b)
         seg_va = base + segment_offset
-        page_starts = struct.unpack_from(f"<{page_count}H", fx, b + 20)
+        page_starts = struct.unpack_from(f"<{page_count}H", fx, b + 22)
         for pi, ps in enumerate(page_starts):
             if ps == 0xFFFF:
                 continue
@@ -100,19 +108,25 @@ def main():
                 is_auth = (v >> 62) & 1
                 if is_bind:
                     ordinal = v & 0xFFFF
+                    addend = (v >> 16) & 0x7FFFF
                     if ordinal < len(names):
-                        result["got"][slot_va] = names[ordinal]
+                        result["got"][slot_va] = names[ordinal] if not addend else f"{names[ordinal]}+{addend:#x}"
+                    else:
+                        result["got"][slot_va] = f"<ordinal {ordinal}>"
                     stats["bind"] += 1
                 else:
-                    target_off = v & 0x7FFFFFFFFFF
+                    target_off = v & 0xFFFFFFFFF            # 36 bits, from the image base
+                    high8 = (v >> 36) & 0xFF                  # -> bits 56-63 of the pointer
                     result["rebase"][slot_va] = base + target_off
+                    result["rebase_full"][slot_va] = (base + target_off) | (high8 << 56)
                     stats["rebase"] += 1
                 if nxt == 0:
                     break
                 cur += nxt * 4
     print(f"decoded: {stats['bind']} binds, {stats['rebase']} rebases")
     json.dump({"got": {str(k): v for k, v in result["got"].items()},
-               "rebase": {str(k): v for k, v in result["rebase"].items()}},
+               "rebase": {str(k): v for k, v in result["rebase"].items()},
+               "rebase_full": {str(k): v for k, v in result["rebase_full"].items()}},
               open(out, "w"))
     sample = list(result["got"].items())[:5]
     for k, v in sample:

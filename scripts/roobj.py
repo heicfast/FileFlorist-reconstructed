@@ -85,9 +85,12 @@ def main():
                     continue
             except UnicodeDecodeError:
                 pass
-        # large literal: w0 top flags 0xD000.. and w1 pointer with 0x8000 flag
-        if (w0 >> 56) in (0xD0, 0xC0, 0xE0, 0xB0) and (w1 >> 63) == 1:
-            ptr = w1 & 0x7FFFFFFFFFFFFFFF
+        # large literal: flags byte 0xD0 (ASCII) or 0x10 (non-ASCII) on w0; w1 is a
+        # chained rebase: target = low 36 bits (unslid), 0x80 at bits 36-43 is the
+        # immortal flag, bits 51+ a `next` stride (bit 63 is NOT the flag -- the
+        # old test made every large string fall through to the raw dump).
+        if (w0 >> 60) in (0x1, 0xC, 0xD) and (w1 >> 36):
+            ptr = 0x100000000 + (w1 & 0xFFFFFFFFF)
             cnt = w0 & 0xFFFFFFFFFFFF
             co = vm2off(ptr + 0x20)
             if co is not None and cnt < 4096:
