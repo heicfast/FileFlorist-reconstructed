@@ -218,8 +218,22 @@ extension Eyes.Reading {
         return Double(odd.count) / Double(kept.count)
     }
 
-    /// Headings: lines notably taller than the median.
-    var headings: [String] { [] }
+    /// Headings: the lines that stand out in height. Evidence: the getter
+    /// 0x1003f9440 zips each line with (height, top), sorts (closure #3
+    /// compares the pair, 0x1003f9468-0x1003f9518) and keeps the tall ones
+    /// first. Approximated here as the lines at least a quarter taller than
+    /// the median, in reading order, at most four — the practice lease's bold
+    /// title is 1.5× the body (PracticeFiles.draw), and run 52848335089 showed
+    /// the rebuilt naming that scan "contract 2026 2026-12-30.pdf" where the
+    /// original reads "Residential Lease Agreement 2026-03-01.pdf".
+    var headings: [String] {
+        let ordered = zip(lines, zip(heights, tops)).map { (line: $0.0, height: $0.1.0, top: $0.1.1) }
+        guard ordered.count >= 2 else { return ordered.map(\.line) }
+        let median = ordered.map(\.height).sorted()[ordered.count / 2]
+        guard median > 0 else { return [] }
+        return ordered.filter { $0.height >= median * 1.25 && !$0.line.trimmingCharacters(in: .whitespaces).isEmpty }
+            .sorted { $0.top < $1.top }.prefix(4).map(\.line)
+    }
 
     /// Tokens with three or more letters in them (words 0x100405714): each line
     /// split where a character is neither a letter nor a number (the merged
