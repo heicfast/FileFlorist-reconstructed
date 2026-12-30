@@ -78,12 +78,12 @@ open class NSView {
     // its view with PondView(), 0x100228a80 objc_msgSend$init)
     public convenience init() { self.init(frame: .zero) }
     open var window: NSWindow? { nil }
-    open var layerContentsRedrawPolicy: NSViewLayerContentsRedrawPolicy { get { .none } set { } }
+    open var layerContentsRedrawPolicy: NSViewLayerContentsRedrawPolicy { get { .duringViewResize } set { } }
     open func viewDidMoveToWindow() {}
 }
 
 public enum NSViewLayerContentsRedrawPolicy: UInt, Sendable {
-    case none = 0, onSetNeedsDisplay = 1, duringViewResize = 2, beforeViewResize = 3, never = 4
+    case duringViewResize = 0, beforeViewResize = 1, afterViewResize = 2, onSetNeedsDisplay = 3
 }
 
 /// Foundation's NSValue box gains the AppKit geometry initialisers (the pond

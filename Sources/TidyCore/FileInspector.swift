@@ -127,6 +127,40 @@ public enum FileInspector {
         return values?.addedToDirectoryDate
     }
 
+    /// The files among a set that arrived after a moment — the watcher's
+    /// path into automatic sorting. Evidence: arrivals(among:since:now:)
+    /// 0x100409090 (1004 B): listing(among: [URL], now: now) (specialized
+    /// 0x10040d42c), then per file a one-key Set [.addedToDirectoryDateKey]
+    /// (_nonEmptyArrayLiteral 0x100409250) read with try? resourceValues(forKeys:)
+    /// (0x10040927c); a thrown error is released (0x100409288) and the file
+    /// falls to the same `?? .distantPast` (0x100409300) as a missing value
+    /// (addedToDirectoryDate 0x1004092cc); kept when `added > since`
+    /// (Date.> 0x100409358), appended in listing order (0x10040938c-0x1004093fc).
+    public static func arrivals(among urls: [URL], since: Date, now: Date = Date()) -> [URL] {
+        var arrived: [URL] = []
+        for url in listing(among: urls, now: now).files {
+            let added = (try? url.resourceValues(forKeys: [.addedToDirectoryDateKey]))?.addedToDirectoryDate ?? .distantPast
+            if added > since { arrived.append(url) }
+        }
+        return arrived
+    }
+
+    /// The same for a whole folder. Evidence: arrivals(in:since:now:)
+    /// 0x1004095c4 (1096 B, throws): a code project yields nothing (isProject
+    /// specialization 0x10041ffe4, empty array 0x1004096b0), else
+    /// listing(of: folder, newest: 10_000, now: now) (0x1004096d0: w1 = 0x2710,
+    /// tag 0) rethrown on error (0x1004096dc), then the per-file filter above
+    /// (0x1004097ec Date.>).
+    public static func arrivals(in folder: URL, since: Date, now: Date = Date()) throws -> [URL] {
+        if FileSafety.isProject(folder) { return [] }
+        var arrived: [URL] = []
+        for url in try listing(of: folder, newest: 10_000, now: now).files {
+            let added = (try? url.resourceValues(forKeys: [.addedToDirectoryDateKey]))?.addedToDirectoryDate ?? .distantPast
+            if added > since { arrived.append(url) }
+        }
+        return arrived
+    }
+
     /// Whether a folder still has a download or copy-in under way. Evidence:
     /// hasUnfinishedFiles(in:now:) 0x100409a0c — (try? listing(of:newest: nil,
     /// now:))?.unfinished ?? false (the error path stores false at 0x100409a40).

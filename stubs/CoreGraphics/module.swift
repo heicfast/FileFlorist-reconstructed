@@ -201,7 +201,7 @@ open class CALayer {
     public convenience init() { self.init(layer: NSObject()) }
     public init(layer: Any) {}
     public required init?(coder: NSCoder) { nil }
-    open func presentationLayer() -> CALayer? { nil }
+    open func presentation() -> CALayer? { nil }
     open func convertTime(_ t: CFTimeInterval, from layer: CALayer?) -> CFTimeInterval { t }
     open func convert(_ p: CGPoint, to layer: CALayer?) -> CGPoint { p }
     open func value(forKey key: String) -> Any? { nil }
@@ -231,8 +231,6 @@ open class CALayer {
     public var shadowPath: CGPath? { get { nil } set { } }
     public var mask: CALayer? { get { nil } set { } }
     public var transform: CATransform3D { get { CATransform3DIdentity } set { } }
-    public var affineTransform: CGAffineTransform {
-        get { .identity } set { transform = CATransform3DMakeAffineTransform(newValue) } }
     public func setNeedsDisplay() {}
     public func layoutIfNeeded() {}
     public func addSublayer(_ l: CALayer) {}
@@ -251,7 +249,8 @@ open class CALayer {
     public var superlayer: CALayer? { nil }
     public var anchorPoint: CGPoint { get { CGPoint(x: 0.5, y: 0.5) } set { } }
     public var isOpaque: Bool { get { false } set { } }
-    public func setAffineTransform(_ t: CGAffineTransform) {}
+    public func setAffineTransform(_ t: CGAffineTransform) { transform = CATransform3DMakeAffineTransform(t) }
+    public func affineTransform() -> CGAffineTransform { .identity }
     public func setNeedsLayout() {}
     public func layoutSublayers() {}
     public func render(in ctx: CGContext) {}
@@ -351,7 +350,7 @@ public class CABasicAnimation: CAAnimation {
     public var fromValue: Any?
     public var toValue: Any?
     public var byValue: Any?
-    public var additive = false
+    public var isAdditive = false
 }
 public class CAKeyframeAnimation: CAAnimation {
     public init(keyPath path: String?) {}
@@ -361,7 +360,7 @@ public class CAKeyframeAnimation: CAAnimation {
     public var timingFunctions: [CAMediaTimingFunction]?
     public var calculationMode: CAAnimationCalculationMode = .linear
     public var rotationMode: CAAnimationRotationMode = .auto
-    public var additive = false
+    public var isAdditive = false
 }
 public class CAAnimationGroup: CAAnimation {
     public var animations: [CAAnimation]?

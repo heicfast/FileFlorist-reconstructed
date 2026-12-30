@@ -96,7 +96,20 @@ final class AppModel {
     var settings = TidySettings() {
         didSet { settingsChanged(from: oldValue) }
     }
-    var folders: [URL] = []
+    var folders: [URL] = [] {
+        // Evidence: (_folders in _8EE52FBD…).didset 0x100004ffc (332 B):
+        // fileMapCache = nil (str xzr at 0x100005024), saveFolders()
+        // (0x10000502c), watcher.watch(folders) { … } (0x1000050f0), then
+        // `if !easyGoing { indexWaitsForPower = true }` (easyGoing 0x100005108,
+        // the strb at 0x10000511c) and refreshSearchIndex(after:) (0x10000512c).
+        didSet {
+            fileMapCache = nil
+            saveFolders()
+            watchFolders(in: folders)
+            if !easyGoing { indexWaitsForPower = true }
+            refreshSearchIndex(after: 0)
+        }
+    }
     var appearance: Appearance = .light
     var aiNoticeDismissed = false
     var showsIsland = true
@@ -162,7 +175,7 @@ final class AppModel {
     /// Whether this launch came from the login item (AppDelegate's flag,
     /// consulted by showWindow before activating — 0x100046454).
     var launchedAtLogin = false
-    var automaticSince: Date?
+    var _automaticSince: Date?
     var windowRequest = 0
     var settingsRequest = 0
     /// The default page is History: the driven run's very first window (the
@@ -235,19 +248,16 @@ final class AppModel {
     @ObservationIgnored private(set) var closerDone: [URL: [Proposal]] = [:]
     @ObservationIgnored private(set) var closerFlush: Task<(), Never>?
     @ObservationIgnored let profile: Profile
-    var ignored: Set<String> = []
-    @ObservationIgnored private var scans: [URL: Task<(), Never>] = [:]
+    var _ignored: Set<String> = []
+    @ObservationIgnored private var _scans: [URL: Task<(), Never>] = [:]
     @ObservationIgnored private var lookAgain: [URL: Task<(), Never>] = [:]
-    @ObservationIgnored private var pendingChanges: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var _pendingChanges: [URL: Task<(), Never>] = [:]
     @ObservationIgnored private(set) var changedFiles: [URL: Set<URL>] = [:]
     @ObservationIgnored private(set) var changedEverything: Set<URL> = []
-    @ObservationIgnored private var arrivalRuns: [URL: Task<(), Never>] = [:]
-    @ObservationIgnored private var arrivalsAgain: Set<URL> = []
-    @ObservationIgnored private var handledArrivals: Set<URL> = []
+    @ObservationIgnored private var _arrivalRuns: [URL: Task<(), Never>] = [:]
+    @ObservationIgnored private var _arrivalsAgain: Set<URL> = []
+    @ObservationIgnored private var _handledArrivals: Set<URL> = []
     let watcher = FolderWatcher()
-    /// The folders currently registered with the watcher (ours is stubbed;
-    /// the original's FSEvents stream feeds scan(_:onlyNew:changed:)).
-    @ObservationIgnored private var watched: Set<URL> = []
     /// The naming engine, rebuilt when settings change. Evidence: AppModel
     /// owns no Tidier field in fieldmd — the original passes a fresh Tidier
     /// per read (Tidier.init(settings:lessons:) at the read call sites);
@@ -336,7 +346,7 @@ final class AppModel {
         weeklyNote = defaults.object(forKey: "weeklyNote") as? Bool ?? true
         searchStyle = SearchStyle(rawValue: defaults.string(forKey: "searchStyle") ?? "") ?? .smart
         searchReadsInsides = defaults.object(forKey: "searchReadsInsides") as? Bool ?? true
-        ignored = Set(defaults.stringArray(forKey: "ignored") ?? [])
+        _ignored = Set(defaults.stringArray(forKey: "ignored") ?? [])
         var filesThatCrashed = Set(defaults.stringArray(forKey: "filesThatCrashed") ?? [])
 
         // 9. The reading guard (0x100014854): its log is "reading-now.log" next
@@ -395,13 +405,13 @@ final class AppModel {
         //     name, else the first folder, else History.
         selection = SidebarItem(saved: LaunchArguments.string("lastPage") ?? defaults.string(forKey: "lastPage"),
                                 folders: folders) ?? .history
-        // 14. automaticSince (0x100015798): only with automatic sorting on;
+        // 14. _automaticSince (0x100015798): only with automatic sorting on;
         //     a missing date becomes now and is stored at once.
         if settings.automatic {
-            automaticSince = defaults.object(forKey: "automaticSince") as? Date
-            if automaticSince == nil {
-                automaticSince = .now
-                defaults.set(automaticSince, forKey: "automaticSince")
+            _automaticSince = defaults.object(forKey: "automaticSince") as? Date
+            if _automaticSince == nil {
+                _automaticSince = .now
+                defaults.set(_automaticSince, forKey: "automaticSince")
             }
         }
         // 15. the watcher (watchFolders(in:), inlined at 0x100015b90) and the
@@ -585,10 +595,13 @@ extension AppModel {
         panel.allowsMultipleSelection = false
         panel.message = "Choose a folder like Downloads or Desktop. Nothing moves until you say."
         if panel.runModal() == .OK, let url = panel.url, !folders.contains(url) {
-            folders.append(url)
             watch(url)
-            scan(url, onlyNew: false, changed: nil)
         }
+    }
+    /// Evidence: (saveFolders in _8EE52FBD…) 0x100005148 — folders.map(\.path)
+    /// into profile.defaults under "folders" (setObject:forKey: 0x1000052f0).
+    private func saveFolders() {
+        profile.defaults.set(folders.map(\.path), forKey: "folders")
     }
     func removeFolder(_ url: URL) {
         // Evidence: removeFolder(_:) 0x10005e1bc calls stopScanning(_:) and
@@ -596,79 +609,463 @@ extension AppModel {
         folders.removeAll { $0 == url }
         states[url] = nil
     }
+    /// Takes a folder in. Evidence: watch(URL) 0x10005de60 (860 B) — a folder
+    /// already listed is left alone (the URL equality 0x10005df5c), else
+    /// `folders.append(url)` (the array growth 0x10005e0ac/0x10005e0d0 and the
+    /// `_folders.didset` 0x10005e0d0 — the watcher is re-armed there), then
+    /// `scan(url, onlyNew: false, changed: nil)` (0x10005e114: w1 = 0, x2 = 0).
     func watch(_ url: URL) {
-        // The original registers every watched folder on the FolderWatcher
-        // (FolderWatcher.start(_:handler:) in the symbols); ours is a stub,
-        // so the watch list just records the folder.
-        watched.insert(url)
+        guard !folders.contains(url) else { return }
+        folders.append(url)
+        scan(url, onlyNew: false, changed: nil)
     }
+    // MARK: - Scan engine (decoded session 39 continued 13)
+
+    /// A folder counts as big once it has listed more than 5 000 files.
+    /// Evidence: (isBig in _8EE52FBD…)(URL) 0x10001d188 — states[url] boxed
+    /// as FolderState? (0x10001d2e4/0x10001d30c), a missing state is false
+    /// (w20 = 0 at 0x10001d314), else `listedCount > 5000` (mov w9, #0x1388;
+    /// cmp x8, x9; cset gt at 0x10001d320-0x10001d328).
+    func isBig(_ url: URL) -> Bool {
+        (states[url]?.listedCount ?? 0) > 5000
+    }
+
+    /// The files history says were tidied (and not undone) — their original
+    /// places, standardized. Evidence: (tidiedFiles in _8EE52FBD…).getter
+    /// 0x100020880 — history (keypath 0x100601198) filtered on the undone
+    /// byte (0x100020a24), mapped through standardizedFileURL (0x100020b4c),
+    /// into a Set (0x100020c00).
+    var tidiedFiles: Set<URL> {
+        Set(history.filter { !$0.undone }.map { $0.from.standardizedFileURL })
+    }
+
+    /// The files an undo put back — the undone rows' original places.
+    /// Evidence: (putBackFiles in _8EE52FBD…).getter 0x10003e934, same shape
+    /// with the undone byte kept (0x10003ea9c).
+    var putBackFiles: Set<URL> {
+        Set(history.filter { $0.undone }.map { $0.from.standardizedFileURL })
+    }
+
     /// Reads a folder's files into its FolderState — the scan engine.
-    /// Evidence: scan(_:onlyNew:changed:) 0x10001c018 spawns a Task (the
-    /// _TaskModifier witness at 0x10001c250), looks the state up in
-    /// states[url] (dictionary find 0x10001c2a8), consults isBig, then the
-    /// async closure (0x10001d360) drives FileInspector.listing(of:newest:
-    /// now:) 0x100408fc8 → read(_:listed:onlyNew:arriving:) 0x10001d838,
-    /// which mutates state via state(for:) 0x10001e07c and the dictionary
-    /// subscript (0x10001e29c), ending in a TaskModifier + HistoryEntry.
+    /// Evidence: scan(_:onlyNew:changed:) 0x10001c018 (4 336 B), decoded
+    /// whole:
+    /// - `_scans[url]?.cancel()` (0x10001c444-0x10001c484: the dictionary
+    ///   find, Task.cancel);
+    /// - `let status = AppleIntelligence.status; if status != _aiStatus {
+    ///   _aiStatus = status }` (0x10001c4a4-0x10001c51c, cmp uxtb at
+    ///   0x10001c4b4, withMutation on keypath 0x100600d50);
+    /// - `if !onlyNew { closerLooks[url] = [] }` (tbnz w25 at 0x10001c520,
+    ///   the [URL: [URL]] subscript setter 0x10001c584);
+    /// - `if states[url] == nil { states[url] = FolderState() }` (0x10001c598-
+    ///   0x10001c6f4);
+    /// - `if !(onlyNew && isBig(url)) { if states[url]?.scanning != true {
+    ///   states[url]?.scanning = true; states[url]?.total = 0 } }` (tbz w25 at
+    ///   0x10001c72c, isBig 0x10001c738, the two states.modify + subscript.modify
+    ///   pairs 0x10001c8c4/0x10001c924 writing byte +8 = scanning and word
+    ///   +0x18 = total);
+    /// - the listing window `newest = (states[url]?.done ?? 0) + 5000 +
+    ///   _ignored.count + 1000` (0x10001cb08-0x10001cb88: ldr +0x10 = done,
+    ///   adds 0x1388, the Set's count at +0x10, adds 0x3e8);
+    /// - `var since: Date? = nil; if settings.automatic, settings.timing ==
+    ///   .arrival, access == .unlicensed || url == PracticeFiles.folder(for:
+    ///   profile) { since = _automaticSince }` (ldrb +0x3a/+0x3b at
+    ///   0x10001cbc0/0x10001cbf8, access.getter 0x10001d030, URL.== at
+    ///   0x10001d060, the Date? copy 0x10001d0f4);
+    /// - `_scans[url] = Task { … }` (swift_task_create 0x10001cedc, the
+    ///   [URL: Task] setValue 0x10001cfa8, didSets on \_scans).
+    /// The Task (closure #1 0x10001d360, resumes 0x10001d46c/0x10001d72c/
+    /// 0x10001d778): `let (listed, arriving) = await Task(priority:
+    /// .userInitiated) { … }.value` (0x10001d4c0 userInitiated, task_create
+    /// 0x10001d6b4, Task.value 0x10001d728); its child (closure #1 in closure
+    /// #1, 0x10001d8b4) builds Array(changed) when changed is non-nil
+    /// (0x10001d8f8-0x10001d940), a code project answers (nil, [])
+    /// (isProject 0x10001d950, w24 = 0 at 0x10001d964), otherwise
+    /// `listing(among: Array(changed), now: .now)` (0x10001d9dc) filtered
+    /// `dateAdded($0) ?? .distantPast > since` (0x10001db40-0x10001dbc8)
+    /// into the arriving Set (0x10001dd3c) and
+    /// `try FileInspector.listing(of: url, newest: newest, now: .now)`
+    /// (0x10001dd90: ldp x0, x1 = url + the window, tag 0) into a Result
+    /// (failure tag 1 at 0x10001ddb8); back in the Task, `guard let self,
+    /// !Task.isCancelled` (weakLoadStrong 0x10001d7c4, isCancelled
+    /// 0x10001d7d0) then the synchronous `read(…)` (0x10001d838).
     func scan(_ url: URL, onlyNew: Bool, changed: Set<URL>?) {
-
-        Task { @MainActor in
-            guard folders.contains(url) || url.path.contains("File Florist Practice") else { return }
-            var state = states[url] ?? FolderState()
-            state.scanning = true
-            states[url] = state
-            let listing: Result<FileInspector.Listing, Error>
-            do {
-                listing = .success(try FileInspector.listing(of: url, newest: 400, now: Date()))
-            } catch {
-                listing = .failure(error)
+        _scans[url]?.cancel()
+        let status = AppleIntelligence.status
+        if status != _aiStatus { _aiStatus = status }
+        if !onlyNew { closerLooks[url] = [] }
+        if states[url] == nil { states[url] = FolderState() }
+        if !(onlyNew && isBig(url)) {
+            if states[url]?.scanning != true {
+                states[url]?.scanning = true
+                states[url]?.total = 0
             }
-            read(url, listed: listing, onlyNew: onlyNew, arriving: changed ?? [])
+        }
+        let newest = (states[url]?.done ?? 0) + 5000 + _ignored.count + 1000
+        var since: Date? = nil
+        if settings.automatic, settings.timing == .arrival,
+           access == .unlicensed || url == PracticeFiles.folder(for: profile) {
+            since = _automaticSince
+        }
+        _scans[url] = Task { [weak self] in
+            let (listed, arriving) = await Task(priority: .userInitiated)
+                { () -> (Result<FileInspector.Listing, Error>?, Set<URL>) in
+                var arriving: Set<URL> = []
+                if let changed, let since {
+                    arriving = Set(FileInspector.listing(among: Array(changed), now: .now).files
+                        .filter { (FileInspector.dateAdded($0) ?? .distantPast) > since })
+                }
+                if FileSafety.isProject(url) { return (nil, arriving) }
+                return (Result { try FileInspector.listing(of: url, newest: newest, now: .now) }, arriving)
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            self.read(url, listed: listed, onlyNew: onlyNew, arriving: arriving)
         }
     }
 
-    /// Folds a listing into the folder's state: total, scanning, pending.
-    /// The read(_:listed:onlyNew:arriving:) shape from the closure's calls
-    /// (Result unwrap 0x10001da90/0x10001dd10, state(for:) 0x10001e07c,
-    /// states subscript 0x10001e29c, HistoryEntry at the tail).
+    /// Folds a listing into the folder's state, then names what is new.
+    /// Evidence: (read in _8EE52FBD…)(_:listed:onlyNew:arriving:) 0x10001ddf4
+    /// (10 016 B) + its Task (closure #6 0x100021768, resumes (1)…(18) through
+    /// 0x100025fa4), the flush closure (flush #1 → closure #1 0x100026520),
+    /// the TaskGroup body (closure #4 0x100027798, resume (5) 0x100027ec8) and
+    /// the naming child (closure #3 0x1000275e8 / resume 0x100027650).
+    /// Decoded to the instruction in the sync body: `var state = onlyNew ?
+    /// state(for: url) : FolderState()` (tbz w24 at 0x10001e06c, state(for:)
+    /// 0x10001e07c, the blank FolderState stores 0x10001e090-0x10001e0a4);
+    /// the Result? tag at +0x20 (0x10001e12c): 1 → state.error = "File
+    /// Florist can’t open this folder. …" (0x1006c5820), 0xff → the code
+    /// project notice (0x1006c5760), both then `states[url] = state` and
+    /// return (the subscript setter 0x10001e29c, ret 0x10001e300); a success
+    /// clears state.error (0x10001e318-0x10001e328), reads unfinished/files/
+    /// removed/total (0x10001e304-0x10001e310), makes Set(arriving)
+    /// (0x10001e388), keeps a proposal only for a file still listed and not
+    /// among the arrivals, and sets listedCount from that pass (str +0x40 at
+    /// 0x10001e554); `if listing.unfinished { lookAgainSoon(at: url) }`
+    /// (0x10001e55c-0x10001e648); a second pass over the files consults
+    /// UTType.video/.bundle/.image and the "com.apple.screencapture" xattr
+    /// (0x10001e880-0x10001ec6c), `Dictionary(grouping: state.sorted, by:
+    /// \.group)` (0x10001e948) feeds the duplicates the naming child consults,
+    /// `FileManager.default.fileExists(atPath:)` (0x10001e95c) and
+    /// `tidiedFiles` (0x10001ed38) decide pending, writes waitingBeyond
+    /// (+0x38 at 0x10001f520), scanning (+8 at 0x10001f650), pending (+0x28 at
+    /// 0x10001f670), sphere (+0x30 at 0x10001f804), `deck(for: url).reset(
+    /// files:sortedSoFar:)` (0x100332bc4) and `deck.unread` (0x100332eac), and
+    /// finally creates `Tidier(settings:lessons:)` (0x10001fc14) and the Task
+    /// (0x10001fd00, weak capture). The Task: `[URL: URL]` literals
+    /// (0x10008cb7c) and `easyGoing` (twice), then `withTaskGroup(of: (URL,
+    /// Proposal).self)` whose children (closure #3) answer a duplicate
+    /// through `tidier.duplicate(_:of:in:)` (0x1000276c4) and everything else
+    /// through `tidier.firstAnswer(for:in:within: 60)` (0x10002772c:
+    /// 0x404e000000000000, resume 0x100027754); the body (resume (5)
+    /// 0x100027ec8, 3 316 B) flushes through the local `flush()` (closure
+    /// 0x100026520: `Proposal.changesSomething`, the `seen` Set's
+    /// insert/remove 0x1000248xx-0x100025xxx) and after every flush runs
+    /// `pending.subtract(arriving)` (Set.subtract 0x100027510, 4 sites),
+    /// `lookCloser(in:)` (0x1000298ec) and `settleSphere(in:)` (0x10002a1ec)
+    /// (resumes (3) 0x100022cac, (12) 0x100024d7c, (15) 0x100025664, (18)
+    /// 0x100025fa4); the nested Task (closure #1 async -> [URL: URL]
+    /// 0x10002646c) gathers occasions and `gatherOccasions(in:)` is
+    /// tail-called at three resumes (0x100023d20, 0x10002519c, 0x100025a88).
+    /// The line-by-line split of the Task's 18 resumes is still open; the
+    /// shape below is the one those calls fix.
     func read(_ url: URL, listed: Result<FileInspector.Listing, Error>?, onlyNew: Bool, arriving: Set<URL>) {
-        guard let listing = try? listed?.get() else {
-            states[url]?.scanning = false
+        var state = onlyNew ? state(for: url) : FolderState()
+        let listing: FileInspector.Listing
+        switch listed {
+        case .none:
+            state.error = "This folder is a code project, so File Florist leaves it as it is: moving or renaming a file here could break it. Its downloads and documents are safe to sort in other folders.".localized
+            states[url] = state
             return
+        case .failure:
+            state.error = "File Florist can’t open this folder. Check that it still exists, and that File Florist is allowed to use it in System Settings › Privacy & Security › Files and Folders.".localized
+            states[url] = state
+            return
+        case .success(let found):
+            listing = found
         }
-        var state = states[url] ?? FolderState()
+        state.error = nil
+        let files = listing.files
+        let present = Set(files)
+        state.proposals.removeAll { !present.contains($0.original) || arriving.contains($0.original) }
+        let kept = Set(state.proposals.map(\.original))
+        state.listedCount = files.filter { kept.contains($0) }.count
+        if listing.unfinished { lookAgainSoon(at: url) }
+        let tidied = tidiedFiles, putBack = putBackFiles
+        // Files the arrival run is about to sort never land on the pond. The
+        // sync body reads `_settings`, `_handledArrivals` (0x10075e980 after the
+        // keypath at 0x10001ed9c) and `_ignored` (0x10075e940 at 0x10001edc4)
+        // right after `tidiedFiles` (0x10001ed38) and filters with them; the
+        // recording of the original (run 52531531523, 13:45:20-13:45:35) shows
+        // the ten fresh practice files staying off the pond from the first
+        // frame with auto-sort on, which only an arrival test explains — taken
+        // here as "added after automatic sorting began" (hypothesis; the exact
+        // predicate in closure #6's resumes is still open).
+        var arriving = arriving
+        if easyGoing, let since = _automaticSince {
+            arriving.formUnion(files.filter { (FileInspector.dateAdded($0) ?? .distantPast) > since })
+        }
+        var pending: [URL] = []
+        var already = 0
+        for file in files {
+            let standard = file.standardizedFileURL
+            if tidied.contains(standard) || putBack.contains(standard)
+                || _handledArrivals.contains(standard) || _ignored.contains(file.path) || arriving.contains(file) {
+                already += 1
+                continue
+            }
+            guard FileManager.default.fileExists(atPath: file.path) else { continue }
+            pending.append(file)
+        }
+        state.pending = pending
+        state.alreadyTidy = already
         state.total = listing.total
-        state.scanning = listing.unfinished
-        state.pending = listing.files
-        state.sphere = listing.files
+        state.waitingBeyond = max(0, listing.total - files.count)
+        state.groups = [:]
+        for proposal in state.proposals {
+            if let folder = proposal.destinationFolder {
+                state.groups[proposal.original] = folder.lastPathComponent
+            }
+        }
+        state.sphere = Set(pending.filter { !kept.contains($0) }).sorted { $0.lastPathComponent < $1.lastPathComponent }
         states[url] = state
+        deck(for: url).reset(files: state.sphere,
+                             sortedSoFar: Dictionary(grouping: state.sorted, by: \.group).mapValues(\.count))
+        deck(for: url).unread = arriving
+        // The pond's tiles take their places by name (closure #5 at 0x100020c38:
+        // `{ $0.lastPathComponent < $1.lastPathComponent }`, line 723; the sorted
+        // array is stored into sphere at 0x10001f804). The [URL: URL] the naming
+        // child consults for duplicates (closure #3 at 0x100027680) is built in
+        // the Task's first resumes — not decoded yet, so no file is pre-paired.
+        let duplicates: [URL: URL] = [:]
+        let toRead = state.sphere
+        let tidier = Tidier(settings: settings, lessons: lessons)
+        let easy = easyGoing
+        Task { [weak self] in
+            guard let self else { return }
+            var fresh: [Proposal] = []
+            await withTaskGroup(of: (URL, Proposal).self) { group in
+                for file in toRead {
+                    group.addTask { [tidier] in
+                        if let other = duplicates[file] {
+                            return (file, tidier.duplicate(file, of: other, in: url))
+                        }
+                        return (file, await tidier.firstAnswer(for: file, in: url, within: 60))
+                    }
+                }
+                func flush() {
+                    guard !fresh.isEmpty else { return }
+                    var state = self.state(for: url)
+                    state.proposals.append(contentsOf: fresh)
+                    state.pending.removeAll { arriving.contains($0) }
+                    fresh = []
+                    self.states[url] = state
+                    self.settleSphere(in: url)
+                    if easy { self.lookCloser(in: url) }
+                }
+                while let (_, proposal) = await group.next() {
+                    fresh.append(proposal)
+                    flush()
+                }
+            }
+            var state = self.state(for: url)
+            state.pending.removeAll { arriving.contains($0) }
+            state.scanning = false
+            self.states[url] = state
+            self.lookCloser(in: url)
+            self.settleSphere(in: url)
+            await self.gatherOccasions(in: url)
+        }
     }
 
     func stopScanning(_ url: URL) {
         states[url]?.scanning = false
     }
     func state(for url: URL) -> FolderState { states[url] ?? FolderState() }
-    /// New arrivals in a folder (tidyArrivals(in:changed:) 0x100017520):
-    /// an unlicensed copy only tidies the Practice folder (access.getter →
-    /// PracticeFiles.folder(for:) == url, 0x100017740-0x100017788); the run
-    /// itself is a Task (sortArrivals) that reads the folder's new files,
-    /// names them and sorts them when automatic sorting is on with the
-    /// arrival timing. The scan engine fills the folder's proposals first.
-    func tidyArrivals(in url: URL, changed: Set<URL>?) {
-        if access != .licensed && url != PracticeFiles.folder(for: profile) { return }
-        scan(url, onlyNew: true, changed: changed)
-        guard settings.automatic, settings.timing == .arrival else { return }
-        Task { @MainActor in
-            let proposals = states[url]?.proposals ?? []
-            guard !proposals.isEmpty else { return }
-            sort(proposals, in: url)
+
+    /// A download still under way: look again in 3.1 s, then every half
+    /// second while the folder still has unfinished files.
+    /// Evidence: (lookAgainSoon in _8EE52FBD…)(at:) 0x100020514 —
+    /// `lookAgain[url]?.cancel()` (0x100020620), `lookAgain[url] = Task {
+    /// … }` (0x1000207e0, the dictionary setter after); the closure
+    /// (0x10004452c) sleeps `Duration.seconds(3.1)` (0x400999999999999a at
+    /// 0x10004464c, ContinuousClock 0x100044668), then at each resume checks
+    /// the task is still the folder's, sleeps 0.5 s (fmov 0.5 at 0x100044920/
+    /// 0x100044c9c/0x100045198/0x100045548), honours isCancelled (0x1000449a0)
+    /// and rescans (0x100044a58, 0x100044dd4, 0x1000452d0, 0x100045680).
+    func lookAgainSoon(at url: URL) {
+        lookAgain[url]?.cancel()
+        lookAgain[url] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3.1))
+            guard let self else { return }
+            guard await self.checkAgainIfUnfinished(url) else { return }
+            self.scan(url, onlyNew: true, changed: nil)
+            for _ in 0..<3 {
+                try? await Task.sleep(for: .seconds(0.5))
+                guard await self.checkAgainIfUnfinished(url) else { return }
+                self.scan(url, onlyNew: true, changed: nil)
+            }
         }
     }
+
+    /// Whether the folder still has a download or copy-in under way, asked
+    /// off the main actor. Evidence: (checkAgainIfUnfinished in _8EE52FBD…)(URL)
+    /// 0x1000456a4 — `Task(priority: .utility) { FileInspector.
+    /// hasUnfinishedFiles(in: url) }` (0x1000457d4 utility, closure #1
+    /// 0x100045a84) awaited for its value (0x1000458bc).
+    func checkAgainIfUnfinished(_ url: URL) async -> Bool {
+        await Task(priority: .utility) { FileInspector.hasUnfinishedFiles(in: url) }.value
+    }
+
+    /// New arrivals in a folder (tidyArrivals(in:changed:) 0x100017520, 2 568 B,
+    /// decoded whole): `guard settings.automatic` (ldrb +0x3a at 0x100017730),
+    /// `access == .unlicensed || url == PracticeFiles.folder(for: profile)`
+    /// (0x100017740-0x100017788), `let since = _automaticSince` (the Date? is
+    /// nil → return at 0x100017820-0x100017840); a run already going means
+    /// `_arrivalsAgain.insert(url)` and return (`_arrivalRuns[url]` find
+    /// 0x1000178dc → 0x100017a6c, the Set insert 0x100017b20), the same when
+    /// the folder's state is sorting (ldrb +0x50 at 0x100017a4c); otherwise
+    /// `_arrivalRuns[url] = Task { … }` (isBig 0x100017b78 picks the
+    /// priority, task_create 0x100017de0). The Task (closure #1 0x10003ec8c):
+    /// `let arrived = await Task(priority: .userInitiated) { changed.map {
+    /// FileInspector.arrivals(among: Array($0), since: since, now: .now) } ??
+    /// (try? FileInspector.arrivals(in: url, since: since, now: .now)) ?? []
+    /// }.value` (0x10003edd4, closures 0x10003f254: _copySequenceContents +
+    /// arrivals(among:) 0x10003f39c / isOSVersionAtLeast + Date.now +
+    /// arrivals(in:) 0x10003f3d0 with the error released 0x10003f3f0), then
+    /// `guard let self`, `_arrivalRuns[url] = nil` (0x10003f198, x0 = 0) and
+    /// `sortArrivals(arrived, in: url, since: since)` (0x10003f1e0).
+    func tidyArrivals(in url: URL, changed: Set<URL>?) {
+        guard settings.automatic else { return }
+        guard access == .unlicensed || url == PracticeFiles.folder(for: profile) else { return }
+        guard let since = _automaticSince else { return }
+        if _arrivalRuns[url] != nil {
+            _arrivalsAgain.insert(url)
+            return
+        }
+        if states[url]?.sorting == true {
+            _arrivalsAgain.insert(url)
+            return
+        }
+        _arrivalRuns[url] = Task { [weak self] in
+            let arrived = await Task(priority: .userInitiated) { () -> [URL] in
+                if let changed {
+                    return FileInspector.arrivals(among: Array(changed), since: since, now: .now)
+                }
+                return (try? FileInspector.arrivals(in: url, since: since, now: .now)) ?? []
+            }.value
+            guard let self else { return }
+            self._arrivalRuns[url] = nil
+            self.sortArrivals(arrived, in: url, since: since)
+        }
+    }
+
+    /// True while a file still counts as an arrival: automatic sorting on,
+    /// the run's moment not after the moment automatic sorting began, the
+    /// file added since then, and neither tidied, put back nor _ignored.
+    /// Evidence: (stillAnArrival in _8EE52FBD…)(_:since:) 0x10003e4dc —
+    /// ldrb +0x3a at 0x10003e64c (false when off, w19 = 0 at 0x10003e7a8),
+    /// `_automaticSince` (keypath 0x100600ab8 at 0x10003e660, nil → false at
+    /// 0x10003e6dc), `since <= automatic` (Date.<= 0x10003e740, false →
+    /// 0x10003e798 → false), `dateAdded(url)` (0x10003e750, nil → the same
+    /// distantPast as 0x10003e76c) `> since` (0x10003e7ec), then
+    /// `tidiedFiles.contains(url.standardizedFileURL)` (0x10003e800-0x10003e828,
+    /// true → false), `putBackFiles.contains(…)` (0x10003e830-0x10003e850),
+    /// `!_ignored.contains(url.path)` (keypath 0x100600bf8 at 0x10003e884,
+    /// path 0x10003e8d8, Set<String>.contains 0x10003e8e4).
+    func stillAnArrival(_ url: URL, since: Date) -> Bool {
+        guard settings.automatic, let automatic = _automaticSince, since <= automatic else { return false }
+        guard (FileInspector.dateAdded(url) ?? .distantPast) > since else { return false }
+        let standard = url.standardizedFileURL
+        if tidiedFiles.contains(standard) || putBackFiles.contains(standard) { return false }
+        return !_ignored.contains(url.path)
+    }
+
+    /// Takes the files that now have a proposal out of the pond, animated.
+    /// Evidence: (settleSphere in _8EE52FBD…)(in:) 0x10002a1ec (848 B) —
+    /// `deck(for: url)` (0x10002a26c), a walk over the deck's sphere files
+    /// (count at 0x10002a2d0, the element stride 0x10002a310) testing each
+    /// against a Set<URL> (the raw-hash lookup 0x10002a3f0-0x10002a468); a
+    /// file the set does not hold is settled inside `withAnimation(
+    /// Studio.settle) { … }` (0x10002a4c4-0x10002a4e4). The closure's
+    /// writes are still to be decoded; the shape below keeps the pond in step
+    /// with the proposals.
+    func settleSphere(in url: URL) {
+        var state = self.state(for: url)
+        let proposed = Set(state.proposals.map(\.original))
+        let settled = state.sphere.filter { !proposed.contains($0) }
+        guard settled != state.sphere else { return }
+        withAnimation(Studio.settle) {
+            state.sphere = settled
+            states[url] = state
+        }
+    }
+
+    /// Automatic sorting's run for one folder (sortArrivals(in:since:)
+    /// 0x10003f428, 5 256 B). Decoded whole in its sync part: the arrived
+    /// files are standardized (0x10003f774) and dropped when history tidied
+    /// or put them back (tidiedFiles 0x10003f624, putBackFiles 0x10003f62c,
+    /// the URL equality 0x10003f8a0/0x10003faa0), when the run already
+    /// handled them (`_handledArrivals`, 0x10003f64c, the equality at
+    /// 0x10003eac0) or when `_ignored` holds their path (path 0x10003f938,
+    /// the string compare 0x10003f9bc); nothing left → return (0x10003fcf0);
+    /// 10 001 or more at once is left for the user with a notice (mov w8,
+    /// #0x2711 at 0x10003fcf4; the text: count.formatted() 0x10003fe40 +
+    /// " files arrived in “" + lastPathComponent 0x10003fe80 + "” at once.
+    /// Auto-sort leaves a batch this big for you: open the folder to sort
+    /// it." 0x10003feac, into `openGroup` 0x10003fed0); `_arrivalsAgain.
+    /// remove(url)` (0x10003ff88), a fresh `Tidier(settings:lessons:)`
+    /// (0x1000401a4), `if showsIsland { Island.shared.working(on: kept.count) }`
+    /// (ldrb +0x52 at 0x1000401dc, working 0x100040204), then `Task {
+    /// @MainActor in … }` (the executor check at line 1394, 0x10003f73c).
+    /// The Task (closure #2 0x1000408b0, resumes (1) 0x100040b3c, (3)
+    /// 0x1000417f0, (5) 0x100043460): `let batch = UUID()` (0x100040b6c),
+    /// `_arrivalRuns[url] = nil` (0x100040d48), a rescan when the folder is
+    /// not scanning (0x100040e0c), `Island.shared.working(on:)` (0x100040ea8),
+    /// per file `await tidier.proposal(for:in:within: 180)` (0x4066… at
+    /// 0x100040c08 and 0x10004262c), `stillAnArrival` (0x100041e04),
+    /// `Proposal.changesSomething` (0x100041e1c), `Organizer.apply(_:batch:
+    /// settings:)` (0x10052a428, throwing), `saveHistory()` (0x100040ec0),
+    /// `Island.shared.show([(entry, category)])` (0x100040f20, gated on
+    /// showsIsland +0x52 and sendsNotifications +0x53), the handled set
+    /// (`_handledArrivals.insert` 0x100041dd4…, `remove` 0x100040f0c) and at
+    /// the end `if _arrivalsAgain.contains(url) { tidyArrivals(in: url,
+    /// changed: nil) }` (0x100040428, 0x10004120c).
+    private func sortArrivals(_ arrived: [URL], in url: URL, since: Date) {
+        let tidied = tidiedFiles, putBack = putBackFiles
+        let kept = arrived.filter { file in
+            let standard = file.standardizedFileURL
+            if tidied.contains(standard) || putBack.contains(standard) { return false }
+            if _handledArrivals.contains(file) { return false }
+            return !_ignored.contains(file.path)
+        }
+        guard !kept.isEmpty else { return }
+        if kept.count >= 10_001 {
+            openGroup = "\(kept.count.formatted()) files arrived in “\(url.lastPathComponent)” at once. Auto-sort leaves a batch this big for you: open the folder to sort it.".localized
+            return
+        }
+        _arrivalsAgain.remove(url)
+        let tidier = Tidier(settings: settings, lessons: lessons)
+        if showsIsland { Island.shared.working(on: kept.count) }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let batch = UUID()
+            var shown: [(entry: HistoryEntry, category: FileCategory)] = []
+            for file in kept {
+                let proposal = await tidier.proposal(for: file, in: url, within: 180)
+                guard let proposal, stillAnArrival(file, since: since), proposal.changesSomething else { continue }
+                guard let entry = try? Organizer.apply(proposal, batch: batch, settings: settings) else { continue }
+                shown.append((entry, proposal.category))
+            }
+            if !shown.isEmpty { scan(url, onlyNew: true, changed: nil) }
+            saveHistory()
+            if showsIsland { Island.shared.show(shown) }
+            for file in kept { _handledArrivals.insert(file) }
+            if _arrivalsAgain.contains(url) { tidyArrivals(in: url, changed: nil) }
+        }
+    }
+
     func receive(_ urls: [URL]) {
         for url in urls where !folders.contains(url) {
-            folders.append(url)
             watch(url)
-            scan(url, onlyNew: false, changed: nil)
         }
     }
     func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
@@ -736,7 +1133,46 @@ extension AppModel {
     /// Task that hands the folder and changed files to tidyArrivals.
     func watchFolders(in folders: [URL]) {
         watcher.watch(folders) { [weak self] url, changed in
-            Task { @MainActor in self?.tidyArrivals(in: url, changed: changed) }
+            Task { @MainActor in self?.folderChanged(url, changed) }
+        }
+    }
+
+    /// A watcher event: the change is folded into the folder's pending set and
+    /// a two-second quiet period is awaited before anything is read, so a
+    /// download that lands in pieces counts as one arrival.
+    /// Evidence: (folderChanged in _8EE52FBD…)(URL, Set<URL>?) 0x100045bac
+    /// (1 812 B) + closure #1 0x10005eecc (resumes (3) 0x10005f118, (4)
+    /// 0x10005f6d8, (7) 0x10005fe38, (9) 0x100060430): the `changedEverything`
+    /// membership (0x100045cac), a nil change marks the folder for a full
+    /// rescan (`changedEverything.insert` 0x100045d08), otherwise
+    /// `changedFiles[url, default: []].formUnion(changed)` (the setter
+    /// 0x100045d6c, formUnion 0x100045e7c); `_pendingChanges[url]?.cancel()`
+    /// (0x100045f64) and `_pendingChanges[url] = Task { … }` (task_create
+    /// 0x100046148); the closure sleeps Duration.seconds(2)
+    /// (0x1bc16d674ec80000 at 0x10005f06c), then per folder — four times over
+    /// the four resumes — `changedEverything.remove(url)` (0x10005f428),
+    /// `if easyGoing { tidyArrivals(in: url, changed: …) } else {
+    /// refreshSearchIndex(after:) }` (0x10005f540-0x10005f5cc) and
+    /// `scan(url, onlyNew: true, changed: …)` (0x10005f65c), a nil change
+    /// staying nil for both.
+    func folderChanged(_ url: URL, _ changed: Set<URL>?) {
+        guard folders.contains(url) else { return }
+        if let changed {
+            changedFiles[url, default: []].formUnion(changed)
+        } else {
+            changedEverything.insert(url)
+        }
+        _pendingChanges[url]?.cancel()
+        _pendingChanges[url] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard let self, !Task.isCancelled else { return }
+            let everything = changedEverything.contains(url)
+            let changes = changedFiles[url] ?? []
+            changedFiles[url] = nil
+            changedEverything.remove(url)
+            let set: Set<URL>? = everything ? nil : changes
+            if easyGoing { tidyArrivals(in: url, changed: set) } else { refreshSearchIndex(after: 0) }
+            scan(url, onlyNew: true, changed: set)
         }
     }
 
@@ -1135,9 +1571,9 @@ extension AppModel {
     ///     `settings.automatic = false` (strb wzr at 0x100004a60 inside
     ///     willSet/didSet(\.settings)) and return.
     ///  4. `if settings.automatic != from.automatic` (0x1000046d8) →
-    ///     `automaticSince = settings.automatic ? Date.now : nil` (Date.now
+    ///     `_automaticSince = settings.automatic ? Date.now : nil` (Date.now
     ///     0x10000472c, setter 0x100004770) + `profile.defaults.set(…, forKey:
-    ///     "automaticSince")` (0x100004864; nil → setObject:nil).
+    ///     "_automaticSince")` (0x100004864; nil → setObject:nil).
     ///  5. `if settings.automatic, sendsNotifications ([self+0x53]), !profile.
     ///     isTest (Profile+0x1c)` → `Task { try? await
     ///     UNUserNotificationCenter.current().requestAuthorization(options:
@@ -1161,8 +1597,8 @@ extension AppModel {
             return
         }
         if settings.automatic != oldValue.automatic {
-            automaticSince = settings.automatic ? Date.now : nil
-            if let since = automaticSince {
+            _automaticSince = settings.automatic ? Date.now : nil
+            if let since = _automaticSince {
                 profile.defaults.set(since as NSDate, forKey: "automaticSince")
             } else {
                 profile.defaults.set(nil, forKey: "automaticSince")
@@ -1376,10 +1812,7 @@ extension AppModel {
     func startDemo() {
         tour = .start
         let folder = PracticeFiles.folder(for: profile)
-        if !folders.contains(folder) {
-            folders.append(folder)
-            watch(folder)
-        }
+        if !folders.contains(folder) { folders.append(folder) }
     }
     /// Makes the practice folder with its ten messy files and starts reading
     /// them. Evidence (startPractice 0x1002362xx): PracticeFiles.folder(for:)
@@ -1400,12 +1833,15 @@ extension AppModel {
         let folder = PracticeFiles.folder(for: profile)
         do {
             try await PracticeFiles.make(in: folder)
-            if !folders.contains(folder) {
-                folders.append(folder)
-                watch(folder)
-            }
+            // Evidence: startPractice 0x1002362e4, resume (3) 0x100236498:
+            // folders.append (the `_folders.didset` call) → selection =
+            // .folder(folder) (0x100236728) → scan(folder, onlyNew: false,
+            // changed: nil) (0x100236738: w1 = 0, x2 = 0); the catch sets
+            // `message` (resume (4) 0x1002367dc).
+            if !folders.contains(folder) { folders.append(folder) }
             selection = .folder(folder)
             scan(folder, onlyNew: false, changed: nil)
+            if easyGoing { tidyArrivals(in: folder, changed: nil) }
         } catch {
             message = NSLocalizedString("There's already a folder called “File Florist Practice” in your home folder that File Florist didn't make. Rename or move it, then try again.", comment: "")
         }
@@ -1446,7 +1882,7 @@ extension AppModel {
     }
     /// Turns auto-sort on/off: the switch binds `$model.settings.automatic`
     /// (AutoSortSwitch 0x1001df954-0x1001dfa80) and settings' didSet keeps
-    /// `automaticSince` (settingsChanged step 4).
+    /// `_automaticSince` (settingsChanged step 4).
     func setAutoSort(_ on: Bool) {
         settings.automatic = on
     }
@@ -1502,7 +1938,7 @@ extension AppModel {
     /// trackpadTaps, importFolder, weeklyNote, weeklyNoteShown, searchStyle,
     /// sortedEver, carriedOverFrom, dismissedRules, browserOrder,
     /// chosenSettings, welcomed, folders, earlyFriend, proIntroduced,
-    /// automaticSince, lastPage, lessons.lesson) — and the "Free trial · …"
+    /// _automaticSince, lastPage, lessons.lesson) — and the "Free trial · …"
     /// strings appear ONLY in Localizable.strings, never in __cstring or as
     /// small-strings. The week is therefore counted from the first thing the
     /// app ever recorded — its own history.
@@ -1535,7 +1971,7 @@ extension AppModel {
     /// one-element [practice] (0x1003505d8-0x100350620, `list += [practice]`)
     /// — and folders.setter takes the list (0x10035062c). Then `settings.
     /// automatic = automatic` in place (strb 0x1003506c0 + settingsChanged
-    /// 0x1003506ec: the didSet keeps automaticSince) and welcomed = true.
+    /// 0x1003506ec: the didSet keeps _automaticSince) and welcomed = true.
     func finishWelcome(folders: [URL], automatic: Bool) {
         var list = folders
         let practice = PracticeFiles.folder(for: profile)
@@ -1546,7 +1982,6 @@ extension AppModel {
         // Watch and scan the chosen folders right away (stage-08's sidebar
         // shows Downloads + Desktop with real counts under the lesson card).
         for folder in folders {
-            watch(folder)
             scan(folder, onlyNew: false, changed: nil)
         }
         // Finishing the welcome lands on the FIRST folder's page with the

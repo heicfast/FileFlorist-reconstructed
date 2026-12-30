@@ -264,6 +264,16 @@ PY
     sample "$PROC" 2 -file "$OUT/$1-sample.txt" 2>/dev/null || true
   fi
 }
+tree_of() {  # tree_of <dir> <name> — the folder's tree and file sizes on disk
+  local dir="$1" name="$2" tag; tag="$(basename "$PREFIX")"
+  {
+    echo "# $(date +%H:%M:%S) $dir"
+    find "$dir" -print 2>/dev/null | sort
+    echo "# sizes (bytes, path)"
+    find "$dir" -type f -exec stat -f '%z %N' {} \; 2>/dev/null | sort -k2
+  } > "$OUT/$tag-$name.txt"
+  log "$name: $(find "$dir" -type f 2>/dev/null | wc -l | tr -d ' ') files, $(find "$dir" -type d 2>/dev/null | wc -l | tr -d ' ') dirs -> $tag-$name.txt"
+}
 capture() {  # capture <stage-name>
   screencapture -x "$PREFIX-$1.png" 2>/dev/null || true
   log "captured $1 ($(elapsed))"
@@ -478,10 +488,14 @@ capture "12-tour-start"; dump_tree "12-tour-start"
 log "practice folder before Return: $(ls "$HOME/File Florist Practice" 2>&1 | head -3 | tr '\n' ' ')"
 key 36                                  # the start card's default button: Make Practice Files
 wait_for has '2 OF 10' 10 || true
-sleep 1
 log "practice folder after Return: $(ls "$HOME/File Florist Practice" 2>&1 | tr '\n' ' ')"
 capture "13a-post-return"; dump_tree "13a-post-return"
-sleep 1
+# 2b. The landing, frame by frame: ten stills ~0.35 s apart record the tiles
+# flying in and (with auto-sort on) leaving again — the "bloom" and the
+# sorting animation both apps must share. Both drives take them at the same
+# moments after the Return, so compare_stages.py can diff them pair by pair.
+for i in 01 02 03 04 05 06 07 08 09 10; do capture "13b-landing-$i"; sleep 0.35; done
+tree_of "$HOME/File Florist Practice" "practice-tree"
 capture "13-tour-pond"; dump_tree "13-tour-pond"
 prev="$(tour_counter)"; log "tour at: ${prev:-?}"
 # Mid cards: End Lesson (1), Back (2), Skip (3). Prefer the label; the
@@ -507,6 +521,70 @@ click_label "Keep It and Finish" || click_nth_button 2
 sleep 1.5
 capture "23-tour-ended"; dump_tree "23-tour-ended"
 check_black "23-tour-ended"
+
+# 5c. REAL FILES: ten samples fetched from the web (a PDF with text, a
+#     second PDF, two JPEGs — one with EXIF — a PNG, two MP4s, a text file —
+#     plus a duplicate copy and a local ZIP) go into "~/File Florist Demo"
+#     under messy names and are opened the way a user would: Add Folder… →
+#     Go to Folder → Open. The app reads them (still "N waiting to bloom" with
+#     the cards on the right), a burst of stills records the reading, the
+#     tree on disk and the AX dump record what each app made of them, and a
+#     Sort click (when a button says so) records the sorting animation.
+demo_assets="/tmp/ff-demo-assets"; demo_folder="$HOME/File Florist Demo"
+UA="FileFloristParityHarness/1.0 (https://github.com/heicfast/FileFlorist-reconstructed; CI sample fetch)"
+make_demo_folder() {
+  mkdir -p "$demo_assets"
+  fetch() { [ -s "$demo_assets/$2" ] || curl -fsSL -A "$UA" --max-time 60 -o "$demo_assets/$2" "$1" || log "fetch failed: $1"; }
+  fetch "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" dummy.pdf
+  fetch "https://www.learningcontainer.com/wp-content/uploads/2019/09/sample-pdf-file.pdf" sample.pdf
+  fetch "https://www.w3.org/MarkUp/Test/xhtml-print/20050519/tests/jpeg420exif.jpg" exif.jpg
+  fetch "https://httpbin.org/image/jpeg" small.jpg
+  fetch "https://httpbin.org/image/png" small.png
+  fetch "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" bunny.mp4
+  fetch "https://www.w3.org/TR/2003/REC-PNG-20031110/iso_8859-1.txt" latin1.txt
+  rm -rf "$demo_folder"; mkdir -p "$demo_folder"
+  [ -s "$demo_assets/dummy.pdf" ]  && cp "$demo_assets/dummy.pdf"  "$demo_folder/scan_final_FINAL.pdf"
+  [ -s "$demo_assets/sample.pdf" ] && cp "$demo_assets/sample.pdf" "$demo_folder/document.pdf"
+  [ -s "$demo_assets/sample.pdf" ] && cp "$demo_assets/sample.pdf" "$demo_folder/document (2).pdf"
+  [ -s "$demo_assets/exif.jpg" ]   && cp "$demo_assets/exif.jpg"   "$demo_folder/IMG_0001.jpg"
+  [ -s "$demo_assets/small.jpg" ]  && cp "$demo_assets/small.jpg"  "$demo_folder/download (3).jpg"
+  [ -s "$demo_assets/small.png" ]  && cp "$demo_assets/small.png"  "$demo_folder/Screenshot 2026-12-30 at 9.00.00 AM.png"
+  [ -s "$demo_assets/bunny.mp4" ]  && cp "$demo_assets/bunny.mp4"  "$demo_folder/VID_20261230.mp4"
+  [ -s "$demo_assets/latin1.txt" ] && cp "$demo_assets/latin1.txt" "$demo_folder/untitled.txt"
+  python3 - "$demo_folder" <<'PY' || true
+import sys, zipfile, os
+d = sys.argv[1]
+with zipfile.ZipFile(os.path.join(d, "a8f3e2b1c4d5e6f7a9b0.zip"), "w") as z:
+    z.writestr("readme.txt", "sample archive for the File Florist parity harness
+")
+open(os.path.join(d, "export.csv"), "w").write("date,amount,vendor\n2026-11-02,1200.00,Acme\n")
+PY
+  log "demo folder: $(ls "$demo_folder" 2>/dev/null | wc -l | tr -d ' ') files"
+}
+make_demo_folder
+activate_app
+click_label "Add Folder…" || log "sidebar Add Folder… not clicked"
+sleep 1.8
+osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' 2>/dev/null || true
+sleep 1.2
+osascript -e "tell application \"System Events\" to keystroke \"$demo_folder\"" 2>/dev/null || true
+sleep 0.6
+key 36                                   # Go
+sleep 1.5
+key 36                                   # Open
+wait_for has 'File Florist Demo' 10 && log "demo folder opened after $(elapsed)" || log "demo folder not confirmed on screen"
+for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "24-demo-reading-$i"; sleep 0.5; done
+sleep 6
+capture "25-demo-read"; dump_tree "25-demo-read"
+tree_of "$demo_folder" "demo-tree-before-sort"
+log "demo texts: $(texts | grep -iE 'sort|waiting|bloom|tidy' | tr '\n' '|' | cut -c1-300)"
+for label in "Sort All" "Sort all" "Sort Now" "Sort now" "Sort" "Tidy"; do
+  if click_label "$label"; then log "demo sort click: $label"; break; fi
+done
+for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "26-demo-sorting-$i"; sleep 0.5; done
+sleep 5
+capture "27-demo-sorted"; dump_tree "27-demo-sorted"
+tree_of "$demo_folder" "demo-tree-after-sort"
 
 # 6. quit cleanly, stop the video (SIGINT finalizes the file)
 osascript -e "tell application \"$PROC\" to quit" 2>/dev/null || pkill -f "File Florist" 2>/dev/null || true

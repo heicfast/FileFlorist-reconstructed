@@ -61,7 +61,7 @@ class PondTile: CALayer {
         tilt = ((hashed - hashed.rounded(.down)) * 2 - 1) * 10
         bounds = CGRect(x: 0, y: 0, width: baseSize * 1.28, height: baseSize)
         picture.frame = bounds
-        picture.affineTransform = CGAffineTransform(rotationAngle: tilt * .pi / 180)
+        picture.setAffineTransform(CGAffineTransform(rotationAngle: tilt * .pi / 180))
         picture.contentsScale = view.window?.backingScaleFactor ?? 2
         let angle = Double(index) * 2.3994116759482433
         let radius = ((Double(index) + 0.6) / (Double(crowd) + 0.6)).squareRoot()
@@ -99,7 +99,7 @@ class PondTile: CALayer {
             let swell = CABasicAnimation(keyPath: "y")
             swell.fromValue = -2.2
             swell.toValue = 2.2
-            swell.additive = true
+            swell.isAdditive = true
             swell.duration = 2.8
             swell.autoreverses = true
             swell.repeatCount = .infinity
@@ -131,7 +131,7 @@ class PondTile: CALayer {
                                                      y: reach * 0.42 + side * 0.33375))
         let flight = CAKeyframeAnimation(keyPath: "position")
         flight.path = arc
-        flight.additive = true
+        flight.isAdditive = true
         flight.calculationMode = .paced
         flight.duration = 0.9375
         flight.beginTime = at
@@ -227,7 +227,7 @@ final class PondView: NSView {
         super.init(frame: frameRect)
         wantsLayer = true
         layer = CALayer()
-        layerContentsRedrawPolicy = .none
+        layerContentsRedrawPolicy = .duringViewResize
         layer?.addSublayer(world)
         for sheet in [water, shimmer] { world.addSublayer(sheet) }
         for swimmer in koi { world.addSublayer(swimmer) }
@@ -256,12 +256,12 @@ final class PondView: NSView {
     /// Evidence 0x100228b14.
     func spot(of url: URL) -> (point: CGPoint, size: CGFloat, tilt: Double)? {
         guard let tile = layers[url] else { return nil }
-        let shown = tile.presentationLayer() ?? tile
-        let board = tiles.presentationLayer() ?? tiles
-        let floor = world.presentationLayer() ?? world
+        let shown = tile.presentation() ?? tile
+        let board = tiles.presentation() ?? tiles
+        let floor = world.presentation() ?? world
         let place = board.convert(shown.position, to: floor)
         let scale = (shown.value(forKeyPath: "transform.scale") as? CGFloat) ?? 1
-        let zoom = tiles.presentationLayer()?.affineTransform.a ?? 1
+        let zoom = tiles.presentation()?.affineTransform().a ?? 1
         return (CGPoint(x: place.x - 108, y: place.y - 108), scale * zoom * tile.baseSize, tile.tilt)
     }
 
@@ -561,7 +561,7 @@ struct FileSphere: View, NSViewRepresentable {
     @Environment(\.animationsOff) private var animationsOff
 
     func makeNSView(context: Context) -> PondView {
-        let view = PondView()
+        let view = PondView(frame: .zero)
         deck.locate = { [weak view] url in view?.spot(of: url) }
         return view
     }

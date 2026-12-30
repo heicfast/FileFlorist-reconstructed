@@ -214,6 +214,14 @@ jobs:
           python3 -m pip install --user --quiet pillow 2>/dev/null || true )
         python3 .github/scripts/compare_stages.py screenshots/stages verification || \
           echo "stage comparison failed" | tee verification/stage-compare-error.txt
+        # What each app left on disk for the same inputs (the lesson's practice
+        # folder and the ten downloaded samples): names, folders, sizes.
+        for n in practice-tree demo-tree-before-sort demo-tree-after-sort; do
+          o="screenshots/stages/original-$n.txt"; r="screenshots/stages/rebuilt-$n.txt"
+          if [ -f "$o" ] && [ -f "$r" ]; then
+            { echo "== $n"; diff <(sed 1d "$o") <(sed 1d "$r") && echo "identical"; } | tee "verification/tree-$n.diff" || true
+          fi
+        done
 
     - name: Resource byte-parity audit (original app vs rebuilt app)
       if: success()
