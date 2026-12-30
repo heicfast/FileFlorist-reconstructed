@@ -1,0 +1,49 @@
+name: Codegen Probe
+
+# Compiles candidate Swift snippets with the ORIGINAL toolchain class (macos-26,
+# Xcode 26) at -O and uploads the arm64 assembly, so a decode can be checked
+# against real codegen: which checks are the compiler's/stdlib's and which are
+# the source's.  Dispatch-only; the snippets live in codegen/*.swift (every
+# *_main.swift is compiled as its own executable, the others as libraries).
+# Usage: python3 -I scripts/ci_artifacts.py dispatch main   (then fetch the
+# "codegen" artifact).
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: codegen
+  cancel-in-progress: true
+
+jobs:
+  codegen:
+    runs-on: macos-26
+    steps:
+      - name: Show toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - uses: actions/checkout@v4
+
+      - name: Emit arm64 assembly for every candidate
+        run: |
+          mkdir -p out
+          for f in codegen/*.swift; do
+            [ -f "$f" ] || continue
+            b=$(basename "$f" .swift)
+            flags=(-O -emit-assembly -target arm64-apple-macos26.0 -module-cache-path "$RUNNER_TEMP/mc")
+            if [[ "$b" == *_main ]]; then
+              flags+=(-parse-as-library)
+            fi
+            echo "### $f" > "out/$b.log"
+            swiftc "${flags[@]}" "$f" -o "out/$b.s" >> "out/$b.log" 2>&1 || echo "COMPILE FAILED: $f" >> "out/$b.log"
+            swiftc "${flags[@]}" -emit-sil "$f" -o "out/$b.sil" >> "out/$b.log" 2>&1 || true
+          done
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codegen
+          path: out
+          retention-days: 14
