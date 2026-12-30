@@ -364,3 +364,100 @@ public enum TaxPack {
         try text.data(using: .utf8)?.write(to: destination.appendingPathComponent("Summary.txt"))
     }
 }
+
+// ---------------------------------------------------------------------------
+// ReceiptExport — every invoice and receipt File Florist has filed, as a
+// spreadsheet. Lives in Cleanup.swift (the .o's stab range: scripts/fffile.py
+// Cleanup.swift). Was absent from the sources until session 39.
+//   static csv(from: [HistoryEntry], kinds: Set<FileCategory>) -> String   0x100385614 (0x10d8)
+//   static date(of: HistoryEntry) -> String                               0x10039e714 (Arg[1] = Dead)
+//   static split(_ amount: String) -> (String, String)                    0x10039f530 (Arg[1] = Dead)
+//   closure #2 (HistoryEntry, HistoryEntry) -> Bool                       0x1003866ec — the sort by date(of:)
+// ---------------------------------------------------------------------------
+public enum ReceiptExport {
+    /// The header row, a static `[String]` of small strings in
+    /// __DATA_CONST,__const 0x100730ba0 (count 6): Date, Description, Amount,
+    /// Currency, Kind, File — joined with "," and ended with "\n".
+    private static let header = ["Date", "Description", "Amount", "Currency", "Kind", "File"]
+
+    /// A date stamped at the end of a name — "… 2025-03-14", "… 2025-03",
+    /// "… 2025-03-14 to 03-20" — never the digits inside an invoice number
+    /// (the look-behind at 0x1006d0b50, 68 bytes).
+    private static let stamp = try! NSRegularExpression(pattern: "(?<!\\d)(\\d{4}-\\d{2}(?:-\\d{2})?)(?: to (?:\\d{4}-\\d{2}-\\d{2}|\\d{2}))?$")
+
+    /// Every filed paper of the given kinds, oldest first, as CSV text.
+    ///
+    /// Decoded from 0x100385614: the loop at 0x100385878 skips undone entries
+    /// (field 0x24 == 1) and kinds-membership through the FileCategory rawValue
+    /// hash (0x1003858e4-0x100385928); FileManager.default.fileExists(atPath:)
+    /// keeps only what is still on disk (0x100385a34); the sort is the
+    /// date(of:) compare in closure #2; each row is joined with "," and quoted
+    /// when it holds a comma or a quote (0x100386394-0x1003864a4).
+    public static func csv(from history: [HistoryEntry], kinds: Set<FileCategory>) -> String {
+        let manager = FileManager.default
+        let rows = history
+            .filter { entry in
+                guard !entry.undone, let kind = entry.category, kinds.contains(kind) else { return false }
+                return manager.fileExists(atPath: entry.to.path)
+            }
+            .sorted { date(of: $0) < date(of: $1) }
+        var lines: [[String]] = [header]
+        for entry in rows {
+            let (amount, currency) = split(entry.amount ?? "")
+            let description = NameBuilder.withoutStamp(entry.to.deletingPathExtension().lastPathComponent)
+                .replacingOccurrences(of: "_", with: " ")
+                .trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "-_")))
+            lines.append([
+                date(of: entry),
+                description,
+                amount,
+                currency,
+                entry.category?.label ?? "",
+                entry.to.path,
+            ])
+        }
+        return lines.map { row in
+            row.map { field in
+                field.contains(",") || field.contains("\"")
+                    ? "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+                    : field
+            }.joined(separator: ",")
+        }.joined(separator: "\n") + "\n"
+    }
+
+    /// The paper's date: the stamp in its name when it carries one, else the
+    /// day it was filed (0x10039e714: deletingPathExtension → lastPathComponent
+    /// → the stamp regex's group 1 → ISO 8601 year-month-day otherwise).
+    public static func date(of entry: HistoryEntry) -> String {
+        let name = entry.to.deletingPathExtension().lastPathComponent
+        if let match = stamp.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
+           let range = Range(match.range(at: 1), in: name) {
+            return String(name[range])
+        }
+        return entry.date.formatted(.iso8601.year().month().day())
+    }
+
+    /// "€12.40" → ("12.40", "€"); "1,5" → ("1.50", ""). The digits, dot and
+    /// comma form the number (0x10039f57c-0x10039f604), what follows minus its
+    /// whitespace is the currency (0x10039f634-0x10039f6fc), and the number is
+    /// printed with "%.2f" (0x10039f784).
+    public static func split(_ text: String) -> (String, String) {
+        var digits = ""
+        var currency = ""
+        var inDigits = true
+        for char in text {
+            if inDigits {
+                if char.isNumber || char == "." || char == "," {
+                    digits.append(char)
+                    continue
+                }
+                inDigits = false
+            }
+            if char.isWhitespace { continue }
+            if char == "." || char == "," { break }
+            currency.append(char)
+        }
+        let value = Double(digits.replacingOccurrences(of: ",", with: ".")) ?? 0
+        return (String(format: "%.2f", value), currency)
+    }
+}

@@ -812,7 +812,11 @@ extension AppModel {
     func entry(sortedTo url: URL) -> HistoryEntry? {
         history.last { $0.to == url }
     }
-    func undo(_ batch: Batch, then completion: @MainActor @Sendable () -> ()) { }
+    // Evidence: "closure #1 @Swift.MainActor @Sendable () -> () in default
+    // argument 1 of Tidy.AppModel.undo(_: Batch, then:)" (merged symbol at
+    // 0x100180bf4) — `then` is an escaping closure with a default, so the
+    // HistoryView BatchCard's Undo calls undo(batch) bare.
+    func undo(_ batch: Batch, then completion: @escaping @MainActor @Sendable () -> () = {}) { }
     func undo(_ entry: HistoryEntry) { }
     func undoLastSort(in url: URL) { }
     func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }

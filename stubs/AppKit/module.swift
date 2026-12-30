@@ -2,6 +2,7 @@
 import Foundation
 @_exported import CoreGraphics
 @_exported import SwiftUI
+@_exported import UniformTypeIdentifiers
 
 public class NSMenu {
     public init(title: String) {}
@@ -376,7 +377,8 @@ public class NSHostingView<Content>: NSView {
 
 public class NSSavePanel: NSOpenPanel {
     public var nameFieldStringValue: String { get { "" } set { } }
-    public var allowedContentTypes: [Any] { get { [] } set { } }
+    /// SDK shape: `[UTType]` (session 39 — was `[Any]`, which hid .commaSeparatedText/.zip).
+    public var allowedContentTypes: [UTType] { get { [] } set { } }
 }
 
 // real AppKit/Foundation surface used by AppModel (CI 52481316556 / harness)

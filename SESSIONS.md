@@ -6058,3 +6058,127 @@ warning, Tidy 0 errors / 9 warnings.
 Still OPEN: `recognized(_:name:)` 0x100498e58 (15,628 bytes; session 39's string
 list in reference order is above the stub), the nested station scan
 0x1004a091c-0x1004a0b68, the two same-day loops of `labelledDate`.
+
+## Session 39 (Z.ai, 2026-12-30, parallel) — HistoryView decoded to the string and the constant; ReceiptExport found; file-level inventory tooling
+
+**Tooling** (all under `scripts/`, FF_REPO-set, path-independent):
+- `fffn.py <query|0xADDR> [--dis] [--calls] [--fp]` — per-function inventory:
+  C strings (adrp+add), Swift **small strings inlined as immediates** (the
+  mov/movk pair; the discriminator word's top nibble is 0xE for ASCII and 0xA
+  for non-ASCII with the count in the top byte's low nibble — "Putting back…"
+  is 0xAF…), `instantiateConcreteTypeFromMangledName` view trees summarised as
+  an ordered modifier list + type list, `bl` targets demangled, `__stubs`
+  imports resolved through the GOT's chained-fixup bindings, `__objc_stubs`
+  selectors resolved (each 32-byte stub's first ldr is the selref; the
+  rebase target is the low 36 bits + 0x100000000), fp constants (`fmov d`,
+  double-as-integer `mov x`, `ldr d` from __const).
+- `fffile.py <file> [--strings] [--data]` — the stab table (N_SO/N_OSO/N_FUN)
+  groups every function by source file with exact sizes: 114 original .swift
+  files, 53 Tidy/ + 61 TidyCore/ … (the authoritative file→function map).
+- `ffobjc.py 0xADDR` — the selector sends of a function in order.
+- Swift 6.1.2 Linux toolchain + ncurses from the Ubuntu noble .debs into
+  /tmp/lib (the typecheck script's LD_LIBRARY_PATH); note it printed
+  "0 errors" while swiftc was failing to load — always check for STUB BUILD
+  FAIL lines.
+
+**HistoryView.swift — was substantially invented; now decoded** (217 functions
+in the .o; strings before 16/27 missing, after 1/23 and that one is the
+verified `"\(count) file\(… ? "" : "s") · \(date)"` interpolation):
+- body (0x100179780): Group{ if batches.isEmpty { VStack{SeasonVignette(14);
+  MixedTitle("Nothing here ","yet", 26); Text("When File Florist renames…")
+  .font(.system(13.5, design: .serif)).foregroundStyle(Studio.muted) }
+  .frame(maxWidth/maxHeight, .center) .background(StudioCanvas) } else {
+  ScrollView{ LazyVStack(.leading, 14){ HStack(.bottom, 8){ VStack{ MixedTitle
+  ("Every file, ","sorted", 26); Text("Undo puts files back where they were,
+  with their old names.") }; Spacer; taxPackMenu; Button{exportReceipts()}
+  label:Label("Export Receipts…", systemImage:"tablecells").buttonStyle(Pill)
+  .help("Every invoice and receipt File Florist has filed, with its date and
+  total, as a spreadsheet") }.padding(.bottom,10); ForEach(batches){ BatchCard
+  .transition(.move(edge:.bottom).combined(with:.opacity)) } }.animation(_, 
+  value: batches) }.padding(.horizontal,40).padding(.top,26).padding(.bottom,44)
+  .background(StudioCanvas) } }.toolbarBackgroundVisibility(.hidden,
+  for:.windowToolbar).toolbar(removing:.title).navigationTitle("History")
+  .navigationSubtitle("Every change File Florist made. Undo puts files back
+  where they were.") — NO "History – " prefix.
+- **The toolbar item is "Clear History" (systemImage "clear")**, `.help("Forget
+  past changes. Files stay where they are.")`, shown only when history is
+  non-empty (ToolbarItem? closure 0x10017dc98); action `withAnimation(.default)
+  { clearHistory() }` (Animation.default + withAnimation at 0x10017e124/148).
+  The reconstruction had Export Receipts there with "doc.text" — wrong item,
+  wrong icon (Export is the in-page `tablecells` pill).
+- Tax Pack menu (0x10017acdc): Menu{ ForEach(12 months){ if !entries.isEmpty
+  { Button("Receipts for \(period.title)…") } }; Divider(); ForEach(financial
+  years){ Button("Tax Pack \(Period.financial(year).title)…") }; if !years.
+  isEmpty { Divider() }; ForEach(years){ Button("Tax Pack \(year)…") } }
+  label: Label("Tax Pack", systemImage: "archivebox") .menuStyle(.button)
+  .buttonStyle(PillButtonStyle) .fixedSize .disabled(…) .help(hasFiled ?
+  "Once File Florist has filed invoices or receipts, you can bundle a year's
+  for your accountant" : "A year's invoices, receipts, statements and tax
+  papers in one zip, with a spreadsheet and a summary of the totals") — the
+  csel at 0x10017b38c picks the help text on the receipt count; TaxPack.years
+  and financialYears are read in the HStack closure.
+- exportReceipts (0x10017d24c) and makeTaxPack (0x10017c5fc): NSSavePanel()
+  → nameFieldStringValue ("Receipts " + Date.now.formatted(.iso8601.year()
+  .month().day()) + ".csv" / period.title + ".zip") → allowedContentTypes
+  ([.commaSeparatedText] / [.zip]) → message → runModal() == 1 (.OK) → URL →
+  ReceiptExport.csv(from:kinds:).write(to:atomically:encoding:.utf8) +
+  NSWorkspace.shared.activateFileViewerSelectingURLs([url]) / Task{ @MainActor
+  in try TaxPack.make(from:period:to:) }; on error AppModel.message =
+  error.localizedDescription.
+- BatchCard: LazyVStack(.leading, 12){ HStack(.center){ Image(systemName:
+  entries.contains{ !$0.undone } ? "arrow.uturn.backward.circle.fill" :
+  "checkmark.circle.fill").font(.title2).contentTransition(.symbolEffect(
+  .replace)).padding(1); VStack(.leading){ Text(relativeDate).font(.custom(
+  "HiraMinProN-W3", fixedSize: 18*textScale)); Text("\(count) file\(count==1
+  ? "" : "s") · \(date.formatted(date:.abbreviated, time:.shortened))")
+  .font(.callout).foregroundStyle(.secondary) }; Spacer; allSatisfy(\.undone) ?
+  Text("Undone").foregroundStyle(.secondary).transition(.blurReplace(.downUp))
+  : HStack(7){ DottedRing(6, 12.5); Text("Putting back…") .font(.system(13,
+  weight:.medium)) }.transition(…) + Button{ undo(batch) } label: Label("Undo",
+  systemImage:"arrow.uturn.backward").buttonStyle(Pill).transition(…) }
+  .padding(16); ForEach(Array(entries.prefix(expanded ? 100 : 12))){ Divider()
+  .padding(.leading,16); HistoryRow }; if !expanded || count < 101 { HStack(14)
+  { if !expanded { Button("Show all \(count)") { withAnimation { expanded =
+  true } }.buttonStyle(.borderless) }; if count > (expanded ? 100 : 12) {
+  Button("Every file in the File Map") { selection = .fileMap }
+  .buttonStyle(.borderless) }; Spacer() }.padding(.horizontal,16).padding(
+  .vertical,10) } }.
+- HistoryRow: HStack{ FileTile(entry.from, 28); names equal ? Text(parent
+  folder).foregroundStyle(.secondary) : undone ? Text("moved back") : HStack{
+  Image("arrow.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary);
+  Text(to).fontWeight(.medium); Text(changed(…)).fontWeight(.medium)
+  .foregroundStyle(undone ? .secondary : .primary).strikethrough(undone,
+  color:.secondary) }; Spacer; if !undone { Button{ undo(entry) } label:
+  Label{ Text(from) } icon: { Image("arrow.uturn.backward").font(.system(11,
+  weight:.semibold)).frame(width:24,height:22) }.font(.system(11.5,
+  weight:.semibold)).padding(.horizontal,9).buttonStyle(.borderless).help(
+  "Put this file back where it was, as “\(from)”").accessibilityLabel("Undo")
+  .opacity(hovering ? 1 : 0) } }.contentShape(Rectangle()).onHover{…}
+  .contextMenu{ Button{ preview(to, among: [], at: nil) } label: Label("Look",
+  systemImage:"eye").keyboardShortcut(" ", modifiers: []); Button{
+  NSWorkspace.shared.activateFileViewerSelectingURLs([to]) } label: Label(
+  "Show in Finder", systemImage:"folder"); Button{ explain(to) } label: Label(
+  "Why This Name?", systemImage:"questionmark.circle"); Button{
+  NSPasteboard.general.clearContents(); generalPasteboard.setString(
+  to.lastPathComponent, forType:.string) } label: Label("Copy Name",
+  systemImage:"doc.on.doc"); if !undone { Divider(); Button{ undo(entry) }
+  label: Label("Put Back Where It Was", systemImage:"arrow.uturn.backward") } }.
+- InsightDetailView moved to InsightsView.swift (its metadata accessor is in
+  that .o's stab range). Its `heading` table remains an OPEN invention.
+
+**New unit found**: `TidyCore.ReceiptExport` (Cleanup.swift .o) — absent from
+the sources. csv(from:kinds:) 0x100385614: header `["Date","Description",
+"Amount","Currency","Kind","File"]` (static [String] of small strings at
+__DATA_CONST 0x100730ba0), filter !undone && kinds.contains(category) &&
+fileExists(atPath:), sort by date(of:) (closure #2 0x1003866ec), CSV quoting
+of ","/"\"" (0x100386394-0x1003864a4), joined "\n". date(of:) 0x10039e714:
+the stamp regex `(?<!\d)(\d{4}-\d{2}(?:-\d{2})?)(?: to (?:\d{4}-\d{2}-\d{2}|\d{2}))?$`
+(68 bytes at 0x1006d0b50) else entry.date ISO year-month-day. split(_:)
+0x10039f530 → (amount "%.2f", currency). Reconstructed in Cleanup.swift.
+
+**Signature fix**: `AppModel.undo(_:then:)` — `then` is `@escaping
+@MainActor @Sendable () -> ()` **with a default** (symbol "closure #1 … in
+default argument 1 of Tidy.AppModel.undo(_: Batch, then:)" 0x100180bf4).
+
+**Audit note**: all 215 Swift `String` constants in __const point into
+__cstring, so the byte-search literal audit is sound for them too.

@@ -1436,6 +1436,8 @@ extension View {
     public func labelStyle(_ style: Int) -> some View { self }
     public func buttonStyle<S: PrimitiveButtonStyle>(_ style: S) -> some View { self }
     public func buttonStyle<S: ButtonStyle>(_ style: S) -> some View { self }
+    /// SDK shape (session 39): View.menuStyle(_:) — the original HistoryView's Tax Pack menu uses .menuStyle(.button).
+    public func menuStyle<S: MenuStyle>(_ style: S) -> some View { self }
     public func toggleStyle<S: ToggleStyle>(_ style: S) -> some View { self }
     public func pickerStyle<S: PickerStyle>(_ style: S) -> some View { self }
     public func textFieldStyle<S: TextFieldStyle>(_ style: S) -> some View { self }
@@ -1639,6 +1641,11 @@ extension Label where Title == Text, Icon == Image {
 }
 public struct BorderedButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct BorderlessButtonStyle: PrimitiveButtonStyle { public init() {} }
+public protocol MenuStyle { }
+public struct ButtonMenuStyle: MenuStyle {
+    public init() {}
+}
+extension MenuStyle where Self == ButtonMenuStyle { public static var button: ButtonMenuStyle { ButtonMenuStyle() } }
 public struct PlainButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct LinkButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct AccessoryBarActionStyle: PrimitiveButtonStyle { public init() {} }
