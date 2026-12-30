@@ -8357,3 +8357,61 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
   matches the original's SDK exactly. Recorded in REMAINING.md as a P0 SDK gap.
 - The sandbox was recycled mid-session: the Linux toolchain (/tmp/tc, /tmp/swift-full) is gone,
   so this fix was not gated locally; CI is the gate for it.
+
+### Session 40 (Z.ai, 2026-12-30, parallel) — continued, 17: teach's tail, `move(_:toCard:in:)`, `skip`, rename's tail decoded whole; `_ignored` → `ignored`; FolderCard's context-menu tree read from its closure symbol
+
+- **`teach(_:is:in:)` 0x1000383c4 finished** (the tail 0x1000389b8–0x100038b50): after
+  `fixed.why` is rebuilt, the proposal is written back with assign-with-copy at the found
+  index (0x1000389a4: src = the corrected copy, dest = `&proposals[index]`; the outlined
+  routine takes (src, dest)), then `state.groups[fixed.original] = Proposal.group(of:
+  fixed.moves ? fixed.destinationFolder : nil)` (`moves` 0x1000389b8, `group(of:)`
+  0x10008c0fc, `_NativeDictionary.setValue` 0x100038a80 on the local copy's `groups`,
+  field 13 / offset entry 0x44) and `withAnimation { states[url] = state }` (closure #3,
+  line 0x480 = 1152; thunk 0x10009691c → the merged body 0x100038b68). The state is a
+  local `var` copy: every edit lands on the copy and the single write-back is animated.
+- **`move(_:toCard:in:) -> Bool` 0x100036afc–0x100037d2c decoded whole** (it was `{ false }`;
+  FolderCard's drop action is its only caller): `draggingInside = nil` (setter 0x10000f058);
+  `guard card != Proposal.duplicatesFolder`; `guard var state = states[url]`; `guard
+  state.proposals.contains { (state.groups[$0.original] ?? Proposal.group(of: $0.moves ?
+  $0.destinationFolder : nil)) == card }` (closure line 0x45c = 1116); `let wanted =
+  Set(urls.map { $0.standardizedFileURL.path })` (0x45d = 1117); loop over the proposals
+  (hash lookup 0x100037448–0x1000374ec, path compare 0x1000374d0): skip those not in
+  `wanted` and those already in `card` (0x1000376b0); for the rest teach's edits with the
+  proposal's own category — `lessons.noteKind(of: fixed, is: category)` 0x1000377ac,
+  `sure = true` 0x100037880, `sharpens = false` 0x100037888, the `why` rebuild
+  0x10003788c–0x100037ae0, write-back 0x100037b34, `state.groups[fixed.original] = card`
+  0x100037ba8 — and a `moved` flag (0x100037bd0); `moved ? { withAnimation {
+  states[url] = state } (closure #4, line 0x46a = 1130, thunk 0x1000969cc); true } : false`.
+- **`skip(_:in:)` 0x100035d00** = `ignored.insert(proposal.original.path)` (0x100035d30,
+  `_Variant.insert` 0x100035df0), `profile.defaults.set(Array(ignored), forKey: "ignored")`
+  (the small string "ignored" at 0x100035ef4, setObject:forKey: 0x100035f1c), then
+  `withAnimation { states[url]?.proposals.removeAll { $0.original == proposal.original } }`
+  (closure lines 0x44a/0x44b = 1098/1099; replaceSubrange 0x100036244).
+- **`rename(_:to:in:)` tail**: `if states[url]?.edited[found.original] == nil {
+  states[url]?.edited[found.original] = found.newName }` (access 0x10003685c, find
+  0x100036884, `edited` = field 18 / offset entry 0x58, Optional store 0x1000368e8, setValue
+  0x1000369b4); `states[url]?.proposals[index].newName = name` (modify 0x1000369f0,
+  unique-buffer path 0x100036a28–0x100036a70).
+- **`_ignored` is `ignored`**: key-path getter 0x100600bf8 reads `Tidy.(AppModel in
+  _8EE52…).(ignored in _8EE52…).getter`; `_ignored` (0x10075e940) is the `@Observable`
+  backing storage. Six uses renamed; `defaults.stringArray(forKey: "ignored")` feeds it.
+- **Calling conventions settled** (FolderView's context menu, 0x10012f5ec–0x10012f6e0):
+  outlined copy/destroy routines take (x0 = src, x1 = dest, x2 = metadata); a direct
+  value-witness-table call takes (x0 = dest, x1 = src); the `self` of a non-inlinable
+  struct method that is not passed in x0 is the **context register x20 holding a pointer
+  to the value** (`URL.appendingPathComponent` at 0x10012f698: x20 = &url, x0/x1 = the
+  String, w2 = `isDirectory`; `URL.path` at 0x10012f6bc likewise). `URL` is one word here
+  (SidebarItem is 9 bytes), so `URL?` and `SidebarItem` travel indirectly.
+- **FolderCard's context menu (closure #4 0x10012ef7c, FolderView.swift:882) — the view
+  tree from the closure symbol**: `TupleView<(Button<Label<Text, Image>>.keyboardShortcut,
+  TupleView<((Button<Label<Text, Image>>.keyboardShortcut)?, TupleView<(Divider,
+  Button<Label<Text, Image>>, Button<Label<Text, Image>>>)>?)>?)>` — i.e. Open Card
+  (`.keyboardShortcut(.return, modifiers: EventModifiers(rawValue: 0))`, action closure #1
+  capturing `self` by value, 0x10012f414–0x10012f470), then `if case .folder(let folder) =
+  model.selection` (Observation access on `_selection` key path 0x1006088e8, copy
+  0x10012f604, `getEnumTagSinglePayload` with 6 empty cases 0x10012f62c), inside it an
+  optional "Find in Card" (`FileManager.default.fileExists(atPath: folder.appendingPathComponent
+  (card.id, isDirectory: true).path)` — appendingPathComponent 0x10012f698, fileExistsAtPath:
+  0x10012f6dc; `cbz w20` 0x10012f700 → nil) and an optional `(Divider, Sort Just …, Leave
+  These …)` group. The "Find in Card" action is the merged closure 0x10013d1d4 — OPEN.
+- Gate: Tidy 0 errors / 6 warnings (Linux), rebased over 69ce989.

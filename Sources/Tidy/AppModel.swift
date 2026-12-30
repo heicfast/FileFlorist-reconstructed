@@ -248,7 +248,9 @@ final class AppModel {
     @ObservationIgnored private(set) var closerDone: [URL: [Proposal]] = [:]
     @ObservationIgnored private(set) var closerFlush: Task<(), Never>?
     @ObservationIgnored let profile: Profile
-    var _ignored: Set<String> = []
+    // The original's property is `ignored` (key-path getter 0x100600bf8: AppModel.(ignored
+    // in _8EE52…).getter); `_ignored` is only its Observation backing storage.
+    var ignored: Set<String> = []
     @ObservationIgnored private var _scans: [URL: Task<(), Never>] = [:]
     @ObservationIgnored private var lookAgain: [URL: Task<(), Never>] = [:]
     @ObservationIgnored private var _pendingChanges: [URL: Task<(), Never>] = [:]
@@ -346,7 +348,7 @@ final class AppModel {
         weeklyNote = defaults.object(forKey: "weeklyNote") as? Bool ?? true
         searchStyle = SearchStyle(rawValue: defaults.string(forKey: "searchStyle") ?? "") ?? .smart
         searchReadsInsides = defaults.object(forKey: "searchReadsInsides") as? Bool ?? true
-        _ignored = Set(defaults.stringArray(forKey: "ignored") ?? [])
+        ignored = Set(defaults.stringArray(forKey: "ignored") ?? [])
         var filesThatCrashed = Set(defaults.stringArray(forKey: "filesThatCrashed") ?? [])
 
         // 9. The reading guard (0x100014854): its log is "reading-now.log" next
@@ -700,7 +702,7 @@ extension AppModel {
                 states[url]?.total = 0
             }
         }
-        let newest = (states[url]?.done ?? 0) + 5000 + _ignored.count + 1000
+        let newest = (states[url]?.done ?? 0) + 5000 + ignored.count + 1000
         var since: Date? = nil
         if settings.automatic, settings.timing == .arrival,
            access == .unlicensed || url == PracticeFiles.folder(for: profile) {
@@ -810,7 +812,7 @@ extension AppModel {
         for file in files {
             let standard = file.standardizedFileURL
             if tidied.contains(standard) || putBack.contains(standard)
-                || _handledArrivals.contains(standard) || _ignored.contains(file.path) || arriving.contains(file) {
+                || _handledArrivals.contains(standard) || ignored.contains(file.path) || arriving.contains(file) {
                 already += 1
                 continue
             }
@@ -978,7 +980,7 @@ extension AppModel {
         guard (FileInspector.dateAdded(url) ?? .distantPast) > since else { return false }
         let standard = url.standardizedFileURL
         if tidiedFiles.contains(standard) || putBackFiles.contains(standard) { return false }
-        return !_ignored.contains(url.path)
+        return !ignored.contains(url.path)
     }
 
     /// Takes the files that now have a proposal out of the pond, animated.
@@ -1037,7 +1039,7 @@ extension AppModel {
             let standard = file.standardizedFileURL
             if tidied.contains(standard) || putBack.contains(standard) { return false }
             if _handledArrivals.contains(file) { return false }
-            return !_ignored.contains(file.path)
+            return !ignored.contains(file.path)
         }
         guard !kept.isEmpty else { return }
         if kept.count >= 10_001 {
@@ -1249,27 +1251,47 @@ extension AppModel {
         }
         return proposal.original.deletingLastPathComponent().appendingPathComponent(name)
     }
+    /// `skip(_:in:)` (0x100035d00; closure 0x100035fbc at lines 0x44a/0x44b = 1098/1099):
+    /// `ignored.insert(proposal.original.path)` (path 0x100035d30; access/willSet/
+    /// modify 0x100035d8c–0x100035ddc, `_Variant.insert` 0x100035df0, didSet
+    /// 0x100035e1c), `profile.defaults.set(Array(ignored), forKey: "ignored")`
+    /// (Array(ignored) = count + `_uninitializedCount` 0x100035e94 +
+    /// `_copySequenceContents` 0x100035eac; the key is the small string "ignored" at
+    /// 0x100035ef4; NSArray bridge 0x100035ee4, setObject:forKey: 0x100035f1c), then
+    /// `withAnimation { states[url]?.proposals.removeAll { $0.original ==
+    /// proposal.original } }` (states modify 0x10000a494, subscript modify 0x1000360e0,
+    /// URL == 0x1000361a4, replaceSubrange 0x100036244).
     func skip(_ proposal: Proposal, in url: URL) {
-        states[url]?.proposals.removeAll { $0.id == proposal.id }
+        ignored.insert(proposal.original.path)
+        profile.defaults.set(Array(ignored), forKey: "ignored")
+        withAnimation { states[url]?.proposals.removeAll { $0.original == proposal.original } }
     }
-    /// Evidence (0x100036438; executor check at line 0x450 = 1104): `states[url]`
-    /// 0x100036554, its `proposals` searched for `$0.original == proposal.original`
-    /// (URL == 0x100036710; none → return 0x100036a8c); then
+    /// `rename(_:to:in:)` (0x100036438; executor check at line 0x450 = 1104): `guard let
+    /// state = states[url]` (0x100036554), `let index = state.proposals.firstIndex {
+    /// $0.original == proposal.original }` (URL == 0x100036710; none → return
+    /// 0x100036a8c), `let found = state.proposals[index]` (copy 0x100036594);
     /// `if name == proposal.original.lastPathComponent (0x10003674c/0x100036798),
     /// found.newName != proposal.original.lastPathComponent (0x1000367cc/0x100036800)
-    /// { noteKeptName(found.category) }` (0x100036824/0x10003682c). OPEN: the rest —
-    /// access(\.states) 0x10003685c, a branch on found.category and on the `edited`
-    /// entry (field 18, find 0x100036ac0), two `states[url]` modifies (0x100036924 /
-    /// 0x1000369f0) with a [URL: String] setValue 0x1000369b4 and the proposal's
-    /// newName store 0x100036a60, the array grown at 0x100036ae8. (Proposal.category is
-    /// non-optional in fieldmd 0x1006c15b8 — the category byte is loaded bare at
-    /// 0x100036824.)
+    /// { noteKeptName(found.category) }` (0x100036824/0x10003682c); then `states` is
+    /// read again (access 0x10003685c, find 0x100036884, FolderState copy 0x1000368ac)
+    /// for `if states[url]?.edited[found.original] == nil` (field 18 at offset entry
+    /// 0x58, find 0x100036ac0, Optional store 0x1000368e8 / tag 0x1000368fc) `{
+    /// states[url]?.edited[found.original] = found.newName }` (states modify
+    /// 0x100036924, subscript modify 0x100036938, newName words 0x100036970,
+    /// setValue 0x1000369b4); finally `states[url]?.proposals[index].newName = name`
+    /// (states modify 0x1000369f0, subscript modify 0x100036a04, the unique-buffer
+    /// path 0x100036a28–0x100036a70 / `_consumeAndCreateNew` 0x100036ae8).
     func rename(_ proposal: Proposal, to name: String, in url: URL) {
         guard let state = states[url],
-              let found = state.proposals.first(where: { $0.original == proposal.original }) else { return }
+              let index = state.proposals.firstIndex(where: { $0.original == proposal.original }) else { return }
+        let found = state.proposals[index]
         if name == proposal.original.lastPathComponent, found.newName != proposal.original.lastPathComponent {
             noteKeptName(found.category)
         }
+        if states[url]?.edited[found.original] == nil {
+            states[url]?.edited[found.original] = found.newName
+        }
+        states[url]?.proposals[index].newName = name
     }
     /// Evidence (0x100038158; the executor check names AppModel.swift line 0x477 =
     /// 1143): `lessons.noteKind(of: proposal, is: category)` 0x100038368 (the lessons
@@ -1285,14 +1307,21 @@ extension AppModel {
     /// .learned, text: category.label)]` (kind-5 byte test 0x100038838, the one-element
     /// literal 0x100038714–0x100038738 with FileCategory.label, append(contentsOf:)
     /// 0x100026eac, stored into field 7 at 0x100038970); the corrected proposal is
-    /// written back with assign-with-take at the found index (0x1000389a4).
-    /// OPEN: the tail 0x1000389b8–0x100038b50 — `fixed.moves` picks between two
-    /// Optional stores, `Proposal.(group in _…)(of: URL?)` 0x10008c0fc feeds a
-    /// dictionary setValue 0x100078ed4 on the folder state's `groups` (field 13), and
-    /// withAnimation 0x100038af0 writes the state back.
+    /// written back with assign-with-copy at the found index (0x1000389a4: src = the
+    /// corrected copy, dest = &proposals[index]; the outlined routine takes (src, dest)).
+    /// The tail: `state.groups[fixed.original] = Proposal.group(of: fixed.moves ?
+    /// fixed.destinationFolder : nil)` — `moves` 0x1000389b8 picks between a copy of
+    /// field 2 (0x1000389e8) and a `nil` store into a URL? temp (storeEnumTag
+    /// 0x100038a18), `group(of:)` 0x10008c0fc, `_NativeDictionary.setValue` 0x100038a80
+    /// (key = &fixed.original, value = the group) on the local state copy's `groups`
+    /// (field 13, offset entry 0x44) — then `withAnimation { states[url] = state }`
+    /// (closure #3 at line 0x480 = 1152; thunk 0x10009691c → the merged body
+    /// 0x100038b68 shared with move's closure #4). The state is a local `var` copy
+    /// (read access 0x100038400, FolderState copy 0x100038590); every edit lands on
+    /// the copy and the one write-back is the animated store.
     func teach(_ proposal: Proposal, is category: FileCategory, in url: URL) {
         lessons.noteKind(of: proposal, is: category)
-        guard let state = states[url],
+        guard var state = states[url],
               let index = state.proposals.firstIndex(where: { $0.original == proposal.original }) else { return }
         var fixed = state.proposals[index]
         fixed.category = category
@@ -1301,9 +1330,61 @@ extension AppModel {
         fixed.sure = true
         fixed.sharpens = false
         fixed.why = fixed.why.filter { $0.kind != .learned } + [Reason(kind: .learned, text: category.label)]
-        states[url]?.proposals[index] = fixed
+        state.proposals[index] = fixed
+        state.groups[fixed.original] = Proposal.group(of: fixed.moves ? fixed.destinationFolder : nil)
+        withAnimation { states[url] = state }
     }
-    func move(_ urls: [URL], toCard card: String, in url: URL) -> Bool { false }
+    /// `move(_:toCard:in:) -> Bool` (0x100036afc–0x100037d2c; FolderView.swift's
+    /// FolderCard drop action is its only caller). In order: `draggingInside = nil`
+    /// (setter 0x10000f058); `guard card != Proposal.duplicatesFolder` (word compare
+    /// 0x100036dd4 + _stringCompare 0x100036dfc → 0x100037110 returns false);
+    /// `guard var state = states[url]` (read access 0x100036e88, find 0x100036ea8);
+    /// `guard state.proposals.contains { (state.groups[$0.original] ??
+    /// Proposal.group(of: $0.moves ? $0.destinationFolder : nil)) == card }` (closure
+    /// at line 0x45c = 1116: groups find 0x100036ff0, moves 0x10003701c, group(of:)
+    /// 0x100037068, compare 0x1000370a8; none matching → false at 0x1000370f4);
+    /// `let wanted = Set(urls.map { $0.standardizedFileURL.path })` (closure line
+    /// 0x45d = 1117: standardizedFileURL 0x100037234, path 0x10003723c, Set.init
+    /// 0x1000372b8); then a loop over `state.proposals` (hash lookup 0x100037448–
+    /// 0x1000374ec, path compare 0x1000374d0) that skips proposals not in `wanted`
+    /// and those whose group already equals `card` (0x1000376b0), and for the rest
+    /// does teach's edits with the proposal's own category — `lessons.noteKind(of:
+    /// proposal, is: proposal.category)` 0x1000377ac (lessons willSet/didSet →
+    /// saveLessons), `sure = true` 0x100037880, `sharpens = false` 0x100037888, `why
+    /// = why.filter { $0.kind != .learned } + [Reason(kind: .learned, text:
+    /// category.label)]` (0x10003788c–0x100037ae0), the write-back 0x100037b34,
+    /// `state.groups[fixed.original] = card` 0x100037ba8 — setting a `moved` flag
+    /// (0x100037bd0). `moved ? { withAnimation { states[url] = state } (closure #4
+    /// at line 0x46a = 1130, thunk 0x1000969cc); true } : false` (0x100037c1c).
+    func move(_ urls: [URL], toCard card: String, in url: URL) -> Bool {
+        draggingInside = nil
+        guard card != Proposal.duplicatesFolder else { return false }
+        guard var state = states[url] else { return false }
+        guard state.proposals.contains(where: { proposal in
+            (state.groups[proposal.original]
+                ?? Proposal.group(of: proposal.moves ? proposal.destinationFolder : nil)) == card
+        }) else { return false }
+        let wanted = Set(urls.map { $0.standardizedFileURL.path })
+        var moved = false
+        for index in state.proposals.indices {
+            let proposal = state.proposals[index]
+            guard wanted.contains(proposal.original.standardizedFileURL.path) else { continue }
+            if (state.groups[proposal.original]
+                ?? Proposal.group(of: proposal.moves ? proposal.destinationFolder : nil)) == card { continue }
+            let category = proposal.category
+            var fixed = proposal
+            lessons.noteKind(of: fixed, is: category)
+            fixed.sure = true
+            fixed.sharpens = false
+            fixed.why = fixed.why.filter { $0.kind != .learned } + [Reason(kind: .learned, text: category.label)]
+            state.proposals[index] = fixed
+            state.groups[fixed.original] = card
+            moved = true
+        }
+        guard moved else { return false }
+        withAnimation { states[url] = state }
+        return true
+    }
     func tag(_ urls: [URL], as tag: String) { }
     func untag(_ urls: [URL], tag: String) { }
     func reveal(_ urls: [URL]) {
