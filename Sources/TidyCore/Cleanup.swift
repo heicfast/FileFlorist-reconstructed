@@ -366,6 +366,128 @@ public enum TaxPack {
 
     /// Write the one-page PDF that lists what the pack holds.
     /// Evidence: summaryPDF(_:title:to:) throws — PDFKit/PDF writer path.
+    /// A sum per currency as one line, currencies in alphabetical order:
+    /// "€12.00 + $3.50" (a "?" currency — none recognised — formats as the
+    /// locale's generic currency sign).
+    /// Evidence: static TidyCore.TaxPack.money(_) 0x1003a00dc — the entries
+    /// sorted with the shared key < comparator (closure #7, _stringCompare
+    /// expecting .less), a key equal to "?" replaced by the empty string
+    /// (0x1003a02bc-0x1003a02fc), `.currency(code:).locale(.autoupdatingCurrent)
+    /// .precision(.fractionLength(2))` (fractionLength(2) at 0x1003a0354), the
+    /// parts joined with " + ".
+    static func money(_ sums: [String: Double]) -> String {
+        sums.sorted { $0.key < $1.key }.map { currency, sum in
+            let code = currency == "?" ? "" : currency
+            return sum.formatted(.currency(code: code).locale(.autoupdatingCurrent).precision(.fractionLength(2)))
+        }.joined(separator: " + ")
+    }
+
+    /// The month labels and totals, one currency after another: every invoice
+    /// and receipt is put in the month its file name starts with (a
+    /// "2026-03-15" / "2026-03" stamp, else its own date), the amounts added up
+    /// per month, and each month shown as "Mar 2026".
+    /// Evidence: static TidyCore.TaxPack.months(of:) 0x1003a0a70 —
+    /// history.filter on the category tag (<= 1: .invoice, .receipt), the
+    /// currencies from ReceiptExport.split(entry.amount ?? "") grouped by
+    /// themselves with the empty ones dropped (0x1003a0d68-0x1003a0e34),
+    /// sorted with closure #5 ($0.key < $1.key); per currency every paper's
+    /// amount is taken when its currency matches (0x1003a0f4c-0x1003a0f7c) and
+    /// keyed by String(stamp.prefix(7)) — the regular expression at
+    /// __const 0x100730c50 (try? NSRegularExpression, firstMatch on
+    /// to.deletingPathExtension().lastPathComponent, group 1), or the entry's
+    /// date formatted with NameBuilder.dayFormat (the static at 0x100776060)
+    /// when there is no stamp; sums[month, default: 0] += value; then
+    /// closure #7 (key <) and closure #8 0x1003a0510: the label is
+    /// ((try? Date(month + "-01", strategy: .iso8601)) ?? .now).formatted(
+    /// .dateTime.month(.abbreviated).year(.defaultDigits)) and the total is
+    /// money([currency: total]).
+    static func months(of history: [HistoryEntry]) -> [(month: String, total: String)] {
+        let papers = history.filter { $0.category == .invoice || $0.category == .receipt }
+        let currencies = Dictionary(grouping: papers.map { ReceiptExport.split($0.amount ?? "").1 }.filter { !$0.isEmpty }, by: { $0 })
+        var months: [(month: String, total: String)] = []
+        for currency in currencies.keys.sorted() {
+            var sums: [String: Double] = [:]
+            for entry in papers {
+                let (amount, paid) = ReceiptExport.split(entry.amount ?? "")
+                guard paid == currency, let value = Double(amount) else { continue }
+                let name = entry.to.deletingPathExtension().lastPathComponent
+                let stamp = try? NSRegularExpression(pattern: #"^(\d{4}-\d{2}(?:-\d{2})?)(?: to (?:\d{4}-\d{2}-\d{2}|\d{2}))?(?!\d)"#)
+                if let stamp, let match = stamp.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
+                   let range = Range(match.range(at: 1), in: name) {
+                    sums[String(name[range].prefix(7)), default: 0] += value
+                } else {
+                    sums[String(entry.date.formatted(NameBuilder.dayFormat).prefix(7)), default: 0] += value
+                }
+            }
+            months += sums.sorted { $0.key < $1.key }.map { month, total in
+                let label = ((try? Date(month + "-01", strategy: .iso8601)) ?? .now)
+                    .formatted(.dateTime.month(.abbreviated).year(.defaultDigits))
+                return (month: label, total: money([currency: total]))
+            }
+        }
+        return months
+    }
+
+    /// Who was paid most: every invoice and receipt's name without its stamp,
+    /// "ab-c_d" turned into "ab c d" style words, trimmed, the paper words
+    /// (invoice, receipt, bill, order, statement, tax, payment, trip, booking)
+    /// dropped, and what remains joined with spaces is the payee; each payee's
+    /// amounts are added up per currency and the biggest `top` come first.
+    /// Evidence: static TidyCore.TaxPack.payees(of:top:) 0x1003a1628 — the
+    /// nine-word Set literal at __const 0x100730e60 (arrayDestroy count 9),
+    /// the category tag <= 1 filter (0x1003a1860), to.deletingPathExtension().
+    /// lastPathComponent, NameBuilder.withoutStamp, replacingOccurrences(of:
+    /// "-_", with: " ") (0x1003a1940), trimmingCharacters(in: .whitespaces.
+    /// union(CharacterSet(charactersIn: "-_"))) (0x1003a196c-0x1003a19a0), split on " "
+    /// with each word lowercased only for the Set lookup (0x1003a1b08) and
+    /// the kept words joined with " ", paid[name, default: [:]][currency,
+    /// default: 0] += Double(amount) ?? 0 (two nested dictionary updates),
+    /// sorted with closure #2 — values.reduce(0, +) compared first (0x100391458)
+    /// and the key on a tie (0x100391468) — then prefix(top) (csel gt at
+    /// 0x1003a2050) and money(sums) per name.
+    static func payees(of history: [HistoryEntry], top: Int) -> [(name: String, total: String)] {
+        let paperWords: Set<String> = ["invoice", "receipt", "bill", "order", "statement", "tax", "payment", "trip", "booking"]
+        var paid: [String: [String: Double]] = [:]
+        for entry in history where entry.category == .invoice || entry.category == .receipt {
+            let name = entry.to.deletingPathExtension().lastPathComponent
+            let words = NameBuilder.withoutStamp(name)
+                .replacingOccurrences(of: "-_", with: " ")
+                .trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "-_")))
+                .split(separator: " ")
+                .filter { !paperWords.contains($0.lowercased()) }
+            let who = words.joined(separator: " ")
+            let (amount, currency) = ReceiptExport.split(entry.amount ?? "")
+            paid[who, default: [:]][currency, default: 0] += Double(amount) ?? 0
+        }
+        return paid.sorted {
+            let a = $0.value.values.reduce(0, +), b = $1.value.values.reduce(0, +)
+            return a > b || (a == b && $0.key < $1.key)
+        }.prefix(top).map { (name: $0.key, total: money($0.value)) }
+    }
+
+    /// Per kind of paper: how many, and the amounts added up per currency.
+    /// Evidence: static TidyCore.TaxPack.totals(of:) 0x1003889b8 → the
+    /// kinds.compactMap driver 0x1003a21cc with closure #1 0x1003889bc:
+    /// history.filter { $0.category == kind } (the tag byte at field offset
+    /// vector +0x34 against the kind, none = 0x16), `[:]` sums, then per entry
+    /// ReceiptExport.split(entry.amount ?? "") (field +0x38, nil → the empty
+    /// small string) and Double(amount) added to sums[currency, default: 0];
+    /// an empty selection yields nil.
+    static func totals(of history: [HistoryEntry]) -> [(kind: FileCategory, count: Int, sums: [String: Double])] {
+        kinds.compactMap { kind in
+            let papers = history.filter { $0.category == kind }
+            guard !papers.isEmpty else { return nil }
+            var sums: [String: Double] = [:]
+            for entry in papers {
+                let (amount, currency) = ReceiptExport.split(entry.amount ?? "")
+                if let value = Double(amount) {
+                    sums[currency, default: 0] += value
+                }
+            }
+            return (kind, papers.count, sums)
+        }
+    }
+
     static func summaryPDF(_ history: [HistoryEntry], title: String, to destination: URL) throws {
         let lines = ["Tax Pack — \(title)", ""] + history.map { entry in
             "\(entry.to.lastPathComponent) — \(entry.category?.label ?? "Paper")"
