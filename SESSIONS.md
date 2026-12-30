@@ -8060,3 +8060,61 @@ In-progress deltas of the parallel session land on top of this green base.
   binary's closure form and stubbed in the harness (corelibs has none; `autoreleasepool(invoking:)`
   is unavailable on Darwin and missing on Linux). `PaperKinds.kind(of:)` declared (nil) earlier.
 - Gate: TidyCore 0 errors / 6 warnings; Tidy 0 errors / 11 warnings (Linux).
+
+### Session 40 (Z.ai, 2026-12-30, parallel) — continued, 15: ruleSuggestions, details(for:), adopt, dismiss, teach read from their resumes
+
+- **`AppModel.ruleSuggestions()` 0x1000dd460 is not "Habits in a detached task".** The
+  entry hops to the concurrent executor (`swift_task_switch` → (1) 0x1000dd584 — a
+  nonisolated async method called from the main actor). (1) first loops over the last
+  300 history entries (`start = max(0, count - 0x12c)` 0x1000dd63c), skipping `undone`
+  (field-5 byte, 0x1000dd6ac) and anything that is not invoice/receipt (field-9 byte
+  `cmp w9, #1; b.ls` 0x1000dd6c4 — the shape of carriesAmount, which is not exported, so
+  the comparison is spelled out), awaiting `details(for: entry.from)` for each; that
+  call is inlined: the hop into the main actor 0x1000ddd48 → (2) 0x1000ddd80 the cache
+  check (`find` 0x1000dddd8; hit → hop back 0x1000dde54; miss → Task.detached(priority:
+  .utility) 0x1000dde7c–0x1000ddfdc whose closure is details(for:)'s closure #1 via the
+  relative slot 0x1006054e0) → (3) 0x1000de054 hop to main → (4) 0x1000de0a8
+  `detailCache[url] = details` (0x1000de0f0–0x1000de1c8) → (5) 0x1000de298 hop back and
+  `index += 1`. After the loop: **`keptNames` comes from defaults, not from the history** —
+  `profile.defaults.dictionary(forKey: "keptNames")` 0x1000dd760, bridged, `as? [String:
+  Int]` 0x1000dea08 ?? [:], each key through `FileCategory(rawValue:)` 0x1000dd8d4
+  (unknown keys skipped on tag 0x16) into a `[FileCategory: Int]` by plain assignment
+  (0x1000dd9e4 / 0x1000dda10 — no `+=`); `dismissed = Set(stringArray(forKey:
+  "dismissedRules") 0x1000ddb1c ?? [])`; a copy of settings 0x1000ddaa0; access(lessons)
+  0x1000ddbc4; `Habits.suggestions(...)` 0x1000ddc4c **called directly**, result returned
+  at 0x1000ddcbc. The compiler duplicates the post-loop half at 0x1000de2f0–0x1000de3b8.
+- **`AppModel.details(for:)` 0x1002133f8** is `@MainActor` (entry hop → (1) 0x100213514):
+  `if let cached = detailCache[url] { return cached }` (0x10021355c–0x10021360c); else
+  `await Task.detached(priority: .utility) { let facts = FileInspector.facts(for: url);
+  let content = await ContentReader.read(facts); return DetailReader.read(content.text,
+  name: url.lastPathComponent) }.value` (closure #1 0x100214064: facts 0x1002140f4,
+  tail branch to ContentReader.read 0x1003c84cc, `DetailReader.read(_:name:)`
+  0x1002141ec with FileContent's first field), then `detailCache[url] = details`
+  (subscript setter 0x1002138f0 in (3) 0x10021384c after the hop back (2) 0x100213800)
+  and return it. The Date/Calendar code at 0x100213948 belongs to the next function,
+  `Reminders.title(for:file:)`.
+- **`adopt`** 0x1000dec6c = `settings.rules.append(suggestion.rule)` (access → willSet →
+  the 46-byte settings copy's rules buffer grown, the rule copied in 0x1000dedb4–
+  0x1000dedf8 → stored back → settingsChanged() 0x10000418c → didSet 0x1000deecc).
+  **`dismiss`** 0x1000def38 = `var dismissed = profile.defaults.stringArray(forKey:
+  "dismissedRules") ?? []; dismissed += [suggestion.rule.text]; profile.defaults.set(
+  dismissed, forKey: "dismissedRules")` (key = the 14-byte small string built at
+  0x1000def58; one-element literal via swift_initStackObject 0x1000def fc; append(
+  contentsOf:) 0x1000df038; setObject(_:forKey:) 0x1000df078). `profile.defaults` is
+  the first field of the Profile struct (field-offset global AppModel.profile.vpWvd).
+- **`teach(_:is:in:)` 0x100038158** — the verified prefix: `lessons.noteKind(of:
+  proposal, is: category)` 0x100038368 (didSet saves); `_states[url]` 0x100038400 (the
+  property is `_states`, private, in the original — ours is `states`); search its
+  `proposals` for `$0.original == proposal.original` (0x10003851c; none → return); a copy
+  gets `category = category` (0x1000385a4), `destinationFolder = Tidier(settings:
+  settings, lessons: lessons).destination(for: category, in: url, theme: nil, kind:
+  nil)` (0x100038680/0x1000386b0, nil tags 0xb and 9), `sure = true`, `sharpens =
+  false`, `why = why.filter { $0.kind != .learned } + [Reason(kind: .learned, text:
+  category.label)]` (kind-5 test 0x100038838; literal 0x100038714–0x100038738; append
+  0x100026eac; field-7 store 0x100038970); written back at the index with
+  assign-with-take 0x1000389a4. **OPEN**: 0x1000389b8–0x100038b50 — `fixed.moves` picks
+  between two Optional stores, `Proposal.(group in _…)(of: URL?)` 0x10008c0fc feeds
+  `groups[...]` (FolderState field 13, setValue 0x100078ed4), withAnimation 0x100038af0.
+- Gates: Tidy 0 errors / 5 warnings. CI run for f8b52b8 (52741983012) queued behind
+  a21398f's; the two runs before it (09f2e28, 23251fb) are red on the parallel session's
+  Pond.swift.

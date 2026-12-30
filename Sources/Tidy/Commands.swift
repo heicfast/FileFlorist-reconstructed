@@ -157,29 +157,42 @@ struct SuggestedRules: View {
     }
 }
 
-/// AppModel.ruleSuggestions() async -> [RuleSuggestion] (unit Commands; 0x1000dd460,
-/// resumes (1) 0x1000dd584 and (5) 0x1000de298): `Habits.suggestions(history:
-/// [HistoryEntry], keptNames: [FileCategory: Int], details: [URL: KeyDetails],
-/// rules: [Rule], dismissed: Set<String>, lessons: Lessons, folderFor:
-/// (FileCategory) -> String?)` 0x1003b1294 with `details` = `detailCache` and
-/// the profile's defaults at hand (`dictionaryForKey:` / `stringArrayForKey:`
-/// bridged and downcast: the dismissed set), after an await on a
-/// `.utility`-priority task (`ScP.utility`) so the 8.6 KB habit pass stays off
-/// the main actor; `folderFor` is a closure over FileCategory (partial apply
-/// 0x1000e2acc).  The defaults keys and the keptNames grouping are OPEN.
+/// AppModel.ruleSuggestions() async -> [RuleSuggestion] (unit Commands; 0x1000dd460).
+/// Evidence: the entry hops to the concurrent executor (swift_task_switch → (1)
+/// 0x1000dd584). First a loop over the last 300 history entries (start index
+/// `max(0, count - 0x12c)` 0x1000dd63c–0x1000dd640) skipping `undone` entries
+/// (field-5 byte, 0x1000dd6ac) and any whose category does not carry an amount
+/// (field-9 byte `cmp w9, #1; b.ls` 0x1000dd6c4 — raw ≤ 1, which is also
+/// carriesAmount; that getter is not exported, so the comparison is spelled out), awaiting
+/// details(for: entry.from) for each; details(for:) is inlined here: the hop into
+/// the main actor 0x1000ddd48 → (2) 0x1000ddd80 the cache check 0x1000dddd8
+/// (hit → destroy, hop back 0x1000dde54; miss → Task.detached(priority: .utility)
+/// 0x1000dde7c–0x1000ddfdc with closure #1 of details(for:) via the relative
+/// slot 0x1006054e0) → (3) 0x1000de054 hops back to the main actor → (4)
+/// 0x1000de0a8 stores detailCache[url] = details (0x1000de0f0–0x1000de1c8) → (5)
+/// 0x1000de298 hops back to the concurrent executor and advances the index.
+/// Then keptNames: profile.defaults.dictionary(forKey: "keptNames") 0x1000dd760,
+/// bridged, `as? [String: Int]` 0x1000dea08 ?? [:] 0x1000dd7cc, each key through
+/// FileCategory(rawValue:) 0x1000dd8d4 (unknown keys skipped, tag 0x16) into a
+/// [FileCategory: Int] by assignment (0x1000dd9e4 / 0x1000dda10); a copy of
+/// settings 0x1000ddaa0; dismissed = Set(stringArray(forKey: "dismissedRules")
+/// 0x1000ddb1c ?? []) 0x1000ddb90; access(\.lessons) 0x1000ddbc4; and
+/// Habits.suggestions(history:keptNames:details:rules:dismissed:lessons:folderFor:)
+/// 0x1000ddc4c called directly on the concurrent executor (no task of its own),
+/// its result returned at 0x1000ddcbc. The post-loop half is duplicated at
+/// 0x1000de2f0–0x1000de3b8 (the loop's exit path) by the compiler.
 extension AppModel {
     func ruleSuggestions() async -> [RuleSuggestion] {
-        let history = history
-        let rules = settings.rules
-        let lessons = lessons
-        let details = detailCache
+        for entry in history.suffix(300) where !entry.undone && (entry.category == .invoice || entry.category == .receipt) {
+            _ = await details(for: entry.from)
+        }
+        var keptNames: [FileCategory: Int] = [:]
+        for (name, count) in profile.defaults.dictionary(forKey: "keptNames") as? [String: Int] ?? [:] {
+            if let category = FileCategory(rawValue: name) { keptNames[category] = count }
+        }
         let dismissed = Set(profile.defaults.stringArray(forKey: "dismissedRules") ?? [])
-        let keptNames = Dictionary(history.compactMap { entry in entry.category.map { ($0, 1) } },
-                                   uniquingKeysWith: +)
-        return await Task.detached(priority: .utility) {
-            Habits.suggestions(history: history, keptNames: keptNames, details: details,
-                               rules: rules, dismissed: dismissed, lessons: lessons,
-                               folderFor: { $0.folderName })
-        }.value
+        return Habits.suggestions(history: history, keptNames: keptNames, details: detailCache,
+                                  rules: settings.rules, dismissed: dismissed, lessons: lessons,
+                                  folderFor: { $0.folderName })
     }
 }

@@ -815,7 +815,38 @@ extension AppModel {
         states[url]?.proposals.removeAll { $0.id == proposal.id }
     }
     func rename(_ proposal: Proposal, to name: String, in url: URL) { }
-    func teach(_ proposal: Proposal, is category: FileCategory, in url: URL) { }
+    /// Evidence (0x100038158; the executor check names AppModel.swift line 0x477 =
+    /// 1143): `lessons.noteKind(of: proposal, is: category)` 0x100038368 (the lessons
+    /// didSet saves); then `_states[url]` 0x100038400 (field-offset global
+    /// AppModel._states.vpWvd 0x10075e798 — private in the original) and a search of
+    /// its `proposals` for `$0.original == proposal.original` (URL == 0x10003851c; none
+    /// → return 0x100038540); a copy of that proposal (0x100038594) gets `category =
+    /// category` (field-3 store 0x1000385a4), `destinationFolder = Tidier(settings:
+    /// settings, lessons: lessons).destination(for: category, in: url, theme: nil,
+    /// kind: nil)` (0x100038680 / 0x1000386b0 — w2 = 0xb and w3 = 9 are the two nil
+    /// tags), `sure = true` (field 6, 0x1000386ec), `sharpens = false` (field 9,
+    /// 0x1000386f4), `why = why.filter { $0.kind != .learned } + [Reason(kind:
+    /// .learned, text: category.label)]` (kind-5 byte test 0x100038838, the one-element
+    /// literal 0x100038714–0x100038738 with FileCategory.label, append(contentsOf:)
+    /// 0x100026eac, stored into field 7 at 0x100038970); the corrected proposal is
+    /// written back with assign-with-take at the found index (0x1000389a4).
+    /// OPEN: the tail 0x1000389b8–0x100038b50 — `fixed.moves` picks between two
+    /// Optional stores, `Proposal.(group in _…)(of: URL?)` 0x10008c0fc feeds a
+    /// dictionary setValue 0x100078ed4 on the folder state's `groups` (field 13), and
+    /// withAnimation 0x100038af0 writes the state back.
+    func teach(_ proposal: Proposal, is category: FileCategory, in url: URL) {
+        lessons.noteKind(of: proposal, is: category)
+        guard let state = states[url],
+              let index = state.proposals.firstIndex(where: { $0.original == proposal.original }) else { return }
+        var fixed = state.proposals[index]
+        fixed.category = category
+        fixed.destinationFolder = Tidier(settings: settings, lessons: lessons)
+            .destination(for: category, in: url, theme: nil, kind: nil)
+        fixed.sure = true
+        fixed.sharpens = false
+        fixed.why = fixed.why.filter { $0.kind != .learned } + [Reason(kind: .learned, text: category.label)]
+        states[url]?.proposals[index] = fixed
+    }
     func move(_ urls: [URL], toCard card: String, in url: URL) -> Bool { false }
     func tag(_ urls: [URL], as tag: String) { }
     func untag(_ urls: [URL], tag: String) { }
@@ -856,14 +887,49 @@ extension AppModel {
     // Search
     func refreshSearchIndex(after delay: Double) { }
     func rebuildSearchIndex() { }
+    /// The paperwork of one file, read once and kept. Evidence: entry 0x1002133f8
+    /// hops to the main actor (swift_task_switch → (1) 0x100213514); the cache
+    /// lookup 0x10021355c–0x100213574 (detailCache.beginAccess + find; a hit
+    /// copies the value and returns at 0x1002135a0–0x10021360c); a miss runs
+    /// Task.detached(priority: .utility) 0x10021362c–0x100213788 whose closure
+    /// #1 0x100214064 is `FileInspector.facts(for: url)` 0x1002140f4 →
+    /// `await ContentReader.read(facts)` (tail branch to 0x1003c84cc) →
+    /// `DetailReader.read(content.text, name: url.lastPathComponent)` 0x1002141d0–
+    /// 0x1002141ec; `.value` is awaited ((2) 0x100213800 hops back), then
+    /// (3) 0x10021384c stores `detailCache[url] = details` (subscript setter
+    /// 0x1002138f0) and returns it.
+    @MainActor
     func details(for url: URL) async -> KeyDetails {
-        KeyDetails(vendor: nil, number: nil, amount: nil, value: nil, currency: nil, date: nil, due: nil, expires: nil)
+        if let cached = detailCache[url] { return cached }
+        let details = await Task.detached(priority: .utility) {
+            let facts = FileInspector.facts(for: url)
+            let content = await ContentReader.read(facts)
+            return DetailReader.read(content.text, name: url.lastPathComponent)
+        }.value
+        detailCache[url] = details
+        return details
     }
     func currentKind(for url: URL) async -> FileCategory? { kindCache[url] ?? nil }
     func searchableItems() async -> [SearchItem] { [] }
     func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
-    func adopt(_ suggestion: RuleSuggestion) { }
-    func dismiss(_ suggestion: RuleSuggestion) { }
+    /// Evidence 0x1000dec6c: access(\.settings) → willSet(\.settings) → the 46-byte
+    /// settings copy's rules buffer grown and `suggestion.rule` copied in at
+    /// index count (0x1000dedb4–0x1000dedf8) → stored back → settingsChanged()
+    /// 0x10000418c → didSet(\.settings) 0x1000deecc. Nothing else.
+    func adopt(_ suggestion: RuleSuggestion) {
+        settings.rules.append(suggestion.rule)
+    }
+    /// Evidence 0x1000def38: `profile.defaults` (field-offset global
+    /// AppModel.profile.vpWvd 0x100775b28, first field) stringArray(forKey:
+    /// "dismissedRules") (0x1000defa0) bridged or [] 0x100756a28, the one-element
+    /// literal [suggestion.rule.text] appended (swift_initStackObject 0x1000def fc,
+    /// append(contentsOf:) 0x1000df038), bridged to NSArray and written back with
+    /// setObject(_:forKey:) 0x1000df078 under the same key.
+    func dismiss(_ suggestion: RuleSuggestion) {
+        var dismissed = profile.defaults.stringArray(forKey: "dismissedRules") ?? []
+        dismissed += [suggestion.rule.text]
+        profile.defaults.set(dismissed, forKey: "dismissedRules")
+    }
 
     // Answers & commands
     func explain(_ url: URL) { explaining = Explanation(id: UUID(), url: url, entry: nil, proposal: nil) }
