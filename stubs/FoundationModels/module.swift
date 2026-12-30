@@ -39,8 +39,7 @@ public struct LanguageModelCapabilities: Sendable {
 }
 
 public struct GenerationOptions: Sendable {
-    public init(samplingMode: SamplingMode? = nil, temperature: Double? = nil, maximumResponseTokens: Int? = nil) {}
-    // macOS 26 SDK label (the binary's 0x1004e286c call: `init(sampling:temperature:maximumResponseTokens:)`)
+    // macOS 26 SDK label (the binary's 0x1004e286c call and CI run 52774784537 both say `sampling:`)
     public init(sampling: SamplingMode? = nil, temperature: Double? = nil, maximumResponseTokens: Int? = nil) {}
     public enum SamplingMode: Sendable {
         case greedy

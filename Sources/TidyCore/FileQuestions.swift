@@ -262,7 +262,7 @@ enum Streamed {
     /// for the first piece and `stall` between pieces, then cancels the stream and hands
     /// over the last piece. Polls every 150 ms.
     /// Evidence: the closure #1 specializations (e.g. 0x10040fa14-0x1004101a0) — GenerationOptions
-    /// (samplingMode: .greedy, temperature: nil, maximumResponseTokens: maximumTokens) in both
+    /// (sampling: .greedy, temperature: nil, maximumResponseTokens: maximumTokens) in both
     /// SDK spellings (isOSVersionAtLeastOrVariantVersion(27, 0, 0 / 27, 0, 0) at 0x10040fb28), streamResponse(to:generating:
     /// includeSchemaInPrompt: true, options:), makeAsyncIterator and next(isolation:) in a
     /// do/catch whose catch drops the error (swift_errorRelease 0x100410110); per snapshot the
@@ -281,7 +281,7 @@ enum Streamed {
         where A.PartiallyGenerated: Sendable {
         let progress = Progress<A.PartiallyGenerated>()
         let task = Task {
-            let options = GenerationOptions(samplingMode: .greedy, temperature: nil, maximumResponseTokens: maximumTokens)
+            let options = GenerationOptions(sampling: .greedy, temperature: nil, maximumResponseTokens: maximumTokens)
             let stream = session.streamResponse(to: prompt, generating: generating, includeSchemaInPrompt: true, options: options)
             do {
                 for try await snapshot in stream {

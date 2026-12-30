@@ -9242,6 +9242,10 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   attribute from a `.swiftmodule` on this toolchain, so `once` spells `PromptBuilder.buildBlock(prompt,
   attachments)` out, the very call the original's builder closure makes) and the three `respond`
   forms. `ModelJudge.swift` imports CoreGraphics for `CGImage`.
+- **Error class 13 (CI runs 52774784537 on d6d20e8, 52771473998): `FileQuestions.swift:284: incorrect argument
+  label in call (have 'samplingMode:…', expected 'sampling:…')`** — `GenerationOptions.init(sampling:…)` is the
+  SDK's (and the binary's 0x1004e286c) label; the source said `samplingMode:` and the local stub offered that
+  wrong overload, hiding it. Fixed the call and its doc line; the stub overload is gone so the gate sees it.
 - **Tooling.** `scripts/cstr_gap.py` now reads `"""` literals (Swift's indentation rule, `ml()`);
   the baseline without it was 541 → 522 with it → 500 after this session's sources (ModelJudge 36 → 14).
   Gates on this tree: TidyCore 0 errors/16 warnings, Tidy 0 errors/8 warnings.
