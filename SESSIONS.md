@@ -7618,3 +7618,56 @@ tables).
   helper decodes in flight (weigh + Lessons.kind/place; doubts + reasons + weakName;
   printedSum + billLike + excerpt + VideoReader.kind). Nothing of `build` is integrated yet;
   the invented frame stays until the middle slice lands.
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued, 12: `deepen` decoded whole; `canDeepen` re-verified; the async-result convention
+
+- **Async calling conventions, from deepen's resumes (0x1003d1350 + 13 partials):** an
+  async callee's frame is `stp x1, x2, [x22,#0x70]` → x1 at +0x70, x2 at +0x78 (64-bit
+  pair), x0 (the indirect result pointer) at +0x68; `task_alloc` blocks for the result
+  (+0xa0), the copy (+0xa8), a `UTType` temp (+0xc0). A call whose result fits the
+  registers returns through the "await resume" hop (e.g. (6) 0x1003d1940: `stp x0, x1,
+  [x8,#0x18]; strb w2, [x8,#0x28]` into the *parent* frame, then `task_switch` to the
+  "suspend resume" partial) — so `segments`' `(segments: [SpokenPiece], duration: Double,
+  whole: Bool)?` comes back as x0 = the array's bridge object (0 = nil, `cbz`), x1 =
+  duration, w2 = whole. Arrays are **one word in memory** in this build (FileContent:
+  text 0x00, documentTitle 0x10, imageLabels 0x20, imageHints 0x28, pageCount 0x30,
+  duration payload 0x40 / tag 0x48 — `str x21,[x20,off(spoken)]` is a single store, and
+  `Optional<Soundscape>`'s niche is the `others` word at +0x18).
+- **`deepen`** (ContentReader.swift, rewritten to the evidence): resume 1 0x1003d140c —
+  `wordsMissed` (field 20) → join 0x1003d1440 (`deeper = content`, `outlined init with
+  copy` is (x0 = src, x1 = dest)) → tail `readFresh` (result +0xa0, resume (2)/(3)
+  0x1003d16f4); the audio branch 0x1003d14ac is `canDeepen` *inlined and specialised*
+  (type nil → return, `conforms(.audio)` 0x1003d14e4 / `.movie` 0x1003d1518, `heard`
+  (24) 0x1003d1544, `sounds?.speech >= 0.03` 0x3f9eb851eb851eb8 with the +0x18 niche
+  `fccmp … #8, ne`), then back to the join → 0x1003d1590 `deeper.heard = true` → tail
+  `SpeechReader.segments(of:longest: 7200, firstSeconds: 180)`. (3): `assign with take`
+  (x0 = src, x1 = dest) then **`if deeper.wordsMissed { return deeper }`** (0x1003d171c:
+  still-missed words give up before any keep) → (4) 0x1003d17cc `ContentCache.keep` →
+  (5) 0x1003d1810 `canDeepen` 0x1003deddc (`<Arg[2] = Dead>`); false → return deeper
+  (0x1003d189c), true → `heard = true` → `segments` again (same Stopwatch label "listen:
+  speech, in all", 0x1006d11f0). (7) 0x1003d1994 / (9) 0x1003d1b78 (the tail is
+  duplicated for the two call sites): `Stopwatch.time`'s `$defer #1` + Instant destroy,
+  then `cbz x21` → **nil jumps to the 0.3 check (0x1003d1a3c), non-nil does the three
+  stores and jumps to keep (0x1003d1a64)** — so the unclear test is the `else if` of `if
+  let heard`: `spoken = heard.segments` (0x6c), `heardAll = heard.whole` (0x74, `w23 &
+  1`), `duration = duration ?? heard.duration` (csel on the 0x48 tag, then tag = 0 —
+  `heard.duration` is not optional). 0.3 (0x3fd3333333333333) → (10)/(11) 0x1003d1d20
+  `unclear(facts.url, firstSeconds: 180)` → `speechUnclear = true` (21, 0x64) → (12)
+  0x1003d1da8 `keep` → (13) 0x1003d1dec `init with take` to +0x68, return.
+  `Stopwatch.time` is `async throws -> A` (binary and repo agree); the closure here does
+  not throw, so the source is `if let heard = try? await Stopwatch.time(…)` (SE-0230
+  flattening gives `heard` the tuple; the error path is specialised away — no `brk`).
+- **`canDeepen`** 0x1003deddc re-read with the corrected layout: `wordsMissed → true`;
+  `type` nil → false; `audio` → 0x1003deed0, else `movie` else false; `heard → false`;
+  `fccmp d0, d1, #8, ne; b.pl 0x1003def2c` → release the type copy, true. Repo body
+  unchanged. `FileContent.spoken` is `[SpokenPiece]` (non-optional; "variable
+  initialization expression of TidyCore.FileContent.spoken : [TidyCore.SpokenPiece]"
+  0x10035d9dc) while `SearchItem.spoken` is `[SpokenPiece]?` — the repo already says so.
+- Gates on the rebased tree: TidyCore 0 errors / 4 warnings, Tidy 0 errors / 11 warnings.
+- **Open:** a whole-`__text` adrp/add scan (`/tmp/scan_ref.py`, validated on deepen's own
+  0x1003d16ac reference) finds **no reference to `deepen` 0x1003d1350** and
+  `callers.py` no `bl` — `Tidier.sharpened` (the repo's only caller, Tidier.swift:273)
+  must be re-read against the binary: either deepen is reached through a pointer the
+  scan misses or `sharpened` does not call it. `readImage` (0x1003cccec + 34 resumes,
+  two 2260-byte duplicated tails at (16)/(20)) and `bestReading` (0x1003d6160 + 4
+  resumes, `$defer #1` 0x1003d21b4) are the next ContentReader units.
