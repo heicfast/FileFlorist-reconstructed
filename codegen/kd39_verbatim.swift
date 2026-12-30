@@ -28,7 +28,7 @@ enum KnownDocuments {
             } else {
                 if text.contains(" " + word + " ") { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
             }
         }
         return false
@@ -45,7 +45,7 @@ enum KnownDocuments {
             } else {
                 if text.contains(" " + word + " ") { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
             }
         }
         return false
@@ -62,7 +62,7 @@ enum KnownDocuments {
             } else {
                 if text.contains(" " + word + " ") { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
             }
         }
         return false
@@ -122,5 +122,43 @@ enum KnownDocuments {
             }
         }
         return nil
+    }
+}
+
+// Helper form: the original ends every exit with `_swift_arrayDestroy(_, 15)`,
+// the shape of an inlined function that takes the words as an owned parameter.
+enum KDP39 {
+    private static func mentions(_ words: [String], in text: String) -> Bool {
+        for word in words {
+            if let first = word.unicodeScalars.first,
+               ("\u{3040}"..."\u{30FF}").contains(first) || ("\u{3400}"..."\u{9FFF}").contains(first)
+               || ("\u{F900}"..."\u{FAFF}").contains(first) || ("\u{AC00}"..."\u{D7AF}").contains(first)
+               || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
+                if text.contains(word) { return true }
+            } else {
+                var probe = " "
+                probe += word
+                probe += " "
+                if text.contains(probe) { return true }
+                if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
+                   !word.hasPrefix("ال") {
+                    var arabic = " ال"
+                    arabic += word
+                    arabic += " "
+                    if text.contains(arabic) { return true }
+                }
+            }
+        }
+        return false
+    }
+
+    static func isPaid(_ text: String) -> Bool {
+        mentions(["paid by", "paid via", "paid with", "paid using", "amount paid", "total paid",
+                  "payment received", "received with thanks", "thank you for shopping",
+                  "has been delivered", "payment successful", "paid", "card ending", "upi ref", "cash memo"], in: text)
+    }
+
+    static func isDue(_ text: String) -> Bool {
+        mentions(["amount due", "total due", "balance due", "amount payable", "due date", "pay by", "net payable"], in: text)
     }
 }

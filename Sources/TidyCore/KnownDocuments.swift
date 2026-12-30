@@ -161,7 +161,8 @@ public enum KnownDocuments {
     /// - after a padded miss: `first.value` in 0x620...0x64a (Arabic,
     ///   `sub w8, w0, #0x620; cmp w8, #0x2b`), `!word.hasPrefix("ال")` ("ال" =
     ///   D8 A7 D9 84, 0x10049f6e0 in isGST's copy / 0x10049e304 here) and
-    ///   `text.contains(" ال" + word)` (0x84d9a7d820, count 5).
+    ///   `text.contains(" ال" + word + " ")` (0x84d9a7d820, count 5, then the
+   " " append 0x10049e340 — the trailing space found by the codegen diff).
     static func isPaid(_ text: String) -> Bool {
         let words = ["paid by", "paid via", "paid with", "paid using", "amount paid", "total paid",
                      "payment received", "received with thanks", "thank you for shopping",
@@ -175,7 +176,7 @@ public enum KnownDocuments {
             } else {
                 if text.contains(" " + word + " ") { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
             }
         }
         return false
@@ -196,7 +197,7 @@ public enum KnownDocuments {
             } else {
                 if text.contains(" " + word + " ") { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
             }
         }
         return false
@@ -280,7 +281,7 @@ public enum KnownDocuments {
             } else {
                 if text.contains(" " + word + " ") { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
             }
         }
         return false
