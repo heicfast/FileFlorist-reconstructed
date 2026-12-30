@@ -70,6 +70,12 @@ func children(_ el: AXUIElement) -> [AXUIElement] {
 struct Node { let el: AXUIElement; let depth: Int }
 
 /// Depth-first walk (the order the screen reader sees: parents before children).
+func optional(_ el: AXUIElement, _ attribute: String) -> AXUIElement? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(el, attribute as CFString, &value) == .success, let v = value else { return nil }
+    return (v as! AXUIElement)
+}
+
 func walk(_ root: AXUIElement, maxDepth: Int, visit: (AXUIElement, Int) -> Void) {
     var stack: [Node] = [Node(el: root, depth: 0)]
     while let n = stack.popLast() {
@@ -292,6 +298,40 @@ case "settext":
     let err = AXUIElementSetAttributeValue(f, kAXValueAttribute as CFString, args[3] as CFTypeRef)
     if err != .success { fail("set failed: \(err.rawValue)", 1) }
     print("set")
+case "select":
+    // select <pid> <label> — mark the row that shows the label as selected
+    // (an open panel's browser takes the selection through AXSelected on the
+    // row; a click on the name's text field alone left panel.url nil — runs
+    // 52842042447 and 52848335089 chose nothing for either app).
+    guard args.count >= 4, let pid = Int32(args[2]) else { fail("select <pid> <label>", 1) }
+    let wantSelect = args[3].lowercased()
+    var target: AXUIElement?
+    outerSelect: for w in windows(app(pid)) {
+        walk(w, maxDepth: 60) { el, _ in
+            if target == nil && labels(el).contains(where: { $0.lowercased() == wantSelect }) { target = el }
+        }
+        if target != nil { break outerSelect }
+    }
+    guard var node = target else { fail("not found: \(args[3])", 2) }
+    var row = node
+    while describe(row).role != kAXRowRole, let parent = optional(row, kAXParentAttribute) { row = parent }
+    var ok = false
+    for el in [row, node] {
+        if AXUIElementSetAttributeValue(el, kAXSelectedAttribute as CFString, kCFBooleanTrue) == .success { ok = true }
+    }
+    print(ok ? "selected \(args[3])" : "select failed: \(args[3])")
+case "enabled":
+    // enabled <pid> <label> — "1" when the button with that title is enabled
+    guard args.count >= 4, let pid = Int32(args[2]) else { fail("enabled <pid> <label>", 1) }
+    let wantEnabled = args[3].lowercased()
+    var state = "0"
+    for w in windows(app(pid)) {
+        walk(w, maxDepth: 60) { el, _ in
+            let d = describe(el)
+            if d.role == kAXButtonRole && d.title.lowercased() == wantEnabled, let en = bool(el, kAXEnabledAttribute) { state = en ? "1" : "0" }
+        }
+    }
+    print(state)
 default:
     fail("unknown command \(cmd)", 1)
 }

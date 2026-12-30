@@ -666,7 +666,13 @@ choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
   local start=$(date +%s) tries=0
   while [ $(( $(date +%s) - start )) -lt 60 ]; do
     if wait_for has 'File Florist Demo' 8; then
-      click_label "File Florist Demo"; sleep 0.8
+      # Select the row through AX (the browser's selection is AXSelected on the
+      # row), then wait for the panel's button to light up before pressing it.
+      if [ "$AXOK" = 1 ] && resolve_pid; then
+        log "select: $("$AX" select "$PID" "File Florist Demo" 2>&1 | head -1)"
+        n=0; until [ "$("$AX" enabled "$PID" "Sort This Folder" 2>/dev/null)" = "1" ] || [ $n -ge 16 ]; do sleep 0.25; n=$((n+1)); done
+        log "Sort This Folder enabled: $("$AX" enabled "$PID" "Sort This Folder" 2>/dev/null) after $n ticks"
+      fi
       click_label "Sort This Folder" && sleep 1.2
       open_panel_up || { log "demo folder chosen from the panel's list after $(elapsed)"; return 0; }
       key 36                                   # the default button, should the press have missed
@@ -696,6 +702,10 @@ choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
   return 1
 }
 if choose_demo_folder; then
+  # The folder shows as a sidebar row once added (runs 52842042447/52848335089 closed the
+  # panel with nothing chosen for either app: the row was never selected).
+  if wait_for has 'File Florist Demo' 10; then log "the demo folder is in the sidebar after $(elapsed)"
+  else log "the demo folder was not added (no sidebar row)"; dump_tree "25-demo-not-added"; fi
   wait_for has 'Sort [0-9]+ File|Nothing waiting|waiting to bloom' 30 || true
 else
   log "demo folder not confirmed on screen"
