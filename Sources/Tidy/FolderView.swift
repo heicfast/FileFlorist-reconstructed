@@ -607,6 +607,15 @@ private struct SphereStage: View {
                     .transition(.opacity)
             }
             .accessibilityElement(children: .contain)
+            // The pond speaks for itself (closure #1 0x1001257a4: accessibilityElement
+            // 0x100125b54, accessibilityLabel 0x100125d20, accessibilityHint
+            // 0x100125d78): "Nothing waiting" (0x100125b94) with nothing pending,
+            // else "1 file waiting" (0x100125bf4) / "%lld files waiting" (0x100125c1c),
+            // with the 76-byte hint "Files waiting to be sorted. The cards beside
+            // it show where each one will go." The original's dumps show it as
+            // `AXUnknown | Nothing waiting | 476,375,300,175`; ours was a bare group.
+            .accessibilityLabel(waitingLabel)
+            .accessibilityHint("Files waiting to be sorted. The cards beside it show where each one will go.")
             // The caption under the pond (content closure 0x1001257a4:
             // Text(caption(empty:)) at 0x100125db0-0x100125dc4,
             // Font.custom("HiraMinProN-W3", fixedSize: 15) at 0x100125dfc,
@@ -620,6 +629,13 @@ private struct SphereStage: View {
                 .contentTransition(.opacity)
         }
         .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private var waitingLabel: String {
+        let waiting = state.pending.count
+        if waiting == 0 { return "Nothing waiting".localized }
+        return waiting == 1 ? "1 file waiting".localized
+                            : String(format: "%lld files waiting".localized, waiting)
     }
 
     private func caption(empty: Bool) -> String {
