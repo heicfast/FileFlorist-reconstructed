@@ -1262,9 +1262,11 @@ extension AppModel {
                     waiting = []
                     self?.batchCache = nil
                     self?.fileMapCache = nil
-                    flush()
                 }
-                if count <= 80 { flush() }
+                if count <= 80 {
+                    flush()
+                    started = Date.now
+                }
                 if pace > 0 { try? await Task.sleep(for: .seconds(pace)) }
             }
             if !waiting.isEmpty {
