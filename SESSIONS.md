@@ -9824,3 +9824,58 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   +0x18, the bools from +0x20.
 - The Linux toolchain in /tmp was wiped mid-session (NO TOOLCHAIN); scripts/toolchain_setup.sh reinstalls it
   (it now streams Swift 6.4.4 into /tmp/swift-full and the gate symlinks /tmp/tc/usr).
+
+### Session 40 (continued 26) — run 52837398966: the FSEvents fix holds, the fourth trap (IslandView's environment), nudges(rules:) decoded whole
+- Run 52837398966 (15f5257) is green and, for the first time, the rebuilt survives launch, the licence key, the
+  welcome pages, the main window and the lesson's first stop: element dumps 06–12 match the original's line for line
+  (06: 0 differing lines, 07: a 2 px frame offset, 08–12: one extra empty element each). The FSEvents CFArray fix
+  (c3e7970) and the Island @MainActor hop (15f5257) both hold.
+- Trap #4 (crashes/File Florist-2026-12-30-210420.ips): EXC_BREAKPOINT in
+  `EnvironmentValues.subscript.getter` ("No Observable object of type AppModel found") under
+  `DynamicViewList.updateValue → BoxVTable.update → EnvironmentBox.update`, the moment the tour reached the pond
+  stop (stage 13 at 21:04:01, every later dump 0 lines). Cause: our IslandView declared `@Environment(AppModel.self)
+  private var model` (unused) while the panel hosts it with `NSHostingView(rootView: IslandView(island:))` and no
+  model in the environment; the binary's IslandView FieldRecords are `island` + two LazyState only (no
+  Environment<AppModel>). Removed (8103967). IslandContent's records (island, item, speaking, __crossedOut,
+  __thumbnails) match ours already.
+- `nudges(rules:)` 0x1001f1784 decoded whole (8103967), in the binary's order: (1) `history.suffix(400)` (start
+  = max(0, count − 0x190), 0x1001f1d44) where !undone and `detailCache[entry.to]` exists — `name = details.vendor ??
+  entry.to.deletingPathExtension().lastPathComponent`; a .due card when `details.due` is within −3…14 days
+  (`(days + 3) <= 17` unsigned, 0x1001f293c): id "due-" + to.path, symbol creditcard, title "Pay \(name)", detail
+  [details.amount, "Due \(when(due))"] joined " · " (U+00B7 small string at 0x1001f2b30), action "Look", urgent
+  days < 4; an .expires card when `details.expires` is within 0…60 days (0x1001f3004): id "expires-", symbol
+  hourglass, title "\(name) runs out", detail "On \(formatted(date: .abbreviated, time: .omitted)), \(when)",
+  urgent days < 15 — two independent ifs, a due card does not skip the expiry check. (2) per folder in `folders`
+  with a state and `state.proposals.count > 0` (the count is the temp FolderState's first word, 0x1001f1f3c):
+  id "waiting-" + path, symbol tray.full, title "1 file waiting in \(DiskFacts.displayName(folder))" / "\(n)
+  files waiting in …", detail "Named and ready to go into their folders here, with a way to undo it.", action
+  "Review". (3) `!settings.automatic && pendingCount >= 10` (self+0x3a, 0x1001f234c): id "autosort", symbol bolt,
+  "Let new files sort themselves" / "With auto-sort, downloads and screenshots are filed as they arrive. Undo is
+  always in History." / "Turn On". (4) `!cleanup.isEmpty`: total = reduce of size (a MainActor-checked closure,
+  OverviewView.swift:65), id "cleanup", symbol sparkles, "1 file you may not need" / "\(n) files you may not
+  need", detail "\(ByteCountFormatter.string(fromByteCount:countStyle: .file)) of installers already installed,
+  and old or large files", action "Clean Up". (5) `!similar.isEmpty`: id "similar", symbol photo.stack,
+  "\(n) sets of nearly the same photo" / "Keep the best of each; the rest are set aside, never deleted" /
+  "Choose". (6) one .rule card per suggestion: id "rule-" + rule.text, symbol lightbulb, title "“\(rule.text)”"
+  (U+201C/U+201D built byte-wise at 0x1001f3e2c), detail because, action "Add Rule". (7) `settings.
+  useAppleIntelligence && (aiStatus | 2) == 3` (notEnabled or preparing): id "apple.intelligence", symbol "ai",
+  title "Apple Intelligence is off", detail by status (ready "…is naming your files on this Mac.", notEnabled
+  "Turn on Apple Intelligence in System Settings…", notSupported "This Mac can’t run Apple Intelligence…",
+  preparing "…hasn’t finished downloading its model…", else "…isn’t available right now…"), action "Open
+  Settings". Then `sorted { $0.urgent && !$1.urgent }` (closure #3, 0x100207548). Helpers: days(until:) 0x1001f444c
+  = dateComponents([.day], startOfDay(now) → startOfDay(date)).day ?? 0; when(_) 0x1001f465c = negative → "\(-d)
+  days", 1 → "tomorrow", 0 → "today", else "in \(d) days". The Overview's "This Mac can’t run Apple Intelligence…"
+  row with "Hide this" in the original's dump is the separate AI notice (_aiNoticeDismissed), not this card.
+- nudgeCount 0x1001f0fdc is the card count behind a 2 s cache: key [history.count, pendingCount, cleanup.count,
+  similar.count, detailCache.count, settings.automatic, aiStatus ∈ {1,3}, Calendar.component(.day, from: .now)];
+  same key and made < 2 s ago → cached count, else nudges(rules: []).count and the cache is replaced. Its only
+  caller is the sidebar row closure (0x1001dc794 → CountPill). Implemented (8103967).
+- The demo picker never opened in this run either: nothing in drive_app.sh pressed "Add Folder…" (the three
+  "not listed in the panel" lines, and 25-demo-panel is the main window with no "Open"). Added the click and a
+  wait for the Open window (a52b361). The original's practice tree at +51 s: Archives/a8f3…zip, Documents/
+  "Quarterly report Q3 2026.pdf" and "Residential Lease Agreement 2026-03-01.pdf", Finance/"Blue Bottle Coffee
+  receipt $9.75 2026-10-18.jpg", Travel/"Air India boarding pass 2026-11-12.pdf"; invoice (3)/(4).pdf, the
+  screenshot, the dmg and untitled.txt untouched. The rebuilt (15f5257, before 11f7498's defaults) renamed four
+  files in place with a date prefix and moved none — the next run carries the fix.
+- Both apps generate the practice set with different bytes (lease 56753 vs 53958, screenshot 42844 vs 40590,
+  IMG 37920 vs 34978, text PDFs ±1–2 bytes): our PracticeFiles generator is not the original's — open.
