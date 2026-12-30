@@ -61,7 +61,7 @@ final class ReaderHelper: @unchecked Sendable {
     /// The asks in flight, by id.
     private var pending: [Int: CheckedContinuation<Answer?, Never>] = [:]
     /// The next ask's id.
-    private var nextID = 0
+    private var nextID = 1   // id 0 is the helper's greeting; asks start at 1
     /// How many times the helper has been brought back up.
     fileprivate var restartCount = 0
     /// Who is waiting for the helper to be ready.
@@ -123,7 +123,7 @@ final class ReaderHelper: @unchecked Sendable {
                 _ = CGImageDestinationFinalize(destination)
                 guard                       let data = try? JSONSerialization.data(withJSONObject: [
                           "id": id, "image": picture.path,
-                          "orientation": frame.2, "quick": quick,
+                          "orientation": Int(frame.2), "quick": quick,
                           "languages": tongues] as [String: Any]),
                       var line = String(data: data, encoding: .utf8) else {
                     self.resume(id, with: nil)
