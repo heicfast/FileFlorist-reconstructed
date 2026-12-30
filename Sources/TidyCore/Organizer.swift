@@ -39,6 +39,7 @@ public enum Organizer {
             final = target
         }
         let (fileID, device) = identity(of: final)
+        SortLog.note("apply \(original.lastPathComponent) -> \(final.path) | \(proposal.category) sure=\(proposal.sure)" + (final == original ? " (left in place)" : ""))
         return HistoryEntry(batch: batch, date: Date(), from: original, to: final,
                             tag: proposal.rule,
                             noted: settings.notesForSpotlight ? true : nil,

@@ -309,6 +309,7 @@ public struct Tidier {
                             category: category, summary: category.label, source: .unchanged, sure: true,
                             why: [], doubts: [], sharpens: false, videoKind: nil, amount: nil, rule: nil,
                             moment: nil, occasion: nil)
+        SortLog.note("quick \(facts.name) -> \(made.newName) | \(category) to \(made.destinationFolder?.path ?? "-")")
         return following(rulesFor: made, in: folder)
     }
 
@@ -523,6 +524,7 @@ public struct Tidier {
         if settings.sortIntoFolders, let name = settings.folderName(for: category) {
             place = folder.appendingPathComponent(name, isDirectory: true)
         }
+        SortLog.note("waiting \(facts.name) | \(category) to \(place?.path ?? "-")")
         return Proposal(original: url, newName: facts.name, destinationFolder: place,
                         category: category, summary: category.label,
                         source: .unchanged, sure: false, why: [], doubts: [],
@@ -829,6 +831,8 @@ public struct Tidier {
         if sure && !renamed {
             proposal.doubts.insert("Files like this one are often named or filed wrongly, so it waits for you to check.", at: 0)
         }
+        SortLog.note("build \(facts.name) -> \(fileName) | \(category) to \(place?.path ?? "-") sure=\(sure) sharpens=\(proposal.sharpens) scanned=\(content.scanned) judged=\(judged != nil) letters=\(content.text.count) | " + proposal.why.map(\.text).joined(separator: "; "))
+        SortLog.note("   text: " + SortLog.brief(content.text, to: 240))
         return proposal
     }
 

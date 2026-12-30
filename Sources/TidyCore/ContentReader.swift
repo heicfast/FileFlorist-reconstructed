@@ -34,8 +34,13 @@ public enum ContentReader {
 
     /// Read a file, cached when the bytes haven't changed.
     public static func read(_ facts: FileFacts) async -> FileContent {
-        if let held = await ContentCache.shared.content(for: facts.url) { return held }
-        return await readFresh(facts)
+        if let held = await ContentCache.shared.content(for: facts.url) {
+            SortLog.note("content \(facts.name) (cached): \(SortLog.brief(held.text, to: 120))")
+            return held
+        }
+        let fresh = await readFresh(facts)
+        SortLog.note("content \(facts.name): \(SortLog.brief(fresh.text, to: 120))")
+        return fresh
     }
 
     /// Read a file again from its bytes, ignoring anything remembered, but never

@@ -376,6 +376,14 @@ screencapture -v "$PREFIX-session.mov" 2>/dev/null & VID=$!
 log "video pid $VID"
 
 # 1. launch — wait for the first window instead of sleeping 9 s
+# The rebuilt alone writes its decisions to a sort log (TidyCore/SortLog.swift,
+# our diagnostic): launchd hands the variable to apps opened through LaunchServices.
+case "$PREFIX" in
+  rebuilt*)
+    SORTLOG="$OUT/stages/${PREFIX}-sort.log"
+    launchctl setenv FLORIST_SORTLOG "$SORTLOG" 2>/dev/null && log "sort log: $SORTLOG" || { unset SORTLOG; log "launchctl setenv unavailable: no sort log"; }
+    ;;
+esac
 open -n "$APP" 2>/dev/null || true
 wait_window && log "window up after $(elapsed)" || log "no window after 12s (continuing)"
 sleep 1.5
@@ -751,6 +759,10 @@ fi
 
 # 6. quit cleanly, stop the video (SIGINT finalizes the file)
 osascript -e "tell application \"$PROC\" to quit" 2>/dev/null || pkill -f "File Florist" 2>/dev/null || true
+if [ -n "${SORTLOG:-}" ]; then
+  launchctl unsetenv FLORIST_SORTLOG 2>/dev/null || true
+  if [ -s "$SORTLOG" ]; then log "sort log: $(wc -l < "$SORTLOG" | tr -d ' ') lines"; else log "sort log: nothing was written"; fi
+fi
 sleep 1.5
 kill -INT $VID 2>/dev/null || true
 sleep 2.5

@@ -64,8 +64,10 @@ public enum Eyes {
         await words.turns.leave()
         guard let answer else {
             await words.silent()
+            SortLog.note("read \(image.width)x\(image.height) quick=\(quick): no answer")
             return nil
         }
+        SortLog.note("read \(image.width)x\(image.height) quick=\(quick): \(answer.summary)")
         return answer
     }
 
