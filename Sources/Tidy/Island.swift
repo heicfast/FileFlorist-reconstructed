@@ -280,7 +280,7 @@ final class Island {
                                                    scale: 2, representationTypes: .thumbnail)
         return await withCheckedContinuation { (continuation: CheckedContinuation<NSImage?, Never>) in
             QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { representation, _ in
-                continuation.resume(returning: representation.map { NSImage(cgImage: $0.cgImage, size: NSSize(width: 44, height: 44)) })
+                continuation.resume(returning: representation.flatMap { NSImage(cgImage: $0.cgImage, size: NSSize(width: 44, height: 44)) })
             }
         }
     }
