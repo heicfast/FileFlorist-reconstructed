@@ -30,7 +30,6 @@ public struct Judgement: Codable, Equatable, Sendable {
     }
 }
 
-@Generable
 struct AIPicture {
     @Guide(description: "One short sentence saying what the picture shows.")
     var summary: String
@@ -38,11 +37,9 @@ struct AIPicture {
     var title: String
     @Guide(description: "photo for anything photographed, graphic for a drawing, logo or design; the others only when the picture is that document.")
     var kind: AIPictureKind
-    @Guide(description: "The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport (balls, sports gear, games, exercise), music (instruments, records, art), work (computers, desks), text (pages, notes), people (a person is the subject), none.")
     var theme: AITheme
 }
 
-@Generable
 struct AIRecording {
     @Guide(description: "One short sentence saying what is talked about.")
     var summary: String
@@ -50,7 +47,6 @@ struct AIRecording {
     var title: String
 }
 
-@Generable
 struct AIVideo {
     @Guide(description: "One short sentence saying what the video is.")
     var summary: String
@@ -62,7 +58,6 @@ struct AIVideo {
     var theme: AITheme
 }
 
-@Generable
 struct AIWrittenPicture {
     @Guide(description: "One short sentence saying what the picture shows.")
     var summary: String
@@ -74,7 +69,6 @@ struct AIWrittenPicture {
     var title: String
     @Guide(description: "photo for anything photographed, graphic for a drawing, logo or design; the others only when the picture is that document.")
     var kind: AIPictureKind
-    @Guide(description: "The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport (balls, sports gear, games, exercise), music (instruments, records, art), work (computers, desks), text (pages, notes), people (a person is the subject), none.")
     var theme: AITheme
 }
 

@@ -5425,6 +5425,46 @@ available right now.")`. Decoded:
   `appendLiteral`/`appendInterpolation`); "this language" is the small-string
   pair 0x6E616C2073696874 / 0xED00_0065_6761_7567.
 - Gate: `stubs/Translation/module.swift` (was empty) now carries those shapes.
+
+### Session 39 (continued, 3) — every @Guide description read from the binary (9 types, 33 properties); the audit made module-aware
+
+**Where the guides live.** The `@Generable` macro emits `static var generationSchema:
+GenerationSchema`, which builds one `GenerationSchema.Property(name:description:type:
+guides:)` per stored property in declaration order (the linked init is `…PropertyV4name11description4type6guidesAESS_SSSgxmSayAA0C5GuideVyxGGtcAA9GenerableRzlufC`).
+`scripts/str_xref.py` (new: vectorised adrp/add resolution over all of __text,
+0.4 s; validated on the Stopwatch literal → report closure #1) led from the
+strings to the getters; `scripts/guides_extract.py` (new) decodes each getter —
+the property name as a Swift small string (mov/movk in w0 + count word x1,
+`0xE0 | count`), the description as the `__cstring` literal moved `sub xN, xM,
+#0x20` then `orr x3, xN, #0x8000…`, or nil. Output for the nine types:
+- `AIRule` (AppleIntelligence.swift): kinds / words / extensions / places /
+  action / folder — all six were inventions.
+- `AIDocument`, `AIVerdict` (Models.swift): purpose, kind, title, date, amount
+  (AIVerdict: purpose, kind) — all inventions.
+- `AIPicture`, `AIRecording`, `AIVideo`, `AIWrittenPicture` (ModelJudge.swift):
+  all inventions; **`theme` carries no @Guide in AIPicture and AIWrittenPicture**
+  (the getters pass x3 = 0 for it), and AIWrittenPicture has six guided
+  properties (summary, whatItIs, whichOne, title, kind) — five with text.
+- `AIAnswer` (answer, files) and `AIOutline` (title, parts) live in
+  `TidyCore/FileQuestions` in the binary and are **not declared** in the
+  reconstruction — the next unit.
+Applied verbatim. `lit_audit.py Sources/TidyCore/ModelJudge` → 0/11.
+
+**Audit precision.** `scripts/lit_audit.py` now checks each module against the
+Mach-O binaries it links into (Tidy/TidyCore/WidgetFace → all four; Widgets →
+appex + main; Badges, Reader → their own). The three `FloristWidgets/main.swift`
+"inventions" were the widgets' own strings living in the appex binary
+(`file-florist://open` and both descriptions are present there). The codec's
+DeprecationWarning on interpolation backslashes is silenced;
+`analysis/LIT_AUDIT.txt` regenerated (clean header).
+
+**Harness.** `typecheck.sh` stripped `@Guide(…)` with `[^)]*`, which stops at the
+first `)` — two real descriptions contain parentheses ("(not renamed, not
+moved)", "(places, landmarks, cities)"), so the transform left those lines
+standing and the DI pass failed on them. Now `@Guide\((?:[^()"]|"…"|\([^()]*\))*\)`
+in both transform blocks. Gate from fresh transforms (`rm -rf /tmp/tc/*`): TidyCore
+0 errors / 1 warning, Tidy 0 errors / 10 warnings (all pre-existing sites).
+
 ## Session 40 (Z.ai, 2026-12-30, parallel) — the inverse string audit (66% of the original's strings absent), the @Generable guides decoded, TidyCore folded to the original's 69 units
 
 Setup: fresh sandbox (Debian 13, glibc 2.41); repo re-cloned; Swift 6.0.3
@@ -5500,3 +5540,15 @@ carries their symbols):
   binary, no caller in the sources — inventions; deleted (the binary's
   Scoreboard.Truth / PDFSplitter.Part structs are untouched).
 Gate after the fold: TidyCore 0 errors, 69 files.
+
+**Cross-validation (merge of 40aee1e into this session's guide work).** The
+parallel session decoded the same getters independently (`scripts/ff_guides.py`,
+12 structs — it also restored `@Generable` on seven and folded TidyCore into the
+original's 69 units) and arrived at identical description text for every shared
+property; both sides also fixed the gate's `@Guide` strip with the same
+parenthesis-aware pattern. Their `ModelJudge.swift` was taken. The two decoders
+complement each other: `guides_extract.py` reads the register flow of each
+`Property.init` (small-string name, literal-or-nil description) straight off
+`ff_fn`'s annotated dump and reports the two `theme` properties without a guide;
+`str_xref.py` resolves any literal to its referencing functions in 0.4 s.
+`analysis/LIT_AUDIT.txt` regenerated against the 69-unit tree.
