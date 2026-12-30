@@ -18,11 +18,11 @@ public final class Stopwatch: @unchecked Sendable {
 
     /// Note a span of time under a name.
     public func add(_ name: String, _ duration: Duration) {
-        let seconds = Double(duration.components.seconds)
+        let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
         lock.lock()
         if totals[name] == nil { order.append(name) }
-        let held = totals[name] ?? (seconds: 0, count: 0)
-        totals[name] = (seconds: held.seconds + seconds, count: held.count + 1)
+        totals[name, default: (seconds: 0, count: 0)].seconds += seconds
+        totals[name, default: (seconds: 0, count: 0)].count += 1
         lock.unlock()
     }
 
@@ -36,7 +36,8 @@ public final class Stopwatch: @unchecked Sendable {
         }
         .sorted { $0.1 > $1.1 }
         return lines.map { name, seconds, count in
-            String(format: "%@ — %.2fs (%d)", name, seconds, count)
+            String(format: "  %-34@ %7.2f s in all  %4d×  %6.2f s each",
+                   name, seconds, count, seconds / Double(max(count, 1)))
         }
         .joined(separator: "\n")
     }
@@ -44,17 +45,16 @@ public final class Stopwatch: @unchecked Sendable {
     /// Forget every time taken so far.
     public func reset() {
         lock.lock()
-        totals.removeAll()
-        order.removeAll()
+        totals = [:]
+        order = []
         lock.unlock()
     }
 
     /// Time one piece of async work, if times are being taken.
     public static func time<A>(_ name: String, _ work: () async throws -> A) async throws -> A {
         guard on else { return try await work() }
-        let clock = ContinuousClock()
-        let start = clock.now
-        defer { shared.add(name, clock.now - start) }
+        let start = ContinuousClock.now
+        defer { shared.add(name, start.duration(to: ContinuousClock.now)) }
         return try await work()
     }
 }

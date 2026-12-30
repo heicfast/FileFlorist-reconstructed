@@ -5357,3 +5357,71 @@ background.tiff`, `Applications` → `/Applications`, `File Florist.app` (and a
 **Hygiene noted, not yet changed:** `.env` (a sandbox placeholder,
 `DATABASE_URL=file:/home/z/my-project/db/custom.db`), `--out.json` and
 `--out.txt` are tracked at the root; none belongs to the original project.
+
+### Session 39 (continued, 2) — Stopwatch decoded whole (file 100% invented literals); Translator.translate decoded (a ~4 KB async function behind a one-line stub)
+
+**Toolchain in this sandbox:** `scripts/toolchain_setup.sh` (new) — Swift 6.4.4
+ubuntu2404 tar → `/tmp/swift-full`, `libncurses6` from the Debian pool matched to
+the installed `libtinfo` (the newest deb needs `NCURSES6_TINFO_6.6`, this image
+has 6.5), `SWIFTBIN=/tmp/swift-full/usr/bin`. Gate: TidyCore 0 errors / 1 warning
+(the pre-existing `unsafeBitCast` in Cleanup.swift:128).
+
+**Stopwatch.swift** (`Sources/TidyCore`) — every function read at its address:
+- `add` 0x10059fee8: `Double(duration.components.seconds) + Double(
+  duration.components.attoseconds) / 1e18` (two `Duration.components` calls,
+  `scvtf` ×2, `fdiv` by 0x43ABC16D674EC800 = 1e18) — the reconstruction dropped
+  the attoseconds term. The dictionary is mutated in place, twice (closure #1
+  0x10059ff94: `find` → `_insert(at:key:value:)` with (0.0, 0) when absent,
+  `fadd`+`str` on the seconds field; then a second write access with `adds
+  x9, x9, #1` on the count field): `totals[name, default: (seconds: 0, count:
+  0)].seconds += seconds` and `.count += 1` — not a whole-tuple store.
+- `report` 0x10059fd34 → closure #1 0x1005a02f8: `order.compactMap { name in
+  totals[name].map { (name, $0.seconds, $0.count) } }` (find per name), `.sorted
+  { $0.1 > $1.1 }` (insertion-sort run 0x10059f874: `fcmp d1, d0; b.pl` skips the
+  swap when left ≥ right → descending), then a **four-element** `CVarArg` array —
+  `String.bridgeToObjectiveC` (name), Double, Int, and `seconds / Double(max
+  (count, 1))` (`csinc x8, x22, xzr, gt; ucvtf; fdiv`) — through `String(format:)`
+  with the 43-byte literal at 0x1006d8680:
+  `"  %-34@ %7.2f s in all  %4d×  %6.2f s each"` (U+00D7). The invented
+  `"%@ — %.2fs (%d)"` is gone. `joined(separator: "\n")` (small-string 0x0A).
+- `reset` 0x10059fca4: `totals = [:]` (`dictionaryLiteral` init stored) and
+  `order = []` (`__swiftEmptyArrayStorage` stored) — not `removeAll()`.
+- `time` 0x10059f9d4 (+ resumes 1–5, `$defer #1` 0x1005a0ff8): `guard on else
+  { return try await work() }` (resume 5 tail-calls the closure; resume 1 reads
+  `Stopwatch.on` via `beginAccess`); `let start = ContinuousClock.now` (static
+  getter `vgZ`, twice); `defer { shared.add(name, start.duration(to:
+  ContinuousClock.now)) }` — `Instant.duration(to:)` (`…V8duration2tos8DurationVAD_tF`)
+  is called directly with `start` as self, so the source spells `start.duration
+  (to:)`, not `now - start`.
+
+**Translator.translate** 0x1005d2e80 (+ six resume pieces, 0x1005d2fdc …
+0x1005d3af4; 4,016 bytes) — was a one-line `.unsupported("Translation isn't
+available right now.")`. Decoded:
+- Resume 1: `Locale.current` (static getter) → `Language.languageCode` →
+  `LanguageCode.identifier` (nil → the empty-string immediate) → `Locale.current
+  .localizedString(forLanguageCode:)` → `String?`; `LanguageAvailability()` +
+  `status(from:to:)` thunk `…C6status4from2toAC6StatusO10Foundation6LocaleV0B0V_AMSgtYaFTjTu`
+  — the framework takes `to:` as `Locale.Language?` (the binary stores `.some`
+  into the temp with `storeEnumTagSinglePayload`). `Locale.Language` is a
+  resilient struct and travels **indirectly**: the entry's `stp x2, x3, [x22,
+  #0x78]` are pointers to `from` and `to` (why only two registers are saved).
+- Resume 3: `getEnumTag` on the status; `.installed` → `TranslationSession
+  (installedSource: from, target: to)` (`…C15installedSource6targetAC10Foundation6LocaleV8LanguageV_AJSgtcfC`),
+  then `text.components(separatedBy: "\n")`; per piece `trimmingCharacters(in:
+  .whitespaces)`; `String.Iterator.next()` + `Character.isLetter` — a piece with
+  no letter is appended **unchanged** (the loop stores the original component at
+  0x1005d342c); otherwise `try await session.translate(trimmed)` (thunk `…C9translateyAC8ResponseVSSYaKFTjTu`,
+  resume 4 = error edge).
+- Resume 5: `Response.targetText` appended; loop end → `joined(separator: "\n")`
+  → `.translated(…)` (tag 0). Resume 6 (the `catch`): appends the **trimmed**
+  piece and the loop continues.
+- `.supported` (tag word at 0x100755cb8): `"Add " + (name ?? "this language") +
+  " in System Settings › General › Language & Region › Translation Languages,
+  then try again. It translates on this Mac."` (literal 0x1006d9f50, 123 bytes)
+  → `.needsLanguage` (tag 1). Otherwise `"This Mac can't translate " + (name ??
+  "this language") + " yet."` (0x1006d9f30, 25 bytes; " yet." is a small string)
+  → `.unsupported` (tag 2). `_StringGuts.grow(129/32)` + `String.append(String)`
+  chains = the optimizer's form of `+` concatenation (interpolation would call
+  `appendLiteral`/`appendInterpolation`); "this language" is the small-string
+  pair 0x6E616C2073696874 / 0xED00_0065_6761_7567.
+- Gate: `stubs/Translation/module.swift` (was empty) now carries those shapes.
