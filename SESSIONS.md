@@ -9351,6 +9351,14 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   `Scoreboard.swift:837/858 String has no member 'deletingLastPathComponent'/'lastPathComponent'`** (corelibs-
   Foundation gives String those; Darwin does not): spelled as `(… as NSString)`; every other source in the
   module, this session's ModelJudge/Models/FileQuestions/ReaderHelper changes included, passed that build.
+- **CI run 52796526809 (a17d422): TidyCore is clean on the macOS 26.0 SDK** — the build now stops at
+  22 distinct Tidy-target errors (app-side spellings against the real SDK): `OS_dispatch_source_vnode`/
+  `OS_dispatch_source_memorypressure` (Browser.swift:31, AppModel.swift:279), `performFeedbackPattern`
+  → `perform(_:performanceTime:)` (Sounds.swift:92/103), `activateFileViewerSelectingURLs` →
+  `activateFileViewerSelecting(_:)` (SearchView.swift:62), `NSRunningApplication.yieldActivation`
+  (Island.swift:133), `View.regularMaterial` + an extra-argument call (FolderView.swift:2000/1648-1649),
+  `any ButtonStyle` init (Viewer.swift:634), AppModel wrapped values (Welcome.swift:290-291),
+  Permissions.swift:103 completionHandler — log in /tmp/kd/ci_52796526809.log; the UI lanes own these.
 - **Tooling.** `scripts/cstr_gap.py` now reads `"""` literals (Swift's indentation rule, `ml()`);
   the baseline without it was 541 → 522 with it → 500 after this session's sources (ModelJudge 36 → 14).
   Gates on this tree: TidyCore 0 errors/16 warnings, Tidy 0 errors/8 warnings.
