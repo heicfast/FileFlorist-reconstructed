@@ -210,7 +210,7 @@ public enum TextClues {
     public static func dueDates(in text: String, now: Date) -> [Date] {
         let leads = ["due", "pay by", "paid by", "payable", "expires", "deadline", "by"]
         var found: [Date] = []
-        for line in text.split(separator: "\n") {
+        for line in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
             let lowered = line.lowercased()
             let leadsIn = leads.contains { lowered.hasPrefix($0) || lowered.contains(" \($0) ") }
             guard leadsIn else { continue }
