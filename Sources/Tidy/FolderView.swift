@@ -184,10 +184,18 @@ struct FolderView: View {
         .onKeyPress(keys: [.escape], phases: .down) { _ in .ignored }
         // Two sheets: .sheet(isPresented:onDismiss:content:) at 0x10011317c and
         // 0x1001133b0 (the review and check sheets).
+        // ReviewSheet(proposals: state.proposals, apply: { _model.sort($0, in: folder) })
+        // (closure #11 0x100118dc8: the apply closure 0x100119168 calls
+        // AppModel.sort(_:in:) 0x10002b6f0), then .preferredColorScheme(appearance
+        // switch: model.appearance's tag 0 → nil, 1 → .light, else .dark —
+        // 0x100119004-0x100119094, keypath AppModel.appearance.getter 0x100606dd8)
+        // and .tint(Studio.accent) (AnyShapeStyle of the accent static,
+        // _EnvironmentKeyWritingModifier<AnyShapeStyle?>).
         .sheet(isPresented: Binding(get: { _model.reviewing == folder },
                                     set: { if !$0 { _model.reviewing = nil } })) {
-            ReviewSheet(proposals: state.proposals.map(\.original.path),
-                         apply: { _ in _model.reviewing = nil })
+            ReviewSheet(proposals: state.proposals, apply: { _model.sort($0, in: folder) })
+                .preferredColorScheme(_model.appearance == .system ? nil : _model.appearance == .light ? .light : .dark)
+                .tint(Studio.accent)
         }
         .sheet(isPresented: Binding(get: { _model.checking == folder },
                                     set: { if !$0 { _model.checking = nil } })) {
@@ -727,19 +735,246 @@ struct CheckSheet: View {
     }
 }
 
-/// The lines shown when a file asks "why?".
-struct WhyLines: Equatable {
+/// The lines under a proposal's before/after: one line per reason, as many as
+/// `limit` allows. Evidence: fields reasons: [Reason], limit: Int; body witness
+/// 0x100145f10 (a View in the binary — it sits in ReviewSheet's row tuple as
+/// `WhyLines?`): VStack(alignment: .leading, spacing: 3) { ForEach(reasons.prefix(limit),
+/// id: \.self) { reason in row.help(saying(reason)) } } (prefix 0x100145fbc, the
+/// ArraySlice<Reason> ForEach 0x10014600c, keypath \.self 0x100145fd8).
+/// The row (closure 0x100145848 → tuple 0x1001459b8): HStack(alignment:
+/// .firstTextBaseline, spacing: 4) { Image(systemName: kind's symbol).font(.system(size:
+/// textScale * 9, weight: .medium)).frame(width: 11, alignment: .center).foregroundStyle(
+/// accentText); Text(saying(reason)).font(.system(size: textScale * 10.5)).foregroundStyle(
+/// serif) } — symbols by Reason.Kind tag (cmp chain 0x100145ab0-0x100145b44): heard
+/// "waveform", seen "eye", read "text.alignleft", from "globe", record "video",
+/// learned "graduationcap".
+struct WhyLines: View {
     let reasons: [Reason]
     var limit: Int
+
+    private static func symbol(_ kind: Reason.Kind) -> String {
+        switch kind {
+        case .heard: return "waveform"
+        case .seen: return "eye"
+        case .read: return "text.alignleft"
+        case .from: return "globe"
+        case .record: return "video"
+        case .learned: return "graduationcap"
+        }
+    }
+
+    /// One line per reason, in words. Evidence: the specialization
+    /// <Arg[1] = Dead> of static Tidy.WhyLines.saying(Reason) -> String 0x100163118 —
+    /// six String(localized:) interpolations of reason.text, by kind tag:
+    /// heard "Heard in it: " (0x100163258 block), seen "Seen in it: " (0x1001631ec),
+    /// read "Written in it: " (0x1001632c0), from "Came from " (0x10016328c), record
+    /// "Made with " (0x10016322c), learned "You taught this: " (cstring 0x1006c7660).
+    static func saying(_ reason: Reason) -> String {
+        switch reason.kind {
+        case .heard: return String(localized: "Heard in it: \(reason.text)")
+        case .seen: return String(localized: "Seen in it: \(reason.text)")
+        case .read: return String(localized: "Written in it: \(reason.text)")
+        case .from: return String(localized: "Came from \(reason.text)")
+        case .record: return String(localized: "Made with \(reason.text)")
+        case .learned: return String(localized: "You taught this: \(reason.text)")
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(reasons.prefix(limit), id: \.self) { reason in
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Image(systemName: Self.symbol(reason.kind))
+                        .font(.system(size: Studio.textScale * 9, weight: .medium))
+                        .frame(width: 11, alignment: .center)
+                        .foregroundStyle(Studio.accentText)
+                    Text(Self.saying(reason))
+                        .font(.system(size: Studio.textScale * 10.5))
+                        .foregroundStyle(Studio.serif)
+                }
+                .help(Self.saying(reason))
+            }
+        }
+    }
 }
 
+/// The red "Not sure" pill on a proposal File Florist isn't certain of.
+/// Evidence: no fields (fieldmd); body 0x100145294 —
+/// ModifiedContent<ModifiedContent<ModifiedContent<Text, _PaddingLayout>, _FrameLayout>,
+/// _BackgroundModifier<_ShapeView<Capsule, Color>>> then .help(String) and
+/// .accessibilityLabel: Text("Not sure") (small string 0x6e49 6c63 6475 2065 …),
+/// .font(.system(size: textScale * 10, weight: .semibold)), .foregroundStyle(.white),
+/// .padding(.horizontal, 7), .frame(height: 18, alignment: .center), .background(
+/// Capsule().fill(Studio.vermilion)) (0x1002d3b98's Studio.vermilion token 0x10076ba98),
+/// .help("Its words and what File Florist thinks disagree. Check it before sorting.
+/// Right-click to say what it is." 0x1006c7ab0) and .accessibilityLabel("Not sure").
+struct NotSureChip: View {
+    var body: some View {
+        Text("Not sure")
+            .font(.system(size: Studio.textScale * 10, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 7)
+            .frame(height: 18, alignment: .center)
+            .background(Capsule().fill(Studio.vermilion))
+            .help("Its words and what File Florist thinks disagree. Check it before sorting. Right-click to say what it is.")
+            .accessibilityLabel("Not sure")
+    }
+}
+
+/// The "Ready to sort" sheet: a header, the Select All row, one row per proposal,
+/// and Cancel / Sort. Evidence: fieldmd ReviewSheet { proposals: [Proposal]; apply:
+/// ([Proposal]) -> (); _dismiss: Environment<DismissAction>; __excluded: LazyState<
+/// Set<URL>> } (analysis/FF_FIELDS.txt 1182); the private chosen getter 0x100148858
+/// = proposals.filter { !excluded.contains($0.original) }; body witness 0x10014c8b0
+/// builds VStack(alignment: .center, spacing: 0) (closure 0x100148ba8: seven
+/// elements) and applies .frame(width: 760, height: 600, alignment: .center)
+/// (_FrameLayout.init 0x10014c974: 0x4087c0… = 760, 0x4082c0… = 600) then
+/// .background(StudioCanvas()) (the trailing stores: the canvasDrawnBehind keypath
+/// + Environment tag, then Alignment.center for _BackgroundModifier).
+///
+/// Header (closure 0x1001496f4 / 0x1001499b4): HStack(alignment: .center, spacing: 16)
+/// { Bloom(size: 58, open: true); VStack(alignment: .leading, spacing: 5) {
+/// MixedTitle.around(count == 1 ? "Ready to sort %@ file?" : "Ready to sort %@ files?",
+/// proposals.count.description, size: 25) (0x100149a88-0x100149ae8); Text("Each file gets the
+/// name and folder shown. Untick any you want me to leave alone. You can undo this from
+/// History.").font(.system(size: textScale * 12.5)).foregroundStyle(muted) }.fixedSize() }
+/// .padding(22).frame(maxWidth: .infinity, alignment: .leading).
+///
+/// Select All row (closure 0x100149d78): HStack(alignment: .center, spacing: 0) {
+/// Toggle("Select All", isOn: Binding(get: { excluded.isEmpty } 0x10014a474, set: { on in
+/// withAnimation(.default) { excluded = on ? [] : Set(proposals.map(\.original)) } }
+/// 0x10014a558 / 0x10014a628)).toggleStyle(.checkbox); Spacer(); Text("\(chosen.count) of \
+/// (proposals.count) selected").foregroundStyle(.secondary).monospacedDigit().contentTransition(
+/// .numericText(countsDown: false)) }.padding(.horizontal, 22).padding(.vertical, 10).
+///
+/// List (ForEach content 0x10014a934, row 0x10014ab28): List(proposals).listStyle(.inset)
+/// .scrollContentBackground(.hidden); each row HStack(alignment: .center, spacing: 12) {
+/// Toggle("Include \(original.lastPathComponent)", isOn: Binding(get: { !excluded.contains(
+/// original) } 0x10014b40c, set: { on in withAnimation(.easeOut(duration: 0.18)) { if on {
+/// excluded.remove(original) } else { excluded.insert(original) } } } 0x10014b4a4 /
+/// 0x10014b584)).toggleStyle(.checkbox).labelsHidden(); FileTile(url: original, size: 32);
+/// VStack(alignment: .leading, spacing: 4) { BeforeAfter(proposal:, editing: nil, stage: 0,
+/// reveal: 1); if !why.isEmpty { WhyLines(reasons: why, limit: 1) } } (0x10014b7c4);
+/// Spacer(); if !sure { NotSureChip() }; if moves, let to = destinationFolder {
+/// FolderChip(name: to.lastPathComponent, category: category) } }.padding(.vertical, 6)
+/// .opacity(excluded.contains(original) ? 0.45 : 1) (0x10014aac4).
+///
+/// Bottom bar (closure 0x10014b988): HStack(alignment: .center, spacing: 10) { Spacer();
+/// Button("Cancel", role: .cancel) { dismiss() }.buttonStyle(PillButtonStyle()).keyboardShortcut(
+/// .cancelAction); Button { apply(chosen); dismiss() } label: { HStack { Bloom(size: 15,
+/// open: true); Text("Sort \(chosen.count) file\(chosen.count == 1 ? "" : "s")").contentTransition(
+/// .numericText(countsDown: false)) } }.buttonStyle(PillButtonStyle()).keyboardShortcut(
+/// .defaultAction) }.padding(16).disabled(chosen.isEmpty) (0x10014c044-0x10014c09c).
 struct ReviewSheet: View {
-    let proposals: [String]
-    let apply: ([String]) -> Void
+    let proposals: [Proposal]
+    let apply: ([Proposal]) -> Void
     @Environment(\.dismiss) private var _dismiss
     @State private var __excluded: Set<URL> = []
+
+    /// The proposals still ticked.
+    /// Evidence: the private getter 0x100148858 — proposals.filter with a
+    /// Set<URL>.contains(original) test; its count feeds the disabled modifier.
+    private var chosen: [Proposal] {
+        proposals.filter { !__excluded.contains($0.original) }
+    }
+
     var body: some View {
-        VStack { }
+        VStack(alignment: .center, spacing: 0) {
+            HStack(alignment: .center, spacing: 16) {
+                Bloom(size: 58, open: true)
+                VStack(alignment: .leading, spacing: 5) {
+                    MixedTitle.around(proposals.count == 1 ? "Ready to sort %@ file?" : "Ready to sort %@ files?",
+                                      proposals.count.description, size: 25)
+                    Text("Each file gets the name and folder shown. Untick any you want me to leave alone. You can undo this from History.")
+                        .font(.system(size: Studio.textScale * 12.5))
+                        .foregroundStyle(Studio.muted)
+                }
+                .fixedSize()
+            }
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Divider()
+
+            HStack(alignment: .center, spacing: 0) {
+                Toggle("Select All", isOn: Binding(
+                    get: { __excluded.isEmpty },
+                    set: { on in
+                        withAnimation(.default) {
+                            __excluded = on ? [] : Set(proposals.map(\.original))
+                        }
+                    }
+                ))
+                .toggleStyle(.checkbox)
+                Spacer()
+                Text("\(chosen.count) of \(proposals.count) selected")
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .contentTransition(.numericText(countsDown: false))
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 10)
+
+            Divider()
+
+            List(proposals) { proposal in
+                let included = !__excluded.contains(proposal.original)
+                HStack(alignment: .center, spacing: 12) {
+                    Toggle("Include \(proposal.original.lastPathComponent)", isOn: Binding(
+                        get: { included },
+                        set: { on in
+                            withAnimation(.easeOut(duration: 0.18)) {
+                                if on {
+                                    __excluded.remove(proposal.original)
+                                } else {
+                                    __excluded.insert(proposal.original)
+                                }
+                            }
+                        }
+                    ))
+                    .toggleStyle(.checkbox)
+                    .labelsHidden()
+                    FileTile(url: proposal.original, size: 32)
+                    VStack(alignment: .leading, spacing: 4) {
+                        BeforeAfter(proposal: proposal, editing: nil, stage: 0, reveal: 1)
+                        if !proposal.why.isEmpty {
+                            WhyLines(reasons: proposal.why, limit: 1)
+                        }
+                    }
+                    Spacer()
+                    if !proposal.sure { NotSureChip() }
+                    if proposal.moves, let to = proposal.destinationFolder {
+                        FolderChip(name: to.lastPathComponent, category: proposal.category)
+                    }
+                }
+                .padding(.vertical, 6)
+                .opacity(included ? 1 : 0.45)
+            }
+            .listStyle(.inset)
+            .scrollContentBackground(.hidden)
+
+            Divider()
+
+            HStack(alignment: .center, spacing: 10) {
+                Spacer()
+                Button("Cancel", role: .cancel) { _dismiss() }
+                    .buttonStyle(PillButtonStyle())
+                    .keyboardShortcut(.cancelAction)
+                Button { apply(chosen); _dismiss() } label: {
+                    HStack {
+                        Bloom(size: 15, open: true)
+                        Text("Sort \(chosen.count) file\(chosen.count == 1 ? "" : "s")")
+                            .contentTransition(.numericText(countsDown: false))
+                    }
+                }
+                .buttonStyle(PillButtonStyle())
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(16)
+            .disabled(chosen.isEmpty)
+        }
+        .frame(width: 760, height: 600, alignment: .center)
+        .background(StudioCanvas())
     }
 }
 
@@ -1174,32 +1409,39 @@ private struct TopBar: View {
     ///   failed  → "Can’t open …" (small-string 0x10011b24c)
     /// with MixedTitle.around(name, size: 34) — 0x4041000000000000 = 34.0 in
     /// every phase branch.
-    /// The phase's sentence (the switch lives outside the ViewBuilder: a
-    /// switch whose branches only assign is read as a view-producing switch).
-    private func titleText(_ name: String) -> String {
-        switch phase {
-        case .ready: return String(format: "Your %@ folder, ready to sort", name)
-        case .reading: return String(format: "Reading your %@ folder", name)
-        case .sorting: return String(format: "Sorting your %@ folder", name)
-        case .sorted: return String(format: "Your %@ folder is sorted", name)
-        case .failed: return "Can’t read this folder"
-        case .tidy: return String(format: "Your %@ folder is in order", name)
-        }
-    }
-
-    @ViewBuilder
+    /// Every phase builds its line with MixedTitle.around(template, name, size: 34)
+    /// (six calls into the specialization 0x1002df564: ready 0x10011b0b8, tidy
+    /// 0x10011b11c, reading 0x10011b170, sorted 0x10011b1c4, sorting 0x10011b21c,
+    /// failed 0x10011b278); the failed template "Can’t open %@" is a small string
+    /// (0x10011b24c-0x10011b268). After each call the two flag bytes at +0x3a are
+    /// written per phase: ready 0x0100 (strh at 0x10011b23c, the pair around()
+    /// already left), reading 0x0001 (localizesAccent on, translated off: b to the
+    /// same strh with w8 = 1), sorting 0x0101 (0x10011b238), sorted localizesAccent
+    /// off again (strb wzr 0x10011b1e0), tidy localizesAccent on (strb 1 at
+    /// 0x10011b13c), failed both off (strh wzr 0x10011b294).
     func title(_ name: String) -> some View {
-        let text = titleText(name)
-        let split = text.split(separator: name, maxSplits: 1, omittingEmptySubsequences: false)
-        if split.count > 1 {
-            MixedTitle(before: String(split[0]), accent: name,
-                       after: String(split[1]), size: 34,
-                       localizesAccent: true, translated: false)
-        } else {
-            Text(text)
-                .font(.custom("HiraMinProN-W6", fixedSize: 34))
-                .foregroundStyle(Studio.ink)
+        var title: MixedTitle
+        switch phase {
+        case .ready: title = .around("Your %@ folder, ready to sort", name, size: 34)
+        case .reading:
+            title = .around("Reading your %@ folder", name, size: 34)
+            title.localizesAccent = true
+            title.translated = false
+        case .sorting:
+            title = .around("Sorting your %@ folder", name, size: 34)
+            title.localizesAccent = true
+            title.translated = true
+        case .sorted:
+            title = .around("Your %@ folder is sorted", name, size: 34)
+            title.localizesAccent = false
+        case .tidy:
+            title = .around("Your %@ folder is in order", name, size: 34)
+            title.localizesAccent = true
+        case .failed:
+            title = .around("Can’t open %@", name, size: 34)
+            title.translated = false
         }
+        return title
     }
 
     /// The one-line status under the headline. Evidence: status.getter

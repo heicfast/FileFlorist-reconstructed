@@ -1030,8 +1030,3 @@ struct PageArrival: ViewModifier, Animatable {
     }
 }
 
-
-/// A chip shown when the florist isn't sure where a file goes.
-struct NotSureChip: View {
-    var body: some View { EmptyView() }
-}

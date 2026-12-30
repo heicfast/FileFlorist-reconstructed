@@ -9102,3 +9102,34 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   main-actor already), OverviewView's `Button(ask, action: onAsk)` with `onAsk: @MainActor () -> Void`
   (the real Button.init takes a @MainActor action), and InsightChart's `case let .money(code)` under
   the `#if compiler(>=6.3)` split (both branches use `code`).
+
+### Session 40 (continued 20) — ReviewSheet, WhyLines, NotSureChip, FolderChip, MixedTitle.around
+
+- `MixedTitle.around(_ template:, _ accent:, size:)` was missing (the only `around` in the binary is the
+  specialization 0x1002df564; three callers): localises the template, splits it at "%@", accent in the
+  middle; flags (localizesAccent false, translated true). `MixedTitle.body` now honours both flags the
+  way the binary does (0x1002d7d24 / 0x1002d7ea0 / 0x1002d8080): a false one runs that run through
+  `String.localized`. TopBar.title(_:) is the six `around` calls again with the per-phase flag stores
+  (ready (0,1), reading (1,0), sorting (1,1), sorted (0,1), tidy (1,1), failed (0,0)); the hand-split
+  `titleText`/`split(separator: name)` is gone.
+- `ReviewSheet` rebuilt from fieldmd + body witness 0x10014c8b0 (the full evidence is in its doc
+  comment): `proposals: [Proposal]`, `apply: ([Proposal]) -> Void` (were `[String]`), `chosen` filter,
+  header (Bloom 58 + MixedTitle.around(count == 1 ? "Ready to sort %@ file?" : "… files?", count, 25) +
+  the LocalizedStringKey sentence at textScale × 12.5 muted, `.fixedSize()`, padding 22, maxWidth
+  infinity leading), Select All row (Binding get `excluded.isEmpty`, set `withAnimation(.default)` →
+  `[]` or `Set(proposals.map(\.original))`; `.secondary` monospacedDigit numericText count), the
+  `List(proposals)` rows (Include toggle with `.easeOut(0.18)` insert/remove, FileTile 32, BeforeAfter
+  (nil, 0, 1) + WhyLines(limit 1), Spacer, NotSureChip when !sure, FolderChip(name:to.lastPathComponent,
+  category:) when moves, padding vertical 6, opacity 0.45 when excluded), Cancel (`role: .cancel`,
+  cancelAction) and Sort (Bloom 15 + "Sort N file(s)" numericText, defaultAction), padding 16,
+  `.disabled(chosen.isEmpty)`; the whole VStack `.frame(width: 760, height: 600, alignment: .center)
+  .background(StudioCanvas())`. FolderView hands it `state.proposals` / `{ _model.sort($0, in: folder) }`
+  and wraps `.preferredColorScheme(appearance switch)` + `.tint(Studio.accent)` (closure #11 0x100118dc8).
+- `WhyLines` was a bare struct: now a View (body 0x100145f10) — VStack(leading, 3) of rows
+  `HStack(firstTextBaseline, 4) { kind symbol (heard waveform / seen eye / read text.alignleft / from
+  globe / record video / learned graduationcap) at textScale × 9 medium accentText, width 11; the
+  saying at textScale × 10.5 serif }.help(saying)`; `saying(_:)` = the six String(localized:)
+  interpolations (0x100163118). `NotSureChip` (MainView's EmptyView stub) → FolderView's real chip
+  (0x100145294). `FolderChip { name; category }` added to Theme.swift (0x1002e4648).
+- Linux stubs: `List.init(_:rowContent:)` declared its own `Content` generic, shadowing the struct's and
+  defeating inference for every `List(data)` (the first use in the tree); `InsetListStyle`/`.inset` added.

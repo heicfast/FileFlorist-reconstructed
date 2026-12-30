@@ -106,7 +106,7 @@ public struct List<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
     public init<S: Hashable>(selection: Binding<S>?, @ViewBuilder content: () -> Content) {}
     public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) where Content == Text {}
-    public init<Data: RandomAccessCollection, Content: View>(_ data: Data, @ViewBuilder rowContent: (Data.Element) -> Content) {}
+    public init<Data: RandomAccessCollection, RowContent: View>(_ data: Data, @ViewBuilder rowContent: (Data.Element) -> RowContent) where Content == RowContent {}
     public var body: EmptyView { EmptyView() }
 }
 public struct ForEach<Data: RandomAccessCollection, ID, Content> where ID: Hashable {
@@ -1990,6 +1990,10 @@ public protocol ListStyle {}
 public struct SidebarListStyle: ListStyle { public init() {} }
 extension ListStyle where Self == SidebarListStyle {
     public static var sidebar: SidebarListStyle { SidebarListStyle() }
+}
+public struct InsetListStyle: ListStyle { public init() {} }
+extension ListStyle where Self == InsetListStyle {
+    public static var inset: InsetListStyle { InsetListStyle() }
 }
 
 // MARK: - Scroll edge effect (macOS 26)

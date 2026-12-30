@@ -236,19 +236,49 @@ struct MixedTitle: View, Equatable {
         // 0x1002d82e4-0x1002d8308). On the 1024-wide runner the hello title
         // measures 228px = 0.6 × its 40pt width — the line sits at its
         // minimum scale there, exactly what this chain produces.
-        (Text(before)
+        // The two flags (body 0x1002d7c1c: ldrb [self+0x39] at 0x1002d7d24 /
+        // 0x1002d8080, ldrb [self+0x38] at 0x1002d7ea0) say whether each run is
+        // already translated: a false one goes through String.localized
+        // (0x1002d3858) on the way into the Text.
+        (Text(translated ? before : before.localized)
             .font(.custom("HiraMinProN-W6", fixedSize: size))
             .foregroundStyle(Studio.ink)
-        + Text(accent)
+        + Text(localizesAccent ? accent.localized : accent)
             .font(.custom("HiraMinProN-W3", fixedSize: size * 1.04))
             .foregroundStyle(Studio.serif)
-        + Text(after)
+        + Text(translated ? after : after.localized)
             .font(.custom("HiraMinProN-W6", fixedSize: size))
             .foregroundStyle(Studio.ink))
             .tracking(-0.3)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .modifier(InkReveal())
+    }
+}
+
+extension MixedTitle {
+
+    /// The headline from a localised template with a "%@" hole: the template is
+    /// localised first, split at the "%@", the accent dropped in the middle and
+    /// what follows kept as the tail. The accent is not localised again and the
+    /// before/after runs are already translated.
+    /// Evidence: function signature specialization <Arg[3] = Dead> of
+    /// static Tidy.MixedTitle.around(_: String, _: String, size: CGFloat) ->
+    /// Tidy.MixedTitle 0x1002df564 (the only `around` in the binary; three
+    /// callers: Welcome's headline closure 0x1000bff8c, TopBar.title(name:)
+    /// 0x10011b04c — six phases — and ReviewSheet's header 0x1001499b4):
+    /// String.localized.getter on the first argument (0x1002df598), then
+    /// components(separatedBy:) (0x1002df5d0) with the two-character small string
+    /// "%@" (0x1002df5a4-0x1002df5ac), first (0x1002df5e0-0x1002df5f0, "" when
+    /// nil: x27 = 0, x24 = -0x2000000000000000) and dropFirst().joined(separator: "")
+    /// (ArraySlice<String>: Sequence witness 0x1002df654, joined 0x1002df66c) for
+    /// the after run; the result stores (before, accent, after, size) plus the
+    /// flag pair 0x0100 at +0x38 — localizesAccent false, translated true.
+    static func around(_ template: String, _ accent: String, size: CGFloat) -> MixedTitle {
+        let parts = template.localized.components(separatedBy: "%@")
+        return MixedTitle(before: parts.first ?? "", accent: accent,
+                          after: parts.dropFirst().joined(separator: ""),
+                          size: size, localizesAccent: false, translated: true)
     }
 }
 
