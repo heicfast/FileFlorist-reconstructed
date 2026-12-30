@@ -278,13 +278,15 @@ public enum ReadingHelperStatus {
         Task {
             let context = CGContext(data: nil, width: 400, height: 120, bitsPerComponent: 8, bytesPerRow: 0,
                                     space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!
+            #if canImport(Darwin)
+            context.setGray(1, alpha: 1)
+            #else
             context.setGrayFillColor(1, alpha: 1)
+            #endif
             context.fill(CGRect(x: 0, y: 0, width: 400, height: 120))
             let image = context.makeImage()!
             let reading = await helper.read(image, orientation: .up, quick: false, languages: nil, seconds: 60)
-            helper.lock.lock()
-            let restarts = helper.restartCount
-            helper.lock.unlock()
+            let restarts = helper.lock.withLock { helper.restartCount }
             text = "helper " + (reading == nil ? "did not answer" : "answered") + " (restarts: \(restarts))"
             semaphore.signal()
         }

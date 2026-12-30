@@ -96,7 +96,9 @@ struct PaperFields: Equatable {
     /// the options 0x113 = withYear | withMonth | withTimeZone | withTimeZoneColonSeparator
     /// (a bare local `let` the interpolation closes over, so it is built once).
     var summary: String {
-        let options: ISO8601DateFormatter.Options = [.withYear, .withMonth, .withTimeZone, .withTimeZoneColonSeparator]
+        // the raw mask the binary builds (0x113 at 0x100536890) — Darwin and corelibs
+        // name these bits differently, the value is the same.
+        let options = ISO8601DateFormatter.Options(rawValue: 0x113)
         func month(_ date: Date?) -> String {
             date.map {
                 ISO8601DateFormatter.string(from: $0, timeZone: .current, formatOptions: options)
@@ -143,10 +145,3 @@ struct PaperFields: Equatable {
     }
 }
 
-#if !canImport(Darwin)
-// The Linux Foundation lacks the time-zone colon option the summary asks for (Darwin:
-// 1 << 8); the local gate only needs it to exist.
-extension ISO8601DateFormatter.Options {
-    static var withTimeZoneColonSeparator: ISO8601DateFormatter.Options { .init(rawValue: 1 << 8) }
-}
-#endif

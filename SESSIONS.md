@@ -9266,3 +9266,25 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   The 12 `SwiftUI.State<…>` names in the binary (`(_started in _…).init : State<Date>?`) are the
   lazily built projection structs of six properties, not storage.
 - Harness: the SwiftUI stub keeps `LazyState` (unused now) and `State` as before. Gate: Tidy 0 errors.
+
+### Session 40 (continued 21) — CheckSheet, Sounds.note, CI run 52774784537's five TidyCore errors
+
+- CI run 52774784537 (d6d20e8 — the first run that reached TidyCore with the hasSymbol fix in place)
+  failed on five macOS-only errors, all from the parallel session's newest TidyCore decodes: PaperFields
+  built its option set from a Linux-only extension member (`.withTimeZoneColonSeparator`) → the raw mask
+  `Options(rawValue: 0x113)` the binary builds; ReaderHelper's `setGrayFillColor` is corelibs' name →
+  `setGray(_:alpha:)` under canImport(Darwin); Scoreboard's `newName.deletingPathExtension` (a corelibs
+  String extension) → `(newName as NSString).deletingPathExtension`, which also settles the
+  `.regularExpression` inference on the next line. The run's warnings: FileQuestions' lock/unlock pairs
+  in async contexts → `NSLock.withLock`; IndexStore's two unused `withUnsafeBytes` /
+  `withUnsafeBufferPointer` results → `_ =`; ReaderHelper had the same lock pattern (would have warned
+  once the file compiled) → `withLock`.
+- `CheckSheet` rebuilt from body.getter 0x10014cb4c and its 25 closures (the evidence is in its doc
+  comment): the open list (not sure, not passed), the card with the "Check N of M" caps label, Done,
+  the 96 pt tile (tap → preview, help "Click to look at it"), "What is this?" + the file name + "was …"
+  when renamed + WhyLines, the LazyVGrid of kinds (`kinds(for:)` = guess first, then the rest; the guess
+  is the ink-filled one with "File Florist's guess"; number-key shortcuts 1–9, 0, then space+modifiers),
+  the footer hint and Now (→ right arrow), the settled page ("Nothing to check" / "N files settled", the
+  Not-sure sentences, Done → return), `.frame(640×512)`, `.animation(settle, value: open.first?.original)`,
+  `onAppear { began = open.count }`. `Sounds.note(for:)` was missing: the 31-based rolling hash of the
+  name's scalars kept to 16 bits (0x1003329e4).

@@ -41,7 +41,7 @@ public enum Scoreboard {
         }
         let heading = Classifier.plain(read.text).trimmingCharacters(in: .whitespaces)
         guard !heading.isEmpty else { return false }
-        let name = Classifier.plain(proposal.newName.deletingPathExtension
+        let name = Classifier.plain((proposal.newName as NSString).deletingPathExtension
             .replacingOccurrences(of: #"\s*\d{4}-\d{2}-\d{2}(\s+\d+)?$"#, with: "", options: .regularExpression))
         return name == heading || name == heading + "screenshot " || name == heading + " screenshot"
     }

@@ -69,11 +69,11 @@ final class IndexStore {
                 guard let data = try? encoder.encode(item) else { continue }
                 sqlite3_reset(statement)
                 sqlite3_bind_text(statement, 1, item.id.path, -1, Self.transient)
-                data.withUnsafeBytes { buffer in
+                _ = data.withUnsafeBytes { buffer in
                     sqlite3_bind_blob(statement, 2, buffer.baseAddress, Int32(buffer.count), Self.transient)
                 }
                 if let vector = item.vector, !vector.isEmpty {
-                    vector.withUnsafeBufferPointer { buffer in
+                    _ = vector.withUnsafeBufferPointer { buffer in
                         sqlite3_bind_blob(statement, 3, buffer.baseAddress, Int32(buffer.count * 4), Self.transient)
                     }
                 } else {

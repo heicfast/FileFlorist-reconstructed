@@ -723,6 +723,70 @@ private struct StageLabel: View {
 
 // MARK: - Sheets (internal types shared with the review flow)
 
+/// The "Check N Not Sure" sheet: one uncertain proposal at a time — its tile, its
+/// name, why File Florist doubts, and a grid of kinds to pick from — until the
+/// folder has none left, then a settled page. Evidence: fieldmd CheckSheet {
+/// _model: Environment<AppModel>; _dismiss: Environment<DismissAction>; folder: URL;
+/// __passed: LazyState<Set<URL>>; __answered: LazyState<Int>; __began: LazyState<Int> }.
+///
+/// body.getter 0x10014cb4c: `let open = _model.state(for: folder).proposals.filter {
+/// !$0.sure && !passed.contains($0.original) }` (the loop 0x10014cda8-0x10014d074: the sure byte
+/// at Proposal +0x28, the Set<URL> lookup 0x10014cec8-0x10014cf6c, two ContiguousArray buffers),
+/// then VStack(alignment: .center) { if let first = open.first { card(first)… } else {
+/// finished… } } (closure #2 0x10014d3c4: `ldr x8, [x22, #0x10]; cbz` on the count) with the card
+/// `.padding(26).id(first.original).transition(.asymmetric(insertion: .opacity.combined(with: …),
+/// removal: .opacity.combined(with: …)))` (IDView<…, URL>, _TraitWritingModifier<TransitionTraitKey>,
+/// AnyTransition.opacity ×2 + combined ×2 + asymmetric 0x10014d550-0x10014d5ac) and the finished page
+/// `.padding(26)`; the whole VStack `.frame(width: 640, height: 512, alignment: .center)` (0x4084… =
+/// 640, 0x4080… = 512, 0x10014d0f8-0x10014d10c), `.animation(Studio.settle, value: open.first?.
+/// original)` (_AnimationModifier<URL?>, 0x10014d188-0x10014d1fc) and `.onAppear { began =
+/// open.count }` (closure #3 0x10014d734: LazyState<Int>.wrappedValue.set from [ctx+0x10]).
+///
+/// card(_:) (closure #1 0x10014d9b0): VStack(alignment: .center) { header.padding(.bottom, 14);
+/// row.padding(.bottom, 20); LazyVGrid(columns: [GridItem(.flexible(), spacing: 10)], alignment:
+/// .center, spacing: 10) { ForEach(Array(kinds(for:).enumerated()), id: \.element) { … } }; footer }
+/// — header (0x10014e108): HStack(alignment: .center, spacing: 0) { CapsLabel("Check \(min(answered +
+/// passed.count + 1, max(began, 1))) of \(began)", color: serif); Spacer(); Button("Done") {
+/// dismiss() }.buttonStyle(PillButtonStyle()).keyboardShortcut(.cancelAction) } (the three
+/// LazyState reads 0x10014e3f8/0x10014e420/0x10014e454, adds/csinc/csel 0x10014e430-0x10014e468);
+/// row (0x10014e7d4): HStack(alignment: .top, spacing: 0) { FileTile(url: original, size: 96)
+/// .onTapGesture(count: 1) { _model.preview(original, among: [original], at: nil) } (0x10014ed30)
+/// .help("Click to look at it"); VStack(alignment: .leading, spacing: 6) { name row } } where the
+/// name row (0x10014edf0) is VStack(alignment: .leading, spacing: 3) { Text("What is this?").font(
+/// .custom("HiraMinProN-W6", fixedSize: 24)).foregroundStyle(ink); Text(original.lastPathComponent).font(
+/// .system(size: textScale * 13.5, weight: .semibold)).foregroundStyle(ink); if newName !=
+/// original.lastPathComponent { Text("was \(original.lastPathComponent)").font(.system(size:
+/// textScale * 11.5)).foregroundStyle(muted).lineLimit(2).truncationMode(.tail) }; if !why.isEmpty
+/// { WhyLines(reasons: why, limit: 3) } } and "Why it's not sure: " heads the reasons.
+///
+/// kinds(for:) 0x10014d808: `[proposal.category] + FileCategory.allCases.filter { $0 !=
+/// proposal.category }` (the category byte at +0x1c, the twelve-case loop `cmp x28, #0xc`, the
+/// append(contentsOf:) 0x10014d988). Each kind (0x1001504e0) is a Button(action: answer) with a
+/// `.plain` style, `.keyboardShortcut(offset == 9 ? "0" : Character("\(offset + 1)"), modifiers:
+/// [])` for the first ten (cmp #9 twice, KeyEquivalent(Character) 0x1001509a8) and a space with
+/// modifiers for the rest (0x1001508d0-0x100150930), `.accessibilityLabel(offset == 0 ? kind.label :
+/// kind.label + ", File Florist's guess")`; its label (0x100150c8c / 0x1001513f0) is HStack(spacing:
+/// 9) { Text("\(offset + 1) ").font(.system(size: textScale * 11, weight: .semibold)).monospacedDigit()
+/// .foregroundStyle(ink.opacity(0.7)).frame(width: 12, alignment: .center); VStack(alignment: .leading,
+/// spacing: 0) { Text(kind.label.localized).font(.system(size: textScale * 12.5)).foregroundStyle(ink);
+/// if offset == 0 { Text("File Florist's guess").font(.system(size: textScale * 10)).foregroundStyle(
+/// muted) } } }.padding(.horizontal, 12).frame(height: 44, alignment: .center) over a
+/// RoundedRectangle(cornerRadius: 12, style: .continuous) card fill with a cardBorder hairline.
+///
+/// answer (0x100150b58, inner closure 0x100153804): Sounds.play(.land, note: Sounds.note(for:
+/// kind.rawValue)); withAnimation(Studio.settle) { _model.teach(proposal, is: kind, in: folder);
+/// passed.insert(proposal.original); answered += 1 }. Footer (0x100151eec): HStack { Text("Press a
+/// number, or click. Each answer is remembered for files like it.").font(.system(size: textScale *
+/// 12)).foregroundStyle(muted); Spacer(); Button("Now") { dismiss() }.buttonStyle(PillButtonStyle())
+/// .keyboardShortcut(.rightArrow, modifiers: []) }. finished (0x1001529a8): VStack { Spacer();
+/// KoiMark(width: 58, swims: false).frame(width: 62, height: 30); Text(began == 0 ? "Nothing to check"
+/// : began == 1 ? "1 file settled" : "\(began) files settled").font(.custom("HiraMinProN-W6",
+/// fixedSize: 24)).foregroundStyle(ink); Text(began == 0 ? "Every file here has a place now." :
+/// began == 1 ? "1 left as Not sure: it stays out of auto-sort until you say." : "\(began) left as
+/// Not sure: they stay out of auto-sort until you say.").font(.system(size: textScale * 13)).
+/// foregroundStyle(muted); Button("Done") { dismiss() }.buttonStyle(PillButtonStyle()).
+/// keyboardShortcut(.defaultAction).padding(.top, 26); Spacer() } — the settled strings at
+/// 0x100152dc0-0x100153120, the KoiMark frame 0x100152d50-0x100152d80.
 struct CheckSheet: View {
     @Environment(AppModel.self) private var _model
     @Environment(\.dismiss) private var _dismiss
@@ -730,8 +794,164 @@ struct CheckSheet: View {
     @State private var __passed: Set<URL> = []
     @State private var __answered = 0
     @State private var __began = 0
+
+    /// The proposals still to check: not sure, and not answered yet.
+    private var open: [Proposal] {
+        _model.state(for: folder).proposals.filter { !$0.sure && !__passed.contains($0.original) }
+    }
+
+    /// The kinds to offer: the guess first, then every other kind.
+    /// Evidence: 0x10014d808 — [category] + allCases.filter { $0 != category }.
+    private func kinds(for proposal: Proposal) -> [FileCategory] {
+        [proposal.category] + FileCategory.allCases.filter { $0 != proposal.category }
+    }
+
+    /// Records one answer.
+    private func answer(_ proposal: Proposal, _ kind: FileCategory) {
+        Sounds.play(.land, note: Sounds.note(for: kind.rawValue))
+        withAnimation(Studio.settle) {
+            _model.teach(proposal, is: kind, in: folder)
+            __passed.insert(proposal.original)
+            __answered += 1
+        }
+    }
+
     var body: some View {
-        VStack { }
+        let open = open
+        VStack(alignment: .center) {
+            if let first = open.first {
+                card(first)
+                    .padding(26)
+                    .id(first.original)
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale),
+                                            removal: .opacity.combined(with: .scale)))
+            } else {
+                finished
+                    .padding(26)
+            }
+        }
+        .frame(width: 640, height: 512, alignment: .center)
+        .animation(Studio.settle, value: open.first?.original)
+        .onAppear { __began = open.count }
+    }
+
+    private func card(_ proposal: Proposal) -> some View {
+        VStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 0) {
+                CapsLabel(text: String(localized: "Check \(min(__answered + __passed.count + 1, max(__began, 1))) of \(__began)"),
+                          color: Studio.serif)
+                Spacer()
+                Button("Done") { _dismiss() }
+                    .buttonStyle(PillButtonStyle())
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(.bottom, 14)
+
+            HStack(alignment: .top, spacing: 0) {
+                FileTile(url: proposal.original, size: 96)
+                    .onTapGesture(count: 1) {
+                        _model.preview(proposal.original, among: [proposal.original], at: nil)
+                    }
+                    .help("Click to look at it")
+                VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("What is this?")
+                            .font(.custom("HiraMinProN-W6", fixedSize: 24))
+                            .foregroundStyle(Studio.ink)
+                        Text(proposal.original.lastPathComponent)
+                            .font(.system(size: Studio.textScale * 13.5, weight: .semibold))
+                            .foregroundStyle(Studio.ink)
+                        if proposal.newName != proposal.original.lastPathComponent {
+                            Text("was \(proposal.original.lastPathComponent)")
+                                .font(.system(size: Studio.textScale * 11.5))
+                                .foregroundStyle(Studio.muted)
+                                .lineLimit(2)
+                                .truncationMode(.tail)
+                        }
+                    }
+                    if !proposal.why.isEmpty {
+                        WhyLines(reasons: proposal.why, limit: 3)
+                    }
+                }
+            }
+            .padding(.bottom, 20)
+
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10)], alignment: .center, spacing: 10) {
+                ForEach(Array(kinds(for: proposal).enumerated()), id: \.element) { offset, kind in
+                    kindButton(proposal, kind: kind, offset: offset)
+                }
+            }
+
+            HStack {
+                Text("Press a number, or click. Each answer is remembered for files like it.")
+                    .font(.system(size: Studio.textScale * 12))
+                    .foregroundStyle(Studio.muted)
+                Spacer()
+                Button("Now") { _dismiss() }
+                    .buttonStyle(PillButtonStyle())
+                    .keyboardShortcut(.rightArrow, modifiers: [])
+            }
+        }
+    }
+
+    private func kindButton(_ proposal: Proposal, kind: FileCategory, offset: Int) -> some View {
+        let guess = offset == 0
+        return Button { answer(proposal, kind) } label: {
+            HStack(alignment: .center, spacing: 9) {
+                // the guess (offset 0) is the dark one: onInk over ink; the rest sit on
+                // the card colour with muted/ink text (0x100151058 fill, 0x1001516e4 number)
+                Text("\(offset + 1) ")
+                    .font(.system(size: Studio.textScale * 11, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle((guess ? Studio.onInk : Studio.muted).opacity(0.7))
+                    .frame(width: 12, alignment: .center)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(kind.label.localized)
+                        .font(.system(size: Studio.textScale * 12.5))
+                        .foregroundStyle(guess ? Studio.onInk : Studio.ink)
+                    if guess {
+                        Text("File Florist's guess")
+                            .font(.system(size: Studio.textScale * 10))
+                            .foregroundStyle(Studio.onInk.opacity(0.7))
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 44, alignment: .center)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(guess ? AnyShapeStyle(Studio.ink) : AnyShapeStyle(Studio.card))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(guess ? Studio.cardBorder : .clear, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .keyboardShortcut(offset == 9 ? "0" : KeyEquivalent(Character("\(offset + 1)")), modifiers: [])
+        .accessibilityLabel(guess ? "\(kind.label), File Florist's guess" : kind.label)
+    }
+
+    private var finished: some View {
+        VStack {
+            Spacer()
+            KoiMark(width: 58, swims: false)
+                .frame(width: 62, height: 30)
+            Text(__began == 0 ? "Nothing to check" : __began == 1 ? "1 file settled" : "\(__began) files settled")
+                .font(.custom("HiraMinProN-W6", fixedSize: 24))
+                .foregroundStyle(Studio.ink)
+            Text(__began == 0 ? "Every file here has a place now."
+                 : __began == 1 ? "1 left as Not sure: it stays out of auto-sort until you say."
+                 : "\(__began) left as Not sure: they stay out of auto-sort until you say.")
+                .font(.system(size: Studio.textScale * 13))
+                .foregroundStyle(Studio.muted)
+            Button("Done") { _dismiss() }
+                .buttonStyle(PillButtonStyle())
+                .keyboardShortcut(.defaultAction)
+                .padding(.top, 26)
+            Spacer()
+        }
+        .background(StudioCanvas())
     }
 }
 

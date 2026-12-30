@@ -285,26 +285,23 @@ enum Streamed {
             let stream = session.streamResponse(to: prompt, generating: generating, includeSchemaInPrompt: true, options: options)
             do {
                 for try await snapshot in stream {
-                    progress.lock.lock()
-                    progress.value = snapshot.content
-                    progress.updated = ContinuousClock.now
-                    progress.lock.unlock()
+                    progress.lock.withLock {
+                        progress.value = snapshot.content
+                        progress.updated = ContinuousClock.now
+                    }
                 }
             } catch {
             }
-            progress.lock.lock()
-            progress.done = true
-            progress.lock.unlock()
+            progress.lock.withLock { progress.done = true }
         }
         let clock = ContinuousClock.continuous
         var value: A.PartiallyGenerated?
         while true {
             try? await clock.sleep(until: clock.now.advanced(by: .milliseconds(150)))
-            progress.lock.lock()
-            value = progress.value
-            let since = progress.updated.duration(to: ContinuousClock.now)
-            let done = progress.done
-            progress.lock.unlock()
+            let (current, since, done) = progress.lock.withLock {
+                (progress.value, progress.updated.duration(to: ContinuousClock.now), progress.done)
+            }
+            value = current
             if done { break }
             if since > (value == nil ? firstWord : stall) || Task.isCancelled {
                 task.cancel()

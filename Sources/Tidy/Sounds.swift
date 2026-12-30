@@ -32,6 +32,20 @@ enum Sounds {
     /// 0x100032eb8 / 0x100032f18). Body OPEN.
     static func play(_ cue: Cue, note: Int) {}
 
+    /// A note index from a name: a 31-based rolling hash of its scalars, kept to
+    /// 16 bits — h = ((h << 5) &- h &+ scalar) & 0xffff. Evidence: the signature
+    /// specialization <Arg[1] = [Closure Propagated : closure #1 (Int, Unicode.Scalar)
+    /// -> Int]> of static Tidy.Sounds.note(for: String) -> Int 0x1003329e4 — the loop
+    /// 0x100332a3c-0x100332a58 (`sub w8, w27, w22; add w8, w8, w22, lsl #5; and x22, x8,
+    /// #0xffff`), the scalar decode for 1–4 byte forms 0x100332b04-0x100332b6c, the
+    /// accumulator returned in x0 at 0x100332ba0. CheckSheet.answer passes a kind's
+    /// rawValue here (0x100150bdc).
+    static func note(for name: String) -> Int {
+        name.unicodeScalars.reduce(0) { hash, scalar in
+            ((hash << 5) &- hash &+ Int(scalar.value)) & 0xffff
+        }
+    }
+
     /// Plays a sample of the chosen voice (the Settings "Play" button and the
     /// voice picker's onChange; 0x1002b8530 -> async closure #1 0x1002b8894
     /// with resumes (1)-(4)). Body OPEN.
