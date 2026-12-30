@@ -9901,3 +9901,18 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   characters is returned as is; the Eyes.words gate; deadline 8 s (0x1003d7404); waitsForWarmUp; a nil answer is a
   miss (Vigil.silent 0x1003d80c0). Implemented in 2c56a86 — OPEN: the exact shape of the warm-up wait and the
   constant language list (written as ["auto"]); Eyes.lines/faces/page and Eyes.labels are still stubs.
+- Run 52842042447 (a52b361): the environment trap is gone and the rebuilt now dies ~4 s into the pond stop with
+  its fifth trap: NSWindow._postWindowNeedsUpdateConstraints raises (ASI backtrace), _crashOnException at
+  21:41:33 — "NSWindow has reached its updateConstraints limit": the island panel's NSHostingView asked for a
+  constraint update on every layout pass (NSHostingView.requestUpdate → setNeedsUpdate → setNeedsUpdateConstraints
+  → _informContainerThatSubviewsNeedUpdateConstraints). The binary's preparePanel (0x1001ac2c4) sizes the panel
+  760 × 224 (0x4087c00000000000 / 0x406cc00000000000 at 0x1001ac7c0-0x1001ac830; the original's AX window
+  [132,0,760,230]), not the 736 we had. Fix (f8f7723): the panel at midX − 380, 760 wide, and the hosting view's
+  sizingOptions = [] so AppKit keeps the fixed frame instead of deriving constraints from the SwiftUI root
+  (the binary binds no setSizingOptions: selector — its root, a ZStack with PetalShower, Season and a long-press
+  gesture per IslandView.body 0x1001b1cf4, 5 584 B, simply does not oscillate; ours is still a simplification).
+- The picker moved one step: "Add Folder…" is clicked and the Open window appears for both apps, and the panel's
+  texts list "File Florist Demo" (the folder sits in Documents now), but the click on it was "not found" — an open
+  panel's column view names files in AXTextFields, which axtool's click did not consider; "Sort This Folder" then
+  closed the panel with nothing chosen. axtool now clicks text fields too (the field is not pressable, so the
+  real mouse click on its centre selects the row).
