@@ -40,7 +40,7 @@ public actor PhotoLooks {
         var utility: Bool
         var bytes: Int
 
-        enum CodingKeys: String, CodingKey {
+        private enum CodingKeys: String, CodingKey {
             case size, modified, taken, print, score, utility, bytes
         }
 

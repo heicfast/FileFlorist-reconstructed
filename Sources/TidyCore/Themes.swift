@@ -105,7 +105,7 @@ public enum VideoKind: String, Codable, Hashable, Sendable, CaseIterable {
 public enum Duplicates {
 
     /// A video's length and shape, for telling takes apart.
-    struct VideoLength {
+    private struct VideoLength {
         let url: URL
         let seconds: Double
         let pixels: CGFloat

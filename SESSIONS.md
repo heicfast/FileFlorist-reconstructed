@@ -7249,3 +7249,78 @@ have failed on the very next run; this session applied the same `#if
 compiler(>=6.3)` split there. All 5 error classes of run 52723595404 are now
 closed; REMAINING.md's P0 is the next dispatch, PARITY-REPORT.md's blocker
 section records the closure trail and the Currency-init evidence.
+
+### Session 40 (8) — every Settings pane decoded; SearchIndex/IndexStore/SpeechLanguages/SuggestedRules/FileViewer reconstructed; private CodingKeys
+
+SettingsView.swift now carries decoded bodies for all eleven panes (each with
+its closure addresses in the doc comment): NamingPane + NamePreview
+(NamePreview {example: (before, after), renaming}; picker tags "No date" /
+"Day (2026-10-14)" / "First" / "Last" / "Spaces" / "Dashes"; the "Use Apple
+Intelligence" toggle's second text follows `model.aiStatus` through the five
+strings at 0x10027676c), SortingPane (seven toggles with their exact
+descriptions, Section "In Finder", Picker "When" with "As soon as they arrive"
+/ "Every evening at six"), FinderBadgesRow (`@State enabled =
+FIFinderSyncController.isExtensionEnabled`, Button("Manage…") →
+showExtensionManagementInterface, re-read on a notification), FoldersPane
+("More places to watch" over `AppModel.extraPlaces`, "Folders File Florist
+makes" over `settings.folderNames` rows), FolderRow (symbol getter
+`FileCategory.allCases.first { $0.folderName == folder }?.symbol`, `save()` =
+`NameBuilder.sanitize` → `settings.folderNames[folder]`), SearchPane
+(`Picker(selection: Bindable(model).searchStyle)` { "Smart" / "Like Finder" }
+with the aiStatus-dependent second label, `HearingSection()`, the
+`searchReadsInsides` toggle and the index row with `status` getter "Reading
+\(done) of \(total) files…" / "The index fills in while File Florist is
+open." / "\(indexedFiles) files in the index." and Button("Read Everything
+Again")), HearingSection (fields `_languages`, `_fetching: [String: Double]`,
+`_problem`, `_showsAll`; `shown` = `showsAll ? languages : languages.filter {
+$0.installed || fetching[$0.locale.identifier] != nil }`; rows "On this Mac"
+/ ProgressView / Button("Download"); Button("More Languages…"); `.task` →
+`SpeechLanguages.all()`; `fetch` → `SpeechLanguages.download(_:progress:)`),
+BrowserPane + CommandRow (Timer.publish(every: 2).autoconnect() → `answering =
+FileViewer.isFileFlorist`; CommandRow's "defaults write -g NSFileViewer
+-string \(FileViewer.identifier)" interpolated; copy via NSPasteboard),
+AppearanceTile/MiniWindow, AboutPane (Bloom, "File Florist", "Every file in its
+place.", "Version …", Links "Email Support" / "fileflorist.com"), PrivacyPane
+(figure counts from `model.history`, four `row(icon, title, detail)` rows
+with "doc.text.magnifyingglass" / "sparkles" / "wifi.slate" /
+"arrow.uturn.backward", Button("Show in Finder") → activateFileViewerSelecting
+([profile.searchIndex.deletingLastPathComponent()])).  Literal-string
+corrections: "…folder is stamped 済" is really in the binary (E6 B8 88); "…
+screen recordings and shares, though some recording apps don't listen.";
+"…Said twice, a lesson is offered as a rule above."; the Sounds, Names,
+Updates and season-picker texts; HearingSection's footer is "For naming and
+finding videos and recordings…" (not the pictures text).
+New types: `Tidy.FileViewer` in Browser.swift (`identifier = Bundle.main.
+bundleIdentifier ?? "com.fileflorist.app"`, `isFileFlorist` reads the
+NSGlobalDomain "NSFileViewer"); `Tidy.SuggestedRules` + `extension AppModel {
+func ruleSuggestions() }` moved into Commands.swift (unit Commands: the
+Section "Suggested from what you do", Image "arrow.turn.down.right",
+`.buttonStyle(.borderedProminent)`, `withAnimation(.default)`; ruleSuggestions
+= `Habits.suggestions(history:keptNames:details: rules:dismissed:lessons:
+folderFor:)` on a `.utility` task) replacing the parallel session's copy in
+CommandBar.swift and its `ruleSuggestions()` stub; `actor SearchIndex`
+(init(store: URL, meaning: MeaningSearch?), items/changed/gone, `mostFiles`,
+`all`, `count`, `update(folders:insides:progress:)`, `clear()`, private
+`save()`, static `read(_:root:insides:)`) and `IndexStore` (`init?(url:)`
+with sqlite3_open_v2 + "PRAGMA journal_mode = WAL", "PRAGMA synchronous =
+NORMAL", "CREATE TABLE IF NOT EXISTS items (path TEXT PRIMARY KEY, item BLOB
+NOT NULL, vector BLOB)"; `load()` "SELECT item, vector FROM items";
+`write(_:removing:)` "BEGIN" / "INSERT OR REPLACE INTO items…" / "DELETE FROM
+items WHERE path = ?" / "COMMIT") replace the invented `SearchIndex(queue:)`
+and `SpotlightSearch`; `SpeechLanguages` in SpeechReader.swift (`Language
+{locale, name, installed}`, `id = locale.identifier`, `all()` over
+SpeechTranscriber.supported/installedLocales, `download(_:progress:)` =
+AssetInventory.assetInstallationRequest(supporting:) + KVO on `progress`
++ downloadAndInstall()) — bodies OPEN, signatures and call graphs from the
+binary.  TidyCore nested types the binary shows private: `Duplicates.
+VideoLength`, `PhotoLooks.Entry.CodingKeys`, `PrintedCode.CodingKeys`,
+`Rule.CodingKeys`, `VideoReader.Frame` → `private`; the other flagged
+CodingKeys are synthesized (undeclared) as they should be.
+Harness: SwiftUI stub gains Combine (Publisher/ConnectablePublisher/
+Publishers.Autoconnect/TimerPublisher/NotificationPublisher/AnyCancellable),
+TextSelectability, LabelStyle (.titleAndIcon/.titleOnly/.iconOnly),
+Section(content:footer:); AppKit NSGlobalDomain + didBecomeActiveNotification;
+FinderSync isExtensionEnabled/showExtensionManagementInterface; typecheck.sh
+routes the one KVO use (Progress.observe) through a harness helper.  Gates:
+Tidy 0 errors, TidyCore 0 errors.  SettingsView's cstring gap 114/139 →
+14/139 (2 of those are the unit's own "Tidy/SettingsView.swift" strings).

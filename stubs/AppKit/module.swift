@@ -406,3 +406,14 @@ public struct NSWorkspaceIconOptions: OptionSet {
     public let rawValue: UInt
     public init(rawValue: UInt) { self.rawValue = rawValue }
 }
+// macOS 26 SDK: NSWorkspace.openSystemSettingsLoginItems() (objc_msgSend$openSystemSettingsLoginItems at 0x100273164 in SettingsView's login row)
+public extension NSWorkspace {
+    func openSystemSettingsLoginItems() {}
+}
+
+/// The global (any-user) defaults domain name (`NSUserDefaults.globalDomain`).
+public let NSGlobalDomain: String = "NSGlobalDomain"
+
+public extension NSApplication {
+    static let didBecomeActiveNotification = Foundation.Notification.Name("NSApplicationDidBecomeActiveNotification")
+}

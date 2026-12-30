@@ -14,6 +14,8 @@ open class FIFinderSync {
 }
 
 open class FIFinderSyncController {
+    public class var isExtensionEnabled: Bool { false }
+    public class func showExtensionManagementInterface() {}
     public class func `default`() -> FIFinderSyncController { FIFinderSyncController() }
     public class func start() {}
     public var directoryURLs: Set<URL> { get { fatalError() } set { fatalError() } }

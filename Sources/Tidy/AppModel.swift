@@ -257,7 +257,9 @@ final class AppModel {
     @ObservationIgnored private(set) var keptTogether: Set<URL> = []
 
     @ObservationIgnored lazy var browser: Browser? = nil
-    @ObservationIgnored private lazy var searchIndex: SearchIndex? = nil
+    /// `AppModel.(searchIndex in _8EE5…).getter : TidyCore.SearchIndex` (non-optional,
+    /// 0x10000e990) -- `SearchIndex(store: profile.searchIndex, meaning: …)`.
+    @ObservationIgnored lazy var searchIndex = SearchIndex(store: profile.searchIndex, meaning: nil)
 
     /// Launch, in the original's order (AppModel.init 0x1000133d0-0x1000166a0,
     /// AppModel.swift: closure #1 at line 444, the MainActor checks at 447,
@@ -851,7 +853,6 @@ extension AppModel {
     }
     func currentKind(for url: URL) async -> FileCategory? { kindCache[url] ?? nil }
     func searchableItems() async -> [SearchItem] { [] }
-    func ruleSuggestions() async -> [RuleSuggestion] { [] }
     func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
     func adopt(_ suggestion: RuleSuggestion) { }
     func dismiss(_ suggestion: RuleSuggestion) { }

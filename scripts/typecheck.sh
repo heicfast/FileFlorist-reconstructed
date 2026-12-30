@@ -74,6 +74,12 @@ for f in sorted(os.listdir(src)):
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
     text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
+    # KVO on Progress (macOS-only on Linux's Foundation): route the one use
+    # through a harness helper defined in the same transformed file
+    if 'progress.observe(\\.fractionCompleted, options: [.new])' in text:
+        text = text.replace('request.progress.observe(\\.fractionCompleted, options: [.new]) { value, _ in',
+                            'FFProgressObservation.observing(request.progress) { value, _ in')
+        text += '\nstruct FFProgressObservation { static func observing(_ progress: Progress, _ handler: @escaping (Progress, Any?) -> Void) -> FFProgressObservation { FFProgressObservation() }; func invalidate() {} }\n'
 
     # @Entry macros need SwiftUI's Entry macro (macOS-only); expand to a
     # computed property locally (typed and type-inferred forms both).

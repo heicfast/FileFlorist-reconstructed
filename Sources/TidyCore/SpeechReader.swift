@@ -206,3 +206,49 @@ public struct SpokenPiece: Hashable, Codable, Sendable {
         self.text = text
     }
 }
+
+/// The languages the transcriber can hear.
+/// Evidence (unit SpeechReader): `struct Language { let locale: Locale; let
+/// name: String; let installed: Bool }` (fieldmd order), `var id: String` =
+/// `locale.identifier` (0x10059787c, Identifiable), `name`/`installed`
+/// getters 0x100597820/0x10059785c; `static all() async -> [Language]`
+/// 0x1005978ac (SpeechTranscriber.supportedLocales and .installedLocales,
+/// a map to Language, then a sort whose key uses Locale.Language /
+/// LanguageCode, Character.isLetter and lowercased -- the exact key is
+/// OPEN); `static download(_: Locale, progress: @Sendable (Double) -> ())
+/// async throws` 0x100598610 (`SpeechTranscriber(locale:preset:
+/// .transcription)`, `AssetInventory.assetInstallationRequest(supporting:)`
+/// (optional result), the request's `progress` through `Progress.observe(\.fractionCompleted, options: [.new])`
+/// → `NSKeyValueObservation.invalidate()`, then the request's download and
+/// install -- the exact AssetInstallationRequest calls are OPEN).
+public enum SpeechLanguages {
+    public struct Language: Identifiable, Hashable, Sendable {
+        public let locale: Locale
+        public let name: String
+        public let installed: Bool
+
+        public var id: String { locale.identifier }
+    }
+
+    /// Every language the transcriber supports, the installed ones first.
+    public static func all() async -> [Language] {
+        let supported = await SpeechTranscriber.supportedLocales
+        let installed = await SpeechTranscriber.installedLocales
+        return supported
+            .map { Language(locale: $0, name: $0.identifier, installed: installed.contains($0)) }
+            .sorted { $0.name.lowercased() < $1.name.lowercased() }
+    }
+
+    /// Downloads a language's assets from Apple, reporting progress 0…1.
+    public static func download(_ locale: Locale, progress: @escaping @Sendable (Double) -> ()) async throws {
+        let transcriber = SpeechTranscriber(locale: locale, preset: .transcription)
+        guard let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else {
+            return
+        }
+        let observation = request.progress.observe(\.fractionCompleted, options: [.new]) { value, _ in
+            progress(value.fractionCompleted)
+        }
+        defer { observation.invalidate() }
+        try await request.downloadAndInstall()
+    }
+}

@@ -158,7 +158,7 @@ extension PrintedCode {
         case eInvoice = "e-invoice"
     }
 
-    enum CodingKeys: String, CodingKey {
+    private enum CodingKeys: String, CodingKey {
         case kind, payee, amount, currency, reference, from, to, flight, dayOfYear, date
     }
 }

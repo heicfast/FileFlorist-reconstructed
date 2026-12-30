@@ -29,7 +29,7 @@ enum VideoReader {
     }
 
     /// One frame pulled out of a video, with the sample it came from.
-    struct Frame {
+    private struct Frame {
         let sample: FramePicker.Sample
         let image: CGImage
     }

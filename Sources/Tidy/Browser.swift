@@ -276,3 +276,24 @@ enum DiskFacts {
         return bytes
     }
 }
+
+/// Whether File Florist answers "Show in Finder" -- the NSFileViewer global.
+/// Evidence (unit Browser): `static identifier = Bundle.main.bundleIdentifier
+/// ?? "com.fileflorist.app"` (one-time init 0x1000b2998: NSBundle.mainBundle →
+/// bundleIdentifier → `_unconditionallyBridgeFromObjectiveC`, fallback literal
+/// "com.fileflorist.app" at 0x1006c5da0); `isFileFlorist` (0x1000b6610):
+/// `UserDefaults.standard.persistentDomain(forName: NSGlobalDomain)?[
+/// "NSFileViewer"] as? String == identifier` (`__RawDictionaryStorage.find`
+/// for "NSFileViewer", dynamicCast to String, `_stringCompareWithSmolCheck`
+/// against the static).
+enum FileViewer {
+    static let identifier = Bundle.main.bundleIdentifier ?? "com.fileflorist.app"
+
+    static var isFileFlorist: Bool {
+        guard let domain = UserDefaults.standard.persistentDomain(forName: NSGlobalDomain),
+              let viewer = domain["NSFileViewer"] as? String else {
+            return false
+        }
+        return viewer == identifier
+    }
+}

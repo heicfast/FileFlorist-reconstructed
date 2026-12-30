@@ -133,6 +133,7 @@ public struct Section<Parent: View, Content: View, Footer: View>: View {
     public init(@ViewBuilder content: () -> Content) where Parent == EmptyView, Footer == EmptyView {}
     public init(_ titleKey: LocalizedStringKey, @ViewBuilder content: () -> Content) where Parent == EmptyView, Footer == EmptyView {}
     public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent) where Footer == EmptyView {}
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) where Parent == EmptyView {}
     public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Parent, @ViewBuilder footer: () -> Footer) {}
     public var body: EmptyView { EmptyView() }
 }
@@ -555,6 +556,68 @@ public protocol ObservableObject: AnyObject {
 public protocol Publisher {
     associatedtype Output
     associatedtype Failure: Error
+}
+
+// --- Combine (the harness has no Combine module; what the sources use) ---
+public protocol ConnectablePublisher: Publisher {
+    func connect() -> AnyCancellable
+}
+public struct AnyCancellable {
+    public func cancel() {}
+}
+public enum Publishers {}
+public extension Publishers {
+    struct Autoconnect<Upstream: Publisher>: Publisher where Upstream.Failure == Never {
+        public typealias Output = Upstream.Output
+        public typealias Failure = Never
+        public var upstream: Upstream
+        public init(_ upstream: Upstream) { self.upstream = upstream }
+        public func connect() -> AnyCancellable { AnyCancellable() }
+    }
+}
+public extension Publisher where Failure == Never {
+    func autoconnect() -> Publishers.Autoconnect<Self> { Publishers.Autoconnect(self) }
+}
+public struct NotificationPublisher: Publisher {
+    public typealias Output = Foundation.Notification
+    public typealias Failure = Never
+    public init(center: Foundation.NotificationCenter, name: Foundation.Notification.Name, object: Any? = nil) {}
+    public func connect() -> AnyCancellable { AnyCancellable() }
+}
+public extension Foundation.NotificationCenter {
+    func publisher(for name: Foundation.Notification.Name, object: Any? = nil) -> NotificationPublisher { NotificationPublisher(center: self, name: name, object: object) }
+}
+public struct TimerPublisher: Publisher {
+    public typealias Output = Foundation.Date
+    public typealias Failure = Never
+    public init(interval: Double, tolerance: Double? = nil, runLoop: Foundation.RunLoop = .main, mode: Foundation.RunLoop.Mode = .default, options: Foundation.RunLoop.SchedulerOptions? = nil) {}
+    public func connect() -> AnyCancellable { AnyCancellable() }
+}
+public extension Foundation.RunLoop {
+    struct SchedulerOptions {}
+}
+public extension Foundation.Timer {
+    static func publish(every interval: Double, tolerance: Double? = nil, on runLoop: Foundation.RunLoop = .main, in mode: Foundation.RunLoop.Mode = .common, options: Foundation.RunLoop.SchedulerOptions? = nil) -> TimerPublisher {
+        TimerPublisher(interval: interval, tolerance: tolerance, runLoop: runLoop, mode: mode, options: options)
+    }
+}
+
+// --- TextSelectability (macOS 13+): .textSelection(.enabled) ---
+public protocol TextSelectability: Sendable {
+    static var enabled: EnabledTextSelectability { get }
+    static var disabled: DisabledTextSelectability { get }
+}
+public struct EnabledTextSelectability: TextSelectability {
+    public static var enabled: EnabledTextSelectability { EnabledTextSelectability() }
+    public static var disabled: DisabledTextSelectability { DisabledTextSelectability() }
+}
+public struct DisabledTextSelectability: TextSelectability {
+    public static var enabled: EnabledTextSelectability { EnabledTextSelectability() }
+    public static var disabled: DisabledTextSelectability { DisabledTextSelectability() }
+}
+public extension View {
+    func textSelection<S: TextSelectability>(_ selectability: S) -> some View { self }
+    func textSelection<S: TextSelectability>(_ selectability: S?) -> some View { self }
 }
 public extension ObservableObject where ObjectWillChangePublisher == ObservableObjectPublisher {
     var objectWillChange: ObservableObjectPublisher { ObservableObjectPublisher() }
@@ -1463,7 +1526,7 @@ extension View {
     public func help(_ text: Text) -> some View { self }
     public func help<S: StringProtocol>(_ text: S) -> some View { self }
     public func labelsHidden() -> some View { self }
-    public func labelStyle(_ style: Int) -> some View { self }
+    public func labelStyle<S: LabelStyle>(_ style: S) -> some View { self }
     public func buttonStyle<S: PrimitiveButtonStyle>(_ style: S) -> some View { self }
     public func buttonStyle<S: ButtonStyle>(_ style: S) -> some View { self }
     /// SDK shape (session 39): View.menuStyle(_:) — the original HistoryView's Tax Pack menu uses .menuStyle(.button).
@@ -1687,6 +1750,13 @@ public extension ToggleStyle where Self == SwitchToggleStyle { static var `switc
 public extension ToggleStyle where Self == CheckboxToggleStyle { static var checkbox: CheckboxToggleStyle { CheckboxToggleStyle() } }
 public extension ToggleStyle where Self == ButtonToggleStyle { static var button: ButtonToggleStyle { ButtonToggleStyle() } }
 public protocol PickerStyle {}
+public protocol LabelStyle {}
+public struct TitleAndIconLabelStyle: LabelStyle { public init() {} }
+public struct TitleOnlyLabelStyle: LabelStyle { public init() {} }
+public struct IconOnlyLabelStyle: LabelStyle { public init() {} }
+public extension LabelStyle where Self == TitleAndIconLabelStyle { static var titleAndIcon: TitleAndIconLabelStyle { TitleAndIconLabelStyle() } }
+public extension LabelStyle where Self == TitleOnlyLabelStyle { static var titleOnly: TitleOnlyLabelStyle { TitleOnlyLabelStyle() } }
+public extension LabelStyle where Self == IconOnlyLabelStyle { static var iconOnly: IconOnlyLabelStyle { IconOnlyLabelStyle() } }
 public struct DefaultPickerStyle: PickerStyle { public init() {} }
 public struct SegmentedPickerStyle: PickerStyle { public init() {} }
 public extension PickerStyle where Self == SegmentedPickerStyle { static var segmented: SegmentedPickerStyle { SegmentedPickerStyle() } }

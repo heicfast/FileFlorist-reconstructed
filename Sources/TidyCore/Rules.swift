@@ -43,7 +43,7 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         self.folder = folder
     }
 
-    enum CodingKeys: String, CodingKey {
+    private enum CodingKeys: String, CodingKey {
         case id, text, isOn, kinds, words, extensions, places, action, folder
     }
 

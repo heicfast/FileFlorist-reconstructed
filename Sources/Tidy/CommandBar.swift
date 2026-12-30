@@ -243,60 +243,6 @@ struct CommandCard: View {
     }
 }
 
-/// Rules the florist suggests, in the sheet's own words.
-/// Evidence: SuggestedRules { @Environment model, LazyState suggestions:
-/// [RuleSuggestion] } — Section(Text, TupleView<(HStack(TextField<Text>
-/// .onSubmit(.text).textFieldStyle(PlainTextFieldStyle()), _ConditionalContent(
-/// ProgressView.controlSize?, Button.disabled)), Text?),
-/// ForEach<[Rule], UUID, RuleRow>.onMove + Optional<LearnedRules>)).
-struct SuggestedRules: View {
-    @Environment(AppModel.self) private var model
-    @State private var suggestions: [RuleSuggestion] = []
-
-    // Evidence: body closure #1 = TupleView<(Text?, ForEach<[RuleSuggestion],
-    // String, HStack<(foregroundStyle, VStack<(Text, Text)>, Spacer,
-    // Button<Text>, buttonStyle<PrimitiveButtonStyle>)>)>; suggestions is
-    // LazyState; the empty text is the "Nothing yet. When you keep putting
-    // back a kind of file…" string at 0x1006c6c00; #file "Tidy/Commands.swift".
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if suggestions.isEmpty {
-                Text("Nothing yet. When you keep putting back a kind of file, or keep its old name, File Florist suggests a rule here.")
-                    .font(.system(size: 12.5, design: .serif))
-                    .foregroundStyle(Studio.muted)
-            }
-            ForEach(suggestions) { suggestion in
-                HStack(spacing: 10) {
-                    Image(systemName: "wand.and.sparkles")
-                        .foregroundStyle(Studio.accent)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(suggestion.rule.text)
-                            .font(.custom("HiraginoSans-W6", fixedSize: 12.5 * Studio.textScale))
-                            .foregroundStyle(Studio.ink)
-                        Text(suggestion.because)
-                            .font(.system(size: 11, design: .serif))
-                            .foregroundStyle(Studio.muted)
-                    }
-                    Spacer()
-                    Button("Make it a rule") {
-                        model.settings.rules.append(suggestion.rule)
-                    }
-                    .buttonStyle(PillButtonStyle())
-                }
-            }
-        }
-        .task {
-            suggestions = Habits.suggestions(history: model.history,
-                                             keptNames: [:],
-                                             details: [:],
-                                             rules: model.settings.rules,
-                                             dismissed: [],
-                                             lessons: Lessons(),
-                                             folderFor: { _ in nil })
-        }
-    }
-}
-
 // MARK: - DashHeader (the page title block)
 // Evidence: FF_FIELDS 'Tidy.DashHeader' = { eyebrow: String, before: String,
 // accent: String, line: String, trailing: A } — five fields, the last the

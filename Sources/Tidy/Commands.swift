@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import TidyCore
 
 // Tidy/Commands.swift — the menu-bar commands hung off the app's scenes
 // (Finder's "Sort with File Florist" / "Smart Rename with File Florist" are
@@ -84,5 +85,86 @@ struct FloristCommands: Commands {
             Button("Clean Up…") { _model.findCleanup() }
                 .keyboardShortcut("7")
         }
+    }
+}
+
+/// The "Suggested from what you do" section above the rules.
+/// Evidence (`Tidy.SuggestedRules`, unit Commands (`#file "Tidy/Commands.
+/// swift"`); fields `_model: Environment<AppModel>`, `_suggestions:
+/// LazyState<[RuleSuggestion]>` starting empty): body 0x1000e0d5c = `Section {
+/// if suggestions.isEmpty { Text("Nothing yet. When you keep putting back a
+/// kind of file, or keep its old name, File Florist suggests a rule here.") };
+/// ForEach(suggestions) { suggestion in HStack(alignment: .leading, spacing: 3)
+/// { Image(systemName: "arrow.turn.down.right").foregroundStyle(Studio.
+/// accentText); VStack { Text(…suggestion.rule…); Text(suggestion.because).font(
+/// .callout) }; Spacer(); Button(…) { … }.buttonStyle(.borderedProminent) } } }
+/// header: { Text("Suggested from what you do") }.task { suggestions = await
+/// model.ruleSuggestions() }` (closures 0x1000e1254/0x1000e1664/0x1000e172c/
+/// 0x1000e1e0c, task 0x1000e2718).  The button (merged closures 0x1000e2150/
+/// 0x1000e2250) is `withAnimation(.default) { model.settings.rules.append(
+/// suggestion.rule); suggestions.removeAll { $0.id == suggestion.id } }` (Rule
+/// metadata, string compare, _ArrayBuffer).  The interpolated first text and
+/// the button label are OPEN.
+struct SuggestedRules: View {
+    @Environment(AppModel.self) private var model
+    @State private var suggestions: [RuleSuggestion] = []
+
+    var body: some View {
+        Section {
+            if suggestions.isEmpty {
+                Text("Nothing yet. When you keep putting back a kind of file, or keep its old name, File Florist suggests a rule here.")
+            }
+            ForEach(suggestions) { suggestion in
+                HStack(alignment: .top, spacing: 3) {
+                    Image(systemName: "arrow.turn.down.right")
+                        .foregroundStyle(Studio.accentText)
+                    VStack {
+                        Text(suggestion.rule.text)
+                        Text(suggestion.because)
+                            .font(.callout)
+                    }
+                    Spacer()
+                    Button("Make it a rule") {
+                        withAnimation(.default) {
+                            model.settings.rules.append(suggestion.rule)
+                            suggestions.removeAll { $0.id == suggestion.id }
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+        } header: {
+            Text("Suggested from what you do")
+        }
+        .task {
+            suggestions = await model.ruleSuggestions()
+        }
+    }
+}
+
+/// AppModel.ruleSuggestions() async -> [RuleSuggestion] (unit Commands; 0x1000dd460,
+/// resumes (1) 0x1000dd584 and (5) 0x1000de298): `Habits.suggestions(history:
+/// [HistoryEntry], keptNames: [FileCategory: Int], details: [URL: KeyDetails],
+/// rules: [Rule], dismissed: Set<String>, lessons: Lessons, folderFor:
+/// (FileCategory) -> String?)` 0x1003b1294 with `details` = `detailCache` and
+/// the profile's defaults at hand (`dictionaryForKey:` / `stringArrayForKey:`
+/// bridged and downcast: the dismissed set), after an await on a
+/// `.utility`-priority task (`ScP.utility`) so the 8.6 KB habit pass stays off
+/// the main actor; `folderFor` is a closure over FileCategory (partial apply
+/// 0x1000e2acc).  The defaults keys and the keptNames grouping are OPEN.
+extension AppModel {
+    func ruleSuggestions() async -> [RuleSuggestion] {
+        let history = history
+        let rules = settings.rules
+        let lessons = lessons
+        let details = detailCache
+        let dismissed = Set(profile.defaults.stringArray(forKey: "dismissedRules") ?? [])
+        let keptNames = Dictionary(history.compactMap { entry in entry.category.map { ($0, 1) } },
+                                   uniquingKeysWith: +)
+        return await Task.detached(priority: .utility) {
+            Habits.suggestions(history: history, keptNames: keptNames, details: details,
+                               rules: rules, dismissed: dismissed, lessons: lessons,
+                               folderFor: { $0.folderName })
+        }.value
     }
 }
