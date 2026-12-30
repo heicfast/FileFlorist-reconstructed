@@ -5,7 +5,7 @@ that produces each. Regenerate any list with the cited script (`FF_REPO=$PWD`,
 needs `capstone`). Fresh snapshots are committed under `analysis/`. The parallel
 decode session is active — Section A dropped 66 → 62 while this map was written.
 
-## P0 — CI: all 5 error classes of run 52723595404 closed; next dispatch pending
+## P0 — CI: all 5 error classes of run 52723595404 closed; runs in flight
 
 - bcf61e9 (parallel): the ContentReader NSString-bridge trio — `attributed.string
   as NSString`, the NSString `enumerateSubstrings(in: NSRange(…), options:
@@ -22,10 +22,9 @@ decode session is active — Section A dropped 66 → 62 while this map was writ
   `.currency(code: code, locale:)` that would have failed the Tidy module's
   compile on the very next run).
 
-Next: run **52726504255 is dispatched on a52bcb3** (the first head carrying all
-five closures). Watch for runner-pool cancellations (redispatch — not failures);
-a queued run pinned to an older head should be cancelled before dispatching a
-fresher one.
+In flight: **52726927685** (fd7a18d) and **52727415999** (7fe56ea — the
+refresh head). Watch for runner-pool cancellations (redispatch — not failures);
+cancel queued runs pinned to older heads when dispatching a fresher one.
 
 ## P1 — Public API, Section A: 50 exported members we don't have
 

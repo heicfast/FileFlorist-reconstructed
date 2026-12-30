@@ -23,7 +23,7 @@ regenerate with the cited scripts.
 | App-bundle resource parity (last green build) | 107/113 byte-identical; the 6 diffs are the 4 compiled binaries we build + CodeSignature manifests + one Sparkle `_CodeSignature` path-layout normalization (canonical `Versions/B` restored by the bundler) | CI `resource_audit.sh` on run 52519690623 |
 | Installer window (DMG) | **99.96% pixel-identical** (rms 1.15, 0.04% changed) | session 33/34 screenshot diff |
 | App UI, 23 driven stages | **rms 13.48–30.05, 1.03–17.5% pixels changed** (mean stage: rms ≈ 21, ≈ 6.5%); main-window stage: rms 15.47 / 3.4% | `stage-metrics.json` of green run 52519690623 (licence-simulated drives of both apps) |
-| Build status | Linux gates: TidyCore 0 errors, Tidy 0 errors (residual warnings are Linux-harness artifacts). macOS CI: all 5 error classes of run 52723595404 closed (bcf61e9 + beb7747 + 062370d + the InsightsView site this session) — next dispatch pending; last fully green (all 29 steps) was c9235a7 run 52519690623 | `typecheck.sh` + CI |
+| Build status | Linux gates: TidyCore 0 errors, Tidy 0 errors (residual warnings are Linux-harness artifacts). macOS CI: all 5 error classes of run 52723595404 closed (bcf61e9 + beb7747 + 062370d + the InsightsView site this session); runs 52726927685 (fd7a18d) + 52727415999 (7fe56ea) dispatched; last fully green (all 29 steps) was c9235a7 run 52519690623 | `typecheck.sh` + CI |
 | Byte-level binary parity | Not achievable from a Linux host (different toolchain/entropy); the proxies are the symbol coverage + codegen probe diffs above | — |
 
 ## CI error classes — all closed
