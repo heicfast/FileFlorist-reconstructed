@@ -374,10 +374,12 @@ struct NotchShape: Shape {
 /// (closure #5 = the DragGesture's dismiss; closure #3 (Bool) = hover);
 /// the shadow rides the capsule, the clipShape = NotchShape.
 struct IslandView: View {
-    @Environment(AppModel.self) private var model
     // Evidence: the FieldRecords of IslandView are `let island: Tidy.Island`
-    // (flags 0x0, no wrapper storage) beside the two @State vars, so the
-    // model is a plain stored constant here, not @State.
+    // (flags 0x0, no wrapper storage) beside the two @State vars — and NO
+    // Environment<AppModel>: the panel's NSHostingView gets no model, so an
+    // @Environment(AppModel.self) here traps at the first update ("No
+    // Observable object of type AppModel found", EnvironmentValues.subscript
+    // getter; CI 52837398966, the moment the tour reached the pond stop).
     private let island: Island
 
     init(island: Island) {

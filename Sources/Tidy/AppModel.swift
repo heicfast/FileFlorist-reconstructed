@@ -627,7 +627,27 @@ extension AppModel {
         return history.filter { $0.date >= weekAgo && !$0.undone }.count
     }
     var waitingCount: Int { states.values.reduce(0) { $0 + $1.waitingBeyond } }
-    var nudgeCount: Int { nudgeCache?.count ?? 0 }
+    /// The sidebar pill's count: nudges(rules: []) behind a two-second
+    /// cache. Evidence: nudgeCount.getter 0x1001f0fdc builds the key array
+    /// [history.count, pendingCount, cleanup.count, similar.count,
+    /// detailCache.count, settings.automatic, aiStatus is notEnabled or
+    /// preparing ((tag − 1) & ~3 == 0, 0x1001f1410), Calendar.component(.day,
+    /// from: .now)]; a cache whose key matches is reused while
+    /// Date.now.timeIntervalSince(made) < 2 (fmov d0, #2.0 at 0x1001f1694),
+    /// otherwise nudges(rules: []) is counted (0x1001f16ec) and the cache is
+    /// replaced with (key, count, .now). The only caller is the sidebar row
+    /// closure (0x1001dc794) — CountPill(count: model.nudgeCount).
+    var nudgeCount: Int {
+        let key = [history.count, pendingCount, cleanup.count, similar.count, detailCache.count,
+                   settings.automatic ? 1 : 0, aiStatus == .notEnabled || aiStatus == .preparing ? 1 : 0,
+                   Calendar.current.component(.day, from: .now)]
+        if let cache = nudgeCache, cache.key == key, Date.now.timeIntervalSince(cache.made) < 2 {
+            return cache.count
+        }
+        let count = nudges(rules: []).count
+        nudgeCache = (key, count, .now)
+        return count
+    }
     var easyGoing: Bool { settings.timing == .arrival }
     static var buyURL: URL { URL(string: "https://fileflorist.app/buy")! }
     static var extraPlaces: [ExtraPlace] { [] }
@@ -3058,29 +3078,120 @@ extension AppModel {
             startTour()
         }
     }
-    /// OPEN. What the binary's nudges(rules:) 0x1001f1784 (11 464 B, with
-    /// the local helpers days #1 (until:) 0x1001f444c — Calendar.dateComponents(
-    /// [.day], from: startOfDay(now), to: startOfDay(date))?.day — and when #1
-    /// 0x1004f465c) shows by its strings: "Named and ready to go into their
-    /// folders" with "1 file waiting in " / "N files waiting in " + the
-    /// folder's display name (DiskFacts.displayName) and " here, with a way to
-    /// undo it." (the .waiting nudge, on pendingCount 0x10001bdd4); a History
-    /// nudge ending "s a file, it shows up here, with a way to undo it."; "Let
-    /// new files sort themselves" with "With auto-sort, downloads and
-    /// screenshots are filed as they arrive. Undo is always in History." (the
-    /// .autoSort nudge); "Apple Intelligence is off" / "Apple Intelligence is
-    /// naming your files on this Mac." with "Turn on Apple Intelligence in
-    /// System Settings for smarter names. Until then File Florist uses basic
-    /// rules." (the .intelligence nudge, keyed "apple.intelligence"); the
-    /// expiry wording built from KeyDetails through days(until:)/when(_:)
-    /// (.due / .expires); "1 file you may not need" / "N files you may not
-    /// need", "N of installers already installed, and old or large files"
-    /// (.cleanup); "N sets of nearly the same photo" with "Keep the best of
-    /// each; the rest are set aside, never deleted" (.similar). The CSV header
-    /// "File,Was,From,Now in,When,Vendor,Number,Amount,Value,Currency,Dated,
-    /// Due,Runs out" and "File Florist file map.csv" nearby belong to the file
-    /// map export, not to a nudge.
-    func nudges(rules: [RuleSuggestion]) -> [Nudge] { [] }
+    /// The desk's "Needs you" cards, in the binary's order (nudges(rules:)
+    /// 0x1001f1784, 11 464 B): due/expiry cards from the last 400 history
+    /// entries, a waiting card per watched folder, the auto-sort card, the
+    /// cleanup and similar-photo cards, one card per rule suggestion, the
+    /// Apple Intelligence card, then a stable sort that floats `urgent` cards
+    /// to the top (closure #3: `$0.urgent && !$1.urgent`, 0x100207548).
+    /// Evidence: the history walk starts at max(0, count − 0x190) (0x1001f1d44)
+    /// and skips undone entries (field 5 byte test 0x1001f260c); each entry's
+    /// `to` URL is looked up in detailCache (find at 0x1001f2648 — an
+    /// ObservationIgnored dictionary, read with plain beginAccess); the due
+    /// test is `(days + 3) <= 17` unsigned (0x1001f293c), the expiry test
+    /// `days <= 0x3c` unsigned (0x1001f3004); the waiting card counts
+    /// state.proposals (the temp FolderState's first word, 0x1001f1f3c) for
+    /// every folder in `folders` with a state; the auto-sort card needs
+    /// !settings.automatic (self+0x3a) and pendingCount >= 10 (0x1001f234c);
+    /// the cleanup card sums size with a reduce whose closure is
+    /// MainActor-checked (OverviewView.swift:65), the similar card counts
+    /// `similar`; rule cards carry '"' + rule.text + '"' as the title and
+    /// `because` as the detail; the intelligence card needs useAppleIntelligence
+    /// and a status of notEnabled(1) or preparing(3) (0x1001f4000).
+    func nudges(rules: [RuleSuggestion]) -> [Nudge] {
+        var nudges: [Nudge] = []
+        for entry in history.suffix(400) where !entry.undone {
+            guard let details = detailCache[entry.to] else { continue }
+            let name = details.vendor ?? entry.to.deletingPathExtension().lastPathComponent
+            if let due = details.due, (-3...14).contains(days(until: due)) {
+                let when = String(localized: "Due \(when(due))")
+                nudges.append(Nudge(id: "due-" + entry.to.path, kind: .due(entry.to), symbol: "creditcard",
+                                    title: String(localized: "Pay \(name)"),
+                                    detail: [details.amount, when].compactMap { $0 }.joined(separator: " · "),
+                                    action: String(localized: "Look"), urgent: days(until: due) < 4))
+            }
+            if let expires = details.expires, (0...60).contains(days(until: expires)) {
+                nudges.append(Nudge(id: "expires-" + entry.to.path, kind: .expires(entry.to), symbol: "hourglass",
+                                    title: String(localized: "\(name) runs out"),
+                                    detail: String(localized: "On \(expires.formatted(date: .abbreviated, time: .omitted)), \(when(expires))"),
+                                    action: String(localized: "Look"), urgent: days(until: expires) < 15))
+            }
+        }
+        for folder in folders {
+            guard let state = states[folder] else { continue }
+            let waiting = state.proposals.count
+            guard waiting > 0 else { continue }
+            let count = waiting == 1
+                ? String(localized: "1 file waiting in ")
+                : String(localized: "\(waiting) files waiting in ")
+            nudges.append(Nudge(id: "waiting-" + folder.path, kind: .waiting(folder), symbol: "tray.full",
+                                title: String(localized: "\(count)\(DiskFacts.displayName(folder))"),
+                                detail: String(localized: "Named and ready to go into their folders here, with a way to undo it."),
+                                action: String(localized: "Review"), urgent: false))
+        }
+        if !settings.automatic && pendingCount >= 10 {
+            nudges.append(Nudge(id: "autosort", kind: .autoSort, symbol: "bolt",
+                                title: String(localized: "Let new files sort themselves"),
+                                detail: String(localized: "With auto-sort, downloads and screenshots are filed as they arrive. Undo is always in History."),
+                                action: String(localized: "Turn On"), urgent: false))
+        }
+        if !cleanup.isEmpty {
+            let total = cleanup.reduce(Int64(0)) { $0 + $1.size }
+            let count = cleanup.count == 1
+                ? String(localized: "1 file you may not need")
+                : String(localized: "\(cleanup.count) files you may not need")
+            nudges.append(Nudge(id: "cleanup", kind: .cleanup, symbol: "sparkles", title: String(localized: "\(count)"),
+                                detail: String(localized: "\(ByteCountFormatter.string(fromByteCount: total, countStyle: .file)) of installers already installed, and old or large files"),
+                                action: String(localized: "Clean Up"), urgent: false))
+        }
+        if !similar.isEmpty {
+            nudges.append(Nudge(id: "similar", kind: .similar, symbol: "photo.stack",
+                                title: String(localized: "\(similar.count) sets of nearly the same photo"),
+                                detail: String(localized: "Keep the best of each; the rest are set aside, never deleted"),
+                                action: String(localized: "Choose"), urgent: false))
+        }
+        for suggestion in rules {
+            let rule = suggestion.rule
+            nudges.append(Nudge(id: "rule-" + rule.text, kind: .rule(suggestion), symbol: "lightbulb",
+                                title: String(localized: "\u{201C}\(rule.text)\u{201D}"),
+                                detail: String(localized: "\(suggestion.because)"),
+                                action: String(localized: "Add Rule"), urgent: false))
+        }
+        if settings.useAppleIntelligence, aiStatus == .notEnabled || aiStatus == .preparing {
+            let detail: String = switch aiStatus {
+            case .ready: "Apple Intelligence is naming your files on this Mac."
+            case .notEnabled: "Turn on Apple Intelligence in System Settings for smarter names. Until then File Florist uses basic rules."
+            case .notSupported: "This Mac can’t run Apple Intelligence, so File Florist names files with basic rules."
+            case .preparing: "Apple Intelligence hasn’t finished downloading its model on this Mac. Until it does, File Florist names files with basic rules."
+            case .unavailable: "Apple Intelligence isn’t available right now, so File Florist uses basic rules."
+            }
+            nudges.append(Nudge(id: "apple.intelligence", kind: .intelligence, symbol: "ai",
+                                title: String(localized: "Apple Intelligence is off"),
+                                detail: String(localized: "\(detail)"), action: String(localized: "Open Settings"), urgent: false))
+        }
+        return nudges.sorted { $0.urgent && !$1.urgent }
+    }
+
+    /// Whole days from today's midnight to the date's midnight; 0 when the
+    /// calendar cannot say. Evidence: days #1 (until:) 0x1001f444c —
+    /// dateComponents([.day], from: startOfDay(now), to: startOfDay(date)).day
+    /// with `csel x0, xzr, x19, eq` on the nil tag (0x1001f4638).
+    private func days(until date: Date) -> Int {
+        let calendar = Calendar.current
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: date)).day ?? 0
+    }
+
+    /// "today", "tomorrow", "in N days" or "N days" when the date has passed.
+    /// Evidence: when #1 0x1001f465c — the sign test first (negs + overflow
+    /// trap at 0x1001f4770), then == 1 ("tomorrow"), then == 0 ("today"),
+    /// else "in " + days + " days".
+    private func when(_ date: Date) -> String {
+        let left = days(until: date)
+        if left < 0 { return String(localized: "\(-left) days") }
+        if left == 1 { return String(localized: "tomorrow") }
+        if left == 0 { return String(localized: "today") }
+        return String(localized: "in \(left) days")
+    }
     /// Once a week, with the setting on: the last showing is remembered under
     /// "weeklyNoteShown" (a Date), and seven days must pass (604800 s, the
     /// double 0x4122750000000000 compared at 0x1000191b0–0x1000191c4). Evidence
