@@ -9353,3 +9353,63 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   `scripts/toolchain_setup.sh 6.1.2 ubuntu24.04`; the token file recreated outside the repo; the
   fetch/rebase/gate/push/dispatch loop checked in as `scripts/sync_push.sh` (SESSIONS.md conflicts
   keep both sides; any other conflict stops).
+
+### Session 40 (continued 21) — Scoreboard.time and run, closure numbering rules
+
+- `Scoreboard.time(_:settings:)` 0x10056d66c written (commit db629f3): truth.json's truths without a
+  `copyOf`, else `allFiles(in:)`; `Stopwatch.on = true`; the ready instant taken before
+  `ContentReader.warmUp()` (and `AppleIntelligence.prewarm()` under `useAppleIntelligence`); the
+  ready duration; `Stopwatch.shared.reset()`; per file the kind from `facts.type` (.movie "videos",
+  .image "pictures", .pdf "PDFs", .audio "recordings", else "other files") and the timed
+  `proposal(for:in:)` into `(name, kind, seconds)`; the report lines `"%d files in %.1f s (getting
+  ready first took %.1f s)"`, "", "Slowest files:", the twelve slowest (`"  %6.2f s  %@"`, sorted by
+  closure #3 on `seconds >`), "", "By kind:", each sorted kind's `"  %-12@ %3d files, %6.2f s each,
+  %6.2f s at most"`, "", "Stages (a stage can sit inside another):" and `Stopwatch.shared.report()`.
+  The per-kind seconds are inlined three times on purpose: a local closure would have taken closure
+  #3's number (the binary's sorted-by closure is #3, confirmed in the SIL).
+- `Scoreboard.run(on:settings:label:only:lessons:record:)` 0x100571308 written whole (f044614).
+  Resumes: (1) 0x100571514 reads truth.json with `try`, decodes `[Truth]`, keeps the truths whose
+  group equals `only` when there is one (0x1005717d8-0x100571808), stores the list and awaits
+  `ContentReader.warmUp()`; (3) 0x1005719c8 copies the settings with the byte at +0x20 cleared,
+  builds the Tidier over the `lessons` parameter, four empty dictionaries (`[:]` →
+  `Dictionary(dictionaryLiteral:)` 0x100571ae0-0x100571b04), the original folders of the copy truths
+  (`filter` 0x100571b8c, `map` through NSString `stringByDeletingLastPathComponent` 0x100571ca4
+  reading the `copyOf` payload directly, `Set(array)` 0x100571d48) and, per folder,
+  `FileManager.default.contentsOfDirectory(at:includingPropertiesForKeys: nil, options: 4)` →
+  `await Duplicates.findAll(in:)` (0x100622768, resume (4)/(5) 0x1005740fc) →
+  `merge(_:uniquingKeysWith:)` 0x100574178. Main loop 0x100572030-: the group names in order of
+  first appearance, `url`, the start instant; a copy truth (0x10057217c): `copyOf.lastPathComponent`,
+  `copies.first` whose key shares the file's `standardizedFileURL` (0x100572270-0x1005722b4, the
+  match 0x100572a18 takes the value's `lastPathComponent`), the note "taken for a copy of " + found
+  when the truth names no original, "not found as a copy of " + wanted when the finder took it for
+  another original or did not find it, nothing when they agree; shown only when the note is empty,
+  otherwise a sealed group counts as sealed-wrong (stack 0x8f8) and any other gets the wrong line
+  "  — file: notes" (joined with "; ", 0x100572878-0x100572948). A plain truth: `firstAnswer`
+  0x100572d00 → resume (7) 0x100576448, `sharpens` → `sharpened` → resume (9) 0x100578cf4;
+  `mistakes(in:against:)` 0x100576550, `isPicture` → pictures (0x918), `namedByHeading` → named
+  (0x910), sealed → named-sealed (0x958) else "  file  [newName]" (0x100576630-0x100576698);
+  `sure` (field +0x28): sure and wrong → sure-wrong (0x900); not sure and right → 0x8f0, not sure and
+  wrong → 0x908, both adding "  ✓ file" / "  ✗ file" (the glyph chosen at 0x100576834) unless
+  sealed; then the time into `seconds`/`total`, shown when no mistake, else sealed → sealed-wrong,
+  else the wrong line "  — file: mistakes" with "  [newName]" when the proposal's name is not empty
+  (the bracketed name is `proposal.newName`, loaded at 0x100576564 — not the truth's copyOf).
+  Report 0x100572d04-: `["Scoreboard: " + label]`, `scores.json` decoded with `try?`, the last past
+  of the label (0x100572eec-0x100572fbc, `last` walking the array backwards), per group
+  `"%-26@ %3d of %3d  %3.0f%%  %5.1f s a file"` and, when the past has the group, `+= "   (was
+  \(was[0]) of \(was[1]) in “\(before?.label ?? "")”)"` (three spaces before the parenthesis; was[0]
+  and was[1] trap on short arrays, no `count >= 2` guard); the "Everything" line over running sums;
+  `"“Not sure” on %d files, %d of them wrong; sure but wrong on %d."` (grow 0x43); the heading
+  sentence (grow 0x42) with `+= " (%d of them sealed)"` and `+= "."`; the Wrong / Sealed / Not sure
+  / Named sections; `Past(label:date: .now, groups: Dictionary(uniqueKeysWithValues:), withModel:
+  settings.useAppleIntelligence)` (byte +0x29 at 0x10057ae94); with `record` the pasts plus it are
+  written through `try? JSONEncoder().encode` and `try? … write(to: scores, options: [])` (the
+  literal `0` is rejected by Data.WritingOptions — the gate caught it).
+- Closure numbering rules pinned down with compiler probes (SILGen numbers function-level implicit
+  closures in source order, nested ones per enclosing closure; keypath-as-function and operator
+  references are implicit closures too; the mangled `u<N>_` suffix is a per-function index over all
+  implicit closures). The binary's only surviving run closures — implicit #4 `() -> Double`, #5/#6
+  `() -> Int` (0x1005641d4, 0x100585398, 0x10058539c, all `str xzr` stubs) — are the `default:`
+  autoclosures of `seconds[g, default: 0]`, `total[g, default: 0]`, `shown[g, default: 0]` on the
+  plain-truth path (the copy path's are #1-#3 and fold away), which fixes the two-branch shape with
+  the accumulations written in both branches. An x86 -O build of the module keeps #1-#6 and so
+  confirms the numbering.
