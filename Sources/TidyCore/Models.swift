@@ -118,18 +118,18 @@ enum AIVideoKind {
     case other
 }
 
-/// The kinds of files File Florist sorts. Case names and order match the binary's
-/// field metadata; raw values reverse-engineered from classifier strings.
+/// The kinds of files File Florist sorts. Case names, order and raw values are the
+/// binary's (rawValue getter 0x1004f7870: every raw value is the case name).
 public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
     case invoice
     case receipt
-    case bankStatement = "bank-statement"
-    case taxDocument = "tax"
+    case bankStatement
+    case taxDocument
     case contract
-    case idDocument = "id"
+    case idDocument
     case ticket
     case resume
-    case studyMaterial = "study"
+    case studyMaterial
     case document
     case screenshot
     case photo
@@ -144,47 +144,54 @@ public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
     case code
     case other
 
-    public var label: String { rawValue }
-    public var plural: String {
+    /// Screenshots, pictures and sound clips are dated by creation, not by printed dates.
+    public var datedByCreation: Bool {
         switch self {
-        case .invoice: "Invoices"
-        case .receipt: "Receipts"
-        case .bankStatement: "Bank statements"
-        case .taxDocument: "Tax documents"
-        case .contract: "Contracts"
-        case .idDocument: "ID documents"
-        case .ticket: "Tickets and bookings"
-        case .resume: "Résumés"
+        case .screenshot, .photo, .graphic, .audio, .video: true
+        default: false
+        }
+    }
+
+    /// Invoices and receipts carry an amount.
+    public var carriesAmount: Bool {
+        switch self {
+        case .invoice, .receipt: true
+        default: false
+        }
+    }
+
+    public var label: String {
+        switch self {
+        case .invoice: "Invoice"
+        case .receipt: "Receipt"
+        case .bankStatement: "Bank statement"
+        case .taxDocument: "Tax document"
+        case .contract: "Contract"
+        case .idDocument: "ID document"
+        case .ticket: "Ticket or booking"
+        case .resume: "Résumé"
         case .studyMaterial: "Study material"
-        case .document: "Documents"
-        case .screenshot: "Screenshots"
-        case .photo: "Photos"
-        case .graphic: "Graphics"
-        case .spreadsheet: "Spreadsheets"
-        case .presentation: "Presentations"
-        case .ebook: "Books"
-        case .installer: "Installers"
-        case .archive: "Archives"
+        case .document: "Document"
+        case .screenshot: "Screenshot"
+        case .photo: "Photo"
+        case .graphic: "Graphic"
+        case .spreadsheet: "Spreadsheet"
+        case .presentation: "Presentation"
+        case .ebook: "Book"
+        case .installer: "Installer"
+        case .archive: "Archive"
         case .audio: "Audio"
-        case .video: "Videos"
+        case .video: "Video"
         case .code: "Code"
         case .other: "Other"
         }
     }
 
-    /// Categories that carry an amount (invoices, receipts, statements, taxes).
-    public var carriesAmount: Bool {
+    public var plural: String {
         switch self {
-        case .invoice, .receipt, .bankStatement, .taxDocument: true
-        default: false
-        }
-    }
-
-    /// Photos and videos are dated by creation, not by printed dates.
-    public var datedByCreation: Bool {
-        switch self {
-        case .photo, .video, .screenshot: true
-        default: false
+        case .studyMaterial, .audio, .code, .other: label
+        case .ticket: "Tickets and bookings"
+        default: label + "s"
         }
     }
 
@@ -192,15 +199,18 @@ public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
     public var folderName: String? {
         switch self {
         case .invoice, .receipt, .bankStatement, .taxDocument: "Finance"
-        case .contract, .document, .ebook, .studyMaterial: "Documents"
+        case .idDocument: "Personal"
+        case .ticket: "Travel"
+        case .contract, .resume, .studyMaterial, .document, .spreadsheet, .presentation: "Documents"
         case .screenshot: "Screenshots"
         case .photo, .graphic: "Images"
-        case .video: "Video"
+        case .ebook: "Books"
         case .installer: "Installers"
         case .archive: "Archives"
         case .audio: "Audio"
+        case .video: "Video"
         case .code: "Code"
-        default: nil
+        case .other: nil
         }
     }
 }

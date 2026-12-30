@@ -5822,3 +5822,108 @@ comments):
 - **recognized(_:name:)** is an 11.5 KB Indian-document recognizer — the full
   string map is in its doc comment; body still the old frame (OPEN, next).
 Gate: TidyCore 0 errors / 1 warning (the Cleanup.swift Linux artifact).
+
+## Session 39 (Z.ai, 2026-12-30, ~4h) — the reverse literal audit, the native-bias string layout, WorldWords rebuilt, FileCategory's real tables
+
+**Provenance re-verified on a fresh sandbox:** every one of the 20,083,008 bytes of
+`analysis/original-bundle/…/MacOS/File Florist` (1.0.0, build 202611251040, md5
+bbbadc28…) occurs as ONE contiguous run of the raw DMG image
+(`extract_dmg.py` → `/tmp/dmg_raw.img`; the HFS+ header fork records of this image
+have an unusual layout, so `hfs_walk.py` finds nothing — a byte-run comparison of
+the raw image is the robust check). The token is not in the tree (grep over
+tracked files: none).
+
+**Toolchain on a fresh sandbox:** swift-6.0.3-RELEASE-ubuntu22.04 → `/tmp/tc`
+(`ln -s /tmp/tc /tmp/toolchain`, `FF_LIBS=/tmp/tc/lib/swift/linux`,
+`SWIFTBIN=/tmp/tc/bin`); baseline gate green: TidyCore 0 errors / Tidy 0 errors.
+
+**Reverse literal audit (the other direction of lit_audit.py).**
+`scripts/rev_lit_audit.py` lists every readable `__cstring` string that no
+reconstructed literal contains and no bundled resource carries; the first run
+matched nothing because its glob was one directory too deep (`Sources/*/*/*.swift`)
+— fixed to `Sources/*/*.swift`: **446 prose + 456 other strings of 2,023 cstrings
+have no home in our sources** (after WorldWords below; before it, WorldWords
+alone owned 130 of them). `scripts/str_owner_map.py --missing` joins that list
+with the functions that own each string — directly (`adrp+add`) or through
+static data: `analysis/STR_OWNERS.json`. Per .o file, the open gaps:
+Classifier 63, KnownDocuments 54, Insights 28, SettingsView 27, ModelJudge 21,
+Tidier 20, KeyDetails 20, FolderView 17, Scoreboard 12, OverviewView 9, Tour 8,
+HistoryDatabase 8, ContentReader 7, SearchQuery 7 … (the real AI prompts and
+`@Guide` texts are in there: "You answer questions about the user's own files,
+using only the text given from them. …", "The answer, in one or two short
+sentences, or exactly: Not in these files.", the month lists in 14 languages, the
+SearchIndex / HistoryDatabase SQL, the Finder-rename and Reminder texts).
+
+**The string-constant layout (verified three ways).** (1) Ground truth from a
+local `swiftc -O` compile of a static `[String]`: every large literal's
+relocation addend is `0x8000000000000000 - 0x20` — the pointer is `utf8 - 32`
+because flags bit 60 (`0x10` in the flags byte; `0xD0` for ASCII, `0x10` for
+non-ASCII) is `isNativelyStored` and `startUTF8 = pointer + nativeBias(32)`.
+(2) The pointer word in `__DATA_CONST,__const` is a chained rebase whose low 36
+bits are the unslid cstring address, the byte at bits 36-43 is the immortal flag
+(`high8` → bit 63), bits 51-61 a `next` stride. The count word is authoritative
+(count = UTF-8 bytes; `0xD0` ASCII / `0x10` non-ASCII). (3) With the +32 read,
+all 26 WorldWords arrays (22 `signs` objects + four dead statics, ~800 strings)
+decode with a NUL exactly at count. `scripts/const_array.py` is the decoder.
+
+**Two tooling bugs closed for every session.** `parse_fixups.py` read the
+page-start table 2 bytes early (segment info is 22 bytes: size 4, page_size 2,
+pointer_format 2, segment_offset 8, max_valid_pointer 4, page_count 2) and so
+kept only 3,761 of the 16,881 fixups; and its rebase target masked 43 bits so
+the flag byte entered the address. Regenerated `analysis/FF_FIXUPS.json`:
+**got 4,763 → 6,571 binds, rebase 3,761 → 10,310 rebases** (every old value
+unchanged; new key `rebase_full` keeps the flag). `roobj.py` tested the immortal
+flag at bit 63 of the pointer word (it is at bits 36-43) and so never printed a
+large string; fixed. `ff_fn.py`'s inline `_load_fixup_imports` still uses an
+older heuristic walk (only its own fallback uses it; the JSON is the source of
+truth for `got`).
+
+**WorldWords.swift rebuilt from the binary (was an empty enum).**
+`_$s8TidyCore10WorldWordsO0D0V Words { var settling: [String]; var pointing:
+[String]; var headings: [String] }` (fieldmd: three `var`s). `static let signs:
+[FileCategory: Words]` — one-time init 0x1005e9d54 (640 bytes): nine
+`(FileCategory, Words)` tuples on the stack (key tag 0…8 at sp+0x30+0x20·i,
+the three array pointers following), `_DictionaryStorage.allocate(capacity: 9)`
+then the inlined literal loop (`find` → `brk #1` on a duplicate → insert), the
+stack array `swift_arrayDestroy`ed, the storage stored at 0x100776280. The
+outlined objects, in key order: invoice (0x10074c390 102 settling, 0x10074ca10
+32 pointing, 0x10074cc30 17 headings), receipt (0x10074cd60 80, 0x10074d280 21,
+0x10074d3f0 19), bankStatement (0x10074d540 72, 0x10074d9e0 16, []),
+taxDocument (0x10074db00 38, 0x10074dd80 8, []), contract (0x10074de20 61,
+0x10074e210 37, 0x10074e480 7), idDocument (0x10074e510 47, 0x10074e820 18,
+[]), ticket (0x10074e960 78, 0x10074ee60 79, 0x10074f370 10), resume
+(0x10074f430 14, [], 0x10074f530 71), studyMaterial (0x10074f9c0 54,
+0x10074fd40 44, []). The getter is inlined into `Classifier.signs` (0x10037a46c)
+and `worldHeadings` (0x1004ab894), so `signs` is live. Four more `static let`s —
+`formWords` (35, 0x10072df50), `numberedWork` (19, 0x10072ef50),
+`letterOpenings` (36, 0x1007305b0), `letterClosings` (30, 0x100730810) — are
+never read: their getters and initializers were dead-stripped and only the
+outlined objects remain (their declaration order in the source is not
+recoverable; they follow `signs` in ours). `scripts/gen_worldwords.py`
+regenerates the file from the binary (`--check` compares).
+
+**FileCategory (Models.swift) decoded to the call.** rawValue getter 0x1004f7870
+(jump table 0x10061f10e, `scripts/enum_switch.py` decodes such getters): the
+case order matches ours, but four raw values differ — the binary spells
+`"bankStatement"`, `"taxDocument"`, `"idDocument"`, `"studyMaterial"` (ours:
+"bank-statement", "tax", "id", "study"). `label` is a 22-case switch
+(0x1004f6e6c: "Invoice", "Receipt", "Bank statement", "Tax document", "Contract",
+"ID document", "Ticket or booking", "Résumé", "Study material", "Document",
+"Screenshot", "Photo", "Graphic", "Spreadsheet", "Presentation", "Book",
+"Installer", "Archive", "Audio", "Video", "Code", "Other") — ours returned
+`rawValue`. `plural` (0x1004f77d4): mask 0x3400000100 → tags {8 studyMaterial, 18
+audio, 20 code, 21 other} return `label`; tag 6 returns the literal "Tickets and
+bookings"; everything else `label + "s"` (ours: a 22-case switch with the same
+values). `datedByCreation` (0x1004f6e40: `tag < 20` & mask 0x000C1C00) =
+{screenshot, photo, graphic, audio, video} — ours lacked graphic and audio.
+`carriesAmount` (0x1004f6e60: `tst w0, #0xfe; cset eq`) = {invoice, receipt} only
+— ours also had bankStatement and taxDocument. `folderName` (0x1004f7c74: two
+22-entry tables at 0x1006204e0 / 0x100620590): invoice, receipt, bankStatement,
+taxDocument → "Finance"; contract, resume, studyMaterial, document, spreadsheet,
+presentation → "Documents"; idDocument → "Personal"; ticket → "Travel"; screenshot
+→ "Screenshots"; photo, graphic → "Images"; ebook → "Books"; installer →
+"Installers"; archive → "Archives"; audio → "Audio"; video → "Video"; code →
+"Code"; other → nil — ours returned nil for Personal, Travel and the two
+document kinds (a real sorting difference). Member order in the .o:
+datedByCreation, carriesAmount, label, plural, folderName (then the synthesized
+rawValue / allCases / init(rawValue:)). Gates: TidyCore 0 errors, Tidy 0 errors.
