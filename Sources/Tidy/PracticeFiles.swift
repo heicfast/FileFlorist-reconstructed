@@ -109,7 +109,7 @@ enum PracticeFiles {
     ///    0x100726338), and the duplicate "invoice (4).pdf" via copyItemAtURL:
     ///    (0x10023831c; small strings "invoice " + "(4).pdf" at 0x1002382c8).
     /// 3. scan0001.pdf (0x100238340-0x100238430): the 6 lease lines (array
-    ///    0x100726368) rendered by image() at 1216.5 x 1539 and drawn into a
+    ///    0x100726368) rendered by image() at 1216.03125 x 1536.1875 (1216 x 1536 px) and drawn into a
     ///    CGPDFContext on a 612 x 792 page (q0 constant 0x10060e620); a nil
     ///    context is skipped silently (cbz 0x1002383fc).
     /// 4. The screenshot (0x100238438-0x100238580): 4 lines (array 0x1007263e8)
@@ -168,7 +168,7 @@ enum PracticeFiles {
             "Property: 22 Oak Street, Apt 4B",
             "Monthly rent: $1,850.00",
             "Term: 12 months",
-        ], size: CGSize(width: 1216.5, height: 1539))
+        ], size: CGSize(width: 1216.03125, height: 1536.1875))   // 0x4093002000000000 / 0x409800c0000000000 at 0x10023835c
         var page = CGRect(x: 0, y: 0, width: 612, height: 792)
         // The Swift-facing form of the same C calls (CGPDFContextCreateWithURL
         // & co. are marked unavailable on the CI SDK).
@@ -200,7 +200,7 @@ enum PracticeFiles {
             "Croissant  $4.25",
             "Total $9.75",
             "Thank you for your order",
-        ], size: CGSize(width: 896.25, height: 1155))
+        ], size: CGSize(width: 896.25, height: 1152.75))   // 0x408c200000000000 / 0x4092c00000000000 at 0x100238728
         guard let jpeg = NSBitmapImageRep(cgImage: photo).representation(using: .jpeg, properties: [:]) else {
             throw CocoaError(.fileWriteUnknown) as NSError
         }
@@ -280,7 +280,9 @@ enum PracticeFiles {
         CGRect(origin: .zero, size: size).fill()
         var y = size.height - 70
         for (index, line) in lines.enumerated() {
-            let face = index == 0 ? NSFont.boldSystemFont(ofSize: font) : NSFont.systemFont(ofSize: font)
+            // The title is bold at 1.5× the size (fmul d10, d8, #1.5 then boldSystemFontOfSize: d10 at
+            // 0x100237104); the step is pointSize × 1.6 (d13 = −1.6, 0x1002370d0).
+            let face = index == 0 ? NSFont.boldSystemFont(ofSize: font * 1.5) : NSFont.systemFont(ofSize: font)
             (line as NSString).draw(at: CGPoint(x: 60, y: y), withAttributes: [.font: face, .foregroundColor: NSColor.black])
             y -= face.pointSize * 1.6
         }
