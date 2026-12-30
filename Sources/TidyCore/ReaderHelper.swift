@@ -278,7 +278,7 @@ public enum ReadingHelperStatus {
         Task {
             let context = CGContext(data: nil, width: 400, height: 120, bitsPerComponent: 8, bytesPerRow: 0,
                                     space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!
-            context.setGrayFillColor(1, alpha: 1)
+            context.setFillColor(gray: 1, alpha: 1)
             context.fill(CGRect(x: 0, y: 0, width: 400, height: 120))
             let image = context.makeImage()!
             let reading = await helper.read(image, orientation: .up, quick: false, languages: nil, seconds: 60)

@@ -665,13 +665,26 @@ private struct Pickable: ViewModifier {
     }
 }
 
-// MARK: - the menu (L482-509)
-// Order of the ten entries (0x1000ad0a0): "Open" (L484: NSWorkspace.open),
-// a conditional second entry, a Divider, an optional pair, a conditional
-// "Sort This Folder" / "Already Sorting This Folder" entry (L499, L504),
-// a Divider, "Add" (L491: AppModel.receive), "Rename" (L490: SmartRename.open),
-// a Divider and "Move \(n) Items to Trash" with the destructive role (L509:
-// NSWorkspace.recycle).  The exact label texts of the middle entries are OPEN.
+// MARK: - the menu (Tidy.(BrowserMenu in 7A7FCEE…).body.getter 0x1000ad0a0)
+// Order of the eight entries (the Button inits at 0x1000adecc, 0x1000adf90, 0x1000ae114,
+// 0x1000ae24c, 0x1000ae580, 0x1000ae7ac, 0x1000ae82c, 0x1000ae978 with Dividers at
+// 0x1000adfd4, 0x1000ae708, 0x1000ae838): "Open" (closure #3 0x1000aedac: a folder is
+// browsed to with Browser.go(to:selecting:remember:) 0x1000aee50, a file is handed to
+// NSWorkspace.openURL:), "Look Here" (closure #4 0x1000aeec8: AppModel.preview(item.url,
+// among: the non-folder items' urls, at: nil) 0x1000af1dc), a Divider, "Smart Rename…" /
+// "Smart Rename N" (small strings 0x1000adfec / 0x1000ae058; closure #5 0x1000af218 =
+// SmartRename.open 0x1002a658c), "Sort with File Florist" for a folder / "Sort N Files with
+// File Florist" for a file (0x1006c5fb0 / 0x1006c5f70 + %lld; closure #6 0x1000af2bc =
+// AppModel.receive([item.url]) 0x10005c9c8), "Already Sorting This Folder" / "Sort This
+// Folder" (0x1006c5f90 / 0x1006c59c0; closure #7 0x1000af37c = receive of the files' urls),
+// a Divider, "Open in Finder" (small string 0x1000ae70c-0x1000ae728; closure #8 0x1000af4b4:
+// NSWorkspace.open([parent], withApplicationAt: the Finder bundle
+// "/System/Library/CoreServices/Finder.app" 0x1006c5fb0+0x20, configuration: OpenConfiguration)
+// 0x1000af668), "Copy Path" (0x1000ae7b0; closure #9 0x1000af6c0: generalPasteboard,
+// clearContents, setString), a Divider, and "Move to Trash" / "Move N Items to Trash" with the
+// destructive role (0x1000ae864 / 0x1000ae8e0; closure #10 0x1000af908: recycleURLs:).
+// N is the browser selection's size when the item is in it (Set.contains 0x1000ad6cc),
+// otherwise one.
 
 private struct BrowserMenu: View {
     let item: BrowserItem
@@ -679,27 +692,57 @@ private struct BrowserMenu: View {
     @Environment(AppModel.self) private var model
 
     @MainActor var body: some View {
-        Button("Open") { NSWorkspace.shared.open(item.url) }
-        if item.isFolder {
-            Button("Sort with File Florist") {
-                model.preview(item.url, among: all.map(\.url), at: nil)
+        let files = all.filter { !$0.isFolder }
+        let selected: [URL] = model.browser.selection.contains(item.url) ? Array(model.browser.selection) : [item.url]
+        let count = selected.count
+        Button("Open") {
+            if item.isFolder {
+                model.browser.go(to: item.url, selecting: [], remember: true)
+            } else {
+                NSWorkspace.shared.open(item.url)
+            }
+        }
+        Button("Look Here") {
+            model.preview(item.url, among: files.map(\.url), at: nil)
+        }
+        Divider()
+        // the body tuple in the binary holds the rename/sort entries and the finder/copy
+        // pair as nested TupleViews (0x1000ad0a0's full type: Button?, Divider,
+        // TupleView<(Button?, Button?)>?, ModifiedContent<Button, Transform<Bool>>?, …),
+        // and eleven flat entries would exceed a ViewBuilder's ten.
+        Group {
+            if count == 1 {
+                Button("Smart Rename…") { SmartRename.shared.open([item.url]) }
+            } else {
+                Button("Smart Rename \(count)") { SmartRename.shared.open(selected) }
+            }
+            Button(item.isFolder ? "Sort with File Florist" : "Sort \(files.count) Files with File Florist") {
+                model.receive([item.url])
+            }
+            if model.state(for: item.url.deletingLastPathComponent()).sorting {
+                Button("Already Sorting This Folder") { model.receive(files.map(\.url)) }
+                    .disabled(true)
+            } else {
+                Button("Sort This Folder") { model.receive(files.map(\.url)) }
             }
         }
         Divider()
-        if !item.isFolder {
-            Button("Sort \(all.count) Files with File Florist") { }
-        }
-        if model.state(for: item.url.deletingLastPathComponent()).sorting {
-            Button("Already Sorting This Folder") { }
-        } else {
-            Button("Sort This Folder") { model.receive([item.url]) }
+        Group {
+            Button("Open in Finder") {
+                let configuration = NSWorkspace.OpenConfiguration()
+                NSWorkspace.shared.open([item.url.deletingLastPathComponent()],
+                                        withApplicationAt: URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
+                                        configuration: configuration, completionHandler: nil)
+            }
+            Button("Copy Path") {
+                let board = NSPasteboard.general
+                board.clearContents()
+                _ = board.setString(item.url.path, forType: .string)
+            }
         }
         Divider()
-        Button("Rename") { SmartRename.shared.open([item.url]) }
-        Button("Add to File Florist") { model.receive([item.url]) }
-        Divider()
-        Button("Move \(all.count) Items to Trash", role: .destructive) {
-            NSWorkspace.shared.recycle([item.url])
+        Button(count == 1 ? "Move to Trash" : "Move \(count) Items to Trash", role: .destructive) {
+            NSWorkspace.shared.recycle(selected)
         }
     }
 }

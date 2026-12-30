@@ -149,6 +149,11 @@ struct CommandBar: View {
                     detail: "Files by what they are, in everything File Florist knows",
                     symbol: "wand.and.sparkles",
                     keys: "⌘S") {
+                // closure #1 0x1000da6f8: AppModel.selection = .folder(folder) (the
+                // SidebarItem payload case 0 of 6, 0x1000da7a8) then sort(_:in:) 0x10002b6f0
+                // with the folder state's proposals.
+                model.selection = .folder(folder)
+                model.sort(model.state(for: folder).proposals, in: folder)
             },
             Command(id: "check-",
                     title: "Check Not Sure in \(name)",

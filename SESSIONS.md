@@ -9295,3 +9295,24 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   Not-sure sentences, Done → return), `.frame(640×512)`, `.animation(settle, value: open.first?.original)`,
   `onAppear { began = open.count }`. `Sounds.note(for:)` was missing: the 31-based rolling hash of the
   name's scalars kept to 16 bits (0x1003329e4).
+
+### Session 40 (continued 22) — BrowserMenu, CommandBar's sort, CI 52781751088
+
+- CI 52781751088 (6d46158) got past the five earlier errors and stopped on four more, all from the newer
+  TidyCore decodes: ModelJudge's `GenerationError` and the @Guide on AITheme (the parallel session closed
+  both in 053822b) and ReaderHelper's `setGrayFillColor` — the 26.x SDK imports CGContextSetGrayFillColor
+  as `setFillColor(gray:alpha:)` (neither `setGray` nor `setGrayFillColor` exists there; corelibs and our
+  stub use the latter) → the SDK spelling.
+- BrowserMenu (body 0x1000ad0a0, ten closures) rebuilt to the binary's eight entries: "Open" (folder →
+  Browser.go(to:selecting:remember:), file → NSWorkspace.open), "Look Here" (AppModel.preview among the
+  folder's files), Divider, "Smart Rename…" / "Smart Rename N" (SmartRename.open), "Sort with File Florist"
+  / "Sort N Files with File Florist" (AppModel.receive([item])), "Already Sorting This Folder" (disabled)
+  / "Sort This Folder" (receive of the files' urls), Divider, "Open in Finder" (NSWorkspace.open of the
+  parent with the Finder bundle and an OpenConfiguration), "Copy Path" (generalPasteboard), Divider, "Move
+  to Trash" / "Move N Items to Trash" (recycle); N is the browser selection's size when the item is in it.
+  Eleven flat entries would exceed a ViewBuilder's ten — the binary's body tuple nests the rename/sort
+  entries and the finder/copy pair (TupleView<(Button?, Button?)>? in its type), so they sit in Groups.
+  The old menu had a `{ }` stub for the file's sort entry and neither "Look Here", "Open in Finder" nor
+  "Copy Path".
+- CommandBar's sort command action was `{ }`: closure #1 0x1000da6f8 sets `selection = .folder(folder)`
+  (SidebarItem payload case 0 of 6) and calls `sort(state.proposals, in: folder)`.
