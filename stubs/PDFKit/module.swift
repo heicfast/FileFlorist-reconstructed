@@ -25,7 +25,7 @@ public class PDFDocument {
     public func unlock(withPassword password: String) -> Bool { fatalError() }
     public func page(at index: Int) -> PDFPage? { fatalError() }
     public func page(for string: String) -> PDFPage? { fatalError() }
-    public var documentAttributes: [PDFDocumentAttribute: Any]? { get { fatalError() } set { fatalError() } }
+    public var documentAttributes: [AnyHashable: Any]? { get { fatalError() } set { fatalError() } }   // macOS type; keys go in as AnyHashable(PDFDocumentAttribute)
     public func insert(_ page: PDFPage, at index: Int) {}
     public func removePage(at index: Int) {}
     public func write(to url: URL) -> Bool { fatalError() }
@@ -71,6 +71,3 @@ public class PDFView {
     public convenience init() { self.init(frame: .zero) }
 }
 public enum PDFDisplayMode: Int { case singlePage = 0, singlePageContinuous = 1, twoUp = 2, twoUpContinuous = 3 }
-
-/// The imported typed-enum global the binary binds (_PDFDocumentTitleAttribute, 0x1003cb314).
-public let PDFDocumentTitleAttribute = PDFDocumentAttribute(rawValue: "Title")

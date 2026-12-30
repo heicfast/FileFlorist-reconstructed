@@ -104,9 +104,10 @@ public enum ContentReader {
             return content
         }
         let attributes = document.documentAttributes ?? [:]
-        // the imported global (bound as _PDFDocumentTitleAttribute, loaded at
-        // 0x1003cb314 before the [PDFDocumentAttribute: Any] lookup)
-        content.documentTitle = (attributes[PDFDocumentTitleAttribute] as? String).flatMap(cleanDocumentTitle)
+        // documentAttributes is [AnyHashable: Any], so the key needs its base
+        // type spelled out (readPDF 0x1003cb314: the overlay static reads the
+        // imported global, then AnyHashable.init at 0x1003cb364).
+        content.documentTitle = (attributes[PDFDocumentAttribute.titleAttribute] as? String).flatMap(cleanDocumentTitle)
         var text = ""
         for index in 0..<min(3, document.pageCount) where text.count <= 5999 {
             if let page = document.page(at: index), let string = page.string {
@@ -174,10 +175,12 @@ public enum ContentReader {
             guard let substring else { return }
             let text = substring.trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty else { return }
-            // the closure (0x1003d1e50) asks for the NSFontAttributeName global
-            // (loaded from 0x100752870, not Key.font) at the substring's own range
-            // (its second argument), effectiveRange nil.
-            let font = attributed.attribute(NSFontAttributeName, at: substringRange.location, effectiveRange: nil) as? NSFont
+            // the closure (0x1003d1e50) asks for the font attribute at the
+            // substring's own range (its second argument), effectiveRange nil;
+            // the NSFontAttributeName global it loads (0x100752870) is what the
+            // overlay's Key.font static reads — the Swift name is .font (the C
+            // name is "obsoleted in Swift 3"; macOS run 52727743832).
+            let font = attributed.attribute(.font, at: substringRange.location, effectiveRange: nil) as? NSFont
             lines.append((text, font?.pointSize ?? 0))
             if lines.count >= 60 { stop.pointee = true }
         }

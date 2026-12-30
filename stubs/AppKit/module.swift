@@ -313,19 +313,6 @@ extension NSAttributedString.Key {
     public static var foregroundColor: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSColor") }
 }
 
-/// Linux Foundation ships NSAttributedString without the ObjC-imported
-/// `attribute:atIndex:effectiveRange:` (the one the binary calls at
-/// 0x1003d1f3c with the NSFontAttributeName string).
-extension NSAttributedString {
-    public func attribute(_ attributeName: String, at location: Int, effectiveRange range: NSRangePointer?) -> Any? {
-        attribute(NSAttributedString.Key(rawValue: attributeName), at: location, effectiveRange: range)?.0
-    }
-}
-
-/// The attribute name the binary asks for (the imported global, 0x100752870 —
-/// not Key.font). Linux's Foundation has no AppKit globals.
-public let NSFontAttributeName: String = "NSFont"
-
 /// A font, for NSAttributedString keys. macOS shape.
 public class NSFont: Sendable {
     public static func systemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
