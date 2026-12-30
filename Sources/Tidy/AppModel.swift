@@ -772,10 +772,12 @@ extension AppModel {
         let listing: FileInspector.Listing
         switch listed {
         case .none:
+            state.scanning = false
             state.error = "This folder is a code project, so File Florist leaves it as it is: moving or renaming a file here could break it. Its downloads and documents are safe to sort in other folders.".localized
             states[url] = state
             return
         case .failure:
+            state.scanning = false
             state.error = "File Florist can’t open this folder. Check that it still exists, and that File Florist is allowed to use it in System Settings › Privacy & Security › Files and Folders.".localized
             states[url] = state
             return

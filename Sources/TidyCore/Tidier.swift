@@ -138,7 +138,7 @@ public struct Tidier {
     /// TidyCore.Tidier.readingOrder(_:) 0x1005c6254 (1016 B): `urls.map` with
     /// closure #1 (0x1005c664c) → `[(url: URL, cost: Int, date: Date)]`
     /// (0x1005c633c tuple), `_stableSortImpl` with `Date.<` (0x1005c7644), `map(\.url)`.
-    /// Closure #1: `try? url.resourceValues(forKeys: [.contentType, .addedToDirectoryDateKey,
+    /// Closure #1: `try? url.resourceValues(forKeys: [.contentTypeKey, .addedToDirectoryDateKey,
     /// .contentModificationDateKey])` (0x1005c6848; keys 0x100752c08/c18/c20);
     /// `contentType` (0x1005c68e4) conforming to `.movie` → cost 3 (0x1005c6938),
     /// `.audio` → 2 (0x1005c69f4), `.image` → 1 (0x1005c6aa8), `.pdf` → 1 (0x1005c6b58),
@@ -146,7 +146,7 @@ public struct Tidier {
     /// .distantPast` (0x1005c6c20, 0x1005c6ce8, 0x1005c6d30). The earlier
     /// FileManager-attributes shape with five Int weights was invented.
     public static func readingOrder(_ urls: [URL]) -> [URL] {
-        let keys: Set<URLResourceKey> = [.contentType, .addedToDirectoryDateKey, .contentModificationDateKey]
+        let keys: Set<URLResourceKey> = [.contentTypeKey, .addedToDirectoryDateKey, .contentModificationDateKey]
         let ranked: [(url: URL, cost: Int, date: Date)] = urls.map { url in
             let values: URLResourceValues? = try? url.resourceValues(forKeys: keys)
             var cost = 0
