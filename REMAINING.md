@@ -28,7 +28,11 @@ decode session is active — Section A dropped 66 → 62 while this map was writ
   in 0178c57.
 - 7th error class (run 52729212588 on 0178c57): `SMAppService.mainAppService` →
   `mainApp` (6 sites) and `NSGlobalDomain` → `UserDefaults.globalDomain` — closed
-  in 9fed218 (stubs follow); run **52731511838** (9fed218) is the live probe.
+  in 9fed218 (stubs follow).
+- 8th error class (run 52731590275 on 9fed218): `SNResultsStreamObserving` was
+  invented — the SDK protocol is `SNResultsObserving` (the binary's ObjC protocol
+  refs are `__OBJC_PROTOCOL_$_SNResultsObserving`) — closed in 778d202; run
+  **52733835039** (778d202) is the live probe.
 
 Pattern to know: the binary's own selectors/constant spellings are what the decode
 naturally writes, but the macOS SDK marks many ObjC constants Swift-3-obsoleted —
