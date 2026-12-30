@@ -61,6 +61,8 @@ Run 52723595404 (1710d80) had 5; the state now:
 
 23. **23rd class — build, found by run 52861843213 (2429731)**: two Linux-stub drifts in the new island code — `QLThumbnailRepresentation.cgImage` is a `CGImage` on the macOS 26 SDK (the stub had it optional) and `String` has no `deletingPathExtension` (it is `NSString`'s); fixed in dd46d4a/b67a9a8 and the stub aligned.
 
+24. **24th class — build, found by run 52862959500 (b67a9a8)**: two more SDK drifts in the GlyphReveal code — the modifier is `textRenderer(_:)` (there is no `Text.renderer`) and `Text.Layout` has no `flattenedRunSlices` (that helper belongs to Apple's sample code; the lines and runs are walked through their Collection witnesses, as the original's `Text.LayoutVSlAAMc` / `LineVSlAAMc` / `RunVSlAAMc` show). Fixed in 0fe347f.
+
 Two harness findings of the same sessions: the demo stage had never added its folder for EITHER app (both "demo folder not confirmed", both after-sort trees equal to before-sort) — the Cmd+Shift+G keystrokes never reached the picker; and `addFolder()`'s picker button ("Sort This Folder") settled that function's decode (0x10005d90c: licensed-only, no message, always selects and scans the folder).
 
 ## Per-stage UI metrics (GREEN run 52733835039; left = original, right = rebuilt)
