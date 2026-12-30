@@ -8828,3 +8828,41 @@ L370-393, save L424):
   Viewer.swift already said; switched from `@State`.
 Harness: `NSSavePanel.directoryURL`, `AVURLAsset.url` stubs; `ButtonStyle()` (the
 concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate.
+
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued: Scoreboard's synchronous half decoded
+
+- **Scoreboard** (Rules.o 0x100563e6c-0x1005853b8) is the developer's benchmark harness: none of its
+  eight exported functions has a caller in the app binary. Decoded so far, in the file:
+  - `isPicture` 0x10057ee98: `UTType(filenameExtension: proposal.original.pathExtension,
+    conformingTo: .data)?.conforms(to: .image) ?? false`.
+  - `namedByHeading` 0x10057efd8 (public): pictures only; the new name without extension and
+    trailing `\s*\d{4}-\d{2}-\d{2}(\s+\d+)?$`, through `Classifier.plain`, equals a `.read`
+    reason's plain text, with `" screenshot"` (and the never-matching `"screenshot "`) allowed.
+  - `sumInName` 0x10057f5f4: the 119-character money regex (R\$ | $€£₹¥₩ | rs | trailing
+    €£₹¥₩ EUR INR), case-insensitive; group 1 else group 2; decimal separator decided by the
+    last ","/"." positions (the later one wins), `\.\d{1,2}$` / `,\d{2}$` when only one kind is
+    present; head digits + "." + the raw tail → Double; digits only when no separator.
+  - `mistakes(in:against:)` 0x10057fe18: nine checks — category (mismatch forgiven when both
+    sides are photo/graphic; "is X, should be Y"), a video's folder (any theme folder or
+    `kind.folderName ?? "Video"`), a themed file's folder ("in X, should be Y", "no folder"),
+    nameHas ("name doesn't say A or B"), nameAlsoHas ("… which: A or B"), the first avoided word
+    ("name says “X”, which isn't in the file"), the total ("name doesn't have the total X"),
+    the name's first date ("date X isn't printed on it"), the name's sum vs "%.2f" ("sum X isn't
+    printed on it").
+  - `allFiles(in:)` 0x10058166c: enumerator options 6 (skipsPackageDescendants |
+    skipsSubdirectoryDescendants) — top-level regular files only.
+  - `differences` 0x10056cc50 (public): `Dictionary(before.map { ($0.file, $0) },
+    uniquingKeysWith: { first, _ in first })` (the duplicate path copies the stored value — 0x100581e30);
+    per file "<file>: new file" or "<file>: " + notes joined "; " over name / folder /
+    kind / video kind (nil → "-") / sure ("now sure" | "now NOT sure").
+  - `regressions(in:)` 0x100568150 + closure #2 0x100568778 (public): scores.json → [Past],
+    ≥ 2 runs; earlier runs filtered by `withModel.map { _ in label.contains("rules") }`
+    equality (both maps evaluated, Optional<Bool> tags compared); per sorted group of the
+    latest run with exactly [right, total]: best = max of earlier right counts on the same
+    total; a line when right < best.
+- Note on the generic `StringProtocol.contains` calls (x0 = &other, x1/x2 = String metadata =
+  `__swiftEmptyArrayStorage`, x4 = witness, receiver = x20 = &self) — the receiver is the
+  address in x20, which fixes `label.contains("rules")` vs `"rules".contains(label)`.
+- Still to decode in Scoreboard: `golden` 0x10056b2f4, `explain` 0x100565518, `calibration`
+  0x100568c9c, `time` 0x10056d66c, `run` 0x100571308 (async; 40 KB of resume fragments).
