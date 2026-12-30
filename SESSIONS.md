@@ -5553,6 +5553,49 @@ complement each other: `guides_extract.py` reads the register flow of each
 `str_xref.py` resolves any literal to its referencing functions in 0.4 s.
 `analysis/LIT_AUDIT.txt` regenerated against the 69-unit tree.
 
+### Session 39 (continued, 4) — the paywall's six features (Pro.Feature) and the reader helper's lookup decoded
+
+**`Pro.Feature`** (`Sources/TidyCore/Licence.swift`; decoded here and, in the same minutes, by the parallel session in 3ff2e6f — identical text) — `title.getter` 0x1004b4934,
+`detail.getter` 0x1004b4a08, `rawValue.getter` 0x1004b4ad0 (switch lowered as
+csel chains; `commands` is the no-compare fall-through tag). rawValues in tag
+order: autoSort, askFiles, sumUp, spending, reminders, commands (the case order
+the reconstruction already had). Every title and detail was an invention; the
+binary's text (lengths 20/24/24 and 90/92/79/150/70/98 match the register
+constants):
+- autoSort → "Auto-sort" / "New downloads and screenshots named and filed as they arrive, even with the window closed."
+- askFiles → "Ask your files" / "“How much was the Hetzner invoice?” answered from the files themselves, figures checked."
+- sumUp → "Sum up and translate" / "Any file in three points, recordings in titled parts, other languages in yours."
+- spending → "Insights and key details" / "What your files say, chosen from what's in them: bills due, spending, trips, tax papers, subjects, memories; amounts and due dates as columns and CSV."
+- reminders → "Reminders from documents" / "Bills to pay and papers to renew, added to Reminders on the right day."
+- commands → "Commands in search" / "“Move all 2025 receipts to Taxes 2025”, shown first, then done in one go and undone in one go."
+The two details carry U+201C/U+201D curly quotes. `ProView` shows `feature.title`.
+Audit: Licence.swift 0/11.
+
+**`ReaderHelper.shared`** (closure #1 0x100555728) — was
+`Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/FloristReader")`.
+The binary: `Bundle.main.url(forAuxiliaryExecutable: "FloristReader")`
+(`objc_msgSend$URLForAuxiliaryExecutable:`; the name is a 13-byte small string,
+which is why no literal was found), appended to `[URL]` when non-nil; then
+`URL(fileURLWithPath: CommandLine.arguments.first ?? "")` (empty-count branch
+materialises `""`, not a trap) `.resolvingSymlinksInPath()`.
+`deletingLastPathComponent().appendingPathComponent("FloristReader")` appended;
+then a loop with `FileManager.default.isExecutableFile(atPath: url.path)` that
+returns `ReaderHelper(executable:)` on the first hit, nil after the loop.
+**`ReaderHelper.folder`** (closure #1 0x100555be8) — was bare `temporaryDirectory`:
+`FileManager.default.temporaryDirectory.appendingPathComponent("florist-reader-\
+(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)` ("florist-"
++ "reader-" small strings, `processInfo.processIdentifier` → `description`),
+then `try? FileManager.default.createDirectory(at:withIntermediateDirectories:)`.
+Gate: TidyCore 0 errors / 0 warnings.
+
+**VideoReader (surveyed, OPEN):** the binary's unit is `read(_:)` only
+(0x1005d5b30, 32 resume pieces to 0x1005d71ac) — `AVURLAsset(url:options:)` ×2,
+three `loadTracks(withMediaType:)` continuations, `load(.duration /
+.preferredTransform / naturalSize)`, `Capture.video(asset)`, CGRectGet /
+ApplyAffineTransform, ten `async let`s, no regex and none of the reconstruction's
+helpers (`camera(of:)`, `software(of:)`, `whereTaken`, `parse(latitudeFrom:)`,
+the three `static let` patterns) — all of that is invented.
+
 ## Session 39 (Z.ai, 2026-12-30) — the string-literal audit as the to-do map: Licence, ProSheet, LicenceField, ProPane decoded from the instruction stream
 
 **Lane.** The parallel session was mid-way through KnownDocuments (SESSIONS

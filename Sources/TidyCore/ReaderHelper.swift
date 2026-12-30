@@ -33,10 +33,18 @@ public final class ReaderHelper: @unchecked Sendable {
 
     /// The one helper the app uses, when its executable is present.
     public static let shared: ReaderHelper? = { () -> ReaderHelper? in
-        let url = Bundle.main.bundleURL
-            .appendingPathComponent("Contents/MacOS/FloristReader", isDirectory: false)
-        guard FileManager.default.isExecutableFile(atPath: url.path) else { return nil }
-        return ReaderHelper(executable: url)
+        var candidates: [URL] = []
+        if let bundled = Bundle.main.url(forAuxiliaryExecutable: "FloristReader") {
+            candidates.append(bundled)
+        }
+        candidates.append(URL(fileURLWithPath: CommandLine.arguments.first ?? "")
+            .resolvingSymlinksInPath()
+            .deletingLastPathComponent()
+            .appendingPathComponent("FloristReader"))
+        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            return nil
+        }
+        return ReaderHelper(executable: executable)
     }()
 
     /// Where the helper executable sits.
@@ -61,7 +69,10 @@ public final class ReaderHelper: @unchecked Sendable {
     private var isReady = false
     /// The folder the asks are about.
     private let folder: URL = { () -> URL in
-        FileManager.default.temporaryDirectory
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("florist-reader-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
     }()
 
     /// Point the helper at its executable.
