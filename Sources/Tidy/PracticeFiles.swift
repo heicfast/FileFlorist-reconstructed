@@ -5,15 +5,32 @@ import TidyCore
 
 // Tidy/PracticeFiles.swift — the "File Florist Practice" folder of ten messy files, and the pill that makes them
 
-/// The little pill shown while File Florist runs as a demo.
+/// The little pill shown while File Florist runs as a demo. In the original this
+/// lives in Tidy/ProView.swift (executor lines 455 = 0x1c7 in the action closure
+/// 0x100246b10, 457 = 0x1c9, 458 = 0x1ca in the content closure 0x100246ef8).
+/// The action is `model.proOffer = ProOffer(feature: nil)` — Observation
+/// withMutation on key path \.proOffer (0x10060e880) with the feature tag byte
+/// 6 (= nil for the six-case Pro.Feature) at 0x100246bb0; the label is
+/// HStack(alignment: .center, spacing: 6) (0x4018… = 6.0) { Image(systemName:
+/// "leaf") (0x100246f78); Text("Demo") (0x100246fb0).font(.system(size: 11.5 *
+/// Studio.textScale)) (fmul 0x100246d28).foregroundStyle(.secondary) (0x100246ff4);
+/// Text("Unlock") (0x100247048).fontWeight(.semibold) (0x10024708c) }.
 struct DemoPill: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         Button {
-            model.make(.card, from: URL(fileURLWithPath: "/"), title: "Practice")
+            model.proOffer = ProOffer(feature: nil)
         } label: {
-            Label("Practice Files", systemImage: "leaf.fill")
+            HStack(spacing: 6) {
+                Image(systemName: "leaf")
+                Text("Demo")
+                    .font(.system(size: 11.5 * Studio.textScale))
+                    .foregroundStyle(.secondary)
+                Text("Unlock")
+                    .font(.system(size: 11.5 * Studio.textScale))
+                    .fontWeight(.semibold)
+            }
         }
         .buttonStyle(.borderless)
         .help("Without a key, File Florist runs as a demo on its practice folder. History and Undo always work.")

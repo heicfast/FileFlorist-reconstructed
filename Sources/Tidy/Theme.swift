@@ -17,11 +17,11 @@ extension EnvironmentValues {
 
 /// Tints that follow the system scheme, for petals and paper alike.
 struct SchemeTint: View {
-    @Environment(\.colorScheme) private var _scheme
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Rectangle()
-            .fill(_scheme == .dark ? AnyShapeStyle(Color.black.opacity(0.6)) : AnyShapeStyle(Color.white.opacity(0.6)))
+            .fill(scheme == .dark ? AnyShapeStyle(Color.black.opacity(0.6)) : AnyShapeStyle(Color.white.opacity(0.6)))
             .ignoresSafeArea()
     }
 }

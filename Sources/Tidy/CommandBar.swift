@@ -36,7 +36,7 @@ struct CommandBar: View {
     @Environment(AppModel.self) private var model
     @State private var text = ""
     @State private var chosen = 0
-    @FocusState private var _typing: Bool
+    @FocusState private var typing: Bool
 
     var body: some View {
         query
@@ -74,7 +74,7 @@ struct CommandBar: View {
                 .foregroundStyle(Studio.muted)
             TextField("", text: $text, prompt: Text("Sort, undo, go to, or find a file…"))
                 .textFieldStyle(PlainTextFieldStyle())
-                .focused($_typing)
+                .focused($typing)
                 .onSubmit(of: .text) {
                     if commands.indices.contains(chosen) {
                         run([commands[chosen]])

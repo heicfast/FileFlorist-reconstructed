@@ -38,20 +38,20 @@ import TidyCore
 //           .padding?)>>)
 
 struct InsightsView: View {
-    @Environment(AppModel.self) private var _model
-    @State private var _insights: [Insight] = []
-    @State private var _loading = false
-    @State private var _open: InsightKind?
-    @State private var _width: CGFloat = 0
+    @Environment(AppModel.self) private var model
+    @State private var insights: [Insight] = []
+    @State private var loading = false
+    @State private var open: InsightKind?
+    @State private var width: CGFloat = 0
 
     var body: some View {
-        overview(wide: _width >= 900)
+        overview(wide: width >= 900)
             .frame(minWidth: 480, idealWidth: 900, maxWidth: .infinity,
                    minHeight: 360, idealHeight: 560, maxHeight: .infinity)
             .onGeometryChange(for: CGFloat.self) { proxy in
                 proxy.size.width
-            } action: { width in
-                _width = width
+            } action: { w in
+                width = w
             }
             .task { await gather() }
             // closure #7 (0x10018f55c) is an overlay on the page body
@@ -86,7 +86,7 @@ struct InsightsView: View {
             VStack(alignment: .leading, spacing: 30) {
                 DashHeader(eyebrow: "Insights", before: "What your files ", accent: "say",
                            line: "Chosen from what's in your folders, read on this Mac. A card appears once there's enough to say something.")
-                if _loading {
+                if loading {
                     // closure #2 0x100191384: VStack(alignment: .top, spacing: 20)
                     // { PlaceholderCard(saying: "Looking through your files…" 0x1006c8560,
                     // figure: true, lines: 3); HStack { ForEach(0..<(wide ? 4 : 2)) {
@@ -101,7 +101,7 @@ struct InsightsView: View {
                             }
                         }
                     }
-                } else if _insights.isEmpty {
+                } else if insights.isEmpty {
                     // 0x100191004: HStack(alignment: .top, spacing: 18) { closure #3
                     // (0x100191b80, a TupleView of two children): the first is an
                     // opaque `padding(...)` result — a helper whose body ends in
@@ -136,16 +136,16 @@ struct InsightsView: View {
                     // { LazyVGrid(ForEach(dropFirst, id: \.kind) { card }) } else {
                     // HStack(alignment: .center, spacing: 14) { ForEach… { card } } } }
                     VStack(alignment: .leading, spacing: 20) {
-                        lead(_insights[0], wide: wide)
-                        if _insights.count > 3 {
+                        lead(insights[0], wide: wide)
+                        if insights.count > 3 {
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-                                ForEach(_insights.dropFirst(), id: \.kind) { insight in
+                                ForEach(insights.dropFirst(), id: \.kind) { insight in
                                     card(insight)
                                 }
                             }
                         } else {
                             HStack(alignment: .center, spacing: 14) {
-                                ForEach(_insights.dropFirst(), id: \.kind) { insight in
+                                ForEach(insights.dropFirst(), id: \.kind) { insight in
                                     card(insight)
                                 }
                             }
@@ -236,7 +236,7 @@ struct InsightsView: View {
                minHeight: 70, alignment: .leading)
         .contentShape(Rectangle())
         .dashCard(padding: 14)
-        .onTapGesture { _open = insight.kind }
+        .onTapGesture { open = insight.kind }
     }
 
     /// The card that says insights are locked. Evidence (session 38, closure
@@ -253,7 +253,7 @@ struct InsightsView: View {
     /// …).studioCard(radius: 16, highlighted: false).
     @ViewBuilder
     private func pausedCard() -> some View {
-        if _model.access == .unlicensed, _model.trialLabel == "Free trial ended" {
+        if model.access == .unlicensed, model.trialLabel == "Free trial ended" {
             VStack(spacing: 10) {
                 Bloom(size: 45, open: true)
                 Text("Insights are paused after the free week")
@@ -266,7 +266,7 @@ struct InsightsView: View {
                 VStack {
                     Button {
                         // 0x1001903ac: needsPro(w0 = 3) = .spending
-                        _ = _model.needsPro(.spending)
+                        _ = model.needsPro(.spending)
                     } label: {
                         Text("Keep File Florist")
                     }
@@ -284,8 +284,8 @@ struct InsightsView: View {
     /// Fetch the board's insights off the main path.
     /// Evidence: closure #6 () async -> () in body.
     private func gather() async {
-        _loading = true
-        let files: [InsightFile] = _model.history.compactMap { entry in
+        loading = true
+        let files: [InsightFile] = model.history.compactMap { entry in
             guard let category = entry.category else { return nil }
             return InsightFile(url: entry.to, category: category, date: entry.date,
                                size: 0, folder: entry.to.deletingLastPathComponent().lastPathComponent,
@@ -296,20 +296,20 @@ struct InsightsView: View {
                            now: Date(), calendar: .current)
         }.value
         show(found)
-        _loading = false
+        loading = false
     }
 
     /// Record what the board shows. Evidence: show([Insight]) -> ().
     private func show(_ list: [Insight]) {
         withAnimation(Studio.pageIn) {
-            _insights = list
+            insights = list
         }
     }
 
     /// Clear the open insight. Evidence: close() -> ().
     private func close() {
         withAnimation(Studio.snap) {
-            _open = nil
+            open = nil
         }
     }
 
@@ -412,7 +412,7 @@ struct BackPill: View {
 // ---------------------------------------------------------------------------
 
 struct InsightDetailView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let insight: Insight
     let wide: Bool
     let onBack: () -> Void
@@ -548,7 +548,7 @@ struct InsightDetailView: View {
             //   removed, cut at 40 and trimmed (0x10019d170-0x10019d25c).
             if insight.kind == .bills {
                 Button("I Sent This: It's Not a Bill") {
-                    _model.addBillingName(row.title)
+                    model.addBillingName(row.title)
                 }
             }
             if let date = row.date, date > Date.now.addingTimeInterval(-86_400) {
@@ -564,10 +564,10 @@ struct InsightDetailView: View {
                     .replacingOccurrences(of: ",", with: "").prefix(40))
                     .trimmingCharacters(in: .whitespaces)
                 Button("Tag These \(row.files.count) Files “\(tag)”") {
-                    _model.tag(row.files, as: tag)
+                    model.tag(row.files, as: tag)
                 }
                 Button("Remove the Tag “\(tag)”") {
-                    _model.untag(row.files, tag: tag)
+                    model.untag(row.files, tag: tag)
                 }
             }
         }

@@ -417,7 +417,7 @@ struct DottedRing: View {
     var dots: Int
     var size: CGFloat
     var spinning: Bool
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -431,8 +431,8 @@ struct DottedRing: View {
             }
         }
         .frame(width: size, height: size)
-        .rotationEffect(.degrees(spinning && !_reduceMotion ? 360 : 0))
-        .animation(spinning && !_reduceMotion ? Animation.linear(duration: 1.4).repeatForever(autoreverses: false) : nil, value: spinning)
+        .rotationEffect(.degrees(spinning && !reduceMotion ? 360 : 0))
+        .animation(spinning && !reduceMotion ? Animation.linear(duration: 1.4).repeatForever(autoreverses: false) : nil, value: spinning)
     }
 }
 
@@ -481,7 +481,7 @@ extension View {
 /// A number that counts up, unless asked to be quiet.
 struct RollingNumber: View {
     let value: Int
-    @Environment(\.quietNumbers) private var _quietNumbers
+    @Environment(\.quietNumbers) private var quietNumbers
 
     var body: some View {
         Text("\(value)")

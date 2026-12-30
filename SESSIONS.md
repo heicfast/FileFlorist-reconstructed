@@ -8416,6 +8416,100 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
   These …)` group. The "Find in Card" action is the merged closure 0x10013d1d4 — OPEN.
 - Gate: Tidy 0 errors / 6 warnings (Linux), rebased over 69ce989.
 
+### Session 40 (Z.ai, 2026-12-30, parallel) — continued, 18: wrapper names are storage names (`_x` ⟹ `x`, `__x` ⟹ `@State var x`); FolderCard's animator wraps the label; KeepsakeButton, TileButton, SortedRow, FileMenu, AppModel.make and DemoPill decoded
+- **Field descriptors name STORAGE, not declarations.** Every Tidy field descriptor (new
+  `ff_allfields.py`, walking the whole `__swift5_fieldmd` section with symbolic references
+  resolved through the GOT) shows `@State` storage as `__name` and `@Environment` storage as
+  `_name` in the same structs (Hanko: `__pressed` beside `_reduceMotion`, `_animationsOff`,
+  `_colorScheme`). The `_initialStoredValue_` symbols settle it: "unique name #1 of
+  _initialStoredValue_ in peer macro @State expansion #1 of hovering in Tidy.(FolderCard in
+  _3174…)" — the declared name has no underscore, `@State` is a peer macro under the macOS 26
+  SDK whose backing type is `SwiftUI.LazyState` (so `@LazyState` was a misreading too). Rule:
+  `_x` ⟹ declared `x`, `__x` ⟹ declared `x` (`@State`). `scripts/fix_wrappernames.py` (workspace
+  scripts) applied it to 22 files / 70 declarations (`_model` ×29 → `model`, `_scrollPosition` →
+  `scrollPosition`, `__hovering` → `hovering`, `@LazyState __text` → `@State text`, …; 329
+  lines); five closure parameters that then shadowed the property were renamed (`{ width in
+  width = width }` → `{ w in width = w }` in InsightsView, `{ image in … }` in Updates,
+  `{ translated in … }` and the local `let text` → `words` in Viewer, the `ForEach` element
+  `folder` → `entry` in FileMapView). Comments quoting storage names were left alone.
+- **FolderCard (0x10012c4cc):** the Button's label closure is `closure #2 () -> <<opaque of
+  View.keyframeAnimator<…>>>` whose placeholder is `PlaceholderContentView<[offset(x:y:)]>` —
+  the `.keyframeAnimator(initialValue: 1.0, trigger: tally.landings) { placeholder, scale in
+  placeholder.scaleEffect(scale, anchor: .center) } keyframes: {…}` wraps the LABEL (after
+  `.padding(13).frame(maxWidth: .infinity, alignment: .topLeading).contentShape(…).studioCard(
+  …).scaleEffect(hovering ? 1.06 : 1, anchor: .center).offset(x: 0, y: hovering ? -1.5 : 0)`),
+  not the Button; `.buttonStyle(PressableCardStyle())` follows the label directly. The stacks
+  were swapped: outer `VStack(alignment: .leading)` (HorizontalAlignment.leading 0x10012c6bc,
+  spacing nil) and inner `HStack(alignment: .center, spacing: 7)` (VerticalAlignment.center
+  0x10012c71c, 7.0) — the old `HStack(alignment: .leading)` does not compile. `slot(
+  _:planned:preview:size:)` carries `@ViewBuilder` (its opaque return type in the ForEach
+  closure symbols needs it for the three-way if). The Sort menu item is one expression: closure
+  #6 (0x10012ffb8) returns `Label<Text, Image>` with a single `String(localized:)` whose
+  LocalizationValue is a ternary (`cmp x8, #1` 0x1001300e4 → stringLiteral 0x100130104, else
+  the StringInterpolation 0x100130118-0x10013017c; both into String(localized:table:bundle:
+  locale:comment:) 0x1001301a8). Moving the animator inside the label also removed the Linux
+  solver timeout on `body` (bisected with `/tmp/bisect.py` against the gate's transformed copy:
+  `.contentShape(RoundedRectangle(…))` and `.onChange(of:initial:)` were the pair that
+  exhausted the 6.0.3 solver when the label was the animator's base). Gate: Tidy and TidyCore
+  0 errors.
+- **KeepsakeButton (new; fieldmd 0x1006bc350; body 0x100134e04):** `kind: AppModel.Keepsake`
+  whose cases are `reel` (tag 0) and `journal` (tag 1) — the old `case card, page` was invented.
+  `let target = folder.appendingPathComponent(kind == .journal ? "journal" : "reel")`; action
+  `model.make(kind, from: folder, title: title)` (0x1000521cc; the closure context is the whole
+  self, the folder travels indirectly, the title by value); label `HStack(spacing: 6) { if
+  model.makingKeepsake == target { DottedRing(dots: 8, size: 12, spinning: true) } else {
+  Image(systemName: kind == .reel ? "book.closed" : "journal") }; Text(kind == .reel ? "Highlight
+  Reel" : "Journal") }` — the `==` result is the FIRST comparison (spill [x29-0x80], read back by
+  the forwarder 0x100171510 from the stack context); `.buttonStyle(PillButtonStyle())`,
+  `.disabled(model.makingKeepsake != target)` (the SECOND comparison, negated by `eor w20, w19,
+  #1`, boxed for `_EnvironmentKeyTransformModifier<Bool>` with key path `\.isEnabled` and
+  disabled's `{ $0 &= ~flag }` closure 0x1003024d0), `.help(kind == .reel ? "A 30-second film
+  of this occasion's best photos, saved in its folder" : "A PDF of this occasion: its dates, the
+  route for a trip, and a page for each day")`.
+- **AppModel.make(_:from:title:) decoded whole** (was `{ }`): `guard makingKeepsake == nil`;
+  `makingKeepsake = url.appendingPathComponent(keepsake == .journal ? "journal" : "reel")`;
+  `Task { do { let files = try FileManager.default.contentsOfDirectory(at: url,
+  includingPropertiesForKeys: nil, options: .skipsHiddenFiles).filter { !…hasSuffix("
+  highlights.mp4") }; let made = try await Task.detached(priority: .userInitiated) { … Journal.
+  make(from: title: to: calendar: .current) | EventCover.note(for: calendar: .current) +
+  HighlightReel.make(from: title: subtitle: to: seconds: 30) }.value; if !profile.isTest {
+  NSWorkspace.shared.activateFileViewerSelectingURLs([made]) }; makingKeepsake = nil } catch {
+  message = "File Florist couldn’t make the " + (keepsake == .reel ? "Highlight reel" : "journal")
+  + ": " + error.localizedDescription; makingKeepsake = nil } }`. `TidyCore.Journal.make(from:
+  title:to:calendar:)` (0x1004823e4) and `HighlightReel.make(from:title:subtitle:to:seconds:)`
+  (0x100480510) are now declared public with stub bodies (still on REMAINING.md's list).
+- **TileButton (new; fieldmd 0x1006bc680):** `symbol`, `help`, `action: () -> ()`; `Button(action:
+  action) { Image(systemName: symbol).font(.system(size: 10.5 * Studio.textScale, weight: .bold))
+  .foregroundStyle(Studio.ink).frame(width: 24, height: 24, alignment: .center).background(
+  .regularMaterial, alignment: .center) }.buttonStyle(PlainButtonStyle()).help(help).
+  accessibilityLabel(Text(symbol))`.
+- **SortedRow (new; fieldmd 0x1006bc390):** `model`, `file: SortedFile`, `among: [URL]`,
+  `@State hovering`; `HStack(alignment: .center) { FileTile(url: file.id, size: 44);
+  VStack(alignment: .leading, spacing: 3) { Text(file.original.lastPathComponent).font(…
+  13.5 … .semibold); Text(String(localized: renamed ? "name kept" : "was \(file.original.
+  lastPathComponent)")).font(.system(size: 11.5 * …)) }; Spacer(); if let entry = model.entry(
+  sortedTo: file.id) { Button { model.undo(entry) } label: { Text("Put back where it was, as
+  “\(entry.from.lastPathComponent)”") }.transition(.opacity) }; Hanko(text: "済", size: 18,
+  stamps: false) }.padding(.vertical, 9).padding(.horizontal, 12).background(hovering ?
+  Studio.slot.opacity(0.6) : Color.clear, in: RoundedRectangle(cornerRadius: 12)).onTapGesture
+  { model.preview(file.id, among: among, at: nil) }.contextMenu { FileMenu(url: file.id, among:
+  among); if let entry = model.entry(sortedTo: file.id) { Divider(); Button("Put Back Where It
+  Was") { model.undo(entry) } } }.accessibilityElement(children: .combine).onHover { hovering =
+  $0 }`. Still missing from FolderView.swift: SortedBar, GroupPanel (the open-card panel with
+  the two KeepsakeButtons), PondWater (declared in Pond.swift).
+- **FileMenu corrected** (fieldmd 0x1006bdaac: url, among: [URL], model; only `View`, no
+  `Equatable`): "Open Here" → `model.preview(url, among: among, at: nil)`, "Open in its App" →
+  `NSWorkspace.shared.open(url)`, "Show in Finder" → `activateFileViewerSelectingURLs([url])`,
+  and for a `.pdf` a Divider + "Look for Separate Documents…" → `model.lookForDocuments(in:
+  url)` (body 0x10025bc1c; the old shell had `among: String`).
+- **DemoPill corrected:** its action is `model.proOffer = ProOffer(feature: nil)` (withMutation
+  on `\.proOffer`, feature tag 6 = nil for the six-case `Pro.Feature`), not a `make(.card…)` call;
+  label `HStack(spacing: 6) { Image(systemName: "leaf"); Text("Demo")…; Text("Unlock")… }`.
+  In the original it sits in ProView.swift (executor line 455).
+- **Stubs:** `View.background(_:alignment:ignoresSafeAreaEdges:)`, `NSWorkspace.
+  activateFileViewerSelectingURLs(_:)`. **Helpers:** `ff_allfields.py`, `ff_fields.py` (field
+  descriptors with resolved types) in /tmp.
+
 ### Session 39 (Z.ai, 2026-12-30, parallel) — continued, 16: `sort(_:in:)` and `noteEdits` decoded whole (the flight cadence, the AsyncStream pipeline, the consumer's five sleeps); 11th CI error class; `Sounds.Cue`'s two missing cases
 
 - CI: run 52748900345 (fcd5221) fails at "Build package" with **11th class**: `SystemLanguageModel.default.capabilities.contains(.vision)`

@@ -148,6 +148,7 @@ public class NSWorkspace {
     public static let shared = NSWorkspace()
     public func open(_ url: URL) {}
     public func activateFileViewerSelecting(_ urls: [URL]) {}
+    public func activateFileViewerSelectingURLs(_ urls: [URL]) {}
     public func recycle(_ urls: [URL]) {}
     /// SDK shape (macOS 10.15+): opens the URLs in the app bundle at `applicationURL`.
     public func open(_ urls: [URL], withApplicationAt applicationURL: URL, configuration: NSWorkspace.OpenConfiguration, completionHandler: ((NSRunningApplication?, Error?) -> Void)? = nil) {}
@@ -451,4 +452,26 @@ public extension UserDefaults { static let globalDomain: String = "NSGlobalDomai
 
 public extension NSApplication {
     static let didBecomeActiveNotification = Foundation.Notification.Name("NSApplicationDidBecomeActiveNotification")
+}
+
+/// Trackpad haptics (macOS 10.11+). Only the two patterns the app plays.
+/// Evidence: `defaultPerformer` + `performFeedbackPattern:performanceTime:`
+/// (w2 = 1 .alignment in Haptics.land 0x1001ef4f8, w2 = 2 .levelChange in
+/// Haptics.seal 0x1001ef280, performanceTime 1 .now in both).
+open class NSHapticFeedbackManager {
+    public enum FeedbackPattern: Int {
+        case generic = 0
+        case alignment = 1
+        case levelChange = 2
+    }
+    public enum PerformanceTime: Int {
+        case `default` = 0
+        case now = 1
+        case click = 2
+    }
+    public struct Performer {
+        public init() {}
+        public func performFeedbackPattern(_ pattern: FeedbackPattern, performanceTime: PerformanceTime) {}
+    }
+    public static let defaultPerformer = Performer()
 }

@@ -46,8 +46,60 @@ enum Sounds {
         }
     }
 
-    /// Plays a sample of the chosen voice (the Settings "Play" button and the
-    /// voice picker's onChange; 0x1002b8530 -> async closure #1 0x1002b8894
-    /// with resumes (1)-(4)). Body OPEN.
-    static func preview() {}
+    /// Plays the chosen voice's sample when the Voice picker or Play button
+    /// is touched (GeneralPane closures 0x100272234 / 0x10027222c call this).
+    /// Evidence: 0x1002b8530 — Task { for each SoundBank.previewSteps offset:
+    /// ContinuousClock.sleep(for: .seconds(offset)); play(.land, note: 1);
+    /// last[cue] = Date.now } (resume parts 0x1002b895c / 0x1002b8a60 /
+    /// 0x1002b8b44: Dictionary<Cue, Date> subscript writes + play(_:note:)).
+    static func preview() {
+        Task {
+            for step in SoundBank.previewSteps {
+                try? await Task.sleep(for: .seconds(step))
+                play(.land, note: 1)
+            }
+        }
+    }
+}
+
+/// The synthesized sound bank the cues are rendered from.
+/// Evidence (symbols): SoundBank has private statics cache/header/lock/
+/// notes/render/room and data(_:); `previewSteps` is the three-entry literal
+/// at 0x100729ce8 (0.0 / 0.56 / 0.82 s — 24-byte steps). Render path OPEN.
+enum SoundBank {
+    static let previewSteps: [Double] = [0, 0.56, 0.82]
+}
+
+/// The trackpad taps that accompany the sounds.
+/// Evidence: static Haptics.seal() 0x1001ef0f4 and Haptics.land() 0x1001ef2d8
+/// (both `Tf4d_n` clones), the one-time initializer of `last` 0x1001ee18c
+/// (Date.distantPast), AppModel.shared at 0x100775b30.
+enum Haptics {
+    private static var last = Date.distantPast
+
+    /// A tap when a card lands; at most one per 0.1 s.
+    /// Evidence: 0x1001ef2d8 — guard trackpadTaps (key path 0x10060d058, byte
+    /// +0x7d == 1), guard motion != .off (key path 0x10060d080, byte +0x54 == 2
+    /// → return), `Date.now.timeIntervalSince(last) > 0.1` (0x3fb999999999999a,
+    /// fcmp/b.le 0x1001ef494), `last = .now` (assignWithTake 0x1001ef4b8),
+    /// then defaultPerformer.performFeedbackPattern(1, performanceTime: 1).
+    static func land() {
+        let model = AppModel.shared
+        guard model.trackpadTaps, model.motion != .off else { return }
+        let now = Date.now
+        guard now.timeIntervalSince(last) > 0.1 else { return }
+        last = now
+        NSHapticFeedbackManager.defaultPerformer.performFeedbackPattern(.alignment, performanceTime: .now)
+    }
+
+    /// The heavier tap when a card is stamped done.
+    /// Evidence: 0x1001ef0f4 — the same two guards, `last = .now`
+    /// (assignWithTake 0x1001ef250, no interval check), then
+    /// performFeedbackPattern(2, performanceTime: 1).
+    static func seal() {
+        let model = AppModel.shared
+        guard model.trackpadTaps, model.motion != .off else { return }
+        last = Date.now
+        NSHapticFeedbackManager.defaultPerformer.performFeedbackPattern(.levelChange, performanceTime: .now)
+    }
 }

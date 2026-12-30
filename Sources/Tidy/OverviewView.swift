@@ -27,7 +27,7 @@ import TidyCore
 // screenshots are filed as they arrive. Undo is always in History."
 
 struct OverviewView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var wide = true
 
     var body: some View {
@@ -68,7 +68,7 @@ struct OverviewView: View {
     /// The desk's body below the header (extracted so the body type-checks in time).
     @ViewBuilder
     private var mainContent: some View {
-        if _model.folders.isEmpty && _model.history.isEmpty {
+        if model.folders.isEmpty && model.history.isEmpty {
             firstSteps(wide: wide)
         } else if let nudges = needs, !nudges.isEmpty {
             needsView(nudges)
@@ -90,7 +90,7 @@ struct OverviewView: View {
     @State private var whereFrom: [(site: String, hosts: Set<String>, count: Int)] = []
 
     private func loadOrigins() async {
-        whereFrom = await Self.origins(of: _model.history)
+        whereFrom = await Self.origins(of: model.history)
     }
 
     // MARK: the empty desk (first run)
@@ -110,15 +110,15 @@ struct OverviewView: View {
                     .padding(.horizontal, 12)
                 HStack(spacing: 12) {
                     Button {
-                        _model.addFolder()
+                        model.addFolder()
                     } label: {
                         Text("Add Folder…")
                     }
                     .buttonStyle(PillButtonStyle(prominent: true))
-                    if _model.access == .unlicensed {
+                    if model.access == .unlicensed {
                         Button {
-                            _model.welcomed = true
-                            _model.practiseInTour()
+                            model.welcomed = true
+                            model.practiseInTour()
                         } label: {
                             Text("See It Work First")
                         }
@@ -167,7 +167,7 @@ struct OverviewView: View {
 
     /// The nudges the desk has for you this week.
     private var needs: [Nudge]? {
-        let nudges = _model.nudges(rules: [])
+        let nudges = model.nudges(rules: [])
         return nudges.isEmpty ? nil : nudges
     }
 
@@ -185,7 +185,7 @@ struct OverviewView: View {
 
     /// The week's digest (placeholder shape until the Digest type lands).
     private var digest: Digest {
-        Digest(history: _model.history, days: 7, now: .now)
+        Digest(history: model.history, days: 7, now: .now)
     }
 
     /// The hero (original closure 0x1001f9c78, session 39): one figure and a
@@ -202,8 +202,8 @@ struct OverviewView: View {
     ///   "Take the Lesson" → refreshAIStatus(); tourStops = TourStop.lesson(model);
     ///   withAnimation { showWindow(nil) } (0x100308e54).
     private func heroView(_ digest: Digest, before days: Int, wide: Bool) -> some View {
-        let count = _model.waitingCount
-        let hasFolders = !_model.folders.isEmpty
+        let count = model.waitingCount
+        let hasFolders = !model.folders.isEmpty
         let figure: LocalizedStringKey = count == 1 ? "1 file is ready to sort"
             : count > 1 ? "\(count) files are ready to sort"
             : hasFolders ? "Your folders are in order" : "Add a folder to begin"
@@ -211,7 +211,7 @@ struct OverviewView: View {
             ? "Each has a new name and a folder waiting. Look them over, then sort them in one go. Undo puts everything back."
             : hasFolders ? "New files that land in your folders will show up here, ready to sort."
             : "Choose a folder like Downloads or Desktop. Nothing moves until you say."
-        let waitingFolder = _model.folders.first { (_model.states[$0]?.waitingBeyond ?? 0) > 0 }
+        let waitingFolder = model.folders.first { (model.states[$0]?.waitingBeyond ?? 0) > 0 }
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
                 Bloom(size: 44, open: true)
@@ -224,26 +224,26 @@ struct OverviewView: View {
                 .font(.system(size: 13.5 * Studio.textScale, design: .serif))
                 .foregroundStyle(Studio.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            if count > 0 || !hasFolders || !_model.welcomed {
+            if count > 0 || !hasFolders || !model.welcomed {
                 HStack(spacing: 8) {
                     if let waitingFolder {
                         Button("Look Them Over") {
-                            _model.selection = .folder(waitingFolder)
+                            model.selection = .folder(waitingFolder)
                         }
                         .buttonStyle(PillButtonStyle(prominent: true))
                     }
                     if !hasFolders {
                         Button("Add a Folder…") {
-                            _model.addFolder()
+                            model.addFolder()
                         }
                         .buttonStyle(PillButtonStyle())
                     }
-                    if !_model.welcomed {
+                    if !model.welcomed {
                         Button("Take the Lesson") {
-                            _model.refreshAIStatus()
-                            _model.tourStops = TourStop.lesson(_model)
+                            model.refreshAIStatus()
+                            model.tourStops = TourStop.lesson(model)
                             withAnimation(Studio.snap) {
-                                _model.showWindow(nil)
+                                model.showWindow(nil)
                             }
                         }
                         .buttonStyle(PillButtonStyle())
@@ -260,7 +260,7 @@ struct OverviewView: View {
 
     /// Evidence: recent getter — HistoryEntry values grouped/sorted by day.
     private var recent: [(key: Date, value: [HistoryEntry])] {
-        Dictionary(grouping: _model.history, by: { Calendar.current.startOfDay(for: $0.date) })
+        Dictionary(grouping: model.history, by: { Calendar.current.startOfDay(for: $0.date) })
             .sorted { $0.key > $1.key }
     }
 
@@ -501,7 +501,7 @@ struct Digest: Equatable {
 
 /// One watched folder's summary.
 struct WatchedFolderCard: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let folder: URL
 
     var body: some View {
@@ -513,11 +513,11 @@ struct WatchedFolderCard: View {
                     .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
                     .foregroundStyle(Studio.ink)
                 Spacer()
-                Text(_model.state(for: folder).pending.count, format: .number)
+                Text(model.state(for: folder).pending.count, format: .number)
                     .font(.system(size: 11.5, design: .serif))
                     .foregroundStyle(Studio.muted)
             }
-            NudgeRow(nudges: _model.nudges(rules: []))
+            NudgeRow(nudges: model.nudges(rules: []))
         }
         .padding(18)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Studio.card))
@@ -595,7 +595,7 @@ struct PermissionsPage: View {
     // plain `let access` plus `let folders: [String]` (FieldRecord flags 0x0).
     // The reconstruction still models it as a struct, hence the Binding.
     @Binding var access: MacPermissions
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         // Evidence (session 22, stage-05 VLM + pixel pass): the post-hello

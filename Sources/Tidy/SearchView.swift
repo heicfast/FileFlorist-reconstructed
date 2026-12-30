@@ -39,12 +39,31 @@ struct SearchView: View {
     }
 }
 
-struct FileMenu: Equatable {
+/// The context menu shared by the sorted row, the proposal row and the search
+/// row. Evidence: fieldmd 0x1006bdaac — url: URL, among: [URL] (indirect),
+/// _model (Environment<AppModel>); only conformance SwiftUI.View (0x100610338,
+/// no Equatable); body 0x10025bc1c with four Button<Text>s (LocalizedStringKey
+/// stringLiteral 0x10025be48/be…): "Open Here" (9), "Open in its App" (15),
+/// "Show in Finder" (14); then `url.pathExtension.lowercased() == "pdf"`
+/// (0x10025bffc-0x10025c058, "pdf" = 0x66_6470) gates a Divider and "Look for
+/// Separate Documents…" (30 chars, 0x1006cb390). Actions (executor lines 256-
+/// 259): model.preview(url, among: among, at: nil) 0x10025c3a0 → 0x10025c44c;
+/// NSWorkspace.shared.open(url) 0x10025c46c → 0x10025c50c; NSWorkspace.shared.
+/// activateFileViewerSelectingURLs([url]) 0x10025c5xx → 0x10025c654;
+/// model.lookForDocuments(in: url) 0x10025c684 → 0x10025c718.
+struct FileMenu: View {
     let url: URL
-    var among: String
-    init(url: URL, among: String) {
-        self.url = url
-        self.among = among
+    var among: [URL] = []
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Button("Open Here") { model.preview(url, among: among, at: nil) }
+        Button("Open in its App") { NSWorkspace.shared.open(url) }
+        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelectingURLs([url]) }
+        if url.pathExtension.lowercased() == "pdf" {
+            Divider()
+            Button("Look for Separate Documents…") { model.lookForDocuments(in: url) }
+        }
     }
 }
 

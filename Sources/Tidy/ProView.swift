@@ -205,7 +205,7 @@ struct ProOffer: Equatable, Identifiable {
 struct ProSheet: View {
     let offer: ProOffer
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var _dismiss
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -235,7 +235,7 @@ struct ProSheet: View {
             HStack {
                 Spacer()
                 Button(model.access == .licensed ? "Done" : "Not Now") {
-                    _dismiss()
+                    dismiss()
                 }
                 .buttonStyle(PillButtonStyle())
                 .keyboardShortcut(.cancelAction)
@@ -244,7 +244,7 @@ struct ProSheet: View {
         .padding(26)
         .frame(width: 540)
         .onChange(of: model.access) {
-            if model.access == .licensed { _dismiss() }
+            if model.access == .licensed { dismiss() }
         }
     }
 }

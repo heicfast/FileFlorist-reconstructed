@@ -207,7 +207,7 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
     var axisFormat: Date.FormatStyle
     // fieldmd says LazyState<String?> — @LazyState is not an attribute on the
     // CI's Xcode 26.6 (unknown-attribute); kept as @State for CI-green.
-    @State private var __pointed: String? = nil
+    @State private var pointed: String? = nil
 
     var body: some View {
         if columns.filter({ $0.value > 0 }).count >= 2 {
@@ -246,7 +246,7 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4),
                            style: FillStyle())
                 .annotation(position: .top, alignment: .leading, spacing: 3) {
-                    if __pointed == axisFormat.format(column.date) {
+                    if pointed == axisFormat.format(column.date) {
                         VStack {
                             Text(verbatim: describe(column.value))
                                 .font(.system(size: 12 * Studio.textScale, weight: .semibold))
@@ -265,7 +265,7 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
                 }
             }
         }
-        .chartXSelection(value: $__pointed)
+        .chartXSelection(value: $pointed)
         .chartXAxis {
             AxisMarks { value in
                 AxisValueLabel {
@@ -292,7 +292,7 @@ struct ColumnChart: View, AXChartDescriptorRepresentable {
             }
         }
         .frame(height: height, alignment: .center)
-        .animation(.easeOut(duration: 0.4), value: __pointed)
+        .animation(.easeOut(duration: 0.4), value: pointed)
         .accessibilityChartDescriptor(self)
     }
 

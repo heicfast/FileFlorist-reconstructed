@@ -39,7 +39,7 @@ import TidyCore
 // card below it while locked, footer = dots(1 of 4 active) + “See It Work
 // First” (locked only) + Begin (muted while locked, ink pill once unlocked).
 struct WelcomeView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var page = 0
     /// Evidence (session 34, initialiser closure 0x10034517c → 0x1003452b8):
     /// the dictionary starts as AppModel.defaultFolders() mapped to true —
@@ -325,7 +325,7 @@ struct WelcomeView: View {
     /// The page's "Add Another Folder…" action (0x10034b3a4 → the folder
     /// chooser; our AppModel.addFolder opens the same panel).
     private func addFolder() {
-        _model.addFolder()
+        model.addFolder()
     }
 
     // MARK: page four — how to sort
@@ -425,9 +425,9 @@ struct WelcomeView: View {
                     // at 0x10076b818 is initialised by 0x1002d46a8 = settle);
                     // then practiseInTour(). The chosen folders are NOT
                     // handed over — the demo watches only the practice folder.
-                    _model.welcomed = true
-                    withAnimation(Studio.settle) { _model.startDemo() }
-                    _model.practiseInTour()
+                    model.welcomed = true
+                    withAnimation(Studio.settle) { model.startDemo() }
+                    model.practiseInTour()
                 } label: {
                     // The footer getter's mangling (0x10034e0bc) types this
                     // child `Button<Label<Text, Image>>.buttonStyle(
@@ -487,14 +487,14 @@ struct WelcomeView: View {
         if page < pageCount - 1 {
             page += 1
         } else {
-            _model.finishWelcome(folders: offered.filter { chosen[$0] ?? false },
+            model.finishWelcome(folders: offered.filter { chosen[$0] ?? false },
                                  automatic: automatic)
         }
     }
 
     /// Whether the florist still needs a key (mirrors MainView.locked).
     private var locked: Bool {
-        _model.access == .unlicensed
+        model.access == .unlicensed
     }
 }
 

@@ -923,7 +923,7 @@ public struct AnyTransition: Sendable {
     public static func asymmetric(insertion: AnyTransition, removal: AnyTransition) -> AnyTransition { AnyTransition() }
     public static func modifier<M: ViewModifier>(active: M, identity: M) -> AnyTransition { AnyTransition() }
     public static func move(edge: Edge) -> AnyTransition { AnyTransition() }
-    public static func scale(scale: CGFloat, anchor: UnitPoint = .center) -> AnyTransition { AnyTransition() }
+    public static func scale(scale: CGFloat = 0.1, anchor: UnitPoint = .center) -> AnyTransition { AnyTransition() }
     public static func offset(x: CGFloat = 0, y: CGFloat = 0) -> AnyTransition { AnyTransition() }
     public func combined(with other: AnyTransition) -> AnyTransition { self }
     public func animation(_ animation: Animation?) -> AnyTransition { self }
@@ -1337,6 +1337,7 @@ extension View {
     public func foregroundStyle<S1: ShapeStyle, S2: ShapeStyle>(_ s1: S1, _ s2: S2) -> some View { self }
     public func foregroundColor(_ color: Color?) -> some View { self }
     public func background<S: ShapeStyle>(_ style: S, ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
+    public func background<S: ShapeStyle>(_ style: S, alignment: Alignment = .center, ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
     public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { self }
     public func background<V: View>(_ view: V) -> some View { self }
     public func background(ignoresSafeAreaEdges: Edge.Set = .all) -> some View { self }
@@ -1425,7 +1426,10 @@ extension View {
     public func sheet<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: () -> Content) -> some View { self }
     public func sheet<Item: Identifiable, Content: View>(item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: (Item) -> Content) -> some View { self }
     public func fullScreenCover<Content: View>(isPresented: Binding<Bool>, @ViewBuilder content: () -> Content) -> some View { self }
-    public func popover<Content: View>(isPresented: Binding<Bool>, attachmentAnchor: Int = 0, arrowEdge: Edge = .top, @ViewBuilder content: () -> Content) -> some View { self }
+    /// Evidence: TilePeek.body 0x100132290 calls the five-parameter overload
+    /// `popover(isPresented:attachmentAnchor:arrowEdge:isDetachable:content:)`
+    /// (stub 0x1005f87d4) with .rect(.bounds), an Edge and a Bool?.
+    public func popover<Content: View>(isPresented: Binding<Bool>, attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds), arrowEdge: Edge = .top, isDetachable: Bool? = true, @ViewBuilder content: () -> Content) -> some View { self }
     public func alert<A: View>(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A) -> some View { self }
     public func alert<A: View, M: View>(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M) -> some View { self }
     public func alert(_ titleKey: LocalizedStringKey, isPresented: Binding<Bool>, actions: () -> EmptyView) -> some View { self }
@@ -1497,7 +1501,7 @@ extension View {
     public func drawingGroup(opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear) -> some View { self }
     public func compositingGroup() -> some View { self }
     public func blurReplaceTransition() -> some View { self }
-    public func keyframeAnimator<Value: Equatable, Trigger: Equatable>(initialValue: Value, trigger: Trigger, @ViewBuilder content: (PlaceholderViewAlias, Value) -> some View, keyframes: (Value) -> KeyframeTrackAlias) -> some View { self }
+    public func keyframeAnimator<Value: Equatable, Trigger: Equatable>(initialValue: Value, trigger: Trigger, @ViewBuilder content: (PlaceholderContentView<Value>, Value) -> some View, keyframes: (Value) -> KeyframeTrack) -> some View { self }
     /// macOS 14 API as the binary uses it (Island.swift WorkingEars): the placeholder wraps the
     /// view the modifier is applied to (`PlaceholderContentView<Self>`), phases is a Sequence.
     public func phaseAnimator<Phase: Equatable, Content: View>(_ phases: some Sequence<Phase>, @ViewBuilder content: @escaping (PlaceholderContentView<Self>, Phase) -> Content, animation: @escaping (Phase) -> Animation? = { _ in .default }) -> some View { self }
@@ -1546,6 +1550,8 @@ extension View {
     public func accessibilityIdentifier(_ identifier: String) -> some View { self }
     public func accessibilityValue(_ valueKey: LocalizedStringKey) -> some View { self }
     public func accessibilityAction(named: LocalizedStringKey, _ handler: @escaping () -> Void) -> some View { self }
+    /// Evidence: TilePeek.body 0x100132618 — the `(.default) { … }` overload (AccessibilityActionKind.default 0x1005f824c).
+    public func accessibilityAction(_ kind: AccessibilityActionKind = .default, _ handler: @escaping () -> Void) -> some View { self }
 
     // misc
     public func help(_ textKey: LocalizedStringKey) -> some View { self }
@@ -1641,8 +1647,15 @@ public struct SubmitTriggersAlias: OptionSet, Sendable {
 public typealias ErrorAlias = Error
 public typealias Selector = Int
 public typealias UTTypeAlias = Int
+public enum AccessibilityActionKind: Sendable { case `default` }
+public enum PopoverAttachmentAnchor { case rect(Anchor<CGRect>.Source) }
+public struct Anchor<Value> {
+    public struct Source {
+        public static var bounds: Anchor<CGRect>.Source { Anchor<CGRect>.Source() }
+    }
+}
 public typealias NSItemProviderAlias = Int
-public class NSItemProvider { public init() {}; public init?(contentsOf url: URL) { nil } }
+public class NSItemProvider { public init() {}; public init?(contentsOf url: URL) { nil }; public init(object: Any) {} }
 public typealias ToolbarAlias = Int
 public struct ToolbarPlacementAlias: Sendable, Hashable {
     public static let automatic = ToolbarPlacementAlias()
@@ -1659,12 +1672,33 @@ public struct ToolbarPlacementAlias: Sendable, Hashable {
 }
 extension ToolbarPlacementAlias { public func matches(_ other: ToolbarPlacementAlias) -> Bool { true } }
 public typealias TransactionAlias = Int
-public typealias PlaceholderViewAlias = Int
-/// The real SwiftUI type handed to phaseAnimator's content closure (binary: SwiftUI.PlaceholderContentView<Tidy.Bloom>).
-public struct PlaceholderContentView<Placeholder: View>: View {
+/// The view handed to keyframeAnimator's and phaseAnimator's content closures (binary:
+/// SwiftUI.PlaceholderContentView<Tidy.Bloom> in Island, <Double> in FolderCard — the
+/// generic is the animated value, so it carries no View constraint).
+public struct PlaceholderContentView<Value>: View {
     public var body: some View { EmptyView() }
 }
-public typealias KeyframeTrackAlias = Int
+public struct Spring: Sendable {
+    public var duration: Double
+    public var bounce: Double
+    public init(duration: Double, bounce: Double) { self.duration = duration; self.bounce = bounce }
+}
+public struct SpringKeyframe {
+    public var value: Double
+    public var duration: Double
+    public var spring: Spring?
+    public var startVelocity: Double?
+    public init(_ value: Double, duration: Double = 0.5, spring: Spring? = nil, startVelocity: Double? = nil) {
+        self.value = value; self.duration = duration; self.spring = spring; self.startVelocity = startVelocity
+    }
+}
+@resultBuilder public struct KeyframesBuilder {
+    public static func buildBlock(_ keyframes: SpringKeyframe...) -> [SpringKeyframe] { keyframes }
+}
+public struct KeyframeTrack {
+    public var keyframes: [SpringKeyframe]
+    public init(@KeyframesBuilder _ content: () -> [SpringKeyframe]) { keyframes = content() }
+}
 public typealias PresentationDetentAlias = Int
 public struct PresentationDetent: Hashable, Sendable {
     public static let medium = PresentationDetent()

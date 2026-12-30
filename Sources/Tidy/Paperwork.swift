@@ -78,9 +78,9 @@ enum Reminders {
 /// neighbours but the type name is not nested).
 struct DetailsCard: View {
     let url: URL
-    @Environment(AppModel.self) private var _model
-    @State private var __details: KeyDetails?
-    @State private var __reminded: String?
+    @Environment(AppModel.self) private var model
+    @State private var details: KeyDetails?
+    @State private var reminded: String?
 
     init(url: URL) {
         self.url = url
@@ -88,7 +88,7 @@ struct DetailsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let details = __details {
+            if let details = details {
                 CapsLabel(text: "Key details", color: Studio.muted)
                 if let vendor = details.vendor {
                     row("Vendor", vendor)
@@ -109,12 +109,12 @@ struct DetailsCard: View {
                         // reminder for the due date (Reminders from documents).
                         // Paperwork.swift resume (2) 0x100216730: the state
                         // gets "In Reminders for " + formatted + ".".
-                        __reminded = "In Reminders for " + due.formatted(date: .abbreviated, time: .omitted) + "."
+                        reminded = "In Reminders for " + due.formatted(date: .abbreviated, time: .omitted) + "."
                     } label: {
                         Label("Remind Me", systemImage: "bell")
                     }
                     .buttonStyle(PillButtonStyle())
-                    if let reminded = __reminded {
+                    if let reminded = reminded {
                         Text(reminded)
                             .foregroundStyle(Studio.muted)
                     }
@@ -122,7 +122,7 @@ struct DetailsCard: View {
             }
         }
         .task(id: url) {
-            __details = await _model.details(for: url)
+            details = await model.details(for: url)
         }
     }
 

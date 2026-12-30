@@ -85,15 +85,15 @@ struct TidyApp: App {
 /// 0xEC), and its .task closure reads AppModel.waitingCount (0x1002f611c)
 /// and calls DockBadge.show(_:) (0x1002f6130).
 struct MenuBarLabel: View {
-    @Environment(AppModel.self) private var _model
-    @Environment(\.openWindow) private var _openWindow
-    @Environment(\.openSettings) private var _openSettings
+    @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         Image(nsImage: PageBloom.menuBar)
             .accessibilityLabel("File Florist")
             .task {
-                DockBadge.show(_model.waitingCount)
+                DockBadge.show(model.waitingCount)
             }
     }
 }
@@ -132,30 +132,30 @@ enum DockBadge {
 /// RoundedRectangle background + strokeBorder, contentShape(eoFill:) and a
 /// plain-button-like press. closeMenu() hides the extra again.
 struct MenuBarPond: View {
-    @Environment(AppModel.self) private var _model
-    @State private var __question = ""
+    @Environment(AppModel.self) private var model
+    @State private var question = ""
 
     var body: some View {
         VStack(spacing: 9) {
-            pond(pending: _model.pendingCount, week: _model.sortedThisWeek)
+            pond(pending: model.pendingCount, week: model.sortedThisWeek)
             search
-            autoSort(Binding(get: { _model.settings.automatic }, set: { _model.setAutoSort($0) }))
-            if !_model.history.isEmpty {
-                justSorted(_model.history)
+            autoSort(Binding(get: { model.settings.automatic }, set: { model.setAutoSort($0) }))
+            if !model.history.isEmpty {
+                justSorted(model.history)
             }
             VStack(spacing: 2) {
                 MenuRow(title: String(localized: "New files wait for you"),
                         symbol: "tray.full") {
-                    _model.reviewWaitingChanges()
+                    model.reviewWaitingChanges()
                 }
-                .disabled(_model.pendingCount == 0)
+                .disabled(model.pendingCount == 0)
                 MenuRow(title: String(localized: "Open File Florist"),
                         symbol: "macwindow") {
-                    _model.showWindow(nil)
+                    model.showWindow(nil)
                 }
                 MenuRow(title: String(localized: "Settings…"),
                         symbol: "gearshape") {
-                    _model.showSettings(at: nil)
+                    model.showSettings(at: nil)
                 }
                 .keyboardShortcut(",", modifiers: .command)
             }
@@ -199,7 +199,7 @@ struct MenuBarPond: View {
     /// magnifier icon, and an animation on the text — the same "Find a file by
     /// what it is" search the sidebar carries.
     private var search: some View {
-        TextField(text: Binding(get: { __question }, set: { __question = $0 })) {
+        TextField(text: Binding(get: { question }, set: { question = $0 })) {
             Label(String(localized: "Ask your files"), systemImage: "magnifyingglass")
         }
         // CI 52231764957: TextFieldStyle has no `.plainTextField` member on
@@ -210,7 +210,7 @@ struct MenuBarPond: View {
         .onSubmit(of: .text) { find() }
         .padding(8)
         .background(Capsule().fill(.quinary))
-        .animation(Studio.gentle, value: __question.isEmpty)
+        .animation(Studio.gentle, value: question.isEmpty)
     }
 
     /// The question row's submit (private find() 0x1002fc37c, reached from
@@ -225,13 +225,13 @@ struct MenuBarPond: View {
     /// search; then the question is cleared on every path (LazyState
     /// wrappedValue.setter 0x1002fc61c with the empty small string).
     private func find() {
-        let text = __question.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         if !text.isEmpty {
             MenuBarPond.closeMenu()
-            _model.showWindow(nil)
-            if _model.searchText == text { _model.searchText = text }
+            model.showWindow(nil)
+            if model.searchText == text { model.searchText = text }
         }
-        __question = ""
+        question = ""
     }
 
     /// The auto-sort switch row.
@@ -256,7 +256,7 @@ struct MenuBarPond: View {
         HStack(spacing: 6) {
             ForEach(entries.suffix(6)) { entry in
                 Button {
-                    _model.preview(entry.to, among: [entry.to], at: nil)
+                    model.preview(entry.to, among: [entry.to], at: nil)
                 } label: {
                     FileTile(url: entry.to, size: 28)
                         .lineLimit(1)
@@ -311,7 +311,7 @@ private struct MenuRow: View {
     let title: String
     let symbol: String
     let action: () -> Void
-    @State private var __hovering = false
+    @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -326,10 +326,10 @@ private struct MenuRow: View {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color(nsColor: __hovering ? .controlBackgroundColor : .clear))
+                .fill(Color(nsColor: hovering ? .controlBackgroundColor : .clear))
         )
         .contentShape(Rectangle(), eoFill: true)
-        .onHover { __hovering = $0 }
+        .onHover { hovering = $0 }
         .onTapGesture { action() }
     }
 }
@@ -358,14 +358,14 @@ struct DockFace: View {
 /// .resizable().scaledToFill() }; DriftingPetals(…) }`; fieldmd: only
 /// `_scheme: Environment<ColorScheme>`. The petals' arguments are OPEN.
 private struct MiniPond: View {
-    @Environment(\.colorScheme) private var _scheme
+    @Environment(\.colorScheme) private var scheme
 
     @MainActor var body: some View {
         ZStack(alignment: .center) {
             LinearGradient(colors: [Studio.canvasTop, Studio.glow.opacity(0.6)],
                            startPoint: .top, endPoint: .bottom)
             if let water = PondArt.water(size: CGSize(width: 320, height: 144), scale: 2,
-                                         dark: _scheme == .dark) {
+                                         dark: scheme == .dark) {
                 Image(decorative: water, scale: 2, orientation: .up)
                     .resizable()
                     .scaledToFill()

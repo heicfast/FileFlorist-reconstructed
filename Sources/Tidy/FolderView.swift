@@ -29,9 +29,9 @@ extension EnvironmentValues {
 /// 0x100115f04 = the optional glass chip, closure #4 0x1001168cc = the
 /// toolbar item); fieldmd `_model`, `folder`, `_scrollPosition`.
 struct FolderView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let folder: URL
-    @State private var _scrollPosition = ScrollPosition()
+    @State private var scrollPosition = ScrollPosition()
 
     /// The branch's sway key: which gust is blowing (the clock ticks this).
     private var swaying: Int { 0 }
@@ -101,7 +101,7 @@ struct FolderView: View {
                         TopBar(folder: folder, state: state, board: board)
                         notices
                         BoardView(folder: folder, state: state,
-                                   deck: _model.deck(for: folder),
+                                   deck: model.deck(for: folder),
                                    board: board, width: boardWidth)
                     }
                     // .padding(.horizontal, 40) — 0x100115338 Edge.Set.horizontal
@@ -124,16 +124,16 @@ struct FolderView: View {
                 .scrollEdgeEffectStyle(.soft, for: .top)
                 // .scrollPosition($scrollPosition, anchor: nil) — 0x100114c50
                 // (Binding<ScrollPosition> + UnitPoint? = nil, w1 = #0 / x2 = #0).
-                .scrollPosition($_scrollPosition, anchor: nil)
+                .scrollPosition($scrollPosition, anchor: nil)
                 // .environment(\.pondSize, pondHeight) — the GeometryReader's
                 // result type is environment<A>(WritableKeyPath<EnvironmentValues,
                 // A>, A) (closure #2's symbol); A = CGFloat (pondSize).
                 .environment(\.pondSize, pondHeight)
             }
-            FlightLayer(deck: _model.deck(for: folder))
+            FlightLayer(deck: model.deck(for: folder))
             // PetalShower(trigger:style:count:).ignoresSafeArea — the sixth
             // tuple child (Style.spill: "shower"/"burst"/"spill" fieldmd).
-            PetalShower(trigger: _model.states[folder]?.done ?? 0, style: .spill, count: 36)
+            PetalShower(trigger: model.states[folder]?.done ?? 0, style: .spill, count: 36)
                 .ignoresSafeArea(.all, edges: .all)
             // The optional seventh child: the glass chip (Hanko + Text) —
             // closure #3 0x100115f04 returns an optional
@@ -163,7 +163,7 @@ struct FolderView: View {
         // chrome rewrite) showed the button MISSING from the rebuilt toolbar
         // because nothing included readAgainItem; re-declared here as in the
         // binary, with .automatic as the binary passes.
-        .toolbar { Self.readAgainItem(model: _model, folder: folder) }
+        .toolbar { Self.readAgainItem(model: model, folder: folder) }
         // .focusable(true) — 0x1001126b8 w0 = #1; .focusEffectDisabled(true) —
         // 0x100112714 w0 = #1 (the page takes arrow keys without a ring).
         .focusable(true)
@@ -191,14 +191,14 @@ struct FolderView: View {
         // 0x100119004-0x100119094, keypath AppModel.appearance.getter 0x100606dd8)
         // and .tint(Studio.accent) (AnyShapeStyle of the accent static,
         // _EnvironmentKeyWritingModifier<AnyShapeStyle?>).
-        .sheet(isPresented: Binding(get: { _model.reviewing == folder },
-                                    set: { if !$0 { _model.reviewing = nil } })) {
-            ReviewSheet(proposals: state.proposals, apply: { _model.sort($0, in: folder) })
-                .preferredColorScheme(_model.appearance == .system ? nil : _model.appearance == .light ? .light : .dark)
+        .sheet(isPresented: Binding(get: { model.reviewing == folder },
+                                    set: { if !$0 { model.reviewing = nil } })) {
+            ReviewSheet(proposals: state.proposals, apply: { model.sort($0, in: folder) })
+                .preferredColorScheme(model.appearance == .system ? nil : model.appearance == .light ? .light : .dark)
                 .tint(Studio.accent)
         }
-        .sheet(isPresented: Binding(get: { _model.checking == folder },
-                                    set: { if !$0 { _model.checking = nil } })) {
+        .sheet(isPresented: Binding(get: { model.checking == folder },
+                                    set: { if !$0 { model.checking = nil } })) {
             CheckSheet(folder: folder)
         }
         // .animation(Studio.float, value: String?) — AnimationModifier<String?>
@@ -210,7 +210,7 @@ struct FolderView: View {
     }
 
     private var state: FolderState {
-        _model.states[folder] ?? FolderState()
+        model.states[folder] ?? FolderState()
     }
 
     private var board: Board {
@@ -304,18 +304,18 @@ struct FolderView: View {
     /// (0x1001158e0-0x100115964).
     private var notices: some View {
         Group {
-            if _model.settings.useAppleIntelligence, _model.aiStatus != .ready, !_model.aiNoticeDismissed {
+            if model.settings.useAppleIntelligence, model.aiStatus != .ready, !model.aiNoticeDismissed {
                 Notice(symbol: "apple.intelligence", tint: Studio.accent,
-                       text: _model.aiStatus.explanation,
-                       actionTitle: _model.aiStatus == .notEnabled || _model.aiStatus == .preparing ? "Open Settings" : nil,
+                       text: model.aiStatus.explanation,
+                       actionTitle: model.aiStatus == .notEnabled || model.aiStatus == .preparing ? "Open Settings" : nil,
                        action: { NSWorkspace.shared.open(AppleIntelligence.settingsURL) },
-                       dismiss: { withAnimation(Studio.settle) { _model.aiNoticeDismissed = true } })
+                       dismiss: { withAnimation(Studio.settle) { model.aiNoticeDismissed = true } })
                     .transition(.blurReplace(.downUp))
             }
-            if let message = _model.message {
+            if let message = model.message {
                 Notice(symbol: "exclamationmark.triangle.fill", tint: .orange, text: message,
                        actionTitle: nil, action: nil,
-                       dismiss: { withAnimation(Studio.settle) { _model.message = nil } })
+                       dismiss: { withAnimation(Studio.settle) { model.message = nil } })
                     .transition(.blurReplace(.downUp))
             }
         }
@@ -404,18 +404,38 @@ private struct BoardView: View {
     let width: CGFloat
 
     /// Which cards stand on which side.
-    /// Evidence: sides.getter 0x100122db0 : (left: Side, right: Side).
+    /// Evidence: sides.getter 0x100122db0 : (left: Side, right: Side) — Side
+    /// is a 24-byte struct (title: String, cards: [CardModel]), not an enum
+    /// (fieldmd 0x1006bc2d4; the column reads title at +0 and cards at +0x10).
+    ///   if !board.photos.isEmpty, !board.others.isEmpty →
+    ///     (Side("Photos", board.photos), Side("Everything else", board.others))
+    ///     (the two large strings at 0x1006c2ce8 / 0x1006c2d38);
+    ///   otherwise all = board.photos + board.others is split by odd/even
+    ///   offset (enumerate/filter/map at 0x100123170-0x100123260, lines
+    ///   540/541) and the left title is "" when even is empty, "Photos"
+    ///   when board.others is empty (0x1001232a0-0x1001232c8), else "".
     private var sides: (left: Side, right: Side) {
-        (.photos, .others)
+        if !board.photos.isEmpty, !board.others.isEmpty {
+            return (Side(title: "Photos", cards: board.photos),
+                    Side(title: "Everything else", cards: board.others))
+        }
+        let all = board.photos + board.others
+        let even = all.enumerated().filter { $0.offset % 2 == 0 }.map(\.element)
+        let odd = all.enumerated().filter { $0.offset % 2 == 1 }.map(\.element)
+        return (Side(title: even.isEmpty ? "" : (board.others.isEmpty ? "Photos" : ""), cards: even),
+                Side(title: "", cards: odd))
     }
 
-    enum Side {
-        case photos
-        case others
-        case duplicates
+    /// One column's heading and cards.
+    struct Side {
+        let title: String
+        let cards: [CardModel]
     }
 
     var body: some View {
+        // sides is evaluated once (0x10012353c) and its left/right halves
+        // handed to the two columns in either layout.
+        let (left, right) = sides
         // 0x100123560-0x10012356c: `fcmp d0, 736.0; b.ge wide` — 736.0 is
         // 0x4087000000000000 (2^9 × 1 + 7/16 × 512; the earlier 740/736.015
         // notes were mis-conversions). Wide (0x1001236b4-0x1001236f4):
@@ -426,8 +446,8 @@ private struct BoardView: View {
         //     the pond off, then fadd with 0xC04C000000000000 = −56.0 (the
         //     two 28-pt HStack gaps) and fmul 0.5; so side·2 + pond + 56 =
         //     width exactly (the wide board fills its width).
-        //   HStack(alignment: .top, spacing: 28) { column(.photos).frame(width: side)
-        //   stage.frame(width: pond); column(.others).frame(width: side) }
+        //   HStack(alignment: .top, spacing: 28) { column(left).frame(width: side)
+        //   stage.frame(width: pond); column(right).frame(width: side) }
         //   — fixed _FrameLayout(width:height:nil, .center) at 0x1001237e8 /
         //   0x100123930.
         // Narrow (0x100123570-0x100123620, closure #2 0x100123df4):
@@ -437,7 +457,7 @@ private struct BoardView: View {
         //     stage.frame(maxWidth: 420, alignment: .center)   (`mov x4,
         //       #0x400000000000; movk x4, #0x407a, lsl #48` at 0x1001240c8 =
         //       0x407A400000000000 = 420.0; the earlier 416 dropped the low half)
-        //     HStack(alignment: .top, spacing: 20) { column(.photos); column(.others) }
+        //     HStack(alignment: .top, spacing: 20) { column(left); column(right) }
         //   }.frame(maxWidth: .infinity, alignment: .center)
         // — the two card columns sit BELOW the pond on a narrow board (the
         // lesson's "On the right are the folders" describes the wide board).
@@ -445,11 +465,11 @@ private struct BoardView: View {
             let pond = min(max(width * 0.296875, 304), 400)
             let side = (width - pond - 56) * 0.5
             HStack(alignment: .top, spacing: 28) {
-                column(.photos)
+                column(left)
                     .frame(width: side, alignment: .center)
                 stage
                     .frame(width: pond, alignment: .center)
-                column(.others)
+                column(right)
                     .frame(width: side, alignment: .center)
             }
         } else {
@@ -457,8 +477,8 @@ private struct BoardView: View {
                 stage
                     .frame(maxWidth: 420, alignment: .center)
                 HStack(alignment: .top, spacing: 20) {
-                    column(.photos)
-                    column(.others)
+                    column(left)
+                    column(right)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .center)
@@ -467,60 +487,72 @@ private struct BoardView: View {
 
     /// The pond with whatever floats above or rests under it.
     /// Evidence: stage closure #1 0x100124e44 = TupleView<(SphereStage,
-    /// FolderCard….transition(.scale(0.94, anchor: .center).combined(with:
-    /// .opacity))?, Stillness….transition(.opacity)?)> (0x1001252a8 scale,
-    /// 0x1001252bc combined, 0x10012551c OpacityTransition); the board type
-    /// strings (0x100123438 / 0x100123590) wrap it as
-    /// VStack<TupleView<(SphereStage…, Stillness…?, FolderCard…?)>> with an
-    /// _AnimationModifier<String?> — inner spacing 14 (closure #2 0x100123fb8).
+    /// Stillness….transition(.opacity)?, FolderCard….transition(.scale(0.95,
+    /// anchor: .center).combined(with: .opacity))?)> — two independent
+    /// optionals, Stillness first (0x100125120-0x100125144: nil unless
+    /// board.photos.count == 0, board.others.count == 0 and !state.scanning,
+    /// built at 0x1001254a4; 0x100125178: nil when board.duplicates is nil —
+    /// the id's bridge-object word is 0 — else the card, kind tag 0 = .row,
+    /// deck and state.sorting, 0.95 = 0x3FEE147AE147AE14 at 0x10012528c).
+    /// The animation modifier is `_AnimationModifier<String?>` whose value
+    /// is board.duplicates?.id (0x100123860-0x100123888: [board+0x18] tested
+    /// against 0, then both id words), with Studio.settle (0x100775c90).
     var stage: some View {
         VStack(alignment: .center, spacing: 14) {
             SphereStage(state: state, deck: deck)
-            // Stillness gate (session 34, stage closure 0x100125120-0x100125174):
-            // x23 = &BoardView.board (field 3, offset [meta+0x1c]); the optional
-            // is stored as nil when board.photos.count != 0 ([board]+0x10) OR
-            // board.others.count != 0 ([board+8]+0x10) OR state.scanning
-            // (x27 = &state, byte +8 & 1); otherwise 0x1001254a4 builds it.
             if board.photos.isEmpty && board.others.isEmpty && !state.scanning {
                 Stillness(state: state, folder: folder)
                     .transition(.opacity)
             }
+            if let card = board.duplicates {
+                FolderCard(card: card, kind: .row, deck: deck, sorting: state.sorting)
+                    .transition(.scale(scale: 0.95, anchor: .center).combined(with: .opacity))
+            }
         }
-        .animation(Studio.settle, value: state.lastBatch?.uuidString)
+        .animation(Studio.settle, value: board.duplicates?.id)
     }
 
-/// One column of cards.
-    /// Evidence: column(Side) 0x100123b90 → HStack/VStack { label.opacity(…);
-    /// LazyVGrid { ForEach<[CardModel], String> { row.transition } } }
-    /// (closure #1 0x1001244e0, ForEach closure 0x10012496c).
+    /// One column of cards.
+    /// Evidence: column(Side) 0x100123b90 → VStack(alignment: .leading,
+    /// spacing: 12) { SectionLabel.opacity(…).accessibilityHidden(…);
+    /// LazyVGrid { ForEach<[CardModel], String> { FolderCard.tourStop.transition } } }
+    /// .frame(maxWidth: .infinity, alignment: .topLeading).animation(
+    /// Studio.settle, value: side.cards.map(\.id)) (closure #1 0x1001244e0,
+    /// ForEach closure 0x10012496c; the id array is built at
+    /// 0x100123ce0-0x100123d54 — every card's first two words, stride 0x20).
     func column(_ side: Side) -> some View {
-        let cards: [CardModel] = side == .photos ? board.photos : board.others
-        // VStack(alignment: .leading, spacing: 12).frame(maxWidth: .infinity,
-        // alignment: .topLeading) — 0x100123c04/c08 and the 9-parameter
-        // _FlexFrameLayout at 0x100123c44-0x100123c88.
+        // 0x1001246a8-0x1001246cc: an empty title reads "Folders" at opacity
+        // 0 and accessibilityHidden; a title shows itself at opacity 1.
         return VStack(alignment: .leading, spacing: 12) {
-            // 0x1001246a8-0x1001246cc: an empty column's label is the
-            // small-string "Folders" at opacity 0 and accessibilityHidden;
-            // a filled one shows its title at opacity 1.
-            SectionLabel(text: cards.isEmpty ? "Folders" : (side == .photos ? "Photos" : "Files"))
-                .opacity(cards.isEmpty ? 0 : 1)
-                .accessibilityHidden(cards.isEmpty)
+            SectionLabel(text: side.title.isEmpty ? "Folders" : side.title)
+                .opacity(side.title.isEmpty ? 0 : 1)
+                .accessibilityHidden(side.title.isEmpty)
             // GridItem(.adaptive(minimum: 180), spacing: 12, alignment: .top)
             // — the (180, ∞) pair at 0x100606b30, 12 at 0x1001247b4;
             // LazyVGrid(alignment: .leading, spacing: 12, pinnedViews: [])
             // — 0x1001247c4, 0x100124870/874/810.
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12, alignment: .top)],
                       alignment: .leading, spacing: 12, pinnedViews: []) {
-                ForEach(cards, id: \.id) { card in
-                    ProposalRow(folder: folder, proposal: card.planned.first,
-                                among: [], chosen: false, renaming: .constant(false))
-                        // AnyTransition.scale(0.94, anchor: .center) —
+                // ForEach(side.cards) — Identifiable, line 577; each card is
+                // a row card when isPhotos (0x100124b6c), else a grid card;
+                // the tour ring goes to the left column's first card
+                // (sides getter 0x100124ca8, string compare 0x100124d1c,
+                // TourMark stop tag 2 = .card at 0x100124d48).
+                ForEach(side.cards) { card in
+                    FolderCard(card: card, kind: card.isPhotos ? .row : .grid,
+                               deck: deck, sorting: state.sorting)
+                        // `arrow` is not stored by TourMark (fieldmd 0x1006be7a8):
+                        // its value is unobservable — .top is our guess.
+                        .tourStop(.card, arrow: .top,
+                                  when: card.id == sides.left.cards.first?.id)
+                        // AnyTransition.scale(scale: 0.95, anchor: .center) —
                         // 0x3FEE147AE147AE14 at 0x100124dc8, combined with .opacity.
-                        .transition(.scale(scale: 0.94, anchor: .center).combined(with: .opacity))
+                        .transition(.scale(scale: 0.95, anchor: .center).combined(with: .opacity))
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
+        .animation(Studio.settle, value: side.cards.map(\.id))
     }
 }
 
@@ -533,9 +565,9 @@ private struct BoardView: View {
 /// closure #1 0x1001257a4 wraps the ZStack closure 0x100126010; fieldmd
 /// _model/_activeState/_size/state/deck.
 private struct SphereStage: View {
-    @Environment(AppModel.self) private var _model
-    @Environment(\.controlActiveState) private var _activeState
-    @Environment(\.pondSize) private var _size
+    @Environment(AppModel.self) private var model
+    @Environment(\.controlActiveState) private var activeState
+    @Environment(\.pondSize) private var size
     let state: FolderState
     let deck: FlightDeck
 
@@ -545,7 +577,7 @@ private struct SphereStage: View {
                 // 0x100126394-0x100126404: water width = pondSize·400/340,
                 // height = width·0.56 (0x3FE1EB851EB851EB), .frame(width:height:,
                 // alignment: .center), .transition(.opacity) (0x100126438).
-                let waterWidth = _size * 400 / 340
+                let waterWidth = size * 400 / 340
                 PondWater()
                     .frame(width: waterWidth, height: waterWidth * 0.56,
                            alignment: .center)
@@ -560,12 +592,12 @@ private struct SphereStage: View {
                            epoch: deck.sphereEpoch,
                            running: state.scanning)
                     .padding(-110)
-                    .frame(width: _size * 400 / 340, height: _size,
+                    .frame(width: size * 400 / 340, height: size,
                            alignment: .center)
                 // Bloom(size: pondSize·190/340) — 0x1001271cc-0x1001271e8
                 // (0x4067C00000000000 = 190, / 340); open while the sphere is
                 // empty (FlightDeck.sphereIsEmpty, 0x100125630).
-                Bloom(size: _size * 190 / 340, open: deck.sphereIsEmpty)
+                Bloom(size: size * 190 / 340, open: deck.sphereIsEmpty)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -604,13 +636,13 @@ private struct SphereStage: View {
 private struct Stillness: View {
     let state: FolderState
     let folder: URL
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     /// The last few entries for this folder, newest first.
     /// Evidence: Stillness.lately.getter : [HistoryEntry] (sort closure
     /// 0x100153a50 compares by date).
     var lately: [HistoryEntry] {
-        _model.history
+        model.history
             .filter { $0.to.deletingLastPathComponent() == folder || $0.from.deletingLastPathComponent() == folder }
             .sorted { $0.date > $1.date }
     }
@@ -678,7 +710,7 @@ private struct Stillness: View {
 /// Evidence: fieldmd entry / __hovering.
 private struct LatelyRow: View {
     let entry: HistoryEntry
-    @State private var __hovering = false
+    @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -689,7 +721,7 @@ private struct LatelyRow: View {
                 .foregroundStyle(Studio.muted)
                 .lineLimit(1)
         }
-        .onHover { __hovering = $0 }
+        .onHover { hovering = $0 }
     }
 }
 
@@ -788,16 +820,16 @@ private struct StageLabel: View {
 /// keyboardShortcut(.defaultAction).padding(.top, 26); Spacer() } — the settled strings at
 /// 0x100152dc0-0x100153120, the KoiMark frame 0x100152d50-0x100152d80.
 struct CheckSheet: View {
-    @Environment(AppModel.self) private var _model
-    @Environment(\.dismiss) private var _dismiss
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     let folder: URL
-    @State private var __passed: Set<URL> = []
-    @State private var __answered = 0
-    @State private var __began = 0
+    @State private var passed: Set<URL> = []
+    @State private var answered = 0
+    @State private var began = 0
 
     /// The proposals still to check: not sure, and not answered yet.
     private var open: [Proposal] {
-        _model.state(for: folder).proposals.filter { !$0.sure && !__passed.contains($0.original) }
+        model.state(for: folder).proposals.filter { !$0.sure && !passed.contains($0.original) }
     }
 
     /// The kinds to offer: the guess first, then every other kind.
@@ -810,9 +842,9 @@ struct CheckSheet: View {
     private func answer(_ proposal: Proposal, _ kind: FileCategory) {
         Sounds.play(.land, note: Sounds.note(for: kind.rawValue))
         withAnimation(Studio.settle) {
-            _model.teach(proposal, is: kind, in: folder)
-            __passed.insert(proposal.original)
-            __answered += 1
+            model.teach(proposal, is: kind, in: folder)
+            passed.insert(proposal.original)
+            answered += 1
         }
     }
 
@@ -832,16 +864,16 @@ struct CheckSheet: View {
         }
         .frame(width: 640, height: 512, alignment: .center)
         .animation(Studio.settle, value: open.first?.original)
-        .onAppear { __began = open.count }
+        .onAppear { began = open.count }
     }
 
     private func card(_ proposal: Proposal) -> some View {
         VStack(alignment: .center) {
             HStack(alignment: .center, spacing: 0) {
-                CapsLabel(text: String(localized: "Check \(min(__answered + __passed.count + 1, max(__began, 1))) of \(__began)"),
+                CapsLabel(text: String(localized: "Check \(min(answered + passed.count + 1, max(began, 1))) of \(began)"),
                           color: Studio.serif)
                 Spacer()
-                Button("Done") { _dismiss() }
+                Button("Done") { dismiss() }
                     .buttonStyle(PillButtonStyle())
                     .keyboardShortcut(.cancelAction)
             }
@@ -850,7 +882,7 @@ struct CheckSheet: View {
             HStack(alignment: .top, spacing: 0) {
                 FileTile(url: proposal.original, size: 96)
                     .onTapGesture(count: 1) {
-                        _model.preview(proposal.original, among: [proposal.original], at: nil)
+                        model.preview(proposal.original, among: [proposal.original], at: nil)
                     }
                     .help("Click to look at it")
                 VStack(alignment: .leading, spacing: 6) {
@@ -887,7 +919,7 @@ struct CheckSheet: View {
                     .font(.system(size: Studio.textScale * 12))
                     .foregroundStyle(Studio.muted)
                 Spacer()
-                Button("Now") { _dismiss() }
+                Button("Now") { dismiss() }
                     .buttonStyle(PillButtonStyle())
                     .keyboardShortcut(.rightArrow, modifiers: [])
             }
@@ -937,15 +969,15 @@ struct CheckSheet: View {
             Spacer()
             KoiMark(width: 58, swims: false)
                 .frame(width: 62, height: 30)
-            Text(__began == 0 ? "Nothing to check" : __began == 1 ? "1 file settled" : "\(__began) files settled")
+            Text(began == 0 ? "Nothing to check" : began == 1 ? "1 file settled" : "\(began) files settled")
                 .font(.custom("HiraMinProN-W6", fixedSize: 24))
                 .foregroundStyle(Studio.ink)
-            Text(__began == 0 ? "Every file here has a place now."
-                 : __began == 1 ? "1 left as Not sure: it stays out of auto-sort until you say."
-                 : "\(__began) left as Not sure: they stay out of auto-sort until you say.")
+            Text(began == 0 ? "Every file here has a place now."
+                 : began == 1 ? "1 left as Not sure: it stays out of auto-sort until you say."
+                 : "\(began) left as Not sure: they stay out of auto-sort until you say.")
                 .font(.system(size: Studio.textScale * 13))
                 .foregroundStyle(Studio.muted)
-            Button("Done") { _dismiss() }
+            Button("Done") { dismiss() }
                 .buttonStyle(PillButtonStyle())
                 .keyboardShortcut(.defaultAction)
                 .padding(.top, 26)
@@ -1088,14 +1120,14 @@ struct NotSureChip: View {
 struct ReviewSheet: View {
     let proposals: [Proposal]
     let apply: ([Proposal]) -> Void
-    @Environment(\.dismiss) private var _dismiss
-    @State private var __excluded: Set<URL> = []
+    @Environment(\.dismiss) private var dismiss
+    @State private var excluded: Set<URL> = []
 
     /// The proposals still ticked.
     /// Evidence: the private getter 0x100148858 — proposals.filter with a
     /// Set<URL>.contains(original) test; its count feeds the disabled modifier.
     private var chosen: [Proposal] {
-        proposals.filter { !__excluded.contains($0.original) }
+        proposals.filter { !excluded.contains($0.original) }
     }
 
     var body: some View {
@@ -1118,10 +1150,10 @@ struct ReviewSheet: View {
 
             HStack(alignment: .center, spacing: 0) {
                 Toggle("Select All", isOn: Binding(
-                    get: { __excluded.isEmpty },
+                    get: { excluded.isEmpty },
                     set: { on in
                         withAnimation(.default) {
-                            __excluded = on ? [] : Set(proposals.map(\.original))
+                            excluded = on ? [] : Set(proposals.map(\.original))
                         }
                     }
                 ))
@@ -1138,16 +1170,16 @@ struct ReviewSheet: View {
             Divider()
 
             List(proposals) { proposal in
-                let included = !__excluded.contains(proposal.original)
+                let included = !excluded.contains(proposal.original)
                 HStack(alignment: .center, spacing: 12) {
                     Toggle("Include \(proposal.original.lastPathComponent)", isOn: Binding(
                         get: { included },
                         set: { on in
                             withAnimation(.easeOut(duration: 0.18)) {
                                 if on {
-                                    __excluded.remove(proposal.original)
+                                    excluded.remove(proposal.original)
                                 } else {
-                                    __excluded.insert(proposal.original)
+                                    excluded.insert(proposal.original)
                                 }
                             }
                         }
@@ -1177,10 +1209,10 @@ struct ReviewSheet: View {
 
             HStack(alignment: .center, spacing: 10) {
                 Spacer()
-                Button("Cancel", role: .cancel) { _dismiss() }
+                Button("Cancel", role: .cancel) { dismiss() }
                     .buttonStyle(PillButtonStyle())
                     .keyboardShortcut(.cancelAction)
-                Button { apply(chosen); _dismiss() } label: {
+                Button { apply(chosen); dismiss() } label: {
                     HStack {
                         Bloom(size: 15, open: true)
                         Text("Sort \(chosen.count) file\(chosen.count == 1 ? "" : "s")")
@@ -1224,6 +1256,458 @@ struct CardModel: Identifiable, Equatable {  // Tidy.CardModel : Equatable (witn
     }
 }
 
+// MARK: - FolderCard
+
+/// The press-in the board cards use.
+/// Evidence: makeBody 0x100135ca8 — configuration.label.scaleEffect(isPressed
+/// ? 0.98 : 1, anchor: .center).animation(Studio.snap, value: isPressed);
+/// the type string of FolderCard.body wraps Button<…> in
+/// `View.buttonStyle<PressableCardStyle>` (0x100650484).
+struct PressableCardStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1, anchor: .center)
+            .animation(Studio.snap, value: configuration.isPressed)
+    }
+}
+
+/// One destination card on the board: its stamp, name, tally and slots.
+/// Evidence: fieldmd 0x1006bc4cc — _model (Environment<AppModel>, 2 words
+/// @0), card @0x10, kind @0x30, deck @0x38, sorting @0x40, __hovering (0x28),
+/// __width (0x2c), __bloomed (0x30), __receiving (0x34), _quietNumbers;
+/// body 0x10012b954 (lines 793-912: the executor checks in its closures name
+/// 883, 888, 893, 896 …). The whole modifier chain is spelled by the
+/// symbolic type at 0x100650484:
+///   ZStack<TupleView<(StudioCanvas, Button<label>.buttonStyle(Pressable
+///   CardStyle).overlay(allowsHitTesting?).contextMenu)>>.onHover.animation(
+///   Bool).animation(Bool).dropDestination(URL).onGeometryChange(CGRect)
+///   .accessibilityLabel; the label (closure #2 0x10012c4cc, line 810 — its
+///   return type is the keyframeAnimator's opaque type and the animated
+///   placeholder is PlaceholderContentView<[offset(x:y:)]>, so the animator
+///   wraps the label, not the Button) is VStack<TupleView<(HStack(…).
+///   frame(height: 20).padding(.bottom, 8), slots(…).frame(maxWidth:
+///   .infinity, alignment: .leading))>.padding(13).frame(maxWidth: .infinity,
+///   alignment: .topLeading).contentShape(RoundedRectangle(16)).studioCard(
+///   16).scaleEffect.offset.keyframeAnimator; the outer stack is
+///   VStack(alignment: .leading) (HorizontalAlignment.leading 0x10012c6bc,
+///   spacing nil) and the row HStack(alignment: .center, spacing: 7)
+///   (VerticalAlignment.center 0x10012c71c, 7.0 = 0x401C…).
+struct FolderCard: View {
+    @Environment(AppModel.self) private var model
+    let card: CardModel
+    let kind: FlightDeck.CardKind
+    let deck: FlightDeck
+    let sorting: Bool
+    @State private var hovering = false        // 793
+    @State private var width: CGFloat = 200    // 794
+    @State private var bloomed = 0             // 796
+    @State private var receiving = false       // 798
+    @Environment(\.quietNumbers) private var quietNumbers
+
+    var body: some View {                      // 800
+        // 0x10012bbc8 tally(for:), 0x10012bc24-0x10012bc4c the sorted and
+        // planned counts; landed = max(sorted − airborne, 0).
+        let tally = deck.tally(for: card.id)
+        let landed = max(card.sorted.count - tally.airborne, 0)
+        let total = card.sorted.count + card.planned.count
+        let settled = sorting || !card.sorted.isEmpty
+        let finished = card.planned.isEmpty && card.sorted.isEmpty && tally.airborne == 0
+        ZStack {
+            StudioCanvas()
+            Button {
+                model.openGroup = card.id
+            } label: {
+                VStack(alignment: .leading) {                     // 811
+                    HStack(alignment: .center, spacing: 7) {        // 812
+                        // _ConditionalContent<Hanko…, _ConditionalContent<Image,
+                        // Image, Image>> (closure #1 0x10012d82c; the "済"
+                        // Hanko is the finished card's stamp, 0x10012d814-8c).
+                        ZStack(alignment: .center) {                     // 815
+                            if finished, card.id != Proposal.duplicatesFolder {
+                                Hanko(text: "済", size: 15, stamps: sorting)
+                                    .transition(.identity)
+                            } else if card.id == Proposal.duplicatesFolder {
+                                Image(systemName: "trash")
+                                    .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
+                                    .foregroundStyle(Studio.ink.opacity(0.7))
+                                    .transition(.opacity)
+                            } else if card.id.hasPrefix(Proposal.eventsFolder + "/") {
+                                Image(systemName: "sparkles")
+                                    .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
+                                    .foregroundStyle(Studio.ink.opacity(0.7))
+                                    .transition(.opacity)
+                            } else {
+                                Image(systemName: "folder")
+                                    .font(.system(size: 11.5 * Studio.textScale, weight: .medium))
+                                    .foregroundStyle(Studio.ink.opacity(0.7))
+                                    .transition(.opacity)
+                            }
+                        }
+                        .frame(width: 16, height: 16, alignment: .center)
+                        .overlay(alignment: .center) {                   // 827
+                            PetalShower(trigger: bloomed, style: .burst, count: 7)
+                                .frame(width: 90, height: 90, alignment: .center)
+                        }
+                        .onChange(of: finished, initial: false) {        // 832
+                            // closure #3 0x10012e03c: guard finished, sorting;
+                            // bloomed += 1; Haptics.seal() 0x1001ef0f4;
+                            // Sounds.play(.seal, note: 0) 0x1002b8530 path.
+                            guard finished, sorting else { return }
+                            bloomed += 1
+                            Haptics.seal()
+                            Sounds.play(.seal, note: 0)
+                        }
+                        // "Duplicates".localized (0x10012d1ac) for the
+                        // duplicates card, else card.title (0x10012d1bc).
+                        Text(card.id == Proposal.duplicatesFolder ? "Duplicates".localized : card.title)
+                            .font(.custom("HiraginoSans-W5", fixedSize: 12.5 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
+                            .lineLimit(1)        // Optional<Int> (1, tag 0) at 0x10012d64c
+                        if card.family == "Video" {                       // 0x10012d2fc
+                            Image(systemName: "video")
+                                .font(.system(size: 9.5 * Studio.textScale, weight: .medium))
+                                .foregroundStyle(Studio.muted)
+                                .help("Videos")
+                        }
+                        Spacer(minLength: 4)    // Optional<CGFloat> (4.0, tag 0) at 0x10012d680
+                        RollingNumber(value: settled ? landed : total)
+                            .font(.custom("HiraginoSans-W5", fixedSize: 12.5).monospacedDigit())
+                            .foregroundStyle(settled ? Studio.ink : Studio.muted)
+                    }
+                    .frame(height: 20, alignment: .top)
+                    .padding(.bottom, 8)
+                    slots(landed: landed, total: total)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(13)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .studioCard(radius: 16, highlighted: hovering || receiving)
+                .scaleEffect(hovering ? 1.06 : 1, anchor: .center)
+                .offset(x: 0, y: hovering ? -1.5 : 0)
+                .keyframeAnimator(initialValue: 1.0, trigger: tally.landings) {   // 869
+                    // closure #2 0x10012e7e8 (the placeholder scaled), closure #3
+                    // 0x10012e874: two SpringKeyframes — 1.025 / 0.09 s / no
+                    // bounce, then 1.0 / 0.3 s / bounce 0.3, both 0.5 s springs.
+                    (placeholder: PlaceholderContentView<Double>, scale: Double) in
+                    placeholder.scaleEffect(scale, anchor: .center)
+                } keyframes: { (_: Double) in
+                    KeyframeTrack {
+                        SpringKeyframe(1.025, duration: 0.09, spring: Spring(duration: 0.5, bounce: 0))
+                        SpringKeyframe(1.0, duration: 0.3, spring: Spring(duration: 0.5, bounce: 0.3))
+                    }
+                }
+            }
+            .buttonStyle(PressableCardStyle())
+            .overlay(alignment: .center) {                                   // 876
+                // closure 0x10012ebe8 returns the stroke…allowsHitTesting
+                // view or nothing, keyed on openGroup == card.id.
+                if model.openGroup == card.id {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Studio.accent, lineWidth: 2)
+                        .allowsHitTesting(false)
+                }
+            }
+            .contextMenu {                                                   // 882
+                // closure #4 0x10012ef7c: TupleView<(Open Card button,
+                // TupleView<((Open in Finder button)?, TupleView<(Divider,
+                // Sort button, Leave button>)>?)>?)>.
+                Button { model.openGroup = card.id } label: {   // 883
+                    Label("Open Card", systemImage: "rectangle.expand.vertical")
+                }
+                .keyboardShortcut(.return, modifiers: [])
+                if case .folder(let folder) = model.selection {
+                    // URL.appendingPathComponent(_:isDirectory:) 0x10012f698
+                    // with self in x20; fileExists(atPath:) 0x10012f7d0.
+                    let target = folder.appendingPathComponent(card.id, isDirectory: true)
+                    if FileManager.default.fileExists(atPath: target.path) {
+                        Button { NSWorkspace.shared.open(target) } label: {     // 888
+                            Label("Open in Finder", systemImage: "folder")
+                        }
+                        .keyboardShortcut("o", modifiers: .command)
+                    }
+                    if !card.planned.isEmpty {
+                        Divider()
+                        Button { model.sort(card.planned, in: folder) } label: {   // 893
+                            // closure #6 0x10012ffb8 returns Label<Text, Image> straight:
+                            // one String(localized:) whose LocalizationValue is a ternary —
+                            // `cmp x8, #1` 0x1001300e4 picks LocalizationValue(stringLiteral:)
+                            // 0x100130104 for one file, else the StringInterpolation
+                            // (literal 0x100130118, appendInterpolation 0x100130138/170,
+                            // 0x100130164) — both flow into String(localized:table:bundle:
+                            // locale:comment:) 0x1001301a8 (Locale.current 0x100130184).
+                            Label(String(localized: card.planned.count == 1 ? "Sort Just This File" : "Sort Just These \(card.planned.count)"),
+                                  systemImage: "arrow.down.to.line")
+                        }
+                        Button { for proposal in card.planned { model.skip(proposal, in: folder) } } label: {   // 896
+                            Label("Leave These Where They Are", systemImage: "hand.raised")
+                        }
+                    }
+                }
+            }
+        }
+        .onHover { hovering = $0 }                                       // 902
+        .animation(Studio.snap, value: hovering)
+        .animation(Studio.snap, value: receiving)
+        .dropDestination(for: URL.self) { urls, _ in                      // 906
+            // closure #6 0x100130498: guard case .folder(selection) else
+            // false; move(_:toCard:in:) 0x1001359… path.
+            guard case .folder(let folder) = model.selection else { return false }
+            return model.move(urls, toCard: card.id, in: folder)
+        } isTargeted: { inside in                                         // 909
+            // closure #7 0x1001306d8: inside && draggingInside == nil &&
+            // card.id != Proposal.duplicatesFolder.
+            receiving = inside && model.draggingInside == nil && card.id != Proposal.duplicatesFolder
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("studio")) } action: { frame in   // 912
+            // closure #9 0x100130c74: cardFrames[card.id] = frame;
+            // cardKinds[card.id] = kind; |width − frame.width| > 0.5 → width.
+            deck.cardFrames[card.id] = frame
+            deck.cardKinds[card.id] = kind
+            if abs(width - frame.width) > 0.5 { width = frame.width }
+        }
+        // 0x10012c29c-0x10012c3ac: LocalizedStringKey.StringInterpolation
+        // (capacity 7, 3 interpolations) — the title, ", ", total, " file",
+        // "s" unless total == 1.
+        .accessibilityLabel("\(card.id == Proposal.duplicatesFolder ? "Duplicates" : card.title), \(total) file\(total == 1 ? "" : "s")")
+        .accessibilityHint("Shows the files for this folder")
+    }
+
+    /// The landed tiles, the planned previews and the empty slots.
+    /// Evidence: slots 0x10012e168 (lines 924-952): shown = Array(card.sorted
+    /// .prefix(landed)) (prefix 0x10012e28c, _copyCollectionToContiguousArray
+    /// 0x10012e2bc); `kind == .row` (byte @0x30) takes the HStack branch
+    /// first — closure #1 () -> ForEach (0x100130e90 passes size 26, radius
+    /// 6.2, line 929), the LazyVGrid branch is closure #2 (0x100131084: size
+    /// 20, radius 4.8, line 940) — and the result is tagged 0 for the HStack,
+    /// 1 for the grid (storeEnumTagMultiPayload 0x10012e79c).
+    ///   row: columns = max(Int((width − 26 + 5) / 31), 1), count =
+    ///        min(columns, max(landed, 1)) (0x10012e57c-0x10012e670);
+    ///        HStack(alignment: .center, spacing: 5) { ForEach(0..<count,
+    ///        id: \.self) { … size 26 } }.frame(height: 26, alignment: .leading)
+    ///   grid: columns = max(Int((width − 26 + 4) / 24), 1), rows =
+    ///        ceil(Double(max(landed, 1)) / Double(columns)) (frintp
+    ///        0x10012e3f0), count = min(max(rows, 1), 7);
+    ///        LazyVGrid(columns: Array(repeating: GridItem(.fixed(20),
+    ///        spacing: 4), count: columns), alignment: .leading, spacing: 4,
+    ///        pinnedViews: []) { ForEach(0..<min(columns * count,
+    ///        max(landed, 1)), id: \.self) { … size 20 } }
+    ///        (0x100130ec4: x8 = columns × count, x9 = max(landed, 1), min).
+    @ViewBuilder
+    private func slots(landed: Int, total: Int) -> some View {
+        let shown = Array(card.sorted.prefix(landed))
+        if kind == .row {
+            let columns = max(Int((width - 26 + 5) / 31), 1)
+            let count = min(columns, max(landed, 1))
+            HStack(alignment: .center, spacing: 5) {
+                ForEach(0..<count, id: \.self) { index in                // 929
+                    slot(index < shown.count ? shown[index].id : nil,
+                         planned: index >= landed,
+                         preview: index >= shown.count && index - shown.count < card.planned.count ? card.planned[index - shown.count] : nil,
+                         size: 26)
+                }
+            }
+            .frame(height: 26, alignment: .leading)
+        } else {
+            let columns = max(Int((width - 26 + 4) / 24), 1)
+            let rows = Int(ceil(Double(max(landed, 1)) / Double(columns)))
+            let count = min(max(rows, 1), 7)
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(20), spacing: 4), count: columns),
+                      alignment: .leading, spacing: 4, pinnedViews: []) {
+                ForEach(0..<min(columns * count, max(landed, 1)), id: \.self) { index in   // 940
+                    slot(index < shown.count ? shown[index].id : nil,
+                         planned: index >= landed,
+                         preview: index >= shown.count && index - shown.count < card.planned.count ? card.planned[index - shown.count] : nil,
+                         size: 20)
+                }
+            }
+        }
+    }
+
+    /// One slot: a landed tile, a dimmed planned preview that can be dragged
+    /// back out, or an empty rounded slot.
+    /// Evidence: the merged ForEach closure 0x1001310b0 — landed non-nil →
+    /// FileTile(url:size:).modifier(TilePeek(url, nil)).transition(
+    /// .asymmetric(insertion: .scale(scale: 1.35, anchor: .center).combined(with:
+    /// .opacity), removal: .opacity)) (0x1001316f8-0x100131758, 1.35 =
+    /// 0x3FF599999999999A); else preview non-nil → FileTile(url:
+    /// preview.original).opacity(0.42).saturation(0.2).onDrag { … }.modifier(
+    /// TilePeek(url, preview)) (0.1001317b0-…, 0.42 = 0x3FDAE147AE147AE1,
+    /// 0.2 = 0x3FC999999999999A); else RoundedRectangle(cornerRadius:
+    /// kind == .row ? 6.2 : 4.8 — the two closures pass dup(6.2) / dup(4.8)
+    /// — .fill(planned ? Color.clear : Studio.slot): the only use of the
+    /// landed parameter is `cmp index, landed; b.ge → Color.clear` at
+    /// 0x1001314d0-0x1001314dc, Studio.slot loaded at 0x1001314f4 — .frame(
+    /// width: size, height: size, alignment: .center).
+    @ViewBuilder
+    private func slot(_ landed: URL?, planned: Bool, preview: Proposal?, size: CGFloat) -> some View {
+        if let landed {
+            FileTile(url: landed, size: size)
+                .modifier(TilePeek(url: landed, proposal: nil))
+                .transition(.asymmetric(insertion: .scale(scale: 1.35, anchor: .center).combined(with: .opacity),
+                                        removal: .opacity))
+        } else if let preview {
+            FileTile(url: preview.original, size: size)
+                .opacity(0.42)
+                .saturation(0.2)
+                .onDrag {                                                   // 962
+                    // closure 0x100131c70: Date.now.addingTimeInterval(30)
+                    // (0x100131d78-d88) → AppModel.draggingInside.setter
+                    // 0x10000f058; URL._bridgeToObjectiveC + objc_allocWithZone
+                    // + initWithObject: (0x100131dcc-0x100131de4).
+                    model.draggingInside = Date.now.addingTimeInterval(30)
+                    return NSItemProvider(object: preview.original as NSURL)
+                }
+                .modifier(TilePeek(url: preview.original, proposal: preview))
+        } else {
+            RoundedRectangle(cornerRadius: kind == .row ? 6.2 : 4.8, style: .continuous)
+                .fill(planned ? Color.clear : Studio.slot)
+                .frame(width: size, height: size, alignment: .center)
+        }
+    }
+}
+
+/// A tile's hover peek and its menu.
+/// Evidence: fieldmd 0x1006bc60c — _model (Environment<AppModel>), url: URL,
+/// proposal: Proposal?, __peeking (State<Bool>), __waiting (State<Task?,
+/// nil-initialized: no initialStoredValue getter>); body(content:)
+/// 0x100131e2c (lines 1002-1020 — the executor checks name 1002 (0x3ea),
+/// 1004 (0x3ec) and 1020 (0x3fc)):
+///   content.onHover { closure #1 (Bool) -> () 0x100132664 }
+///   .popover(isPresented: $peeking, attachmentAnchor: .rect(.bounds),
+///            arrowEdge: .top, isDetachable: false) { closure #2 0x100133114 }
+///   .contextMenu { closure #3 0x100133af4 }
+///   .accessibilityLabel(title).accessibilityAddTraits(.isButton)
+///   .accessibilityAction(.default) { closure #3 0x100134d28 }
+/// The hover closure: waiting?.cancel() (LazyState getter 0x1001328b0, Task.
+/// cancel 0x1001328dc); hovering → AppModel.hoveredFile = url (field offset
+/// global 0x100775b20 `hoveredFileWvd`, beginAccess modify + assign
+/// 0x100132944-d74), waiting = Task { @MainActor in … } (swift_task_create
+/// 0x100132c88, LazyState setter 0x100132e20); leaving → `if
+/// hoveredFile == url { hoveredFile = nil }` (Optional<URL> == 0x100132d20,
+/// assign 0x100132dd4) and peeking = false (0x100132df4). The async closure
+/// 0x100132e4c: try? await Task.sleep(for: .seconds(0.55)) (0x3FE199999999999A
+/// at 0x100132efc), both resume parts then `guard !Task.isCancelled`
+/// (0x100133010 / 0x1001330ac) and peeking = true.
+/// The popover content: VStack(alignment: .center, spacing: 8) { FileTile(url:
+/// url, size: 192) (0x4067C00000000000); Text(title).font(.system(size: 12 *
+/// Studio.textScale, weight: .semibold)).foregroundStyle(Studio.ink).lineLimit
+/// (2).multilineTextAlignment(.center).frame(width: 200, alignment: .center)
+/// (key paths 0x100607a70 = \.lineLimit, 0x100608e88 = \.multilineTextAlign-
+/// ment, 0x4069000000000000 = 200); Text("Space to look closer").font(
+/// .system(size: 10.5 * Studio.textScale)).foregroundStyle(Studio.muted) }
+/// .padding(14) (closure #1 0x100133290, padding closure 0x100133114).
+/// The menu: TupleView<(Button.keyboardShortcut, Button, Button, TupleView<
+/// (Divider, Button.keyboardShortcut)>?)> — Look (eye) with
+/// .keyboardShortcut(" ", modifiers: []) (KeyEquivalent(extendedGrapheme-
+/// ClusterLiteral: 0x20) + EventModifiers(rawValue: 0), 0x100133fd8-fe8) →
+/// AppModel.preview(url, among: [], at: nil) 0x10031e0d0; Show in Finder
+/// (folder) → NSWorkspace.shared.activateFileViewerSelecting([url]) (0x100134824-
+/// 0x1001348cc); Copy Name (doc.on.doc) → NSPasteboard.generalPool.clearContents
+/// + setString(url.lastPathComponent, forType:) 0x100134a58-0x100134ac4; and
+/// only when proposal != nil and selection is .folder (getEnumTagSinglePayload
+/// with 6 empty cases 0x100134248): Divider() + Leave It Where It Is
+/// (hand.raised) .keyboardShortcut(.delete, modifiers: .command) →
+/// AppModel.skip(proposal, in: folder) 0x100035d00.
+struct TilePeek: ViewModifier {
+    @Environment(AppModel.self) private var model
+    let url: URL
+    let proposal: Proposal?
+    @State private var peeking = false
+    @State private var waiting: Task<(), Never>?
+
+    /// The heading: the proposal's new name when it renames, else the
+    /// original's (or the tile's) own name. Inlined at both uses (0x100133458-
+    /// 0x100133530 and 0x1001323d0-0x1001324b8): Proposal field 0 is the
+    /// `original` URL, field 1 the `newName` String.
+    private var title: String {
+        if let proposal, proposal.newName != proposal.original.lastPathComponent {
+            return proposal.newName
+        }
+        return (proposal?.original ?? url).lastPathComponent
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onHover { hovering in
+                waiting?.cancel()
+                if hovering {
+                    model.hoveredFile = url
+                    waiting = Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(0.55))
+                        guard !Task.isCancelled else { return }
+                        peeking = true
+                    }
+                } else {
+                    if model.hoveredFile == url {
+                        model.hoveredFile = nil
+                    }
+                    peeking = false
+                }
+            }
+            .popover(isPresented: $peeking, attachmentAnchor: .rect(.bounds),
+                     arrowEdge: .top, isDetachable: false) {
+                VStack(alignment: .center, spacing: 8) {
+                    FileTile(url: url, size: 192)
+                    Text(title)
+                        .font(.system(size: 12 * Studio.textScale, weight: .semibold))
+                        .foregroundStyle(Studio.ink)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 200, alignment: .center)
+                    Text("Space to look closer")
+                        .font(.system(size: 10.5 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                }
+                .padding(14)
+            }
+            .contextMenu {
+                Button { model.preview(url, among: [], at: nil) } label: {
+                    Label("Look", systemImage: "eye")
+                }
+                .keyboardShortcut(" ", modifiers: [])
+                Button { NSWorkspace.shared.activateFileViewerSelecting([url]) } label: {
+                    Label("Show in Finder", systemImage: "folder")
+                }
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(url.lastPathComponent, forType: .string)
+                } label: {
+                    Label("Copy Name", systemImage: "doc.on.doc")
+                }
+                if let proposal, case .folder(let folder) = model.selection {
+                    Divider()
+                    Button { model.skip(proposal, in: folder) } label: {
+                        Label("Leave It Where It Is", systemImage: "hand.raised")
+                    }
+                    .keyboardShortcut(.delete, modifiers: .command)
+                }
+            }
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default) {
+                model.preview(url, among: [], at: nil)
+            }
+    }
+}
+
+extension CardModel {
+    /// The family part of an "Images/Landscapes"-style id.
+    /// Evidence: CardModel.family.getter 0x100162f70 — split on "/" (max 2),
+    /// parts.count > 1 ? parts[0] : nil.
+    var family: String? {
+        let parts = id.split(separator: "/")
+        return parts.count > 1 ? String(parts[0]) : nil
+    }
+
+    /// Whether the card is a photo card (row layout).
+    /// Evidence: CardModel.isPhotos 0x10016304c — id == "Images" || hasPrefix
+    /// "Images/" || hasPrefix Proposal.eventsFolder + "/".
+    var isPhotos: Bool {
+        id == "Images" || id.hasPrefix("Images/") || id.hasPrefix(Proposal.eventsFolder + "/")
+    }
+}
+
 /// The cards a folder's state lays out (Board.all 0x100117950).
 /// The group a proposal belongs to, by folder name.
 /// Evidence: static (extension in Tidy) TidyCore.Proposal.group(of:) at
@@ -1259,16 +1743,21 @@ extension Proposal {
 
 /// Which cards stand on the board.
 /// Evidence: Tidy.Board{photos: [CardModel], others: [CardModel],
-/// duplicates: CardModel} (fieldmd — duplicates is a plain CardModel).
+/// duplicates: CardModel?} — fieldmd 0x1006bc054 prints the third field's
+/// type ending in `Sg` (Optional); Board.all 0x100117950 tests the id's
+/// bridge-object word ([self+0x18]) against 0 before appending the card,
+/// the stage closure copies it with `Optional<CardModel>.assignWithTake`
+/// (0x100166528) and Board.init(state:) keeps the dictionary lookup's nil
+/// (the session-40 "plain CardModel" reading was wrong).
 struct Board {
     let photos: [CardModel]
     let others: [CardModel]
-    let duplicates: CardModel
+    let duplicates: CardModel?
 
     init() {
         photos = []
         others = []
-        duplicates = CardModel(id: "")
+        duplicates = nil
     }
 
     /// Evidence (Board.init(state:) 0x10015732c-0x100158410): a
@@ -1316,11 +1805,11 @@ struct Board {
                 && !$0.id.hasPrefix(Proposal.eventsFolder + "/")
                 && $0.id != Proposal.duplicatesFolder
         }
-        duplicates = groups[Proposal.duplicatesFolder] ?? CardModel(id: "")
+        duplicates = groups[Proposal.duplicatesFolder]
     }
 
     var all: [CardModel] {
-        photos + others + (duplicates.id.isEmpty ? [] : [duplicates])
+        photos + others + (duplicates.map { [$0] } ?? [])
     }
 }
 
@@ -1343,15 +1832,188 @@ struct BeforeAfter: View {
 /// One proposal on the board.
 /// Evidence: fieldmd _model/folder/proposal/among/chosen/_renaming/__hovering/
 /// __draft/_typing.
-private struct ProposalRow: View {
-    @Environment(AppModel.self) private var _model
+/// One sorted file in the open group panel. Evidence: fieldmd 0x1006bc390 —
+/// _model, file: SortedFile, among: [URL], __hovering (LazyState<Bool>); body
+/// 0x10013e298, HStack content closure #1 0x10013e8b4 (line 1253 = 0x4e5),
+/// text closure 0x10013f154 (line 1255 = 0x4e7), tap closure #3 0x10013fc10
+/// (line 1281 = 0x501), onHover #2 0x10013fa40 (1280), contextMenu #4 0x10013fccc
+/// (1282), its Button action 0x10014038c.
+///   • renamed = file.original.lastPathComponent != file.id.lastPathComponent
+///     (two lastPathComponent 0x10013e424/34, _stringCompare 0x10013e468).
+///   • HStack(alignment: .center) (VerticalAlignment.center 0x10013e480) {
+///     FileTile(url: file.id, size: 44) (0x4046… = 44.0, 0x10013ebd8);
+///     VStack(alignment: .leading, spacing: 3) (0x4008… = 3.0) { Text(original
+///     name).font(.system(size: 13.5 * Studio.textScale, weight: .semibold))
+///     (0x10013f3c0-c8)…; Text(String(localized: renamed ? "name kept" (0x6E61-
+///     6D65_206B_6570 + 't', 0x10013f574) : "was \(file.original.lastPathComponent)"
+///     ("was " 0x10013f5b4, appendInterpolation 0x10013f5ec)).font(.system(size:
+///     11.5 * Studio.textScale)) (0x10013f674) }; Spacer(); if let entry = model.
+///     entry(sortedTo: file.id) (0x10004faa4) { Button { model.undo(entry) }
+///     (0x10004e530, called from 0x10013fa14) label: { Text("Put back where it
+///     was, as “\(entry.from.lastPathComponent)”") (HistoryEntry offsets[3] = from,
+///     0x10013ed38; 0x1006c7c20, 29 chars +
+///     "”" E2 80 9D) }.transition(.opacity) (OpacityTransition 0x10013ee10) };
+///     Hanko(text: "済", size: 18, stamps: false) (E6 B8 88, 0x4032… = 18.0,
+///     stamps byte 0 at +0x18, 0x10013eeb4-d0) }.
+///   • .padding(.vertical, 9) (Edge.Set.vertical + 9.0, 0x10013e4b8-c4).
+///     padding(.horizontal, 12) (0x10013e504-510).background(hovering ? Studio.
+///     slot.opacity(0.6) : Color.clear, in: RoundedRectangle(cornerRadius: 12))
+///     (12.0 pair 0x10013e5a4, LazyState read 0x10013e5cc, Studio.slot 0x100775d08
+///     at 0x10013e5ec, 0x3FE3_3333_3333_3333 = 0.6 at 0x10013e5f0, Color.clear
+///     0x10013e604, Alignment.center 0x10013e634).onTapGesture { model.preview(
+///     file.id, among: among, at: nil) } (0x10013e748 → 0x10031e0d0).
+///     contextMenu { FileMenu(url: file.id, among: among); if let entry = model.
+///     entry(sortedTo: file.id) { Divider(); Button("Put Back Where It Was")
+///     (0x1006c6ea0) { model.undo(entry) } } } (0x10013e7f4).accessibilityElement(
+///     children: .combine) (0x10013e814/84c).onHover { hovering = $0 }.
+struct SortedRow: View {
+    @Environment(AppModel.self) private var model
+    let file: SortedFile
+    var among: [URL] = []
+    @State private var hovering = false
+
+    var body: some View {
+        let renamed = file.original.lastPathComponent != file.id.lastPathComponent
+        HStack(alignment: .center) {
+            FileTile(url: file.id, size: 44)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(file.original.lastPathComponent)
+                    .font(.system(size: 13.5 * Studio.textScale, weight: .semibold))
+                    .foregroundStyle(Studio.ink)
+                    .truncationMode(.middle)
+                Text(String(localized: renamed ? "name kept" : "was \(file.original.lastPathComponent)"))
+                    .font(.system(size: 11.5 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+                    .truncationMode(.middle)
+            }
+            Spacer()
+            if let entry = model.entry(sortedTo: file.id) {
+                Button {
+                    model.undo(entry)
+                } label: {
+                    Text("Put back where it was, as “\(entry.from.lastPathComponent)”")
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity)
+            }
+            Hanko(text: "済", size: 18, stamps: false)
+        }
+        .padding(.vertical, 9)
+        .padding(.horizontal, 12)
+        .background(hovering ? Studio.slot.opacity(0.6) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .onTapGesture { model.preview(file.id, among: among, at: nil) }
+        .contextMenu {
+            FileMenu(url: file.id, among: among)
+            if let entry = model.entry(sortedTo: file.id) {
+                Divider()
+                Button("Put Back Where It Was") { model.undo(entry) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .onHover { hovering = $0 }
+    }
+}
+
+/// The "make a keepsake" pill of a sorted row: a Journal (PDF) or a Highlight
+/// Reel (film) of the occasion. Evidence: fieldmd 0x1006bc350 — _model
+/// (Environment<AppModel>), kind: AppModel.Keepsake (reel = tag 0, journal =
+/// tag 1, 0x1006bb5c4), folder: URL, title: String; body 0x100134e04
+/// (executor lines 1039 = 0x40f in the action closure 0x1001358cc, 1041 in
+/// the label closure 0x10013598c, 1042 in its tuple closure 0x100135a3c).
+///   • folder.appendingPathComponent(kind == .journal ? "journal" : "reel")
+///     (0x100135128-0x100135174: "reel" 0x6C65_6572 / 0xE4, "journal" 0x6C6F… /
+///     0xE7, `cmp w8, #1` on the kind byte @+9).
+///   • action: AppModel.make(_:from:title:) 0x1000521cc with (kind, folder,
+///     title) — the closure context is the whole self (alloc 0x100135410 =
+///     0x10 + sizeof), from: is the folder (indirect), title by value.
+///   • label: HStack(alignment: .center, spacing: 6) { if model.makingKeepsake
+///     == target { DottedRing(dots: 8, size: 12, spinning: true) } else {
+///     Image(systemName: kind == .reel ? "book.closed" : "journal") }; Text(
+///     kind == .reel ? "Highlight Reel" : "Journal") } — 0x4018… = 6.0,
+///     VerticalAlignment.center 0x100135a04, the stack context [x29-0x90]
+///     carries the FIRST `==` (w20 0x100135358, spill [x29-0x80], read by the
+///     forwarder 0x100171510), `tbz w21` 0x100135ac4 → Image branch, DottedRing
+///     = keypath \.accessibilityReduceMotion + 12.0 + dots 8 + spinning 1.
+///   • .buttonStyle(PillButtonStyle()) 0x1001354c8, .disabled(model.
+///     makingKeepsake != target) — the SECOND comparison is negated (`eor w20,
+///     w19, #1` 0x1001357c4; nil → 1 at 0x1001356e4) and boxed at 0x1001357e8
+///     for the _EnvironmentKeyTransformModifier<Bool> written at field 3 with
+///     keypath \.isEnabled (0x100607808) and disabled's `{ $0 &= ~flag }`
+///     closure (merged forwarder 0x100179608 → 0x1003024d0: `bic w8, w8, w1`).
+///   • .help(kind == .reel ? "A 30-second film of this occasion's best
+///     photos, saved in its folder" (0x1006c7bd0) : "A PDF of this occasion:
+///     its dates, the route for a trip, and a page for each day" (0x1006c7b70))
+///     — `ldur w10, [x29,#-0xc4]` (the kind byte), `cmp w10, #0; csel x8, x9,
+///     x8, eq` 0x100135830.
+struct KeepsakeButton: View {
+    @Environment(AppModel.self) private var model
+    let kind: AppModel.Keepsake
+    let folder: URL
+    let title: String
+
+    var body: some View {
+        let target = folder.appendingPathComponent(kind == .journal ? "journal" : "reel")
+        Button {
+            model.make(kind, from: folder, title: title)
+        } label: {
+            HStack(spacing: 6) {
+                if model.makingKeepsake == target {
+                    DottedRing(dots: 8, size: 12, spinning: true)
+                } else {
+                    Image(systemName: kind == .reel ? "book.closed" : "journal")
+                }
+                Text(kind == .reel ? "Highlight Reel" : "Journal")
+            }
+        }
+        .buttonStyle(PillButtonStyle())
+        .disabled(model.makingKeepsake != target)
+        .help(kind == .reel ? "A 30-second film of this occasion's best photos, saved in its folder"
+                            : "A PDF of this occasion: its dates, the route for a trip, and a page for each day")
+    }
+}
+
+/// A small square icon button (the panel's tile controls). Evidence: fieldmd
+/// 0x1006bc680 — symbol: String, help: String, action: () -> (); body
+/// 0x100146030, label closure #1 0x100146354 (line 1489 = 0x5d1):
+///   Image(systemName: symbol).font(.system(size: 10.5 * Studio.textScale,
+///   weight: .bold)) (fmul d8, [0x10076b828], 10.5 at 0x10014647c-84,
+///   Font.Weight.bold 0x100146488).foregroundStyle(Studio.ink) (static
+///   0x100775cd0 loaded 0x100146508).frame(width: 24, height: 24, alignment:
+///   .center) (0x4038… = 24.0 twice, Alignment.center 0x100146514).background(
+///   Material.regular, alignment: .center) (Material.regular 0x10014653c); the
+///   Button takes the stored action directly (Button.init 0x1001461a4),
+///   .buttonStyle(PlainButtonStyle()) (0x1001461ac / 0x100146210), .help(help)
+///   (StringProtocol overload 0x1001462a4) and .accessibilityLabel(Text(symbol))
+///   (Text's String copy 0x1001462d4, the Text overload 0x100146314).
+struct TileButton: View {
+    let symbol: String
+    let help: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 10.5 * Studio.textScale, weight: .bold))
+                .foregroundStyle(Studio.ink)
+                .frame(width: 24, height: 24, alignment: .center)
+                .background(.regularMaterial, alignment: .center)
+        }
+        .buttonStyle(PlainButtonStyle())
+        .help(help)
+        .accessibilityLabel(Text(symbol))
+    }
+}
+
+struct ProposalRow: View {
+    @Environment(AppModel.self) private var model
     let folder: URL
     var proposal: Proposal?
     var among: [URL] = []
     var chosen = false
     @Binding var renaming: Bool
-    @State private var __hovering = false
-    @State private var __draft = ""
+    @State private var hovering = false
+    @State private var draft = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -1372,7 +2034,7 @@ private struct ProposalRow: View {
                 .strokeBorder(chosen ? Studio.accent.opacity(0.55) : Studio.cardBorder, lineWidth: chosen ? 1.5 : 1)
                 .background(.clear)
         }
-        .onHover { __hovering = $0 }
+        .onHover { hovering = $0 }
     }
 }
 
@@ -1382,9 +2044,9 @@ private struct ProposalRow: View {
 /// changed(from:to:undone:) -> AttributedString.
 private struct HistoryRow: View {
 
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let entry: TidyCore.HistoryEntry
-    @State private var __hovering = false
+    @State private var hovering = false
 
     /// The line that shows what a file was called and what it became.
     /// Evidence: static changed(from: String, to: String, undone: Bool) -> AttributedString.
@@ -1420,9 +2082,9 @@ private struct HistoryRow: View {
                 }
             }
             Spacer()
-            if __hovering {
+            if hovering {
                 Button {
-                    _model.undo(entry)
+                    model.undo(entry)
                 } label: {
                     Label("Undo", systemImage: "arrow.uturn.backward")
                 }
@@ -1435,7 +2097,7 @@ private struct HistoryRow: View {
             }
         }
         .padding(.vertical, 4)
-        .onHover { __hovering = $0 }
+        .onHover { hovering = $0 }
     }
 }
 
@@ -1460,8 +2122,8 @@ private struct HistoryRow: View {
 ///     action                                                   // 0x10011c1d4
 ///   }.padding(.bottom, 4)                                      // Edge.Set.bottom @0x10011a4f0, 4.0
 /// }
-private struct TopBar: View {
-    @Environment(AppModel.self) private var _model
+struct TopBar: View {
+    @Environment(AppModel.self) private var model
     let folder: URL
     let state: FolderState
     let board: Board
@@ -1525,7 +2187,7 @@ private struct TopBar: View {
                 let unsure = state.proposals.filter { !$0.sure }.count
                 if phase == .ready, unsure > 0 {
                     Button {
-                        _model.checking = folder                 // closure #2 0x10011be4c → checking.setter
+                        model.checking = folder                 // closure #2 0x10011be4c → checking.setter
                     } label: {
                         // closure #3 0x10011bf8c: "Check 1 Not Sure" / "Check %lld Not Sure"
                         Text(unsure == 1 ? "Check 1 Not Sure".localized
@@ -1572,7 +2234,7 @@ private struct TopBar: View {
         if phase != .tidy && phase != .failed {
             if phase == .sorted {
                 Button {
-                    _model.undoLastSort(in: folder)
+                    model.undoLastSort(in: folder)
                 } label: {
                     Label("Undo", systemImage: "arrow.uturn.backward")
                 }
@@ -1582,7 +2244,7 @@ private struct TopBar: View {
                 .transition(.scale(scale: 0.9, anchor: .center).combined(with: .opacity))
             } else {
                 Button {
-                    _model.sort(state.proposals, in: folder)
+                    model.sort(state.proposals, in: folder)
                 } label: {
                     HStack {
                         Bloom(size: 15, open: true)
@@ -1592,7 +2254,7 @@ private struct TopBar: View {
                 }
                 .buttonStyle(PillButtonStyle())
                 .overlay {
-                    PetalShower(trigger: _model.sortsStarted, style: .burst, count: 12)
+                    PetalShower(trigger: model.sortsStarted, style: .burst, count: 12)
                         .frame(width: 160, height: 120)
                 }
                 .disabled(phase != .ready)
@@ -1761,7 +2423,7 @@ private struct TopBar: View {
     /// 0x10011e0e0).
     var idleLine: String {
         let parent = folder.standardizedFileURL.path
-        if let last = _model.history.first(where: {
+        if let last = model.history.first(where: {
             !$0.undone && $0.from.deletingLastPathComponent().standardizedFileURL.path == parent
         })?.date {
             return String(format: "Nothing waiting · last sorted %@".localized,
@@ -1777,7 +2439,7 @@ private struct TopBar: View {
 private struct StatusLine: View {
     let text: String
     let working = false
-    @Environment(\.quietNumbers) private var _quiet
+    @Environment(\.quietNumbers) private var quiet
 
     var body: some View {
         Text(text)

@@ -194,8 +194,8 @@ struct TourOverlay: View {
     @Environment(AppModel.self) private var model
     // The original stores both as @LazyState (fieldmd: SwiftUI.LazyState<…>);
     // CI Xcode 26.6 rejects @LazyState, so @State stands in (same semantics).
-    @State private var __done: TourStop?
-    @State private var __opened = false
+    @State private var done: TourStop?
+    @State private var opened = false
 
     /// The practice folder's live sorting state, if it's being shown.
     /// Evidence: folderState getter 0x100312ccc reads AppModel via the
@@ -254,7 +254,7 @@ struct TourOverlay: View {
         // practice folder actually has proposals (the files were read and a
         // plan exists), then gives the user 6 s to watch before moving on.
         .task(id: hasProposals) { await run(hasProposals: hasProposals) }
-        .onChange(of: __done) { _, done in
+        .onChange(of: done) { _, done in
             // A finished step ticks itself and the lesson moves on
             // (closures #9/#13 are (Int, Int) onChange handlers on the
             // folder counters; the same advance is driven from the task).
@@ -272,7 +272,7 @@ struct TourOverlay: View {
     /// RoundedRectangle, Color>._ShadowEffect>, _OverlayModifier<StrokeBorder…>>,
     /// TourStop> (outlined-copy symbol at 0x100313220).
     private func card(_ stop: TourStop, width: CGFloat, padding: CGFloat) -> some View {
-        TourCard(stop: stop, done: __done == stop || done(stop))
+        TourCard(stop: stop, done: done == stop || done(stop))
             .padding(padding)
             .frame(width: width, alignment: .center)
             // Decoded from TourOverlay.card 0x100313394: RoundedRectangle(
@@ -315,7 +315,7 @@ struct TourOverlay: View {
     /// click is needed (the Skip/Next button only ever moves by one).
     private func finish(_ stop: TourStop, after seconds: Double) async {
         guard model.tour == stop else { return }
-        withAnimation(Studio.snap) { __done = stop }
+        withAnimation(Studio.snap) { done = stop }
         try? await Task.sleep(for: .seconds(seconds))
         guard !Task.isCancelled, model.tour == stop else { return }
         model.moveTour(by: 1)
@@ -679,10 +679,10 @@ struct TourCard: View {
 struct KoiMark: View {
     var width: CGFloat
     var swims: Bool
-    @Environment(\.colorScheme) private var _scheme
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @Environment(\.animationsOff) private var _animationsOff
-    @State private var __bob = false
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.animationsOff) private var animationsOff
+    @State private var bob = false
 
     init(width: CGFloat, swims: Bool) {
         self.width = width
@@ -784,28 +784,28 @@ struct KoiMark: View {
         //         — fcsel at 0x1003184a4 (-0.15708 rad / -0.06981 rad).
         //     .offset(x: 0, y: __bob ? -1.5 : 1.5)  — xzr + fcsel ±1.5.
         //     .onAppear { ... } .accessibilityHidden(true)
-        if let koi = Self.trimmed(dark: _scheme == .dark) {
+        if let koi = Self.trimmed(dark: scheme == .dark) {
             Image(decorative: koi, scale: 1, orientation: .up)
                 .resizable()
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fit)
                 .frame(width: width, alignment: .center)
-                .shadow(color: Color.black.opacity(_scheme == .dark ? 0 : 0.22),
+                .shadow(color: Color.black.opacity(scheme == .dark ? 0 : 0.22),
                         radius: 0.6, x: 0, y: 0.4)
                 .shadow(color: Color(.sRGB, red: 0.45, green: 0.33, blue: 0.2)
-                        .opacity(_scheme == .dark ? 0 : 0.14),
+                        .opacity(scheme == .dark ? 0 : 0.14),
                         radius: 3, x: 0, y: 1.5)
-                .rotationEffect(.degrees(__bob ? -9 : -4), anchor: .center)
-                .offset(x: 0, y: __bob ? -1.5 : 1.5)
+                .rotationEffect(.degrees(bob ? -9 : -4), anchor: .center)
+                .offset(x: 0, y: bob ? -1.5 : 1.5)
                 .onAppear {
                     // closure 0x10031890c: captured `swims` must be true
                     // ([ctx+8] == 1), then _reduceMotion (field 3) and
                     // _animationsOff (field 4) must both be false; duration
                     // 0.9 (0x3FFE666666666666), autoreverses true; the inner
                     // closure 0x100318a54 stores true (strb #1).
-                    if swims, !_reduceMotion, !_animationsOff {
+                    if swims, !reduceMotion, !animationsOff {
                         withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                            __bob = true
+                            bob = true
                         }
                     }
                 }
@@ -844,32 +844,32 @@ private struct TourMark: ViewModifier {
     let stop: TourStop
     let marked: Bool
     @Environment(AppModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @State private var __glow = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var glow = false
 
     func body(content: Content) -> some View {
         let shown = marked && model.tour == stop && model.tour != .finish && model.openGroup == nil
         content
             .overlay(alignment: .center) {
                 if shown {
-                    let ring = Studio.accent.opacity(__glow ? 0.6 : 0.15)
+                    let ring = Studio.accent.opacity(glow ? 0.6 : 0.15)
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(ring, lineWidth: 2)
                         .padding(-6)
-                        .shadow(color: ring, radius: __glow ? 12 : 3)
+                        .shadow(color: ring, radius: glow ? 12 : 3)
                         .allowsHitTesting(false)
                         .transition(.opacity)
                         .onAppear {
-                            if _reduceMotion {
-                                __glow = true
+                            if reduceMotion {
+                                glow = true
                             } else {
                                 withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
-                                    __glow = true
+                                    glow = true
                                 }
                             }
                         }
                         .onDisappear {
-                            __glow = false
+                            glow = false
                         }
                 }
             }

@@ -70,17 +70,17 @@ struct FileMapRow: Identifiable, Hashable {
 // MARK: - the page
 
 struct FileMapView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     // Six @LazyState in the original (fieldmd); @State stands in on this
     // toolchain (the LazyState attribute is macOS-26-SDK-only there).
-    @State private var __search = ""
-    @State private var __folder: String?
-    @State private var __showsPutBack = false
-    @State private var __selection = Set<UUID>()
-    @State private var __order: [KeyPathComparator<FileMapRow>] = [
+    @State private var search = ""
+    @State private var folder: String?
+    @State private var showsPutBack = false
+    @State private var selection = Set<UUID>()
+    @State private var order: [KeyPathComparator<FileMapRow>] = [
         KeyPathComparator(\.name)
     ]
-    @State private var __details: [URL: KeyDetails] = [:]
+    @State private var details: [URL: KeyDetails] = [:]
 
     var body: some View {
         VStack(spacing: 18) {
@@ -133,22 +133,22 @@ struct FileMapView: View {
             // (ForEach<[key: String, value: Int]> in the body mangle — the
             // folder names with their counts).
             Menu {
-                ForEach(folders, id: \.key) { folder in
-                    Button(folder.key) {
-                        __folder = folder.key
+                ForEach(folders, id: \.key) { entry in
+                    Button(entry.key) {
+                        folder = entry.key
                     }
                 }
-                if __folder != nil {
+                if folder != nil {
                     Divider()
-                    Button("Any") { __folder = nil }
+                    Button("Any") { folder = nil }
                 }
             } label: {
-                Label(__folder ?? "Any folder", systemImage: "folder")
+                Label(folder ?? "Any folder", systemImage: "folder")
                     .font(.custom("HiraginoSans-W5", fixedSize: 11.5 * Studio.textScale))
                     .foregroundStyle(Studio.muted)
             }
             .buttonStyle(.plain)
-            Toggle(isOn: Binding(get: { __showsPutBack }, set: { __showsPutBack = $0 })) {
+            Toggle(isOn: Binding(get: { showsPutBack }, set: { showsPutBack = $0 })) {
                 Text("Show files put back")
                     .font(.system(size: 11.5))
                     .foregroundStyle(Studio.muted)
@@ -173,7 +173,7 @@ struct FileMapView: View {
     /// The folders the rows landed in, with counts.
     private var folders: [(key: String, value: Int)] {
         var counts: [String: Int] = [:]
-        for entry in _model.history where !entry.undone {
+        for entry in model.history where !entry.undone {
             counts[entry.to.deletingLastPathComponent().lastPathComponent, default: 0] += 1
         }
         return counts.sorted { $0.key < $1.key }
@@ -184,7 +184,7 @@ struct FileMapView: View {
     /// body mangle: Table<FileMapRow, TableForEachContent> with the
     /// FileTile/put-back/divider/when columns and KeyPathComparator.
     private var table: some View {
-        Table(rows, selection: $__selection, sortOrder: $__order) {
+        Table(rows, selection: $selection, sortOrder: $order) {
             // The file itself: tile + name, truncating in the middle.
             TableColumn("New name") { (row: FileMapRow) in
                 FileTile(url: row.entry.to, size: 18)
@@ -234,16 +234,16 @@ struct FileMapView: View {
     /// when the toggle is on.
     private var rows: [FileMapRow] {
         var rows: [FileMapRow] = []
-        for entry in _model.history where !entry.undone {
+        for entry in model.history where !entry.undone {
             let row = FileMapRow(entry: entry)
-            if let folder = __folder, row.nowIn != folder { continue }
-            if !__search.isEmpty,
-               !row.name.localizedCaseInsensitiveContains(__search),
-               !row.was.localizedCaseInsensitiveContains(__search) { continue }
+            if let folder = folder, row.nowIn != folder { continue }
+            if !search.isEmpty,
+               !row.name.localizedCaseInsensitiveContains(search),
+               !row.was.localizedCaseInsensitiveContains(search) { continue }
             rows.append(row)
         }
-        if __showsPutBack {
-            for entry in _model.history where entry.undone {
+        if showsPutBack {
+            for entry in model.history where entry.undone {
                 rows.append(FileMapRow(entry: entry))
             }
         }
@@ -252,14 +252,14 @@ struct FileMapView: View {
 
     /// Puts one file back where it was.
     private func putBack(_ row: FileMapRow) {
-        _model.undo(row.entry)
+        model.undo(row.entry)
     }
 
     /// Puts a set of table selections back.
     private func putBackIDs(_ ids: Set<UUID>) {
-        let entries = _model.history.filter { ids.contains($0.id) }
+        let entries = model.history.filter { ids.contains($0.id) }
         for entry in entries {
-            _model.undo(entry)
+            model.undo(entry)
         }
     }
 

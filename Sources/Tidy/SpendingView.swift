@@ -73,11 +73,11 @@ struct Payment: Equatable {
 }
 
 struct SpendingView: View {
-    @Environment(AppModel.self) private var _model
-    @State private var __payments: [Payment] = []
-    @State private var __loading = true
-    @State private var __currency: String? = nil
-    @State private var __width: CGFloat = 0
+    @Environment(AppModel.self) private var model
+    @State private var payments: [Payment] = []
+    @State private var loading = true
+    @State private var currency: String? = nil
+    @State private var width: CGFloat = 0
     var onBack: (() -> ())?
 
     init(onBack: (() -> ())? = nil) {
@@ -91,8 +91,8 @@ struct SpendingView: View {
             }
             DashHeader(eyebrow: "spending", before: "Where the money ",
                        accent: "went", line: "Where the money went, by month and by who was paid, from your receipts and invoices.") {
-                Picker("Currency", selection: Binding(get: { __currency ?? "" }, set: { __currency = $0.isEmpty ? nil : $0 })) {
-                    ForEach(Dictionary(grouping: __payments, by: \.currency).keys.sorted(), id: \.self) { key in
+                Picker("Currency", selection: Binding(get: { currency ?? "" }, set: { currency = $0.isEmpty ? nil : $0 })) {
+                    ForEach(Dictionary(grouping: payments, by: \.currency).keys.sorted(), id: \.self) { key in
                         Text(key).tag(key, includeOptional: true)
                     }
                 }
@@ -100,14 +100,14 @@ struct SpendingView: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
             }
-            if _model.access == .unlicensed {
+            if model.access == .unlicensed {
                 PlaceholderCard(saying: "Spending is paused after the free week", figure: true, lines: 2)
-            } else if __loading {
+            } else if loading {
                 VStack {
                     PlaceholderCard(saying: "Reading receipts and invoices…", figure: true, lines: 3)
                     PlaceholderCard(saying: "From the receipts and invoices in your folders, read on this Mac. Amounts are as printed; currencies are kept apart, never converted.", figure: false, lines: 3)
                 }
-            } else if __payments.isEmpty {
+            } else if payments.isEmpty {
                 // The original applies StudioCard as a modifier after the
                 // content's own padding (session 32): padding → frame → card.
                 VStack {
@@ -119,19 +119,19 @@ struct SpendingView: View {
             } else {
                 // The original applies StudioCard as a modifier after the
                 // content's own padding (session 32): padding → frame → card.
-                hero(__payments, currency: __currency ?? __payments[0].currency, wide: __width > 700)
+                hero(payments, currency: currency ?? payments[0].currency, wide: width > 700)
                     .padding(34)
                     .studioCard(radius: 16)
-                DashColumns(wide: __width > 700, trailingWidth: 240,
-                            leading: { ledger(__payments, currency: __currency ?? __payments[0].currency) },
-                            trailing: { vendors(__payments, currency: __currency ?? __payments[0].currency) })
+                DashColumns(wide: width > 700, trailingWidth: 240,
+                            leading: { ledger(payments, currency: currency ?? payments[0].currency) },
+                            trailing: { vendors(payments, currency: currency ?? payments[0].currency) })
             }
         }
         .padding(EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24))
         .frame(minWidth: 320, idealWidth: 560, maxWidth: .infinity,
                minHeight: 240, idealHeight: 460, maxHeight: .infinity, alignment: .top)
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { new in
-            __width = new
+            width = new
         }
         .task { await load() }
         // Session 35: every page sets its OWN window title (navigationTitle
@@ -161,8 +161,8 @@ struct SpendingView: View {
     private func load() async {
         var papers: [Payment] = []
         var seen: Set<URL> = []
-        for entry in _model.history where seen.insert(entry.from).inserted {
-            let details = await _model.details(for: entry.from)
+        for entry in model.history where seen.insert(entry.from).inserted {
+            let details = await model.details(for: entry.from)
             if let value = details.value, let currency = details.currency,
                let date = details.date {
                 papers.append(Payment(file: entry.from,
@@ -176,9 +176,9 @@ struct SpendingView: View {
         }
         let currencies = Dictionary(grouping: papers, by: \.currency).keys.sorted()
         let picked = currencies.count == 1 ? currencies.first : nil
-        __payments = papers
-        __currency = picked
-        __loading = false
+        payments = papers
+        currency = picked
+        loading = false
     }
 
     /// money(_:_) — 0x1002c788c: formats a Double with the currency code;
@@ -350,11 +350,11 @@ struct SpendingView: View {
 // deepen its background).
 struct HoverRow<Content: View>: View {
     @ViewBuilder var content: (Bool) -> Content
-    @State private var __hovering = false
+    @State private var hovering = false
 
     var body: some View {
-        content(__hovering)
-            .background((__hovering ? Studio.ink : Studio.ink).opacity(__hovering ? 0.05 : 0))
-            .onHover { __hovering = $0 }
+        content(hovering)
+            .background((hovering ? Studio.ink : Studio.ink).opacity(hovering ? 0.05 : 0))
+            .onHover { hovering = $0 }
     }
 }

@@ -902,14 +902,14 @@ private struct MiniWindow: View {
 /// feeds the state (Updater.standard config).
 private struct UpdatesToggle: View {
     @Environment(AppModel.self) private var model
-    @State private var __on = true
+    @State private var on = true
 
     var body: some View {
-        Toggle(isOn: $__on) {
+        Toggle(isOn: $on) {
             setting("Check for updates automatically",
                     "Once a day, File Florist asks fileflorist.com whether there's a newer version. Nothing else is sent.")
         }
-        .onChange(of: __on) { _, on in
+        .onChange(of: on) { _, on in
             model.setAutoUpdates(on)
         }
     }

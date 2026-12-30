@@ -156,9 +156,9 @@ struct PlumStamens: Shape {
 struct Bloom: View {
     var size: CGFloat
     var open: Bool
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @Environment(\.animationsOff) private var _animationsOff
-    @Environment(\.colorScheme) private var _colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.animationsOff) private var animationsOff
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
@@ -176,7 +176,7 @@ struct Bloom: View {
                     .scaleEffect(open ? 1 : 0.2)
                     .rotationEffect(.radians(open ? 0 : -.pi / 5))
                     .opacity(open ? 1 : 0)
-                    .animation(_reduceMotion || _animationsOff ? nil : Studio.bloom.delay(Double(index) * 0.05), value: open)
+                    .animation(reduceMotion || animationsOff ? nil : Studio.bloom.delay(Double(index) * 0.05), value: open)
             }
             // Stamens (0x1001ec4f8-598): gated on size >= 40 alone; filled
             // with Studio.ink.opacity(0.8) (the lazy static whose one-time
@@ -189,7 +189,7 @@ struct Bloom: View {
                     .fill(Studio.ink.opacity(0.8))
                     .scaleEffect(open ? 1 : 0.4)
                     .opacity(open ? 1 : 0.4)
-                    .animation(_reduceMotion || _animationsOff ? nil : Studio.bloom.delay(0.25), value: open)
+                    .animation(reduceMotion || animationsOff ? nil : Studio.bloom.delay(0.25), value: open)
             }
         }
         .compositingGroup()
@@ -208,8 +208,8 @@ struct Bloom: View {
         let big = size >= 40
         let lightTip = big ? 0.95 : 0.98
         let lightBase = big ? 0.92 : 0.98
-        let tip = _colorScheme == .dark ? 1.0 : lightTip
-        let base = _colorScheme == .dark ? 1.0 : lightBase
+        let tip = colorScheme == .dark ? 1.0 : lightTip
+        let base = colorScheme == .dark ? 1.0 : lightBase
         return RadialGradient(gradient: Gradient(colors: [Studio.petalTip.opacity(tip),
                                                            Studio.petalBase.opacity(base)]),
                               center: UnitPoint(x: 0.5, y: 0.526),

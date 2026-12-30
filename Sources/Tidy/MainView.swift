@@ -37,7 +37,7 @@ extension EnvironmentValues {
 // SidebarIcon, StatusPill, CountPill, Bloom, PlumPetal.
 
 struct MainView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     @State private var dropping = false
 
     var body: some View {
@@ -63,17 +63,17 @@ struct MainView: View {
                 // (0x1005f635c isFileURL, then 0x100037d30 isWaiting); the
                 // result is receive(kept) only when kept is non-empty, and
                 // the Bool returned is `!kept.isEmpty` (cset ne at 0x1001d17a0).
-                let fromCard = if let until = _model.draggingInside, until > .now { true } else { false }
-                _model.draggingInside = nil
-                let kept = urls.filter { $0.isFileURL && !(fromCard && _model.isWaiting($0)) }
-                if !kept.isEmpty { _model.receive(kept) }
+                let fromCard = if let until = model.draggingInside, until > .now { true } else { false }
+                model.draggingInside = nil
+                let kept = urls.filter { $0.isFileURL && !(fromCard && model.isWaiting($0)) }
+                if !kept.isEmpty { model.receive(kept) }
                 return !kept.isEmpty
             } isTargeted: { (entering: Bool) in
                 // closure #24 (0x1001d17d8): the same `fromCard` flag, then
                 // withAnimation(Studio.snap) { dropping = entering && !fromCard }
                 // (inner closure 0x1001d1abc: `bic w20, w25, w24` = a & ~b,
                 // LazyState.wrappedValue.setter on MainView+0x14).
-                let fromCard = if let until = _model.draggingInside, until > .now { true } else { false }
+                let fromCard = if let until = model.draggingInside, until > .now { true } else { false }
                 withAnimation(Studio.snap) {
                     dropping = entering && !fromCard
                 }
@@ -111,7 +111,7 @@ struct MainView: View {
     ///   else if lookingInside != nil → ProgressView().controlSize(.small)
     ///     + Text("Looking inside “\(url.lastPathComponent)”…" + the same font.
     @ViewBuilder private var busyOverlay: some View {
-        if let importing = _model.importing {
+        if let importing = model.importing {
             HStack(alignment: .center, spacing: 8) {
                 DottedRing(dots: 8, size: 13, spinning: true)
                 Text(importing.done < importing.total
@@ -125,7 +125,7 @@ struct MainView: View {
             .glassEffect(.regular)
             .padding(.bottom, 18)
             .transition(.move(edge: .bottom).combined(with: .opacity))
-        } else if let folder = _model.lookingInside {
+        } else if let folder = model.lookingInside {
             HStack(alignment: .center, spacing: 8) {
                 ProgressView()
                     .controlSize(.small)
@@ -146,7 +146,7 @@ struct MainView: View {
     /// chain; the Linux stubs typecheck the same source fine).
     private var windowFurniture: some View {
         splitView
-            .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
+            .searchable(text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
                         placement: .sidebar,
                         prompt: "Find a file by what it is")
             // No onChange lives in this chain: the body getter's own closures
@@ -164,16 +164,16 @@ struct MainView: View {
             // is a full-window overlay at zIndex 20 (closure fU18 @ 0x1001cf750),
             // so the sidebar is hidden by COVERAGE, not by column visibility.
             // (CI 52269328446: the modifier doesn't exist on the macOS 26 SDK.)
-            .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
+            .sheet(item: Binding(get: { model.splitOffer }, set: { model.splitOffer = $0 })) { offer in
                 SplitSheet(offer: offer)
             }
-            .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
+            .sheet(item: Binding(get: { model.importOffer2 }, set: { model.importOffer2 = $0 })) { offer in
                 ImportSheet(offer: offer)
             }
-            .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
+            .sheet(item: Binding(get: { model.proOffer }, set: { model.proOffer = $0 })) { offer in
                 ProSheet(offer: offer)
             }
-            .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
+            .sheet(item: Binding(get: { model.explaining }, set: { model.explaining = $0 })) { why in
                 WhySheet(why: why)
             }
             .overlay { commandBarOverlay }
@@ -185,7 +185,7 @@ struct MainView: View {
             // (0x1001cf698) hops to the main actor (0x1001cf700 task_switch)
             // and its resume (0x1001cf704) calls AppModel.resumeTour()
             // (0x1003090c0); searchableItems() is not awaited here.
-            .task { _model.resumeTour() }
+            .task { model.resumeTour() }
     }
 
     /// The split itself — sidebar + detail, with the chrome and the title.
@@ -208,7 +208,7 @@ struct MainView: View {
         // and season). Every page reads its size from the model directly; the
         // whole split view is rebuilt when the setting changes.
         .environment(\.pageKey, pageKey)
-        .id(_model.textSize)
+        .id(model.textSize)
     }
 
     // The four overlays, extracted (checker-budget fix). Evidence per block
@@ -227,7 +227,7 @@ struct MainView: View {
     /// and the History page showing around it; the original's welcome covers
     /// the whole window — the StudioCanvas inside ignores the safe area.)
     @ViewBuilder private var welcomeOverlay: some View {
-        if !_model.welcomed {
+        if !model.welcomed {
             WelcomeView()
                 .transition(.opacity)
                 .zIndex(20)
@@ -250,7 +250,7 @@ struct MainView: View {
     /// on the optional `previewing` (Previewing? at 0x1000…, if-let binding),
     /// .transition(.opacity).zIndex(10).
     @ViewBuilder private var viewerOverlay: some View {
-        if let previewing = _model.previewing {
+        if let previewing = model.previewing {
             ViewerOverlay(shown: previewing)
                 .transition(.opacity)
                 .zIndex(10)
@@ -266,17 +266,17 @@ struct MainView: View {
     /// tap-away runs withAnimation(Studio.snap) { commandBarShown = false }
     /// (0x1001cf4e0-0x1001cf504, closure 0x1001cf53c stores 0), the bar sits
     /// 90 below the top (Edge.Set.top + 0x4056… at 0x1001cf2bc-0x1001cf2d0)
-    /// and arrives with .scale(scale: 0.98, anchor: .top) (0x3fef70a3d70a3d71
+    /// and arrives with .scale(0.98, anchor: .top) (0x3fef70a3d70a3d71
     /// + UnitPoint.top at 0x1001cf310-0x1001cf33c).combined(with: .opacity).
     /// Lexically #17 — BEFORE the tour overlay and the .task (#19).
     @ViewBuilder private var commandBarOverlay: some View {
-        if _model.commandBarShown {
+        if model.commandBarShown {
             ZStack(alignment: .top) {
                 Color.black.opacity(0.12)
                     .ignoresSafeArea()
                     .onTapGesture {
                         withAnimation(Studio.snap) {
-                            _model.commandBarShown = false
+                            model.commandBarShown = false
                         }
                     }
                 CommandBar()
@@ -289,7 +289,7 @@ struct MainView: View {
 
     /// Evidence (closure #25 0x1001d1ba0): the drag hint is its own overlay
     /// gated on `dropping` (the @State the isTargeted closure writes), wrapped
-    /// .transition(.scale(scale: 0.99, anchor: .center).combined(with:
+    /// .transition(.scale(0.99, anchor: .center).combined(with:
     /// .opacity)) — 0x3FEFAE147AE147AE = 0.99 at 0x1001d1cac (not 0.9),
     /// UnitPoint.center, AnyTransition.scale/opacity/combined 0x1005f7754/
     /// 0x1005f776c/0x1005f7778 — and .allowsHitTesting(false). The content
@@ -317,7 +317,7 @@ struct MainView: View {
 /// 0x1001d2248), frame(height: 60) (0x404d… at 0x1001d22ac), Capsule fill +
 /// strokeBorder(cardBorder, 1) (0x1001d23cc-0x1001d2410), shadow(Studio.shadow
 /// .opacity(2), radius 20, x 0, y 8) (0x1001d250c, 0x10060bc60 = (20, 0),
-/// 0x4020… = 8). Wrapped .allowsHitTesting(false) and .transition(.scale(scale:
+/// 0x4020… = 8). Wrapped .allowsHitTesting(false) and .transition(.scale(
 /// 0.99, anchor: .center).combined(with: .opacity)).
 private struct DropHint: View {
     var body: some View {
@@ -407,10 +407,10 @@ extension MainView {
     @ToolbarContentBuilder
     private var principalSwitch: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            if _model.welcomed, _model.searchText.isEmpty {
-                if _model.selection == .overview || _model.selection == .insights {
+            if model.welcomed, model.searchText.isEmpty {
+                if model.selection == .overview || model.selection == .insights {
                     PageSwitch(first: ("Needs You", .overview), second: ("Insights", .insights))
-                } else if _model.selection == .history || _model.selection == .fileMap {
+                } else if model.selection == .history || model.selection == .fileMap {
                     PageSwitch(first: ("By Day", .history), second: ("Every File", .fileMap))
                 }
             }
@@ -454,7 +454,7 @@ extension MainView {
         // key changes it re-reads _selection and, for .history (tag 4) or
         // .fileMap (tag 5), calls Island.shared.markSeen() (0x1001cd004).
         .onChange(of: pageKey) {
-            if _model.selection == .history || _model.selection == .fileMap {
+            if model.selection == .history || model.selection == .fileMap {
                 Island.shared.markSeen()
             }
         }
@@ -486,7 +486,7 @@ extension MainView {
                 SearchView()
             }
         } else {
-            switch _model.selection {
+            switch model.selection {
             case .folder(let folder): FolderView(folder: folder)
             case .history: HistoryView()
             case .fileMap: FileMapView()
@@ -508,13 +508,13 @@ extension MainView {
     /// the \.pageKey environment value.
     private var pageKey: String {
         if searching { return "search" }
-        return "\(_model.selection)"
+        return "\(model.selection)"
     }
 
     /// Whether the florist still needs a licence (Access.unlicensed == case 1
     /// in the binary’s locked getter at 0x1001d36c0).
     private var locked: Bool {
-        _model.access == .unlicensed
+        model.access == .unlicensed
     }
 
     /// Computed, not stored: the getter (0x1001d356c) reads `_model.searchText`
@@ -524,12 +524,12 @@ extension MainView {
     /// `!trimmed.isEmpty` (count extraction + cset ne at 0x1001d3690-0x1001d36a4).
     /// AppModel.searching is a different, stored flag (the running search).
     private var searching: Bool {
-        !_model.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !model.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var importOffer: ImportOffer? {
-        guard let volume = _model.folders.first else { return nil }
-        return _model.importing != nil ? ImportOffer(volume: volume, files: []) : nil
+        guard let volume = model.folders.first else { return nil }
+        return model.importing != nil ? ImportOffer(volume: volume, files: []) : nil
     }
 
 }
@@ -538,23 +538,23 @@ extension MainView {
 
 /// The search field and the four sheets hanging off the shop window.
 private struct ShopChrome: ViewModifier {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
         content
-            .searchable(text: Binding(get: { _model.searchText }, set: { _model.searchText = $0 }),
+            .searchable(text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
                         placement: .toolbar,
                         prompt: "Find a file by what it is")
-            .sheet(item: Binding(get: { _model.splitOffer }, set: { _model.splitOffer = $0 })) { offer in
+            .sheet(item: Binding(get: { model.splitOffer }, set: { model.splitOffer = $0 })) { offer in
                 SplitSheet(offer: offer)
             }
-            .sheet(item: Binding(get: { _model.importOffer2 }, set: { _model.importOffer2 = $0 })) { offer in
+            .sheet(item: Binding(get: { model.importOffer2 }, set: { model.importOffer2 = $0 })) { offer in
                 ImportSheet(offer: offer)
             }
-            .sheet(item: Binding(get: { _model.proOffer }, set: { _model.proOffer = $0 })) { offer in
+            .sheet(item: Binding(get: { model.proOffer }, set: { model.proOffer = $0 })) { offer in
                 ProSheet(offer: offer)
             }
-            .sheet(item: Binding(get: { _model.explaining }, set: { _model.explaining = $0 })) { why in
+            .sheet(item: Binding(get: { model.explaining }, set: { model.explaining = $0 })) { why in
                 WhySheet(why: why)
             }
     }
@@ -626,14 +626,14 @@ private struct WhySheet: View {
 /// and #1); closure #2 @Sendable (Int) -> () sets the sidebar item back.
 /// i.e. a two-segment Picker over the model's sidebar selection.
 private struct PageSwitch: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let first: (title: LocalizedStringKey, item: SidebarItem)
     let second: (title: LocalizedStringKey, item: SidebarItem)
 
     var body: some View {
         Picker("View", selection: Binding(
-            get: { _model.selection == second.item ? 1 : 0 },
-            set: { _model.selection = $0 == 1 ? second.item : first.item }
+            get: { model.selection == second.item ? 1 : 0 },
+            set: { model.selection = $0 == 1 ? second.item : first.item }
         )) {
             Text(first.title).tag(0)
             Text(second.title).tag(1)
@@ -663,7 +663,7 @@ private struct PageSwitch: View {
 /// 0x1001dd7f4 → AppModel.findCleanup @0x1001dd8fc) → .safeAreaInset(edge: .bottom)
 /// { closure #5 } (SafeAreaRegions.container).
 struct Sidebar: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         List(selection: Binding(
@@ -672,32 +672,32 @@ struct Sidebar: View {
             // tag 4 (.history); else the selection itself — the List highlights
             // the nearest row for the two pages that have none.
             get: {
-                if _model.selection == .insights { return .overview }
-                if _model.selection == .fileMap { return .history }
-                return _model.selection
+                if model.selection == .insights { return .overview }
+                if model.selection == .fileMap { return .history }
+                return model.selection
             },
-            set: { _model.selection = $0 }
+            set: { model.selection = $0 }
         )) {
             Section("Folders") {
-                ForEach(_model.folders, id: \.self) { folder in
+                ForEach(model.folders, id: \.self) { folder in
                     HStack {
                         Label {
                             // closure #1 0x1001daca8 → static Tidy.DiskFacts.displayName(URL)
                             Text(DiskFacts.displayName(folder))
                         } icon: {
                             SidebarIcon(symbol: Sidebar.icon(for: folder),
-                                        selected: _model.selection == .folder(folder),
+                                        selected: model.selection == .folder(folder),
                                         tint: Studio.accent)
                         }
                         Spacer()
                         // ldrb [state + 8] @0x1001da6a4 = FolderState.scanning;
                         // DottedRing(dots: 8 (w26), size: 12.0 (x24 = 0x4028…), spinning: true)
                         // wrapped .transition(.opacity).
-                        if _model.state(for: folder).scanning {
+                        if model.state(for: folder).scanning {
                             DottedRing(dots: 8, size: 12, spinning: true)
                                 .transition(.opacity)
                         } else {
-                            CountPill(count: _model.state(for: folder).pending.count)
+                            CountPill(count: model.state(for: folder).pending.count)
                         }
                     }
                     // closure #2 (0x1001db120): Button("Show in Finder") { NSWorkspace.shared.open(folder) }
@@ -708,7 +708,7 @@ struct Sidebar: View {
                             NSWorkspace.shared.open(folder)
                         }
                         Button("Stop Sorting This Folder") {
-                            _model.removeFolder(folder)
+                            model.removeFolder(folder)
                         }
                     }
                     .tag(SidebarItem.folder(folder), includeOptional: true)
@@ -719,7 +719,7 @@ struct Sidebar: View {
                     Text("All Files")
                 } icon: {
                     SidebarIcon(symbol: "square.grid.2x2",
-                                selected: _model.selection == .browse,
+                                selected: model.selection == .browse,
                                 tint: Studio.accent)
                 }
                 .tag(SidebarItem.browse, includeOptional: true)
@@ -737,11 +737,11 @@ struct Sidebar: View {
                     } icon: {
                         // selected compares tags 3 (.overview) and 2 (.insights) @0x1001dca64/0x1001dcb58
                         SidebarIcon(symbol: "sun.horizon",
-                                    selected: _model.selection == .overview || _model.selection == .insights,
+                                    selected: model.selection == .overview || model.selection == .insights,
                                     tint: Studio.accent)
                     }
                     Spacer()
-                    CountPill(count: _model.nudgeCount)
+                    CountPill(count: model.nudgeCount)
                 }
                 .tourStop(.insights, arrow: .trailing)
                 .tag(SidebarItem.overview, includeOptional: true)
@@ -750,7 +750,7 @@ struct Sidebar: View {
                 } icon: {
                     // tags 4 (.history) and 5 (.fileMap) @0x1001dce70/0x1001dcf64
                     SidebarIcon(symbol: "clock.arrow.circlepath",
-                                selected: _model.selection == .history || _model.selection == .fileMap,
+                                selected: model.selection == .history || model.selection == .fileMap,
                                 tint: Studio.accent)
                 }
                 .tag(SidebarItem.history, includeOptional: true)
@@ -759,18 +759,18 @@ struct Sidebar: View {
                         Text("Clean Up")
                     } icon: {
                         SidebarIcon(symbol: "sparkles",
-                                    selected: _model.selection == .cleanup,
+                                    selected: model.selection == .cleanup,
                                     tint: Studio.accent)
                     }
                     Spacer()
-                    CountPill(count: _model.cleanup.count)
+                    CountPill(count: model.cleanup.count)
                 }
                 .tag(SidebarItem.cleanup, includeOptional: true)
             }
         }
         .listStyle(.sidebar)
         .task(priority: .userInitiated) {
-            _model.findCleanup()
+            model.findCleanup()
         }
         .safeAreaInset(edge: .bottom) {
             sidebarFoot
@@ -790,19 +790,19 @@ struct Sidebar: View {
     private var sidebarFoot: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button {
-                _model.addFolder()
+                model.addFolder()
             } label: {
                 Label("Add Folder…", systemImage: "plus")
             }
             .buttonStyle(.borderless)
             AutoSortSwitch()
                 .tourStop(.autoSort, arrow: .trailing)
-            if _model.access == .unlicensed {
+            if model.access == .unlicensed {
                 DemoPill()
             } else {
                 Button {
                     // small string "naming" → AppModel.showSettings(at:) @0x1001de8ac
-                    _model.showSettings(at: "naming")
+                    model.showSettings(at: "naming")
                 } label: {
                     // closure #4 (0x1001de8dc, line 440). The gate is settings.
                     // useAppleIntelligence FIRST (observe \.settings 0x10060c6b8,
@@ -816,9 +816,9 @@ struct Sidebar: View {
                     // else Color.secondary (0x1001dec3c). symbol "apple.intelligence"
                     // (18 bytes, 0x1006c7210).
                     StatusPill(symbol: "apple.intelligence",
-                               text: (_model.settings.useAppleIntelligence && _model.aiStatus == .ready ? "Naming with Apple Intelligence" : "Naming by rules").localized,
-                               tint: _model.settings.useAppleIntelligence && _model.aiStatus == .ready ? nil : Color.secondary)
-                        .help(_model.namingStatusHelp)
+                               text: (model.settings.useAppleIntelligence && model.aiStatus == .ready ? "Naming with Apple Intelligence" : "Naming by rules").localized,
+                               tint: model.settings.useAppleIntelligence && model.aiStatus == .ready ? nil : Color.secondary)
+                        .help(model.namingStatusHelp)
                 }
                 .buttonStyle(.plain)
             }
@@ -854,15 +854,15 @@ private struct SidebarIcon: View {
     let symbol: String
     let selected: Bool
     var tint: Color
-    @State private var __chosen = 0
-    @Environment(AppModel.self) private var _model
+    @State private var chosen = 0
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Image(systemName: symbol)
-            .symbolEffect(.bounce.byLayer, options: .nonRepeating, value: __chosen)
+            .symbolEffect(.bounce.byLayer, options: .nonRepeating, value: chosen)
             .foregroundStyle(tint)
             .onChange(of: selected) { _, on in
-                if on { __chosen += 1 }
+                if on { chosen += 1 }
             }
     }
 }
@@ -1014,8 +1014,8 @@ private struct AutoSortSwitch: View {
 /// 0x1001cbcd2 (identity = 1.0 literal 0x3ff0000000000000).
 struct PageArrival: ViewModifier, Animatable {
     var shown: Double
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @Environment(\.animationsOff) private var _animationsOff
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.animationsOff) private var animationsOff
 
     var animatableData: Double {
         get { shown }
@@ -1023,7 +1023,7 @@ struct PageArrival: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        let progress: Double = (_reduceMotion || _animationsOff) ? 0 : 1 - shown
+        let progress: Double = (reduceMotion || animationsOff) ? 0 : 1 - shown
         return content
             .offset(y: progress * 10)
             .opacity(progress * 5)

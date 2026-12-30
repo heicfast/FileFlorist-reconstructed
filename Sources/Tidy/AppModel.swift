@@ -44,8 +44,11 @@ final class AppModel {
         let url: URL
     }
 
+    /// fieldmd 0x1006bb5c4: two plain cases, reel (tag 0) and journal (tag 1);
+    /// KeepsakeButton switches on the tag byte (`cmp w8, #1` → "journal", the
+    /// PDF; else "reel", the Highlight Reel film).
     enum Keepsake {
-        case card, page
+        case reel, journal
     }
 
     /// fieldmd: a plain three-case enum (small / standard / large). Each
@@ -2492,7 +2495,63 @@ extension AppModel {
         kept[category.rawValue, default: 0] += 1
         profile.defaults.set(kept, forKey: "keptNames")
     }
-    func make(_ keepsake: Keepsake, from url: URL, title: String) { }
+    /// 0x1000521cc (lines from the executor checks: closure #1's resumes report
+    /// Tidy/AppModel.swift). Decoded whole:
+    ///   • guard makingKeepsake == nil — the inlined Optional == against a nil
+    ///     stored through storeEnumTagSinglePayload (0x1000523b8, tag 1); a
+    ///     non-nil value returns at 0x10005247c/0x1000524ac.
+    ///   • makingKeepsake = url.appendingPathComponent(keepsake == .journal ?
+    ///     "journal" : "reel") (0x100052570-0x1000525e0; "reel" 0x6C65_6572/0xE4,
+    ///     "journal" 0x6C6F…/0xE7) — a marker path, the one KeepsakeButton compares.
+    ///   • Task { … } (swift_task_create 0x1000527b4) running closure #1:
+    ///     contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options:
+    ///     4 = .skipsHiddenFiles) (0x1000529bc) then the loop 0x100052a74-0x100052bfc
+    ///     keeps the entries whose lastPathComponent does NOT hasSuffix(
+    ///     " highlights.mp4") (tbz w28 → the append at 0x100052b60); the
+    ///     destination is url.appendingPathComponent(title + (keepsake == .journal
+    ///     ? " journal.pdf" : " highlights.mp4")) (0x100052c08-0x100052cd0);
+    ///     Task.detached(priority: .userInitiated) { } (0x100052ce0-0x100052e58)
+    ///     runs closure #2 () async throws -> URL: Journal.make(from: title: to:
+    ///     calendar: .current) (0x100053404) or, for a reel, EventCover.note(for:
+    ///     calendar: .current) (0x100053424) then HighlightReel.make(from: title:
+    ///     subtitle: to: seconds: 30) (0x100053474, 0x100053498).
+    ///   • resume 3 (0x100052f60): if !profile.isTest (Profile field offset
+    ///     [metadata+0x1c], tbnz 0x100052fbc) NSWorkspace.shared.
+    ///     activateFileViewerSelectingURLs([made]) (0x100053058); resume 4
+    ///     (0x100053128): message = "File Florist couldn’t make the " (0x1006c5ce0)
+    ///     + (keepsake == .reel ? "Highlight reel" : "journal") + ": " + error.
+    ///     localizedDescription; both end with makingKeepsake = nil (0x1000530ac /
+    ///     0x100053298).
+    func make(_ keepsake: Keepsake, from url: URL, title: String) {
+        guard makingKeepsake == nil else { return }
+        makingKeepsake = url.appendingPathComponent(keepsake == .journal ? "journal" : "reel")
+        Task {
+            do {
+                let files = try FileManager.default
+                    .contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
+                    .filter { !$0.lastPathComponent.hasSuffix(" highlights.mp4") }
+                let made = try await Task.detached(priority: .userInitiated) {
+                    let destination = url.appendingPathComponent(
+                        title + (keepsake == .journal ? " journal.pdf" : " highlights.mp4"))
+                    if keepsake == .journal {
+                        return try await Journal.make(from: files, title: title, to: destination, calendar: .current)
+                    } else {
+                        let note = EventCover.note(for: files, calendar: .current)
+                        return try await HighlightReel.make(from: files, title: title, subtitle: note,
+                                                           to: destination, seconds: 30)
+                    }
+                }.value
+                if !profile.isTest {
+                    NSWorkspace.shared.activateFileViewerSelectingURLs([made])
+                }
+                makingKeepsake = nil
+            } catch {
+                message = "File Florist couldn’t make the " + (keepsake == .reel ? "Highlight reel" : "journal")
+                        + ": " + error.localizedDescription
+                makingKeepsake = nil
+            }
+        }
+    }
 
     /// The occasion folder each of the proposed photos belongs in — a per-file
     /// map of folder names; empty when occasions are off or the batch is too

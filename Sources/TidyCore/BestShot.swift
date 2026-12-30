@@ -142,5 +142,22 @@ public enum HighlightReel {
     public static let width = 1280
     public static let height = 720
     public static let fps: Int32 = 30
+
+    /// 0x100480510 (+ await resumes 0x100480700/77c, suspend resumes 0x1004817e4/
+    /// 8d8, await resumes 0x100481f9c/20d8/2144; async function pointer 0x10061c700).
+    /// Called by AppModel.make's detached task with the occasion folder's files
+    /// minus any " highlights.mp4", the EventCover note as the subtitle and
+    /// 30 seconds. Body not yet decoded (REMAINING.md).
+    public static func make(from files: [URL], title: String, subtitle: String, to destination: URL,
+                            seconds: Double) async throws -> URL { destination }
+}
+
+/// The PDF keepsake of an occasion (fieldmd-less enum; AppModel.Keepsake.journal).
+public enum Journal {
+    /// 0x1004823e4 (+ await resumes 0x100482580/5fc; closure #1 (Still) -> Date
+    /// at 0x100483268 sorts the stills; async function pointer 0x10061c730).
+    /// Body not yet decoded (REMAINING.md).
+    public static func make(from files: [URL], title: String, to destination: URL,
+                           calendar: Calendar) async throws -> URL { destination }
 }
 

@@ -18,17 +18,17 @@ struct SakuraBranch: View {
         self.sway = sway
     }
 
-    @Environment(\.season) private var _season
-    @Environment(\.colorScheme) private var _colorScheme
-    @Environment(\.accessibilityReduceMotion) private var _reduceMotion
-    @Environment(\.animationsOff) private var _animationsOff
-    @Environment(\.controlActiveState) private var _activeState
+    @Environment(\.season) private var season
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.animationsOff) private var animationsOff
+    @Environment(\.controlActiveState) private var activeState
 
     var body: some View {
-        BranchLayers(season: _season,
-                     dark: _colorScheme == .dark,
-                     moving: !_reduceMotion && !_animationsOff,
-                     running: _activeState != .inactive,
+        BranchLayers(season: season,
+                     dark: colorScheme == .dark,
+                     moving: !reduceMotion && !animationsOff,
+                     running: activeState != .inactive,
                      gust: sway)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -128,7 +128,7 @@ extension SakuraBranch {
 }
 
 struct Seigaiha: View {
-    @Environment(\.colorScheme) private var _colorScheme
+    @Environment(\.colorScheme) private var colorScheme
 
     /// The cached day tile (evidence: static var day: CGImageRef?).
     static var day: CGImage?
@@ -230,11 +230,11 @@ struct Seigaiha: View {
         //     _AllowsHitTestingModifier field of the witness at 0x1003442d4).
         //   • .accessibilityHidden(true) — the final call at 0x10033f9d0
         //     (GOT 0x1007552f0) with w0 = 1 (session 35 re-read).
-        let ring = _colorScheme == .dark
+        let ring = colorScheme == .dark
             ? CGColor(srgbRed: 0.9, green: 0.76, blue: 0.5, alpha: 1)
             : CGColor(srgbRed: 0.6, green: 0.42, blue: 0.2, alpha: 1)
         let image: CGImage?
-        if _colorScheme == .dark {
+        if colorScheme == .dark {
             if let cached = Seigaiha.night { image = cached }
             else { image = Seigaiha.tile(ring: ring); Seigaiha.night = image }
         } else {
@@ -245,7 +245,7 @@ struct Seigaiha: View {
         return AnyView(
             Image(decorative: tileImage, scale: 2, orientation: .up)
                 .resizable(resizingMode: .tile)
-                .opacity(_colorScheme == .dark ? 0.07 : 0.11)
+                .opacity(colorScheme == .dark ? 0.07 : 0.11)
                 .mask(LinearGradient(stops: [
                     .init(color: .clear, location: 0.62),
                     .init(color: .black, location: 1.0)
@@ -371,32 +371,82 @@ enum WashiPaper {
 /// hairline texture (high-pass σ ≈ 1.0 gray levels, x-lag autocorrelation
 /// 0.30 / 0.09), not a stretched copy of the tile.
 struct WashiGrain: View {
-    @Environment(\.colorScheme) private var _colorScheme
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        if let image = _colorScheme == .dark ? WashiPaper.night : WashiPaper.day {
+        if let image = colorScheme == .dark ? WashiPaper.night : WashiPaper.day {
             Image(decorative: image, scale: 2, orientation: .up)
                 .resizable(capInsets: EdgeInsets(), resizingMode: .tile)
-                .opacity(_colorScheme == .dark ? 0.5 : 0.85)
-                .blendMode(_colorScheme == .dark ? .screen : .multiply)
+                .opacity(colorScheme == .dark ? 0.5 : 0.85)
+                .blendMode(colorScheme == .dark ? .screen : .multiply)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
     }
 }
 
+/// The red seal: a rounded ink pad with the (Japanese) word in white, an
+/// inner hairline, tilted like a hand stamp.
+/// Evidence: fieldmd 0x1006bed7c — text: String, size: CGFloat, stamps: Bool,
+/// __pressed (State<Bool>), _reduceMotion (accessibilityReduceMotion),
+/// _animationsOff, _colorScheme; body 0x10033fe40 (Washi.swift lines 238-240
+/// for its closures) and its result type (0x1003448bc):
+/// ModifiedContent<…<_ShapeView<RoundedRectangle, Color>, _OverlayModifier<
+/// ModifiedContent<StrokeBorderShapeView<RoundedRectangle, Color, EmptyView>,
+/// _PaddingLayout>>>, _OverlayModifier<Text>>, _FrameLayout>, _RotationEffect>,
+/// _ScaleEffect>, _OpacityEffect>, _AppearanceActionModifier>.
+///   still = !stamps || reduceMotion || animationsOff (0x10033ffd4-0x100340024,
+///   short-circuit); ink = dark ? Color(red: 0.89, green: 0.36, blue: 0.3) :
+///   Color(red: 0.78, green: 0.2, blue: 0.16) (0x1003400ac-0x100340120);
+///   cornerRadius size * 0.2 (0x3FC999999999999A), inner size * 0.14
+///   (0x3FC1EB851EB851EC) .strokeBorder(.white.opacity(0.55),
+///   lineWidth: max(size * 0.05, 0.6)) (fmaxnm 0x100340234) .padding(size * 0.1);
+///   Text(text).font(.custom("HiraMinProN-W6", size: size * 0.56))
+///   (0x100340458-0x100340478).foregroundStyle(.white);
+///   .frame(width: size, height: size, alignment: .center)
+///   .rotationEffect(.degrees(pressed || still ? -6 : -16)) (-0.1047197551196598 /
+///   -0.2792526803190927 rad, 0x1003405fc-0x100340624) .scaleEffect(pressed ||
+///   still ? 1 : 0.9, anchor: .center) .opacity(pressed || still ? 1 : 0)
+///   .onAppear { if !still { withAnimation(Studio.bounce) { pressed = true } } }
+///   (closure 0x10034086c / 0x100340978, Studio.bounce 0x100775d48)
+///   .accessibilityLabel(text == "済" ? "Done" : text) (0x100340790-0x1003407e0).
 struct Hanko: View {
-    // fieldmd: text: String, size: CoreGraphics.CGFloat, stamps: Bool
     var text: String
     var size: CGFloat
     var stamps: Bool
-    init(text: String, size: CGFloat, stamps: Bool) {
-        self.text = text
-        self.size = size
-        self.stamps = stamps
-    }
+    @State private var pressed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.animationsOff) private var animationsOff
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
-        VStack { }
+        let still = !stamps || reduceMotion || animationsOff
+        let ink = colorScheme == .dark
+            ? Color(red: 0.89, green: 0.36, blue: 0.3)
+            : Color(red: 0.78, green: 0.2, blue: 0.16)
+        let animate = pressed || still
+        RoundedRectangle(cornerRadius: size * 0.2, style: .continuous)
+            .fill(ink)
+            .overlay {
+                RoundedRectangle(cornerRadius: size * 0.14, style: .continuous)
+                    .strokeBorder(.white.opacity(0.55), lineWidth: max(size * 0.05, 0.6))
+                    .padding(size * 0.1)
+            }
+            .overlay {
+                Text(text)
+                    .font(.custom("HiraMinProN-W6", size: size * 0.56))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: size, height: size, alignment: .center)
+            .rotationEffect(.degrees(animate ? -6 : -16))
+            .scaleEffect(animate ? 1 : 0.9, anchor: .center)
+            .opacity(animate ? 1 : 0)
+            .onAppear {
+                if !still {
+                    withAnimation(Studio.bounce) { pressed = true }
+                }
+            }
+            .accessibilityLabel(text == "済" ? "Done" : text)
     }
 }
 

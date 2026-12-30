@@ -266,14 +266,37 @@ extension FlightDeck {
     }
 
     /// Land whatever has been in the air long enough.
+    /// Evidence: the clock's resume function 0x100337d04 (Vortex.swift lines
+    /// 237-247): now = Date.now; arrived = flights.filter { now.timeIntervalSince
+    /// ($0.start) >= $0.duration } (0x100337e48, fcmp/b.ls); guard !arrived.
+    /// isEmpty; ids = Set(arrived.map(\.id)) (two _createNewBuffer<UUID> +
+    /// Set.init(_:) 0x100338008); landed = arrived.filter { !$0.returning }
+    /// (byte [meta+0x38] 0x1003380b8); if !landed.isEmpty { Haptics.land()
+    /// 0x1003381c0; Sounds.play(.land, note: Sounds.note(for: landed[0].group))
+    /// 0x1003381cc-0x10033820c — element 0's field 1 (group) } — then
+    /// withAnimation(Studio.snap) { … } (0x10033824c, closure 0x10033e278 →
+    /// body 0x100338ba8): flights.removeAll { ids.contains($0.id) }
+    /// (replaceSubrange(_:with: EmptyCollection) 0x100338fe0), then
+    /// Dictionary(grouping: landed, by: \.group) (0x100339038) and per group
+    /// tally(for: group).airborne = max(tally(for: group).airborne - count, 0)
+    /// (subs + max 0x100339218-0x10033922c) and tally(for: group).landings +=
+    /// count (0x1003392f8).
     private func land() {
-        let now = Date()
+        let now = Date.now
         let arrived = flights.filter { now.timeIntervalSince($0.start) >= $0.duration }
         guard !arrived.isEmpty else { return }
-        flights.removeAll { arrived.contains($0) }
-        for flight in arrived where !flight.returning {
-            tally(for: flight.group).landings += 1
-            tally(for: flight.group).airborne = max(0, tally(for: flight.group).airborne - 1)
+        let ids = Set(arrived.map(\.id))
+        let landed = arrived.filter { !$0.returning }
+        if !landed.isEmpty {
+            Haptics.land()
+            Sounds.play(.land, note: Sounds.note(for: landed[0].group))
+        }
+        withAnimation(Studio.snap) {
+            flights.removeAll { ids.contains($0.id) }
+            for (group, arrivals) in Dictionary(grouping: landed, by: \.group) {
+                tally(for: group).airborne = max(tally(for: group).airborne - arrivals.count, 0)
+                tally(for: group).landings += arrivals.count
+            }
         }
     }
 }

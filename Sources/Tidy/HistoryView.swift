@@ -30,7 +30,7 @@ import TidyCore
 // Florist has filed, with its date and total."
 
 struct HistoryView: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         // Body tree (0x100179780, closure #1 0x100179cbc):
@@ -41,7 +41,7 @@ struct HistoryView: View {
         //       ForEach<[Batch], UUID, transition> }.animation(_, value: batches) }
         //       .padding(.horizontal 40, .top 26, .bottom 44).background(StudioCanvas)
         Group {
-            if _model.batches.isEmpty {
+            if model.batches.isEmpty {
                 VStack(spacing: 0) {
                     SeasonVignette(width: 14)
                     MixedTitle(before: "Nothing here ", accent: "yet", after: "", size: 26, localizesAccent: true, translated: true)
@@ -71,12 +71,12 @@ struct HistoryView: View {
                             .help("Every invoice and receipt File Florist has filed, with its date and total, as a spreadsheet")
                         }
                         .padding(.bottom, 10)
-                        ForEach(_model.batches) { batch in
+                        ForEach(model.batches) { batch in
                             BatchCard(batch: batch)
                                 .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
                     }
-                    .animation(Studio.gentle, value: _model.batches)
+                    .animation(Studio.gentle, value: model.batches)
                 }
                 .padding(.horizontal, 40)
                 .padding(.top, 26)
@@ -95,11 +95,11 @@ struct HistoryView: View {
         // -> ToolbarItem<(), help<…>>?): the count check at 0x10017dd50 reads
         // history — an empty ledger offers nothing to clear.
         .toolbar {
-            if !_model.history.isEmpty {
+            if !model.history.isEmpty {
                 ToolbarItem(placement: .automatic) {
                     Button {
                         withAnimation(.default) {
-                            _model.clearHistory()
+                            model.clearHistory()
                         }
                     } label: {
                         Label("Clear History", systemImage: "clear")
@@ -117,9 +117,9 @@ struct HistoryView: View {
     /// The help text is chosen on the history itself (csel at 0x10017b38c on
     /// the receipt count): nothing filed yet → the longer sentence.
     private var taxPackMenu: some View {
-        let hasFiled = !_model.history.contains { $0.category == .receipt }
-        let years = TaxPack.years(in: _model.history)
-        let financial = TaxPack.financialYears(in: _model.history)
+        let hasFiled = !model.history.contains { $0.category == .receipt }
+        let years = TaxPack.years(in: model.history)
+        let financial = TaxPack.financialYears(in: model.history)
         return Menu {
             // The last twelve months, newest first — the ones with papers in
             // them get a row (closure #1 (Period) -> Button? 0x10017c294: the
@@ -128,7 +128,7 @@ struct HistoryView: View {
             // appendLiteral calls at 0x10017c4b8-0x10017c4f0).
             ForEach((0..<12).map { TaxPack.Period.month(ago: $0, from: .now) },
                     id: \.self) { period in
-                if !TaxPack.entries(in: _model.history, period: period).isEmpty {
+                if !TaxPack.entries(in: model.history, period: period).isEmpty {
                     Button("Receipts for \(period.title)…") {
                         makeTaxPack(period)
                     }
@@ -183,10 +183,10 @@ struct HistoryView: View {
         panel.message = "Every invoice and receipt File Florist has filed, with its date and total."
         if panel.runModal() == .OK, let url = panel.url {
             do {
-                try ReceiptExport.csv(from: _model.history, kinds: [.receipt]).write(to: url, atomically: true, encoding: .utf8)
+                try ReceiptExport.csv(from: model.history, kinds: [.receipt]).write(to: url, atomically: true, encoding: .utf8)
                 NSWorkspace.shared.activateFileViewerSelecting([url])
             } catch {
-                _model.message = error.localizedDescription
+                model.message = error.localizedDescription
             }
         }
     }
@@ -205,7 +205,7 @@ struct HistoryView: View {
         panel.message = "Copies of " + period.title + "’s invoices, receipts, statements and tax papers, with a summary: totals, month by month, and who was paid most. The originals stay where they are."
         if panel.runModal() == .OK, let url = panel.url {
             Task { @MainActor in
-                let count = try TaxPack.make(from: _model.history, period: period, to: url)
+                let count = try TaxPack.make(from: model.history, period: period, to: url)
                 _ = count
             }
         }
@@ -224,9 +224,9 @@ struct HistoryView: View {
 // ---------------------------------------------------------------------------
 
 private struct BatchCard: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let batch: AppModel.Batch
-    @State private var __expanded = false
+    @State private var expanded = false
 
     /// "Today" / "Yesterday" / weekday — relativeDate.getter (0x1001805dc).
     var relativeDate: String {
@@ -251,14 +251,14 @@ private struct BatchCard: View {
             // 0x10017ec4c-0x10017ec54: the limit is 100 when the card is
             // expanded and 12 otherwise, taken through Array(…prefix(limit))
             // (_copyCollectionToContiguousArray<ArraySlice> at 0x10017ec88).
-            ForEach(Array(batch.entries.prefix(__expanded ? 100 : 12))) { entry in
+            ForEach(Array(batch.entries.prefix(expanded ? 100 : 12))) { entry in
                 Divider()
                     .padding(.leading, 16)
                 HistoryRow(entry: entry)
             }
             // 0x10017efc0-0x10017efd8: the footer shows while collapsed, or
             // expanded with a batch the card could show in full (< 101 rows).
-            if !__expanded || batch.entries.count < 101 {
+            if !expanded || batch.entries.count < 101 {
                 footer
             }
         }
@@ -301,7 +301,7 @@ private struct BatchCard: View {
                 .transition(.blurReplace(.downUp))
                 Button {
                     withAnimation(.default) {
-                        _model.undo(batch) {}
+                        model.undo(batch) {}
                     }
                 } label: {
                     Label("Undo", systemImage: "arrow.uturn.backward")
@@ -321,17 +321,17 @@ private struct BatchCard: View {
     /// emptyCases: 6) = SidebarItem.fileMap.
     private var footer: some View {
         HStack(spacing: 14) {
-            if !__expanded {
+            if !expanded {
                 Button("Show all \(batch.entries.count)") {
                     withAnimation(.default) {
-                        __expanded = true
+                        expanded = true
                     }
                 }
                 .buttonStyle(.borderless)
             }
-            if batch.entries.count > (__expanded ? 100 : 12) {
+            if batch.entries.count > (expanded ? 100 : 12) {
                 Button("Every file in the File Map") {
-                    _model.selection = .fileMap
+                    model.selection = .fileMap
                 }
                 .buttonStyle(.borderless)
             }
@@ -354,9 +354,9 @@ private struct BatchCard: View {
 // ---------------------------------------------------------------------------
 
 private struct HistoryRow: View {
-    @Environment(AppModel.self) private var _model
+    @Environment(AppModel.self) private var model
     let entry: HistoryEntry
-    @State private var __hovering = false
+    @State private var hovering = false
 
     /// The line that shows what a file was called and what it became: the parts
     /// the two names SHARE stay plain, and the changed middle is tinted — so
@@ -436,7 +436,7 @@ private struct HistoryRow: View {
             Spacer()
             if !entry.undone {
                 Button {
-                    _model.undo(entry)
+                    model.undo(entry)
                 } label: {
                     Label {
                         Text(entry.from.lastPathComponent)
@@ -451,17 +451,17 @@ private struct HistoryRow: View {
                 .buttonStyle(.borderless)
                 .help("Put this file back where it was, as “\(entry.from.lastPathComponent)”")
                 .accessibilityLabel("Undo")
-                .opacity(__hovering ? 1 : 0)
+                .opacity(hovering ? 1 : 0)
             }
         }
         .contentShape(Rectangle())
-        .onHover { __hovering = $0 }
+        .onHover { hovering = $0 }
         .contextMenu {
             // 0x100184700: TupleView<(Button.keyboardShortcut(" ", …), Button,
             //   Button, Button, TupleView<(Divider, Button)>?)> — Look, Show in
             //   Finder, Why This Name?, Copy Name, then the way back.
             Button {
-                _model.preview(entry.to, among: [], at: nil)
+                model.preview(entry.to, among: [], at: nil)
             } label: {
                 Label("Look", systemImage: "eye")
             }
@@ -472,7 +472,7 @@ private struct HistoryRow: View {
                 Label("Show in Finder", systemImage: "folder")
             }
             Button {
-                _model.explain(entry.to)
+                model.explain(entry.to)
             } label: {
                 Label("Why This Name?", systemImage: "questionmark.circle")
             }
@@ -486,7 +486,7 @@ private struct HistoryRow: View {
                 Divider()
                 // closure #9 → merged closure #3 (0x1001858b4) → AppModel.undo(_:)
                 Button {
-                    _model.undo(entry)
+                    model.undo(entry)
                 } label: {
                     Label("Put Back Where It Was", systemImage: "arrow.uturn.backward")
                 }
