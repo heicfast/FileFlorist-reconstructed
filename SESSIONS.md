@@ -8103,8 +8103,9 @@ In-progress deltas of the parallel session land on top of this green base.
   contentsOf:) 0x1000df038; setObject(_:forKey:) 0x1000df078). `profile.defaults` is
   the first field of the Profile struct (field-offset global AppModel.profile.vpWvd).
 - **`teach(_:is:in:)` 0x100038158** — the verified prefix: `lessons.noteKind(of:
-  proposal, is: category)` 0x100038368 (didSet saves); `_states[url]` 0x100038400 (the
-  property is `_states`, private, in the original — ours is `states`); search its
+  proposal, is: category)` 0x100038368 (didSet saves); `states[url]` 0x100038400
+  (reached through its observation backing storage `_states`, private — the observed
+  property itself is `states`, modify accessor 0x10000a494); search its
   `proposals` for `$0.original == proposal.original` (0x10003851c; none → return); a copy
   gets `category = category` (0x1000385a4), `destinationFolder = Tidier(settings:
   settings, lessons: lessons).destination(for: category, in: url, theme: nil, kind:
@@ -8209,3 +8210,25 @@ same ten files.
 **Gates**: Tidy 0 errors (the two `checkAgainIfUnfinished` self warnings
 fixed), TidyCore 0 errors; harness warning about the orphaned `let code`
 binding silenced in the copy (`typecheck.sh` currency rewrite).
+
+### Session 40 (Z.ai, 2026-12-30, parallel) — continued, 16: noteKeptName; rename's prefix; `states` is the property, `_states` its backing storage
+
+- **Correction to continued 15:** the `AppModel._states…LL…vpWvd` global is the
+  `@ObservationIgnored` backing storage of the observed `states` property (Swift's
+  lowering of a property with observers in an `@Observable` class); the property is
+  `states` — modify accessor `AppModel.states.vM` 0x10000a494 is called from rename().
+- **`noteKeptName(_:)` 0x1000dd21c** = `var kept = profile.defaults.dictionary(forKey:
+  "keptNames") as? [String: Int] ?? [:]; kept[category.rawValue, default: 0] += 1;
+  profile.defaults.set(kept, forKey: "keptNames")` (dictionary(forKey:) 0x1000dd278,
+  downcast 0x1000dd2c8, rawValue 0x1004f7870, find/insert 0x1000dd314/0x1000dd398 with
+  the overflow-checked increment 0x1000dd3b4, setObject 0x1000dd408). This is the writer
+  side of the `keptNames` key ruleSuggestions reads.
+- **`rename(_:to:in:)` 0x100036438** — the verified prefix: `states[url]` 0x100036554,
+  its proposals searched for `$0.original == proposal.original` (0x100036710; none →
+  return 0x100036a8c); `if name == proposal.original.lastPathComponent (0x10003674c,
+  0x100036798), found.newName != proposal.original.lastPathComponent (0x1000367cc,
+  0x100036800) { noteKeptName(found.category) }` (0x10003682c) — the user put the
+  original name back although a different one was proposed. OPEN: the state edits after
+  it (a branch on found.category and on the `edited` entry, two `states[url]` modifies
+  0x100036924/0x1000369f0, a [URL: String] setValue 0x1000369b4, the newName store
+  0x100036a60, the array growth 0x100036ae8).

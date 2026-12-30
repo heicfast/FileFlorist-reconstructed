@@ -198,7 +198,9 @@ public struct CAFrameRateRange { public var minimum: Float; public var maximum: 
 public func CACurrentMediaTime() -> CFTimeInterval { 0 }
 public func CGAffineTransformMakeScale(_ sx: CGFloat, _ sy: CGFloat) -> CGAffineTransform { CGAffineTransform(a: sx, b: 0, c: 0, d: sy, tx: 0, ty: 0) }
 open class CALayer {
-    public convenience init() { self.init(layer: NSObject()) }
+    // Both are designated in the real SDK (CALayer overrides init() in
+    // subclasses, e.g. PondTile.init() 0x10022fca8).
+    public init() {}
     public init(layer: Any) {}
     public required init?(coder: NSCoder) { nil }
     open func presentation() -> CALayer? { nil }
@@ -223,6 +225,9 @@ open class CALayer {
     // real API surface (macOS 26 SDK): background/gravity/hidden/shadow/transform
     public var backgroundColor: CGColor? { get { nil } set { } }
     public var contentsGravity: CAGravity { get { CAGravity.resize } set { } }
+    // real API (CALayerContentsFilter is the String-backed enum; NSNull: CAAction disables an implicit action)
+    public var minificationFilter: CALayerContentsFilter { get { .linear } set { } }
+    public var actions: [String: CAAction] { get { [:] } set { } }
     public var isHidden: Bool { get { false } set { } }
     public var shadowColor: CGColor? { get { nil } set { } }
     public var shadowOpacity: Float { get { 0 } set { } }
@@ -286,6 +291,14 @@ public func CATransform3DMakeRotation(_ angle: CGFloat, _ x: CGFloat, _ y: CGFlo
 public func CATransform3DScale(_ t: CATransform3D, _ sx: CGFloat, _ sy: CGFloat, _ sz: CGFloat) -> CATransform3D { t }
 public func CATransform3DMakeAffineTransform(_ m: CGAffineTransform) -> CATransform3D { CATransform3D() }
 public protocol CAAction {}
+extension NSNull: @retroactive CAAction {}
+public struct CALayerContentsFilter: Hashable, Sendable {
+    public static let nearest = CALayerContentsFilter("nearest")
+    public static let linear = CALayerContentsFilter("linear")
+    public static let trilinear = CALayerContentsFilter("trilinear")
+    public let rawValue: String
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+}
 /// CAAnimation and its concrete subclasses (the pond drives CABasicAnimation,
 /// CAKeyframeAnimation and CAAnimationGroup; `fillMode`/`calculationMode`/
 /// `rotationMode` are the String-backed enums of the real SDK).

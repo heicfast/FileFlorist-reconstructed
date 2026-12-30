@@ -44,6 +44,24 @@ class PondTile: CALayer {
         }
     }
 
+    /// The plain init (0x10022fca8): super.init(), the picture added as the one
+    /// sublayer (addSublayer: 0x10022fd3c) with contentsGravity kCAGravityResizeAspect
+    /// (GOT 0x1007537c8, 0x10022fd50) and minificationFilter kCAFilterTrilinear (GOT
+    /// 0x1007537b8, 0x10022fd64), then `actions = ["position": NSNull(), "bounds":
+    /// NSNull(), "zPosition": NSNull(), "transform": NSNull()]` — four NSNulls
+    /// (OBJC_CLASS_$_NSNull via GOT 0x100752cb0, 0x10022fdbc–0x10022fe38) keyed by the
+    /// four small strings built at 0x10022fd94–0x10022fe28, through Dictionary.init(
+    /// dictionaryLiteral:) 0x10022fe44. Needed explicitly: with init(layer:) and
+    /// init?(coder:) overridden, init() is not inherited (CI: "missing argument for
+    /// parameter 'layer'" at PondTile()).
+    override init() {
+        super.init()
+        addSublayer(picture)
+        picture.contentsGravity = .resizeAspect
+        picture.minificationFilter = .trilinear
+        actions = ["position": NSNull(), "bounds": NSNull(), "zPosition": NSNull(), "transform": NSNull()]
+    }
+
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     /// Lays the tile on the pond's sunflower: size by crowd, tilt from the

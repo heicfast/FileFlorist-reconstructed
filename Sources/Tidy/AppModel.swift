@@ -1252,7 +1252,25 @@ extension AppModel {
     func skip(_ proposal: Proposal, in url: URL) {
         states[url]?.proposals.removeAll { $0.id == proposal.id }
     }
-    func rename(_ proposal: Proposal, to name: String, in url: URL) { }
+    /// Evidence (0x100036438; executor check at line 0x450 = 1104): `states[url]`
+    /// 0x100036554, its `proposals` searched for `$0.original == proposal.original`
+    /// (URL == 0x100036710; none → return 0x100036a8c); then
+    /// `if name == proposal.original.lastPathComponent (0x10003674c/0x100036798),
+    /// found.newName != proposal.original.lastPathComponent (0x1000367cc/0x100036800)
+    /// { noteKeptName(found.category) }` (0x100036824/0x10003682c). OPEN: the rest —
+    /// access(\.states) 0x10003685c, a branch on found.category and on the `edited`
+    /// entry (field 18, find 0x100036ac0), two `states[url]` modifies (0x100036924 /
+    /// 0x1000369f0) with a [URL: String] setValue 0x1000369b4 and the proposal's
+    /// newName store 0x100036a60, the array grown at 0x100036ae8. (Proposal.category is
+    /// non-optional in fieldmd 0x1006c15b8 — the category byte is loaded bare at
+    /// 0x100036824.)
+    func rename(_ proposal: Proposal, to name: String, in url: URL) {
+        guard let state = states[url],
+              let found = state.proposals.first(where: { $0.original == proposal.original }) else { return }
+        if name == proposal.original.lastPathComponent, found.newName != proposal.original.lastPathComponent {
+            noteKeptName(found.category)
+        }
+    }
     /// Evidence (0x100038158; the executor check names AppModel.swift line 0x477 =
     /// 1143): `lessons.noteKind(of: proposal, is: category)` 0x100038368 (the lessons
     /// didSet saves); then `_states[url]` 0x100038400 (field-offset global
@@ -2003,7 +2021,17 @@ extension AppModel {
     func nudges(rules: [RuleSuggestion]) -> [Nudge] { [] }
     func showWeeklyNoteIfDue(now: Date, force: Bool) { }
     func addBillingName(_ name: String) { }
-    func noteKeptName(_ category: FileCategory) { }
+    /// Evidence 0x1000dd21c: profile.defaults.dictionary(forKey: "keptNames") 0x1000dd278
+    /// (the 9-byte key built at 0x1000dd23c–0x1000dd264), bridged and `as? [String: Int]`
+    /// 0x1000dd2c8 ?? [:] 0x1000dd2e4; `kept[category.rawValue, default: 0] += 1`
+    /// (rawValue getter 0x1004f7870, find 0x1000dd314 / insert 0x1000dd398 with the
+    /// overflow-checked + 1 at 0x1000dd3b4); bridged to NSDictionary 0x1000dd3e0 and
+    /// written back with setObject(_:forKey:) 0x1000dd408 under the same key.
+    func noteKeptName(_ category: FileCategory) {
+        var kept = profile.defaults.dictionary(forKey: "keptNames") as? [String: Int] ?? [:]
+        kept[category.rawValue, default: 0] += 1
+        profile.defaults.set(kept, forKey: "keptNames")
+    }
     func make(_ keepsake: Keepsake, from url: URL, title: String) { }
 
     /// The occasion folder each of the proposed photos belongs in — a per-file
