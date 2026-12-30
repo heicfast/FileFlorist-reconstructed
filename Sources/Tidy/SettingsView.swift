@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import Intents
+import ServiceManagement
 import TidyCore
 
 // Tidy/SettingsView.swift — reconstructed from demangled symbols + fieldmd
@@ -523,7 +524,10 @@ private struct GeneralPane: View {
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button("Open Login Items") {
-                            NSWorkspace.shared.openSystemSettingsLoginItems()
+                            // closure 0x100273158: objc_opt_self on the SMAppService
+                            // class, then openSystemSettingsLoginItems — a class method
+                            // of ServiceManagement, not an NSWorkspace call.
+                            SMAppService.openSystemSettingsLoginItems()
                         }
                     }
                 }
