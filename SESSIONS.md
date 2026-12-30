@@ -5885,7 +5885,7 @@ comments):
   string map is in its doc comment; body still the old frame (OPEN, next).
 Gate: TidyCore 0 errors / 1 warning (the Cleanup.swift Linux artifact).
 
-## Session 39 (Z.ai, 2026-12-30, ~4h) — the reverse literal audit, the native-bias string layout, WorldWords rebuilt, FileCategory's real tables
+## Session 40 (Z.ai, 2026-12-30, ~4h) — the reverse literal audit, the native-bias string layout, WorldWords rebuilt, FileCategory's real tables
 
 **Provenance re-verified on a fresh sandbox:** every one of the 20,083,008 bytes of
 `analysis/original-bundle/…/MacOS/File Florist` (1.0.0, build 202611251040, md5
@@ -6282,3 +6282,34 @@ KeyDetails.clean/vendor, MoveJournal.unsaved.
   vendor, MoveJournal.unsaved; TextClues.totalAmount/worldTotal/topic split on
   something the binary never splits on (topic uses a custom closure);
   (5) labelledDate's same-day nesting and route's word-keep nesting.
+
+### Session 40 (continued) — Classifier's six statics decoded; the static-table inventory
+
+`scripts/statics_inventory.py` walks every `outlined read-only object #N of <owner>`
+symbol of the original, groups the objects by owner and decodes each Swift
+Array<String> storage: **442 owners, 1,080 outlined objects, 10,404 strings in
+[String] arrays** (200 owners carry strings; 63 still have a live initializer
+function — 5,782 strings — and 137 are only outlined data, their getters and
+initializers dead-stripped or inlined — 4,622 strings). `--parity` resolves each
+owner's file (the initializer's .o, or the `static TidyCore.Type.name` global
+through FF_FILE_MAP) and checks each string against the reconstructed file:
+**3,500 / 5,782 live static strings are in their file.** Complete:
+WorldWords 1850/1850, Classifier 670/670, FileSafety 108/108, Lessons 22/22.
+Open: Rules 0/42, NameBuilder 0/8, Keepsakes 0/6, Eyes 12/200, PictureWords
+14/190, NamePatterns 16/142, FileInspector 2/14, Insights 16/108, SearchQuery
+70/344, NameQuality 110/520, TitleBlock 78/280, ModelJudge 20/66, Tidier 30/98,
+FileQuestions 14/42, BasicNamer 76/226, SpokenTitle 12/32, PictureTitle 100/260,
+NameDetails 20/48, Letterhead 162/388, NamePicker 16/20, Formats 48/58,
+CameraCard 34/40 — the to-do map for the statics sweep (each initializer: a
+literal array / Set literal / `map` / `filter` over another table).
+
+Classifier.swift statics (all from the initializers; `scripts/gen_classifier_statics.py --check`):
+- `formPhrases` (0x10037b238) = `WorldWords.formWords.map { plain($0).trimmingCharacters(in: .whitespaces) }` — the map codegen runs over the formWords storage (so `formWords` is read, not dead).
+- `englishSigns` (0x10037af18): `_swift_allocObject(0x140)` array of 9 Signs; 24 outlined arrays (0x10072f0a0…0x1007304d0), e.g. invoice settling 15 / pointing 7 / headings 1, receipt 33 / 12 / 1, bankStatement 23 / 4 / [], taxDocument 29 / 5 / [], contract 33 / 7 / 2, idDocument 15 / 4 / 1, ticket 17 / 14 / 1, resume 16 / [] / 17, studyMaterial 24 / 11 / 4. Ours was a nine-line invention.
+- `signs` (0x10037a46c, 2732 bytes) = `englishSigns.map { sign in guard let world = WorldWords.signs[sign.category] else { return sign }; per field: seen = Set(sign.field); field + world.field.map { plain + trim }.filter { seen.insert($0).inserted } ; Signs(category:settling:pointing:headings:) }` — three Set(minimumCapacity:) + three map + three filter + three append(contentsOf:) blocks, the `find` on the WorldWords dictionary storage, the not-found path re-using the sign's arrays. Ours was `static var signs: [Signs] { englishSigns }`.
+- `plainHeadings` (0x10037b0b8) Set literal of 0x10072e3c0: menu, our menu, food menu, drinks menu, lunch menu, dinner menu, breakfast menu, set menu, user manual, instruction manual, owner s manual, owners manual, user guide, quick start guide, instructions for use, quotation, quote, estimate, price quotation, sales quotation.
+- `codeExtensions` (0x100379fd0) Set literal of 0x10072ea90 (34): py, js, mjs, cjs, ts, tsx, jsx, go, rs, rb, kt, kts, java, swift, c, h, cpp, cc, hpp, cs, php, scala, dart, lua, pl, sh, zsh, bash, sql, yaml, yml, toml, gradle, ipynb.
+- `numberedWorkPattern` (closure 0x10037b3ac): `var words = ["assignment", "lecture", "lab", "tutorial", "practical", "experiment", "worksheet", "exercise", "unit", "chapter", "module"]; words += WorldWords.numberedWork; var pattern = " ("; pattern += words.joined(separator: "|"); pattern += ") \\d+ "` (the small strings 0x2820 " (" and 0x202b645c2029 ") \\d+ "). Its only reader is `judge`.
+- `Signs` fieldmd: category let, settling let, pointing let, headings var. Storage order in the .o: formPhrases, plainHeadings, codeExtensions, signs, numberedWorkPattern, englishSigns (tokens 0x10076ff88…e0).
+- KnownDocuments.swift line 165 (the parallel 777509b) had a doc-comment line without its `///` — 143 parse errors on the shared gate; prefixed.
+Gate: TidyCore 0 errors / 1 warning.

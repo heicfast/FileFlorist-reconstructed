@@ -31,62 +31,176 @@ public enum Classifier {
         var headings: [String]
     }
 
-    /// Words that say a document is a form, in any language the words come in.
-    static let formPhrases: [String] = [
-        "application form", "registration form", "order form", "claim form",
-        "application for", "formular", "formulaire", "antrag", "申請書", "フォーム",
-    ]
-
     /// The signs each category leaves, in English.
     static let englishSigns: [Signs] = [
-        Signs(category: .invoice, settling: ["invoice", "bill to", "amount due", "payment due"],
-              pointing: ["vat", "tax invoice", "purchase order"],
-              headings: ["invoice", "tax invoice", "receipt of payment"]),
-        Signs(category: .receipt, settling: ["receipt", "total paid", "change due", "thank you for your purchase"],
-              pointing: ["cashier", "subtotal", "sales tax"],
-              headings: ["receipt", "sales receipt"]),
-        Signs(category: .bankStatement, settling: ["statement of account", "opening balance", "closing balance"],
-              pointing: ["iban", "account number", "transaction history"],
-              headings: ["account statement", "bank statement"]),
-        Signs(category: .taxDocument, settling: ["tax return", "tax year", "assessment year"],
-              pointing: ["pan", "tin", "ein", "withholding"],
-              headings: ["tax return", "notice of assessment"]),
-        Signs(category: .contract, settling: ["agreement", "hereby", "party of the first part", "terms and conditions"],
-              pointing: ["effective date", "signature", "witness whereof"],
-              headings: ["agreement", "contract", "terms"]),
-        Signs(category: .idDocument, settling: ["date of birth", "nationality", "passport no"],
-              pointing: ["driving licence", "identity card", "aadhaar"],
-              headings: ["identity card", "passport", "driver licence"]),
-        Signs(category: .ticket, settling: ["boarding pass", "seat", "gate", "flight"],
-              pointing: ["confirmation code", "booking reference", "eticket"],
-              headings: ["boarding pass", "ticket", "itinerary"]),
-        Signs(category: .resume, settling: ["work experience", "education", "skills", "references"],
-              pointing: ["curriculum vitae", "objective"],
-              headings: ["curriculum vitae", "resume"]),
-        Signs(category: .studyMaterial, settling: ["chapter", "exercise", "syllabus", "question paper"],
-              pointing: ["marks", "lecture", "homework"],
-              headings: ["notes", "assignment", "question paper"]),
+        Signs(category: .invoice,
+            settling: [
+                "tax invoice", "invoice number", "invoice no", "invoice date", "amount due", "total due", "balance due",
+                "bill to", "amount payable", "total payable", "net bill amount", "bill no", "last date of payment", "बिजली बिल",
+                "देय राशि"
+            ],
+            pointing: [
+                "invoice", "gstin", "pay by", "billing period", "account number", "due date", "bill date"
+            ],
+            headings: [
+                "invoice"
+            ]
+        ),
+        Signs(category: .receipt,
+            settling: [
+                "invoice cum receipt", "cash memo", "thank you for shopping", "thank you for your order", "thank you for your purchase", "thanks for riding", "order confirmation",
+                "payment received", "payment successful", "amount paid", "total paid", "paid with", "paid via", "paid by",
+                "order total", "card ending", "has been delivered", "has shipped", "trip receipt", "paid in cash", "payment successful",
+                "paid to", "mode cash", "your receipt from", "thank you visit again", "payment received", "upi ref", "upi transaction",
+                "transaction successful", "money sent", "credited to your", "rent receipt", "received with thanks"
+            ],
+            pointing: [
+                "receipt", "subtotal", "cashier", "order number", "order id", "item total", "grand total",
+                "cgst", "sgst", "रसीद", "कुल", "धन्यवाद"
+            ],
+            headings: [
+                "receipt"
+            ]
+        ),
+        Signs(category: .bankStatement,
+            settling: [
+                "bank statement", "account statement", "statement period", "opening balance", "closing balance", "statement of account", "credit card statement",
+                "statement date", "minimum amount due", "passbook", "stock plan", "account value", "investment statement", "portfolio statement",
+                "demat statement", "mutual fund statement", "capital account statement", "investment report", "year end investment", "portfolio value", "holdings statement",
+                "brokerage statement", "consolidated account statement"
+            ],
+            pointing: [
+                "withdrawal", "deposit", "narration", "ifsc"
+            ],
+            headings: []
+        ),
+        Signs(category: .taxDocument,
+            settling: [
+                "tax return", "income tax return", "form 16", "form 1040", "form 26as", "itr 1", "itr 2",
+                "itr 3", "itr 4", "w 2", "1099 misc", "assessment year", "wage and tax statement", "gstr 3b",
+                "gstr 1", "form no 16a", "form 16a", "challan 280", "annual tax statement", "annual information statement", "show cause notice",
+                "1099 nec", "form 1099", "form w 2", "nonemployee compensation", "form gst", "gst apl", "tax computation",
+                "computation of total income"
+            ],
+            pointing: [
+                "income tax", "tax year", "tds", "section 203", "tax deducted"
+            ],
+            headings: []
+        ),
+        Signs(category: .contract,
+            settling: [
+                "किरायानामा", "hereinafter", "this agreement", "agreement is made", "rental agreement", "lease agreement", "employment agreement",
+                "non disclosure agreement", "service agreement", "offer letter", "offer of employment", "letter of appointment", "appointment letter", "pleased to offer you the position",
+                "this contract", "delighted to offer you", "pleased to offer you", "happy to offer you", "offer you the role", "offer you the position", "accept this offer",
+                "accept the offer", "services agreement", "master services agreement", "loan agreement", "the parties agree", "both parties", "governing law",
+                "leave and license", "memorandum of understanding", "independent contractor agreement", "licensor", "licensee"
+            ],
+            pointing: [
+                "agreement", "contract", "landlord", "tenant", "terms and conditions", "signature", "signed by"
+            ],
+            headings: [
+                "agreement", "contract"
+            ]
+        ),
+        Signs(category: .idDocument,
+            settling: [
+                "aadhaar", "permanent account number", "passport no", "passport number", "driving licence", "driver license", "drivers license",
+                "voter id", "national id", "residence permit", "identity card", "republic of india", "elector photo identity", "dl no",
+                "epic no"
+            ],
+            pointing: [
+                "date of birth", "govt of india", "government of india", "nationality"
+            ],
+            headings: [
+                "passport"
+            ]
+        ),
+        Signs(category: .ticket,
+            settling: [
+                "boarding pass", "e ticket", "eticket", "pnr", "booking confirmation", "booking reference", "itinerary",
+                "check in", "seat number", "electronic reservation slip", "reservation slip", "ticket no", "ticket number", "your tickets",
+                "reservation is confirmed", "boarding point", "booking id"
+            ],
+            pointing: [
+                "flight", "gate", "seat", "seats", "venue", "qr code", "boarding",
+                "departure", "arrival", "train", "coach", "passenger", "reservation number", "check out"
+            ],
+            headings: [
+                "ticket"
+            ]
+        ),
+        Signs(category: .resume,
+            settling: [
+                "curriculum vitae"
+            ],
+            pointing: [],
+            headings: [
+                "resume", "résumé", "cv", "work experience", "professional experience", "experience", "employment history",
+                "academic qualifications", "education", "skills", "technical skills", "projects", "certifications", "summary",
+                "objective", "publications", "awards"
+            ]
+        ),
+        Signs(category: .studyMaterial,
+            settling: [
+                "syllabus", "problem set", "lecture notes", "statement of marks", "grade card", "marksheet", "mark sheet",
+                "course handbook", "transcript of records", "course outline", "learning objectives", "question paper", "max marks", "mid semester",
+                "end semester", "worked examples", "thesis defence", "thesis defense", "dissertation", "maximum marks", "time allowed",
+                "science project", "school project", "lab report"
+            ],
+            pointing: [
+                "lecture", "homework", "assignment", "exam", "examination", "chapter", "exercises",
+                "semester", "textbook", "due friday", "submit your code"
+            ],
+            headings: [
+                "abstract", "references", "bibliography", "introduction"
+            ]
+        )
     ]
 
-    /// All the signs, every language that came with the build.
-    static var signs: [Signs] { englishSigns }
+    /// All the signs, every language that came with the build: the English signs,
+    /// then the world's words made plain, each once.
+    static let signs: [Signs] = englishSigns.map { sign in
+        guard let world = WorldWords.signs[sign.category] else { return sign }
+        var seen = Set(sign.settling)
+        let settling = sign.settling + world.settling.map { plain($0).trimmingCharacters(in: .whitespaces) }.filter { seen.insert($0).inserted }
+        seen = Set(sign.pointing)
+        let pointing = sign.pointing + world.pointing.map { plain($0).trimmingCharacters(in: .whitespaces) }.filter { seen.insert($0).inserted }
+        seen = Set(sign.headings)
+        let headings = sign.headings + world.headings.map { plain($0).trimmingCharacters(in: .whitespaces) }.filter { seen.insert($0).inserted }
+        return Signs(category: sign.category, settling: settling, pointing: pointing, headings: headings)
+    }
 
-    /// Headings that mean a document is plain writing, not a form of any kind.
+    /// Headings that mean a document is a menu, a manual or a quotation — not a form of any kind.
     static let plainHeadings: Set<String> = [
-        "note", "notes", "readme", "todo", "letter", "diary", "journal", "minutes",
-    ]
+            "menu", "our menu", "food menu", "drinks menu", "lunch menu", "dinner menu", "breakfast menu",
+            "set menu", "user manual", "instruction manual", "owner s manual", "owners manual", "user guide", "quick start guide",
+            "instructions for use", "quotation", "quote", "estimate", "price quotation", "sales quotation"
+        ]
 
     /// Extensions that make a file source code.
     static let codeExtensions: Set<String> = [
-        "swift", "py", "rb", "rs", "go", "js", "ts", "tsx", "jsx", "c", "h", "cpp",
-        "hpp", "m", "mm", "java", "kt", "sh", "pl", "php", "css", "html", "sql",
-    ]
+            "py", "js", "mjs", "cjs", "ts", "tsx", "jsx",
+            "go", "rs", "rb", "kt", "kts", "java", "swift",
+            "c", "h", "cpp", "cc", "hpp", "cs", "php",
+            "scala", "dart", "lua", "pl", "sh", "zsh", "bash",
+            "sql", "yaml", "yml", "toml", "gradle", "ipynb"
+        ]
 
-    /// The shape of a working name a machine gave a file: "Untitled 3", "IMG_0421".
+    /// The shape of a working name a machine gave a file: "(untitled 3)", "(lecture 12)".
     static let numberedWorkPattern: String = { () -> String in
-        "^(untitled|document|note|scan|image|img|photo|screenshot|video|recording|dsc|pict|mov|win|capture)[ _-]?[0-9]*$"
+        var words = [
+                    "assignment", "lecture", "lab", "tutorial", "practical", "experiment", "worksheet",
+                    "exercise", "unit", "chapter", "module"
+                ]
+        words += WorldWords.numberedWork
+        var pattern = " ("
+        pattern += words.joined(separator: "|")
+        pattern += ") \\d+ "
+        return pattern
     }()
 
+    /// Words that say a document is a form, in any language the words come in.
+    static let formPhrases: [String] = WorldWords.formWords.map { plain($0).trimmingCharacters(in: .whitespaces) }
     /// Read a file's words and name its kind, with how surely.
     public static func judge(_ facts: FileFacts, _ content: FileContent) -> (category: FileCategory, certainty: Certainty) {
         if let fixed = fixedCategory(facts) { return (fixed, .certain) }
