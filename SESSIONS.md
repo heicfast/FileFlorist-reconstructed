@@ -7420,3 +7420,114 @@ is the queue's live probe of it.
 - Process note: my push loop pushed e5b2fca while the merged Tidy gate was red (2 errors
   from the freshly rebased e6c3e50). `/tmp/sync_push.sh` now refuses to push unless both
   gates print `=== 0 errors`.
+
+### Session 39 (continued, 11) — ContentCache is an actor; read/readFresh/open, Formats.read and ReadingGuard's log decoded; SoundReader skeleton
+
+Everything below was re-derived from the binary (descriptors, field records and
+disassembly), independently of earlier notes. Tooling first: `ff_fn.py`'s
+demangler default pointed at a toolchain path this sandbox no longer has, so
+field types were never demangled — it now searches `/tmp/swift-full` and
+`/tmp/tc` too; new `scripts/type_scan.py REGEX --fields` lists any nominal
+type's stored fields from `__swift5_types` (field-record manglings carry their
+symbolic references as `0x01`/`0x02` + rel32, which may contain NUL bytes — a
+plain string read truncates them; the tool resolves the slots through the fixup
+tables).
+
+- **ContentCache** (ContentCache.swift, rewritten): descriptor 0x100628878 is
+  an *actor* (`$defaultActor`, `shared` once 0x1003beea0 calls
+  `swift_defaultActor_initialize`) with `store: URL?`, `entries: [String:
+  Entry]`, `loaded: Bool`, `saving: Task<(), Never>?`; `Entry {size: Int64,
+  modified: Date, content: FileContent}` (0x100628974), `Saved {engine: Int,
+  entries: [String: Entry]}` (0x100628958) — the old class with `[String:
+  Date]`, a 12-field `Entry` and `Saved(engine:entries:answers:version:system)`
+  was invented. Methods: `use(_:)` 0x1003bf964 (store, loaded = false, entries
+  = [:]); `identity(of:)` 0x1003bfa54 (`attributesOfItem(atPath:)`,
+  `.systemFileNumber`/`.systemNumber`/`.size` as NSNumber, key
+  `"\(file.int64Value):\(volume.int64Value)"`, modified ?? .distantPast);
+  `content(for:)` 0x1003bff50 (load once — plist `Saved` with `engine == 8`;
+  `abs(entry.modified.timeIntervalSince(identity.modified)) < 0.001`,
+  0x1003c02cc); `keep(_:for:)` 0x1003c046c (entry by identity, past 40,000
+  entries drop the `prefix(count - 40000)` oldest by `modified` —
+  `Date.<` 0x1003c23a0, closure inlined into the sort), then `scheduleSave`
+  0x1003c0c70 (`saving?.cancel()`, `Task { try? sleep(.seconds(4)); guard
+  !Task.isCancelled; save() }`), `save()` 0x1003c1328 (`PropertyListEncoder`
+  `.binary`, `createDirectory(…withIntermediateDirectories: true)`, atomic
+  write). `use` is reached only through the actor vtable (slot 0xd8 at
+  0x100019b98) from AppModel.init's closure #9 — which is
+  `ContentCache.shared.use(contentCache)`, `AnswerBook.shared.use(answers)`,
+  `PhotoLooks.shared.use(photoLooks)` (0x10053cf40: store, loaded = false,
+  entries = [:], made = 0, reused = 0 — added), then `prewarm()`; AppModel's
+  `_ = (contentCache, answers, photoLooks)` placeholder replaced.
+- **ContentReader.read** 0x1003c84cc: `ContentCache.shared.content(for:
+  facts.url) ?? readFresh(facts)`. **readFresh** 0x1003c87d8: `guard let
+  guard_ = ReadingGuard.shared else { return await open(facts) }`, `isSuspect`
+  (inlined 0x1003c8838–0x1003c88a8 = 0x1005597b0) → `FileContent()`, then the
+  counted open/close around `open` (lock, `note(path, "+ ")`, unlock at
+  0x1003c8908–0x1003c8948 and the "- " twin at 0x1003c8a24–0x1003c8a50) —
+  modelled as `@inline(__always) opened(_:)`/`closed(_:)` on ReadingGuard.
+- **open** 0x1003c8ae8 (+30 partials): `stat(facts.url.path, &info)` and
+  `st_mode & S_IFMT == S_IFREG` (0x1003c8cd4–0x1003c8cfc) else `FileContent()`;
+  `if let held = try? await Stopwatch.time("read: other formats", { await
+  Formats.read(facts) })` (label 0x1006d1250, `$defer` of `time` 0x1005a0ff8
+  inlined on the `on` path); `guard let type = facts.type`; then a `conforms
+  (to:)` chain, each branch timed and returning: pdf → `readPDF` ("read:
+  PDF", 0x1003c9e7c) `?? FileContent()`; movie → `VideoReader.read` ("read:
+  video, in all", 0x1006d12f0 — the literal is 19 chars) with `guard
+  seen.duration != nil else { return await VideoReader.unopenable(facts) }`
+  (the `Double?` tag is `[result+0x48]`, 0x1003ca348); image → `readImage`
+  ("read: picture") `?? FileContent()`; audio → `AVURLAsset(url:)`, `content.
+  duration = try? await asset.load(.duration).seconds` (`str d0,[x8,#0x40]`,
+  `strb wzr,[x8,#0x48]`), `content.sounds = await SoundReader.listen(to:
+  duration:)` 0x1005d8314; html → `readPrefix` + `stripTags`; rtf/rtfd or
+  identifier in ["org.openxmlformats.wordprocessingml.document",
+  "com.microsoft.word.doc", "org.oasis-open.opendocument.text"] (static
+  array 0x100731e10) → `try? NSAttributedString(url:options: [:],
+  documentAttributes: nil).string`; `.text` → `readPrefix`; all `tidy`ed.
+  The old `open` (extension switch, `canRead`, `unopenable` on nothing) was
+  invented. **readPrefix** 0x1003d3658: `FileHandle(forReadingFrom:)`, `defer
+  { try? handle.close() }` (0x1003d2468 `closeAndReturnError:`), `read(upTo:
+  65536) ?? Data()`, `String(decoding:as: UTF8.self)` — no trimming.
+  **stripTags** 0x1003d39f0 (new): five `replacingOccurrences(… options:
+  .regularExpression)` — `(?s)<(script|style)[^>]*>.*?</\1>` → "", `(?i)</?
+  (b|i|u|em|strong|span|a|font|small|big|sub|sup|mark|abbr|code)\b[^>]*>` → "",
+  `<[^>]+>` → "\n", `&nbsp;` → " ", `&amp;` → "&".
+- **Formats.read** 0x100425510 (rewritten): `readable.contains(kind)` guard,
+  then the switch xlsx/xlsm (`xlsx(url) ?? ""`), csv/tsv (`try? readPrefix`),
+  pptx (text + documentTitle), odt/ods/odp (`openDocument`), pages/numbers/key
+  (`iWorkPreview` → `Eyes.lines(in:quick: false)`), the Quick Look five
+  (`quickLookPicture(_:longestSide: 1600, within: 12)` → `Eyes.lines`), eml/
+  emlx → `email`, ics → `calendar`, vcf → `contact`, pkpass → `pass`, epub →
+  `book`, zip → `archive`, webarchive → `webArchive` (each `?? content`), then
+  the common tail `tidy(text.prefix(6000))`, `documentTitle.prefix(300)`,
+  `sender.prefix(120)`. Statics from the initialisers: `spreadsheets` =
+  [xlsx, xlsm, xls, xlt, csv, tsv, numbers, ods], `presentations` = [pptx, ppt,
+  pps, pot, key, odp], `oldOffice` = [xls, xlt, ppt, pps, pot] (not doc/pub/
+  dot), `readable` = the three unions + [pages, odt, eml, emlx, ics, vcf,
+  pkpass, epub, zip, webarchive] (0x10042737c, storage 0x1007358b0).
+- **ReadingGuard**: `reading` 0x10055984c (+resumes 0x10055986c/0x1005599b0/
+  0x100559a50) brackets `work()` with lock/note/unlock and never touches
+  `suspects` — the `suspects.remove` on close was invented. `note`'s body
+  (the closure at 0x10055a034, 1088 B): `open[path, default: 0] += mark == "+ "
+  ? 1 : -1`, `if open[path] == 0 { open[path] = nil }`, then `truncate(atOffset:
+  0)` when nothing is open else `write(contentsOf: Data((mark + path +
+  "\n").utf8))`. `unfinished(in:)` 0x10055af84: `line.dropFirst(2)`,
+  `starts(with: "+ ")` / `"- "`, filter `value > 0` (0x10055a024) — not the
+  "open"/"close" words.
+- **FileFacts.size is Int64** (descriptor 0x100629994); `FileInspector.facts(for:)`
+  passes `Int64(values?.fileSize ?? 0)`.
+- **SoundReader.swift** (new skeleton, bodies still to decode): `listen(to:
+  duration:) async -> Soundscape?` 0x1005d8314, private `hear(_:stretches:)`,
+  `stretches(of:each:)` 0x1005dfd8c, nested `Hearing: NSObject,
+  SNResultsStreamObserving` (lock, windows, totals, stopAt, stop, stopped,
+  private `scape`, `request(_:didProduce:)` 0x1005dd0c8). Stubs:
+  `stubs/SoundAnalysis`, `.rtfd` in the UniformTypeIdentifiers stub; the gate
+  maps `try? NSAttributedString(url:` to a shim (Linux's Foundation has no such
+  init).
+- Calling-convention notes that settled the reads: an async function's
+  indirect result arrives in x0 and its parameters from x1 (both saved in the
+  context by the entry); `URL` is passed by pointer here (`&facts.url` is
+  `&facts`), instance getters take `self` in x20; `outlined init with take` is
+  (src, dest).
+- Gate: TidyCore 0 errors / 4 warnings (the four pre-existing), Tidy 0 errors.
+  LIT_AUDIT regenerated (ContentReader 0 invented of 13, Formats 1 of 10 —
+  unchanged).

@@ -311,7 +311,11 @@ class Bin:
         d2 = swift_demangle(r.replace("_$s", "", 1) if r.count("_$s") == 1 else r.replace("_$s", ""))
         return d2 if d2 != r.replace("_$s", "") else r
 
-_DEM_BIN = os.environ.get("FF_SWIFT_DEMANGLE") or "/home/z/tools/swift-6.0.3-RELEASE-ubuntu22.04/usr/bin/swift-demangle"
+_DEM_BIN = os.environ.get("FF_SWIFT_DEMANGLE") or next(
+    (d for d in ("/home/z/tools/swift-6.0.3-RELEASE-ubuntu22.04/usr/bin/swift-demangle",
+                 "/tmp/swift-full/usr/bin/swift-demangle", "/tmp/tc/usr/bin/swift-demangle",
+                 "/usr/bin/swift-demangle") if os.path.exists(d)),
+    "/home/z/tools/swift-6.0.3-RELEASE-ubuntu22.04/usr/bin/swift-demangle")
 _dem_cache = {}
 def swift_demangle(m):
     """Demangle a Swift symbol with the real swift-demangle (cached); returns m unchanged on failure.

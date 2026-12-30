@@ -21,6 +21,7 @@ public struct UTType: Hashable, Sendable {
     public static let utf8PlainText = UTType()
     public static let utf16ExternalPlainText = UTType()
     public static let rtf = UTType()
+    public static let rtfd = UTType()
     public static let html = UTType()
     public static let xml = UTType()
     public static let json = UTType()

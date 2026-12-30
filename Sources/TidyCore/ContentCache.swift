@@ -1,58 +1,110 @@
 import Foundation
 
-// TidyCore/ContentCache.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + demangled symbols (file-content disk cache)
+// TidyCore/ContentCache.swift — what a file said last time, kept by file identity so a
+// sort does not read the same bytes twice.
+// Evidence: descriptor 0x100628878 (actor: $defaultActor, store: URL?, entries:
+// [String: Entry], loaded: Bool, saving: Task<(), Never>?), 0x100628974 Entry {size:
+// Int64, modified: Date, content: FileContent}, 0x100628958 Saved {engine: Int,
+// entries: [String: Entry]}; methods use 0x1003bf964, identity 0x1003bfa54,
+// content(for:) 0x1003bff50, keep 0x1003c046c, count 0x1003c0c2c, scheduleSave
+// 0x1003c0c70 + closure 0x1003c1138, save 0x1003c1328; `shared` once 0x1003beea0
+// (swift_defaultActor_initialize).
 
-public final class ContentCache: @unchecked Sendable {
-    /// Cached content for a URL, when the bytes haven't changed.
-    public func content(for url: URL) async -> FileContent? { nil }
+/// Remembers every file's words between runs, keyed by where the file lives.
+public actor ContentCache {
+
+    /// One file's content as it was last read.
+    struct Entry: Codable {
+        var size: Int64
+        var modified: Date
+        var content: FileContent
+    }
+
+    /// The whole cache as written to disk.
+    struct Saved: Codable {
+        var engine: Int
+        var entries: [String: Entry]
+    }
+
+    /// Where the cache lives; nothing is kept between runs while this is nil.
+    private var store: URL?
+    private var entries: [String: Entry] = [:]
+    private var loaded = false
+    private var saving: Task<(), Never>?
+
+    /// The one cache the app uses.
     public static let shared = ContentCache()
 
-    var store: URL?
-    var entries: [String: Date]
-    var loaded: Bool
-    var saving: Bool
+    init() {}
 
-    /// Keep one file's content, keyed by URL, for next time.
-    public func keep(_ content: FileContent, for url: URL) async {
-        entries[url.path] = Date()
+    /// Point the cache at a file (or nowhere) and forget what was read before.
+    public func use(_ url: URL?) {
+        store = url
+        loaded = false
+        entries = [:]
     }
 
-    init(store: URL? = nil, entries: [String: Date] = [:], loaded: Bool = false, saving: Bool = false) {
-        self.store = store
-        self.entries = entries
-        self.loaded = loaded
-        self.saving = saving
+    /// How many files are remembered.
+    var count: Int { entries.count }
+
+    /// A file's identity that survives renames: its number on its volume.
+    static func identity(of url: URL) -> (key: String, size: Int64, modified: Date)? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let number = attributes[.systemFileNumber] as? NSNumber,
+              let volume = attributes[.systemNumber] as? NSNumber,
+              let size = attributes[.size] as? NSNumber else { return nil }
+        let modified = (attributes[.modificationDate] as? Date) ?? .distantPast
+        return (key: "\(number.int64Value):\(volume.int64Value)", size: size.int64Value, modified: modified)
     }
-}
 
-struct Entry: Codable, Equatable, Sendable {
-    var size: Int = 0
-    var modified: String = ""
-    var content: String = ""
-    var taken: String = ""
-    var print: String = ""
-    var score: Float = 0
-    var utility: Bool = false
-    var bytes: Int = 0
-    var name: String = ""
-    var method: String = ""
-    var compressedSize: Int = 0
-    var localOffset: Int = 0
-    init() { }
-}
+    /// What a file said last time, when its modification date has not moved.
+    func content(for url: URL) -> FileContent? {
+        load()
+        guard let identity = Self.identity(of: url), let entry = entries[identity.key] else { return nil }
+        guard abs(entry.modified.timeIntervalSince(identity.modified)) < 0.001 else { return nil }
+        return entry.content
+    }
 
-struct Saved: Codable, Equatable, Sendable {
-    let engine: Int
-    let entries: String
-    let answers: String
-    let version: Int
-    let system: String
-    init(engine: Int, entries: String, answers: String, version: Int, system: String) {
-        self.engine = engine
-        self.entries = entries
-        self.answers = answers
-        self.version = version
-        self.system = system
+    /// Remember what a file said, dropping the stalest entries past forty thousand.
+    func keep(_ content: FileContent, for url: URL) {
+        load()
+        guard let identity = Self.identity(of: url) else { return }
+        entries[identity.key] = Entry(size: identity.size, modified: identity.modified, content: content)
+        if entries.count > 40000 {
+            let stale = entries.sorted { $0.value.modified < $1.value.modified }.prefix(entries.count - 40000)
+            for (key, _) in stale { entries[key] = nil }
+        }
+        scheduleSave()
+    }
+
+    /// Read the saved cache once; only a cache written by this engine version counts.
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        guard let store, let data = try? Data(contentsOf: store),
+              let saved = try? PropertyListDecoder().decode(Saved.self, from: data),
+              saved.engine == 8 else { return }
+        entries = saved.entries
+    }
+
+    /// Write the cache to disk after a quiet spell, replacing any save already waiting.
+    private func scheduleSave() {
+        guard store != nil else { return }
+        saving?.cancel()
+        saving = Task {
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            save()
+        }
+    }
+
+    /// Write the cache out as a binary property list.
+    func save() {
+        guard let store else { return }
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        guard let data = try? encoder.encode(Saved(engine: 8, entries: entries)) else { return }
+        try? FileManager.default.createDirectory(at: store.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: store, options: .atomic)
     }
 }

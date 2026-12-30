@@ -117,7 +117,17 @@ public actor PhotoLooks {
         scheduleSave()
     }
 
-    /// Read the looks from disk, once.
+    /// Point the looks at a file (or nowhere) and forget what was kept before.
+    /// Evidence: use 0x10053cf40 — store, loaded = false, entries = [:], made = 0, reused = 0.
+    public func use(_ url: URL?) {
+        store = url
+        loaded = false
+        entries = [:]
+        made = 0
+        reused = 0
+    }
+
+    /// Read the looks from disk, once (private `load` 0x10053db1c).
     private func load() {
         guard !loaded, let store, let data = try? Data(contentsOf: store) else {
             loaded = true

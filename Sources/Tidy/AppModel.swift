@@ -444,11 +444,12 @@ final class AppModel {
         let photoLooks = support.appendingPathComponent("photo-looks.plist")
         let usesAI = settings.useAppleIntelligence
         Task(priority: .utility) {
-            // Closure #9 loads the three caches off the main actor
-            // (ContentCache / AnswerBook / PhotoLooks .shared at
-            // 0x100019b40-0x100019d58); their loaders are still to be
-            // decoded, so only the prewarm is reproduced here.
-            _ = (contentCache, answers, photoLooks)
+            // Closure #9 (0x100019ab0 + resumes 0x100019b1c…0x100019e84) points
+            // the three caches at their files off the main actor — each through
+            // its vtable `use(_:)` — and prewarms the model when it is used.
+            await ContentCache.shared.use(contentCache)
+            await AnswerBook.shared.use(answers)
+            await PhotoLooks.shared.use(photoLooks)
             if usesAI { AppleIntelligence.prewarm() }
         }
         Task { [weak self] in

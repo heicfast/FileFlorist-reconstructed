@@ -35,50 +35,88 @@ public enum ContentReader {
     /// Read a file, cached when the bytes haven't changed.
     public static func read(_ facts: FileFacts) async -> FileContent {
         if let held = await ContentCache.shared.content(for: facts.url) { return held }
+        return await readFresh(facts)
+    }
+
+    /// Read a file again from its bytes, ignoring anything remembered, but never
+    /// one that was mid-write when the last run ended.
+    public static func readFresh(_ facts: FileFacts) async -> FileContent {
+        guard let guard_ = ReadingGuard.shared else { return await open(facts) }
+        if guard_.isSuspect(facts.url) { return FileContent() }
+        guard_.opened(facts.url.path)
         let fresh = await open(facts)
-        await ContentCache.shared.keep(fresh, for: facts.url)
+        guard_.closed(facts.url.path)
         return fresh
     }
 
-    /// Read a file again from its bytes, ignoring anything remembered.
-    static func readFresh(_ facts: FileFacts) async -> FileContent {
-        let fresh = await open(facts)
-        await ContentCache.shared.keep(fresh, for: facts.url)
-        return fresh
-    }
-
-    /// Open a file by kind, ending with `unopenable` marked when nothing fit.
-    static func open(_ facts: FileFacts) async -> FileContent {
-        if facts.fileExtension.lowercased() == "pdf" {
-            if let content = try? await readPDF(facts.url) { return content }
+    /// Open a regular file by its type: the special formats first, then PDF, video,
+    /// pictures, sound, web and rich text, then plain text — empty when nothing fits.
+    private static func open(_ facts: FileFacts) async -> FileContent {
+        var info = stat()
+        guard facts.url.path.withCString({ stat($0, &info) }) == 0, info.st_mode & S_IFMT == S_IFREG else {
+            return FileContent()
         }
-        let type = UTType(filenameExtension: facts.fileExtension)
-        if let type, type.conforms(to: .audiovisualContent) {
-            if let content = try? await VideoReader.read(facts) { return content }
+        if let held = try? await Stopwatch.time("read: other formats", { await Formats.read(facts) }) { return held }
+        guard let type = facts.type else { return FileContent() }
+        if type.conforms(to: .pdf) {
+            return (try? await Stopwatch.time("read: PDF", { try await readPDF(facts.url) })) ?? FileContent()
         }
-        if let type, type.conforms(to: .image) {
-            if let content = try? await readImage(facts.url) { return content }
+        if type.conforms(to: .movie) {
+            guard let seen = try? await Stopwatch.time("read: video, in all", { try await VideoReader.read(facts) }),
+                  seen.duration != nil else { return await VideoReader.unopenable(facts) }
+            return seen
         }
-        if let text = try? readPrefix(of: facts.url), !text.isEmpty {
+        if type.conforms(to: .image) {
+            return (try? await Stopwatch.time("read: picture", { try await readImage(facts.url) })) ?? FileContent()
+        }
+        if type.conforms(to: .audio) {
             var content = FileContent()
-            content.text = text
-            if let code = Codes.find(in: text) { content.codes = code }
+            let asset = AVURLAsset(url: facts.url)
+            content.duration = try? await asset.load(.duration).seconds
+            content.sounds = await SoundReader.listen(to: facts.url, duration: content.duration)
             return content
         }
-        var unreadable = FileContent()
-        unreadable.unopenable = true
-        return unreadable
+        if type.conforms(to: .html) {
+            guard let text = try? readPrefix(of: facts.url) else { return FileContent() }
+            var content = FileContent()
+            content.text = tidy(stripTags(text))
+            return content
+        }
+        if type.conforms(to: .rtf) || type.conforms(to: .rtfd)
+            || ["org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc",
+                "org.oasis-open.opendocument.text"].contains(type.identifier) {
+            guard let text = try? NSAttributedString(url: facts.url, options: [:], documentAttributes: nil).string else {
+                return FileContent()
+            }
+            var content = FileContent()
+            content.text = tidy(text)
+            return content
+        }
+        if type.conforms(to: .text), let text = try? readPrefix(of: facts.url) {
+            var content = FileContent()
+            content.text = tidy(text)
+            return content
+        }
+        return FileContent()
     }
 
-    /// A short prefix of a text file, so a big log doesn't have to be read whole.
+    /// The first 64 KiB of a file as text, whatever it holds.
     static func readPrefix(of url: URL) throws -> String {
-        let data = try Data(contentsOf: url, options: .mappedIfSafe)
-        let prefix = data.prefix(64 * 1024)
-        guard let text = String(data: prefix, encoding: .utf8) else {
-            throw CocoaError(.fileReadInapplicableStringEncoding)
-        }
-        defer { _ = text }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        let data = try handle.read(upToCount: 65536) ?? Data()
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// Web page words: scripts, styles and inline tags out, every other tag a line break.
+    static func stripTags(_ html: String) -> String {
+        html
+            .replacingOccurrences(of: "(?s)<(script|style)[^>]*>.*?</\\1>", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "(?i)</?(b|i|u|em|strong|span|a|font|small|big|sub|sup|mark|abbr|code)\\b[^>]*>",
+                                  with: "", options: .regularExpression)
+            .replacingOccurrences(of: "<[^>]+>", with: "\n", options: .regularExpression)
+            .replacingOccurrences(of: "&nbsp;", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: "&amp;", with: "&", options: .regularExpression)
     }
 
     /// The words that name a paper you travel or pay with, in many languages.

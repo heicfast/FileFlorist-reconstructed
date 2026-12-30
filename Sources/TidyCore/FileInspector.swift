@@ -35,7 +35,7 @@ public enum FileInspector {
                          baseName: (name as NSString).deletingPathExtension,
                          fileExtension: url.pathExtension,
                          type: sniffed(url, declared: values?.contentType),
-                         size: values?.fileSize ?? 0,
+                         size: Int64(values?.fileSize ?? 0),
                          created: values?.creationDate ?? Date.now,
                          modified: values?.contentModificationDate ?? Date.now,
                          origins: origins(of: url),

@@ -226,14 +226,14 @@ public struct FileFacts: Sendable {
     public var baseName: String
     public var fileExtension: String
     public var type: UTType?
-    public var size: Int
+    public var size: Int64
     public var created: Date
     public var modified: Date
     public var origins: [String]
     public var isScreenshot: Bool
 
     init(url: URL, name: String, baseName: String, fileExtension: String,
-                type: UTType?, size: Int, created: Date, modified: Date,
+                type: UTType?, size: Int64, created: Date, modified: Date,
                 origins: [String], isScreenshot: Bool) {
         self.url = url
         self.name = name

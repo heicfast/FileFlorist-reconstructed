@@ -99,6 +99,8 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # Darwin's NSAttributedString(url:options:documentAttributes:) throws; Linux's is failable
+    text = text.replace('try? NSAttributedString(url:', 'try? FFMakeAttributedString(url:')
     text = re.sub(r'\.currency\(code: [^(),]+, locale: [^(),]+\)(\s*\.precision\()', r'.number\1', text)
     # Local harness only: the `$x` sugar for a PLAIN stored property of an
     # @Observable class (SwiftUI's Observable.projectedValue: Bindable<Self>)
@@ -229,6 +231,13 @@ extension NSTextCheckingResult {
     var ffDate: Date? { nil }
 }
 
+// NSAttributedString(url:options:documentAttributes:) throws on macOS (what the
+// source uses) and does not exist on Linux; the shim has the thrown shape.
+func FFMakeAttributedString(url: URL, options: [String: Any], documentAttributes: UnsafeMutableRawPointer?) throws -> FFAttributedString {
+    FFAttributedString(string: "")
+}
+struct FFAttributedString { let string: String }
+
 extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }
@@ -349,6 +358,8 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
+    # Darwin's NSAttributedString(url:options:documentAttributes:) throws; Linux's is failable
+    text = text.replace('try? NSAttributedString(url:', 'try? FFMakeAttributedString(url:')
     text = re.sub(r'\.currency\(code: [^(),]+, locale: [^(),]+\)(\s*\.precision\()', r'.number\1', text)
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
@@ -387,6 +398,13 @@ final class FFDataDetector {
 extension NSTextCheckingResult {
     var ffDate: Date? { nil }
 }
+// NSAttributedString(url:options:documentAttributes:) throws on macOS (what the
+// source uses) and does not exist on Linux; the shim has the thrown shape.
+func FFMakeAttributedString(url: URL, options: [String: Any], documentAttributes: UnsafeMutableRawPointer?) throws -> FFAttributedString {
+    FFAttributedString(string: "")
+}
+struct FFAttributedString { let string: String }
+
 extension NSTextCheckingResult.CheckingType {
     static var ffDateChecking: NSTextCheckingResult.CheckingType { NSTextCheckingResult.CheckingType(rawValue: 0) }
 }

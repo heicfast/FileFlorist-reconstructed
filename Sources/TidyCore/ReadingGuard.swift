@@ -6,10 +6,13 @@ import Foundation
 //   init(log:remembered:), reading<A>(URL, () async throws -> A) async throws
 //   -> A, isSuspect(_:), static unfinished(in:), private note(_:_:), and a
 //   stored static shared (bare accessors + modify accessor).
-// unfinished carries two implicit () -> Int autoclosures (the two `?? 0`
-// paths) and one (key: String, value: Int) -> Bool filter closure; note and
-// the lock work in reading are wrapped in synchronous closures (the lock is
-// only ever touched from synchronous contexts).
+// reading 0x10055984c (+resumes): lock, note(url.path, "+ "), unlock, work,
+// then lock, note(url.path, "- "), unlock on both exits — no suspects change.
+// note's body (closure #1, 0x10055a034): open[path, default: 0] += mark ==
+// "+ " ? 1 : -1, remove at zero, then truncate(atOffset: 0) when nothing is
+// open or write mark + path + "\n"; unfinished 0x10055af84: dropFirst(2),
+// starts(with: "+ " / "- "), filter value > 0. ContentReader.readFresh
+// (0x1003c87f0) inlines the same lock/note/unlock pairs around open(facts).
 
 /// Watches what is being read, and holds back files that look mid-write.
 public final class ReadingGuard: @unchecked Sendable {
@@ -54,48 +57,52 @@ public final class ReadingGuard: @unchecked Sendable {
         return suspects.contains(url.path)
     }
 
+    /// Counted open, under the lock, for one path.
+    @inline(__always) func opened(_ path: String) {
+        lock.lock()
+        note(path, "+ ")
+        lock.unlock()
+    }
+
+    /// Counted close, under the lock, for one path.
+    @inline(__always) func closed(_ path: String) {
+        lock.lock()
+        note(path, "- ")
+        lock.unlock()
+    }
+
     /// Read a file under the guard: counted open, then counted closed.
     public func reading<A>(_ url: URL, _ work: () async throws -> A) async throws -> A {
-        // Counted open (the lock is only touched from this synchronous closure).
-        let _: Void = { () -> () in
-            lock.lock()
-            open[url.path, default: 0] += 1
-            lock.unlock()
-        }()
-        note("open", url.path)
-        defer {
-            // Counted closed again, and off the list once nothing is reading it.
-            let _: Void = { () -> () in
-                lock.lock()
-                open[url.path, default: 0] -= 1
-                if open[url.path] ?? 0 <= 0 { open[url.path] = nil }
-                suspects.remove(url.path)
-                lock.unlock()
-            }()
-            note("close", url.path)
-        }
+        opened(url.path)
+        defer { closed(url.path) }
         return try await work()
     }
 
     /// The paths a log says were left open, by runs that never closed them.
+    /// Each line is "+ <path>" or "- <path>"; what stays counted is unfinished.
     static func unfinished(in log: URL) -> Set<String> {
         guard let text = try? String(contentsOf: log, encoding: .utf8) else { return [] }
         var counts: [String: Int] = [:]
         for line in text.split(separator: "\n") {
-            let parts = line.split(separator: " ", maxSplits: 1).map(String.init)
-            guard parts.count == 2 else { continue }
-            if parts[0] == "open" { counts[parts[1]] = (counts[parts[1]] ?? 0) + 1 }
-            if parts[0] == "close" { counts[parts[1]] = (counts[parts[1]] ?? 0) - 1 }
+            let path = String(line.dropFirst(2))
+            if line.starts(with: "+ ") { counts[path, default: 0] += 1 }
+            else if line.starts(with: "- ") { counts[path, default: 0] -= 1 }
         }
         return Set(counts.filter { (key: String, value: Int) in value > 0 }.keys)
     }
 
-    /// One line in the log, so a crash can be told from a clean run.
-    private func note(_ what: String, _ path: String) {
+    /// One counted open ("+ ") or close ("- ") in the log: the count per path is
+    /// kept, and the log itself is emptied once nothing is being read.
+    private func note(_ path: String, _ mark: String) {
         let _: Void = { () -> () in
+            open[path, default: 0] += mark == "+ " ? 1 : -1
+            if open[path] == 0 { open[path] = nil }
             guard let handle else { return }
-            try? handle.write(contentsOf: Data("\(what) \(path)\n".utf8))
-            try? handle.synchronize()
+            if open.isEmpty {
+                try? handle.truncate(atOffset: 0)
+            } else {
+                try? handle.write(contentsOf: Data((mark + path + "\n").utf8))
+            }
         }()
     }
 }

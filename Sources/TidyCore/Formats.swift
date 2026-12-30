@@ -10,22 +10,21 @@ enum Formats {
 
     // MARK: - Kinds of format
 
-    /// Extensions whose words can be read straight from their bytes.
-    static let readable: Set<String> = [
-        "txt", "text", "md", "markdown", "json", "xml", "html", "htm", "csv", "tsv",
-        "log", "yaml", "yml", "rtf", "strings", "plist", "eml", "emlx", "ics", "vcf",
-        "webarchive", "epub", "pkpass"
-    ]
+    /// Extensions that hold rows and columns.
+    static let spreadsheets: Set<String> = ["xlsx", "xlsm", "xls", "xlt", "csv", "tsv", "numbers", "ods"]
+
+    /// Extensions that hold slides.
+    static let presentations: Set<String> = ["pptx", "ppt", "pps", "pot", "key", "odp"]
 
     /// The Microsoft formats from before Office opened its files up; their words
     /// live behind Quick Look, not in anything a reader can reach.
-    static let oldOffice: Set<String> = ["doc", "xls", "ppt", "pub", "dot", "xlt"]
+    static let oldOffice: Set<String> = ["xls", "xlt", "ppt", "pps", "pot"]
 
-    /// Extensions that hold rows and columns.
-    static let spreadsheets: Set<String> = ["csv", "tsv", "xls", "xlsx", "numbers", "ods"]
-
-    /// Extensions that hold slides.
-    static let presentations: Set<String> = ["ppt", "pptx", "key", "odp"]
+    /// Extensions whose words can be read straight from their bytes.
+    static let readable: Set<String> = spreadsheets
+        .union(presentations)
+        .union(oldOffice)
+        .union(["pages", "odt", "eml", "emlx", "ics", "vcf", "pkpass", "epub", "zip", "webarchive"])
 
     // MARK: - Reading by format
 
@@ -33,38 +32,50 @@ enum Formats {
     /// is none of File Florist's special cases.
     static func read(_ facts: FileFacts) async -> FileContent? {
         let kind = facts.fileExtension.lowercased()
+        guard readable.contains(kind) else { return nil }
+        var content = FileContent()
         switch kind {
-        case "eml", "emlx": return email(facts.url)
-        case "webarchive": return webArchive(facts.url)
-        case "epub": return book(facts.url)
-        case "pkpass": return pass(facts.url)
-        case "vcf": return contact(facts.url)
-        case "ics": return calendar(facts.url)
-        case "zip": return archive(facts.url)
-        default: break
+        case "xlsx", "xlsm":
+            content.text = xlsx(facts.url) ?? ""
+        case "csv", "tsv":
+            content.text = (try? ContentReader.readPrefix(of: facts.url)) ?? ""
+        case "pptx":
+            if let held = pptx(facts.url) {
+                content.text = held.0
+                content.documentTitle = held.1
+            }
+        case "odt", "ods", "odp":
+            content.text = openDocument(facts.url) ?? ""
+        case "pages", "numbers", "key":
+            if let image = iWorkPreview(facts.url), let lines = await Eyes.lines(in: image, quick: false) {
+                content.text = lines.joined(separator: "\n")
+            }
+        case "xls", "xlt", "ppt", "pps", "pot":
+            if let image = await quickLookPicture(facts.url, longestSide: 1600, within: 12),
+               let lines = await Eyes.lines(in: image, quick: false) {
+                content.text = lines.joined(separator: "\n")
+            }
+        case "eml", "emlx":
+            content = email(facts.url) ?? content
+        case "ics":
+            content = calendar(facts.url) ?? content
+        case "vcf":
+            content = contact(facts.url) ?? content
+        case "pkpass":
+            content = pass(facts.url) ?? content
+        case "epub":
+            content = book(facts.url) ?? content
+        case "zip":
+            content = archive(facts.url) ?? content
+        case "webarchive":
+            content = webArchive(facts.url) ?? content
+        default:
+            break
         }
-        if spreadsheets.contains(kind), kind == "xlsx",
-           let words = xlsx(facts.url), !words.isEmpty {
-            var content = FileContent()
-            content.text = words
-            return content
-        }
-        if presentations.contains(kind), kind == "pptx", let held = pptx(facts.url) {
-            var content = FileContent()
-            content.text = held.0
-            content.documentTitle = held.1
-            return content
-        }
-        if ["odt", "ods", "odp"].contains(kind),
-           let words = openDocument(facts.url), !words.isEmpty {
-            var content = FileContent()
-            content.text = words
-            return content
-        }
-        // The old binary Office formats keep their words to themselves; their
-        // pictures come from Quick Look, so reading them ends here.
-        if oldOffice.contains(kind) { return nil }
-        return nil
+        content.text = ContentReader.tidy(String(content.text.prefix(6000)))
+        if let title = content.documentTitle { content.documentTitle = String(title.prefix(300)) }
+        if let sender = content.sender { content.sender = String(sender.prefix(120)) }
+        return content
     }
 
     /// The picture Quick Look makes of a file, bounded by time so one odd file
