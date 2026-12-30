@@ -26,13 +26,23 @@ public struct CleanupItem: Equatable, Hashable, Identifiable, Sendable {
 
     public var id: URL { url }
 
-    /// Why this file is in the list, as the Clean Up pane says it.
+    /// Why this file is in the list, as the Clean Up pane says it. Evidence:
+    /// explanation.getter 0x1003830a4 (608 B) — the Reason tag byte at +0x10 of
+    /// the reason field (field offset [meta+0x14]); .installed interpolates the
+    /// app before " is already installed" (grow 23, append 0x100383128);
+    /// .untouched compares the days with 365 (0x16d, 0x1003831a4) — 365 or more
+    /// is "Not opened in over a year", otherwise "Not opened in " + the days
+    /// divided by 30 (smulh 0x8888888888888888, asr #4) + " months";
+    /// .alike is "Nearly the same as “" + the better shot + "”, which is the
+    /// better shot" (22 + 29 characters); .large is "Takes up " +
+    /// ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+    /// (stringFromByteCount:countStyle: with countStyle 0, 0x100383208).
     public var explanation: String {
         switch reason {
-        case .installed(let app): "Left over from installing \(app)"
-        case .untouched(let days): "Unopened for \(days) days"
-        case .alike(let best): "A near copy of \(best)"
-        case .large: "Taking up a lot of room"
+        case .installed(let app): "\(app) is already installed"
+        case .untouched(let days): days >= 365 ? "Not opened in over a year" : "Not opened in \(days / 30) months"
+        case .alike(let best): "Nearly the same as “\(best)”, which is the better shot"
+        case .large: "Takes up \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))"
         }
     }
 
