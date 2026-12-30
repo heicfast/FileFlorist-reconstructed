@@ -22,9 +22,13 @@ decode session is active — Section A dropped 66 → 62 while this map was writ
   `.currency(code: code, locale:)` that would have failed the Tidy module's
   compile on the very next run).
 
-In flight: **52726927685** (fd7a18d) and **52727415999** (7fe56ea — the
-refresh head). Watch for runner-pool cancellations (redispatch — not failures);
-cancel queued runs pinned to older heads when dispatching a fresher one.
+- 6th error class (run 52727743832 on a9a83c4): the ObjC attribute constants are
+  Swift-3-obsoleted — `PDFDocumentTitleAttribute` → `PDFDocumentAttribute.
+  titleAttribute`, `NSFontAttributeName` → `NSAttributedString.Key.font` — closed
+  in 0178c57; run **52729212588** (0178c57) queued at the time of writing.
+
+Watch for runner-pool cancellations (redispatch — not failures); cancel queued
+runs pinned to older heads when dispatching a fresher one.
 
 ## P1 — Public API, Section A: 50 exported members we don't have
 

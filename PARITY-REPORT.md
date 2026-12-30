@@ -35,6 +35,7 @@ Run 52723595404 (1710d80) had 5; the state now:
 3. `.titleAttribute` contextual base — closed in beb7747 as `attributes[PDFDocumentTitleAttribute]` (the imported global; the original binds `_PDFDocumentTitleAttribute` at 0x1003cb314; the SDK types `documentAttributes` as `[AnyHashable: Any]?`).
 4. `CGPDFDocumentGetCatalog` → closed in beb7747 as `document.catalog` (the SDK rename; 0x1003a8784).
 5. `.currency(code:locale:)` — closed in 062370d under `#if compiler(>=6.3)` (`.currency(code:).locale(.autoupdatingCurrent)` on the CI's Swift 6.3.3; the 6.2 branch keeps the original's spelling), and this session applied the same split to the one site 062370d did not reach: `Tidy/InsightsView.swift` `describe(.money)`. Binary evidence: `Insights.money`'s specialization (0x10046f864) calls `FloatingPointFormatStyle.Currency.init(code:locale:)` directly — stub `…CurrencyV4code6localeAEyx_GSS_AA6LocaleVtcfC` — so a cross-module factory was never inlined; the original spelled the initializer.
+6. **6th class, found by run 52727743832 (a9a83c4)**: the ObjC attribute constants are obsoleted in Swift 3 — `PDFDocumentTitleAttribute` → `attributes[PDFDocumentAttribute.titleAttribute]` and `NSFontAttributeName` → `attribute(.font, at: …)` — closed in 0178c57 (the ObjC constants the binary binds at 0x1003cb314 / 0x100752870 are the same string values, so the lookups match either spelling). Run 52729212588 (0178c57) queued.
 
 ## Per-stage UI metrics (green run 52519690623; left = original, right = rebuilt)
 
