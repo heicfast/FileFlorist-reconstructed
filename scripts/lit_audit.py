@@ -79,5 +79,5 @@ for path in sorted(glob.glob(os.path.join(REPO, "Sources", "*", "*.swift"))):
 rows.sort(reverse=True)
 for frac, m, t, rel, missing in rows:
     print(f"{m:3d}/{t:3d}  {frac:5.0%}  {rel}")
-    for s in missing[:6]:
-        print("            ", repr(s)[:70])
+    for s in (missing if os.environ.get("LIT_ALL") else missing[:6]):
+        print("            ", repr(s)[:int(os.environ.get("LIT_WIDTH", 70))])

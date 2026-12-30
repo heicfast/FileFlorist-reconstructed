@@ -21,14 +21,6 @@ public struct LicenceField: Codable, Equatable, Sendable {
     }
 }
 
-public enum LicenceProblem: String, Codable, CaseIterable, Sendable {
-    case notFound
-    case turnedOff
-    case tooManyMacs
-    case offline
-    case server
-}
-
 public struct Licence: Codable, Equatable, Sendable {
     public var name: String
     public var email: String
@@ -111,25 +103,33 @@ public enum Pro {
         case reminders
         case commands
 
+        /// Evidence: title.getter 0x1004b4934 — "Auto-sort" / "Ask your files"
+        /// are small strings (x10/x9, x15/x13), the rest are the immortal
+        /// literals at 0x1006d3cd0 (20), 0x1006d3cb0 (24), 0x1006d3c90 (24),
+        /// 0x1006d3c70 (18); the csel chain is the declaration order.
         public var title: String {
             switch self {
-            case .autoSort: "Automatic sorting"
+            case .autoSort: "Auto-sort"
             case .askFiles: "Ask your files"
-            case .sumUp: "Sum up paperwork"
-            case .spending: "Spending view"
-            case .reminders: "Reminders"
-            case .commands: "Command bar"
+            case .sumUp: "Sum up and translate"
+            case .spending: "Insights and key details"
+            case .reminders: "Reminders from documents"
+            case .commands: "Commands in search"
             }
         }
 
+        /// Evidence: detail.getter 0x1004b4a08 — counts 90 (0x1006d3f00),
+        /// 92 non-ASCII (0x1006d3ea0), 79 (0x1006d3e50), 150 (0x1006d3db0),
+        /// 70 (0x1006d3d60), 98 non-ASCII (0x1006d3cf0); each count equals
+        /// the literal's length.
         public var detail: String {
             switch self {
-            case .autoSort: "File Florist sorts new arrivals on its own."
-            case .askFiles: "Ask questions about any document, answered from the file itself."
-            case .sumUp: "Totals and counts, read straight out of your paperwork."
-            case .spending: "Where money went, month by month."
-            case .reminders: "Renewals and dues, surfaced before they pass."
-            case .commands: "Type what you want done; File Florist does it."
+            case .autoSort: "New downloads and screenshots named and filed as they arrive, even with the window closed."
+            case .askFiles: "“How much was the Hetzner invoice?” answered from the files themselves, figures checked."
+            case .sumUp: "Any file in three points, recordings in titled parts, other languages in yours."
+            case .spending: "What your files say, chosen from what's in them: bills due, spending, trips, tax papers, subjects, memories; amounts and due dates as columns and CSV."
+            case .reminders: "Bills to pay and papers to renew, added to Reminders on the right day."
+            case .commands: "“Move all 2025 receipts to Taxes 2025”, shown first, then done in one go and undone in one go."
             }
         }
     }

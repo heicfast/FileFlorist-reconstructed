@@ -142,7 +142,7 @@ enum LicenceServer {
 }
 
 /// Why a key wouldn't open File Florist.
-enum LicenceProblem: String, CaseIterable, Error {
+enum LicenceProblem: Error {
     case notFound
     case turnedOff
     case tooManyMacs
@@ -167,7 +167,9 @@ enum LicenceProblem: String, CaseIterable, Error {
 }
 
 /// What the app runs as: a licence held, or not yet.
-enum Access: String, CaseIterable {
+/// Evidence: the binary has only the Equatable/Hashable witnesses for
+/// Tidy.Access — no rawValue getter, no CaseIterable, no conformance record.
+enum Access {
     case licensed
     case unlicensed
 }
@@ -183,54 +185,67 @@ struct ProOffer: Equatable, Identifiable {
 }
 
 /// The sheet that offers Pro: the prices, and the key field.
-/// Evidence: _symbolic 0x100240038 + 0x10571d7 — TupleView(
-/// HStack{Bloom, VStack{CapsLabel, MixedTitle|Text.fixedSize}},
-/// Text.fixedSize(horizontal:vertical:), BuyChoices?, LicenceField,
-/// HStack{Spacer, Button(Label).keyboardShortcut(...).buttonStyle(Pill)}),
-/// wrapped in .onChange(of: <Access>, initial:).
+/// Evidence (body getter 0x10023fd30 + closure #1 0x100240038, lines 282-313
+/// of the original ProView.swift): root VStack(alignment: .leading, spacing:
+/// 18) → .padding(EdgeInsets(_all: 26)) → .frame(width: 540, alignment:
+/// .center) → .onChange(of: model.access) { if licensed { dismiss } }
+/// (initial = false, zero-argument action). The tuple:
+///   HStack(spacing: 12){ Bloom(size: 34, open: true),
+///                       VStack(alignment: .leading, spacing: 3){ CapsLabel, MixedTitle } },
+///   Text(access ? "Every feature, …" : "The demo only sorts …").font(
+///       .system(size: 12.5 * textScale)).foregroundStyle(Studio.muted)
+///       .fixedSize(horizontal: false, vertical: true),
+///   BuyChoices?  (tag = access ^ 1 → shown when unlicensed),
+///   LicenceField,
+///   HStack{ Spacer, Button(access ? "Done" : "Not Now"){ dismiss }
+///           .buttonStyle(PillButtonStyle()).keyboardShortcut(.cancelAction) }
+/// The title is _ConditionalContent<MixedTitle, MixedTitle> on `access`:
+/// licensed → MixedTitle("It's ", "yours", size: 26), else ("Unlock ",
+/// "File Florist", size: 26); CapsLabel("File Florist", color: Studio.muted).
 struct ProSheet: View {
     let offer: ProOffer
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var _dismiss
 
     var body: some View {
-        VStack {
-            HStack {
-                Bloom(size: 36, open: true)
-                VStack {
-                    CapsLabel(text: "File Florist Pro", color: Color(Studio.serif))
-                    Group {
-                        if offer.feature == nil {
-                            MixedTitle(before: "What Pro adds", accent: "Pro", after: "",
-                                       size: 24, localizesAccent: true, translated: false)
-                        } else if let feature = offer.feature {
-                            Text(feature.title)
-                        }
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 12) {
+                Bloom(size: 34, open: true)
+                VStack(alignment: .leading, spacing: 3) {
+                    CapsLabel(text: "File Florist", color: Studio.muted)
+                    if model.access == .licensed {
+                        MixedTitle(before: "It's ", accent: "yours", after: "",
+                                   size: 26, localizesAccent: true, translated: false)
+                    } else {
+                        MixedTitle(before: "Unlock ", accent: "File Florist", after: "",
+                                   size: 26, localizesAccent: true, translated: false)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text("Buy File Florist, or enter your licence key.")
+            Text(model.access == .licensed
+                 ? "Every feature, and every update to this version and the next ones."
+                 : "The demo only sorts its practice folder. With a key, File Florist looks after your own folders: one payment, no subscription.")
+                .font(.system(size: 12.5 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            if offer.feature == nil {
+            if model.access == .unlicensed {
                 BuyChoices()
             }
             LicenceField()
-            Spacer()
             HStack {
                 Spacer()
-                Button {
+                Button(model.access == .licensed ? "Done" : "Not Now") {
                     _dismiss()
-                } label: {
-                    Label("Demo", systemImage: "play.circle")
                 }
-                .keyboardShortcut(.cancelAction)
                 .buttonStyle(PillButtonStyle())
+                .keyboardShortcut(.cancelAction)
             }
         }
-        .padding(24)
-        .frame(maxWidth: 460)
-        .onChange(of: model.access, initial: true) { }
+        .padding(26)
+        .frame(width: 540)
+        .onChange(of: model.access) {
+            if model.access == .licensed { _dismiss() }
+        }
     }
 }
 
@@ -360,14 +375,30 @@ struct BuyChoices: View {
     }
 }
 
-/// The field the licence key is pasted into, and what happens when it is.
-/// Evidence (closure mangling 0x10024… + _symbolic): body = TupleView(
-/// HStack{ SecureField.onSubmit(of: .text).font(Font?).textFieldStyle(
-/// .roundedBorder).disabled(...), Button<ConditionalContent<ProgressView<
-/// EmptyView>.controlSize(...), label>>.disabled(...) }, optional
-/// fixedSize(horizontal:vertical:) text). State: key/checking/moving
-/// (fieldmd 91C41578 group). Strings from Localizable: "Your licence key",
-/// "It's in your receipt email. Not bought yet?", "Unlock ".
+/// The field the licence key is pasted into, and what happens when it is —
+/// and, once a licence is held, the card that says so and offers to move it.
+/// Evidence (body getter 0x10024162c, 2760 bytes; closures #2 0x1002420f4,
+/// #1 0x1002425bc; owned-card closures 0x1002433ac / 0x1002439d4 / 0x100243f30 /
+/// 0x100244500; lines 328-362 of the original ProView.swift):
+///   if let store = model.storeLicence { owned(title: held?.edition == .family ?
+///       "File Florist Family" : "File Florist", detail: [name, email].compactMap
+///       { $0 }.joined(separator: " · "), removeTitle: "Move to Another Mac…") }
+///   else if let licence = model.licence { owned(title: "File Florist \(edition.name)",
+///       detail: "\(name) · \(email)", removeTitle: "Remove") }
+///   else if model.earlyFriend, model.access == .licensed { Text("File Florist is
+///       yours, with thanks…").font(.system(size: 12 * textScale)).foregroundStyle(muted) }
+///   else { VStack(alignment: .leading, spacing: 6) { HStack(alignment: .center,
+///       spacing: 8) { field…, button… }; Text? } }
+/// owned = HStack(alignment: .center, spacing: 10) { Hanko("済", 22, stamps: true),
+///   VStack(alignment: .leading, spacing: 2) { Text(title).font(.custom(
+///   "HiraginoSans-W6", fixedSize: 14 * textScale)).foregroundStyle(ink);
+///   if !detail.isEmpty { Text(detail).font(.system(size: 12 * textScale))
+///   .foregroundStyle(muted) } }, Spacer(), Button(removeTitle.localized) {
+///   moving = true }.confirmationDialog("Take the key off this Mac?", isPresented:
+///   $moving, titleVisibility: .automatic) { Button("Take It Off This Mac") { Task {
+///   await model.removeLicence() } } } message: { Text("Its place is freed…") } }.
+/// The problem text: Text(problem.explanation.localized).font(.system(size: 11.5 *
+/// textScale)).foregroundStyle(vermilion).fixedSize(horizontal: false, vertical: true).
 struct LicenceField: View {
     @Environment(AppModel.self) private var model
     @State private var key = ""
@@ -376,40 +407,87 @@ struct LicenceField: View {
     @State private var moving = false
 
     var body: some View {
-        // Evidence: placeholder string "Paste the key from your receipt email"
-        // (de.lproj key, line 95); the trailing-space "Unlock " button label is
-        // a distinct strings key (line 57) from the Settings "Unlock" (507).
-        // Pixel ground truth (stage-01/03 VLM): the field renders PLAIN text
-        // (the entered key is visible in the driven stage-03, so not a
-        // SecureField) in a MONOSPACE face, ~513px wide.
-        HStack {
-            // Chain from the body's type (0x1002425bc): TextField(text:
-            // prompt:).onSubmit(of: .text).font(Font?).textFieldStyle(
-            // RoundedBorderTextFieldStyle()).disabled(Bool) — in that order;
-            // the font is Font.system(size: 12 * textScale, design: .mono-
-            // spaced) (12.0 at 0x100242ac8, the ×textScale fmul at 0x100242acc).
-            TextField("Paste the key from your receipt email", text: $key)
-                .onSubmit(of: .text) {
-                    Task { await unlock() }
+        if let store = model.storeLicence {
+            owned(title: store.held?.edition == .family ? "File Florist Family" : "File Florist",
+                  detail: [store.name, store.email].compactMap { $0 }.joined(separator: " · "),
+                  removeTitle: "Move to Another Mac…")
+        } else if let licence = model.licence {
+            owned(title: "File Florist \(licence.edition.name)",
+                  detail: "\(licence.name) · \(licence.email)",
+                  removeTitle: "Remove")
+        } else if model.earlyFriend, model.access == .licensed {
+            Text("File Florist is yours, with thanks for using it before it had a price.")
+                .font(.system(size: 12 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center, spacing: 8) {
+                    // Evidence: placeholder string "Paste the key from your receipt email"
+                    // (de.lproj key, line 95); the trailing-space "Unlock " button label is
+                    // a distinct strings key (line 57) from the Settings "Unlock" (507).
+                    // Pixel ground truth (stage-01/03 VLM): the field renders PLAIN text
+                    // (the entered key is visible in the driven stage-03, so not a
+                    // SecureField) in a MONOSPACE face, ~513px wide.
+                    // Chain from the body's type (0x1002425bc): TextField(text:
+                    // prompt:).onSubmit(of: .text).font(Font?).textFieldStyle(
+                    // RoundedBorderTextFieldStyle()).disabled(Bool) — in that order;
+                    // the font is Font.system(size: 12 * textScale, design: .mono-
+                    // spaced) (12.0 at 0x100242ac8, the ×textScale fmul at 0x100242acc).
+                    TextField("Paste the key from your receipt email", text: $key)
+                        .onSubmit(of: .text) {
+                            Task { await unlock() }
+                        }
+                        .font(.system(size: 12 * Studio.textScale, design: .monospaced))
+                        .textFieldStyle(.roundedBorder)
+                        .disabled(checking)
+                    Button {
+                        Task { await unlock() }
+                    } label: {
+                        if checking {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Text("Unlock ")
+                        }
+                    }
+                    .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || checking)
                 }
-                .font(.system(size: 12 * Studio.textScale, design: .monospaced))
-                .textFieldStyle(.roundedBorder)
-                .disabled(checking)
-            Button {
-                Task { await unlock() }
-            } label: {
-                if checking {
-                    ProgressView()
-                        .controlSize(.small)
-                } else {
-                    Text("Unlock ")
+                if let problem {
+                    Text(problem.explanation.localized)
+                        .font(.system(size: 11.5 * Studio.textScale))
+                        .foregroundStyle(Studio.vermilion)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || checking)
         }
-        if let problem {
-            Text(problem.explanation)
-                .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The card shown while a licence is held: the seal, who it belongs to, and
+    /// the button that starts moving it off this Mac (a confirmation dialog).
+    private func owned(title: String, detail: String, removeTitle: String) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            Hanko(text: "済", size: 22, stamps: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.custom("HiraginoSans-W6", fixedSize: 14 * Studio.textScale))
+                    .foregroundStyle(Studio.ink)
+                if !detail.isEmpty {
+                    Text(detail)
+                        .font(.system(size: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                }
+            }
+            Spacer()
+            Button(removeTitle.localized) {
+                moving = true
+            }
+            .confirmationDialog("Take the key off this Mac?", isPresented: $moving) {
+                Button("Take It Off This Mac") {
+                    Task { await model.removeLicence() }
+                }
+            } message: {
+                Text("Its place is freed for another Mac. File Florist here is locked until a key is entered again; History and Undo keep working.")
+            }
         }
     }
 
@@ -421,41 +499,53 @@ struct LicenceField: View {
     }
 }
 
-/// The pane in Settings that shows the licence state, and lets it move.
+
+/// The pane in Settings that shows the licence state.
+/// Evidence (body getter 0x100247554 + closure #1 0x1002477e4, lines 477-491 of
+/// the original): Form { Section { HStack(spacing: 12) { Bloom(size: 30,
+/// open: true), VStack(alignment: .leading, spacing: 3) { Text, Text } } },
+/// Section("Licence") { LicenceField() }, unlicensed-only Section { BuyChoices
+/// ().padding(.vertical, 4), Text("All sales are final…").foregroundStyle(
+/// .secondary) } header: { Text("Buy") } }.formStyle(.grouped).frame(minHeight:
+/// 420, alignment: .center). The headline pair is access-selected and goes
+/// through String.localized before Text(_:). fieldmd: ProPane has only
+/// `_model` — no state of its own (the take-it-off flow is LicenceField's).
 struct ProPane: View {
     @Environment(AppModel.self) private var model
-    @State private var __moving = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if let licence = model.licence {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("File Florist Pro is on").font(.headline)
-                        Text("\(licence.name) · \(licence.edition.name)").foregroundStyle(.secondary)
+        Form {
+            Section {
+                HStack(spacing: 12) {
+                    Bloom(size: 30, open: true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text((model.access == .licensed ? "File Florist is yours" : "Not unlocked yet").localized)
+                            .font(.headline)
+                        Text((model.access == .licensed
+                              ? "Every feature, every update. Thank you."
+                              : "Without a key, File Florist runs as a demo on its practice folder. History and Undo always work.").localized)
+                            .foregroundStyle(.secondary)
                     }
-                    Spacer()
-                    Button(__moving ? "Moving…" : "Move to Another Mac…") {
-                        Task { await move() }
-                    }
-                    .disabled(__moving)
                 }
-            } else {
-                Text("Not unlocked yet").font(.headline)
-                Text("Without a key, File Florist runs as a demo on its practice folder. History and Undo always work.")
-                    .foregroundStyle(.secondary)
+            }
+            Section("Licence") {
+                LicenceField()
+            }
+            if model.access == .unlicensed {
+                Section {
+                    BuyChoices()
+                        .padding(.vertical, 4)
+                    Text("All sales are final, so please try the demo before you buy.")
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text("Buy")
+                }
             }
         }
-        .padding(20)
-    }
-
-    private func move() async {
-        __moving = true
-        await model.removeLicence()
-        __moving = false
+        .formStyle(.grouped)
+        .frame(minHeight: 420)
     }
 }
-
 
 /// The Pro upsell view, shown as a sheet when a Pro feature is touched.
 struct ProView: View {

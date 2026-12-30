@@ -5552,3 +5552,129 @@ complement each other: `guides_extract.py` reads the register flow of each
 `ff_fn`'s annotated dump and reports the two `theme` properties without a guide;
 `str_xref.py` resolves any literal to its referencing functions in 0.4 s.
 `analysis/LIT_AUDIT.txt` regenerated against the 69-unit tree.
+
+## Session 39 (Z.ai, 2026-12-30) — the string-literal audit as the to-do map: Licence, ProSheet, LicenceField, ProPane decoded from the instruction stream
+
+**Lane.** The parallel session was mid-way through KnownDocuments (SESSIONS
+35 (21)-(25)), so this side took the literal audit's next files:
+`TidyCore/Licence.swift` (8/9 invented), `Tidy/ProView.swift` (3/26 after
+the earlier fixes). Every constant below is read off the instruction stream
+(`ff_fn.py @addr`), lengths cross-checked with `read_str.py`, and the
+structure from the committed 6.4.4 demangler's closure signatures
+(`ffmain_demangled.txt`) — the local 6.0.3 `swift-demangle` cannot parse the
+6.2-era symbolic `_ConditionalContent`/`TupleView` type strings (`y` reads
+as "empty-list"), so type evidence comes from the symbol cache, not a fresh
+demangle. New tool: `scripts/ff_xref.py "text"` — the functions whose
+adrp+add takes the address of a __cstring equal to / containing `text` (the
+reverse of `ff_fn.py --strings`; 9 s per full scan). `lit_audit.py` gained
+`LIT_ALL=1` / `LIT_WIDTH=n` to print every missing literal.
+
+### Pro.Feature title/detail (0x1004b4934 / 0x1004b4a08) — all twelve strings were inventions
+
+The csel chains select by declaration order (rawValue getter 0x1004b4ad0
+confirms `autoSort, askFiles, sumUp, spending, reminders, commands`; the
+"reminders at tag 1" misread came from a partial grep). Decoded: title
+"Auto-sort" (small x10/x9) / "Ask your files" (x15/x13) / "Sum up and
+translate" (0x1006d3cd0, 20) / "Insights and key details" (0x1006d3cb0, 24) /
+"Reminders from documents" (0x1006d3c90, 24) / "Commands in search"
+(0x1006d3c70, 18); detail 90 (0x1006d3f00) / 92 non-ASCII (0x1006d3ea0, the
+curly-quote Hetzner question) / 79 (0x1006d3e50) / 150 (0x1006d3db0) / 70
+(0x1006d3d60) / 98 non-ASCII (0x1006d3cf0, the Taxes 2025 command) — every
+decoded count equals the literal's length. Licence.swift audits 0/11 now.
+
+### Two declarations the binary does not have
+
+- `TidyCore.LicenceProblem` does not exist — only `Tidy.LicenceProblem`, with
+  the Equatable/Hashable/Error conformances and NO rawValue getter, no
+  CaseIterable: `enum LicenceProblem: Error { … }`. The public `String,
+  Codable, CaseIterable, Sendable` twin in TidyCore/Licence.swift removed.
+- `Tidy.Access` likewise: Equatable/Hashable witnesses only → `enum Access {
+  case licensed, unlicensed }` (the `String, CaseIterable` was invented; no
+  `rawValue`/`allCases` use anywhere in Sources).
+
+### ProSheet (body getter 0x10023fd30 + closure #1 0x100240038, lines 282-313) — rebuilt
+
+Root `VStack(alignment: .leading, spacing: 18)` → `.padding(26)`
+(`EdgeInsets(_all: 26)`) → `.frame(width: 540, alignment: .center)` (Frame
+Layout width 540.0 = 0x4080E00000000000, height nil) → `.onChange(of:
+model.access) { if licensed { dismiss } }` (zero-argument action, `initial`
+register = 0 — the `onChange(of:_:)` forwarding form, not `initial: true`
+with an empty closure as the repo had). Tuple: `HStack(spacing: 12){ Bloom(
+size: 34, open: true), VStack(alignment: .leading, spacing: 3){ CapsLabel(
+"File Florist", color: Studio.muted), if access == .licensed { MixedTitle(
+"It's ", "yours", size: 26) } else { MixedTitle("Unlock ", "File Florist",
+size: 26) } } }, Text(access == .licensed ? "Every feature, and every update
+to this version and the next ones." : "The demo only sorts its practice
+folder. With a key, File Florist looks after your own folders: one payment,
+no subscription.").font(.system(size: 12.5 * textScale)).foregroundStyle(
+muted).fixedSize(horizontal: false, vertical: true), if access ==
+.unlicensed { BuyChoices() } (the Optional tag is `access ^ 1`), LicenceField
+(), HStack { Spacer(), Button(access == .licensed ? "Done" : "Not Now")
+{ dismiss() }.buttonStyle(PillButtonStyle()).keyboardShortcut(.cancelAction)
+}`. The repo's "What Pro adds"/`Text(feature.title)` title, "File Florist
+Pro"/`Color(Studio.serif)` caps label, Bloom 36, size 24, "Buy File Florist,
+or enter your licence key.", `offer.feature == nil` gates, `Label("Demo",
+systemImage:)`, the inner `Spacer()`, `.padding(24)`, `.frame(maxWidth: 460)`
+were all inventions — `offer` is never read by the body. Byte 58 of the
+title struct is the `_ConditionalContent` tag (not a `translated` field):
+translated is false in both branches.
+
+### LicenceField (body getter 0x10024162c, 2760 bytes) — two undecoded states added
+
+`if let store = model.storeLicence { owned(title: held?.edition == .family ?
+"File Florist Family" : "File Florist", detail: [name, email].compactMap {
+$0 }.joined(separator: " · "), removeTitle: "Move to Another Mac…") } else
+if let licence = model.licence { owned(title: "File Florist \(edition.name)",
+detail: "\(name) · \(email)", removeTitle: "Remove") } else if
+model.earlyFriend, model.access == .licensed { Text("File Florist is yours,
+with thanks for using it before it had a price.").font(.system(size: 12 *
+textScale)).foregroundStyle(muted) } else { VStack(alignment: .leading,
+spacing: 6) { HStack(alignment: .center, spacing: 8) { TextField…
+.disabled(checking); Button… .disabled(…) }; if let problem { Text(
+problem.explanation.localized).font(.system(size: 11.5 * textScale)).
+foregroundStyle(vermilion).fixedSize(horizontal: false, vertical: true) } } }`.
+`owned` (closures 0x1002433ac / 0x1002439d4 / 0x100243f30 / 0x100244500,
+lines 360-362; inlined at both call sites) = `HStack(alignment: .center,
+spacing: 10) { Hanko("済", size: 22, stamps: true), VStack(alignment:
+.leading, spacing: 2) { Text(title).font(.custom("HiraginoSans-W6",
+fixedSize: 14 * textScale)).foregroundStyle(ink); if !detail.isEmpty {
+Text(detail).font(.system(size: 12 * textScale)).foregroundStyle(muted) } },
+Spacer(), Button(removeTitle.localized) { moving = true }.confirmationDialog(
+"Take the key off this Mac?", isPresented: $moving, titleVisibility:
+.automatic) { Button("Take It Off This Mac") { Task { await
+model.removeLicence() } } } message: { Text("Its place is freed for another
+Mac. File Florist here is locked until a key is entered again; History and
+Undo keep working.") } }`. Fieldmd: LicenceField = {_model, _key, _problem,
+_checking, _moving} — the dialog rides on `moving`; no `asking` state.
+Layout note for the next decode: `Optional<String>` is 16 bytes (String
+spare bits), so StoreLicence is 96 bytes (key 0, instance 16, product 0x20,
+name 0x30, email 0x40, activated 0x50, checked 0x58) — measured with the
+local toolchain; the non-ASCII small-string discriminator is 0xA0|count
+(0xE0|count for ASCII), which is how "済" (0x88B8E6 / 0xA3…) reads back.
+The two dumper annotations "Invoice number: 4411-2290" / "mazon Web
+Services" in this function are stack-address mis-guesses, not strings.
+
+### ProPane (body getter 0x100247554 + closure #1 0x1002477e4, lines 477-491) — a grouped Form, no state
+
+`Form { Section { HStack(spacing: 12) { Bloom(size: 30, open: true),
+VStack(alignment: .leading, spacing: 3) { Text((licensed ? "File Florist is
+yours" : "Not unlocked yet").localized).font(.headline); Text((licensed ?
+"Every feature, every update. Thank you." : "Without a key, File Florist runs
+as a demo on its practice folder. History and Undo always work.").localized)
+.foregroundStyle(.secondary) } } }; Section("Licence") { LicenceField() };
+if unlicensed { Section { BuyChoices().padding(.vertical, 4); Text("All
+sales are final, so please try the demo before you buy.").foregroundStyle(
+.secondary) } header: { Text("Buy") } } }.formStyle(.grouped).frame(
+minHeight: 420, alignment: .center)` (FlexFrameLayout minHeight 420.0,
+every other bound nil). fieldmd: ProPane = {_model} — the repo's
+`@State __moving`, "File Florist Pro is on", "\(name) · \(edition.name)",
+"Move to Another Mac…" button and the `move()` task were inventions (that
+flow is LicenceField's dialog). ProView.swift audits 0/26.
+
+### Gates
+
+TidyCore 0 errors / 0 DI (1 pre-existing Cleanup.swift warning); Tidy
+0 errors / 0 DI / 9 warnings (baseline). Stub: `FormStyle` / `.grouped` /
+`formStyle(_:)` added to stubs/SwiftUI on SDK shape (the Linux stub had no
+`Form.formStyle`). Toolchain re-extracted to /tmp/tc (6.0.3, libncurses
+link) after the /tmp recycle.

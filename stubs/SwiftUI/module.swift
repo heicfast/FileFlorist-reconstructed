@@ -140,6 +140,12 @@ public struct Form<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) {}
     public var body: EmptyView { EmptyView() }
 }
+// SDK shape (macOS 13+): FormStyle / GroupedFormStyle + View.formStyle(_:) —
+// ProPane's `.formStyle(.grouped)` (binary: GroupedFormStyle.metadataAccessor + formStyle stub call).
+public protocol FormStyle {}
+public struct GroupedFormStyle: FormStyle { public init() {} }
+public extension FormStyle where Self == GroupedFormStyle { static var grouped: GroupedFormStyle { GroupedFormStyle() } }
+public extension View { func formStyle<S: FormStyle>(_ style: S) -> some View { self } }
 
 // --- Blossom session: split view visibility (local typecheck surface) ---
 public enum NavigationSplitViewVisibility: Sendable, Equatable {
