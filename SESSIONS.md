@@ -9737,3 +9737,45 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
 - Left alone on purpose: `Text + Text` ("+" deprecated in macOS 26.0) in MixedTitle/CleanupView — the original's MixedTitle.body calls `Text.+` (0x1002d8020) — and `.authorized` (deprecated) in Permissions, the original's tag 3. `try?` before `PersonalContext.requestAccess()` (non-throwing on both SDKs) dropped.
 - `search()`'s `answering` needs `aiStatus == .ready` (the zero byte branches to the access check at 0x10000ca44; an earlier note had the test inverted). Run 52802850889 (09747fa) was cancelled by a newer dispatch before its log was kept; 52807314520 queued on a2581c4.
 - Follow-ups: run 52807314520 (a2581c4) — the sorted card's title bound to a local (a type-check timeout); 52809341642 (4285277) — the stamp/glyph branches moved into `CardGlyph` (the same); 52814420656 (40c0242) — `keyframeAnimator`'s closure takes the view's own `PlaceholderContentView`, not `<Double>`. Runs 52811644130 and 52815805037 were cancelled about fifteen minutes after they started with no newer dispatch on record — not a code failure.
+
+### Session 40 (continued 25) — run 52818447878's "green" hid a crash: tidy's range, addFolder whole, the demo picker that never opened
+
+- Run 52818447878 (0d1a996) was the first green macOS build after the parallel sessions' new units,
+  but its own evidence shows the rebuilt app dying at stage 08: `drive.log` reports
+  "dumped elements 08-main-window (0 lines)" from then on, System Events "Can't get window 1",
+  the practice folder never made, the tour never read ("tour at: ?"), and stage-metrics.json jumps
+  from 3% to 80-88% changed pixels for every later still. `screenshots/crashes/` holds seven
+  reports, all the same trap: `Swift runtime failure: Range requires lowerBound <= upperBound` in
+  `specialized static ContentReader.tidy(_:)` under `SearchIndex.read` (SearchIndex.swift:187),
+  reached the moment my `refreshSearchIndex(after:)` (continued 23) started indexing for real.
+- The trap: `for index in 0..<min(5, kept.count - 1)` forms `0 ..< -1` when a file's text keeps no
+  line (the empty `.file-florist-practice` marker, a binary read as text). The binary's loop
+  (tidy 0x1003d4d84, unrolled 0x1003d51d4-0x1003d5430) `cbz`s the count first (an empty array
+  skips the loop), bounds the unrolled iterations by the count read once at loop entry
+  (`cmp x23, #n; b.eq exit` per iteration n = 1…5), re-reads it for `index + 1 < count`
+  (`ldr x8, [x24, #0x10]; cmp x8, #n + 2; b.lo skip`), and leaves the loop for good after one
+  removal (the monogram-true branch joins the exit at 0x1003d5430). So:
+  `for index in 0..<min(5, kept.count) { guard index + 1 < kept.count, isMonogram(kept[index],
+  of: kept[index + 1]) else { continue }; kept.remove(at: index); break }` (4c62507). The other
+  `count - constant` sites in TidyCore (ContentCache 40 000, Lessons 199, Scoreboard, SiteNames,
+  Browser's 40 000/20 000) all sit behind `>` guards.
+- The same artifacts show the demo step never worked for EITHER app: the original's log says
+  "demo folder not confirmed on screen", its 24-demo-reading-01 still shows the picker stuck on
+  the runner's empty Documents, "demo texts" lists the panel's own "Sort This Folder" button, and
+  both after-sort trees equal the before-sort trees. The Cmd+Shift+G keystrokes never reached
+  the panel, and the "~sort " prefix click hit the panel's button. The element dump of that moment
+  (original-25-demo-read-elements.txt) maps the picker exactly: window "Open", sidebar AXOutline ›
+  AXRow › AXCell › AXStaticText "runner" (the home folder), AXBrowser "column view", the "Where:"
+  pop-up, Cancel and "Sort This Folder". drive_app.sh now walks it by label: Add Folder… → wait
+  for the "Open" window → click "runner" → wait for "File Florist Demo" → click it → Return
+  (the default button), with Go to Folder as the fallback and the panel tree dumped on failure;
+  the sort click takes the pill's exact label ("Sort 20 Files"), never a prefix.
+- That panel button settled `addFolder()` (0x10005d90c, 1 352 B) whole, where our version had an
+  invented message and delegated to `watch`: `guard access == .licensed else { proOffer =
+  ProOffer(feature: nil); return }`; NSOpenPanel with canChooseDirectories, !canChooseFiles,
+  !allowsMultipleSelection, `prompt = "Sort This Folder"` (setPrompt: 0x10005dac8, the literal
+  0x1006c59c0) and nothing else; `guard runModal() == .OK, let url = panel.url`; `if
+  !folders.contains(url) { folders.append(url) }` (the didset re-arms the watcher); then always
+  `selection = .folder(url)` (storeEnumTagSinglePayload with six empty cases, 0x10005dd88) and
+  `scan(url, onlyNew: false, changed: nil)` — a folder already listed still gets selected and
+  scanned, which `watch` does not do.

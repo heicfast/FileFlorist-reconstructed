@@ -638,15 +638,34 @@ extension AppModel {
     /// "Add Folder…" + systemImage "plus" (0x1001de750/0x1001de780); the
     /// Welcome page 2 reuses the same flow via "Add Another Folder…"
     /// (0x1006cefcc), so the picker is NSOpenPanel-based.
+    /// addFolder() 0x10005d90c (1 352 B), decoded whole: `guard access ==
+    /// .licensed else { proOffer = ProOffer(feature: nil); return }` (the
+    /// access getter 0x10005d9b8, `tst w0, #0xff` / `b.eq` on tag 0 at
+    /// 0x10005d9bc-0x10005d9c0; the other way stores tag 6 through
+    /// withMutation(\.proOffer) 0x10005da30-0x10005da60); NSOpenPanel()
+    /// (alloc/init 0x10005da64-0x10005da6c), canChooseDirectories = true,
+    /// canChooseFiles = false, allowsMultipleSelection = false (0x10005da74-
+    /// 0x10005da90), `prompt = "Sort This Folder"` (setPrompt: 0x10005dac8,
+    /// the literal 0x1006c59c0) — no message, no directoryURL; `guard
+    /// panel.runModal() == .OK, let url = panel.url else { return }` (cmp
+    /// #1 at 0x10005dadc, URL 0x10005dae8, the nil release 0x10005dd38);
+    /// `if !folders.contains(url) { folders.append(url) }` (the == loop
+    /// 0x10005dbb0-0x10005dc0c, the append 0x10005dcbc and _folders.didset
+    /// 0x10005dcf8); then whether or not it was listed, `selection =
+    /// .folder(url)` (storeEnumTagSinglePayload with 6 empty cases at
+    /// 0x10005dd88-0x10005dd94, selection.setter 0x10000a14c) and
+    /// `scan(url, onlyNew: false, changed: nil)` (0x10005ddb0: w1 = 0, x2 = 0).
     func addFolder() {
+        guard access == .licensed else { proOffer = ProOffer(feature: nil); return }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.message = "Choose a folder like Downloads or Desktop. Nothing moves until you say."
-        if panel.runModal() == .OK, let url = panel.url, !folders.contains(url) {
-            watch(url)
-        }
+        panel.prompt = "Sort This Folder"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        if !folders.contains(url) { folders.append(url) }
+        selection = .folder(url)
+        scan(url, onlyNew: false, changed: nil)
     }
     /// Evidence: (saveFolders in _8EE52FBD…) 0x100005148 — folders.map(\.path)
     /// into profile.defaults under "folders" (setObject:forKey: 0x1000052f0).

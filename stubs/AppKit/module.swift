@@ -181,6 +181,7 @@ public class NSOpenPanel {
     public var canChooseFiles = false
     public var allowsMultipleSelection = false
     public var message = ""
+    public var prompt = ""
     public var url: URL?
     public func runModal() -> NSApplication.ModalResponse { .OK }
 }

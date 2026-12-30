@@ -625,16 +625,59 @@ PY
 }
 make_demo_folder
 activate_app
+# The picker. Add Folder… opens an NSOpenPanel on the runner's empty Documents,
+# so the folder is reached through the panel's own sidebar: its "runner" row
+# (the home folder, where the demo folder lives — run 52818447878's element
+# dump: AXOutline › AXRow › AXCell › AXStaticText "runner") lists the demo
+# folder by name, a click on that row selects it, and Return presses the
+# panel's default button ("Sort This Folder"). The Cmd+Shift+G keystrokes of
+# the first form never reached the panel (both drives stayed on Documents
+# and the "sort" click landed on the panel's disabled button), so Go to
+# Folder is only the fallback now, and every step waits on the panel itself.
+open_panel_up() {  # the app's open panel (the window titled "Open") is showing
+  [ "$AXOK" = 1 ] && resolve_pid && "$AX" windows "$PID" 2>/dev/null | grep -q '|Open|'
+}
+choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
+  local start=$(date +%s) tries=0
+  while [ $(( $(date +%s) - start )) -lt 75 ]; do
+    if click_label "runner"; then
+      sleep 0.6
+      if wait_for has 'File Florist Demo' 6; then
+        click_label "File Florist Demo"; sleep 0.8
+        key 36                                   # the panel's default button: Sort This Folder
+        sleep 1.2
+        open_panel_up || { log "demo folder chosen through the sidebar after $(elapsed)"; return 0; }
+        log "sidebar: the panel is still up after Return"
+      else
+        log "sidebar: the demo folder is not listed under home"
+      fi
+    fi
+    # Fallback: the Go to Folder sheet, the path typed into its field.
+    osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' 2>/dev/null || true
+    sleep 1.5
+    osascript -e "tell application \"System Events\" to keystroke \"$demo_folder\"" 2>/dev/null || true
+    sleep 0.8
+    key 36; sleep 1.5
+    open_panel_up || { log "demo folder chosen through Go to Folder after $(elapsed)"; return 0; }
+    key 36; sleep 1.2
+    open_panel_up || { log "demo folder chosen through Go to Folder + Return after $(elapsed)"; return 0; }
+    tries=$((tries + 1)); [ $tries -ge 3 ] && break
+    key 53                                    # Escape closes a sheet left open
+    sleep 0.8
+  done
+  return 1
+}
 click_label "Add Folder…" || log "sidebar Add Folder… not clicked"
-sleep 1.8
-osascript -e 'tell application "System Events" to keystroke "g" using {command down, shift down}' 2>/dev/null || true
-sleep 1.2
-osascript -e "tell application \"System Events\" to keystroke \"$demo_folder\"" 2>/dev/null || true
-sleep 0.6
-key 36                                   # Go
-sleep 1.5
-key 36                                   # Open
-wait_for has 'File Florist Demo' 10 && log "demo folder opened after $(elapsed)" || log "demo folder not confirmed on screen"
+start=$(date +%s)
+while ! open_panel_up && [ $(( $(date +%s) - start )) -lt 8 ]; do sleep 0.3; done
+open_panel_up && log "open panel up after $(elapsed)" || log "open panel not seen"
+if choose_demo_folder; then
+  wait_for has 'Sort [0-9]+ File|Nothing waiting|waiting to bloom' 30 || true
+else
+  log "demo folder not confirmed on screen"
+  dump_tree "25-demo-panel"                   # the panel's tree, for the next fix
+  key 53                                      # leave the picker
+fi
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "24-demo-reading-$i"; sleep 0.5; done
 sleep 6
 capture "25-demo-read"; dump_tree "25-demo-read"
@@ -643,13 +686,19 @@ log "demo texts: $(texts | grep -iE 'sort|waiting|bloom|tidy' | tr '\n' '|' | cu
 # The real pill (TopBar.action) reads "Sort 1 File" / "Sort N Files" while the
 # folder is ready and "Sorting…" once pressed, so the exact names go first and a
 # prefix ("~sort ") catches the count; it is disabled until the read is done.
-for i in $(seq 1 20); do            # the pill is disabled until the read ends
+for i in $(seq 1 30); do            # the pill is disabled until the read ends
   texts | grep -qE 'Sort [0-9]+ File' && break; sleep 1
 done
 log "demo sort pill: $(texts | grep -E 'Sort [0-9]+ File|Sorting|Reading|Looking' | head -1)"
-for label in "~sort " "Sort All" "Sort all" "Sort Now" "Sort now" "Sort" "Tidy"; do
-  if click_label "$label"; then log "demo sort click: $label"; break; fi
-done
+# The pill's exact label ("Sort 20 Files"), never the "~sort " prefix: that
+# also matched the picker's "Sort This Folder" button while the panel was up.
+pill="$(texts | grep -oE 'Button:Sort [0-9]+ Files?' | head -1 | sed 's/^Button://')"
+if [ -n "$pill" ] && click_label "$pill"; then log "demo sort click: $pill"
+else
+  for label in "Sort All" "Sort all" "Sort Now" "Sort now" "Tidy"; do
+    if click_label "$label"; then log "demo sort click: $label"; break; fi
+  done
+fi
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "26-demo-sorting-$i"; sleep 0.5; done
 sleep 5
 capture "27-demo-sorted"; dump_tree "27-demo-sorted"
