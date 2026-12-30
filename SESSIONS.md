@@ -8661,3 +8661,62 @@ is already isolated.) `st_flags` is `UInt32`, so the flag constants are wrapped:
   (0x100539324), and the three predictions run inside `lock.withLock { }` with a single
   trailing map/sort on the English path (closure numbering, see above; fcd5221's `ranked`
   helper and bare lock()/unlock() would number differently).
+
+### Session 40 (10) — SearchIndex and IndexStore whole; ContentCache whole; FileContent.isEmpty
+SearchIndex was still a scaffold. Read from the trie and reflection metadata (the actor's
+fieldmd, the Listed struct, the IndexStore class) and the functions:
+- `IndexStore` (TidyCore/IndexStore.swift): SQLite table `items (path TEXT PRIMARY KEY,
+  item BLOB NOT NULL, vector BLOB)`; `init?(url:)` opens with READWRITE|CREATE|FULLMUTEX
+  (createDirectory of the parent first, close and return nil on failure), PRAGMA
+  journal_mode = WAL and synchronous = NORMAL; `load()` = SELECT item, vector, binary
+  PropertyListDecoder per row, the vector blob reinterpreted as [Float] when >= 4 bytes;
+  `write(_:removing:)` = BEGIN, prepared INSERT OR REPLACE (text path with the
+  SQLITE_TRANSIENT sentinel `unsafeBitCast(-1)`, plist blob, Float blob or NULL),
+  prepared DELETE per removed path, COMMIT. `import SQLite3` (macOS needs it too; the
+  Linux gate gets it from stubs/SQLite3).
+- `SearchIndex` (TidyCore/SearchIndex.swift): `mostFiles = 20000`, `lanes` =
+  activeProcessorCount > 3 ? max(count / 2, 4) : 2; init migrates "<store>.json" into the
+  store and deletes it, then `Dictionary(_, uniquingKeysWith: { _, newer in newer })`
+  (the merge specialization's duplicate branch destroys the slot and moves the incoming
+  value in — the newer wins, settled with an x86 probe compile); `update` keeps a
+  `Listed` (url, root, modified, size) per file, marks stale when a cached picture has no
+  labels/text (hasInsides: jpg jpeg heic heif png), when a meaning model exists but the
+  vector is missing, or when a hearable file has no `spoken`; the task group feeds
+  `lanes` reads, reports progress every 25 and saves every 200 (the divisibility tests
+  are `madd`/`ror` magic-constant idioms), `files(in:)` enumerates four levels deep,
+  skips projects and code bundles, and stops at a literal 625; `read` builds the
+  SearchItem from FileFacts, resource values, FinderMarks.comment(of: root),
+  NameBuilder.dateInName, ContentCache/ContentReader/PDFKit/plaintext, SpeechReader
+  (`longest: 7170`), Classifier.fixedCategory/judge/fallbackCategory.
+- `FileContent.isEmpty` (Models.swift): seven tests in order (0x1004f9244).
+- `ContentCache` (TidyCore/ContentCache.swift) was a class scaffold; it is an actor with
+  `store: URL?`, `entries: [String: Entry]`, `loaded`, `saving: Task<(), Never>?`:
+  `Entry { size: Int64, modified: Date, content }`, `Saved { engine: Int, entries }`.
+  `content(for:)` and `keep` lazily decode the plist as `Saved` and take its entries only
+  when `engine == 8`; `content` returns an entry within 0.001 s of the file's mtime;
+  `keep` inserts then, past 40000 entries, drops the oldest (`sorted { $0.value.modified
+  < $1.value.modified }.prefix(count - 40000).map { $0.key }` -> removeValue) and calls
+  `scheduleSave`; `identity(of:)` keys "<systemNumber>:<systemFileNumber>" (NSNumber
+  int64Value) with size and modificationDate ?? distantPast; `save()` = binary plist of
+  `Saved(engine: 8, entries:)`, createDirectory of the parent, `write(to:options:
+  .atomic)`; `scheduleSave` = `guard store != .none`, `saving?.cancel()`, `Task {
+  try? await Task.sleep(for: .seconds(4)); if !Task.isCancelled { save() } }`.
+- A lowering worth knowing: `x != .none` goes through the stdlib's `Optional.==`
+  (`switch (lhs, rhs)`, which instantiates a `(T?, T?)` tuple) while `x == nil` resolves
+  to the `_OptionalNilComparisonType` overload and forms no tuple (checked with a local
+  -emit-silgen). The tuple appears in PhotoLooks' and AnswerBook's scheduleSave too
+  (0x10053de20, 0x1004e8980, identical 1224-byte bodies) and in Duplicates.findAll's
+  closure #1 — their current sources spell the test `saving != nil` and drop the
+  cancel/isCancelled/save chain; ContentCache's is now faithful, the other two are left
+  for their owner.
+- New scripts: decode_at.py (annotated disassembly of any range), xrefs_to.py (functions
+  referencing an address), imm_search.py (functions containing an immediate).
+- Open observations recorded, not resolved: `swift_task_reportUnexpectedExecutor` checks
+  at SearchIndex.swift line 26 col 48 and col 96 (per-iteration inside update's loop and
+  inside save's compactMap closure); `next()` returns `cursor != toRead.count` with the
+  cursor read *before* the increment; the summary of every item is FinderMarks' comment
+  of the *root*; `longest: 7170`.
+TidyCore gate: 0 errors (after two rounds of fixes: Listed has `url` not `id`,
+Int64 conversions, SQLite3 import, isEmpty added). Section A: 62 -> expected ~45.
+Next: Engine/HighlightReel/Journal types, SpeechLanguages, Scoreboard, PaperKinds,
+PrintedCode.writtenAmount, Proposal members, Eyes, FileContent.theme, FileInspector.arrivals.

@@ -48,13 +48,17 @@ public actor ContentCache {
     public var count: Int { entries.count }
 
     /// A file's identity that survives renames: its number on its volume.
+    /// Evidence 0x1003bfa54: the keys are looked up as NSFileSystemFileNumber (0x1007521b8,
+    /// x22), NSFileSystemNumber (0x1007521c0, x23) and NSFileSize, and the string is built
+    /// as x23.longLongValue, ':', x22.longLongValue (0x1003bfea4-0x100598bff08) — the
+    /// volume's number comes first.
     static func identity(of url: URL) -> (key: String, size: Int64, modified: Date)? {
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               let number = attributes[.systemFileNumber] as? NSNumber,
               let volume = attributes[.systemNumber] as? NSNumber,
               let size = attributes[.size] as? NSNumber else { return nil }
         let modified = (attributes[.modificationDate] as? Date) ?? .distantPast
-        return (key: "\(number.int64Value):\(volume.int64Value)", size: size.int64Value, modified: modified)
+        return (key: "\(volume.int64Value):\(number.int64Value)", size: size.int64Value, modified: modified)
     }
 
     /// What a file said last time, when its modification date has not moved.
