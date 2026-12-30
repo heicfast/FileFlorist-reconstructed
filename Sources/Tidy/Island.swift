@@ -278,6 +278,13 @@ final class Island {
     /// 0x1005f8fd8), the close and reopen halves of the notch fold. The
     /// fullScreenApp(on:) guard (0x1001ac558) suppresses the panel while a
     /// full-screen app owns the screen.
+    /// Main-actor isolated: the original's presentNext opens with the hop to
+    /// MainActor.shared (the ScM.shared / unownedExecutor check and
+    /// swift_task_switch at 0x1001a8eb8-0x1001a8f08) before preparePanel
+    /// makes the NSPanel; show(_:)'s `Task { }` closure (0x1001a8cc4) is
+    /// itself nonisolated. Run 52829721990's rebuilt aborted in NSPanel.init
+    /// on a cooperative thread without this.
+    @MainActor
     private func presentNext() async {
         while !queue.isEmpty {
             guard let item = queue.first else { return }
