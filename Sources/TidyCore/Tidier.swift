@@ -142,8 +142,17 @@ public struct Tidier {
     }
 
     /// A document File Florist knows the shape of: statements, boarding passes and the like.
+    /// Evidence: Tidier.known(_:_:) 0x1005b8d90: `content.text.count` (0x1005b8dec,
+    /// `cbz` → nil 0x1005b8e04), `facts.type` through the FileFacts field-offset
+    /// vector (0x1005b8e14, `getEnumTagSinglePayload` 0x1005b8e28, `.none` → nil),
+    /// `conforms(to: .movie)` → nil (0x1005b8e38-0x1005b8e5c), then `conforms(to: .audio)`
+    /// (0x1005b8e64) or `conforms(to: .image)` (0x1005b8ed0) with `content.text.count`
+    /// `< 41` (0x1005b8efc, `cmp x0, #0x29; b.lt`) → nil, else `KnownDocuments.recognize(_:name:)`
+    /// with `facts.name` (0x1005b8f08-0x1005b8f20).
     static func known(_ facts: FileFacts, _ content: FileContent) -> KnownDocuments.Known? {
-        KnownDocuments.recognized(content.text, name: facts.name)
+        guard !content.text.isEmpty, let type = facts.type, !type.conforms(to: .movie) else { return nil }
+        if type.conforms(to: .audio) || type.conforms(to: .image), content.text.count < 41 { return nil }
+        return KnownDocuments.recognize(content.text, name: facts.name)
     }
 
     /// The moment a photo or video captures, for occasions and their covers.

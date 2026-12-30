@@ -5927,3 +5927,72 @@ presentation → "Documents"; idDocument → "Personal"; ticket → "Travel"; sc
 document kinds (a real sorting difference). Member order in the .o:
 datedByCreation, carriesAmount, label, plural, folderName (then the synthesized
 rawValue / allCases / init(rawValue:)). Gates: TidyCore 0 errors, Tidy 0 errors.
+
+## Session 41 (Z.ai, 2026-12-30, parallel) — KnownDocuments corrections folded onto session 39's decode; the macOS-26 codegen probe as the arbiter
+
+Setup: fresh sandbox (Debian 13); Swift 6.2.0 ubuntu2204 into /tmp/toolchain-pkg;
+capstone/numpy/lief. This session decoded the KnownDocuments unit in parallel
+with session 39 (whose 2bf93f6/777509b landed first); per the brief their commits
+are the base and only what the binary or the codegen artifact (run 52699137533,
+codegen/kd_isdue.s + kd_unit.s) decides against them is applied. The predicates
+(isPaid/isDue/isGST: word lists, SIMD ranges in case order, the `else`-nested
+Arabic probe with its trailing space), `company`, `join`, `match`, `person`,
+`trainName`, `route`, `sum`'s `\.isNewline` were read independently here to the
+same result — converged, nothing changed. Baselines: TidyCore 0 errors / 1
+warning, Tidy 0 errors / 9 warnings.
+
+### Session 41 (1) — the differences that stood
+
+- **`value(in:after:)` 0x10049e6c4**: the binary cuts the value from the
+  *un-lowercased* line (`lines[i][lines[i].index(lines[i].startIndex, offsetBy:
+  distance(...))...]`, 0x10049ee40-0x10049ee64 — the lowered copy only locates
+  the label; the earlier candidate returned `lower[...]` with `options:
+  .caseInsensitive`), gates on the head before the label (`marked =
+  before.contains { $0.asciiValue == nil } && before.allSatisfy { $0.asciiValue
+  == nil || $0 == " " || $0 == "/" }`, `guard marked ||
+  before.trimmingCharacters(in: .whitespaces).isEmpty`), and has a fused exit:
+  `cmp x11, #0; eor w11, w23, #1; csinc w11, w11, wzr, eq; tbnz w11`
+  (0x10049ef18-0x10049ef24) — w11 is 0 only when the value is EMPTY and `marked`.
+  The macOS-26 codegen of the candidate shows the same block order but two
+  separate count tests; the fused `csinc` belongs to the next-line path it
+  lacked: an empty value on a decorated line reads `lines[i + 1].trimmingCharacters(in:
+  .whitespaces)` (0x10049ef38-0x10049ef94; the element address saved at
+  0x10049e944) through the SAME count test at 0x10049e960-0x10049e970 — returned
+  when non-empty (0x10049efbc), next label otherwise; an empty value without
+  `marked` goes to the next label; a non-empty value returns. The first head
+  walk hands over at the first non-ASCII character (0x10049ebc4 `mov x27, x20`
+  restarts the second walk) and leaves w23 = 0 for an empty head (0x10049ea54) —
+  `contains`, not `allSatisfy`. Trims: `CharacterSet(charactersIn: " :.-–")`,
+  then `.whitespaces`.
+- **Access levels from the nlist**: `recognize(_:name:)` 0x100498be4 is the
+  unit's only EXTERNAL symbol (type 0x0f) → `public`; `recognized`, `labelledDate`
+  and the rest have no external entry (debug-map stabs only) → internal. The
+  source had `recognized` public and `recognize` internal — swapped.
+- **`recognize(_:name:)`** (628 bytes) is not a plain forward: `guard var known
+  = recognized(…)`; `String(text.prefix(3000))` (0xBB8); `if known.category ==
+  .invoice || known.category == .receipt` (`ldrb; cmp w8, #1; b.hi` 0x100498d8c)
+  then `known.amount = sum(in: head)` and `known.date = labelledDate(in: head,
+  labels: ["bill date", "invoice date", "date of issue"])` (the three-word
+  object at 0x100738188, destroyed 0x100498de4, count 3; field-offset vector
+  0x100498df0, `outlined assign with take of Date?` 0x100498dfc; copy-out
+  0x100498e14).
+- **`Tidier.known`** 0x1005b8d90 calls `recognize`, not `recognized`, behind
+  three gates: `!content.text.isEmpty`, `let type = facts.type`,
+  `!type.conforms(to: .movie)` (0x1005b8dec-0x1005b8e5c), then
+  `if type.conforms(to: .audio) || type.conforms(to: .image), content.text.count
+  < 41 { return nil }` (`cmp x0, #0x29; b.lt` 0x10049efc; a non-audio file skips
+  the image test — the `||` shape).
+- **777509b did not compile**: the isPaid evidence comment had one line without
+  its `///` (`   " " append 0x10049e340 — …`, "invalid character in source
+  file", 143 cascaded errors on the Linux gate). Repaired here; the run
+  dispatched on that head (5270204…-series) fails at "Build package".
+- **`starray.py`**: large (≥16-byte) string literals in __DATA_CONST arrays
+  carry an unapplied DYLD_CHAINED_PTR_64 fixup in the object word (target =
+  image base + the low 36 bits, the bytes at +0x20, the native bit parked in the
+  fixup's high8 field at bit 43). The decoder printed these as raw `<d0…>`
+  words — fixed; and a non-header address spooled tens of MB (a count read from
+  arbitrary words) — a count outside (0, 4096] or `capacity < count` stops it.
+
+Still OPEN: `recognized(_:name:)` 0x100498e58 (15,628 bytes; session 39's string
+list in reference order is above the stub), the nested station scan
+0x1004a091c-0x1004a0b68, the two same-day loops of `labelledDate`.

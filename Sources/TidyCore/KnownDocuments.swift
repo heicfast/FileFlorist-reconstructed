@@ -63,7 +63,8 @@ public enum KnownDocuments {
     /// `(?i)for the month of\\s+([A-Z]{3})`, " electricity bill", and the small
     /// titles "form no tax", "PAN card (back)", "Aadhaar ", "train". The body
     /// below is the earlier structural frame and is NOT the original.
-    public static func recognized(_ text: String, name: String) -> Known? {
+    /// Internal: unlike `recognize(_:name:)` it has no external nlist symbol.
+    static func recognized(_ text: String, name: String) -> Known? {
         let lowered = text.lowercased()
 
         // A boarding pass or train ticket: route, seat, and a time to leave.
@@ -91,8 +92,27 @@ public enum KnownDocuments {
         return nil
     }
 
-    static func recognize(_ text: String, name: String) -> Known? {
-        recognized(text, name: name)
+    /// What a known document says, with the amount and the printed date filled
+    /// in for invoices and receipts. Evidence: recognize(_:name:) 0x100498be4:
+    /// `recognized(_:name:)` 0x100498cd8, a nil result stores `.none` and
+    /// returns (0x100498cf0-0x100498d28); `String(text.prefix(3000))`
+    /// (0x100498d40: 0xBB8, `Collection.prefix`, `String._fromSubstring`
+    /// 0x100498d78); `ldrb` on the category with `cmp w8, #1; b.hi` 0x100498d8c
+    /// — invoice (0) or receipt (1); `known.amount = sum(in:)` (0x100498da0, the
+    /// old value released 0x100498dac, stored at +0x20) and
+    /// `known.date = labelledDate(in:labels:)` with the three-word outlined
+    /// object at 0x100738188 ("bill date", "invoice date", "date of issue";
+    /// destroyed 0x100498de4, count 3) through the field-offset vector
+    /// (0x100498df0, `outlined assign with take of Date?` 0x100498dfc); the
+    /// mutated `var` is copied out (outlined init with copy 0x100498e14).
+    public static func recognize(_ text: String, name: String) -> Known? {
+        guard var known = recognized(text, name: name) else { return nil }
+        let head = String(text.prefix(3000))
+        if known.category == .invoice || known.category == .receipt {
+            known.amount = sum(in: head)
+            known.date = labelledDate(in: head, labels: ["bill date", "invoice date", "date of issue"])
+        }
+        return known
     }
 
     /// The first date on a line that starts with one of the labels; failing
@@ -162,7 +182,7 @@ public enum KnownDocuments {
     ///   `sub w8, w0, #0x620; cmp w8, #0x2b`), `!word.hasPrefix("ال")` ("ال" =
     ///   D8 A7 D9 84, 0x10049f6e0 in isGST's copy / 0x10049e304 here) and
     ///   `text.contains(" ال" + word + " ")` (0x84d9a7d820, count 5, then the
-   " " append 0x10049e340 — the trailing space found by the codegen diff).
+    ///   " " append 0x10049e340 — the trailing space found by the codegen diff).
     static func isPaid(_ text: String) -> Bool {
         let words = ["paid by", "paid via", "paid with", "paid using", "amount paid", "total paid",
                      "payment received", "received with thanks", "thank you for shopping",
@@ -203,32 +223,67 @@ public enum KnownDocuments {
         return false
     }
 
-    /// The text after the first label found on a line, with the label's
-    /// separators taken off. Evidence: function signature specialization <Arg[2]
-    /// = Dead> of value(in:after:) 0x10049e6c4 (2396 bytes).
-    /// - `lines = text.split(whereSeparator: \.isNewline).map { String($0) }`
-    ///   (merged split 0x10049e78c, `_fromSubstring` loop 0x10049e7c4-0x10049e7fc).
-    /// - per line `line.lowercased()` (0x10049e904); per label
-    ///   `lower.range(of: label, options: .caseInsensitive, locale: nil)`
-    ///   (`range(of:options:range:locale:)` 0x10049e9ec, options w4 = 1,
-    ///   `Locale?` via the VWT store, nil → next label 0x10049ea1c).
-    /// - `lower[range.upperBound...]` (subscript with PartialRangeFrom
-    ///   0x10049ee64, after `distance(from:to:)` 0x10049ee40 and `index(_:offsetBy:)
-    ///   0x10049ee58 — the drop(while:) lowering) `.drop(while:)` over `"\r\n"`
-    ///   (0x0a0d, 0x10049eab0), `" "` (0x10049ec40), `"/"` (0x10049ec78) and
-    ///   `isWhitespace` (the ASCII fast path at 0x10049eb14-0x10049eb94).
-    /// - `.trimmingCharacters(in: CharacterSet(charactersIn: " :.-–"))` (the
-    ///   seven bytes 20 3a 2e 2d e2 80 93 at 0x10049ee7c, `charactersIn:`
-    ///   0x10049ee90, trimmingCharacters 0x10049eea8) and `.trimmingCharacters(in:
-    ///   .whitespaces)` (0x10049eee8); empty → the next label, else returned.
+    /// The value a line carries after one of `labels`, if a line starts with
+    /// one of them (case-insensitively, allowing spaces, slashes and non-ASCII
+    /// marks before the label). Evidence: function signature specialization
+    /// <Arg[2] = Dead> of value(in:after:) 0x10049e6c4 (2396 bytes); the
+    /// macOS-26 codegen of this shape (run 52699137533, codegen/kd_unit.swift)
+    /// reproduces the block order, the `asciiValue` inlines and the two
+    /// `csel x8, x8, x9, eq` count tests.
+    /// - `text.split(whereSeparator: \.isNewline)` (merged split 0x1004983c0 —
+    ///   an implicit keypath closure `<Swift.Character,Swift.Bool>` in this
+    ///   function, maxSplits .max, omitting true) `.map { String($0) }`
+    ///   (0x10049e7a0-0x10049e840); no lines → nil (0x10049e84c-0x10049e86c).
+    /// - per line `lines[i].lowercased()` (0x10049e904), per label
+    ///   `lowered.range(of: label)` (0x10049e9ec; range and locale nil, a nil
+    ///   range → next label 0x10049ea1c); `before = lowered[..<range.lowerBound]`
+    ///   (`Range<Index>` subscript 0x10049ea30: startIndex 0xF, the lower bound,
+    ///   the lowered string); `marked = before.contains { $0.asciiValue == nil }`
+    ///   (the first walk 0x10049ea5c-0x10049eb98 hands over at the first
+    ///   non-ASCII character) `&& before.allSatisfy { $0.asciiValue == nil ||
+    ///   $0 == " " || $0 == "/" }` (the second walk from the start
+    ///   0x10049ebdc-0x10049ed74; the `Character.asciiValue` shape — the " ‑\r\n"
+    ///   compare 0x10049eab0/0x10049ec90, `_isSingleScalar` 0x10049eb38,
+    ///   `first` ≥ 0x80 0x10049eb60; an empty `before` leaves it false at
+    ///   0x10049ea54); `cleaned = before.trimmingCharacters(in: .whitespaces)`
+    ///   (0x10049edc4); `guard marked || cleaned.isEmpty else { continue }`
+    ///   (0x10049ee2c-0x10049ee34).
+    /// - `offset = lowered.distance(from: lowered.startIndex, to: range.upperBound)`
+    ///   (0x10049ee40, the bound saved 0x10049ea4c) and
+    ///   `lines[i][lines[i].index(lines[i].startIndex, offsetBy: offset)...]`
+    ///   (`index(_:offsetBy:)` 0x10049ee58 on the un-lowercased line, the
+    ///   `PartialRangeFrom` subscript 0x10049ee64) trimmed of
+    ///   `CharacterSet(charactersIn: " :.-–")` (0x10049ee90: 20 3A 2E 2D E2 80
+    ///   93) and then `.whitespaces` (0x10049eee8).
+    /// - `cmp x11, #0; eor w11, w23, #1; csinc w11, w11, wzr, eq; tbnz w11`
+    ///   (0x10049ef18-0x10049ef24): a non-empty value returns through the shared
+    ///   count test at 0x10049e960-0x10049e970 (0x10049efbc returns it); an
+    ///   empty one with `marked` falls through to `i + 1 < lines.count`
+    ///   (0x10049ef38), `lines[i + 1].trimmingCharacters(in: .whitespaces)`
+    ///   (0x10049ef48-0x10049ef80, the element address saved at 0x10049e944)
+    ///   and the same count test — returned when non-empty, otherwise the next
+    ///   label; an empty one without `marked` goes to the next label directly.
     static func value(in text: String, after labels: [String]) -> String? {
-        let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }
-        for line in lines {
-            let lower = line.lowercased()
+        let lines = text.split(whereSeparator: \.isNewline).map { String($0) }
+        guard !lines.isEmpty else { return nil }
+        for i in lines.indices {
+            let lowered = lines[i].lowercased()
             for label in labels {
-                guard let range = lower.range(of: label, options: .caseInsensitive) else { continue }
-                let rest = lower[range.upperBound...].drop(while: { $0 == "\r\n" || $0 == " " || $0 == "/" || $0.isWhitespace })
-                let value = rest.trimmingCharacters(in: CharacterSet(charactersIn: " :.-–")).trimmingCharacters(in: .whitespaces)
+                guard let range = lowered.range(of: label) else { continue }
+                let before = lowered[..<range.lowerBound]
+                let marked = before.contains { $0.asciiValue == nil } && before.allSatisfy { $0.asciiValue == nil || $0 == " " || $0 == "/" }
+                let cleaned = before.trimmingCharacters(in: .whitespaces)
+                guard marked || cleaned.isEmpty else { continue }
+                let offset = lowered.distance(from: lowered.startIndex, to: range.upperBound)
+                let value = lines[i][lines[i].index(lines[i].startIndex, offsetBy: offset)...]
+                    .trimmingCharacters(in: CharacterSet(charactersIn: " :.-–"))
+                    .trimmingCharacters(in: .whitespaces)
+                if marked, value.isEmpty {
+                    guard i + 1 < lines.count else { continue }
+                    let next = lines[i + 1].trimmingCharacters(in: .whitespaces)
+                    if !next.isEmpty { return next }
+                    continue
+                }
                 if !value.isEmpty { return value }
             }
         }

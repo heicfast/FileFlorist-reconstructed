@@ -21,9 +21,19 @@ def vm2off(a):
 
 def string_at(o):
     w0, w1 = struct.unpack_from("<QQ", data, o)
-    if w1 >> 63 == 1 and (w0 >> 56) in (0xD0, 0xC0, 0xB0, 0xE0, 0x90):
+    # large string: flags nibble 0xD0/0xC0/0xB0 in w0's top byte; the object word's
+    # native bit (1<<63) is either already set (runtime layout) or still parked in the
+    # unapplied chained fixup's high8 field (bit 43) in the on-disk image
+    if (w0 >> 56) in (0xD0, 0xC0, 0xB0, 0xE0, 0x90) and (w1 >> 63 == 1 or (w1 >> 43) & 1 == 1):
         ptr = w1 & 0x7FFFFFFFFFFFFFFF
         cnt = w0 & 0xFFFFFFFFFFFF
+        if vm2off(ptr + 0x20) is None:
+            # __DATA_CONST words carry an unapplied DYLD_CHAINED_PTR_64 fixup:
+            # target = image base + low 36 bits (verified on the isPaid array at
+            # 0x100738288, whose five large strings resolve this way).
+            chained = 0x100000000 + (w1 & ((1 << 36) - 1))
+            if vm2off(chained + 0x20) is not None:
+                ptr = chained
         co = vm2off(ptr + 0x20)
         if co is not None and cnt < 4096:
             return data[co:co + cnt].decode("utf8", "replace")
@@ -46,6 +56,11 @@ def main():
         stride = int(sys.argv[sys.argv.index("--stride") + 1], 0)
     o = vm2off(addr)
     count, cap = struct.unpack_from("<qq", data, o + 16)
+    if not (0 < count <= 4096 and cap >= count and cap & 1 == 0):
+        # not an array header at this address (statically allocated arrays have a
+        # positive count, an even capacity-and-flag word, and capacity >= count)
+        print("== 0x%x does not look like an array header (count %d, capacity 0x%x)" % (addr, count, cap & (1 << 64) - 1))
+        return
     print("== 0x%x array count %d capacity 0x%x" % (addr, count, cap))
     for k in range(count):
         eo = o + 32 + k * stride
