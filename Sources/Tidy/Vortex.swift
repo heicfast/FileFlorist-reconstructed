@@ -309,11 +309,14 @@ final class FlightView: NSView {
     override init(frame frameRect: CGRect) {
         super.init(frame: frameRect)
         wantsLayer = true
+        // 0x10033a4c0: setLayerContentsRedrawPolicy: with 0 = .duringViewResize
+        layerContentsRedrawPolicy = .duringViewResize
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         wantsLayer = true
+        layerContentsRedrawPolicy = .duringViewResize
     }
 
     /// The cards fly above everything; clicks pass through them.
