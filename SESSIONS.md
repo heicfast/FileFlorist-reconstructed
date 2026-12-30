@@ -7381,3 +7381,42 @@ the PDFKit stub's documentAttributes like macOS. This session had independently
 written the same two renames (a54c2e9, dropped in the rebase for the parallel
 session's commit); docs carry the full class trail, and run 52729212588 (0178c57)
 is the queue's live probe of it.
+
+
+
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued: login item, Focus notice, CI red on 494363b
+- **macOS CI 52713441248 (494363b) failed on two real source errors, both in the Settings decode:**
+  `SettingsView.swift:754` `INFocusStatusCenter.defaultCenter()` / `== .restricted` and
+  `:526` `NSWorkspace.shared.openSystemSettingsLoginItems()`. The Tidy gate had been
+  reporting the first two as "harness gaps" — they were source errors.
+- **Focus notice (label closure 0x100291eb4):** `_objc_msgSend$defaultCenter` is the ObjC
+  selector behind the Swift class property `INFocusStatusCenter.default`; `cmp x22, #3; b.ne`
+  = `authorizationStatus != .authorized` (3) shows "macOS hasn't let File Florist know…"
+  (the agent's own note said `== 3`; the branch is `b.ne`). The parallel agent fixed the
+  `default` spelling upstream (b93efc6 range); the inverted compare is now `.authorized`.
+- **Login item is ServiceManagement, not a stub.** `scripts/ffxref.py` (new: reverse xref
+  of any address over the stab table) on the `SMAppService` selectors:
+  - `AppModel.init` 0x100012c78: `SMAppService.mainAppService.status == .enabled` →
+    `opensAtLogin` (`cmp x25, #1; cset`), again `== .requiresApproval` (`cmp x22, #2`) →
+    `loginItemNeedsApproval`.
+  - `setOpensAtLogin(_:)` 0x10004df0c: `tbz w20` → `registerAndReturnError:` /
+    `unregisterAndReturnError:` in a `do`; on error `"File Florist couldn’t change its
+    login setting: " + error.localizedDescription` → `AppModel.message` (the merged
+    observable String?-setter 0x100016d24 with the `message.setter` closure 0x100090c44);
+    then both flags re-read from `mainAppService.status` through the observable setters.
+  - "Open Login Items" action 0x1002730f0: receiver is GOT 0x100753810 =
+    `_OBJC_CLASS_$_SMAppService` → the class method
+    `SMAppService.openSystemSettingsLoginItems()` (parallel agent landed the same
+    conclusion in be64581; stub merged into one SDK-shaped `open class`).
+- **Occasion has no exported memberwise init** (no symbol in the binary): `occasions(among:)`
+  resume #3 0x10004b1d4 copies the occasion and stores the new String straight into the
+  copy's `name` field (`stp x23, x25, [x20, #8]`) — `var named = occasion; named.name =
+  name`. Upstream's export-trie audit (e6c3e50) made the init internal and exposed the
+  reconstruction's `Occasion(kind:name:…)` as 2 Tidy gate errors; fixed by mutation.
+- Harness: `stubs/ServiceManagement`, `NSAttributedString.enumerateSubstrings` (Linux
+  Foundation has the class but not this member; `attribute(_:at:effectiveRange:)` already
+  exists there — adding it again is ambiguous), `PDFPage.attributedString`.
+- Process note: my push loop pushed e5b2fca while the merged Tidy gate was red (2 errors
+  from the freshly rebased e6c3e50). `/tmp/sync_push.sh` now refuses to push unless both
+  gates print `=== 0 errors`.
