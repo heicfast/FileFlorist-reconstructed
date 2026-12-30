@@ -275,7 +275,7 @@ enum KD4 {
                 surrounded += word
                 surrounded += " "
                 if text.contains(surrounded) { return true }
-                if case 0x620..<0x64B = first.value, !word.hasPrefix("ال") {
+                if let first = word.unicodeScalars.first, case 0x620..<0x64B = first.value, !word.hasPrefix("ال") {
                     var probe = " ال"
                     probe += word
                     probe += " "

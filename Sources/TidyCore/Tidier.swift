@@ -249,15 +249,35 @@ public struct Tidier {
         return build(facts, FileContent(), judged: nil, folder: folder)
     }
 
-    /// A copy of another file: mark it as the duplicate it is.
+    /// A copy of another file: the same file, under its own name, in the
+    /// Duplicates folder. Evidence: TidyCore.Tidier.duplicate(_:of:in:)
+    /// 0x1005c6e38 (872 bytes).
+    /// - `FileInspector.facts(for: url)` (0x1005c6f24); `Classifier.fixedCategory(facts)`
+    ///   (0x1005c6f2c) — tag 0x16 is `.none` (0x1005c6f34-0x1005c6f3c), then
+    ///   `Classifier.fallbackCategory(facts, nil)` (0x1005c6f6c; a `.none`
+    ///   FileContent? is stored first at 0x1005c6f5c).
+    /// - `newName` is `facts.name` (the FileFacts +0x14 entry 0x1005c6f90, stored
+    ///   through the Proposal entry +0x14 at 0x1005c7134); `destinationFolder` is
+    ///   `folder.appendingPathComponent("Duplicates", isDirectory: true)` (the
+    ///   ten-byte small string 0x1005c6fa4-0x1005c6fbc, call 0x1005c6fc4), taken
+    ///   into the +0x18 entry at 0x1005c7150.
+    /// - `summary` is `"Same as “\(other.lastPathComponent)”"` — the
+    ///   interpolation's reserve `grow(0x10)` 0x1005c7000, the literal
+    ///   "Same as “" 0x1005c700c-0x1005c7028, `other.lastPathComponent` 0x1005c7030
+    ///   with `append` 0x1005c703c, the literal "”" 0x1005c7048-0x1005c7054 — stored
+    ///   through the +0x20 entry (0x1005c716c).
+    /// - `source` is `.unchanged` (tag 2, 0x1005c7178), `sure` true (0x1005c708c),
+    ///   `why` and `doubts` empty (0x1005c709c / 0x1005c70b8), and the rest
+    ///   false or nil (videoKind tag 9 0x1005c70cc, Moment? `.none` 0x1005c7104,
+    ///   rule/occasion nil 0x1005c70dc/0x1005c7110, amount nil 0x1005c717c,
+    ///   sharpens false 0x1005c717c). No "Copy of" anywhere in the binary.
     public func duplicate(_ url: URL, of other: URL, in folder: URL) -> Proposal {
-        let name = "Copy of " + other.deletingPathExtension().lastPathComponent + "." + url.pathExtension
-        let destination = folder.appendingPathComponent("Duplicates", isDirectory: true)
-        return Proposal(original: url, newName: name, destinationFolder: destination,
-                        category: .other, summary: "Copy of another file",
-                        source: .basicRules, sure: true,
-                        why: [Reason(kind: .from, text: "Identical to \(other.lastPathComponent)")],
-                        doubts: [])
+        let facts = FileInspector.facts(for: url)
+        let category = Classifier.fixedCategory(facts) ?? Classifier.fallbackCategory(facts, nil)
+        return Proposal(original: url, newName: facts.name,
+                         destinationFolder: folder.appendingPathComponent("Duplicates", isDirectory: true),
+                         category: category, summary: "Same as “\(other.lastPathComponent)”",
+                         source: .unchanged, sure: true, why: [], doubts: [])
     }
 
     /// The proposal to make from what a file is and what it said, without asking anything more.

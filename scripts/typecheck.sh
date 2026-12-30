@@ -37,6 +37,9 @@ cd "$STUBS"
 for pass in 1 2 3 4 5; do
 for d in */; do
   M="${d%/}"
+  # a stub that names its own type (EKEventStore.addAlarm(EKAlarm)) would otherwise
+  # see the PREVIOUS build of its own module through -I and call the type ambiguous
+  rm -f "$BUILD/$M.swiftmodule" "$BUILD/$M.swiftdoc" "$BUILD/$M.swiftsourceinfo"
   if ! "$SWIFT/swiftc" -emit-module -module-name "$M" -swift-version 5 \
        -I "$BUILD" -o "$BUILD/$M.swiftmodule" "$STUBS/$M/module.swift" 2>"$BUILD/$M.err"; then
     [ "$pass" = 2 ] && echo "STUB BUILD FAIL: $M" && head -3 "$BUILD/$M.err"
@@ -74,11 +77,6 @@ for f in sorted(os.listdir(src)):
                   (lambda m: 'var ' + m.group(1) + (': ' + m.group(2).strip() if m.group(2) else ': Bool') + '{ get { fatalError() } set { } }'), text)
     # @FocusState uses SwiftUI's macro; the stub exposes FocusStateAlias instead
     text = re.sub(r'@FocusState', '@FocusStateAlias', text)
-    # Linux 6.1.2 cannot infer T for a withCheckedThrowingContinuation whose
-    # nested requestFullAccessTo… closure resumes in an if/else (keep the
-    # source verbatim; pin the type in the copy only).
-    text = re.sub(r'let (\w+) = try await withCheckedThrowingContinuation \{ continuation in(\s*\w+\.requestFullAccessTo)',
-                  r'let \1: Bool = try await withCheckedThrowingContinuation { continuation in\2', text)
     text = text.replace('FocusStateAlias<Bool>.BindingAlias', 'FocusStateAlias<Bool>.BindingAlias')
     text = text.replace('NSDataDetector(types:', 'FFDataDetector(types:')
     # Local harness only: the `$x` sugar for a PLAIN stored property of an
