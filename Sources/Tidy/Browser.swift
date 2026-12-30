@@ -1,10 +1,14 @@
 import SwiftUI
 import Observation
 import TidyCore
+import UniformTypeIdentifiers
 
-// Tidy/Browser.swift — reconstructed from binary reflection metadata
-// Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
+// Tidy/Browser.swift — the Files page: the Browser model (L23-224), the
+// `AppModel.reveal` extension (L224), DiskFacts, FileViewer, BrowserView
+// (L243-383) and its five private views (L457-565).
+// Every line number below comes from the executor checks (scripts/lines.py).
 
+@MainActor
 @Observable
 final class Browser {
     var location: URL
@@ -13,70 +17,183 @@ final class Browser {
     var loading = false
     var selection: Set<URL> = []
     var filter = ""
-    var style: Style = .list
-    var order: Order = .name
+    var style: Style = .grid {
+        didSet { defaults.set(style.rawValue, forKey: "browserStyle") }
+    }
+    var order: Order = .name {
+        didSet { defaults.set(order.rawValue, forKey: "browserOrder") }
+    }
     let defaults: UserDefaults
-    private var back: [URL] = []
-    private var ahead: [URL] = []
-    var watcher: FolderWatcher
+    fileprivate var back: [URL] = []
+    fileprivate var ahead: [URL] = []
+    /// The vnode source watching the folder (`__C.OS_dispatch_source_vnode?`,
+    /// field type `qqýÿ_pSg`), not a FolderWatcher.
+    fileprivate var watcher: OS_dispatch_source_vnode?
+    private var reading: Task<(), Never>?
 
-    init(location: URL, defaults: UserDefaults, watcher: FolderWatcher) {
+    enum Style: String { case grid, list }
+    enum Order: String, CaseIterable {
+        case name = "Name", modified = "Date Modified", kind = "Kind", size = "Size"
+    }
+
+    init(location: URL, defaults: UserDefaults) {
         self.location = location
         self.defaults = defaults
-        self.watcher = watcher
+        style = Style(rawValue: defaults.string(forKey: "browserStyle") ?? "") ?? .grid
+        order = Order(rawValue: defaults.string(forKey: "browserOrder") ?? "") ?? .name
     }
 
-    enum Style: String, CaseIterable { case icon, list }
-    enum Order: String, CaseIterable { case name, modified, kind, size }
+    /// L23: the deinit runs its executor check, so it is isolated (Swift 6.1
+    /// `isolated deinit`); the binary shows no call in it beyond releases.
+    isolated deinit { }
 
-    // MARK: - Actions (from demangled symbol table)
-    func go(to url: URL, selecting: String?, remember: Bool) {
-        location = url
+    func go(to url: URL, selecting: [URL] = [], remember: Bool = true) {
+        let target = url.standardizedFileURL
+        if remember, target != location {
+            back.append(location)
+            ahead = []
+        }
+        location = target
+        filter = ""
+        selection = Set(selecting.map { $0.standardizedFileURL })
         reload()
-        if remember {
-            back.append(url)
-            ahead.removeAll()
-        }
+        watch()
     }
+
+    /// Both history buttons share this body (merged symbol 0x1000a1528).
+    func goBack() {
+        guard let last = back.popLast() else { return }
+        ahead.append(location)
+        go(to: last, selecting: [], remember: false)
+    }
+
     func goUp() {
-        go(to: location.deletingLastPathComponent(), selecting: nil, remember: true)
+        guard location.path != "/" else { return }
+        go(to: location.deletingLastPathComponent(), selecting: [location], remember: true)
     }
+
+    /// L67-68: the items that pass the filter.
+    var shown: [BrowserItem] {
+        let query = filter.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return items }
+        return items.filter { $0.url.lastPathComponent.localizedCaseInsensitiveContains(query) }
+    }
+
+    /// L90: home-relative chain of the current location, oldest first.
+    var path: [URL] {
+        var parts: [URL] = []
+        var url = location
+        while true {
+            parts.insert(url, at: 0)
+            if url.path == "/" { break }
+            url = url.deletingLastPathComponent()
+        }
+        let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL
+        if let i = parts.firstIndex(where: { $0.path == home.path }) {
+            parts.removeFirst(i)
+        }
+        return parts
+    }
+
     func reload() {
-        loading = true
-        Task { @MainActor in
-            items = list()
-            loading = false
+        reading?.cancel()
+        let url = location
+        loading = items.isEmpty
+        reading = Task { [weak self] in
+            let (listed, total) = await Task.detached(priority: .userInitiated) {
+                await Self.list(url)
+            }.value
+            guard !Task.isCancelled, let self, url == self.location else { return }
+            self.items = listed
+            self.leftOut = total - listed.count
+            self.loading = false
         }
     }
 
-    /// The listing of the current location.
-    private func list() -> [BrowserItem] {
-        let urls = (try? FileManager.default.contentsOfDirectory(
-            at: location, includingPropertiesForKeys: [
-                .contentModificationDateKey, .fileSizeKey, .typeIdentifierKey,
-            ])) ?? []
-        return urls.map { url in
-            let values = try? url.resourceValues(forKeys: [
-                .contentModificationDateKey, .fileSizeKey, .isDirectoryKey,
-            ])
-            return BrowserItem(
-                url: url,
-                isFolder: values?.isDirectory ?? false,
-                modified: values?.contentModificationDate ?? .distantPast,
-                size: Int64(values?.fileSize ?? 0),
-                kind: url.pathExtension.isEmpty ? "Folder" : url.pathExtension)
+    /// L148-149: a vnode watch on the folder itself.
+    fileprivate func watch() {
+        watcher?.cancel()
+        let fd = open(location.path, O_EVTONLY)
+        guard fd >= 0 else { return }
+        let source = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
+        source.setEventHandler {
+            MainActor.assumeIsolated { [weak self] in self?.reload() }
         }
-        .filter { item in
-            filter.isEmpty || item.url.lastPathComponent.localizedCaseInsensitiveContains(filter)
-        }
-        .sorted { a, b in
-            switch order {
-            case .name: return a.url.lastPathComponent < b.url.lastPathComponent
-            case .modified: return a.modified > b.modified
-            case .kind: return a.kind < b.kind
-            case .size: return a.size < b.size
+        source.setCancelHandler { close(fd) }
+        source.resume()
+        watcher = source
+    }
+
+    /// Called only from the detached task in `reload`, so it carries no actor.
+    nonisolated static func list(_ url: URL) -> (items: [BrowserItem], total: Int) {
+        var folders: [BrowserItem] = []
+        var files: [BrowserItem] = []
+        var total = 0
+        var kinds: [String: (name: String, package: Bool)] = [:]
+        let folder = url.standardizedFileURL
+        guard let dir = opendir(url.path) else { return ([], 0) }
+        defer { closedir(dir) }
+        while let entry = readdir(dir) {
+            let name = withUnsafeBytes(of: entry.pointee.d_name) {
+                String(decoding: $0.prefix(Int(entry.pointee.d_namlen)), as: UTF8.self)
+            }
+            if name.hasPrefix(".") { continue }
+            var info = stat()
+            guard stat(url.path + "/" + name, &info) == 0 else { continue }
+            if info.st_flags & UInt32(UF_HIDDEN) != 0 { continue }
+            let ext = name.pathExtension.lowercased()
+            let kind: (name: String, package: Bool)
+            if let known = kinds[ext] {
+                kind = known
+            } else {
+                let type = UTType(filenameExtension: ext, conformingTo: .data)
+                kind = (type?.localizedDescription ?? "",
+                        (type?.conforms(to: .package) ?? false) || (type?.conforms(to: .bundle) ?? false))
+                kinds[ext] = kind
+            }
+            let isDirectory = info.st_mode & S_IFMT == S_IFDIR
+            let isFolder = isDirectory && !(kind.package && !ext.isEmpty)
+            let item = BrowserItem(
+                url: folder.appendingPathComponent(name, isDirectory: isFolder),
+                isFolder: isFolder,
+                modified: Date(timeIntervalSince1970: Double(info.st_mtimespec.tv_sec)),
+                size: isDirectory ? 0 : info.st_size,
+                kind: isFolder ? "Folder" : kind.name)
+            total += 1
+            if isFolder {
+                folders.append(item)
+            } else {
+                files.append(item)
+                if files.count > 40_000 {
+                    files.sort { $0.modified > $1.modified }
+                    files.removeLast(files.count - 20_000)
+                }
             }
         }
+        let room = folders.count > 40_000 ? 0 : 20_000 - folders.count
+        if room < files.count {
+            files.sort { $0.modified > $1.modified }
+            files.removeLast(files.count - room)
+        }
+        var items = Array(folders.prefix(20_000))
+        items.append(contentsOf: files)
+        return (items, total)
+    }
+
+    /// L213-215: the places every Mac has, then the user's own folders.
+    static func places(watched: [URL]) -> [URL] {
+        let manager = FileManager.default
+        var places = [manager.homeDirectoryForCurrentUser]
+        [FileManager.SearchPathDirectory.desktopDirectory, .documentsDirectory, .downloadsDirectory,
+         .picturesDirectory].forEach { directory in
+            if let url = manager.urls(for: directory, in: .userDomainMask).first {
+                places.append(url)
+            }
+        }
+        places.append(contentsOf: watched)
+        var seen: Set<String> = []
+        return places.filter { seen.insert($0.standardizedFileURL.path).inserted }
     }
 }
 
@@ -89,173 +206,49 @@ struct BrowserItem: Equatable, Identifiable {
     var id: URL { url }
 }
 
-// MARK: - the page
-
-/// The All Files browser page.
-/// Evidence (body mangle 0x1000a3d00 + the header/places/footer closures):
-///   TupleView<(header, places)> where
-///   • header = HStack<(Button<Image> .help .keyboardShortcut .disabled
-///     .buttonStyle(.borderless) .font, Button<Image>×2, Spacer, TextField
-///     .textFieldStyle(.plain) inside .defaultScrollAnchor(.top) ScrollView
-///     with ForEach<(offset, URL)> pills, Menu<Picker<Order> .segmented
-///     .labelsHidden .fixedSize>) .foregroundStyle(.color)> — the back/up
-///     buttons, the filter field, and the order picker.
-///   • places = HStack<ForEach<[URL], Button<contentShape .overlay
-///     .background .frame .font TupleView<(Image, Text.lineLimit(1)>>
-///     .foregroundStyle(.color).clipShape(Capsule .strokeBorder)>
-///     .buttonStyle(.plain)> .padding — the folder chips row.
-///   • footer(shown:) = Optional<TupleView<(Text, ForEach<BrowserItem,
-///     Text.help>)>> — the status line.
-///   • The body's own tail: the places' HStack carries a Group<
-///     ConditionalContent<DottedRing | Text>> loading swap (the fieldmd's
-///     style .icon/.list drive the chips' conditional).
-///   The header closure 0x1000a6394: the leading buttons are Image buttons
-///   (chevron.left / chevron.up small-strings, the back stack + goUp), each
-///   .disabled when the stack is empty; the TextField is the filter
-///   (fieldmd _focused: FocusState<Bool> with .focusable +
-///   .focusEffectDisabled + onKeyPress(.escape){.enabled(false)}).
-struct BrowserView: View {
-    @Environment(AppModel.self) private var _model
-    @FocusState private var focused: Bool
-
-    private var browser: Browser? { nil }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            header
-            places
+extension AppModel {
+    /// L224: double-click in Finder's "Open With" sense -- a folder is
+    /// entered, files are selected in their folder; the window comes up.
+    /// (The original AppModel is @MainActor; the check inside `reveal`
+    /// at L224 is its inherited isolation. The reconstructed class is not
+    /// marked yet, so the attribute is put on the method.)
+    @MainActor func reveal(_ urls: [URL]) {
+        guard let url = urls.first else { return }
+        let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+        if values?.isDirectory == true, urls.count == 1, values?.isPackage != true {
+            browser.go(to: url, selecting: [], remember: true)
+        } else {
+            browser.go(to: url.deletingLastPathComponent(), selecting: urls, remember: true)
         }
-        // Session 35: every page sets its OWN window title (navigationTitle
-        // call sites: FolderView 0x100112398, HistoryView 0x100179b54 + the
-        // subtitle 0x100179be8, FileMapView 0x1000fc3a4 "File Map", InsightsView
-        // 0x10018d478 "Insights", OverviewView 0x1001f63f8 "Today", BrowserView
-        // 0x1000a3c00 FileManager.displayName(atPath: location.path), KeyPage
-        // 0x100244b30 "File Florist", SpendingView 0x1002bf7e8 "Spending",
-        // InsightDetailView 0x10019e0f8 insight.title; each preceded by
-        // toolbarBackgroundVisibility(.hidden, for: .windowToolbar) [0x100179a38
-        // etc., Visibility 2] then toolbar(removing: .title) [0x100179ab8 etc.]).
-        // MainView sets no title itself (navscan over all 147k symbols).
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-        .toolbar(removing: .title)
-        // 0x1000a3aa4 NSFileManager.defaultManager, then displayNameAtPath:
-        // with Browser.location.path (0x1000a3b40 URL.path, bridged to NSString).
-        .navigationTitle(FileManager.default.displayName(atPath: browser?.location.path ?? ""))
-    }
-
-    // MARK: header — the toolbar of the browser
-
-    /// Evidence: the header closure's HStack — three Image buttons
-    /// (borderless, help tooltips, disabled with the stacks), the filter
-    /// TextField (.plain), the order Menu with a segmented Picker.
-    private var header: some View {
-        HStack(spacing: 12) {
-            Button {
-                goBack()
-            } label: {
-                Image(systemName: "chevron.left")
-            }
-            .buttonStyle(.borderless)
-            .help("Back")
-            .disabled(true)
-            Button {
-                goUp()
-            } label: {
-                Image(systemName: "chevron.up")
-            }
-            .buttonStyle(.borderless)
-            .help("Enclosing folder")
-            .disabled(true)
-            Button {
-                reload()
-            } label: {
-                Image(systemName: "arrow.clockwise")
-            }
-            .buttonStyle(.borderless)
-            .help("Read the folder again")
-            Spacer()
-            TextField("Find a file or folder" as LocalizedStringKey, text: .constant(""))
-                .textFieldStyle(.plain)
-                .focused($focused)
-                .frame(width: 190)
-            Menu {
-                Picker("Order", selection: .constant(Browser.Order.name)) {
-                    ForEach(Browser.Order.allCases, id: \.self) { order in
-                        Text(order.rawValue.capitalized).tag(order)
-                    }
-                }
-                .pickerStyle(.segmented)
-            } label: {
-                Image(systemName: "arrow.up.arrow.down")
-            }
-            .fixedSize()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-    }
-
-    // MARK: header actions
-
-    private func goBack() { }
-    private func goUp() { }
-    private func reload() { }
-
-    // MARK: places — the folder chips
-
-    /// The row of folder chips. Evidence: places closure —
-    /// ForEach<[URL]> of Buttons, each contentShape+overlay capsule chip
-    /// with Image + Text.lineLimit(1), plain button style.
-    private var places: some View {
-        HStack(spacing: 8) {
-            ForEach(_model.folders, id: \.self) { folder in
-                Button {
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: Sidebar.icon(for: folder))
-                        Text(folder.lastPathComponent)
-                            .lineLimit(1)
-                    }
-                    .font(.system(size: 11.5))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(Studio.slot))
-                    .overlay(Capsule().strokeBorder(Studio.cardBorder, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
+        showWindow(nil)
     }
 }
 
 /// Places on the disk everyone shares, with the names users know them by.
-/// Evidence: Tidy/Browser.swift in the original (debug map: static Tidy.DiskFacts.* —
-/// displayName(_:) 0x1000b41b0 specialized with Arg[1] dead, freeSpace(at:), statics home/
-/// pictures/documents/downloads, cached `names: [URL: String]` and
-/// `free: [URL: (bytes: Int64?, at: Date)]` maps
-/// (module-cache discriminators _7A7FCEE484EA5A8C6DAF27FC2EBE4E70).
+/// Evidence: static Tidy.DiskFacts.* (one-time initialisers 0x1000abb74 home,
+/// 0x1000abc58 desktop, 0x1000abd7c documents, 0x1000abea0 downloads,
+/// 0x1000abfc4 pictures, 0x1000ac0e8 names, 0x1000ac0fc free).
 enum DiskFacts {
-    /// The names users know the standard places by, cached after first ask.
     private static var names: [URL: String] = [:]
-    /// Free-space samples, so the number settles instead of flickering.
     private static var free: [URL: (bytes: Int64?, at: Date)] = [:]
 
-    /// The home folder of whoever is running the app.
-    static var home: URL { FileManager.default.homeDirectoryForCurrentUser }
+    static var home: URL {
+        FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL
+    }
+    static var desktop: URL {
+        FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first!.standardizedFileURL
+    }
+    static var documents: URL {
+        FileManager.default.urls(for: .documentsDirectory, in: .userDomainMask).first!.standardizedFileURL
+    }
+    static var downloads: URL {
+        FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first!.standardizedFileURL
+    }
+    static var pictures: URL {
+        FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask).first!.standardizedFileURL
+    }
 
-    /// The Desktop.
-    static var desktop: URL { home.appendingPathComponent("Desktop") }
-
-    /// The Documents folder.
-    static var documents: URL { home.appendingPathComponent("Documents") }
-
-    /// The Pictures folder.
-    static var pictures: URL { home.appendingPathComponent("Pictures") }
-
-    /// The Downloads folder.
-    static var downloads: URL { home.appendingPathComponent("Downloads") }
-
-    /// The name a folder shows in the Finder, localized when the Mac is.
+    /// The name a folder shows in the Finder, cached after first ask.
     static func displayName(_ url: URL) -> String {
         if let cached = names[url] { return cached }
         let name = FileManager.default.displayName(atPath: url.path)
@@ -279,13 +272,9 @@ enum DiskFacts {
 
 /// Whether File Florist answers "Show in Finder" -- the NSFileViewer global.
 /// Evidence (unit Browser): `static identifier = Bundle.main.bundleIdentifier
-/// ?? "com.fileflorist.app"` (one-time init 0x1000b2998: NSBundle.mainBundle →
-/// bundleIdentifier → `_unconditionallyBridgeFromObjectiveC`, fallback literal
-/// "com.fileflorist.app" at 0x1006c5da0); `isFileFlorist` (0x1000b6610):
-/// `UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?[
-/// "NSFileViewer"] as? String == identifier` (`__RawDictionaryStorage.find`
-/// for "NSFileViewer", dynamicCast to String, `_stringCompareWithSmolCheck`
-/// against the static).
+/// ?? "com.fileflorist.app"` (one-time init 0x1000b2998); `isFileFlorist`
+/// (0x1000b6610): `UserDefaults.standard.persistentDomain(forName:
+/// UserDefaults.globalDomain)?["NSFileViewer"] as? String == identifier`.
 enum FileViewer {
     static let identifier = Bundle.main.bundleIdentifier ?? "com.fileflorist.app"
 
@@ -295,5 +284,422 @@ enum FileViewer {
             return false
         }
         return viewer == identifier
+    }
+}
+
+// MARK: - the page
+
+/// The Files browser. Body closure 0x1000a3d00 returns
+/// TupleView<(header, places, empty-or-list, footer)>; the 71 executor checks
+/// place header at L294-345, the empty state at L246, the key handlers at
+/// L267-273, the task at L286, places at L356-361, footer at L381-383.
+struct BrowserView: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var focused: Bool
+
+    @MainActor var body: some View {
+        let browser = model.browser
+        let shown = browser.shown
+        VStack(alignment: .leading, spacing: 14) {
+            header(browser)
+            places(browser)
+                .onKeyPress(.space) {
+                    let among = shown.map(\.url)
+                    guard let picked = shown.first(where: { browser.selection.contains($0.url) }) else { return .ignored }
+                    model.preview(picked.url, among: among, at: nil)
+                    return .handled
+                }
+                .onKeyPress(.return) {
+                    guard let picked = shown.first(where: { browser.selection.contains($0.url) }) else { return .ignored }
+                    if picked.isFolder {
+                        browser.go(to: picked.url, selecting: [], remember: true)
+                    } else {
+                        NSWorkspace.shared.open(picked.url)
+                    }
+                    return .handled
+                }
+                .focusEffectDisabled()
+                .focused($focused)
+                .focusable()
+            Group {
+                if browser.loading {
+                    DottedRing(dots: 10, size: 22, spinning: true)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if shown.isEmpty {
+                    Text(browser.filter.isEmpty ? "This folder is empty." : "Nothing here is called “\(browser.filter)”")
+                        .font(.system(size: 13 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if browser.style == .grid {
+                    BrowserGrid(items: shown)
+                } else {
+                    BrowserList(items: shown)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Studio.card))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Studio.cardBorder, lineWidth: 1))
+            footer(browser, shown: shown)
+        }
+        .padding(.horizontal, 40)
+        .padding(.top, 26)
+        .padding(.bottom, 20)
+        .background(StudioCanvas())
+        .task {
+            if browser.watcher == nil {
+                browser.reload()
+                browser.watch()
+            }
+            focused = true
+        }
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .toolbar(removing: .title)
+        .navigationTitle(FileManager.default.displayName(atPath: browser.location.path))
+    }
+
+    // MARK: header (L294-345)
+
+    @MainActor private func header(_ browser: Browser) -> some View {
+        HStack(alignment: .center, spacing: 6) {
+            HStack(spacing: 2) {
+                Button {
+                    browser.goBack()
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .buttonStyle(.borderless)
+                .disabled(browser.back.isEmpty)
+                .keyboardShortcut("[", modifiers: .command)
+                .help("Back")
+                Button {
+                    browser.goBack()
+                } label: {
+                    Image(systemName: "chevron.right")
+                }
+                .buttonStyle(.borderless)
+                .disabled(browser.ahead.isEmpty)
+                .keyboardShortcut("]", modifiers: .command)
+                .help("Forward")
+                Button {
+                    browser.goUp()
+                } label: {
+                    Image(systemName: "chevron.up")
+                }
+                .buttonStyle(.borderless)
+                .disabled(browser.location.path == "/")
+                .keyboardShortcut(.upArrow, modifiers: .command)
+                .help("Enclosing folder")
+            }
+            .buttonStyle(.borderless)
+            .font(.system(size: 13 * Studio.textScale, weight: .semibold))
+            .foregroundStyle(Studio.ink)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) {
+                    ForEach(Array(browser.path.enumerated()), id: \.element) { offset, place in
+                        if offset > 0 {
+                            Image(systemName: "chevron.compact.right")
+                                .font(.system(size: 11 * Studio.textScale))
+                                .foregroundStyle(Studio.muted)
+                        }
+                        let here = offset == browser.path.count - 1
+                        Button {
+                            browser.go(to: place, selecting: [], remember: true)
+                        } label: {
+                            Text(FileManager.default.displayName(atPath: place.path))
+                        }
+                        .buttonStyle(.plain)
+                        .font(.custom(here ? "HiraginoSans-W6" : "HiraginoSans-W5",
+                                     size: (here ? 14 : 13) * Studio.textScale))
+                        .foregroundStyle(here ? Studio.ink : Studio.muted)
+                    }
+                }
+            }
+            .defaultScrollAnchor(.trailing)
+            Spacer()
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(Studio.muted)
+                TextField("Filter", text: Bindable(browser).filter)
+                    .textFieldStyle(.plain)
+            }
+            .padding(.horizontal, 10)
+            .frame(width: 180, height: 28)
+            .studioCard(radius: 8)
+            Menu {
+                Picker("Sort By", selection: Bindable(browser).order.animation(Studio.snap)) {
+                    ForEach(Browser.Order.allCases, id: \.self) { order in
+                        Text(order.rawValue).tag(order)
+                    }
+                }
+            } label: {
+                Image(systemName: "arrow.up.arrow.down")
+            }
+            .menuStyle(.borderlessButton)
+            .help("Sort by")
+            Picker("View", selection: Bindable(browser).style.animation(Studio.snap)) {
+                Image(systemName: "square.grid.2x2").tag(Browser.Style.grid)
+                Image(systemName: "list.bullet").tag(Browser.Style.list)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+        }
+    }
+
+    // MARK: places (L356-361)
+
+    @MainActor private func places(_ browser: Browser) -> some View {
+        HStack(spacing: 6) {
+            ForEach(Browser.places(watched: model.folders), id: \.self) { place in
+                let here = place.standardizedFileURL == browser.location
+                Button {
+                    browser.go(to: place, selecting: [], remember: true)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: Self.symbol(for: place))
+                            .font(.system(size: 11 * Studio.textScale, weight: .semibold))
+                        Text(place.standardizedFileURL == DiskFacts.home ? "Home".localized : DiskFacts.displayName(place))
+                            .lineLimit(1)
+                    }
+                    .font(.system(size: 12 * Studio.textScale, weight: .medium))
+                    .padding(.horizontal, 11)
+                    .frame(height: 26)
+                    .foregroundStyle(here ? Studio.onInk : Studio.ink)
+                    .background(Capsule().fill(AnyShapeStyle(here ? Studio.ink : Studio.card)))
+                    .overlay(Capsule().strokeBorder(here ? Color.clear : Studio.cardBorder, lineWidth: 1))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    // MARK: footer (L381-383)
+
+    @MainActor private func footer(_ browser: Browser, shown: [BrowserItem]) -> some View {
+        let picked = shown.filter { browser.selection.contains($0.url) }
+        let free = DiskFacts.freeSpace(at: browser.location)
+        return HStack(alignment: .center) {
+            Text(picked.isEmpty
+                 ? "\(shown.count) item\(shown.count == 1 ? "" : "s")"
+                 : "\(picked.count) of \(shown.count) item\(shown.count == 1 ? "" : "s")")
+            if browser.leftOut >= 1 {
+                Text("·")
+                Text("the newest of \((browser.items.count + browser.leftOut).formatted()); search to find the rest")
+                    .help("A folder this big shows its folders and its newest files. Everything is still there, and search finds any of it.")
+            }
+            if let free {
+                Text("·")
+                Text("\(ByteCountFormatter.string(fromByteCount: free, countStyle: .file)) available")
+            }
+            Spacer()
+            Text("Space looks · Return opens · ⌘↑ goes up")
+        }
+        .font(.system(size: 11.5 * Studio.textScale))
+        .foregroundStyle(Studio.muted)
+    }
+
+    /// Specialisation 0x1000b624c: the home house, the four standard places
+    /// and a plain folder for everything else.
+    static func symbol(for url: URL) -> String {
+        let url = url.standardizedFileURL
+        if url == DiskFacts.home { return "house" }
+        if url == DiskFacts.desktop { return "menubar.dock.rectangle" }
+        if url == DiskFacts.documents { return "doc" }
+        if url == DiskFacts.downloads { return "arrow.down.circle" }
+        if url == DiskFacts.pictures { return "photo" }
+        return "folder"
+    }
+}
+
+// MARK: - the grid (L521-526)
+// Column constants, paddings and the frame sizes of the cells are OPEN:
+// the 0x1000afc40 closure builds GridItem(.adaptive(minimum:), spacing:)
+// and pads the grid with EdgeInsets(.all, n).
+
+private struct BrowserGrid: View {
+    let items: [BrowserItem]
+    @Environment(AppModel.self) private var model
+
+    @MainActor var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 12) {
+                    ForEach(items, id: \.url) { item in
+                        VStack {
+                            BrowserIcon(item: item, size: 64)
+                            Text(item.url.lastPathComponent)
+                                .font(.system(size: 12 * Studio.textScale, weight: .semibold))
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 2)
+                                .background(RoundedRectangle(cornerRadius: 6).fill(Studio.slot))
+                        }
+                        .padding(.all, 8)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.clear))
+                        .modifier(Pickable(item: item, all: items))
+                    }
+                }
+                .padding(.all, 12)
+            }
+            .onChange(of: model.lookingInside) { _, url in
+                guard let url else { return }
+                proxy.scrollTo(url, anchor: .center)
+            }
+        }
+    }
+}
+
+// MARK: - the list (L560-565)
+// Column widths, fonts and the row height are OPEN (closure 0x1000b1788).
+
+private struct BrowserList: View {
+    let items: [BrowserItem]
+    @Environment(AppModel.self) private var model
+
+    @MainActor var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(alignment: .center, spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.element.url) { _, item in
+                        HStack(alignment: .center, spacing: 10) {
+                            BrowserIcon(item: item, size: 28)
+                            Text(item.url.lastPathComponent)
+                                .font(.system(size: 12 * Studio.textScale, weight: .medium))
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            Text(item.modified.formatted(date: .abbreviated, time: .shortened))
+                                .font(.system(size: 11 * Studio.textScale))
+                                .frame(width: 130, alignment: .trailing)
+                            Text(item.isFolder ? "" : ByteCountFormatter.string(fromByteCount: item.size, countStyle: .file))
+                                .font(.system(size: 11 * Studio.textScale))
+                                .frame(width: 80, alignment: .trailing)
+                            Text(item.kind)
+                                .font(.system(size: 11 * Studio.textScale))
+                                .lineLimit(1)
+                                .frame(width: 100, alignment: .leading)
+                        }
+                        .foregroundStyle(Studio.ink)
+                        .padding(.horizontal, 10)
+                        .frame(height: 44)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Color.clear))
+                        .modifier(Pickable(item: item, all: items))
+                    }
+                }
+                .padding(.vertical, 8)
+            }
+            .onChange(of: model.lookingInside) { _, url in
+                guard let url else { return }
+                proxy.scrollTo(url, anchor: .center)
+            }
+        }
+    }
+}
+
+// MARK: - the icon (0x1000b25d0)
+// A folder is "folder.fill" at size * 0.66 under a petalTip -> accent
+// gradient from top to bottom in a size x size frame; a file is a FileTile.
+
+private struct BrowserIcon: View {
+    let item: BrowserItem
+    let size: CGFloat
+
+    @MainActor var body: some View {
+        if item.isFolder {
+            Image(systemName: "folder.fill")
+                .font(.system(size: size * 0.66))
+                .foregroundStyle(LinearGradient(colors: [Studio.petalTip, Studio.accent],
+                                                startPoint: .top, endPoint: .bottom))
+                .frame(width: size, height: size, alignment: .center)
+        } else {
+            FileTile(url: item.url, size: size)
+        }
+    }
+}
+
+// MARK: - the context menu (L457-471)
+
+private struct Pickable: ViewModifier {
+    let item: BrowserItem
+    let all: [BrowserItem]
+    @Environment(AppModel.self) private var model
+
+    @MainActor func body(content: Content) -> some View {
+        content
+            .onTapGesture(count: 2) {
+                if item.isFolder {
+                    model.browser.go(to: item.url, selecting: [], remember: true)
+                } else {
+                    model.preview(item.url, among: all.filter { !$0.isFolder }.map(\.url), at: nil)
+                }
+            }
+            // L460: the lazily evaluated payload first settles the selection
+            // the drag carries (⌘ toggles the item, ⇙ adds it, plain selects
+            // only it), then hands over the item (0x1000ac9c4).  The exact
+            // spelling of the expression is OPEN; the effect is this one.
+            .draggable({
+                if let flags = NSApp.currentEvent?.modifierFlags {
+                    if flags.contains(.command) {
+                        if model.browser.selection.contains(item.url) {
+                            model.browser.selection.remove(item.url)
+                        } else {
+                            model.browser.selection.insert(item.url)
+                        }
+                    } else if flags.contains(.shift) {
+                        model.browser.selection.insert(item.url)
+                    } else {
+                        model.browser.selection = [item.url]
+                    }
+                }
+                return NSItemProvider(contentsOf: item.url) ?? NSItemProvider()
+            }())
+            .contextMenu {
+                BrowserMenu(item: item, all: all)
+            }
+    }
+}
+
+// MARK: - the menu (L482-509)
+// Order of the ten entries (0x1000ad0a0): "Open" (L484: NSWorkspace.open),
+// a conditional second entry, a Divider, an optional pair, a conditional
+// "Sort This Folder" / "Already Sorting This Folder" entry (L499, L504),
+// a Divider, "Add" (L491: AppModel.receive), "Rename" (L490: SmartRename.open),
+// a Divider and "Move \(n) Items to Trash" with the destructive role (L509:
+// NSWorkspace.recycle).  The exact label texts of the middle entries are OPEN.
+
+private struct BrowserMenu: View {
+    let item: BrowserItem
+    let all: [BrowserItem]
+    @Environment(AppModel.self) private var model
+
+    @MainActor var body: some View {
+        Button("Open") { NSWorkspace.shared.open(item.url) }
+        if item.isFolder {
+            Button("Sort with File Florist") {
+                model.preview(item.url, among: all.map(\.url), at: nil)
+            }
+        }
+        Divider()
+        if !item.isFolder {
+            Button("Sort \(all.count) Files with File Florist") { }
+        }
+        if model.state(for: item.url.deletingLastPathComponent()).sorting {
+            Button("Already Sorting This Folder") { }
+        } else {
+            Button("Sort This Folder") { model.receive([item.url]) }
+        }
+        Divider()
+        Button("Rename") { SmartRename.shared.open([item.url]) }
+        Button("Add to File Florist") { model.receive([item.url]) }
+        Divider()
+        Button("Move \(all.count) Items to Trash", role: .destructive) {
+            NSWorkspace.shared.recycle([item.url])
+        }
     }
 }

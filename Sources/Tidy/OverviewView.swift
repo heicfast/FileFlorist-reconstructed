@@ -527,7 +527,7 @@ struct WatchedFolderCard: View {
 }
 
 /// The little suggestions under a folder.
-struct NudgeRow: View {
+private struct NudgeRow: View {
     let nudges: [Nudge]
 
     var body: some View {

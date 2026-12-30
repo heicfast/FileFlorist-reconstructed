@@ -8474,3 +8474,96 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
   `.none` as the first spare tag (6 for a six-case enum) and `.some(case)` as the case index — `Result?`/`Int?` differ (out-of-line tag
   byte, 1 = none) because their payloads have no spare bits. Struct field offsets of `FolderState`/`Proposal` are read from a field
   offset vector at metadata+0x10 in this function (`ldrsw [meta, #0x44]` = groups, #0x14 = newName, #0x30 = category).
+
+### Session 40 (10) — Browser.swift rewritten from the binary line by line
+
+`scripts/lines.py` (new) reads the real source line out of every executor
+check: ff_fn's "LINE 18" was the StaticString *length* of "Tidy/Browser.swift";
+the line is `w3` of the `swift_task_reportUnexpectedExecutor` call. 71 checks
+place Browser.swift at L23-565 (deinit 23, `shown` 67, `path` 90, `watch` 148-149,
+`places(watched:)` 213/215, `AppModel.reveal` 224, body 243/246/267-273/282/286,
+header 294-345, places 356-361, footer 381-383, Pickable 457-471, BrowserMenu
+482-509, BrowserGrid 521-526, BrowserList 560-565).
+
+What the rewrite established (Sources/Tidy/Browser.swift):
+- `Browser` is `@MainActor @Observable` (the `watch()` cancel handler and
+  `shown`'s filter carry executor checks); `list(_:)` is called straight from a
+  detached task so it is `nonisolated static`. The deinit runs an executor check
+  too (L23) and makes no call beyond releases → `isolated deinit { }`.
+- `back`, `ahead`, `watcher` and `watch()` are *fileprivate*, not private:
+  BrowserView's `.task` closure reads `watcher` and the header reads
+  `back`/`ahead` directly (0x1000a62a0, 0x1000a7464). A private discriminator
+  covers both spellings; only the cross-type use tells them apart.
+- The `.task` (L286): `if browser.watcher == nil { reload(); watch() }`, then
+  `focused = true` (FocusState<Bool>.wrappedValue setter).
+- Footer (L381-383): `picked = shown.filter { selection.contains($0.url) }`,
+  `free = DiskFacts.freeSpace(at: location)`; `HStack { Text(picked.isEmpty ?
+  "\(shown.count) item(s)" : "\(picked.count) of \(shown.count) item(s)")`;
+  `if leftOut >= 1 { Text("·"); Text("the newest of \(items.count + leftOut)
+  ; search to find the rest").help("A folder this big …") }`; `if let free {
+  Text("·"); Text("\(ByteCountFormatter.string(fromByteCount: free,
+  countStyle: .file)) available") }; Spacer(); Text("Space looks · Return opens
+  · ⌘↑ goes up") }` `.font(.system(size: 11.5 * textScale)).foregroundStyle(Studio.muted)`.
+  "·" is a non-ASCII *small* string (discriminator 0xA2, count 2) — ff_small
+  only decoded 0xE?-count ASCII small strings before.
+- Empty state (L246): `if loading { DottedRing(dots: 10, size: 22, spinning:
+  true).frame(maxWidth: .infinity, maxHeight: .infinity) } else if shown.isEmpty
+  { Text(filter.isEmpty ? "This folder is empty." : "Nothing here is called
+  “\(filter)”").font(.system(size: 13 * textScale)).foregroundStyle(Studio.muted)
+  .frame(…) } else if style == .grid { BrowserGrid(items:) } else { BrowserList
+  (items:) }` inside `.frame(...).background(...).clipShape(...).overlay(...)`.
+- Header (L294-345): `HStack(spacing: 6)`: three borderless Image buttons in an
+  `HStack(spacing: 2)` (⌘[ Back, ⌘] Forward, ⌘↑ Enclosing folder; Forward's
+  action also calls `goBack` — the two closures are the same 332-byte shape and
+  both branch to the merged `goBack` 0x1000a1528), `.font(.system(size: 13 *
+  textScale, weight: .semibold)).foregroundStyle(Studio.ink)`; the path is a
+  `ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 4) { ForEach
+  (Array(path.enumerated()), id: \.element) { offset, place in if offset > 0
+  { chevron.compact.right }; Button(Text(FileManager.displayName(atPath:)))
+  .buttonStyle(.plain).font(.custom(here ? "HiraginoSans-W6" : "HiraginoSans-W5",
+  size: (here ? 14 : 13) * textScale)).foregroundStyle(here ? ink : muted) }
+  }.defaultScrollAnchor(.trailing)`; the filter `HStack(spacing: 6) {
+  magnifyingglass; TextField("Filter", text: Bindable(browser).filter)
+  .textFieldStyle(.plain) }.padding(.horizontal, 10).frame(width: 180, height:
+  28).studioCard(radius: 8)`; `Menu { Picker("Sort By", selection:
+  Bindable(browser).order.animation(Studio.snap)) { ForEach(Order.allCases,
+  id: \.self) { Text($0.rawValue).tag($0) } } } label: { Image("arrow.up.arrow.down")
+  }.menuStyle(.borderlessButton).help("Sort by")`; `Picker("View", selection:
+  Bindable(browser).style.animation(Studio.snap)) { Image("square.grid.2x2").tag
+  (.grid); Image("list.bullet").tag(.list) }.pickerStyle(.segmented)
+  .labelsHidden().fixedSize()`.
+- Enum cases are `grid`/`list` and `name`/`modified`/`kind`/`size` with raw
+  values "Name", "Date Modified", "Kind", "Size" (rawValue switch 0x1000a9720).
+- `DiskFacts.desktop/documents/downloads/pictures` are
+  `FileManager.default.urls(for:in:).first!.standardizedFileURL`, not
+  home-relative paths; `home` is standardized too.
+- `BrowserIcon`: `Image(systemName: "folder.fill").font(.system(size: size *
+  0.66)).foregroundStyle(LinearGradient(colors: [Studio.petalTip, Studio.accent],
+  startPoint: .top, endPoint: .bottom)).frame(width: size, height: size)` for a
+  folder, else `FileTile(url:size:)`. `Pickable` = `.onTapGesture(count: 2)` (folder
+  → `go`, file → `preview(_:among:at:)`), `.draggable(item.url) { … }` (reads
+  `NSApp.currentEvent?.modifierFlags` and `selection` — OPEN), `.contextMenu {
+  BrowserMenu }`. BrowserMenu's ten entries: "Open" (NSWorkspace.open), "Sort \(n)
+  Files with File Florist", "Sort with File Florist", "Sort This Folder" /
+  "Already Sorting This Folder", `SmartRename.shared.open`, `AppModel.receive`,
+  and "Move \(n) Items to Trash" with `role: .destructive` (NSWorkspace.recycle);
+  the middle labels are still OPEN.
+- Body paddings: VStack(spacing: 14) → `.padding(.horizontal, 40).padding(.top,
+  26).padding(.bottom, 20).background(StudioCanvas())`.
+
+AppModel.swift: `@MainActor @ObservationIgnored lazy var browser = Browser(
+location: FileManager.default.homeDirectoryForCurrentUser, defaults:
+profile.defaults)` (non-optional getter in the binary); `memoryWatch:
+OS_dispatch_source_memorypressure?` (field type) with `memoryWatch = source`;
+the NSWorkspace `reveal` removed (the real `reveal` is the Browser.swift
+extension). Linux gate: `OS_dispatch_source_vnode` → `FFVnodeWatch` (+ a
+`DispatchSource.makeFileSystemObjectSource`/`FFVnodeEvent` harness since
+corelibs has neither), `OS_dispatch_source_memorypressure` → `FFMemoryPressureWatch`,
+`isolated deinit` → `deinit`, Darwin `stat`/`dirent` spellings → Linux ones
+(`st_mtim`, `Int64(st_size)`, `ffNameLength` for `d_namlen`),
+`.documentsDirectory` → `.documentDirectory`, `O_EVTONLY`/`UF_HIDDEN` shims. (Making
+the stub `View` protocol `@MainActor` like the real one breaks the stub itself —
+four stub bodies construct views in nonisolated code — so `BrowserView.body` and
+its helper funcs carry `@MainActor` explicitly; harmless on macOS where `View`
+is already isolated.) `st_flags` is `UInt32`, so the flag constants are wrapped:
+`info.st_flags & UInt32(UF_HIDDEN)`, as Cleanup.swift already does.

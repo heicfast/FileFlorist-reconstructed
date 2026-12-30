@@ -1282,13 +1282,15 @@ synchronous NORMAL, items(path, item, vector); bodies OPEN), `FileViewer`,
 utility task; the parallel copy in CommandBar.swift was consolidated).
 Private-access audit (`scripts/priv_audit.py --module Tidy|TidyCore|…`, new):
 every `(Name in _DISC)` symbol is a private/fileprivate declaration and DISC names
-its file. Results: Tidy has **47 private top-level types with no source
-declaration** although all 47 are in `FF_FIELDS.json` under garbled keys
+its file. Results: Tidy has **47 private top-level types the sources did not
+declare private** — 25 with no declaration at all — although all are in `FF_FIELDS.json` under garbled keys
 (`Tidy.????[??????0t\t.NotchGlow`) — so PARITY-REPORT's "338/338 named app
 types" is a name-suffix count, not source coverage; the list is FolderView ×20,
 MainView ×6, Browser ×5, Island ×4, TidyApp ×3, Viewer ×2, SearchView ×2,
 Welcome ×2 and one each in ProView, FileMapView, OverviewView, Permissions, Tour,
-Vortex. TidyCore has none missing (only nested helpers: Eyes.Label,
+Vortex; the other 22 (BoardView, Notice, TopBar, StatusPill, TourMark, …) were
+declared internal and are now `private` (bb14205 followed by this commit). TidyCore
+has none missing (only nested helpers: Eyes.Label,
 PaperKinds.Held, PaperPictures.Held/Guess/Page). Section B (members the binary
 shows private but the sources do not): 167, of which ~40 are missing outright
 (PondView ×8, Island ×7, MacPermissions ×4, Browser.watch, ImportSheet.choose,
@@ -1311,3 +1313,20 @@ spellings in ContentReader.swift (`PDFDocumentTitleAttribute`,
 compiler gave (`PDFDocumentAttribute.titleAttribute`,
 `NSAttributedString.Key.font`), whose overlay statics inline to the same
 `_PDFDocumentTitleAttribute`/`_NSFontAttributeName` loads the binary has.
+
+**Session 40 (cont.) — Browser.swift rewritten whole (SESSIONS.md 40/10).** The
+line map from the executor checks (`scripts/lines.py`) drove a file-by-file
+rewrite of Sources/Tidy/Browser.swift: the `@MainActor @Observable` Browser
+(`isolated deinit`, `fileprivate` back/ahead/watcher/watch, `nonisolated static
+list`), `AppModel.reveal` (the real one — AppModel's NSWorkspace copy removed),
+DiskFacts (FileManager.urls, standardizedFileURL), BrowserView (VStack 14 with
+paddings 40/26/20 over StudioCanvas; header with ⌘[ ⌘] ⌘↑ buttons, the
+enumerated path chips in HiraginoSans-W5/W6, the 180×28 filter card, the Sort By
+menu and the segmented View picker; places chips; key handlers; the four-way
+empty state; the footer's three conditional Texts) and the five private views
+(BrowserGrid, BrowserList, BrowserIcon, Pickable, BrowserMenu). AppModel:
+non-optional `@MainActor lazy var browser`, `memoryWatch: OS_dispatch_source_memorypressure?`.
+Harness (Linux gate, never shipped): vnode/memorypressure source stand-ins,
+`isolated deinit`, Darwin `stat`/`dirent` spellings, `O_EVTONLY`, `@MainActor`
+on the stub `View` protocol (as the real one). PARITY-REPORT: 25 → 20 missing
+private types.

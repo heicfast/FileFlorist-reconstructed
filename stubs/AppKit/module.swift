@@ -21,6 +21,7 @@ public class NSApplication {
     // real API: every window the app has (MenuBarPond.closeMenu scans them)
     public var windows: [NSWindow] { [] }
     public static let shared = NSApplication()
+    public var currentEvent: NSEvent? { nil }
     public func terminate(_ sender: Any?) {}
     public func orderFrontStandardAboutPanel(_ sender: Any?) {}
     public func activate(ignoringOtherApps: Bool) {}
@@ -144,6 +145,7 @@ public class NSWorkspace {
     public static let shared = NSWorkspace()
     public func open(_ url: URL) {}
     public func activateFileViewerSelecting(_ urls: [URL]) {}
+    public func recycle(_ urls: [URL]) {}
     public func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootPath: String) -> Bool { false }
     public var notificationCenter: NotificationCenter { fatalError() }
     // real API (Foundation exports these next to NSWorkspace): the volume
@@ -266,6 +268,13 @@ public struct NSEdgeInsets { public var top, left, bottom, right: CGFloat
 
 public class NSEvent {
     public static var mouseLocation: CGPoint { CGPoint(x: 0, y: 0) }
+    public struct ModifierFlags: OptionSet {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static let shift = ModifierFlags(rawValue: 1 << 17)
+        public static let command = ModifierFlags(rawValue: 1 << 20)
+    }
+    public var modifierFlags: ModifierFlags { [] }
 }
 
 public class NSColor {

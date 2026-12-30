@@ -307,7 +307,7 @@ struct MenuBarPond: View {
 /// @LazyState __hovering; body = HStack{Image.font.foregroundStyle, Text,
 /// Spacer}.padding.background(RoundedRectangle fill).overlay(strokeBorder)
 /// with contentShape(eoFill:) so the whole row presses.
-struct MenuRow: View {
+private struct MenuRow: View {
     let title: String
     let symbol: String
     let action: () -> Void

@@ -3,6 +3,8 @@ import Foundation
 
 public struct UTType: Hashable, Sendable {
     public init() {}
+    public static let package = UTType()
+    public static let bundle = UTType()
     public static let jpeg = UTType()
     public static let png = UTType()
     public static let heic = UTType()
@@ -63,6 +65,7 @@ public struct UTType: Hashable, Sendable {
     public init?(filenameExtension: String, conformingTo: UTType) { fatalError() }
     public init?(mimeType: String) { fatalError() }
     public func conforms(to other: UTType) -> Bool { fatalError() }
+    public var localizedDescription: String { "" }
     public var identifier: String { fatalError() }
     public var preferredFilenameExtension: String? { fatalError() }
 }

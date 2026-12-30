@@ -319,7 +319,7 @@ struct FolderView: View {
 /// One line the shop wants you to read.
 /// Evidence: fieldmd symbol/tint/text/actionTitle/action/dismiss; body
 /// 0x1001473f4 (the HStack's content closure 0x1001466c0).
-struct Notice: View {
+private struct Notice: View {
     let symbol: String
     let tint: Color
     let text: String
@@ -388,7 +388,7 @@ struct Notice: View {
 /// Evidence: body 0x1001233bc, closure #2 0x100123df4 (the stage's VStack),
 /// stage getter closure 0x100124e44, column 0x100123b90; fieldmd folder/state/
 /// deck/board/width.
-struct BoardView: View {
+private struct BoardView: View {
     let folder: URL
     let state: FolderState
     let deck: FlightDeck
@@ -524,7 +524,7 @@ struct BoardView: View {
 /// .infinity, alignment: .center) (0x100125664-0x1001256e0); the content
 /// closure #1 0x1001257a4 wraps the ZStack closure 0x100126010; fieldmd
 /// _model/_activeState/_size/state/deck.
-struct SphereStage: View {
+private struct SphereStage: View {
     @Environment(AppModel.self) private var _model
     @Environment(\.controlActiveState) private var _activeState
     @Environment(\.pondSize) private var _size
@@ -593,7 +593,7 @@ struct SphereStage: View {
 /// 0x100127ff4 = TupleView<(frame?, fixedSize, padding?)> wrapping
 /// closure #1 0x100128b10 = TupleView<(padding, ForEach<[HistoryEntry], UUID,
 /// TupleView<(LatelyRow, opacity?)>>)>; `lately` sorts entries (0x100153a50).
-struct Stillness: View {
+private struct Stillness: View {
     let state: FolderState
     let folder: URL
     @Environment(AppModel.self) private var _model
@@ -668,7 +668,7 @@ struct Stillness: View {
 
 /// One lately-sorted file.
 /// Evidence: fieldmd entry / __hovering.
-struct LatelyRow: View {
+private struct LatelyRow: View {
     let entry: HistoryEntry
     @State private var __hovering = false
 
@@ -689,7 +689,7 @@ struct LatelyRow: View {
 
 /// A column's heading.
 /// Evidence: fieldmd text: String.
-struct SectionLabel: View {
+private struct SectionLabel: View {
     let text: String
 
     var body: some View {
@@ -702,7 +702,7 @@ struct SectionLabel: View {
 
 /// A stage's heading, in a colour.
 /// Evidence: fieldmd text: String / color: Color.
-struct StageLabel: View {
+private struct StageLabel: View {
     let text: String
     let color: Color
 
@@ -888,7 +888,7 @@ struct BeforeAfter: View {
 /// One proposal on the board.
 /// Evidence: fieldmd _model/folder/proposal/among/chosen/_renaming/__hovering/
 /// __draft/_typing.
-struct ProposalRow: View {
+private struct ProposalRow: View {
     @Environment(AppModel.self) private var _model
     let folder: URL
     var proposal: Proposal?
@@ -1001,7 +1001,7 @@ private struct HistoryRow: View {
 ///   }.padding(.bottom, 4)                                     // 0x10011a4f0
 ///   Spacer; action?.padding(…, 16)                             // 0x10011a590
 /// }
-struct TopBar: View {
+private struct TopBar: View {
     @Environment(AppModel.self) private var _model
     let folder: URL
     let state: FolderState
@@ -1124,7 +1124,7 @@ struct TopBar: View {
 /// The one-line status under the brand: what the folder is doing.
 /// Evidence: StatusLine (file-mate of TopBar) — text: String, working: Bool,
 /// _quiet: Environment<Bool>; a Text line swapped by TopBar.Phase.
-struct StatusLine: View {
+private struct StatusLine: View {
     let text: String
     let working = false
     @Environment(\.quietNumbers) private var _quiet

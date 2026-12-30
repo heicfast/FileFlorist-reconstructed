@@ -83,6 +83,18 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'([ \t]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+    # Darwin's libdispatch object classes (the real types of Browser.watcher and
+    # AppModel.memoryWatch: fieldmd `qqýÿ_pSg`) — mapped onto the harness classes
+    text = text.replace('OS_dispatch_source_memorypressure', 'FFMemoryPressureWatch')
+    text = text.replace('OS_dispatch_source_vnode', 'FFVnodeWatch')
+    # `isolated deinit` (Swift 6.1; the 6.0.3 toolchain has no keyword for it)
+    text = text.replace('isolated deinit {', 'deinit {')
+    # Darwin `struct stat`/`dirent` spellings used by Browser.list (Linux Glibc
+    # has st_mtim and no d_namlen) — routed through the shim helper
+    text = text.replace('info.st_mtimespec.tv_sec', 'info.st_mtim.tv_sec')
+    text = text.replace('Int(entry.pointee.d_namlen)', 'ffNameLength(&entry.pointee)')
+    text = text.replace('size: isDirectory ? 0 : info.st_size', 'size: isDirectory ? 0 : Int64(info.st_size)')  # off_t is Int64 on Darwin
+    text = text.replace('.documentsDirectory', '.documentDirectory')  # Linux corelibs spelling
     text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
     # the Swift 6.3.3 SDK name of the global defaults domain (NSGlobalDomain is
     # obsoleted on macOS, run 52729212588); corelibs spells it only as NSGlobalDomain
@@ -258,6 +270,24 @@ final class FFMemoryPressureWatch {
     func cancel() {} ; func activate() {} ; func resume() {}
     var isCancelled: Bool { false }
 }
+// macOS-only DispatchSource.makeFileSystemObjectSource (Browser.watch) — SDK
+// shapes: DispatchSource.FileSystemEvent with .write/.rename/.delete cases
+// (Linux's Dispatch has neither the protocol nor the factory).
+final class FFVnodeWatch {
+    func setEventHandler(_ handler: @escaping @Sendable () -> Void) {}
+    func setCancelHandler(_ handler: @escaping @Sendable () -> Void) {}
+    func cancel() {} ; func resume() {}
+}
+extension DispatchSource {
+    struct FFVnodeEvent: OptionSet {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static let delete = FFVnodeEvent(rawValue: 0x1)
+        public static let write = FFVnodeEvent(rawValue: 0x2)
+        public static let rename = FFVnodeEvent(rawValue: 0x20)
+    }
+    static func makeFileSystemObjectSource(fileDescriptor fd: Int32, eventMask: FFVnodeEvent, queue: DispatchQueue? = nil) -> FFVnodeWatch { FFVnodeWatch() }
+}
 // macOS-only DispatchSource.makeMemoryPressureSource (AppModel.watchMemory) and
 // the AppKit NSArgumentDomain constant (LaunchArguments) — both exist on macOS.
 // SDK shapes: DispatchSource.MemoryPressureEvent (not an invented *Mask name),
@@ -302,6 +332,11 @@ extension UnsafeMutableRawPointer { func ffCast<T>(to: T.Type) -> UnsafeMutableP
 extension UnsafeRawPointer { func ffCast<T>(to: T.Type) -> UnsafePointer<T> { UnsafePointer<T>(OpaquePointer(self)) } }  // …and the immutable raw form
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
+let O_EVTONLY: Int32 = 0x8000  // macOS: #define O_EVTONLY 0x8000 (open(2): events only)
+// Darwin `dirent.d_namlen` (Browser.list): the length of d_name's C string.
+func ffNameLength(_ entry: inout dirent) -> Int {
+    withUnsafePointer(to: &entry.d_name) { $0.withMemoryRebound(to: CChar.self, capacity: 1024) { Int(strlen($0)) } }
+}
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
 let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS-only Color(nsColor:) (the SwiftUI stub stays free of an AppKit import cycle).
@@ -367,6 +402,18 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'([  ]*)((?:private |public |internal )?static (?:let|var) [A-Za-z0-9_]+: Regex<)',
                   r'\1nonisolated(unsafe) \2', text)
     text = text.replace('DispatchSourceMemoryPressure', 'FFMemoryPressureWatch')
+    # Darwin's libdispatch object classes (the real types of Browser.watcher and
+    # AppModel.memoryWatch: fieldmd `qqýÿ_pSg`) — mapped onto the harness classes
+    text = text.replace('OS_dispatch_source_memorypressure', 'FFMemoryPressureWatch')
+    text = text.replace('OS_dispatch_source_vnode', 'FFVnodeWatch')
+    # `isolated deinit` (Swift 6.1; the 6.0.3 toolchain has no keyword for it)
+    text = text.replace('isolated deinit {', 'deinit {')
+    # Darwin `struct stat`/`dirent` spellings used by Browser.list (Linux Glibc
+    # has st_mtim and no d_namlen) — routed through the shim helper
+    text = text.replace('info.st_mtimespec.tv_sec', 'info.st_mtim.tv_sec')
+    text = text.replace('Int(entry.pointee.d_namlen)', 'ffNameLength(&entry.pointee)')
+    text = text.replace('size: isDirectory ? 0 : info.st_size', 'size: isDirectory ? 0 : Int64(info.st_size)')  # off_t is Int64 on Darwin
+    text = text.replace('.documentsDirectory', '.documentDirectory')  # Linux corelibs spelling
     text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
     # the Swift 6.3.3 SDK name of the global defaults domain (NSGlobalDomain is
     # obsoleted on macOS, run 52729212588); corelibs spells it only as NSGlobalDomain
@@ -435,6 +482,24 @@ final class FFMemoryPressureWatch {
     func cancel() {} ; func activate() {} ; func resume() {}
     var isCancelled: Bool { false }
 }
+// macOS-only DispatchSource.makeFileSystemObjectSource (Browser.watch) — SDK
+// shapes: DispatchSource.FileSystemEvent with .write/.rename/.delete cases
+// (Linux's Dispatch has neither the protocol nor the factory).
+final class FFVnodeWatch {
+    func setEventHandler(_ handler: @escaping @Sendable () -> Void) {}
+    func setCancelHandler(_ handler: @escaping @Sendable () -> Void) {}
+    func cancel() {} ; func resume() {}
+}
+extension DispatchSource {
+    struct FFVnodeEvent: OptionSet {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static let delete = FFVnodeEvent(rawValue: 0x1)
+        public static let write = FFVnodeEvent(rawValue: 0x2)
+        public static let rename = FFVnodeEvent(rawValue: 0x20)
+    }
+    static func makeFileSystemObjectSource(fileDescriptor fd: Int32, eventMask: FFVnodeEvent, queue: DispatchQueue? = nil) -> FFVnodeWatch { FFVnodeWatch() }
+}
 // macOS-only DispatchSource.makeMemoryPressureSource (AppModel.watchMemory) and
 // the AppKit NSArgumentDomain constant (LaunchArguments) — both exist on macOS.
 // SDK shapes: DispatchSource.MemoryPressureEvent (not an invented *Mask name),
@@ -479,6 +544,11 @@ extension UnsafeMutableRawPointer { func ffCast<T>(to: T.Type) -> UnsafeMutableP
 extension UnsafeRawPointer { func ffCast<T>(to: T.Type) -> UnsafePointer<T> { UnsafePointer<T>(OpaquePointer(self)) } }  // …and the immutable raw form
 // Darwin's struct stat carries Finder flags; Linux's does not (Clean Up walk).
 let UF_HIDDEN: Int32 = 0x8000  // macOS: #define UF_HIDDEN 0x8000 (int)
+let O_EVTONLY: Int32 = 0x8000  // macOS: #define O_EVTONLY 0x8000 (open(2): events only)
+// Darwin `dirent.d_namlen` (Browser.list): the length of d_name's C string.
+func ffNameLength(_ entry: inout dirent) -> Int {
+    withUnsafePointer(to: &entry.d_name) { $0.withMemoryRebound(to: CChar.self, capacity: 1024) { Int(strlen($0)) } }
+}
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
 let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS Foundation shapes the Linux corelibs lack (local harness only)

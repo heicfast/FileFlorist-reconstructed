@@ -338,7 +338,7 @@ struct KeyPage: View {
 /// pdt_0NrsZ6BsZKMaFW6f7Nb0L?quantity=1); the binary's own literals hold
 /// fileflorist.com and fileflorist.com/#pricing (0x1006ca5a0/0x1006ca780)
 /// as the fallback. 'FFBuy' (small-string 0x10023d850) tags the action.
-struct BuyChoices: View {
+private struct BuyChoices: View {
     var body: some View {
         HStack {
         VStack(alignment: .leading, spacing: 5) {

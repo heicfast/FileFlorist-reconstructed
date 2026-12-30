@@ -343,7 +343,7 @@ struct NotchShape: Shape {
 /// thumbnails (a (url, NSImage) pair list read through QuickLook), the
 /// crossed-out old name (LazyState Bool), and `speaking` for the spoken
 /// summary.
-struct IslandContent: View {
+private struct IslandContent: View {
     let island: Island
     let item: IslandItem
     let speaking: Bool
@@ -446,7 +446,7 @@ struct IslandView: View {
 /// island's unread marker; the settings pane's 'Show updates at the notch'
 /// string ("a soft gold glow stays round the notch until you move the
 /// pointer to it").
-struct NotchGlow: View {
+private struct NotchGlow: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {

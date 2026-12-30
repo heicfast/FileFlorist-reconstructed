@@ -271,11 +271,15 @@ final class AppModel {
         tidierStore = made
         return made
     }
-    @ObservationIgnored private var memoryWatch: DispatchSourceMemoryPressure?
+    @ObservationIgnored private var memoryWatch: OS_dispatch_source_memorypressure?
     @ObservationIgnored var indexWaitsForPower = false
     @ObservationIgnored private(set) var keptTogether: Set<URL> = []
 
-    @ObservationIgnored lazy var browser: Browser? = nil
+    /// `Tidy.AppModel.browser.getter : Tidy.Browser` (non-optional): the Files
+    /// page model, built on first use with the profile's defaults.
+    @MainActor @ObservationIgnored lazy var browser = Browser(
+        location: FileManager.default.homeDirectoryForCurrentUser,
+        defaults: profile.defaults)
     /// `AppModel.(searchIndex in _8EE5…).getter : TidyCore.SearchIndex` (non-optional,
     /// 0x10000e990) -- `SearchIndex(store: profile.searchIndex, meaning: …)`.
     @ObservationIgnored lazy var searchIndex = SearchIndex(store: profile.searchIndex, meaning: nil)
@@ -1579,10 +1583,6 @@ extension AppModel {
     }
     func tag(_ urls: [URL], as tag: String) { }
     func untag(_ urls: [URL], tag: String) { }
-    func reveal(_ urls: [URL]) {
-        guard !urls.isEmpty else { return }
-        NSWorkspace.shared.activateFileViewerSelecting(urls)
-    }
     func entry(sortedTo url: URL) -> HistoryEntry? {
         history.last { $0.to == url }
     }

@@ -840,7 +840,7 @@ struct KoiMark: View {
 ///                               : withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { __glow = true } }
 ///   .onDisappear { __glow = false }                            — lines 159/161/163 (0x9f/0xa1/0xa3)
 /// (Environment<Bool> read @0x10030be50; easeInOut(1.1) @0x10030be7c-80; repeatForever @0x10030be90)
-struct TourMark: ViewModifier {
+private struct TourMark: ViewModifier {
     let stop: TourStop
     let marked: Bool
     @Environment(AppModel.self) private var model

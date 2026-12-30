@@ -565,7 +565,7 @@ private struct ShopChrome: ViewModifier {
 /// HStack{(FileTile, VStack{(MixedTitle, truncationMode.0, (truncationMode.0)?)})},
 /// _ConditionalContent{(transition.0), HStack{(DottedRing, Text)}},
 /// HStack{(buttonStyle.0, Spacer, keyboardShortcut.0)}.
-struct WhySheet: View {
+private struct WhySheet: View {
     let why: AppModel.Explanation
 
     var body: some View {
@@ -625,7 +625,7 @@ struct WhySheet: View {
 /// → field at +0x9e8 → __derived_enum_equals(SidebarItem,SidebarItem) →
 /// and #1); closure #2 @Sendable (Int) -> () sets the sidebar item back.
 /// i.e. a two-segment Picker over the model's sidebar selection.
-struct PageSwitch: View {
+private struct PageSwitch: View {
     @Environment(AppModel.self) private var _model
     let first: (title: LocalizedStringKey, item: SidebarItem)
     let second: (title: LocalizedStringKey, item: SidebarItem)
@@ -850,7 +850,7 @@ struct Sidebar: View {
 /// overflow)/set dance at 0x1001d49cc-0x1001d49e8 — the icon bounces once
 /// every time its row becomes selected. (LazyState was replaced with @State:
 /// the CI toolchain does not ship the attribute.)
-struct SidebarIcon: View {
+private struct SidebarIcon: View {
     let symbol: String
     let selected: Bool
     var tint: Color
@@ -876,7 +876,7 @@ struct SidebarIcon: View {
 /// .padding(.horizontal, 6) @0x1001d40bc; .frame(minWidth: 18, minHeight: 16, alignment:
 /// .center) (0x4032…, 0x4030… @0x1001d4160/78); .background(Capsule().fill(Studio.accent.
 /// opacity(0.15))) (storage 0x100775ca8, 0x3fc3… @0x1001d421c).
-struct CountPill: View {
+private struct CountPill: View {
     let count: Int
 
     var body: some View {
@@ -903,7 +903,7 @@ struct CountPill: View {
 /// .contentTransition(.symbolEffect(.replace, options: .default)) (ReplaceSymbolEffect /
 /// SymbolEffectOptions.default @0x1001e0488-90). HStack(alignment: .center, spacing: 6)
 /// (0x4018… = 6.0 @0x1001e0390).
-struct StatusPill: View {
+private struct StatusPill: View {
     let symbol: String
     let text: String
     let tint: Color?
@@ -958,7 +958,7 @@ struct StatusPill: View {
 ///   .help(isOn ? "On, even with the window closed. Files already in a folder wait for you to press Sort."
 ///              : "Off. New files wait in their folder until you sort them.")   (0x1006c8d40 / 0x1006c8d00)
 ///   .accessibilityElement(children: .combine)                      (0x1001df170)
-struct AutoSortSwitch: View {
+private struct AutoSortSwitch: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {

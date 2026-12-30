@@ -86,7 +86,8 @@ for (mod, parents, name, disc), unit in sorted(priv_types.items()):
         if not ok:
             bad.append((mod, parents, name, disc, f"{unit[0]}/{unit[1]}: `private` missing on nested type {parents}.{name}"))
     else:
-        m = re.search(r"^(" + PRIV + r")((?:@\w+(?:\([^)\n]*\))?\s+)*)(struct|enum|class|actor) " + re.escape(name) + r"\b", src, re.M)
+        # any top-level declaration (no indentation), private or not
+        m = re.search(r"^(" + PRIV + r")?((?:@\w+(?:\([^)\n]*\))?\s+)*)(struct|enum|class|actor) " + re.escape(name) + r"\b", src, re.M)
         if not m:
             bad.append((mod, parents, name, disc, f"{unit[0]}/{unit[1]}: type {name} NOT DECLARED in that file"))
         elif not m.group(1):

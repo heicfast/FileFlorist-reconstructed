@@ -1397,6 +1397,7 @@ extension View {
     public func simultaneousGesture<G: Gesture>(_ gesture: G, including mask: GestureMask = .all) -> some View { self }
     public func onLongPressGesture(minimumDuration: Double = 0.5, perform action: @escaping () -> Void) -> some View { self }
     public func onDrag(_ data: @escaping () -> NSItemProviderAlias) -> some View { self }
+    public func draggable<T>(_ payload: @autoclosure @escaping () -> T) -> some View { self }
     public func onDrop(of supportedTypes: [UTTypeAlias], isTargeted: ((Bool) -> Void)? = nil, perform: ([NSItemProviderAlias]) -> Bool) -> some View { self }
     public func focusable(_ isFocusable: Bool = true, interactions: FocusInteractionsAlias = .automatic) -> some View { self }
     public func focusEffectDisabled(_ disabled: Bool = true) -> some View { self }
@@ -1488,8 +1489,8 @@ extension View {
     public func phaseAnimator<Phase: Equatable, Trigger: Equatable>(_ phases: [Phase], trigger: Trigger, @ViewBuilder content: (PlaceholderViewAlias, Phase) -> some View, animation: (Phase) -> Animation? = { _ in nil }) -> some View { self }
 
     // lifecycle
-    public func task(priority: TaskPriority = .userInitiated, _ action: @escaping @Sendable () async -> Void) -> some View { self }
-    public func task(id value: some Equatable, priority: TaskPriority = .userInitiated, _ action: @escaping @Sendable () async -> Void) -> some View { self }
+    public func task(priority: TaskPriority = .userInitiated, _ action: @escaping @Sendable @MainActor () async -> Void) -> some View { self }
+    public func task(id value: some Equatable, priority: TaskPriority = .userInitiated, _ action: @escaping @Sendable @MainActor () async -> Void) -> some View { self }
     public func onAppear(perform action: (() -> Void)? = nil) -> some View { self }
     public func onDisappear(perform action: (() -> Void)? = nil) -> some View { self }
     public func onChange<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View { self }
@@ -1627,6 +1628,7 @@ public typealias ErrorAlias = Error
 public typealias Selector = Int
 public typealias UTTypeAlias = Int
 public typealias NSItemProviderAlias = Int
+public class NSItemProvider { public init() {}; public init?(contentsOf url: URL) { nil } }
 public typealias ToolbarAlias = Int
 public struct ToolbarPlacementAlias: Sendable, Hashable {
     public static let automatic = ToolbarPlacementAlias()
@@ -1746,10 +1748,14 @@ extension Label where Title == Text, Icon == Image {
 public struct BorderedButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct BorderlessButtonStyle: PrimitiveButtonStyle { public init() {} }
 public protocol MenuStyle { }
+public struct BorderlessButtonMenuStyle: MenuStyle {}
+public struct BorderlessMenuStyle: MenuStyle {}
 public struct ButtonMenuStyle: MenuStyle {
     public init() {}
 }
 extension MenuStyle where Self == ButtonMenuStyle { public static var button: ButtonMenuStyle { ButtonMenuStyle() } }
+extension MenuStyle where Self == BorderlessButtonMenuStyle { public static var borderlessButton: BorderlessButtonMenuStyle { BorderlessButtonMenuStyle() } }
+extension MenuStyle where Self == BorderlessMenuStyle { public static var borderless: BorderlessMenuStyle { BorderlessMenuStyle() } }
 public struct PlainButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct LinkButtonStyle: PrimitiveButtonStyle { public init() {} }
 public struct AccessoryBarActionStyle: PrimitiveButtonStyle { public init() {} }
