@@ -1341,3 +1341,15 @@ tolerances, update = compare the asset URL and swap the player) and RecordingCar
 SpeechReader.segments(longest: 7170) → FileQuestions.outline) reconstructed;
 `RecordingOutline.transcript` added (map + joined "\n\n"). InsightPanel's states
 are `@LazyState`. PARITY-REPORT: 20 → 18 missing private types.
+
+**Session 40 (cont.) — CI unblocked twice.** Run 52757136266 (fc1f2f9) died in
+TidyCore on `#if hasSymbol(FoundationModels.LanguageModelCapabilities)`
+(Tidier.visionCapable): `hasSymbol` is Swift 6.3 syntax and the runner's Xcode 26
+rejects the condition itself, so the whole build stops before Tidy. Replaced by
+`#if compiler(>=6.3) && canImport(FoundationModels)` (false on Xcode 26 and on
+the Linux gate, true only where a 6.3+ compiler pairs with the SDK that declares
+`capabilities`). The FoundationModels stub's iterator used the 6.2
+`next(isolation:)` shape, which the 6.0.3 Linux toolchain cannot witness — back to
+`next()` (a valid witness on both). The rebased `RecordingOutline.transcript`
+duplicated the parallel session's identical reconstruction; one kept.
+Gates: TidyCore 0 errors, Tidy 0 errors.

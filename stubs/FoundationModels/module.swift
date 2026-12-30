@@ -52,7 +52,9 @@ public struct Snapshot<Content: Generable> where Content.PartiallyGenerated: Sen
 
 public struct ResponseStream<Content>: AsyncSequence where Content: Generable, Content.PartiallyGenerated: Sendable {
     public struct AsyncIterator: AsyncIteratorProtocol {
-        public mutating func next(isolation: isolated (any Actor)? = #isolation) async throws -> Snapshot<Content>? { nil }
+        // `next()` satisfies both the Swift 6.0 requirement and the 6.2 one
+        // (`next(isolation:)`, SE-0421 keeps `next()` as a valid witness).
+        public mutating func next() async throws -> Snapshot<Content>? { nil }
     }
     public func makeAsyncIterator() -> AsyncIterator { AsyncIterator() }
 }
