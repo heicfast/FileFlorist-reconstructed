@@ -31,13 +31,18 @@ SWIFT=${SWIFTBIN:-$( [ -x /tmp/tc/usr/bin/swiftc ] && echo /tmp/tc/usr/bin || ec
 if [ ! -x "$SWIFT/swiftc" ]; then echo "NO TOOLCHAIN at $SWIFT — run scripts/toolchain_setup.sh (or set SWIFTBIN)"; exit 2; fi
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 STUBS="$REPO/stubs"
-BUILD=/tmp/stubbuild
+# Scratch dirs are overridable so parallel agents on one machine do not race on the
+# same .swiftmodule files (two `rm -f` + emit-module on one path = spurious FAIL):
+#   FF_TC_STUBS (stub module dir), FF_TC_COPYROOT (copy-only source root).
+BUILD=${FF_TC_STUBS:-/tmp/stubbuild}
+CROOT=${FF_TC_COPYROOT:-/tmp/tc}
 PROJ="$REPO"
 MOD=${1:-TidyCore}
 mkdir -p "$BUILD"
 
 # 1. build stub modules (two passes so stub-stub deps resolve)
 cd "$STUBS"
+FAILS=" "
 for pass in 1 2 3 4 5; do
 for d in */; do
   M="${d%/}"
@@ -46,14 +51,19 @@ for d in */; do
   rm -f "$BUILD/$M.swiftmodule" "$BUILD/$M.swiftdoc" "$BUILD/$M.swiftsourceinfo"
   if ! "$SWIFT/swiftc" -emit-module -module-name "$M" -swift-version 5 \
        -I "$BUILD" -o "$BUILD/$M.swiftmodule" "$STUBS/$M/module.swift" 2>"$BUILD/$M.err"; then
-    [ "$pass" = 2 ] && echo "STUB BUILD FAIL: $M" && head -3 "$BUILD/$M.err"
+    case " $FAILS" in *" $M "*) ;; *) FAILS="$FAILS$M " ;; esac
+  else
+    FAILS="${FAILS//$M /}"
   fi
 done
 done
+# only a stub still missing after the last pass is a real failure (a pass-2 message
+# was a false alarm whenever a later pass succeeded)
+for M in $FAILS; do echo "STUB BUILD FAIL: $M"; head -3 "$BUILD/$M.err"; done
 
 # 2. copy + mechanically transform sources
 SRC="$PROJ/Sources/$MOD"
-TC="/tmp/tc/$MOD"
+TC="$CROOT/$MOD"
 rm -rf "$TC"; mkdir -p "$TC"
 python3 - "$SRC" "$TC" << 'PYEOF'
 import sys, re, os
@@ -309,7 +319,7 @@ SHIM
 declare -A DEPS=( [Tidy]="TidyCore FloristWidgetFace" [FloristWidgets]="FloristWidgetFace" )
 for dep in ${DEPS[$MOD]:-}; do
   SRCDEP="$PROJ/Sources/$dep"
-  TCDEP="/tmp/tc/$dep"
+  TCDEP="$CROOT/$dep"
   # rebuild when any source file is newer than the module (the directory's own
   # mtime does not change on edits — a stale module hid new TidyCore members),
   # or when this script (the dep shim block lives in it) is newer than the module
