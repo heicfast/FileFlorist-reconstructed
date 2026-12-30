@@ -637,8 +637,22 @@ PY
   log "generated: $(ls "$demo_folder" 2>/dev/null | grep -E "\.(zip|csv|docx|xlsx|html|json|md)$" | tr "\n" " ")"
   log "demo folder: $(ls "$demo_folder" 2>/dev/null | wc -l | tr -d ' ') files"
 }
+open_panel_up() {  # the app's open panel (the window titled "Open") is showing
+  [ "$AXOK" = 1 ] && resolve_pid && "$AX" windows "$PID" 2>/dev/null | grep -q '|Open|'
+}
 make_demo_folder
 activate_app
+# Open the picker the way a user does: the sidebar's "Add Folder…" button
+# (AppModel.addFolder 0x10005d90c → NSOpenPanel.runModal). Runs 52837398966
+# never got a panel because nothing pressed the button — the three "not
+# listed" lines and the 25-demo-panel dump (the main window, no "Open") are
+# the evidence.
+if click_label "Add Folder…"; then
+  n=0; until open_panel_up || [ $n -ge 20 ]; do sleep 0.5; n=$((n+1)); done
+  open_panel_up && log "the open panel is up after $(elapsed)" || { log "Add Folder… pressed but no Open window appeared"; dump_tree "25-demo-panel-no-open"; }
+else
+  log "Add Folder… was not found"; dump_tree "25-demo-panel-no-button"
+fi
 # The picker. Add Folder… opens an NSOpenPanel on the runner's empty Documents,
 # so the folder is reached through the panel's own sidebar: its "runner" row
 # (the home folder, where the demo folder lives — run 52818447878's element
@@ -648,9 +662,6 @@ activate_app
 # the first form never reached the panel (both drives stayed on Documents
 # and the "sort" click landed on the panel's disabled button), so Go to
 # Folder is only the fallback now, and every step waits on the panel itself.
-open_panel_up() {  # the app's open panel (the window titled "Open") is showing
-  [ "$AXOK" = 1 ] && resolve_pid && "$AX" windows "$PID" 2>/dev/null | grep -q '|Open|'
-}
 choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
   local start=$(date +%s) tries=0
   while [ $(( $(date +%s) - start )) -lt 60 ]; do
