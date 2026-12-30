@@ -625,4 +625,112 @@ public enum Scoreboard {
         }
         return rows
     }
+
+    // MARK: - Timing
+
+    /// How long a run over a folder takes: the files timed one by one (the
+    /// reader warmed and the model prewarmed first), the slowest twelve, the
+    /// time per kind of file, and the stopwatch's stages.
+    /// Evidence: time 0x10056d66c (entry: folder 0x330, settings 0x338, two
+    /// Proposal temps 0x348/0x350, three `UTType?` temps 0x358-0x368, a UTType temp
+    /// 0x380, a FileFacts temp 0x390, four Instant temps 0x3a8-0x3c0). Resume (1)
+    /// 0x10056d7f4: truth.json read with `try?` as in golden (0x10056d83c-0x10056d8f0),
+    /// the truths without a `copyOf` mapped through `appendingPathComponent`
+    /// (0x10056d9c4-0x10056db14), otherwise `allFiles(in:)` unsorted (0x10056d8fc);
+    /// `Stopwatch.on = true` (the static `_on` 0x1007761c8 written 0x10056d934 through
+    /// `swift_beginAccess`), `ContinuousClock.now` (0x10056d944, 0x3c0) and `await
+    /// ContentReader.warmUp()` (the pointer 0x10061a918, `br` 0x10056d998). Resume (3)
+    /// 0x10056dc58: `settings.useAppleIntelligence` (byte +0x29, 0x10056dc84) →
+    /// `AppleIntelligence.prewarm()` (0x10056dc8c); the ready duration
+    /// `readyStart.duration(to: .now)` (0x10056dcac-0x10056dcd0, kept at 0x410);
+    /// `Stopwatch.shared.reset()` inlined (the once token 0x100774f30, the lock
+    /// 0x10056dd08, `totals = [:]` through `dictionaryLiteral` 0x10056dd18 and
+    /// `order = []` 0x10056dd58, unlock 0x10056dd64); the Tidier built twice
+    /// (0x10056dda0-0x10056ddb8) and the run's start (0x10056ddc0, 0x3b0). An empty
+    /// list jumps to the report (0x10056ddcc → 0x10056defc). Per file:
+    /// `FileInspector.facts(for:)` (0x10056de2c) and the kind from `facts.type`
+    /// (field +0x20): `conforms(to: .movie)` (0x10056de60-0x10056de6c) → "videos",
+    /// `.image` (0x10056e0fc) → "pictures", `.pdf` (0x10056e1b4) → "PDFs", `.audio`
+    /// (0x10056e4a8) → "recordings", otherwise "other files" (0x10056e4f8);
+    /// `ContinuousClock.now` (0x10056e524, 0x3a8), `deletingLastPathComponent()`
+    /// (0x10056e530) and `Tidier.firstAnswer` (0x10056e58c; resume (5) 0x10056ee64:
+    /// `sharpens` → `sharpened` 0x10056eef8, resume (6)/(7)), the time taken
+    /// `fileStart.duration(to: .now)` (0x10056ef78-0x10056ef80), `lastPathComponent`
+    /// (0x10056ef9c) and the tuple `(name, kind, seconds)` with the seconds from
+    /// `components` (0x10056efb0-0x10056f054, the attoseconds over 1e18) appended
+    /// to the times (0x440-0x450); `index + 1 == count` → the report (0x10056f06c-
+    /// 0x10056f074), else the next file (0x10056f258). The report: `start.duration(to:
+    /// .now)` (0x10056df2c-0x10056df38), `String(format: "%d files in %.1f s (getting
+    /// ready first took %.1f s)", count, total, ready)` (0x10056e088) starting the
+    /// three-line array `[…, "", "Slowest files:"]` (count 3, capacity 6, 0x100603870;
+    /// the empty string 0x10056e090, "Slowest files:" 0x10056e098), the times sorted
+    /// by closure #3 = `$0.seconds > $1.seconds` (0x10056405c, the `fcmp` 0x100564118)
+    /// and `prefix(12)` (`cmp x8, #0xc`, 0x10056e278) each `String(format: "  %6.2f
+    /// s  %@", seconds, name)` (0x10056e298-0x10056e34c), `+= ["", "By kind:"]` (the
+    /// stack array 0x10056e3cc-0x10056e3fc), then for each `Set(times.map(\.kind)).sorted()`
+    /// (0x10056e400-0x10056e654) the `seconds` of that kind (the `kind` compare
+    /// 0x10056e73c, the Doubles 0x10056e8dc), their sum over their count (0x10056e948-
+    /// 0x10056e9e4) and `max()` (0x10056eadc, `?? 0` 0x10056eb04) in `String(format:
+    /// "  %-12@ %3d files, %6.2f s each, %6.2f s at most", …)` (0x10056eb1c), then
+    /// `+= ["", "Stages (a stage can sit inside another):"]` (0x10056ebe4-0x10056ec04),
+    /// `Stopwatch.shared.report()` inlined (lock 0x10056ec04, its closure #1
+    /// 0x10056ec14, unlock 0x10056ec40) appended (0x10056ecc0) and `joined(separator:
+    /// "\n")` (0x10056ed1c).
+    public static func time(_ folder: URL, settings: TidySettings) async -> String {
+        let files: [URL]
+        if let data = try? Data(contentsOf: folder.appendingPathComponent("truth.json")),
+           let truths = try? JSONDecoder().decode([Truth].self, from: data) {
+            files = truths.filter { $0.copyOf == nil }.map { folder.appendingPathComponent($0.file) }
+        } else {
+            files = allFiles(in: folder)
+        }
+        Stopwatch.on = true
+        let readyStart = ContinuousClock.now
+        await ContentReader.warmUp()
+        if settings.useAppleIntelligence {
+            AppleIntelligence.prewarm()
+        }
+        let ready = readyStart.duration(to: ContinuousClock.now)
+        Stopwatch.shared.reset()
+        let tidier = Tidier(settings: settings, lessons: Lessons())
+        let start = ContinuousClock.now
+        var times: [(name: String, kind: String, seconds: Double)] = []
+        for url in files {
+            let facts = FileInspector.facts(for: url)
+            let kind: String
+            if facts.type?.conforms(to: .movie) == true {
+                kind = "videos"
+            } else if facts.type?.conforms(to: .image) == true {
+                kind = "pictures"
+            } else if facts.type?.conforms(to: .pdf) == true {
+                kind = "PDFs"
+            } else if facts.type?.conforms(to: .audio) == true {
+                kind = "recordings"
+            } else {
+                kind = "other files"
+            }
+            let fileStart = ContinuousClock.now
+            _ = await tidier.proposal(for: url, in: url.deletingLastPathComponent())
+            let taken = fileStart.duration(to: ContinuousClock.now)
+            times.append((url.lastPathComponent, kind, Double(taken.components.seconds) + Double(taken.components.attoseconds) / 1e18))
+        }
+        let total = start.duration(to: ContinuousClock.now)
+        var lines = [String(format: "%d files in %.1f s (getting ready first took %.1f s)",
+                            files.count,
+                            Double(total.components.seconds) + Double(total.components.attoseconds) / 1e18,
+                            Double(ready.components.seconds) + Double(ready.components.attoseconds) / 1e18), "", "Slowest files:"]
+        for taken in times.sorted { $0.seconds > $1.seconds }.prefix(12) {
+            lines.append(String(format: "  %6.2f s  %@", taken.seconds, taken.name))
+        }
+        lines += ["", "By kind:"]
+        for kind in Set(times.map(\.kind)).sorted() {
+            let seconds = times.filter { $0.kind == kind }.map(\.seconds)
+            let each = seconds.reduce(0, +) / Double(seconds.count)
+            let most = seconds.max() ?? 0
+            lines.append(String(format: "  %-12@ %3d files, %6.2f s each, %6.2f s at most", kind, seconds.count, each, most))
+        }
+        lines += ["", "Stages (a stage can sit inside another):"]
+        lines.append(Stopwatch.shared.report())
+        return lines.joined(separator: "\n")
+    }
 }
