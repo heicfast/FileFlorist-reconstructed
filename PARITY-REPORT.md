@@ -91,7 +91,15 @@ embedded pubkey, `Licence.read(_:publicKey:)` gate, offline founder-key path via
 defaults key `licenceKey`, Info.plist-driven `FFLicenceServer`, Dodo
 licenses/activate|validate|deactivate + `hw.model` identification + status mapping);
 FinderMarks xattr protocol; SpeechReader confidence reading; PhotoLooks Codable
-print; flight-card (Vortex) animation architecture; HistoryDatabase/HistoryStore
+print; flight-card (Vortex) animation architecture; the koi pond whole (session 39
+continued 13, a5d9c43: `PondTile : CALayer` with `place/arrive/leave`, TWO koi
+CALayers (64×28, ogon + yamabuki) swimming a closed 97-point sin/cos loop under a
+paced `position` keyframe with rotateAuto (30 s / 38 s) plus a discrete 16-frame
+`contents` tail-beat, a span-tinted water sheet with a radial-masked shimmer and two
+drifting caustic glints, freeze/resume through the WORLD layer's `speed`/`timeOffset`/
+`beginTime`, golden-angle fly-in with ≤ 56 staggered quad-curve flights + ripple rings,
+looseness zoom `1 + 0.3·looseness`, koi pace 6 / 0.5 (hour < 6) / 1 — the previous
+`Timer`-driven `startClock` was an invention and is gone); HistoryDatabase/HistoryStore
 sqlite schema and write paths; login item via SMAppService; Focus notice via
 INFocusStatusCenter; the Indian-document recognizer (`KnownDocuments.recognized`)
 in full; `ContentReader.readPDF` end-to-end; WashiPaper fibre tile to 1e-9 against

@@ -7698,3 +7698,60 @@ tables).
   decode; `PaperKinds.swift` was an empty enum.
 - Gate: TidyCore 0 errors / 4 warnings.
 - Slice B of `Tidier.build` (0x1005bf778–0x1005c0f74) landed as well — analysis/decode-notes/Tidier.build.slice-B.md: the description branch (`known` → FileDescription / `BasicNamer.describe` / `Letterhead.withoutRecipient(spelledAsPrinted(withSender))`), `NamePicker.best`, `printedDate`, the FLORIST_PICKER switch, the amount ladder (`codes?.lazy.compactMap(\.writtenAmount).first` → `TextClues.totalAmount` → nil when judged), `TitleBlock.completed` / `NameDetails.completed` trace notes, `NamePatterns.apply` + `ScreenApps.name` + `Versions.marked`, `NameBuilder.fileName ?? facts.name`, `Lessons.place` → `folder.appendingPathComponent(placed.word)`. All three slices of `build` are now decoded; integration waits for the weigh/Lessons and printedSum/VideoKind helper decodes.
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued, 13: Pond.swift rebuilt from the binary — the pond is pure Core Animation, there is no Timer
+
+Trigger: the Tidy gate's four "mutation of captured var 'step'" warnings pointed at
+`PondView.startClock()` — a `Timer.scheduledTimer(0.24)` mechanism the FieldRecords
+contradict (no clock/step field). The whole unit was then decoded to the instruction
+and the file rebuilt (commit c2478eb):
+
+- **ABI facts pinned down while decoding** (also in memory): `Date` methods take
+  `self` in **x20** (indirect) and `other` in x0 — every "timeIntervalSince" in the
+  pond is `.now.timeIntervalSince(epoch)` (positive elapsed), the opposite reading
+  would put every beginTime in the future; `Date.now` returns through **x8**.
+  `_swift_task_reportUnexpectedExecutor`: w1 = filename LENGTH (15 for "Tidy/Pond.swift"),
+  the line is **w3** — ff_fn.py now says so (isFlipped line 92, hitTest 93, layout 105,
+  setFrameSize 110 in the original file). `___sincos_stret` → sin in d0, cos in d1.
+  FF_FIELDS.json's `var` bit is wrong (reads isIndirectCase); `scripts/fieldflags.py`
+  (needs FF_REPO) gives the truth: world/water/shimmer/glints/koi/tiles are `let`.
+- **PondTile : CALayer** (not a plain class): `let picture`, `baseSize = 30`, `tilt`,
+  `gone`; `override init(layer:)` copies size/tilt from `layer as? Self` (0x10022ff0c);
+  `place(index:count:view:)` 0x10022c314; `arrive(from:distance:at:after:flies:dark:)`
+  0x10022d1b0; `leave()` inlined into update (its completion closure survives as
+  "closure #1 in PondTile.leave()", forwarder 0x1002356f0 → merged @MainActor body
+  0x100230270 = `{ [weak x] in x?.removeFromSuperlayer() }`).
+- **PondView** (0x10022a524 init, 0x10022905c update, 0x10022ad08 build, 0x10022b1a4
+  buildWater, 0x10022b8ec buildKoi, 0x10022ccbc flyIn, 0x10022e1b8 greet, 0x10022e418
+  rebuildTiles, 0x10022ed78 setRunning, 0x10022ee54 pace, 0x100228b14 spot, 0x10022a2a4
+  stop): koi = TWO layers (64×28, ogon + yamabuki, 16 drawn phases) each swimming a
+  97-point closed sin/cos loop (`angle = step/96·2π`, bend `sin(3a)·0.16+0.62` /
+  `sin(1−2a)·0.2+0.483125`, the second one circling the other way) under a paced
+  `position` keyframe with rotateAuto (30 s / 38 s, begun at the epoch − 7 s·index) and
+  a discrete 16-frame `contents` tail-beat (1.15 s / 0.62 s); the water is a
+  span-tinted sheet (`(min−220)·0.46`) with a radial CAGradientLayer mask on the
+  shimmer and two caustic glints (inset −90) drifting on a basic `position` animation
+  (14.5 s / 11 s, autoreverse, 20–60 fps). `setRunning` freezes the WORLD layer's media
+  time (speed 0 + timeOffset now; resume = beginTime now − held). `pace` re-times the
+  koi (speed / timeOffset / beginTime). `flyIn` scatters `arriving` on the golden angle
+  (2.39996) with the sin hash `fract(sin((13i+5)·12.9898)·44776.7248)`, ≤ 56 files fly
+  one by one (step = min(2.2/n, 0.05)), the rest share `min(56·step, 2.2)+0.1`. `update`:
+  same epoch + (look changed or same files) → build only; else arriving = files when the
+  epoch is < 6 s old, else the newcomers; rebuildTiles; all live tiles → opacity 0.45;
+  build; then the deltas unread→1.0 / read→0.45, `shownDeparted − departed` → leave();
+  looseness zoom `1+0.3·looseness` on the tiles board (0.9 s, > 0.001); pace = 6 when
+  files are departing else 0.5 at night (hour < 6) else 1. `spot(of:)` reads the
+  presentation layers and shifts by −108 (the FolderView padding). `FileSphere` makes
+  `PondView()` and (re)arms `deck.locate = { [weak view] in view?.spot(of: $0) }`.
+- Two opaque literals kept verbatim: `2.3994116759482433` (the sunflower angle step)
+  and `0.48312499999999997` (the second koi's bend base); the ripple's begin offset
+  `0.7979999999999999` is a product (0.57·1.4 == 0.42·1.9 == that double).
+- `Thumbnails.cachedTile(for:dark:)` is internal and lock-scoped (rebuildTiles calls it
+  from PondView: lock 0x10022ea34 / closure 0x1002dbae0 / unlock 0x10022ea60).
+- The parallel VLM inventory's stage-08 differences ("extra gold fish shape; the small
+  fish shifted/scaled") are exactly the old 16-layer `(min−216)·0.46` koi.
+- Gate: Tidy 9 → 4 warnings (all four are Linux-stub artifacts), 0 errors; the
+  QuartzCore/AppKit stubs gained the CA animation surface (CALayer open, init(layer:),
+  presentation/convert/KVC, CABasicAnimation/CAKeyframeAnimation/CAAnimationGroup/
+  CAGradientLayer/CAShapeLayer/CAMediaTimingFunction/CAFrameRateRange).
+- InsightsView.hero: the binary's hero getter never reads `heading` — the unused lookup
+  (the other real warning) removed; only the title uses it.

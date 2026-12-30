@@ -105,6 +105,10 @@ for f in sorted(os.listdir(src)):
     # Darwin's NSAttributedString(url:options:documentAttributes:) throws; Linux's is failable
     text = text.replace('try? NSAttributedString(url:', 'try? FFMakeAttributedString(url:')
     text = re.sub(r'\.currency\(code: [^(),]+, locale: [^(),]+\)(\s*\.precision\()', r'.number\1', text)
+    # …and that rewrite leaves `case .money(let code)` unbound in the 6.2 branch of
+    # an `#if compiler(>=6.3)` split (the 6.3 branch is inactive here and never
+    # type-checked), so the binding becomes `_` in the copy — InsightChart.describe.
+    text = re.sub(r'case \.money\(let code\):(\s*(?://[^\n]*\n\s*)*#if compiler\(>=6\.3\)\n)', r'case .money(_):\1', text)
     # Local harness only: the `$x` sugar for a PLAIN stored property of an
     # @Observable class (SwiftUI's Observable.projectedValue: Bindable<Self>)
     # does not resolve against the stub (SwiftUI's real declaration is
@@ -116,6 +120,10 @@ for f in sorted(os.listdir(src)):
     # .currency(code:locale:) (the original uses it in Insights.money and
     # InsightChart.describe); the copy takes .number with the same precision.
     text = re.sub(r'\.currency\(code: [^(),]+, locale: [^(),]+\)(\s*\.precision\()', r'.number\1', text)
+    # …and that rewrite leaves `case .money(let code)` unbound in the 6.2 branch of
+    # an `#if compiler(>=6.3)` split (the 6.3 branch is inactive here and never
+    # type-checked), so the binding becomes `_` in the copy — InsightChart.describe.
+    text = re.sub(r'case \.money\(let code\):(\s*(?://[^\n]*\n\s*)*#if compiler\(>=6\.3\)\n)', r'case .money(_):\1', text)
     # The stub's NSApp is non-optional (making it `NSApplication!` blows the
     # local type-check budget on Vortex.pose's CGFloat algebra), so the
     # original's `NSApp?.activate(...)` (IUO on macOS) is spelled flat here.
@@ -367,6 +375,10 @@ for f in sorted(os.listdir(src)):
     # Darwin's NSAttributedString(url:options:documentAttributes:) throws; Linux's is failable
     text = text.replace('try? NSAttributedString(url:', 'try? FFMakeAttributedString(url:')
     text = re.sub(r'\.currency\(code: [^(),]+, locale: [^(),]+\)(\s*\.precision\()', r'.number\1', text)
+    # …and that rewrite leaves `case .money(let code)` unbound in the 6.2 branch of
+    # an `#if compiler(>=6.3)` split (the 6.3 branch is inactive here and never
+    # type-checked), so the binding becomes `_` in the copy — InsightChart.describe.
+    text = re.sub(r'case \.money\(let code\):(\s*(?://[^\n]*\n\s*)*#if compiler\(>=6\.3\)\n)', r'case .money(_):\1', text)
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)
