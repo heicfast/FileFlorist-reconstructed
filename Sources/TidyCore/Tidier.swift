@@ -94,36 +94,78 @@ public struct Tidier {
 
     // MARK: - Reading order
 
-    /// How much each clue about a file is worth, when choosing what to read first.
+    /// How much each vote about a file is worth in `weigh` — eight Doubles,
+    /// overridable through FLORIST_WEIGHTS=name=value,… Evidence: the one-time
+    /// initialiser of `current` (token 0x1007753d8 → swift_once 0x1005ca244 →
+    /// 0x1005c5738 → closure 0x1005c5770, 2224 B): `ProcessInfo.processInfo.environment[
+    /// "FLORIST_WEIGHTS"]` split on "," then "=", each `Double(value)` matched by
+    /// name; the names are the environment's (the type is not reflected):
+    /// certain 2.5, likely 0.5, weak 0.25 (the reading's weight by certainty),
+    /// s9 2.0 / s7 1.0 (a second opinion's weight at ≥ 0.9 / ≥ 0.7), model 1.0
+    /// (the model's category), margin 1.25 (the doubt threshold), always 1.0.
     struct Weights {
-        var pdf: Int
-        var picture: Int
-        var recording: Int
-        var big: Int
-        var fresh: Int
+        var certain: Double = 2.5
+        var likely: Double = 0.5
+        var weak: Double = 0.25
+        var s9: Double = 2.0
+        var s7: Double = 1.0
+        var model: Double = 1.0
+        var margin: Double = 1.25
+        var always: Double = 1.0
 
-        static let current = Weights(pdf: 4, picture: 3, recording: 2, big: 3, fresh: 2)
+        static let current: Weights = {
+            var weights = Weights()
+            for pair in (ProcessInfo.processInfo.environment["FLORIST_WEIGHTS"] ?? "").split(separator: ",") {
+                let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
+                guard parts.count == 2, let value = Double(parts[1]) else { continue }
+                switch parts[0] {
+                case "certain": weights.certain = value
+                case "likely": weights.likely = value
+                case "weak": weights.weak = value
+                case "s9": weights.s9 = value
+                case "s7": weights.s7 = value
+                case "model": weights.model = value
+                case "margin": weights.margin = value
+                case "always": weights.always = value
+                default: break
+                }
+            }
+            return weights
+        }()
     }
 
-    /// The order to read files in: the ones that are cheapest and surest first.
+    /// The order to read files in: the cheapest and surest first. Evidence:
+    /// TidyCore.Tidier.readingOrder(_:) 0x1005c6254 (1016 B): `urls.map` with
+    /// closure #1 (0x1005c664c) → `[(url: URL, cost: Int, date: Date)]`
+    /// (0x1005c633c tuple), `_stableSortImpl` with `Date.<` (0x1005c7644), `map(\.url)`.
+    /// Closure #1: `try? url.resourceValues(forKeys: [.contentType, .addedToDirectoryDateKey,
+    /// .contentModificationDateKey])` (0x1005c6848; keys 0x100752c08/c18/c20);
+    /// `contentType` (0x1005c68e4) conforming to `.movie` → cost 3 (0x1005c6938),
+    /// `.audio` → 2 (0x1005c69f4), `.image` → 1 (0x1005c6aa8), `.pdf` → 1 (0x1005c6b58),
+    /// else 0; the date = `addedToDirectoryDate ?? contentModificationDate ??
+    /// .distantPast` (0x1005c6c20, 0x1005c6ce8, 0x1005c6d30). The earlier
+    /// FileManager-attributes shape with five Int weights was invented.
     public static func readingOrder(_ urls: [URL]) -> [URL] {
-        urls.map { url -> (url: URL, cost: Int, date: Date) in
-            let facts = try? FileManager.default.attributesOfItem(atPath: url.path)
-            let date = (facts?[.creationDate] as? Date) ?? .distantPast
-            let size = (facts?[.size] as? Int) ?? 0
-            let plain = url.pathExtension.lowercased()
-            var cost = Weights.current.pdf
-            if ["jpg", "jpeg", "png", "heic", "tiff"].contains(plain) { cost = Weights.current.picture }
-            if ["mp3", "m4a", "wav", "aiff"].contains(plain) { cost = Weights.current.recording }
-            if size > 1_000_000 { cost += Weights.current.big }
-            if -date.timeIntervalSinceNow < 3_600 { cost += Weights.current.fresh }
-            return (url: url, cost: cost, date: date)
+        let keys: Set<URLResourceKey> = [.contentType, .addedToDirectoryDateKey, .contentModificationDateKey]
+        let ranked: [(url: URL, cost: Int, date: Date)] = urls.map { url in
+            let values: URLResourceValues? = try? url.resourceValues(forKeys: keys)
+            var cost = 0
+            if let type = values?.contentType {
+                if type.conforms(to: .movie) { cost = 3 }
+                else if type.conforms(to: .audio) { cost = 2 }
+                else if type.conforms(to: .image) { cost = 1 }
+                else if type.conforms(to: .pdf) { cost = 1 }
+            }
+            let added: Date? = values?.addedToDirectoryDate
+            let modified: Date? = values?.contentModificationDate
+            let date: Date = added ?? modified ?? .distantPast
+            return (url, cost, date)
         }
-        .sorted { $0.cost != $1.cost ? $0.cost < $1.cost : $0.date < $1.date }
-        .map(\.url)
+        let ordered = ranked.sorted { lhs, rhs in
+            lhs.cost != rhs.cost ? lhs.cost < rhs.cost : lhs.date < rhs.date
+        }
+        return ordered.map { $0.url }
     }
-
-    // MARK: - Kinds, known documents, moments
 
     /// The kind a file certainly is: what a known document says it is, or
     /// what the rules' own reading says with certainty. Evidence:
@@ -408,31 +450,324 @@ public struct Tidier {
                          source: .unchanged, sure: true, why: [], doubts: [])
     }
 
-    /// The proposal to make from what a file is and what it said, without asking anything more.
+    /// The proposal to make from what a file is, what it said and what the
+    /// model answered — the sorter's core (19 808 B). Decoded in three slices
+    /// (reports with per-statement address tables under analysis/decode-notes/
+    /// Tidier.build.slice-{A,B,C}.md); addresses below cite them:
+    /// - A (0x1005bdf78–0x1005bf774): `fixedCategory` 0x1005be6e4, `judge`
+    ///   0x1005be6f8, the trace note "rules: …" 0x1005be700-0x1005be7c8, `wantsName`
+    ///   0x1005be7ec, `Lessons.kind` 0x1005be7f4 (kept when the kind is fixed, else
+    ///   only when it agrees with `known` or the `PaperKinds` autoclosure
+    ///   0x1005c4ba0: certainty `.certain`, same kind, probability ≥ 0.9), `known`
+    ///   only when the kind is not fixed 0x1005be92c-0x1005be970, `formatKind`/
+    ///   `formatSubject` 0x1005be978-0x1005be99c, `alternate`/`format` 0x1005be9ac-
+    ///   0x1005bea6c, the `plainlyHeaded` chain 0x1005bea70-0x1005bf2a4 (every
+    ///   `known == nil` is the inlined `Optional.==` on a materialised nil), `open`
+    ///   0x1005bed00-0x1005befac, `weigh` 0x1005befec, the invoice/receipt
+    ///   refinement 0x1005bf000-0x1005bf384, `theme` 0x1005bf398, `videoKind`
+    ///   0x1005bf3d0-0x1005bf674, the `rename` gate 0x1005bf46c.
+    /// - B (0x1005bf778–0x1005c0f74): the description from `known` (date = `k.date ??
+    ///   TextClues.firstDate(in: content.text)`) 0x1005bf748-0x1005bf95c, "Password-
+    ///   protected PDF" 0x1005bf4b0-0x1005bf5e0, `BasicNamer.describe` + `category`
+    ///   0x1005bf7c4-0x1005bf828, the name path `withoutRecipient(spelledAsPrinted(
+    ///   judged.title, withSender))` 0x1005bff1c-0x1005bff74, `NamePicker.best`
+    ///   0x1005c0400-0x1005c04e0 (a changed name takes the picker's description with
+    ///   `printedSum` as its amount, 0x1005c1b4c-0x1005c1cdc), `printedDate`
+    ///   0x1005c04e0, FLORIST_PICKER 0x1005c04fc, `FileDescription(title: shorten(
+    ///   name), …)` 0x1005c05fc-0x1005c079c, the shared tail: `theme` 0x1005bf970,
+    ///   `moment(facts, content)?.taken` 0x1005bf9dc, the quarantine test 0x1005bfe60,
+    ///   the amount ladder 0x1005bfff0-0x1005c0170, `TitleBlock.completed` /
+    ///   `NameDetails.completed` with their trace notes 0x1005c0174-0x1005c0cb8,
+    ///   `NamePatterns.apply` / `ScreenApps.name` / `Versions.marked` 0x1005c0ccc,
+    ///   `NameBuilder.fileName ?? facts.name` 0x1005c0e18, `Lessons.place` 0x1005c0ed4.
+    /// - C (0x1005c0f78–0x1005c2cd4): `place` 0x1005c0f18-0x1005c1014, `summary`
+    ///   0x1005c1018, `source` 0x1005c1070, `amount` 0x1005c1104, the `Proposal`
+    ///   built in place 0x1005c1138-0x1005c12e4, "you keep these in …" 0x1005c12e8,
+    ///   `settledOK` 0x1005c13bc, `sure` 0x1005c152c, the name ladder
+    ///   0x1005c1570-0x1005c1d70 (FLORIST_NO_LADDER 0x1005c1a94, `weakName`
+    ///   0x1005c2330, the PictureTitle rungs 0x1005c1c44-0x1005c2c10), the signals
+    ///   0x1005c1d80-0x1005c1e28, the confidence gate 0x1005c1e34-0x1005c2318,
+    ///   `doubts` 0x1005c1f68-0x1005c1fc8, the "Files like this one…" insert
+    ///   0x1005c2024, return 0x1005c2068.
     func build(_ facts: FileFacts, _ content: FileContent,
-                      judged: Judgement?, folder: URL) -> Proposal {
-        let known = Self.known(facts, content)
-        let category = judged?.category ?? known?.category ?? Self.certainKind(facts, content) ?? .other
-        var name = judged?.title ?? known?.title ?? facts.baseName
-        if wantsName(facts), name == facts.baseName {
-            name = facts.baseName
+               judged: Judgement?, folder: URL) -> Proposal {
+        // ---- slice A ----
+        let fixed = Classifier.fixedCategory(facts)
+        let reading = Classifier.judge(facts, content)
+        Self.trace?.note("rules: \(reading.category.rawValue) \(reading.certainty)")
+        let rename = wantsName(facts)
+        var lesson = lessons.kind(for: facts, content)
+        var lessonAgrees = true
+        if let taught = lesson, Classifier.fixedCategory(facts) == nil {
+            let other = Self.known(facts, content)?.category ?? { () -> FileCategory? in
+                guard reading.certainty == .certain else { return nil }
+                guard let (kind, probability) = PaperKinds.kind(of: content.text) else { return nil }
+                guard kind == reading.category, probability >= 0.9 else { return nil }
+                return reading.category
+            }()
+            if taught.category != other { lesson = nil; lessonAgrees = false }
         }
-        let date = Self.printedDate(judged?.date, content, category: category)
-        _ = date
-        let place = destination(for: category, in: folder, theme: judged?.theme, kind: judged?.videoKind)
-        let taught = lessons.taught.first(where: { $0.category == category })?.word
-        let why = Self.reasons(facts, content, judged: judged, taught: taught)
-        var doubts: [String] = []
-        if Self.wordsDisagree(with: judged, facts, content) { doubts.append("Its name says one thing, its words another") }
-        Self.trace?.note("\(facts.name) — \(category.label)")
-        if let judged {
-            Self.trace?.note("Model said \(judged.category?.label ?? category.label)")
-            Self.trace?.keepSignals([category.label: judged.saw ? 1 : 0.5])
+        let known: KnownDocuments.Known? = fixed == nil ? Self.known(facts, content) : nil
+        let formatKind = Classifier.formatKind(facts)
+        let subject = reading.category == .document && Classifier.formatSubject(facts, content)
+        var alternate = reading.category
+        if formatKind == .graphic, [.invoice, .receipt].contains(reading.category), Letterhead.kindHeading(content) == nil {
+            alternate = .graphic
         }
-        return Proposal(original: facts.url, newName: name, destinationFolder: place,
-                        category: category, summary: judged?.summary ?? name,
-                        source: judged != nil ? .appleIntelligence : .basicRules, sure: judged?.saw ?? false,
-                        why: why, doubts: doubts)
+        let format: FileCategory? = reading.certainty == .certain && !subject ? alternate : formatKind
+        let plainlyHeaded = fixed == nil && known == nil && Classifier.plainlyHeaded(facts, content)
+        let plainOther: FileCategory? = plainlyHeaded ? .document : nil
+        var candidate: FileCategory? = nil
+        if let taught = lesson {
+            candidate = taught.category
+        } else if fixed != nil {
+            candidate = fixed
+        } else if plainlyHeaded {
+            candidate = known?.category ?? .document
+        } else if known != nil {
+            candidate = format ?? judged?.category ?? reading.category
+        }
+        let open = fixed == nil && lesson == nil && known == nil && !plainlyHeaded && format == nil
+        let weighed = Self.weigh(facts, content, reading: reading, judged: judged?.category, open: open)
+        candidate = weighed.category ?? candidate
+        if let model = judged?.category, let weighedKind = weighed.category, model == weighedKind,
+           [.invoice, .receipt].contains(weighedKind), fixed == nil, lesson == nil, known == nil,
+           !plainlyHeaded, !(reading.certainty == .certain && weighedKind == reading.category),
+           !Self.billLike(content) {
+            candidate = reading.category
+        }
+        var theme = judged?.theme ?? content.theme
+        var videoKind: VideoKind? = nil
+        if fixed == .video {
+            let (kind, certain) = VideoReader.kind(name: facts.baseName, origins: facts.origins,
+                                                   content: content, screenCapture: facts.isScreenshot)
+            videoKind = kind
+            if !certain, let modelKind = judged?.videoKind, modelKind != .other { videoKind = modelKind }
+        }
+        // OPEN: the binary stores the candidate byte (0x16 when nil) straight into
+        // the non-optional `FileDescription.category` with no select and no trap
+        // (slice A OPEN 6); `.other` is the safe reading.
+        let category = candidate ?? .other
+
+        // ---- the description (slices A, B and the C island 0x1005c1b4c) ----
+        var description: FileDescription? = nil
+        var doubt: String? = nil
+        var pickerChangedName = false
+        if rename {
+            if let k = known {
+                let date: Date? = k.undated ? nil : (k.date ?? TextClues.firstDate(in: content.text))
+                description = FileDescription(title: k.title, date: date, amount: k.amount, category: category,
+                                              summary: category.label, undated: k.undated, settled: false, theme: nil)
+            } else if content.locked == true {
+                description = FileDescription(title: "Password-protected PDF", date: nil, amount: nil, category: category,
+                                              summary: "Locked with a password", undated: false, settled: false, theme: nil)
+            } else if judged == nil || judged?.title == nil {
+                description = BasicNamer.describe(facts, content)
+                description?.category = category
+            } else {
+                let title = judged!.title!
+                var described: FileDescription? = nil
+                var sent = Letterhead.withSender(title, content, category: category)
+                if let type = facts.type, type.conforms(to: .image), content.paper == true {
+                    // the picture rungs (slice C 0x1005c1c44-0x1005c2c10, entered from
+                    // slice A 0x1005bf73c): only when the category is not a finance kind
+                    // (0x1005c1958-0x1005c19ac); the doubt they raise is noted
+                    if ![.invoice, .receipt, .bankStatement, .taxDocument].contains(category) {
+                        doubt = Self.pictureDoubt(title, judged: judged, content: content)
+                        if let doubt { Self.trace?.note("picture not sure: \(doubt)") }
+                    }
+                } else {
+                    described = fixed == nil ? BasicNamer.describe(facts, content) : nil
+                }
+                let named = Letterhead.withoutRecipient(Letterhead.spelledAsPrinted(title, sent), content)
+                if let d = described {
+                    let picked = NamePicker.best(model: named, rules: d.title, content: content, category: category)
+                    if picked == d.title, d.title != named {
+                        pickerChangedName = true
+                        description = d
+                        description?.category = category
+                        if let sum = Self.printedSum(judged?.amount, content.text) { description?.amount = sum }
+                    }
+                }
+                if !pickerChangedName {
+                    let date = Self.printedDate(judged?.date, content, category: category)
+                    let picker = ProcessInfo.processInfo.environment["FLORIST_PICKER"] == "1"
+                    description = FileDescription(
+                        title: BasicNamer.shorten(named), date: date,
+                        amount: picker ? judged?.amount : Self.printedSum(judged?.amount, content.text),
+                        category: category, summary: judged?.summary ?? "", undated: false, settled: false, theme: nil)
+                }
+            }
+        }
+
+        // ---- slice B: the shared tail every description path rejoins (0x1005bf970) ----
+        if judged != nil, let p = description { theme = p.theme ?? theme }
+        if fixed == .video || [.photo, .graphic, .video].contains(category),
+           let taken = Self.moment(facts, content)?.taken {
+            description?.date = taken
+        } else if fixed == .video || [.photo, .video].contains(category),
+                  NameBuilder.dateInName(facts.baseName) == nil, facts.origins.isEmpty {
+            let path = facts.url.path
+            let quarantined = path.withCString { getxattr($0, "com.apple.quarantine", nil, 0, 0, 0) >= 0 }
+            if !quarantined { description?.undated = true }
+        }
+        if category.carriesAmount, let code = content.codes?.lazy.compactMap(\.writtenAmount).first {
+            description?.amount = code
+        }
+        if category.carriesAmount, description?.amount == nil {
+            description?.amount = TextClues.totalAmount(in: content.text)
+        }
+        if category.carriesAmount, judged != nil {
+            description?.amount = nil
+        }
+        if known == nil, let p = description {
+            let t = TitleBlock.completed(p.title, facts, content, category: category)
+            if t != p.title {
+                Self.trace?.note("title block: \(t) (was \(p.title))")
+                description?.title = BasicNamer.shorten(t)
+            }
+        }
+        if known == nil || category == .photo, let p = description {
+            let d = NameDetails.completed(p.title, facts, content, category: category)
+            if d != p.title {
+                Self.trace?.note("name detail: \(d) (was \(p.title))")
+                description?.title = d
+            }
+        }
+        if let p = description {
+            var n = NamePatterns.apply(p.title, category: category, text: content.text)
+            if category == .screenshot || facts.isScreenshot,
+               let app = ScreenApps.name(for: content.text, title: n) {
+                n = app
+            }
+            description?.title = Versions.marked(n, baseName: facts.baseName)
+        }
+        let fileName = description.flatMap { NameBuilder.fileName(for: $0, facts: facts, settings: settings) } ?? facts.name
+        let placed = settings.sortIntoFolders ? lessons.place(for: facts, content, category: category) : nil
+        var fromLesson: URL? = nil
+        if let placed { fromLesson = folder.appendingPathComponent(placed.folder, isDirectory: true) }
+
+        // ---- slice C ----
+        let place = fromLesson ?? destination(for: category, in: folder, theme: theme, kind: videoKind)
+        var summary = category.label
+        if let judged, !judged.summary.isEmpty { summary = judged.summary }
+        var source: Proposal.Source = .unchanged
+        if let judged, judged.heard != true, !(judged.title == nil && rename) {
+            source = .appleIntelligence
+        } else if fileName != facts.name {
+            source = .basicRules
+        }
+        var proposal = Proposal(original: facts.url, newName: fileName, destinationFolder: place,
+                                category: category, summary: summary, source: source, sure: false,
+                                why: Self.reasons(facts, content, judged: judged, taught: lesson?.because),
+                                doubts: [], sharpens: false, videoKind: videoKind, amount: description?.amount,
+                                rule: nil, moment: Self.moment(facts, content), occasion: nil)
+        if let placed {
+            proposal.why.insert(Reason(kind: .learned, text: "you keep these in \(placed.folder)"), at: 0)
+        }
+        let settledOK = !(fixed == nil && lesson == nil) || (known == nil
+            ? (reading.certainty != .weak || (description?.settled ?? false))
+            : true)
+        var sure = (weighed.doubt ? false : lessonAgrees) && settledOK
+        if lesson == nil, content.locked == true { sure = false }
+        var renamed = false
+        // the name ladder (slice C 0x1005c15e0-0x1005c1d70): with no lesson and no
+        // model category, a name that differs from the file's is doubted through
+        // `weakName` unless the text prints a date on the description's day —
+        // switched off by FLORIST_NO_LADDER=1 (0x1005c1a94-0x1005c1b40)
+        if lesson == nil, judged?.category == nil, known == nil, fileName != facts.name, let d = description {
+            let sameDay = d.date.map { date in
+                TextClues.dates(in: content.text, now: .now, first: false)
+                    .contains(where: { Calendar.current.isDate($0, inSameDayAs: date) })
+            } ?? false
+            if !sameDay, ProcessInfo.processInfo.environment["FLORIST_NO_LADDER"] != "1" {
+                doubt = Self.weakName(d, category: category, facts: facts, content: content)
+                if let doubt { Self.trace?.note("name not sure: \(doubt)") }
+            }
+        }
+        if let doubt, lesson == nil, fileName != facts.name {
+            sure = false
+            renamed = true
+        }
+        var signals: [String: Double] = [:]
+        autoreleasepool {
+            signals = Confidence.signals(Confidence.Inputs(
+                facts: facts, content: content, category: category, reading: reading, judged: judged,
+                known: known != nil, headed: plainlyHeaded, formatKind: formatKind != nil,
+                pickedRules: lesson == nil, description: description, newName: fileName,
+                evidenceDoubt: plainOther == nil, nameDoubt: format != nil))
+            Self.trace?.keepSignals(signals)
+        }
+        let modelOn = self.modelOn
+        if sure {
+            // a sure answer waits only when nothing placed or named it and the
+            // confidence model is there (0x1005c1e34-0x1005c1e5c); rules-only runs
+            // return silently (0x1005c1e90 `cmp w24, #1` with w24 = !modelOn)
+            guard lesson == nil, judged?.category == nil, placed == nil, Confidence.isOn else { return proposal }
+            let rulesOnly = !modelOn
+            if modelOn, let chance = Confidence.chance(signals, rulesOnly: rulesOnly),
+               let cut = modelOn ? Confidence.cut : (Confidence.rulesModel != nil ? Confidence.rulesCut : nil),
+               cut > chance {
+                proposal.sure = false
+                Self.trace?.note("confidence\(modelOn ? "" : " (rules only)"): \(String(format: "%.2f", chance)) below \(cut)")
+            }
+        }
+        proposal.sure = sure
+        let lessonDoubt = lessonAgrees ? nil : lessons.kind(for: facts, content)
+        proposal.doubts = Self.doubts(facts, content, reading: reading, judged: judged?.category, lessonDoubt: lessonDoubt)
+        if sure && !renamed {
+            proposal.doubts.insert("Files like this one are often named or filed wrongly, so it waits for you to check.", at: 0)
+        }
+        return proposal
+    }
+
+    /// The picture rungs of the name ladder: what the model called the picture,
+    /// checked against its own description and the words written on it. Evidence:
+    /// slice C 0x1005c1c44-0x1005c2c10 — `PictureTitle.sharpened(whatItIs, summary:
+    /// judged.summary, content)` (0x1005c1c94; no `whatItIs` → nil 0x1005c2460),
+    /// the trace "picture kind: … (the model said …)" when it differs (0x1005c264c),
+    /// `PictureTitle.forModel(title:whatItIs:whichOne:summary:content:)` (0x1005c274c)
+    /// with the trace "picture name: … (what: …, which: …)" (0x1005c27a4), the
+    /// credit-word filter (closure #4: trims, drops "©"/"@"/"(c)" and the credit
+    /// regex 0x1006cf8b0) joined with " " (0x1005c28bc-0x1005c295c), the split on
+    /// non-letters (closure #5 `{ !$0.isLetter }`, 0x1005c2970) and `contains { count
+    /// > 1 }` (0x1005c2988-0x1005c29bc); then `agrees` / `seen` (0x1005c2a30-
+    /// 0x1005c2a74) → "Apple Intelligence called it “\(sharpened)”, but its own
+    /// description didn't say so." (0x1006d9970 + 0x1006d99a0), else `PictureTitle.
+    /// printed(title, in: content)` (0x1005c2a90) → "Its name is only the words
+    /// written on it; what it is wasn't clear." (0x1006d9920) / "Nothing else in it
+    /// bears out Apple Intelligence's name for it." (0x1006d98c0).
+    private static func pictureDoubt(_ title: String, judged: Judgement?, content: FileContent) -> String? {
+        guard let whatItIs = judged?.whatItIs else { return nil }
+        let summary = judged?.summary ?? ""
+        let sharpened = PictureTitle.sharpened(whatItIs, summary: summary, content: content)
+        if sharpened != whatItIs {
+            Self.trace?.note("picture kind: \(sharpened) (the model said \(whatItIs))")
+        }
+        let model = PictureTitle.forModel(title: title, whatItIs: sharpened, whichOne: judged?.whichOne ?? "",
+                                         summary: summary, content: content)
+        if let model { Self.trace?.note("picture name: \(model) (what: \(sharpened), which: \(judged?.whichOne ?? ""))") }
+        let clean = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)
+            .filter { piece in
+                let word = String(piece).trimmingCharacters(in: .whitespaces)
+                if word.hasPrefix("©") || word.hasPrefix("@") { return false }
+                let lowered = word.lowercased()
+                if lowered.hasPrefix("(c)") { return false }
+                return lowered.range(of: #"^(photo|photos|shot|image|picture)\s+by\b|\b(photography|studio|pictures)\b.*\b(19|20)\d{2}\b|\bnot for sale\b|\bwatermark\b"#,
+                                     options: [.regularExpression, .caseInsensitive], locale: nil) == nil
+            }
+            .joined(separator: " ")
+        let words = clean.split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter })
+        guard words.contains(where: { $0.count > 1 }) else { return nil }
+        if model != nil, sharpened == whatItIs {
+            if !PictureTitle.agrees(sharpened, summary: summary), !PictureTitle.seen(sharpened, in: content) {
+                return "Apple Intelligence called it “\(sharpened)”, but its own description didn't say so."
+            }
+            return nil
+        }
+        return PictureTitle.printed(title, in: content) != nil
+            ? "Its name is only the words written on it; what it is wasn't clear."
+            : "Nothing else in it bears out Apple Intelligence's name for it."
     }
 
     // MARK: - Where files go
@@ -551,6 +886,190 @@ public struct Tidier {
     }
 
     // MARK: - Private
+
+    /// Whether a text bears a category out: the money, tax, ticket and identity
+    /// words, or a long text for a contract. Evidence: static TidyCore.Tidier.
+    /// plausible(_: Swift.String) 0x1005c9010 (1012 B; `<Arg[2] = Dead>`), every
+    /// `range(of:options:locale:)` with 0x401 = [.regularExpression, .caseInsensitive]
+    /// and `locale: nil` (tag 1): tags 0-3 → the money pattern (83 B, 0x1006d9a30)
+    /// and, when that misses, the tax pattern (42 B, 0x1006d9a90) — the result is
+    /// the second test (0x1005c913c-0x1005c91a4, `cset ne` 0x1005c93dc); `.contract`
+    /// → `split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).count > 19`
+    /// (0x1005c9308-0x1005c9334, `cmp x19, #0x13; cset hi`); `.idDocument` → the
+    /// identity pattern (96 B, 0x1006d9b40; 0x1005c933c-0x1005c93d8); `.ticket` →
+    /// the ticket pattern (131 B, 0x1006d9bb0) and then, inside the match's range,
+    /// the multi-language seat words (208 B, non-ASCII flags 0x1000, 0x1006d9c60;
+    /// x2/x3 = the first match's bounds 0x1005c92fc); everything else false
+    /// (0x1005c93e0).
+    static func plausible(_ category: FileCategory, _ text: String) -> Bool {
+        switch category {
+        case .invoice, .receipt, .bankStatement, .taxDocument:
+            if text.range(of: #"([$€£₹¥]|\b(rs|inr|usd|eur)\.?)\s?\d|\d[\d,]*\.\d{2}\b|\b\d{1,3}(,\d{2,3})+\b"#,
+                          options: [.regularExpression, .caseInsensitive], locale: nil) != nil {
+                return true
+            }
+            return text.range(of: #"\b(form|itr|pan|tds|gst|assessment year)\b"#,
+                              options: [.regularExpression, .caseInsensitive], locale: nil) != nil
+        case .contract:
+            return text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).count > 19
+        case .idDocument:
+            return text.range(of: #"\b[A-Z]{5}\d{4}[A-Z]\b|\b\d{4}\s\d{4}\s\d{4}\b|\b[A-Z]{1,3}\d{6,}\b|passport|licen[cs]e|identity"#,
+                              options: [.regularExpression, .caseInsensitive], locale: nil) != nil
+        case .ticket:
+            guard let found = text.range(of: #"\b\d{1,2}[/ .-](\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*[/ .-]\d{2,4}\b|\b(pnr|booking|seat|gate|flight|train)\b"#,
+                                          options: [.regularExpression, .caseInsensitive], locale: nil) else {
+                return false
+            }
+            return text.range(of: #"(19|20)\d{2}\s*[年년.]\s*\d{1,2}|搭乗|乗車|座席|登机|车票|座位|탑승|승차|좌석|билет|место|bilet|billet|billete|biglietto|bilhete|fahrkarte|bordkarte|tiket|تذكرة|المقعد"#,
+                              options: [.regularExpression, .caseInsensitive], range: found, locale: nil) != nil
+        default:
+            return false
+        }
+    }
+
+    /// Weighs what a file is when nothing is settled: the reading, a second
+    /// opinion (the paper-kind reader, else the page kind) and the model.
+    /// Evidence: static TidyCore.Tidier.weigh(_:reading:judged:open:) 0x1005c9404
+    /// (3916 B; result packed `category | doubt << 8` 0x1005c9fe4). The full
+    /// address table is in analysis/decode-notes/Tidier.helpers-1.md:
+    /// `guard open` (0x1005c9484); an image type that is not paper → (nil, false)
+    /// (0x1005c948c-0x1005c94ec); the eight weights (0x1005c94f0-0x1005c9514);
+    /// `content.pageKind` as a `FileCategory` with `pageKindProbability ?? 0`
+    /// (0x1005c951c-0x1005c9580); `shape = PaperKinds.kind(of: content.text)`, else
+    /// the page kind when its probability ≥ 0.7 (0x1005c9584-0x1005c95c0); the
+    /// trace lines (0x1005c964c-0x1005c9758); a plausible shape with no model
+    /// answer decides alone by certainty (0x1005c981c-0x1005ca228: weak ≥ 0.9 →
+    /// shape / ≥ 0.7 → shape + doubt; likely → nil when it equals the reading,
+    /// else shape at ≥ 0.9 with doubt; certain → doubt at ≥ 0.9); otherwise
+    /// `always <= 0 || judged == nil` → (nil, false) (0x1005c9868-0x1005c9884); the
+    /// three dictionary updates (0x1005c9898-0x1005c9ab8); `Array(scores).sorted`
+    /// with closure #6 0x1005c6020 (value descending, ties by closure #5
+    /// 0x1005cec68: judged 0 / the reading 1 / else 2, then rawValue); `top =
+    /// ranked.first`, runner-up value or 0, margin = difference (0x1005c9b8c-
+    /// 0x1005c9bd0); the trace line (0x1005c9bd8-0x1005ca17c, its "%.2f" is the
+    /// second opinion's probability, d9); the answer `(top.key == judged ? nil :
+    /// top.key, margin < weights.margin)` (0x1005ca184-0x1005ca1c8).
+    static func weigh(_ facts: FileFacts, _ content: FileContent,
+                      reading: (category: FileCategory, certainty: Classifier.Certainty),
+                      judged: FileCategory?, open: Bool) -> (category: FileCategory?, doubt: Bool) {
+        guard open else { return (nil, false) }
+        if let type = facts.type, type.conforms(to: .image), content.paper != true {
+            return (nil, false)
+        }
+        let weights = Tidier.Weights.current
+
+        var pageKind: FileCategory? = nil
+        var pageProbability: Double = 0
+        if let page = content.pageKind, let kind = FileCategory(rawValue: page) {
+            pageKind = kind
+            pageProbability = content.pageKindProbability ?? 0
+        }
+
+        var shape: FileCategory? = nil
+        var probability: Double = 0
+        if let (paperKind, paperProbability) = PaperKinds.kind(of: content.text) {
+            shape = paperKind
+            probability = paperProbability
+        } else if pageProbability >= 0.7 {
+            shape = pageKind
+            probability = pageProbability
+        }
+
+        if let trace = Self.trace {
+            if let shape = shape {
+                trace.note("second opinion: \(shape.rawValue) \(String(format: "%.2f", probability))"
+                           + (Self.plausible(shape, content.text) ? "" : " (not borne out)"))
+            } else {
+                trace.note("second opinion: none")
+            }
+        }
+
+        var second = reading.category
+        var secondProbability: Double = 0
+        if let shape = shape, Self.plausible(shape, content.text) {
+            if judged == nil {
+                switch reading.certainty {
+                case .weak:
+                    if probability >= 0.9 { return (shape, false) }
+                    if probability >= 0.7 { return (shape, true) }
+                    return (nil, false)
+                case .likely:
+                    if reading.category == shape { return (nil, false) }
+                    return (probability >= 0.9 ? shape : nil, true)
+                case .certain:
+                    if reading.category == shape { return (nil, false) }
+                    return (nil, probability >= 0.9)
+                }
+            }
+            second = shape
+            secondProbability = probability
+        } else if weights.always <= 0 || judged == nil {
+            return (nil, false)
+        }
+
+        var scores: [FileCategory: Double] = [:]
+        scores[reading.category, default: 0] += reading.certainty == .certain ? weights.certain
+                                             : reading.certainty == .likely ? weights.likely : weights.weak
+        scores[second, default: 0] += secondProbability >= 0.9 ? weights.s9
+                                  : secondProbability >= 0.7 ? weights.s7 : 0
+        // every path here has a model answer: the switch above returns, and the
+        // branch below returns when `judged` is nil (0x1005c9884) — the binary
+        // emits no trap for the unwrap
+        scores[judged!, default: 0] += weights.model
+
+        let order: (FileCategory) -> (Int, String) = { category in
+            (category == judged ? 0 : category != reading.category ? 2 : 1, category.rawValue)
+        }
+        let ranked = Array(scores).sorted { lhs, rhs in
+            lhs.value != rhs.value ? lhs.value > rhs.value : order(lhs.key) < order(rhs.key)
+        }
+        guard let top = ranked.first else { return (nil, false) }
+        let runnerUp = ranked.count > 1 ? ranked[1].value : 0
+        let margin = top.value - runnerUp
+        if let trace = Self.trace {
+            trace.note("paper model: \(top.key.rawValue) \(String(format: "%.2f", secondProbability)) | votes: \(ranked.map { "\($0.key.rawValue) \($0.value)" }.joined(separator: ", "))| margin \(margin)")
+        }
+        return (top.key == judged ? nil : top.key, margin < weights.margin)
+    }
+
+    /// The model's amount, kept only when the text prints it. Evidence: static
+    /// TidyCore.Tidier.printedSum(_:_:) 0x1005ca600 (1264 B; tables in
+    /// analysis/decode-notes/Tidier.helpers-3.md): a nil amount → nil; the amount
+    /// filtered to digits, "." and "," then `TextClues.amount` (nil → nil); the
+    /// pattern `\d[\d.,]*\d|\d` (options 0) over the text, every match through
+    /// `TextClues.amount`; a value within 0.005 of the model's → the ORIGINAL
+    /// amount string (never the normalised one); a `try?` failure → the amount as is.
+    static func printedSum(_ amount: String?, _ text: String) -> String? {
+        guard let amount else { return nil }
+        let digits = amount.filter { $0.isNumber || $0 == "." || $0 == "," }
+        guard let model = TextClues.amount(digits) else { return nil }
+        guard let re = try? NSRegularExpression(pattern: #"\d[\d.,]*\d|\d"#, options: []) else { return amount }
+        var values: [Double] = []
+        for m in re.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let r = Range(m.range, in: text) else { continue }
+            if let v = TextClues.amount(String(text[r])) { values.append(v) }
+        }
+        if values.contains(where: { abs($0 - model) < 0.005 }) { return amount }
+        return nil
+    }
+
+    /// Whether a text reads like a bill. Evidence: static TidyCore.Tidier.billLike(_:)
+    /// 0x1005ca350 (688 B): a "prescription" heading → false (`Letterhead.kindHeading`);
+    /// the money pattern (the same 83-byte pattern as `plausible`, options 0x401)
+    /// over `content.text` → true; then a second `range(of:)` with the tax
+    /// pattern whose result is never tested (its `range:` is the nil just
+    /// established — dead, kept because the binary makes the call); the answer is
+    /// the bill words (plus four Hindi words) `range(of:)` ≠ nil.
+    static func billLike(_ content: FileContent) -> Bool {
+        if let heading = Letterhead.kindHeading(content), heading == "prescription" { return false }
+        let amount = content.text.range(of: #"([$€£₹¥]|\b(rs|inr|usd|eur)\.?)\s?\d|\d[\d,]*\.\d{2}\b|\b\d{1,3}(,\d{2,3})+\b"#,
+                                         options: [.regularExpression, .caseInsensitive], range: nil, locale: nil)
+        if amount != nil { return true }
+        _ = content.text.range(of: #"\b(form|itr|pan|tds|gst|assessment year)\b"#,
+                               options: [.regularExpression, .caseInsensitive], range: amount, locale: nil)
+        return content.text.range(of: #"\b(total|subtotal|amount|paid|payment|cash|change|balance|due|bill|invoice|receipt|gst|vat|tax|upi|rs|inr)\b|कुल|राशि|रसीद|बिल"#,
+                                   options: [.regularExpression, .caseInsensitive], range: nil, locale: nil) != nil
+    }
 
     /// The lines that explain a proposal: what was read, shown, heard, or taught.
     /// Evidence: static TidyCore.Tidier.reasons(_:judged:taught:) 0x1005caca4

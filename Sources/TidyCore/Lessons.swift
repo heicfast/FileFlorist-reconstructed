@@ -59,6 +59,97 @@ public     var repeated: [Taught] {
     ]
 
     /// You moved a proposal yourself: remember that its kind lives in that folder.
+    /// What a document calls itself: its first two lines, its sender, and the
+    /// letterhead's sender, flattened. Evidence: static TidyCore.Lessons.identity(_:)
+    /// 0x1004a705c (524 B): `content.text.split(omittingEmptySubsequences: true,
+    /// whereSeparator: \.isNewline)` (0x1004a709c, key path 0x1004a3134),
+    /// `.prefix(2).joined(separator: " ")` (0x1004a70a8-0x1004a7120), `+ " "`
+    /// (0x1004a714c), `+ (content.sender ?? "")` (the 14th field, 0x1004a7164-
+    /// 0x1004a7184, append 0x1004a71a8), `+ " "` (0x1004a71d8), `+ (Letterhead.sender(
+    /// content) ?? "")` (0x1004a71ec-0x1004a71fc), `Classifier.plain` 0x1004a7234.
+    static func identity(_ content: FileContent) -> String {
+        Classifier.plain(content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)
+            .prefix(2).joined(separator: " ")
+            + " " + (content.sender ?? "") + " " + (Letterhead.sender(content) ?? ""))
+    }
+
+    /// Whether a taught word is said in a text — the "paid"-probe shape of
+    /// KnownDocuments.isPaid (inlined twice into `kind(for:_:)`, so it lives in
+    /// this file: unspaced scripts are searched bare, other words with spaces
+    /// around them, Arabic words with the article dropped). Evidence: 0x1004a86ac-
+    /// 0x1004a8878 (SIMD ranges from 0x100617b20/b30), `sub w8, w0, #0x620; cmp
+    /// w8, #0x2a; b.hi` 0x1004a878c, `hasPrefix("ال")` 0x1004a87ac (prefix in
+    /// x0/x1), the two `append`s 0x1004a8724/0x1004a8734 and 0x1004a882c/0x1004a883c.
+    private static func said(_ word: String, in text: String) -> Bool {
+        if let first = word.unicodeScalars.first,
+           ("\u{3040}"..."\u{30FF}").contains(first) || ("\u{3400}"..."\u{9FFF}").contains(first)
+           || ("\u{F900}"..."\u{FAFF}").contains(first) || ("\u{AC00}"..."\u{D7AF}").contains(first)
+           || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
+            if text.contains(word) { return true }
+        } else {
+            var surrounded = " "
+            surrounded += word
+            surrounded += " "
+            if text.contains(surrounded) { return true }
+            if let first = word.unicodeScalars.first, case 0x620..<0x64B = first.value,
+               !word.hasPrefix("ال") {
+                var arabic = " ال"
+                arabic += word
+                arabic += " "
+                if text.contains(arabic) { return true }
+            }
+        }
+        return false
+    }
+
+    /// The kind a past lesson gives a file: the newest taught word said in its
+    /// name (with its origins' site names) or in its identity. Evidence:
+    /// TidyCore.Lessons.kind(for:_:) 0x1004a8438 (1592 B, `<Arg[2] = Exploded>`):
+    /// `taught` count 0 → nil (0x1004a8458-0x1004a8460); `Classifier.plain(facts.baseName
+    /// + " " + facts.origins.map(SiteNames.name(ofHost:)).joined(separator: " "))`
+    /// (0x1004a8470-0x1004a85e4); `identity(content)` 0x1004a85f8; the loop
+    /// 0x1004a8608-0x1004a8688 steps index and pointer −40 from the last `Taught`;
+    /// the probe against `name` then `identity` returns `(entry.category, word)`
+    /// (0x1004a8a10-0x1004a8a4c), exhausted → nil 0x1004a8a2c.
+    func kind(for facts: FileFacts, _ content: FileContent) -> (category: FileCategory, because: String)? {
+        guard !taught.isEmpty else { return nil }
+        let name = Classifier.plain(facts.baseName + " "
+            + facts.origins.map(SiteNames.name(ofHost:)).joined(separator: " "))
+        let identity = Lessons.identity(content)
+        for i in stride(from: taught.count - 1, through: 0, by: -1) {
+            let entry = taught[i]
+            let word = entry.word
+            if Lessons.said(word, in: name) || Lessons.said(word, in: identity) {
+                return (entry.category, word)
+            }
+        }
+        return nil
+    }
+
+    /// The folder a past placement gives a file of this kind: the newest placed
+    /// entry of the category whose word is said in its name or identity.
+    /// Evidence: TidyCore.Lessons.place(for:_:category:) 0x1004a7268 (860 B,
+    /// `<Arg[3] = Exploded>`): `placed` count 0 → nil (0x1004a7288-0x1004a7290); the
+    /// same `name`/`identity` (0x1004a72ac-0x1004a7440); loop 0x1004a7444-0x1004a7484
+    /// (last entry first, 40-byte stride); `entry.category == category` (0x1004a74bc),
+    /// `Classifier.has(entry.word, in: name)` (0x1004a74dc) `|| Classifier.has(entry.word,
+    /// in: identity)` (0x1004a74f4) → the entry copied out (0x1004a7568), else nil
+    /// (0x1004a759c).
+    func place(for facts: FileFacts, _ content: FileContent, category: FileCategory) -> Placed? {
+        guard !placed.isEmpty else { return nil }
+        let name = Classifier.plain(facts.baseName + " "
+            + facts.origins.map(SiteNames.name(ofHost:)).joined(separator: " "))
+        let identity = Lessons.identity(content)
+        for i in stride(from: placed.count - 1, through: 0, by: -1) {
+            let entry = placed[i]
+            if entry.category == category,
+               Classifier.has(entry.word, in: name) || Classifier.has(entry.word, in: identity) {
+                return entry
+            }
+        }
+        return nil
+    }
+
     public mutating func noteKind(of proposal: Proposal, is category: FileCategory) {
         let words = proposal.newName
             .lowercased()

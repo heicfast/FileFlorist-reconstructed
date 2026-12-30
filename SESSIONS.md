@@ -8007,3 +8007,56 @@ In-progress deltas of the parallel session land on top of this green base.
   builds a small string — matches the first word only, noisy), `/tmp/ff_dict.py ADDR N`
   ((String, String) pairs, 32 bytes each), `/tmp/ff_strctx.py DUMP REGEX` (x0/x1 string decode
   at matching calls; keeps x19–x28 across calls).
+
+### Session 42 (11) — `Tidier.build` integrated from the three slice reports; `weigh`, `plausible`, `Lessons.kind/place/identity`, `Weights`, `readingOrder`, `printedSum`, `billLike`, `VideoReader.kind` decoded
+
+- Three more helper decodes landed (reports under analysis/decode-notes/Tidier.helpers-{1,3}.md):
+  - `Lessons.kind(for:content:)` (0x1004a8438): newest `taught` word said in the file's name (with
+    its origins' site names) or its identity (`Lessons.identity` 0x1004a705c, decoded: first two
+    lines + sender + letterhead sender through `plain`); the "paid"-probe idiom lives in
+    Lessons.swift (`said(_:in:)`) because it is inlined twice there while `Classifier.has` stays a
+    call. `Lessons.place(for:content:category:)` (0x1004a7268): newest `placed` entry of the
+    category whose word `Classifier.has` finds.
+  - `Tidier.weigh` (0x1005c9404, 3916 B) + `plausible` (0x1005c9010, 1012 B — four regexes and a
+    line count, decoded from the dump): `Tidier.Weights` is EIGHT Doubles (certain 2.5, likely 0.5,
+    weak 0.25, s9 2.0, s7 1.0, model 1.0, margin 1.25, always 1.0; FLORIST_WEIGHTS overrides), not
+    the five Ints the repo had for an invented `readingOrder` — `readingOrder` (0x1005c6254) is
+    `resourceValues(forKeys: [.contentType, .addedToDirectoryDateKey, .contentModificationDateKey])`,
+    cost by movie/audio/image/pdf conformance, date added ?? modified ?? distantPast.
+  - `printedSum` (the original amount string when a printed value is within 0.005), `billLike`
+    (prescription heading → false; money regex → true; bill words), `VideoReader.kind(name:origins:
+    content:screenCapture:)` (4556 B) with its four word arrays (20/14/15/26 entries) and the three
+    real patterns (the repo's iPhone/iMovie-style patterns were invented — replaced).
+- `Tidier.build` (19 808 B) now carries the decoded structure from slices A/B/C in source order:
+    fixed/reading/trace, `wantsName`, the lesson check with the PaperKinds autoclosure, `known`,
+    formatKind/formatSubject/alternate/format, the `plainlyHeaded` chain, candidate/open, `weigh`,
+    the invoice/receipt refinement, theme/videoKind, the description branches (known / "Password-
+    protected PDF" / describe / the name path with `NamePicker.best` and `printedSum` / the paper
+    rungs), the shared tail (theme from the description, moment's taken date, the quarantine test,
+    the amount ladder, TitleBlock/NameDetails with trace notes, NamePatterns/ScreenApps/Versions,
+    `NameBuilder.fileName ?? facts.name`, `Lessons.place` → `placed.folder`), then summary/source/
+    amount, the `Proposal`, "you keep these in …", settledOK/sure, the name ladder (weakName,
+    FLORIST_NO_LADDER), signals in an autoreleasepool, the confidence gate (`placed == nil`,
+    `Confidence.isOn`, silent on rules-only — w24 = !modelOn at 0x1005c1e90), doubts and the
+    "Files like this one…" insert. The invented frame is gone.
+- OPEN, recorded in the code comments: the non-optional `category` handed to FileDescription
+    (the binary stores the candidate byte even when nil — written as `candidate ?? .other`); the
+    paper path's `name` after the picture rungs; the exact `Confidence.Inputs` byte mapping
+    (evidenceDoubt/nameDoubt guessed); `ScreenApps.name(for:title:)` (0x1005d449c) is an OPEN stub;
+    `Confidence.rulesModel` declared (`load("ConfidenceRules")`), `load`/`chance` still invented.
+- `PrintedCode.writtenAmount` decoded (0x1003a6fe8, 848 B): nil when `amount` is nil or `<= 0`;
+    the static dictionary at 0x100730fa8 (EUR→€, INR→₹, USD→$) keyed by `currency ?? ""`, otherwise
+    `currency + " "` (empty when there is no currency); NSNumberFormatter (.decimal, 2…2) with
+    locale "en_IN" for INR / "en_US" otherwise, `String(format: "%.2f")` as the fallback.
+- `ScreenApps.name`'s table read while the gate ran: 30 (name, aliases) pairs in the static array
+    at 0x10074b160 (WhatsApp, Telegram, Messages/imessage, Slack, Figma, Gmail, Outlook, Google
+    Maps, System Settings, Notion, Instagram, YouTube, LinkedIn, Swiggy, Zomato, Paytm, PhonePe,
+    Google Pay/gpay, Amazon, Flipkart, Zoom, Microsoft Teams, Xcode, Visual Studio Code, Excel/
+    microsoft excel, Google Sheets, Google Docs, Canva, Spotify, Netflix); the 2 768-byte body
+    (split/trim/upper-case lines, alias probes through `Classifier.has`, a title match,
+    `KnownDocuments.person`, a 48-character cut) is being decoded — the stub stays until it is.
+- Harness: `URLResourceKey.contentType` added to the Foundation stubs (macOS binds
+  `_NSURLContentTypeKey`; corelibs lacks it); `autoreleasepool { }` written in the source in the
+  binary's closure form and stubbed in the harness (corelibs has none; `autoreleasepool(invoking:)`
+  is unavailable on Darwin and missing on Linux). `PaperKinds.kind(of:)` declared (nil) earlier.
+- Gate: TidyCore 0 errors / 6 warnings; Tidy 0 errors / 11 warnings (Linux).

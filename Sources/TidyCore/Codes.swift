@@ -10,6 +10,24 @@ import CoreGraphics
 /// PrintedCode: reconstructed from field metadata.
 public struct PrintedCode: Equatable, Sendable {
     public var kind: Kind = .boardingPass
+    /// The amount as printed, when the code states one: the currency sign (or its code and a
+    /// space) before two decimal places, grouped the Indian way only for INR.
+    /// Evidence (session 42): getter 0x1003a6fe8 (848 B) — nil tag / `<= 0` on `amount`, the
+    /// static dictionary at 0x100730fa8 (EUR→€, INR→₹, USD→$), the key `currency ?? ""`, the
+    /// `+ " "` only when `currency` is non-nil, NSNumberFormatter (.decimal, 2…2) with locale
+    /// "en_IN" / "en_US", the `String(format: "%.2f")` fallback.
+    public var writtenAmount: String? {
+        guard let amount, amount > 0 else { return nil }
+        let signs = ["EUR": "€", "INR": "₹", "USD": "$"]
+        let sign = signs[currency ?? ""] ?? (currency.map { $0 + " " } ?? "")
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        formatter.locale = Locale(identifier: currency == "INR" ? "en_IN" : "en_US")
+        let printed = formatter.string(from: NSNumber(value: amount)) ?? String(format: "%.2f", amount)
+        return sign + printed
+    }
     public var payee: String? = nil
     public var amount: Double? = nil
     public var currency: String? = nil

@@ -34,14 +34,119 @@ enum VideoReader {
         let image: CGImage
     }
 
-    /// Camera names in metadata, like "iPhone 15 Pro" or "X100V".
-    static let cameraNamePattern = "^(?:Apple )?iPhone|iPad|GoPro|DJI|Canon|NIKON|SONY|FUJIFILM|X100V|RaspberryPi"
+    /// The words a video's name can be recognised by — decoded from the binary's
+    /// outlined read-only arrays (headers 0x10074b6b8, 0x10074b818, 0x10074b918,
+    /// 0x10074ba38; evidence tables in analysis/decode-notes/Tidier.helpers-3.md).
+    static let gameWords = [
+        "gameplay", "let's play", "lets play", "speedrun", "playthrough", "minecraft",
+        "fortnite", "valorant", "pubg", "bgmi", "free fire", "call of duty", "warzone",
+        "gta v", "gta 5", "fifa", "ea fc", "apex legends", "league of legends", "roblox"
+    ]
+    static let screenWords = [
+        "screen recording", "screenrecording", "screen record", "screencast",
+        "screen capture", "screen rec", "cleanshot", "bettershot", "rpreplay",
+        "screenflow", "loom", "quicktime player", "obs studio", "replaykit"
+    ]
+    static let meetingWords = [
+        "zoom", "meeting", "webinar", "lecture", "lesson", "class", "seminar",
+        "keynote", "standup", "stand up", "interview", "gmt20", "teams", "google meet", "webex"
+    ]
+    static let socialSites = [
+        "instagram.com", "cdninstagram.com", "tiktok.com", "tiktokcdn.com", "youtube.com",
+        "youtu.be", "googlevideo.com", "facebook.com", "fbcdn.net", "x.com", "twitter.com",
+        "twimg.com", "snapchat.com", "pinterest.com", "pinimg.com", "reddit.com", "redd.it",
+        "linkedin.com", "licdn.com", "whatsapp.com", "whatsapp.net", "telegram.org", "t.me",
+        "snaptik.app", "ssstik.io", "savefrom.net"
+    ]
 
-    /// Film scans and edited exports, whose software betrays them.
-    static let filmPattern = "iMovie|Final Cut|Premiere|DaVinci|HandBrake|ffmpeg|FilmLab|Negative Lab"
+    /// The three patterns `kind(name:…)` matches names against — the binary's
+    /// static Strings (STSYM 0x10074ba28, 0x10074bbf8, 0x10074bc08; bytes at
+    /// 0x1006da210 (122), 0x1006da290 (62), 0x1006da2d0 (141)). The earlier
+    /// "iPhone|GoPro|…"-style values were invented.
+    static let filmPattern = #"(?i)\b(s\d{1,2}e\d{1,3}|720p|1080p|2160p|4k|x264|x265|h\.?264|h\.?265|hevc|webrip|web-dl|bluray|brrip|hdrip|dvdrip|hdtv)\b"#
+    static let cameraNamePattern = #"(?i)^(vid|img|mov|pxl|mvi|dji|gopr|gh\d|dsc|mah|c\d{4})[_-]?\d"#
+    static let socialNamePattern = #"(?i)^(video-\d{4}-\d{2}-\d{2}-|video_\d{4}-\d{2}-\d{2}_|igexport|fb_video|snapchat-|vid-\d{8}-wa\d{4})|-video-\d{3,4}x\d{3,4}$|-\d{15,}-video"#
 
-    /// Social app exports, with their own folders in the metadata.
-    static let socialNamePattern = "Instagram|TikTok|Snapchat|WhatsApp|Telegram|CapCut"
+    /// What a video shows, from its name, where it came from and what was read
+    /// from it. Evidence: static TidyCore.VideoReader.kind(name:origins:content:
+    /// screenCapture:) 0x1005e0f9c (4556 B; result packed `kind | certain << 8`);
+    /// the address table is in analysis/decode-notes/Tidier.helpers-3.md:
+    /// the lowered name with "_" and "-" as spaces; game words → (.gameplay, true);
+    /// the tutorial words → (.tutorial, true); a screen capture, a screen word in
+    /// the name or in `software` → meeting words with speech < 0.2 or duration ≥
+    /// 300 → (.meeting, true), speech ≥ 0.35 → (.tutorial, false), else
+    /// (.screenRecording, true); `filmPattern` with duration ≥ 900 or nil →
+    /// (.film, true); `content.camera` → (.camera, true); the social test on
+    /// origins/name; the music words, or an artist with music ≥ 0.3 → (.music,
+    /// true); social → (.social, true); meeting words with speech ≥ 0.2 or
+    /// duration ≥ 300 → (.meeting, true); `cameraNamePattern`, or a taken date with
+    /// a latitude → (.camera, false); then the thresholds on duration, speech,
+    /// stillness, faces, labels and frame orientation.
+    static func kind(name: String, origins: [String], content: FileContent, screenCapture: Bool) -> (kind: VideoKind, certain: Bool) {
+        let lowered = name.lowercased()
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+        let software = (content.software ?? "").lowercased()
+        let duration = content.duration ?? 0
+        let speech = content.sounds?.speech ?? 0
+        let music = content.sounds?.music ?? 0
+
+        if gameWords.contains(where: { lowered.contains($0) }) { return (.gameplay, true) }
+        if lowered.contains("tutorial") || lowered.contains("how to") || lowered.contains("howto")
+            || lowered.contains("walkthrough") || lowered.contains("step by step")
+            || lowered.contains("masterclass") || lowered.contains("crash course") {
+            return (.tutorial, true)
+        }
+
+        if screenCapture
+            || screenWords.contains(where: { lowered.contains($0) })
+            || screenWords.contains(where: { software.contains($0) }) {
+            if meetingWords.contains(where: { lowered.contains($0) }), speech < 0.2 || duration >= 300 {
+                return (.meeting, true)
+            }
+            if speech >= 0.35 { return (.tutorial, false) }
+            return (.screenRecording, true)
+        }
+
+        if name.range(of: filmPattern, options: .regularExpression) != nil,
+           duration >= 900 || content.duration == nil {
+            return (.film, true)
+        }
+        if content.camera != nil { return (.camera, true) }
+
+        let social = origins.map { $0.lowercased() }.contains { origin in
+            socialSites.contains { origin == $0 || origin.hasSuffix("." + $0) }
+        } || lowered.hasPrefix("whatsapp video") || lowered.contains("snaptik") || lowered.contains("ssstik")
+          || name.range(of: socialNamePattern, options: .regularExpression) != nil
+
+        if lowered.contains("official video") || lowered.contains("official music") || lowered.contains("music video")
+            || lowered.contains("lyric video") || lowered.contains("lyrics") || lowered.contains("official audio")
+            || lowered.contains("remix") {
+            return (.music, true)
+        }
+        if content.artist != nil, music >= 0.3 { return (.music, true) }
+        if social { return (.social, true) }
+        if meetingWords.contains(where: { lowered.contains($0) }), speech >= 0.2 || duration >= 300 {
+            return (.meeting, true)
+        }
+        if name.range(of: cameraNamePattern, options: .regularExpression) != nil { return (.camera, false) }
+        if content.taken != nil, content.latitude != nil { return (.camera, false) }
+
+        if duration >= 2400, speech < 0.4 || content.stillness < 0.7 { return (.film, false) }
+        if speech >= 0.35, content.stillness >= 0.8 { return (.meeting, false) }
+        if speech >= 0.8, content.faceCount == 0, content.imageLabels.isEmpty { return (.meeting, true) }
+        if music >= 0.7, speech < 0.1 {
+            if let size = content.pictureSize {
+                if size.height < size.width { return (.music, false) }
+            } else {
+                return (.other, false)
+            }
+        } else if content.pictureSize == nil {
+            return (.other, false)
+        }
+        if let size = content.pictureSize, size.width < size.height, duration <= 180 { return (.social, false) }
+        return (.other, false)
+    }
 
     /// Everything one video said and showed, read once from its asset.
     static func read(_ facts: FileFacts) async throws -> FileContent {

@@ -316,6 +316,7 @@ extension NSAttributedString {
 }
 // macOS Foundation shapes the Linux corelibs lack (local harness only)
 extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }
+extension URLResourceKey { static var contentType: URLResourceKey { .typeIdentifierKey } }   // macOS: .contentType = _NSURLContentTypeKey
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
 extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
@@ -323,6 +324,8 @@ extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int6
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int
+// corelibs has no autoreleasepool (Darwin-only): a plain invocation
+func autoreleasepool<U>(_ body: () throws -> U) rethrows -> U { try body() }
 func getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_getxattr(path, name, value, size, position, options) }
 func setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_setxattr(path, name, value, size, position, options) }
 func removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int { ff_removexattr(path, name, options) }
@@ -480,6 +483,7 @@ extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
 let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS Foundation shapes the Linux corelibs lack (local harness only)
 extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }
+extension URLResourceKey { static var contentType: URLResourceKey { .typeIdentifierKey } }   // macOS: .contentType = _NSURLContentTypeKey
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
 extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int64? { nil } }
@@ -487,6 +491,8 @@ extension URLResourceValues { var volumeAvailableCapacityForImportantUsage: Int6
 @_silgen_name("getxattr") public func ff_getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("setxattr") public func ff_setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int
 @_silgen_name("removexattr") public func ff_removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int
+// corelibs has no autoreleasepool (Darwin-only): a plain invocation
+func autoreleasepool<U>(_ body: () throws -> U) rethrows -> U { try body() }
 func getxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_getxattr(path, name, value, size, position, options) }
 func setxattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int { ff_setxattr(path, name, value, size, position, options) }
 func removexattr(_ path: UnsafePointer<CChar>, _ name: UnsafePointer<CChar>, _ options: Int32) -> Int { ff_removexattr(path, name, options) }

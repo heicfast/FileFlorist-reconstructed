@@ -74,8 +74,14 @@ enum Confidence {
     static let cut = ProcessInfo.processInfo.environment["FLORIST_CONFIDENCE_CUT"].flatMap { Double($0) } ?? 0.75
     static let rulesCut = ProcessInfo.processInfo.environment["FLORIST_CONFIDENCE_RULES_CUT"].flatMap { Double($0) } ?? 0.9
 
-    /// The loaded ConfidenceRules model, once found.
+    /// The loaded confidence model, and the rules-only twin. The binary keeps
+    /// both behind private discriminators and initialises each once with
+    /// `load` (one-time initialisers 0x1003b6754 / 0x1003b6788 call the private
+    /// `load` with "Confidence" and "ConfidenceRules" — small strings, 9 and 14 bytes).
     static var model: MLModel?
+    // (the binary's symbol carries a private discriminator, yet Tidier.build reads the
+    // static directly from another unit — so at least internal here)
+    static var rulesModel: MLModel? = load("ConfidenceRules")
     static let lock = NSLock()
 
     /// Load a model by name from the app bundle, once.
