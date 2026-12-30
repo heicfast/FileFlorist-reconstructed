@@ -193,23 +193,43 @@ struct MainView: View {
             // [-148,31,1320,674] (runs 52846085752 and earlier), clipped on both
             // sides — the sidebar cut off, no traffic lights, the content 8–14%
             // of pixels off per stage. Fit the window to its screen once shown.
-            .onAppear { Self.fitWindowToScreen() }
+            .onAppear { Self.fitWindowToScreen(attempts: 6) }
     }
 
     /// Narrows the main window to its screen's visible frame when the scene's
     /// default size is wider than the screen (a 1024-wide runner); nothing to
     /// do on a screen that holds the full 1320 × 840.
-    private static func fitWindowToScreen() {
-        let candidates = NSApp.windows.filter { $0.isVisible && $0.contentView != nil }
-        let window = candidates.first(where: { $0.identifier?.rawValue == "main" })
-            ?? NSApp.keyWindow ?? candidates.max(by: { $0.frame.width < $1.frame.width })
-        guard let window,
-              let screen = window.screen ?? NSScreen.main else { return }
-        let visible = screen.visibleFrame
-        guard window.frame.width > visible.width || window.frame.height > visible.height else { return }
-        window.setFrame(NSRect(x: visible.minX, y: visible.minY,
-                               width: min(window.frame.width, visible.width),
-                               height: min(window.frame.height, visible.height)), display: true)
+    private static func fitWindowToScreen(attempts: Int) {
+        // The window is ordered front after onAppear runs (run 52852661411: the
+        // first look found nothing visible and the window stayed 1320 wide), so
+        // keep looking for half a second.
+        var candidates = NSApp.windows.filter { $0.contentView != nil }
+        let named = candidates.first { $0.identifier?.rawValue == "main" }
+        let widest = candidates.max { $0.frame.width < $1.frame.width }
+        let window = named ?? NSApp.keyWindow ?? widest
+        if let window, let screen = window.screen ?? NSScreen.main {
+            let visible = screen.visibleFrame
+            let tooWide = window.frame.width > visible.width + 0.5
+            let tooTall = window.frame.height > visible.height + 0.5
+            let offScreen = window.frame.minX < visible.minX - 0.5
+            if tooWide || tooTall || offScreen {
+                let smallest = NSSize(width: min(window.minSize.width, visible.width),
+                                      height: min(window.minSize.height, visible.height))
+                window.minSize = smallest
+                let smallestContent = NSSize(width: min(window.contentMinSize.width, visible.width),
+                                             height: min(window.contentMinSize.height, visible.height))
+                window.contentMinSize = smallestContent
+                let fitted = CGRect(x: visible.minX, y: visible.minY,
+                                    width: min(window.frame.width, visible.width),
+                                    height: min(window.frame.height, visible.height))
+                window.setFrame(fitted, display: true)
+                candidates = []
+                return
+            }
+        }
+        if attempts > 1 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { fitWindowToScreen(attempts: attempts - 1) }
+        }
     }
 
     /// The split itself — sidebar + detail, with the chrome and the title.
