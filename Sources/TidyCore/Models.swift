@@ -53,23 +53,25 @@ enum AIKind {
     case otherDocument
 }
 
+@Generable
 struct AIDocument {
-    @Guide(description: "What the document is for, one short phrase")
+    @Guide(description: "In one short sentence, what is this file for? What does it do for its owner?")
     var purpose: String
-    @Guide(description: "The kind of document it is")
+    @Guide(description: "The kind of file, by what it IS, not by words it merely mentions.")
     var kind: AIKind
-    @Guide(description: "A clear name for it, title case, no date or extension")
+    @Guide(description: "What the file is, in 2 to 7 words: the kind of paper it is, with the company, person, product or place it names. No dates, amounts or file extensions.")
     var title: String
-    @Guide(description: "The date written in it, like 12 March 2026; empty if there is none")
+    @Guide(description: "The main date printed in the content, like the invoice, statement or signing date, as yyyy-MM-dd. Empty when no date is printed.")
     var date: String
-    @Guide(description: "The amount it is for, like €12.40; empty if there is none")
+    @Guide(description: "For invoices and receipts only: the final total with its currency symbol, exactly as printed. Empty otherwise.")
     var amount: String
 }
 
+@Generable
 struct AIVerdict {
-    @Guide(description: "What the document is for, one short phrase")
+    @Guide(description: "In one short sentence, what is this file for? What does it do for its owner?")
     var purpose: String
-    @Guide(description: "The kind of document it is")
+    @Guide(description: "The kind of file, by what it IS, not by words it merely mentions.")
     var kind: AIKind
 }
 
@@ -98,8 +100,9 @@ enum AITheme {
     case none
 }
 
+@Generable
 struct AIPictureDetail {
-    @Guide(description: "The one thing the picture is of, a short phrase")
+    @Guide(description: "Exactly what it is, in 1 to 4 words: the sport for a ball, the kind of bird, flower or animal, the dish.")
     var subject: String
 }
 
@@ -486,8 +489,6 @@ public struct TidySettings: Codable, Equatable, Sendable {
         folderNames[category.rawValue]
     }
 }
-
-
 
 /// What can go wrong while sorting.
 public enum TidyError: Error, Equatable, LocalizedError, Sendable {

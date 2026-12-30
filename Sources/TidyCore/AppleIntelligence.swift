@@ -73,23 +73,23 @@ enum AIRuleAction {
 
 @Generable
 struct AIRule {
-    @Guide(description: "The kinds of files the rule covers, from the list given")
+    @Guide(description: "Kinds of file the rule is about, using only these words: receipt, invoice, statement, tax, contract, passport, ticket, resume, notes, spreadsheet, presentation, screenshot, photo, book, installer, archive, audio, video, code, document. Empty for any kind.")
     var kinds: [String]
-    @Guide(description: "Single lowercase words to look for in file names")
+    @Guide(description: "Names, companies or words that must appear in the file, like 'Uber'. Empty if none.")
     var words: [String]
-    @Guide(description: "File extensions to match, without the dot")
+    @Guide(description: "File extensions without the dot, like 'pdf'. Empty if none.")
     var extensions: [String]
-    @Guide(description: "The folders the rule applies in, like Desktop or Downloads; empty means everywhere")
+    @Guide(description: "Desktop, Downloads or Documents, only when the sentence names that folder. Usually empty.")
     var places: [String]
-    @Guide(description: "What File Florist does with a file that fits")
+    @Guide(description: "What to do with those files: move them somewhere, leave them alone entirely (not renamed, not moved), or keep their names (don't rename).")
     var action: AIRuleAction
-    @Guide(description: "The folder files go into, like Work/Bills; empty unless the action moves them")
+    @Guide(description: "For move: the folder to put them in, like 'Finance/Rides'. Empty otherwise.")
     var folder: String
 }
 
 @Generable
 struct AIOccasionName {
-    @Guide(description: "A short name for the occasion, like Maria's birthday")
+    @Guide(description: "The name, 2 to 5 words.")
     var name: String
 }
 

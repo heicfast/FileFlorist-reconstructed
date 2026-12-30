@@ -5425,3 +5425,78 @@ available right now.")`. Decoded:
   `appendLiteral`/`appendInterpolation`); "this language" is the small-string
   pair 0x6E616C2073696874 / 0xED00_0065_6761_7567.
 - Gate: `stubs/Translation/module.swift` (was empty) now carries those shapes.
+## Session 40 (Z.ai, 2026-12-30, parallel) — the inverse string audit (66% of the original's strings absent), the @Generable guides decoded, TidyCore folded to the original's 69 units
+
+Setup: fresh sandbox (Debian 13, glibc 2.41); repo re-cloned; Swift 6.0.3
+ubuntu2204 tarball into /tmp/tc (+ /tmp/lib ncurses/curl/xml2/edit/sqlite/z/ffi
+links, /tmp/toolchain -> /tmp/tc for the older scripts); capstone 5.0.9; green
+run 52531531523 (5ae3314) artifacts pulled to /tmp/ci/g33 (last CI run before
+this session; a parallel session (Session 39, same day) was committing at the
+same time — its two commits (f93f86a, 7d7e0bd) landed under this one).
+
+### Session 40 (1) — the two audits
+
+`scripts/cstr_gap.py` is the inverse of lit_audit.py: every original __cstring /
+__oslogstring string of 16+ bytes, mapped to the .o unit whose functions
+reference it (adrp+add scan over the debug map), checked against the sources'
+literals. Result: 1827 cstrings, 1371 referenced by Tidy/TidyCore units,
+**903 (66%) absent from the reconstruction**. Ranking (missing/total):
+SettingsView 114/139, PictureTitle 52/52, FolderView 48/75, Insights 47/55,
+KnownDocuments 40/46, ModelJudge 38/56, Tidier 36/37, OverviewView 30/50,
+Scoreboard 29/33, SearchView 23/25, AppModel 22/40, NameDetails 21/21,
+TextClues 15/15, ProView 14/41, Codes 14/14, Formats 14/21, Permissions 13/28,
+FileQuestions 13/13, Models 13/17, MainView 12/33 … (the full table:
+`FF_REPO=<repo> python3 -I scripts/cstr_gap.py`). Each line carries the first
+referencing function, and for SwiftUI bodies the `closure #N` number — the
+source order of the original's rows. SettingsView's 114 strings are the whole
+Settings UI spelled out (every toggle title and help text, in closure order:
+GeneralPane #1-#7, the `TupleView<(Text, Text)>` row helper) — the current
+SettingsView.swift carries 25 of its strings and a Form/switch skeleton where
+the binary has a `TabView` (`TabContentBuilder.buildBlock<A…F>` in
+SettingsView.body 0x10026b4a0: six tabs, Parts<A> sub-pane wrappers with a
+(title: LocalizedStringKey, pane: Pane) picker). This is the next big UI unit.
+Also listed: the real SettingsView-unit types absent from the sources —
+AppearanceTile, MiniWindow, NamePreview, FolderRow, RuleRow, CommandRow,
+HearingSection, FinderBadgesRow, LearnedSection, Parts.
+
+### Session 40 (2) — every @Generable guide decoded (scripts/ff_guides.py)
+
+`ff_guides.py` simulates each `generationSchema.getter` and prints the
+ordered `Property.init(name:description:type:guides:)` calls: property name
+(Swift small string in x0/x1), description (x3 & 0x7fff… + 0x20 = the literal's
+_StringStorage tail; strings over 300 bytes need cstr(maxlen) raised), the
+type (x4 metadata / the last Generable witness accessor) and the guides
+(`__swiftEmptyArrayStorage` = none; `GenerationGuide.count(3)` for
+AISummary.points). Twelve structs decoded; every description in the sources
+was invented. Applied verbatim: AIRule (6), AIOccasionName (1: "The name, 2 to
+5 words."), AIDocument (5), AIVerdict (2), AIPictureDetail (1), AIPicture (4),
+AIVideo (4), AIRecording (2), AIWrittenPicture (6). Three structs were absent
+from the sources entirely (the "338/338 type coverage" claim missed them):
+AISummary {points: [String] @Guide(…, .count(3))}, AIAnswer {answer: String,
+files: [Int]}, AIOutline {title, parts: [String]} — all in FileQuestions.o.
+AIPicture/AIVideo/AIRecording/AIWrittenPicture/AIDocument/AIVerdict/
+AIPictureDetail carried @Guide without @Generable; marked now (the binary's
+conformances list all twelve as Generable). Harness: typecheck.sh's Guide
+stripper `@Guide\([^)]*\)` broke on descriptions containing ')' — now
+`@Guide\(.*\)`. Gate: TidyCore 0 errors / 0 DI.
+
+### Session 40 (3) — TidyCore has 69 units, not 77: four invented namespaces deleted, four files folded
+
+The debug map lists 69 TidyCore .o units; Sources/TidyCore had 77 files
+(`scripts/relocate_map.py` maps each extra file's types to the unit that
+carries their symbols):
+- Capture.swift -> Events.o (Capture.photo/inName are Events.o's first
+  functions): merged into Events.swift (+ ImageIO, AVFoundation imports).
+- CommandReader.swift -> Commands.o: merged into Commands.swift.
+- RecordingOutline.swift -> FileQuestions.o: merged into FileQuestions.swift
+  (after the enum, before Streamed) with the three new structs.
+- SpokenPiece.swift -> SpeechReader.o: merged into SpeechReader.swift.
+- TidyCore/Paperwork.swift: `extension PrintedCode {Kind, CodingKeys}` +
+  `extension PrintedCode: Codable` -> Codes.swift (PrintedCode.Kind has 56
+  symbols in Codes.o); `enum TaxPack` -> Cleanup.swift (TaxPack.kinds/months/
+  money/payees/totals/… are Cleanup.o statics).
+- Past.swift, Truth.swift, Part.swift and `enum Paperwork` itself: ZERO
+  symbols, no nominal type descriptor, no fieldmd, no string of theirs in the
+  binary, no caller in the sources — inventions; deleted (the binary's
+  Scoreboard.Truth / PDFSplitter.Part structs are untouched).
+Gate after the fold: TidyCore 0 errors, 69 files.

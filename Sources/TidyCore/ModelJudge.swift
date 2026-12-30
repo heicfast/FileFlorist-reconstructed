@@ -30,47 +30,51 @@ public struct Judgement: Codable, Equatable, Sendable {
     }
 }
 
+@Generable
 struct AIPicture {
-    @Guide(description: "What the picture shows, a sentence")
+    @Guide(description: "One short sentence saying what the picture shows.")
     var summary: String
-    @Guide(description: "A clear name for the picture, title case, no extension")
+    @Guide(description: "What the picture shows, in 2 to 6 natural words, naming the exact thing.")
     var title: String
-    @Guide(description: "The kind of picture it is")
+    @Guide(description: "photo for anything photographed, graphic for a drawing, logo or design; the others only when the picture is that document.")
     var kind: AIPictureKind
-    @Guide(description: "What the picture is of")
+    @Guide(description: "The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport (balls, sports gear, games, exercise), music (instruments, records, art), work (computers, desks), text (pages, notes), people (a person is the subject), none.")
     var theme: AITheme
 }
 
+@Generable
 struct AIRecording {
-    @Guide(description: "What the recording says, a sentence or two")
+    @Guide(description: "One short sentence saying what is talked about.")
     var summary: String
-    @Guide(description: "A clear name for the recording, title case, no extension")
+    @Guide(description: "What is talked about, in 2 to 7 words.")
     var title: String
 }
 
+@Generable
 struct AIVideo {
-    @Guide(description: "What the video shows, a sentence")
+    @Guide(description: "One short sentence saying what the video is.")
     var summary: String
-    @Guide(description: "A clear name for the video, title case, no extension")
+    @Guide(description: "What the video is about, in 2 to 7 words: its topic from what is said, its place or subject from what is seen. Unclear if nothing tells you.")
     var title: String
-    @Guide(description: "The kind of video it is")
+    @Guide(description: "What sort of video it is.")
     var kind: AIVideoKind
-    @Guide(description: "What the video is of")
+    @Guide(description: "What it shows: food, travel (places, landmarks, cities), nature, animals, style, spaces, sport, music, work, text, people, or none.")
     var theme: AITheme
 }
 
+@Generable
 struct AIWrittenPicture {
-    @Guide(description: "What the picture shows, a sentence")
+    @Guide(description: "One short sentence saying what the picture shows.")
     var summary: String
-    @Guide(description: "The kind of thing in it, a short phrase")
+    @Guide(description: "What it is, in 1 to 3 words: a plain noun like business card, recipe, poster or chat. Not the words written on it.")
     var whatItIs: String
-    @Guide(description: "Which one of those things it is, a short phrase")
+    @Guide(description: "The name written on it that says which one: a shop, dish, song, event or person, or an article's headline. Copied as written, up to 6 words; empty if none. Not a credit, a site's or magazine's name, a number, a date or a price.")
     var whichOne: String
-    @Guide(description: "A clear name for the picture, title case, no extension")
+    @Guide(description: "What the picture shows, in 2 to 6 natural words, naming the exact thing.")
     var title: String
-    @Guide(description: "The kind of picture it is")
+    @Guide(description: "photo for anything photographed, graphic for a drawing, logo or design; the others only when the picture is that document.")
     var kind: AIPictureKind
-    @Guide(description: "What the picture is of")
+    @Guide(description: "The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport (balls, sports gear, games, exercise), music (instruments, records, art), work (computers, desks), text (pages, notes), people (a person is the subject), none.")
     var theme: AITheme
 }
 
