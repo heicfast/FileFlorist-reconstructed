@@ -71,6 +71,7 @@ public class CGContext {
     public func concatenate(_ t: CGAffineTransform) {}
     public func draw(_ image: CGImage, in rect: CGRect) {}
     public func setAlpha(_ a: CGFloat) {}
+    public var textMatrix: CGAffineTransform = .identity
     public func setLineCap(_ cap: CGLineCap) {}
     public func setLineJoin(_ join: CGLineJoin) {}
     public func setMiterLimit(_ limit: CGFloat) {}
@@ -140,6 +141,7 @@ public class CGColorSpace {
 public enum CGBlendMode: Int32 { case normal, multiply, screen, overlay, darken, lighten, colorDodge, colorBurn,
     softLight, difference, exclusion, hue, saturation, color, luminosity, clear, copy, sourceIn, sourceOut,
     sourceAtop, destinationOver, destinationIn, destinationOut, destinationAtop, xor, plusDarker, plusLighter }
+public let kCGColorSpaceSRGB: CFString = "kCGColorSpaceSRGB"
 public func CGColorSpaceCreateDeviceGray() -> CGColorSpace { CGColorSpace() }
 public func CGColorSpaceCreateDeviceRGB() -> CGColorSpace { CGColorSpace() }
 public enum CGImageAlphaInfo: UInt32 {
@@ -415,7 +417,8 @@ public enum CGLineCap: Int32 { case butt, round, square }
 public enum CGLineJoin: Int32 { case miter, round, bevel }
 public enum CGInterpolationQuality: Int32 { case `default` = 0, none = 1, low = 2, medium = 4, high = 3 }
 public struct CGBitmapInfo: OptionSet { public let rawValue: UInt32; public init(rawValue: UInt32) { self.rawValue = rawValue }
-    public static let alphaInfoMask = CGBitmapInfo(rawValue: 0x1F) }
+    public static let alphaInfoMask = CGBitmapInfo(rawValue: 0x1F)
+    public static let byteOrder32Little = CGBitmapInfo(rawValue: 0x2000) }
 
 // CoreFoundation notification surface (harness)
 public struct CFNotificationName { public let rawValue: CFString; public init(_ rawValue: CFString) { self.rawValue = rawValue } }

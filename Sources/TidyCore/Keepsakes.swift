@@ -3,6 +3,7 @@ import CoreGraphics
 import AVFoundation
 import ImageIO
 import UniformTypeIdentifiers
+import CoreText
 
 // TidyCore/Keepsakes.swift — the two keepsakes (a highlight reel and a printed
 // journal) and what they share: the ink palette, the stills they are made of.
@@ -43,6 +44,32 @@ enum Ink {
         context.setFillColor(CGColor(red: 0.78, green: 0.26, blue: 0.42, alpha: 1))
         context.fillEllipse(in: CGRect(x: point.x - radius * 0.22, y: point.y - radius * 0.22,
                                        width: radius * 0.44, height: radius * 0.44))
+    }
+
+    /// One line of text centred on `point.x` with its baseline at `point.y`, in a
+    /// system font by PostScript name, through Core Text.
+    /// Evidence: inlined into every caller (HighlightReel.draw 0x10048be00,
+    /// Journal.cover 0x10048e218, drawRoute 0x10048d87c, dayPage 0x10048fde4,
+    /// TaxPack.summaryPDF 0x1003a289c) and never emitted on its own:
+    /// `CTFontCreateWithName(name, size, nil)`, an attributed string of
+    /// kCTFontAttributeName + kCTForegroundColorAttributeName (a third
+    /// kCTKernAttributeName on the brand label), `CTLineCreateWithAttributedString`,
+    /// `CTLineGetTypographicBounds(line, nil, nil, nil)`, save, the identity
+    /// text matrix, `textPosition = (x - width / 2, y)`, `CTLineDraw`, restore.
+    static func text(_ string: String, font: String, size: CGFloat, at point: CGPoint, color: CGColor,
+                     kern: CGFloat? = nil, in context: CGContext) {
+        let font = CTFontCreateWithName(font as CFString, size, nil)
+        var attributes: [NSAttributedString.Key: Any] = [.kCTFontAttributeName: font, .kCTForegroundColorAttributeName: color]
+        if let kern {
+            attributes[.kCTKernAttributeName] = kern
+        }
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: string, attributes: attributes))
+        let width = CTLineGetTypographicBounds(line, nil, nil, nil)
+        context.saveGState()
+        context.textMatrix = .identity
+        context.textPosition = CGPoint(x: point.x - width / 2, y: point.y)
+        CTLineDraw(line, context)
+        context.restoreGState()
     }
 }
 
@@ -141,4 +168,185 @@ public enum HighlightReel {
     public static let width = 1280
     public static let height = 720
     public static let fps: Int32 = 30
+
+    /// Cuts a reel of about `seconds` from a folder: the ten best-scored stills
+    /// (at most) in their original order, each shown for a slice of the time with
+    /// a slow zoom and a drift, cross-faded over 0.7 s, after an opening card
+    /// (2.6 s, the title and subtitle) and before a closing card (1.8 s, the
+    /// flower, the title and the brand label). Written as H.264 1280x720 at
+    /// 30 fps and 6 Mbit/s over `to`, which is removed first. Nothing to show,
+    /// a writer that will not start or finish, or a cancelled task all raise
+    /// `TidyError.timedOut`.
+    /// Evidence: entry 0x100480510 (urls 0x2d8, title 0x2e8/0x2f0, subtitle
+    /// 0x2f8/0x300, to 0x308, seconds 0x310) → `Stills.load(from, maxPixels:
+    /// 1600, scoring: true)` (0x1004806dc-0x1004806e4, 0x10061c708) → resume (2)
+    /// 0x10048077c: empty → the error 0x100480898; `enumerated()` 0x1004807cc
+    /// sorted by closure #1 (`element.score >`, the `fcmp`/`b.pl` 0x10047f6a4)
+    /// 0x1004807dc, `prefix(10)` (count ≤ 10 keeps the array 0x1004807f4, else
+    /// the slice copy 0x10048081c), sorted by closure #2 (`offset <`, 0x10047f8a0)
+    /// 0x100480840 and mapped to the stills 0x100480a78-; `each = max((seconds
+    /// - 2.6 - 0.2) / Double(count), 2.2)` (0x10048103c-0x100481080), `total =
+    /// each * Double(count) + 2.6 + 1.8` (0x100481084-0x1004810c8);
+    /// `FileManager.default.removeItem(at:)` 0x100480d80 (thrown as is);
+    /// `AVAssetWriter(outputURL:fileType: .mp4)` 0x100480b5d8; the input 0x100480cbc-
+    /// 0x100480e9c with `[AVVideoCodecKey: .h264, AVVideoWidthKey: 1280,
+    /// AVVideoHeightKey: 720, AVVideoCompressionPropertiesKey:
+    /// [AVVideoAverageBitRateKey: 6_000_000, AVVideoExpectedSourceFrameRateKey:
+    /// fps]]` (the inner literal `[String: Int32]` 0x1003ab06c); `expectsMediaData
+    /// InRealTime = false`; the adaptor 0x100480f10 with `[kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA,
+    /// kCVPixelBufferWidthKey: 1280, kCVPixelBufferHeightKey: 720]`; `add`,
+    /// `startWriting` (false → `writer.error ?? .timedOut` 0x100481404),
+    /// `startSession(atSourceTime: .zero)` 0x1004810dc; `frames = Int(total *
+    /// Double(fps))` 0x1004810e0; the loop 0x1004811a0-0x1004813f8: `Task.isCancelled`
+    /// → `cancelWriting` + the error 0x1004815fc, `pixelBufferPool` (nil → the
+    /// finish 0x1004814c0), `CVPixelBufferPoolCreatePixelBuffer` (a status → the
+    /// next frame 0x100481228), lock, `CGContext(data:width:height:bitsPerComponent:
+    /// 8, bytesPerRow:, space: CGColorSpace(name: kCGColorSpaceSRGB), bitmapInfo:
+    /// premultipliedFirst | byteOrder32Little = 0x2002)` 0x1004812b4-0x1004812dc,
+    /// `draw(at: Double(frame) / 30, …, titleLength: 2.6, fade: 0.7, total:)`
+    /// 0x1004812f0-0x100481340, unlock, `while !input.isReadyForMoreMediaData {
+    /// try await Task.sleep(for: .milliseconds(2)) }` (0x100481360, 0x71afd498d0000
+    /// as, resumes (3)-(5)), `append(_, withPresentationTime: CMTime(value: Int64(
+    /// frame), timescale: 30))` 0x1004813xx; then `markAsFinished`, `await
+    /// withCheckedContinuation { writer.finishWriting { $0.resume() } }` (the
+    /// block 0x1004823a0, resumes (6)/(7)), `status != .completed` → `writer.error
+    /// ?? .timedOut` (0x100482248) and `to` returned.
+    public static func make(from urls: [URL], title: String, subtitle: String, to url: URL, seconds: Double) async throws -> URL {
+        let stills = await Stills.load(urls, maxPixels: 1600, scoring: true)
+        guard !stills.isEmpty else { throw TidyError.timedOut }
+        let slides = stills.enumerated().sorted { $0.element.score > $1.element.score }
+            .prefix(10).sorted { $0.offset < $1.offset }.map(\.element)
+        let each = max((seconds - 2.6 - 0.2) / Double(slides.count), 2.2)
+        let total = each * Double(slides.count) + 2.6 + 1.8
+        try FileManager.default.removeItem(at: url)
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height,
+            AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 6_000_000, AVVideoExpectedSourceFrameRateKey: fps],
+        ])
+        input.expectsMediaDataInRealTime = false
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey: width, kCVPixelBufferHeightKey: height,
+        ])
+        writer.add(input)
+        if !writer.startWriting() { throw writer.error ?? TidyError.timedOut }
+        writer.startSession(atSourceTime: .zero)
+        let frames = Int(total * Double(fps))
+        for frame in 0 ..< frames {
+            if Task.isCancelled {
+                writer.cancelWriting()
+                throw TidyError.timedOut
+            }
+            guard let pool = adaptor.pixelBufferPool else { break }
+            var buffer: CVPixelBuffer?
+            guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) == noErr, let buffer else { continue }
+            _ = CVPixelBufferLockBaseAddress(buffer, [])
+            if let base = CVPixelBufferGetBaseAddress(buffer), let space = CGColorSpace(name: kCGColorSpaceSRGB),
+               let context = CGContext(data: base, width: width, height: height, bitsPerComponent: 8,
+                                       bytesPerRow: CVPixelBufferGetBytesPerRow(buffer), space: space,
+                                       bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
+                draw(at: Double(frame) / Double(fps), slides: slides, each: each, titleLength: 2.6, fade: 0.7, total: total,
+                     title: title, subtitle: subtitle, in: context)
+            }
+            _ = CVPixelBufferUnlockBaseAddress(buffer, [])
+            while !input.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(2)) }
+            _ = adaptor.append(buffer, withPresentationTime: CMTime(value: Int64(frame), timescale: fps))
+        }
+        input.markAsFinished()
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in writer.finishWriting { done.resume() } }
+        if writer.status != .completed { throw writer.error ?? TidyError.timedOut }
+        return url
+    }
+
+    /// The frame at `at`: the paper, then every slide whose span `[titleLength -
+    /// fade + index × each, … + each + fade]` holds `at`, each fading in over
+    /// `fade` (the last one also fading out), zooming 1 → 1.08 and drifting
+    /// across its overflow (even indices left to right, odd right to left; a
+    /// third of them also down by 0.4 of the overflow, the rest by 0.08), clipped
+    /// to the frame; then the two cards, each on its own paper rectangle: the
+    /// opening one (title in HiraMinProN-W6 54 sumi and subtitle in W3 24 muted,
+    /// rising 8 pt over the first 0.8 s) until `titleLength - fade`, fading out
+    /// over `fade`; the closing one (flower, title in W3 26 rose, "FILE FLORIST"
+    /// in HiraginoSans-W5 11 plum with kern 2.4 at y = 40) fading in from
+    /// `total - 0.2` over 0.8 s. The subtitle is not drawn on the closing card
+    /// and the title card does not use `title`… (the `title` parameter is drawn
+    /// on both cards, the `subtitle` only on the opening one.)
+    /// Evidence: draw 0x10048b708 — paper fill 0x10048b7d0-0x10048b804; the slide
+    /// loop 0x10048bb28-0x10048baf8 with `start = titleLength - fade + Double(
+    /// index) * each` (0x10048bb5c-0x10048bb6c), `end = start + each`, shown
+    /// while `start <= at <= end + fade` (0x10048bb74-0x10048bb7c), `p = (at -
+    /// start) / (each + fade)`, alpha `smooth((at - start) / fade)` and, for the
+    /// last slide only, `× (1 - smooth((at - end) / fade))` (0x10048bb80-
+    /// 0x10048bbe0), `smooth(t) = t² (3 - 2t)` on `min(max(t, 0), 1)`; `drift =
+    /// index % 2 == 0 ? 0.6 * p - 0.6 : 0.6 - 0.6 * p` (0x10048b92c-0x10048b944),
+    /// `lift = index % 3 == 0 ? 0.4 : 0.08` (the divisible-by-3 test
+    /// 0x10048b948-0x10048b968), `zoom = 1 + 0.08 * p` (0x10048b97c-0x10048b984),
+    /// aspect fit × zoom (0x10048b9a0-0x10048b9e8), the drawn size 0x10048b9ec-
+    /// 0x10048ba08, half the overflow 0x10048ba1c-0x10048ba44, clip + `.high`
+    /// 0x10048ba48-0x10048ba70, `x = midX - width / 2 + drift × across`, `y =
+    /// midY - height / 2 + lift × down` 0x10048ba84-0x10048bac0, `draw(_:in:)`
+    /// 0x10048badc; the cards array of (Double, Bool) at x29-0xb8: `(1 - smooth((at
+    /// - (titleLength - fade)) / fade), true)` 0x10048bbec-0x10048bc1c and
+    /// `(smooth((at - (total - 0.2)) / 0.8), false)` 0x10048bc20-0x10048bc6c, the
+    /// rise `smooth(at / 0.8) × 8` 0x10048bcc8-0x10048bd28, the loop 0x10048c2a4
+    /// (alpha > 0 → save, alpha, paper fill; true → the opening texts 0x10048c300-
+    /// 0x10048c788; false → blossom at (midX, midY + 20) r 26 0x10048bd50-0x10048bd90,
+    /// title W3 26 rose at (midX, midY - 40) 0x10048bde0-0x10048c008, label
+    /// 0x10048c020-0x10048c270).
+    static func draw(at: Double, slides: [Still], each: Double, titleLength: Double, fade: Double, total: Double,
+                     title: String, subtitle: String, in context: CGContext) {
+        let frame = CGRect(x: 0, y: 0, width: Double(width), height: Double(height))
+        context.setFillColor(Ink.paper)
+        context.fill(frame)
+        for (index, still) in slides.enumerated() {
+            let start = titleLength - fade + Double(index) * each
+            let end = start + each
+            guard start <= at, at <= end + fade else { continue }
+            let p = (at - start) / (each + fade)
+            var alpha = smooth((at - start) / fade)
+            if index == slides.count - 1 {
+                alpha *= 1 - smooth((at - end) / fade)
+            }
+            context.saveGState()
+            context.setAlpha(alpha)
+            let drift = index % 2 == 0 ? 0.6 * p - 0.6 : 0.6 - 0.6 * p
+            let lift = index % 3 == 0 ? 0.4 : 0.08
+            let fit = min(frame.width / Double(still.image.width), frame.height / Double(still.image.height)) * (1 + 0.08 * p)
+            let width = fit * Double(still.image.width), height = fit * Double(still.image.height)
+            let across = (width - frame.width) * 0.5, down = (height - frame.height) * 0.5
+            context.saveGState()
+            context.clip(to: frame)
+            context.interpolationQuality = .high
+            context.draw(still.image, in: CGRect(x: frame.midX - width * 0.5 + drift * across,
+                                                 y: frame.midY - height * 0.5 + lift * down, width: width, height: height))
+            context.restoreGState()
+            context.restoreGState()
+        }
+        let rise = smooth(at / 0.8) * 8
+        let cards: [(alpha: Double, opening: Bool)] = [(1 - smooth((at - (titleLength - fade)) / fade), true),
+                                                       (smooth((at - (total - 0.2)) / 0.8), false)]
+        for card in cards where card.alpha > 0 {
+            context.saveGState()
+            context.setAlpha(card.alpha)
+            context.setFillColor(Ink.paper)
+            context.fill(frame)
+            if card.opening {
+                Ink.text(title, font: "HiraMinProN-W6", size: 54, at: CGPoint(x: frame.midX, y: frame.midY + 6 + rise), color: Ink.sumi, in: context)
+                Ink.text(subtitle, font: "HiraMinProN-W3", size: 24, at: CGPoint(x: frame.midX, y: frame.midY - 40 + rise), color: Ink.muted, in: context)
+            } else {
+                Ink.blossom(at: CGPoint(x: frame.midX, y: frame.midY + 20), radius: 26, in: context)
+                Ink.text(title, font: "HiraMinProN-W3", size: 26, at: CGPoint(x: frame.midX, y: frame.midY - 40), color: Ink.rose, in: context)
+                Ink.text("FILE FLORIST", font: "HiraginoSans-W5", size: 11, at: CGPoint(x: frame.midX, y: 40), color: Ink.plum, kern: 2.4, in: context)
+            }
+            context.restoreGState()
+        }
+    }
+
+    /// `t` eased into place: `t² (3 - 2t)` after clamping to 0...1.
+    /// Evidence: folded into every fade above (0x10048bb80, 0x10048bbec,
+    /// 0x10048bcc8) and never emitted alone.
+    private static func smooth(_ t: Double) -> Double {
+        let t = min(max(t, 0), 1)
+        return t * t * (3 - 2 * t)
+    }
 }

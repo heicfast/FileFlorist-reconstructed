@@ -7,6 +7,7 @@ import Foundation
 public struct CMTime: Sendable {
     public var seconds: Double { fatalError() }
     public init(seconds: Double, preferredTimescale: Int32) { fatalError() }
+    public init(value: Int64, timescale: Int32) { fatalError() }
     public static let zero = CMTime(seconds: 0, preferredTimescale: 600)
     /// SDK shape: kCMTimePositiveInfinity / kCMTimeNegativeInfinity (PlayerView.makeNSView seeks with .positiveInfinity).
     public static let positiveInfinity = CMTime(seconds: .infinity, preferredTimescale: 600)
@@ -136,7 +137,52 @@ public final class AVAssetReaderVideoCompositionOutput: AVAssetReaderOutput {
     public init(videoTracks: [AVAssetTrack], videoSettings: [String: Any]?) { fatalError() }
 }
 public let kCVPixelBufferPixelFormatTypeKey = "kCVPixelBufferPixelFormatTypeKey"
-public let kCVPixelFormatType_32BGRA = 32
+public typealias CVPixelBufferPool = NSObject
+public let noErr: Int32 = 0
+public struct CVPixelBufferLockFlags: OptionSet { public let rawValue: UInt32; public init(rawValue: UInt32) { self.rawValue = rawValue } }
+public func CVPixelBufferPoolCreatePixelBuffer(_ allocator: UnsafeMutableRawPointer?, _ pool: CVPixelBufferPool, _ out: UnsafeMutablePointer<CVPixelBuffer?>) -> Int32 { 0 }
+public func CVPixelBufferLockBaseAddress(_ buffer: CVPixelBuffer, _ flags: CVPixelBufferLockFlags) -> Int32 { 0 }
+public func CVPixelBufferUnlockBaseAddress(_ buffer: CVPixelBuffer, _ flags: CVPixelBufferLockFlags) -> Int32 { 0 }
+public func CVPixelBufferGetBaseAddress(_ buffer: CVPixelBuffer) -> UnsafeMutableRawPointer? { nil }
+public func CVPixelBufferGetBytesPerRow(_ buffer: CVPixelBuffer) -> Int { 0 }
+
+// The reel writer (HighlightReel.make).
+public struct AVFileType: Hashable, Sendable { public let rawValue: String; public init(_ rawValue: String) { self.rawValue = rawValue } }
+extension AVFileType { public static let mp4 = AVFileType("mp4") }
+public struct AVVideoCodecType: Hashable, Sendable { public let rawValue: String; public init(_ rawValue: String) { self.rawValue = rawValue } }
+public let AVVideoCodecTypeH264 = AVVideoCodecType("avc1")
+extension AVVideoCodecType { public static let h264 = AVVideoCodecTypeH264 }
+public let AVVideoCodecKey = "AVVideoCodecKey"
+public let AVVideoWidthKey = "AVVideoWidthKey"
+public let AVVideoHeightKey = "AVVideoHeightKey"
+public let AVVideoCompressionPropertiesKey = "AVVideoCompressionPropertiesKey"
+public let AVVideoAverageBitRateKey = "AVVideoAverageBitRateKey"
+public let AVVideoExpectedSourceFrameRateKey = "AVVideoExpectedSourceFrameRateKey"
+public enum AVAssetWriterStatus: Int { case unknown = 0, writing = 1, completed = 2, failed = 3, cancelled = 4 }
+public class AVAssetWriter: @unchecked Sendable {
+    public init(outputURL: URL, fileType: AVFileType) throws { fatalError() }
+    public func add(_ input: AVAssetWriterInput) { fatalError() }
+    public func startWriting() -> Bool { fatalError() }
+    public func startSession(atSourceTime time: CMTime) { fatalError() }
+    public func cancelWriting() { fatalError() }
+    public func finishWriting(completionHandler: @Sendable @escaping () -> Void) { fatalError() }
+    public var status: AVAssetWriterStatus { .unknown }
+    public var error: Error? { nil }
+}
+public class AVAssetWriterInput: @unchecked Sendable {
+    public init(mediaType: AVMediaType, outputSettings: [String: Any]?) { fatalError() }
+    public var expectsMediaDataInRealTime: Bool { get { false } set { } }
+    public var isReadyForMoreMediaData: Bool { true }
+    public func markAsFinished() { fatalError() }
+}
+public class AVAssetWriterInputPixelBufferAdaptor: @unchecked Sendable {
+    public init(assetWriterInput: AVAssetWriterInput, sourcePixelBufferAttributes: [String: Any]?) { fatalError() }
+    public var pixelBufferPool: CVPixelBufferPool? { nil }
+    public func append(_ pixelBuffer: CVPixelBuffer, withPresentationTime time: CMTime) -> Bool { false }
+}
+public let kCVPixelFormatType_32BGRA: UInt32 = 0x42475241
+public let kCVPixelBufferWidthKey = "kCVPixelBufferWidthKey"
+public let kCVPixelBufferHeightKey = "kCVPixelBufferHeightKey"
 
 public struct CMSampleBuffer {
     public var dataBuffer: Data? { fatalError() }
@@ -155,8 +201,6 @@ public class AVAssetImageGenerator: @unchecked Sendable {
     public func generateCGImage(for requestedTime: CMTime) async throws -> (CGImage, CMTime) { fatalError() }
 }
 
-public typealias AVFileType = String
-public let AVFileTypeMPEG4: AVFileType = "m4v"
 
 // MARK: - Playback (Viewer.swift's PlayerView evidence)
 public class AVPlayerItem: Sendable {
