@@ -7790,3 +7790,84 @@ resource audit and the symbol dumps. Fresh evidence from that run:
 Docs all carry the green-run numbers now (PARITY-REPORT.md headline table,
 per-stage table, and the eight-class CI trail; REMAINING.md P0/P2). The
 In-progress deltas of the parallel session land on top of this green base.
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued, 13: Tidier's entry points re-oriented and `firstAnswer` decoded; `waitsForWarmUp`
+
+- **The three `within:` variants are the wrappers, not the plain ones.** In the binary
+  `firstAnswer(for:in:within:)` 0x1005c4004 (168 B), `proposal(for:in:within:)` 0x1005b869c
+  (124 B) and `sharpened(_:in:within:)` 0x1005c43f8 (164 B) are thin: each boxes `self`
+  with the arguments (`swift_allocObject` of a closure context, `outlined init with copy
+  of Tidier`), calls `withTimeout(seconds:)` (`$s8TidyCore11withTimeout7seconds_xSd_xyYaYbKctYaKs8SendableRzlF`,
+  specialisation slot 0x10061af88 → 0x1003e9f70) with a `@Sendable` closure that
+  tail-calls the *plain* variant (closures 0x1005c4348 / 0x1005c4784 / 0x1005c4714 →
+  0x1005b9ce0 / 0x1005b9ce0 / 0x1005ba6d0), and `try?`s the result: firstAnswer's (4)
+  0x1005c42e4 → `waiting(url, in: folder)`; proposal's (3)/(4) 0x1005b88d0/0x1005b893c
+  → `storeEnumTagSinglePayload(…, 0 / 1, …)` = `.some` / `.none`; sharpened's (4)
+  0x1005c46c0 → a copy of the proposal. The repo had the direction inverted (plain →
+  `within: 8` / `within: 30` with the bodies in the `within` variants). The await-resume
+  hops receive the callee's result in registers (`stp x0, x1, [x8,#0x18]; strb w2,
+  [x8,#0x28]` into the parent frame) and the error in x20 (`swift_errorRelease`).
+- **`proposal(for:in:)`** 0x1005b8b98: `let made = await firstAnswer(for: url, in:
+  folder)`; resume (2) 0x1005b8c74 reads Proposal field 9 (`sharpens`, `ldrsw [meta,
+  #0x34]`): set → tail `sharpened(made, in: folder)` 0x1005b8cd8 (its result lands in the
+  result slot directly), else `init with take` of `made`. No `within: 30`, no `?? waiting`
+  and no `following` here — those live in `firstAnswer` / the wrapper. (Field-offset
+  index = (offset − 0x10) / 4 holds for Proposal too: 1 newName 0x14, 2 destinationFolder
+  0x18, 3 category 0x1c, 4 summary 0x20, 5 source 0x24, 6 sure 0x28, … 9 sharpens 0x34.)
+- **`firstAnswer(for:in:)`** 0x1005b9ce0 + (1) 0x1005b9e5c + closure #1 0x1005bdca0 + (2)
+  0x1005ba4ec, rewritten to: `facts = FileInspector.facts(for: url)` (0x1005b9e8c);
+  `fixed = Classifier.fixedCategory(facts)` (0x1005b9ed4 — the Optional's none tag is
+  0x16 = 22, one past the 22 cases; `b.eq` → read path); `rename = settings.renameFiles
+  && (!settings.onlyUnclearNames || facts.isScreenshot || NameQuality.isUnclear(
+  facts.name))` — the three bytes tested on the 46-byte `TidySettings` copy at ctx+0x28
+  are 0x00 = renameFiles, 0x28 = onlyUnclearNames, 0x27 = sortIntoFolders (layout from
+  the local Swift 6.4.4 toolchain via `MemoryLayout.offset(of:)`: **size 46, exactly the
+  46-byte copies the binary makes**; Array/Dictionary/Set are 8 bytes there too);
+  isScreenshot 0x1005b9eb4 (`ldrsw [meta,#0x34]`), isUnclear 0x1005ba2c4; read path =
+  `fixed == nil || (namedFromContent(fixed!) && (rename || (fixed == .video &&
+  settings.sortIntoFolders)))` (video = 0x13; `namedFromContent` 0x100381300; the video
+  flag is `orr` of sortIntoFolders and rename 0x1005b9ef4); inside: `ReadingGuard.shared`
+  (the static at 0x100776000/0x100776168 — the tool labels it `ModelJudge.writtenPictures`,
+  the inlined body is `lock`, `suspects.contains(url.path)`, `unlock`) → `waiting(url, in:
+  folder)` 0x1005b9fbc; `rename || settings.sortIntoFolders` (0x1005b9fc4) → `Eyes.
+  $waitsForWarmUp.withValue(false) { await ContentReader.read(facts) }` (`swift_task_
+  localValuePush` of a false byte with the Bool key 0x1007562e8; closure #1 is the
+  non-Sendable `() async -> FileContent`, called through the partial-apply forwarder
+  0x1005c8f18); (2): `task_localValuePop`, `content.heard` (`ldrsw [0x70]`) → `spokenTitle
+  (facts, content)` 0x1005ba56c else nil, `build(facts, content, judged:, folder:)`
+  0x1005ba5c8, `sharpens = wantsCloserLook(facts, content)` 0x1005ba5ec, `following(
+  rulesFor:in:)` 0x1005ba608. Quick path (0x1005ba070 for a fixed category — `fallbackCategory`
+  is *not* called; 0x1005ba0f0 with `fallbackCategory(facts, nil)` 0x1005ba138 — `content`
+  made nil through the FileContent VWT): `Proposal(original: facts.url (copied from
+  &facts), newName: facts.name, destinationFolder: sortIntoFolders ?
+  settings.folderName(for: category).map { folder.appendingPathComponent($0,
+  isDirectory: true) } : nil, category:, summary: category.label, source: 2 = .unchanged
+  (0x1005ba404), sure: true, why: [], doubts: [], sharpens: false, videoKind: nil (tag
+  9), amount/rule/moment/occasion: nil)` then `following(rulesFor:in:)`. The repo's
+  `AnswerBook.shared.answer(for:) { ModelJudge.judge }` body was invented — `firstAnswer`
+  never calls the model.
+- **`Eyes.$waitsForWarmUp`** added: `@TaskLocal static var waitsForWarmUp: Bool = true`
+  (one-time initialiser 0x1003fe638 stores `#1`, getter 0x1003fe714; no setter — only
+  `withValue` bindings).
+- **`sharpened(_:in:)`** 0x1005ba6d0 — the real body is 728 B + 16 resumes (3600 / 2540 /
+  2164-byte tails): (1) 0x1005ba9a8: `FileInspector.facts(for: proposal.original)`,
+  `FileManager.default.fileExists(atPath: facts.url.path)` → false returns `proposal`
+  (0x1005baa84: copy of the parameter); true → `ContentReader.read` 0x1005baa80 → (2)
+  0x1005babdc → 0x1005bac3c tail `ContentReader.deepen(facts, read)` (so `deepen` has
+  exactly one caller, found with a capstone `b` sweep — `callers.py` only lists `bl` and
+  the adrp/add scanner misses direct branches) → (3) 0x1005bac88: `Judgement?` temps
+  (0x200/0x208), `spokenTitle(facts, deeper)` 0x1005bad10, `known(facts, deeper)`
+  0x1005bad70 with `Known.__derived_struct_equals` 0x1005baf60, `modelReady` 0x1005bafc8
+  && (`content.isEmpty` 0x1005bafd4 || `canLook(at: facts)` 0x1005bafe0) → `$replay`
+  task-local read 0x1005bafe8 … then Classifier.judge 0x1005bb110, doubts 0x1005bb168,
+  moment 0x1005bb1a8, wordsDisagree 0x1005bb078, build 0x1005bb0bc, following 0x1005bb204,
+  ModelJudge.judge (closure 0x1005bc910). The `Judgement?`/`Replay?` plumbing (merged
+  outlined copies labelled "ModelAnswer?" are shared by every Optional of that shape)
+  is not yet read: the repo's body stays, flagged OPEN. `Tidier.canLook(at:)` (0x1005cc690)
+  does not exist in the repo.
+- Gates: TidyCore 0 errors / 4 warnings, Tidy 0 errors / 11 warnings.
+- Tools this session: `/tmp/relptrs.py NAME` resolves the `adrp/add; ldp w,w; sxtw` relative
+  function-pointer slots a function references (how every awaited async call in another
+  function's body is reached — `bl`/`b` only for direct and tail calls); `/tmp/scan_bl.py
+  ADDR…` sweeps `bl`/`b` to the given addresses across `__text`; `/tmp/scan_ref.py` the
+  same for adrp/add pairs. Worth moving into `scripts/` if they prove out.
