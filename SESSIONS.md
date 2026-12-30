@@ -9651,3 +9651,11 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   6.0.3 wrapper evaluates it in the nonisolated memberwise init). ff_small.py no longer
   dies on a register consumed as a partner word (KeyError 'x8'/'x9'); ff_fn.py's
   pointer() survives an unnamed import slot. Gate: Tidy 0 errors.
+- Follow-ups left open: Tour.swift's TourCard body (closure 0x10030c090, 5200 B) also
+  reads IntelligenceSteps.steps — the repo's TourCard has no NumberedSteps yet; the
+  Overview card's "Apple Intelligence" wording sits in the same closure. CI 52794571586
+  (0bf96f6) failed before reaching Tidy on Scoreboard's two NSString members (fixed in
+  6158a17: `(… as NSString).deletingLastPathComponent` / `.lastPathComponent`); the macOS
+  build has not compiled the new Permissions.swift yet — `ListFormatter.localizedString(
+  byJoining:)` (objc NSListFormatter + localizedStringByJoiningStrings:) is the one
+  spelling there the Linux shim cannot confirm.
