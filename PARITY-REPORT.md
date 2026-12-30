@@ -39,6 +39,7 @@ Run 52723595404 (1710d80) had 5; the state now:
 7. **7th class, found by run 52729212588 (0178c57)**: `SMAppService.mainAppService` → `mainApp` (6 sites, AppModel.swift) and `NSGlobalDomain` → `UserDefaults.globalDomain` (Browser.swift:293) — closed in 9fed218, stubs follow.
 8. **8th class, found by run 52731590275 (9fed218)**: `SNResultsStreamObserving` was invented — the SDK protocol is `SNResultsObserving` (the binary's ObjC protocol references are `__OBJC_PROTOCOL_$_SNResultsObserving`) — closed in 778d202, and **run 52733835039 on that head went GREEN end-to-end (all 29 steps)**.
 9. **9th class, found by runs 52735388388 / 52738424553 / 52738473307 (the pond commit)**: the macOS 26 SDK renames Core Animation/AppKit members — `CALayer.presentation()` (not `presentationLayer()`), `affineTransform()` is a method paired with `setAffineTransform(_:)`, `CAAnimation.isAdditive`, `NSView.LayerContentsRedrawPolicy` has no `.none` (the binary stores 0 = `.duringViewResize`), and an NSView subclass cannot be written `PondView()` (`init(layer:)` wins) — closed in the scan-engine commit; the Linux stubs mirror the SDK names.
+10. **10th class, found by run 52743771962 (9a597f1, the scan-engine commit)**: `URLResourceKey.contentType` does not exist on macOS — the SDK name is `.contentTypeKey` (Tidier.readingOrder's key set, 3a470b9) — closed in a87884e.
 
 ## Per-stage UI metrics (GREEN run 52733835039; left = original, right = rebuilt)
 

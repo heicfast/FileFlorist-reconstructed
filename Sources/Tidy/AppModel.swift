@@ -706,7 +706,7 @@ extension AppModel {
            access == .unlicensed || url == PracticeFiles.folder(for: profile) {
             since = _automaticSince
         }
-        _scans[url] = Task { [weak self] in
+        _scans[url] = Task { @MainActor [weak self] in
             let (listed, arriving) = await Task(priority: .userInitiated)
                 { () -> (Result<FileInspector.Listing, Error>?, Set<URL>) in
                 var arriving: Set<URL> = []
@@ -841,7 +841,7 @@ extension AppModel {
         let toRead = state.sphere
         let tidier = Tidier(settings: settings, lessons: lessons)
         let easy = easyGoing
-        Task { [weak self] in
+        Task { @MainActor [weak self] in
             guard let self else { return }
             var fresh: [Proposal] = []
             await withTaskGroup(of: (URL, Proposal).self) { group in
@@ -895,7 +895,7 @@ extension AppModel {
     /// and rescans (0x100044a58, 0x100044dd4, 0x1000452d0, 0x100045680).
     func lookAgainSoon(at url: URL) {
         lookAgain[url]?.cancel()
-        lookAgain[url] = Task { [weak self] in
+        lookAgain[url] = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(3.1))
             guard let self else { return }
             guard await self.checkAgainIfUnfinished(url) else { return }
@@ -947,7 +947,7 @@ extension AppModel {
             _arrivalsAgain.insert(url)
             return
         }
-        _arrivalRuns[url] = Task { [weak self] in
+        _arrivalRuns[url] = Task { @MainActor [weak self] in
             let arrived = await Task(priority: .userInitiated) { () -> [URL] in
                 if let changed {
                     return FileInspector.arrivals(among: Array(changed), since: since, now: .now)
@@ -1165,7 +1165,7 @@ extension AppModel {
             changedEverything.insert(url)
         }
         _pendingChanges[url]?.cancel()
-        _pendingChanges[url] = Task { [weak self] in
+        _pendingChanges[url] = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(2))
             guard let self, !Task.isCancelled else { return }
             let everything = changedEverything.contains(url)
