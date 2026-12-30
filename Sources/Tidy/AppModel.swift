@@ -1957,7 +1957,7 @@ extension AppModel {
     /// Else searching = true (0x10000c808–0x10000c930). A question — no command
     /// (0x10000c968–0x10000c9bc), FileQuestions.isQuestion (0x10000cac4),
     /// settings.useAppleIntelligence (the byte at self+0x39 = settings+0x29,
-    /// 0x10000c9fc) and aiStatus != 0 (0x10000ca3c–0x10000ca44) — sets answering
+    /// 0x10000c9fc) and aiStatus == .ready (the byte 0, 0x10000ca3c–0x10000ca44) — sets answering
     /// when licensed (access at 0x10000cb2c → 0x10000ce48, w20 = 1) or, otherwise,
     /// when the practice folder is among the folders (the contains 0x10000cb70–
     /// 0x10000cc1c); any other text leaves answering false (0x10000ca48); the flag
@@ -1985,7 +1985,7 @@ extension AppModel {
             searchUnderstood = []
         }
         let asks = command == nil && FileQuestions.isQuestion(text)
-            && settings.useAppleIntelligence && aiStatus != .unavailable
+            && settings.useAppleIntelligence && aiStatus == .ready
         answering = asks && (access == .licensed
             || folders.contains(PracticeFiles.folder(for: profile)))
         searchTask = Task { [weak self] in
