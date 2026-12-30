@@ -1671,7 +1671,7 @@ struct TilePeek: ViewModifier {
                 }
                 Button {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(url.lastPathComponent, forType: .string)
+                    _ = NSPasteboard.general.setString(url.lastPathComponent, forType: .string)
                 } label: {
                     Label("Copy Name", systemImage: "doc.on.doc")
                 }
