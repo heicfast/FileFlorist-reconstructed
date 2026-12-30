@@ -73,10 +73,16 @@ final class Island {
     /// presentation — presentNext (0x1001a8dbc) walks the queue.
     func show(_ pairs: [(entry: HistoryEntry, category: FileCategory)]) {
         guard let first = pairs.first else { return }
+        // Evidence (show 0x1001a6424): oldName/newName are the first pair's
+        // from/to lastPathComponent (0x1001a660c / 0x1001a661c); the folder is
+        // nil when the file stayed in its folder (the URL == at 0x1001a6650,
+        // the tag-0 store at 0x1001a6678), else the new parent's name
+        // (0x1001a669c) — no chip for a rename in place.
+        let moved = first.entry.to.deletingLastPathComponent() != first.entry.from.deletingLastPathComponent()
         let item = IslandItem(
             oldName: first.entry.from.lastPathComponent,
             newName: first.entry.to.lastPathComponent,
-            folder: first.entry.to.deletingLastPathComponent().lastPathComponent,
+            folder: moved ? first.entry.to.deletingLastPathComponent().lastPathComponent : nil,
             category: first.category,
             others: pairs.count - 1,
             headline: nil,

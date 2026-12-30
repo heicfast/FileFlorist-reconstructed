@@ -1045,6 +1045,7 @@ extension AppModel {
             }.value
             guard let self else { return }
             self._arrivalRuns[url] = nil
+            SortLog.note("arrived in \(url.lastPathComponent): \(arrived.map(\.lastPathComponent).joined(separator: ", "))")
             self.sortArrivals(arrived, in: url, since: since)
         }
     }
