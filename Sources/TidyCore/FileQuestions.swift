@@ -96,7 +96,7 @@ public enum FileQuestions {
     /// .whitespacesAndNewlines (0x10041adb0), its files pick sources[$0 - 1] while that index is
     /// in range (overflow trap 0x10041ae5c, unsigned bound 0x10041ae68), and checked(_:cited:all:)
     /// returns the Answer. A nil partial answers nil (0x10041ad08).
-    static func answer(_ question: String, from sources: [Source]) async -> Answer? {
+    public static func answer(_ question: String, from sources: [Source]) async -> Answer? {
         guard SystemLanguageModel.default.availability == .available else { return nil }
         var prompt = "Question: \(question)\n\nFiles:\n"
         for (i, source) in sources.enumerated() {

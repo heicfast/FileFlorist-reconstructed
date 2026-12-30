@@ -151,7 +151,7 @@ public enum RuleReader {
     /// (leave-alone prefixes, 11), 0x100743f80 (separators, 10); regexes
     /// `\b(ever|ever again)\b ?` (0x1006d7be0) and `\s+(go|goes)$`
     /// (0x10055fddc), both with options 0x401 = [.regularExpression, .caseInsensitive].
-    static func read(_ text: String) -> Rule? {
+    public static func read(_ text: String) -> Rule? {
         var t = text.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".!"))).lowercased()
         for filler in ["please ", "always "] where t.hasPrefix(filler) {
             t = String(t.dropFirst(filler.count)).lowercased()

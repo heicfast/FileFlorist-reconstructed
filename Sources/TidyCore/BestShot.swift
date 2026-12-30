@@ -134,6 +134,13 @@ public enum BestShot {
     }
 }
 
-enum HighlightReel {
-    static func best(frames: [Double]) async -> [Double] { [] }
+/// A short video cut from a folder's stills (session 40, continued 19). The
+/// three sizes are `public static let`: the export trie has the variables, their
+/// getters and the descriptors; the getters 0x1004804f8 / 0x100480500 / 0x100480508
+/// return 0x500, 0x2d0 and 0x1e.
+public enum HighlightReel {
+    public static let width = 1280
+    public static let height = 720
+    public static let fps: Int32 = 30
 }
+

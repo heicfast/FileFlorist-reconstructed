@@ -37,7 +37,7 @@ public enum SpokenTitle {
     /// a failure releases the error and moves on, 0x10059f4d4-0x10059f510); every match's first
     /// capture group (`rangeAtIndex: 1` 0x10059f6c4) is turned into a `Range` in the text, read
     /// as a `String` and cleaned (0x10059f6d0-0x10059f71c) — the first clean one is the title.
-    static func title(in text: String) -> String? {
+    public static func title(in text: String) -> String? {
         let text = String(text.prefix(700))
         for pattern in patterns {
             guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { continue }
