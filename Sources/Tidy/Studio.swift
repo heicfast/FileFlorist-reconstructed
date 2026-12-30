@@ -795,22 +795,86 @@ struct FileTile: View {
 
 
 
-struct RevealText: Equatable {
+/// A name that writes itself in: the glyphs fade, sharpen and rise one
+/// after another from the left.
+/// Evidence (Tidy/Theme.swift ~L140-150): body 0x1002e44fc = `Text(text).
+/// renderer(GlyphReveal(progress:))` + an onAppear closure (#1 0x1002e4344,
+/// MainActor) that runs `withAnimation(.easeOut(duration: 0.85).delay(delay))
+/// { progress = 1 }` (0x3feccccccccccccd at 0x1002e43b4, `Animation.delay`
+/// 0x1002e43d0, `LazyState.wrappedValue.setter` in the inner closure
+/// 0x1002e442c storing 1.0 at 0x1002e44b0); `progress` starts at 0 (the
+/// LazyState initial value closure 0x1002e42bc). Used by IslandContent (the
+/// new name, delay 0.1) and StageLabel (a Grid row's Text.renderer).
+struct RevealText: View, Equatable {
     let text: String
     var delay: Double
+    @State private var progress = 0.0
+
     init(text: String, delay: Double) {
         self.text = text
         self.delay = delay
     }
+
+    static func == (lhs: RevealText, rhs: RevealText) -> Bool {
+        lhs.text == rhs.text && lhs.delay == rhs.delay
+    }
+
+    var body: some View {
+        Text(text)
+            .renderer(GlyphReveal(progress: progress))
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.85).delay(delay)) {
+                    progress = 1
+                }
+            }
+    }
 }
 
-struct GlyphReveal: View {
+/// The text renderer behind RevealText.
+/// Evidence: GlyphReveal.draw(layout:in:) 0x1002e36ac (2 956 B) — with
+/// `progress >= 1` (fcmp at 0x1002e3a08) every line is drawn plain
+/// (`GraphicsContext.draw(Text.Layout.Line, options: [])`, 0x1002e3d80);
+/// otherwise the layout's flattened run slices are enumerated
+/// ((offset: Int, element: RunSlice) 0x1002e36c6) and each one drawn through
+/// a copy of the context (0x1002e3ba4) with, for slice i of n,
+/// `t = min(1, max(0, (progress - 0.6 * Double(i) / n) / 0.35))` (0xbfe4cccccccccccd
+/// = -0.6 at 0x1002e3b1c, 0x3fd6666666666666 = 0.35 at 0x1002e3b28, the
+/// clamps 0x1002e3b94-0x1002e3ba0), `opacity = t` (0x1002e3bbc), the blur
+/// `Filter.blur(radius: (1 - t) * 4, options: [])` (fmul with 4.0 at
+/// 0x1002e3bc4, 0x1002e3be0) and `translateBy(x: 0, y: (1 - t) * 4)`
+/// (0x1002e3c18), then `draw(slice, options: [])` (0x1002e3c3c). It is
+/// Animatable (the animatableData witnesses at 0x1002e4280+).
+struct GlyphReveal: TextRenderer, Animatable {
     var progress: Double
+
     init(progress: Double) {
         self.progress = progress
     }
-    var body: some View {
-        VStack { }
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        if progress >= 1 {
+            for line in layout {
+                context.draw(line, options: Text.Layout.DrawingOptions())
+            }
+            return
+        }
+        let slices = layout.flattenedRunSlices
+        let count = Double(slices.count)
+        guard count > 0 else { return }
+        for (index, slice) in slices.enumerated() {
+            let t = min(1, max(0, (progress - 0.6 * Double(index) / count) / 0.35))
+            var layer = context
+            layer.opacity = t
+            let slip = (1 - t) * 4
+            layer.addFilter(.blur(radius: slip, options: GraphicsContext.BlurOptions()), options: GraphicsContext.FilterOptions())
+            layer.translateBy(x: 0, y: slip)
+            layer.draw(slice, options: Text.Layout.DrawingOptions())
+        }
     }
 }
 

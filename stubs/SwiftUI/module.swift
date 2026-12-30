@@ -250,6 +250,8 @@ public struct Text: View {
     public func lineLimit(_ limit: Int?) -> Text { self }
     public func truncationMode(_ mode: Text.TruncationMode) -> Text { self }
     public func strikethrough(_ active: Bool = true, color: Color? = nil) -> Text { self }
+    /// (iOS 18 / macOS 15) draws the text through a TextRenderer (GlyphReveal 0x1002e36ac).
+    public func renderer<R: TextRenderer>(_ renderer: R) -> some View { self }
     public func underline(_ active: Bool = true, color: Color? = nil) -> Text { self }
     public func monospacedDigit() -> Text { self }
     public func tracking(_ tracking: CGFloat) -> Text { self }
@@ -1243,6 +1245,8 @@ public struct GraphicsContext {
     public func resolve(_ text: Text) -> Text.Resolved { Text.Resolved() }
     public func addFilter(_ filter: GraphicsContext.Filter, options: GraphicsContext.FilterOptions = FilterOptions()) {}
     public func withCGContext(body: (inout Int) -> Void) {}
+    public func draw(_ slice: Text.Layout.RunSlice, options: Text.Layout.DrawingOptions = Text.Layout.DrawingOptions()) {}
+    public func draw(_ line: Text.Layout.Line, options: Text.Layout.DrawingOptions = Text.Layout.DrawingOptions()) {}
     public var opacity: Double { get { fatalError() } set { fatalError() } }
     public var clipBoundingRect: CGRect { fatalError() }
     public struct Shading {
@@ -1269,11 +1273,17 @@ public struct FillStyle: Sendable, Hashable {
 public struct ResolvedText {}
 extension Text {
     public struct Resolved {}
-    public struct Layout {
+    public struct Layout: RandomAccessCollection {
         public struct Run {}
         public struct RunSlice {}
         public struct Line {}
-        public struct DrawingOptions {}
+        public struct DrawingOptions { public init() {} }
+        public typealias Element = Line
+        public var startIndex: Int { 0 }
+        public var endIndex: Int { 0 }
+        public subscript(position: Int) -> Line { Line() }
+        /// The slices of every run of every line, in reading order.
+        public var flattenedRunSlices: [RunSlice] { [] }
     }
 }
 // TimelineView.Context is one concrete struct for every schedule in the SDK
@@ -2138,4 +2148,9 @@ public struct ImageRenderer<Content> {
     public var isOpaque: Bool { get { false } nonmutating set { } }
     public var cgImage: CGImage? { nil }
     public func render<R>(of type: R.Type = CGImage.self, _ renderer: (CGImage) -> R) -> R? { nil }
+}
+
+/// (iOS 18 / macOS 15) a custom text renderer: draw(layout:in:) on the main actor.
+public protocol TextRenderer {
+    func draw(layout: Text.Layout, in context: inout GraphicsContext)
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import Observation
+import QuickLookThumbnailing
 import TidyCore
 
 // Tidy/Island.swift — the Dynamic-Island-style notch window that reports sorting.
@@ -245,10 +246,43 @@ final class Island {
         // constraint update every layout pass.
         let hosting = NSHostingView(rootView: IslandView(island: self))
         hosting.sizingOptions = []
-        panel.contentView = hosting
+        // The SwiftUI view sits inside a plain container, pinned to the panel's
+        // full 760 x 224: as the contentView itself it kept re-measuring the
+        // panel (run 52848335089 showed the 224-tall panel as [132,0,760,53])
+        // and its "updateWindowContentSizeExtrema" pass could feed itself —
+        // "NSWindow has reached its updateConstraints limit" about twenty
+        // seconds after a sort (runs 52842042447, 52848335089, 52852661411).
+        // The original's panel stays [132,0,760,230] from the pond stop to the
+        // end of its run, empty or not.
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: panel.frame.width, height: 224))
+        container.autoresizingMask = [.width, .height]
+        hosting.frame = container.bounds
+        hosting.autoresizingMask = [.width, .height]
+        container.addSubview(hosting)
+        panel.contentView = container
+        panel.contentMinSize = container.frame.size
+        panel.contentMaxSize = container.frame.size
         panel.orderFrontRegardless()
         self.panel = panel
         return true
+    }
+
+    /// A QuickLook picture of a sorted file for the stack.
+    /// Evidence: IslandContent's task (resume (1) 0x1001ba098): `QLThumbnailGenerator
+    /// .sharedGenerator` (0x1001ba298) with a request `initWithFileAtURL:
+    /// size:scale:representationTypes:` (0x1001ba278) — entry.to, CGSize(44, 44)
+    /// (0x4046000000000000 twice), scale 2 (fmov d2, #2.0), representationTypes
+    /// rawValue 4 (.thumbnail) — then `generateBestRepresentationForRequest:
+    /// completionHandler:` (0x1001ba380) awaited through a continuation; the
+    /// representation's NSImage (0x1001ba4e8) is what the stack keeps.
+    static func thumbnail(of url: URL) async -> NSImage? {
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 44, height: 44),
+                                                   scale: 2, representationTypes: .thumbnail)
+        return await withCheckedContinuation { (continuation: CheckedContinuation<NSImage?, Never>) in
+            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { representation, _ in
+                continuation.resume(returning: representation?.cgImage.flatMap { NSImage(cgImage: $0, size: NSSize(width: 44, height: 44)) })
+            }
+        }
     }
 
     /// The screen the island belongs to: the pointer's, else the first.
@@ -301,12 +335,18 @@ final class Island {
             if let screen = targetScreen, fullScreenApp(on: screen) { return }
             preparePanel()
             self.item = item
+            // The open island "speaks": presentNext's closure #2 (0x1001ae738)
+            // stores 1 into `speaking` under the registrar's withMutation, and
+            // closure #3 (0x1001afa1c) stores 0 again — IslandContent strikes
+            // the old name and brings in the stack 0.7 s after it opens.
+            speaking = true
             withAnimation(Self.widen) {
                 stage = .open
             }
             // The stay: long enough to read, then it folds back into the notch.
             try? await Task.sleep(for: .seconds(6.0))
             guard !hovering, !Task.isCancelled else { continue }
+            speaking = false
             withAnimation(Self.narrow) {
                 stage = .hidden
             }
@@ -527,49 +567,167 @@ private struct WorkingEars: View {
 }
 
 /// The content the island shows once it opens: what changed.
-/// Evidence: fieldmd — the item's before/after names, the folder, the
-/// thumbnails (a (url, NSImage) pair list read through QuickLook), the
-/// crossed-out old name (LazyState Bool), and `speaking` for the spoken
-/// summary.
+/// Evidence (fieldmd): the item, `speaking`, `__crossedOut: LazyState<Bool>`,
+/// `__thumbnails: LazyState<[(url: URL, image: NSImage)]>`; body 0x1001b7718 =
+/// `HStack(alignment: .center) { closure #1 }.onChange(of: Bool, initial: true,
+/// closure #2).task(id: UUID, name:, executorPreference: .userInitiated, …)
+/// { closure #3 }`.
+/// Closure #1 (0x1001b7cb4) lays out four things:
+///   • the stack: `Group { thumbnails.isEmpty ? Bloom(size: 42) : ThumbnailStack }`
+///     (inner closure 0x1001b84ac, 42.0 at 0x1001b85c4) `.frame(width: 44,
+///     height: 44, alignment: .center)` (0x1001b7f0c) `.scaleEffect(x:
+///     crossedOut ? 1 : 0.7, y: 1, anchor: .center)` (fcsel at 0x1001b7f90)
+///     `.opacity(crossedOut ? 1 : 0)` (0x1001b7fa8) `.animation(Island.speak,
+///     value: crossedOut)` (the speak token 0x1007660e8) `.layoutPriority(1)`;
+///   • the text column (closure #2 0x1001b8680): `VStack(alignment: .leading,
+///     spacing: 2.5)` (0x1001b7ff8/0x1001b7ffc) of
+///     `Text(item.headline ?? (item.others == 0 ? "Sorted a file" : "Sorted
+///     \(item.others + 1) files"))` ("Sorted " at 0x1001b8930, " files" at
+///     0x1001b8980, "Sorted a " + " file" at 0x1001b89a4/0x1001b89b0)
+///     `.font(.system(size: 11.5, weight: .semibold))` `.foregroundStyle(Studio.
+///     accentText)` (0x1001b8ab0) `.lineLimit(1)`; then `RevealText(text:
+///     shown, delay: 0.1)` (0x1002e5ae4, 0x3fc999999999999a at 0x1001b8d88)
+///     `.font(.system(size: 15, weight: .semibold))` `.foregroundStyle(.white)`
+///     `.truncationMode(.middle)` (0x1001b8ec8) where `shown` is the new name
+///     without its extension while `AppModel.shared.islandShowsNames`
+///     (key path 0x10060b5c0), else "In \(folder)" (0x1001b8c3c) or "Named
+///     and put away" (0x1006c8940); then, when the old name is not empty
+///     (0x1001b8f1c), `Text(oldName.deletingPathExtension).font(.system(size:
+///     11.5)).foregroundStyle(.white.opacity(0.45)).strikethrough(crossedOut,
+///     color: .white.opacity(0.55)).lineLimit(1)` (0x1001b9030-0x1001b91a8);
+///   • a Spacer;
+///   • the chips (closure #3 0x1001b9470): `HStack(alignment: .center,
+///     spacing: 8)` of `if let folder = item.folder { FolderChip(name:category:) }`
+///     and, when `item.entries` is not empty, `Button("Undo") { island.undo() }`
+///     (0x1001b97a0) `.buttonStyle(.plain)` `.font(.system(size: 12, weight:
+///     .semibold))` `.foregroundStyle(.white.opacity(hovering ? 0.95 : 0.62))`
+///     (0x1001b9974) `.padding(.horizontal, 11)` `.frame(height: 24, alignment:
+///     .center)` `.background(.white.opacity(hovering ? 0.18 : 0.07), in:
+///     Capsule())` (0x1001b9aac) `.animation(Island.speak, value: hovering)`.
+/// Each part is wrapped in the file's `arriving(_:after:from:)` (the 1.0 /
+/// 7.0 doubles and the (0, 0) / (10, 0) offsets at 0x1001b8134/0x1001b82a8,
+/// Island.speak.delay(0.05) when crossedOut, easeIn(0.125) otherwise).
+/// Closure #2 (0x1001b9db0): `if speaking { withAnimation(.easeOut(duration:
+/// 0.3).delay(0.7)) { crossedOut = true } }` (0x1001b9e38/0x1001b9e4c) — the
+/// old name is struck and the stack appears 0.7 s after the island opens.
+/// Closure #3 (0x1001b9f9c + resumes): up to three of the item's entries
+/// (`cmp x24, #3` at 0x1001ba1d0) get a QuickLook thumbnail
+/// (QLThumbnailGenerator(fileAtURL: entry.to, size: 44 x 44, scale: 2),
+/// generateBestRepresentation, 0x1001ba278/0x1001ba380), each appended under
+/// withAnimation.
+/// The driven run's AX evidence (run 52829721990, stops 3-4): `AXUnknown
+/// "3 of the sorted files"`, "Sorted 10 files", "Residential Lease Agreement
+/// 2026-03-01", the chip's "Move" image + "Documents", an "Undo" button and
+/// the old name "scan0001" — ours showed "a8f3…zip → a8f3…zip +5 / in
+/// Archives" in a 53 px panel.
 private struct IslandContent: View {
     let island: Island
     let item: IslandItem
     let speaking: Bool
+    @State private var crossedOut = false
+    @State private var thumbnails: [(url: URL, image: NSImage)] = []
+
+    /// What the name line says: the new name, or where the file went.
+    private var shown: String {
+        if AppModel.shared.islandShowsNames {
+            return item.newName.deletingPathExtension
+        }
+        if let folder = item.folder {
+            return String(localized: "In \(folder)")
+        }
+        return String(localized: "Named and put away")
+    }
+
+    private var headline: String {
+        if let headline = item.headline { return headline }
+        return item.others == 0 ? String(localized: "Sorted a file")
+                                : String(localized: "Sorted \(item.others + 1) files")
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let headline = item.headline {
-                Text(headline)
-                    .font(.custom("HiraginoSans-W6", fixedSize: 13 * Studio.textScale))
-                    .foregroundStyle(Studio.onInk)
-            } else {
-                HStack(spacing: 6) {
-                    Text(item.oldName)
-                        .strikethrough()
-                        .font(.system(size: 11 * Studio.textScale))
-                        .foregroundStyle(Studio.onInk.opacity(0.7))
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 9))
-                        .foregroundStyle(Studio.onInk.opacity(0.6))
-                    Text(item.newName)
-                        .font(.custom("HiraginoSans-W6", fixedSize: 12 * Studio.textScale))
-                        .foregroundStyle(Studio.onInk)
-                    if item.others > 0 {
-                        Text("+\(item.others)")
-                            .font(.system(size: 10))
-                            .foregroundStyle(Studio.onInk.opacity(0.7))
-                    }
+        HStack(alignment: .center, spacing: 8) {
+            Group {
+                if thumbnails.isEmpty {
+                    Bloom(size: 42, open: true)
+                } else {
+                    ThumbnailStack(thumbnails: thumbnails, island: island)
                 }
             }
-            if let folder = item.folder {
-                Text("in \(folder)")
-                    .font(.system(size: 10 * Studio.textScale))
-                    .foregroundStyle(Studio.onInk.opacity(0.75))
+            .frame(width: 44, height: 44, alignment: .center)
+            .scaleEffect(x: crossedOut ? 1 : 0.7, y: 1, anchor: .center)
+            .opacity(crossedOut ? 1 : 0)
+            .animation(Island.speak, value: crossedOut)
+            .layoutPriority(1)
+
+            VStack(alignment: .leading, spacing: 2.5) {
+                Text(headline)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(Studio.accentText)
+                    .lineLimit(1)
+                RevealText(text: shown, delay: 0.1)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.white)
+                    .truncationMode(.middle)
+                if !item.oldName.isEmpty {
+                    Text(item.oldName.deletingPathExtension)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Color.white.opacity(0.45))
+                        .strikethrough(crossedOut, color: Color.white.opacity(0.55))
+                        .lineLimit(1)
+                }
+            }
+            .arriving(crossedOut, after: 0.1, from: CGSize(width: 0, height: 10))
+
+            Spacer()
+
+            HStack(alignment: .center, spacing: 8) {
+                if let folder = item.folder {
+                    FolderChip(name: folder, category: item.category)
+                }
+                if !item.entries.isEmpty {
+                    Button("Undo") {
+                        island.undo()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(island.hovering ? 0.95 : 0.62))
+                    .padding(.horizontal, 11)
+                    .frame(height: 24, alignment: .center)
+                    .background(Color.white.opacity(island.hovering ? 0.18 : 0.07), in: Capsule())
+                    .animation(Island.speak, value: island.hovering)
+                }
+            }
+            .arriving(crossedOut, after: 0.2, from: CGSize(width: 10, height: 0))
+        }
+        .onChange(of: speaking, initial: true) { _, speaking in
+            guard speaking else { return }
+            withAnimation(.easeOut(duration: 0.3).delay(0.7)) {
+                crossedOut = true
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity)
+        .task(id: item.id) {
+            var made: [(url: URL, image: NSImage)] = []
+            for entry in item.entries.prefix(3) {
+                if let picture = await Island.thumbnail(of: entry.to) {
+                    made.append((entry.to, picture))
+                    withAnimation { thumbnails = made }
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    /// Slides in from `offset` when `shown` turns true.
+    /// Evidence: the file-private `(arriving in _B0CFD…)(_:after:from:)` used
+    /// three times in IslandContent's HStack — its modifier holds a CGSize
+    /// ((0, 0) once arrived, (10, 0) or (0, 10) before: 0x10060aa00/0x10060aa10),
+    /// an Animation (Island.speak.delay(0.05) arriving, easeIn(0.125) leaving)
+    /// and the Bool.
+    func arriving(_ shown: Bool, after delay: Double, from slide: CGSize) -> some View {
+        offset(x: shown ? 0 : slide.width, y: shown ? 0 : slide.height)
+            .opacity(shown ? 1 : 0)
+            .animation((shown ? Island.speak.delay(0.05) : .easeIn(duration: 0.125)).delay(delay), value: shown)
     }
 }
 

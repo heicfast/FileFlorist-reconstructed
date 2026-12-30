@@ -69,6 +69,7 @@ open class NSView {
     public init(frame: CGRect) {}
     public required init?(coder: NSCoder) { nil }
     open func addSubview(_ view: NSView) {}
+    open var autoresizingMask: NSAutoresizingMaskOptions = []
     // SDK shapes (SeeThroughWindow.Clearer walks the chain and clears subviews)
     open var superview: NSView? { nil }
     open var subviews: [NSView] { [] }
@@ -206,6 +207,9 @@ public class NSRunningApplication {
 }
 
 public class NSWindow {
+    public var contentMinSize: CGSize = .zero
+    public var contentMaxSize: CGSize = CGSize(width: 10000, height: 10000)
+    public var minSize: CGSize = .zero
     public var screen: NSScreen? { nil }
     // real API: visibility, and NSObject's className (MenuBarPond.closeMenu scans the windows)
     public var isVisible: Bool { false }
@@ -486,4 +490,11 @@ open class NSHapticFeedbackManager {
         public func perform(_ pattern: FeedbackPattern, performanceTime: PerformanceTime) {}
     }
     public static let defaultPerformer = Performer()
+}
+
+public struct NSAutoresizingMaskOptions: OptionSet, Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+    public static let width = NSAutoresizingMaskOptions(rawValue: 1 << 1)
+    public static let height = NSAutoresizingMaskOptions(rawValue: 1 << 4)
 }
