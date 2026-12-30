@@ -91,7 +91,7 @@ public enum Classifier {
     public static func judge(_ facts: FileFacts, _ content: FileContent) -> (category: FileCategory, certainty: Certainty) {
         if let fixed = fixedCategory(facts) { return (fixed, .certain) }
         if let kind = formatKind(facts) { return (kind, .certain) }
-        let top = content.text.split(separator: "\n", omittingEmptySubsequences: true).prefix(40).map(String.init)
+        let top = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(40).map(String.init)
         if callsItselfForm(top) { return (.document, .likely) }
         var best: (FileCategory, Int, Int)?
         for sign in signs {
@@ -150,7 +150,7 @@ public enum Classifier {
 
     /// Whether a document's words announce a fixed format of their own.
     static func formatSubject(_ facts: FileFacts, _ content: FileContent) -> Bool {
-        let lines = content.text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
         guard let top = lines.first else { return false }
         if callsItselfForm(lines) { return true }
         return plainHeadings.contains(plain(top))
@@ -158,7 +158,7 @@ public enum Classifier {
 
     /// Whether a document begins with plain writing headings.
     static func plainlyHeaded(_ facts: FileFacts, _ content: FileContent) -> Bool {
-        guard let top = content.text.split(separator: "\n", omittingEmptySubsequences: true).first else {
+        guard let top = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).first else {
             return false
         }
         return plainHeadings.contains(plain(String(top)))
@@ -172,7 +172,7 @@ public enum Classifier {
 
     /// The line where a document says what it is, or nil.
     static func selfDescription(_ content: FileContent) -> String? {
-        for line in content.text.split(separator: "\n", omittingEmptySubsequences: true).prefix(20) {
+        for line in content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(20) {
             let said = plain(String(line))
             if said.isEmpty { continue }
             for sign in signs {
@@ -189,7 +189,7 @@ public enum Classifier {
 
     /// Whether a file's name and first words both call themselves plain writing.
     static func callsItselfPlain(_ facts: FileFacts, _ content: FileContent) -> Bool {
-        let top = content.text.split(separator: "\n", omittingEmptySubsequences: true).first.map(String.init) ?? ""
+        let top = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).first.map(String.init) ?? ""
         return callsItselfPlain(name: facts.baseName, top: top)
     }
 

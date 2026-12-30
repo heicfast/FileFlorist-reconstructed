@@ -5721,3 +5721,104 @@ TidyCore 0 errors / 0 DI (1 pre-existing Cleanup.swift warning); Tidy
 `formStyle(_:)` added to stubs/SwiftUI on SDK shape (the Linux stub had no
 `Form.formStyle`). Toolchain re-extracted to /tmp/tc (6.0.3, libncurses
 link) after the /tmp recycle.
+
+## Session 39 (Z.ai, 2026-12-30) — KnownDocuments decoded to the call; the newline-split idiom is a keypath
+
+**Tools.** /tmp was recycled again: re-extracted swift-6.0.3-RELEASE-ubuntu22.04 to
+/tmp/tc (`ln -s … libtinfo.so.6 … libncurses.so.6`), `pip install capstone`.
+New: `scripts/litdump.py` (outlined `[String]` literals: small strings by the
+0xE0|count / 0xA0|count discriminator; LARGE strings' bridge pointer is a
+DYLD_CHAINED_PTR_64 rebase entry — `target:43` is the offset from 0x100000000 and
+it points at a 32-byte immortal header, so the bytes are at `ptr + 32`; verified
+on six slots whose word0 counts match the bytes there and on no other candidate);
+`scripts/callers.py 0xADDR` (every `bl` site to an address, nlist-resolved, scans
+the encodings — 1 s for the whole __text); `scripts/split_audit.py` →
+`analysis/SPLIT_AUDIT.txt` (per `split(separator: "\n")` in the sources, what the
+original function calls). `ff_fn.py`'s `cmhi` operand order is correct (an earlier
+reading of `cmhi v0.4s, v1.4s, v0.4s` as `v1 = v0 > v1` was mine, not the tool's).
+
+**The line-splitting idiom.** Nineteen `whereSeparator` specializations in the
+binary carry a `Constant Propagated KeyPath <Character, Bool>` closure; fifteen of
+them are `\.isNewline` (the body compares the scalar against 0x0A–0x0D, 0x85 and
+U+2028/U+2029) and three are `\.isWhitespace` (ContentReader.headings' closure #4
+0x1003c7aec, PictureTitle.readable 0x100541aac, Tidier.plausible 0x1005b7934 —
+they call `Character.isWhitespace`); TextClues.dueDates 0x1005a1570 is a thunk onto
+the newline one. The separator form `split(separator:)` leaves a different
+specialization (the stdlib's `{ $0 == separator }` closure, e.g. 0x1003b42a4).
+`split_audit.py` cross-checks every site; the 1:1-confirmed conversions this
+session: Classifier.callsItselfPlain/formatSubject/judge/plainlyHeaded/selfDescription,
+Letterhead.billedTo/sender, PictureTitle.kind/printed/which, TextClues.titleLikeLines
+(10 sites; BasicNamer.describe:113, NameDetails.addressee:58 and TextClues.firstDate:97
+already carried the keypath form). Per-caller call-site counts (binary → repo):
+judge 2 → 1, Letterhead.sender 2 → 1, NameDetails.completed 3 → 0 (its one split is
+the isWhitespace one), Tidier.build 1 → 0, NamePatterns.apply 1 → 0,
+NamePicker.keepsSender 1 → 0, keepsSubject 1 → 0, NameDetails.plainKind 1 → 0,
+Lessons.identity 1 → 0, PaperFields.of 1 → 0, PaperFields.reference 1 → 0,
+ScreenApps.name 1 → 0, ContentReader.tidy 1 → 0, BasicNamer.formTitle 1 → 0 —
+those bodies are still missing the split the original makes (OPEN).
+
+**Functions the sources name that the binary does not have** (static-member
+inventory from ffmain_demangled): `ContentReader.readPDF`/`pdftkHeadings` (binary:
+`read`, `readFresh`, `tidy`, `headings(of:)`, `canRead`), `PDFSplitter.name`
+(binary: `title(from:fallback:)`) and `PDFSplitter.startsNewDocument(_:)` (binary
+takes `_:after:`), `Formats.displayName` (binary: archive, bodyText, book, calendar,
+contact, email, fields, pass, quickLookPicture, read, splitHeaders, unescape,
+webArchive, xlsx), `KeyDetails.clean`/`vendor` under those names, `MoveJournal.unsaved`
+(binary statics: `clear()`, `forget(savedIn:)`). Each needs its real counterpart
+decoded; the strings they carry are inventions until then.
+
+**KnownDocuments.swift, function order now the binary's** (recognized 0x100498e58 →
+labelledDate 0x10049cb64 → isPaid 0x10049e194 → isDue 0x10049e42c → value 0x10049e6c4
+→ company 0x10049f020 → join 0x10049f224 → isGST 0x10049f570 → match 0x10049f808 →
+person 0x10049fa6c → trainName 0x10049ff9c → station → trainRoute → route 0x1004a1544
+→ airportRoute → sum). Decoded to the call this session (every address in the doc
+comments):
+- **isPaid / isDue / isGST share one inlined loop** (664 / 664 / 672 bytes, the
+  same SIMD constants 0x100617b20/b30, the same Arabic-suffix tail) over their own
+  word lists: isPaid 15 words at 0x1007382a8 ("paid by", "paid via", "paid with",
+  "paid using", "amount paid", "total paid", "payment received", "received with
+  thanks", "thank you for shopping", "has been delivered", "payment successful",
+  "paid", "card ending", "upi ref", "cash memo"); isDue 7 words at 0x100738218
+  ("amount due", "total due", "balance due", "amount payable", "due date", "pay by",
+  "net payable"); isGST 6 words at 0x1007391e8 ("gst", "cgst", "sgst", "igst",
+  "gstin", "goods and services tax") — and isGST is the loop ONLY (the "then one
+  NSRegularExpression" of session 35 (21) was match's, 0x10049f89c). Per word:
+  `first = word.unicodeScalars.first`; a scalar in 3040–30FF, 3400–9FFF, AC00–D7AF,
+  F900–FAFF (SLP-vectorized `(x - lo) < size` lanes), 1100–11FF or E00–E7F (scalar
+  mask compares) → `text.contains(word)`; otherwise `" " + word + " "`, and after
+  a miss, for a first scalar in 0620–064A, `!word.hasPrefix("ال")` and
+  `text.contains(" ال" + word)`. (Unicode.Scalar?'s spare-byte tag is 1 for `.none`.)
+- **join** is `compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter {
+  !$0.isEmpty }.joined(separator: " ")` — the repo had `" · "` (a visible string).
+- **company** = `text.split(separator: ",").first.map(String.init) ?? text`, minus
+  `(?i)\s+(pvt\.?|private)?\s*(ltd\.?|limited|llp)$` (0x1006d37e0, 48 bytes,
+  options 0x400), then `split(" ").prefix(5).joined(" ")`.
+- **match(_:in:)** (new): `try? NSRegularExpression(pattern:options:[])`,
+  `firstMatch`, `range(at: numberOfRanges > 1 ? 1 : 0)`, `String(text[range])
+  .trimmingCharacters(in: .whitespaces)` — the helper sum/trainRoute/airportRoute
+  duplicate inline.
+- **person(String?)**: one word → `(2...5).contains(count)`, `Classifier.joinsWords`,
+  letters/dots only, returned as is; 2..<5 words of letters/dots → each
+  `prefix(1).uppercased() + dropFirst().lowercased()`, joined " ".
+- **value(in:after:)**: lines, `line.lowercased()`, `lower.range(of: label,
+  options: .caseInsensitive)` (w4 = 1, locale nil), `lower[range.upperBound...]
+  .drop(while: { "\r\n", " ", "/", isWhitespace })`, trimmed of
+  `CharacterSet(charactersIn: " :.-–")` then `.whitespaces`, empty → next label.
+- **trainName(in:)**: `value(in:after: ["train no./name", "train no. / name",
+  "train name", "train no/name"])`, `split(whereSeparator: { !$0.isLetter && $0
+  != " " }).joined(" ")`, `split(" ").map(String.init)`, `guard !isEmpty, count < 4`,
+  capitalised join.
+- **labelledDate(in:labels:)** (3790 bytes): label pass (`lowercased
+  .trimmingCharacters(.whitespaces)`, `labels.contains { hasPrefix }`, `Date.now`,
+  `TextClues.dates(in: line, now:, first: true)`), marker pass (Substring
+  `lowercased`, `range(of:options: .caseInsensitive)` over ["fällig am", "zahlbar
+  bis", "zahlungsziel", "échéance"] at 0x100747f98, `lower[range.upperBound...]
+  .prefix(40)`, `dates(in:now:first: true)` into a [Date]), two same-day loops
+  (`Calendar.current.isDate(_:inSameDayAs:)` 0x10049d6e8 / 0x10049d7cc) and
+  `dates(in: text, now:, first: false)` — the nesting of the two same-day loops is
+  OPEN (the hit at 0x10049d6ec falls into the third dates call).
+- **route(in:)**: `components(separatedBy: " to ")`, `count == 2`, ≤3 letter/space
+  words per side, trimmed, `origin + " to " + destination` — word-keep nesting OPEN.
+- **recognized(_:name:)** is an 11.5 KB Indian-document recognizer — the full
+  string map is in its doc comment; body still the old frame (OPEN, next).
+Gate: TidyCore 0 errors / 1 warning (the Cleanup.swift Linux artifact).

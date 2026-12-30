@@ -3,8 +3,20 @@ import Foundation
 // TidyCore/KnownDocuments.swift — documents File Florist knows the shape of:
 // bank statements, boarding passes, train tickets, GST invoices and the like.
 // Evidence: __swift5_fieldmd + demangled symbols (Known fields, recognized(_:name:),
-// helpers company/isDue/isGST/isPaid/join/person/route/station/sum/trainName/
-// trainRoute/airportRoute).
+// helpers airportRoute/company/isDue/isGST/isPaid/join/labelledDate/match/person/
+// route/station/sum/trainName/trainRoute/value(in:after:)).
+// Function order follows the binary's __text layout (TidyCore/KnownDocuments.o):
+// recognized 0x100498e58 → labelledDate 0x10049cb64 → isPaid 0x10049e194 →
+// isDue 0x10049e42c → value(in:after:) 0x10049e6c4 → company 0x10049f020 →
+// join 0x10049f224 → isGST 0x10049f570 → match 0x10049f808 → person 0x10049fa6c
+// → trainName 0x10049ff9c → station 0x1004a03e0 → trainRoute 0x1004a0e18 →
+// route 0x1004a1544 → airportRoute 0x1004a1b5c → sum 0x1004a1db8.
+// Every line-splitting call in this unit is the keypath form
+// `split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)`: all
+// eight call sites go through the merged specialization 0x1004983c0 (closure
+// "implicit closure #2 (Character) -> Bool in Classifier.plainlyHeaded",
+// Constant Propagated KeyPath <Character, Bool>; its body compares the scalar
+// against 0x0A–0x0D, 0x85 and U+2028/U+2029 — Character.isNewline).
 
 /// Documents whose shape is known well enough to read without a model.
 public enum KnownDocuments {
@@ -26,7 +38,31 @@ public enum KnownDocuments {
         }
     }
 
-    /// Whether a document is one File Florist knows, and what it says.
+    /// OPEN (session 39): the real `recognized(_:name:)` is an 11.5 KB
+    /// recognizer of Indian documents (0x100498e58, four newline splits, closure
+    /// #13 at 0x100498924, `recognize(_:name:)` 0x100498be4 is its thin wrapper).
+    /// The strings it reads, in reference order: "assessment year", "financial
+    /// year" (with `(?i)…:?\\s*(\\d{4}\\s*-\\s*\\d{2,4})`), "Form 16A TDS
+    /// certificate", "annual tax statement", "income tax return acknowledgement",
+    /// "ITR acknowledgement", "challan no itns 280", "certificate under section
+    /// 80g", "80G donation certificate", "this is to certify",
+    /// `(?im)^\\s*(?:form\\s+)?(GSTR\\s*-?\\s*\\d[A-Z]?)\\b`, "GST registration
+    /// certificate", "registration certificate", "show cause notice",
+    /// `(?i)\\b(GST\\s+[A-Z]{3,5}-\\d{1,2})\\b`, "permanent account number card",
+    /// "e permanent account number", `\\b([A-Z]{5}[0-9O]{4}[A-Z])\\b`, "pan
+    /// services unit", "lost card is found", `\\b(\\d{4}\\s\\d{4}\\s\\d{4})\\b`,
+    /// "unique identification authority of india", "unique identification",
+    /// "government of india", `(?i)month\\s*:?\\s*([A-Za-z]+)`, "election
+    /// commission of india", "voter information slip" / "Voter information slip",
+    /// `\\b([A-Z]{2}\\d{2}\\s?\\d{11})\\b`, "republic of india", `\\b([A-Z]\\d{7})\\b`,
+    /// `[Cc]ertify that\\s+(?:(?:Mr|Ms|Mrs|Miss|Shri|Smt)\\.?\\s+)?([A-Z][a-z]+(?:\\s+[A-Z][a-z]+){1,2})`,
+    /// "electronic reservation slip", "IRCTC train ticket",
+    /// `(?im)^\\s*([A-Za-z ]+?)\\s+to\\s+([A-Za-z ]+)\\s*$`, "IndiGo", "Air
+    /// India", "Vistara", "Akasa Air", "SpiceJet", "Air India Express" /
+    /// "air india express", `\\b([A-Z]{3})\\s+to\\s+([A-Z]{3})\\b`,
+    /// `(?i)for the month of\\s+([A-Z]{3})`, " electricity bill", and the small
+    /// titles "form no tax", "PAN card (back)", "Aadhaar ", "train". The body
+    /// below is the earlier structural frame and is NOT the original.
     public static func recognized(_ text: String, name: String) -> Known? {
         let lowered = text.lowercased()
 
@@ -55,86 +91,270 @@ public enum KnownDocuments {
         return nil
     }
 
-    /// Whether the text carries a GSTIN, the Indian tax id.
-    static func isGST(_ text: String) -> Bool {
-        text.range(of: #"\b\d{2}[A-Z]{5}\d{4}[A-Z]\d[A-Z\d]\w\b"#, options: .regularExpression) != nil
-            || text.contains("gst invoice") || text.contains("gstin")
+    static func recognize(_ text: String, name: String) -> Known? {
+        recognized(text, name: name)
     }
 
-    /// Whether the text asks for money by a date.
-    static func isDue(_ text: String) -> Bool {
-        text.contains("due date") || text.contains("pay by") || text.contains("payment due")
+    /// The first date on a line that starts with one of the labels; failing
+    /// that, the first date that follows one of the German/French deadline
+    /// markers ("fällig am", "zahlbar bis", "zahlungsziel", "échéance"), and
+    /// failing that a date from the whole text that falls on the same day as a
+    /// marker date. Evidence: labelledDate(in:labels:) 0x10049cb64 (3790
+    /// bytes): `lines = text.split(whereSeparator: \.isNewline).map {
+    /// String($0) }` (merged split 0x10049cdf4, `_fromSubstring` 0x10049ce40);
+    /// per line `line.lowercased()` (0x10049cff8) `.trimmingCharacters(in:
+    /// .whitespaces)` (0x10049d038) and `labels.contains { trimmed.hasPrefix($0)
+    /// }` (hasPrefix 0x10049d080); a hit calls `Date.now` (0x10049d09c) and
+    /// `TextClues.dates(in: line, now: .now, first: true)` (w3 = 1, 0x10049d0b0).
+    /// The marker pass: `line.lowercased()` (Substring.lowercased 0x10049d3f8),
+    /// the four-word array at 0x100747f98, `lower.range(of: marker, options:
+    /// .caseInsensitive)` (options 1, locale nil, 0x10049d470), `lower[range.
+    /// upperBound...]` (0x10049d4fc) `.prefix(40)` (`index(_:offsetBy: 40,
+    /// limitedBy:)` 0x10049d534 + subscript 0x10049d564), `String(_)`, and
+    /// `TextClues.dates(in:now:first: true)` appended to a [Date] (0x10049d5b4,
+    /// `_consumeAndCreateNew <Foundation.Date>` 0x10049d66c). Then
+    /// `Calendar.current` (0x10049d6ac) and `isDate(_:inSameDayAs:)` (0x10049d6e8,
+    /// 0x10049d7cc), `TextClues.dates(in: text, now: .now, first: false)` (w3 =
+    /// 0, 0x10049d768). The exact nesting of the two same-day loops is OPEN.
+    static func labelledDate(in text: String, labels: [String]) -> Date? {
+        let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }
+        for line in lines {
+            let trimmed = line.lowercased().trimmingCharacters(in: .whitespaces)
+            guard labels.contains(where: { trimmed.hasPrefix($0) }) else { continue }
+            if let date = TextClues.dates(in: line, now: .now, first: true).first { return date }
+        }
+        var found: [Date] = []
+        for line in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
+            let lower = line.lowercased()
+            for marker in ["fällig am", "zahlbar bis", "zahlungsziel", "échéance"] {
+                guard let range = lower.range(of: marker, options: .caseInsensitive) else { continue }
+                found += TextClues.dates(in: String(lower[range.upperBound...].prefix(40)), now: .now, first: true)
+            }
+        }
+        if let date = found.first(where: { Calendar.current.isDate($0, inSameDayAs: .now) }) { return date }
+        let rest = TextClues.dates(in: text, now: .now, first: false)
+        return rest.first { date in found.contains { Calendar.current.isDate(date, inSameDayAs: $0) } }
     }
 
-    /// Whether the text says the money was already paid.
+    /// Whether the text says the money was already paid. Evidence: function
+    /// signature specialization <Arg[1] = Dead> of isPaid(String) 0x10049e194
+    /// (664 bytes) — the same inlined loop as isDue (0x10049e42c) and isGST
+    /// (0x10049f570), each over its own word list.
+    /// - the 15-word literal at 0x1007382a8 (`_swift_arrayDestroy(_, 15)`):
+    ///   "paid by", "paid via", "paid with", "paid using", "amount paid",
+    ///   "total paid", "payment received", "received with thanks", "thank you
+    ///   for shopping", "has been delivered", "payment successful", "paid",
+    ///   "card ending", "upi ref", "cash memo" (the five long ones are large
+    ///   strings: bridge pointer → 32-byte immortal header, bytes at +32).
+    /// - per word: `word.unicodeScalars.first` (0x10049e218); the tag byte
+    ///   (bits 32–39) of `Unicode.Scalar?` is 1 for `.none`. `.none`, or a
+    ///   scalar outside the spaceless scripts, takes the padded probe
+    ///   `text.contains(" " + word + " ")` (" " 0xe1, append 0x10049e27c /
+    ///   0x10049e28c, contains 0x10049e2b8 with `text` in the context register).
+    /// - spaceless scripts — SLP-vectorized range checks over the scalar
+    ///   (`dup v0.4s, w0; add v0, v0, v2; cmhi v0, v1, v0; umaxv`, constants
+    ///   0x100617b20/b30): 0x3040..<0x3100 (Hiragana + Katakana), 0x3400..<0xa000
+    ///   (CJK Extension A through CJK Unified), 0xac00..<0xd7b0 (Hangul
+    ///   syllables), 0xf900..<0xfb00 (CJK compatibility), then the scalar
+    ///   compares `& 0xffffff00 == 0x1100` (Hangul Jamo) and `& 0xffffff80 ==
+    ///   0xe00` (Thai) → `text.contains(word)` (0x10049e3a4).
+    /// - after a padded miss: `first.value` in 0x620...0x64a (Arabic,
+    ///   `sub w8, w0, #0x620; cmp w8, #0x2b`), `!word.hasPrefix("ال")` ("ال" =
+    ///   D8 A7 D9 84, 0x10049f6e0 in isGST's copy / 0x10049e304 here) and
+    ///   `text.contains(" ال" + word)` (0x84d9a7d820, count 5).
     static func isPaid(_ text: String) -> Bool {
-        text.contains("paid") || text.contains("payment received")
+        let words = ["paid by", "paid via", "paid with", "paid using", "amount paid", "total paid",
+                     "payment received", "received with thanks", "thank you for shopping",
+                     "has been delivered", "payment successful", "paid", "card ending", "upi ref", "cash memo"]
+        for word in words {
+            if let first = word.unicodeScalars.first,
+               ("\u{3040}"..."\u{30FF}").contains(first) || ("\u{3400}"..."\u{9FFF}").contains(first)
+               || ("\u{F900}"..."\u{FAFF}").contains(first) || ("\u{AC00}"..."\u{D7AF}").contains(first)
+               || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
+                if text.contains(word) { return true }
+            } else {
+                if text.contains(" " + word + " ") { return true }
+                if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
+                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+            }
+        }
+        return false
     }
 
-    /// The money amount a document names, as written: the first amount on a
-    /// line that carries one of the words, with "₹" put in front. Evidence:
-    /// function signature specialization <Arg[1] = Dead> of sum(in:) 0x1004a1db8.
-    /// - `text.split(separator: "\n").map { String($0) }` — the merged split
-    ///   specialization 0x1004983c0 (maxSplits Int.max, omittingEmptySubsequences
-    ///   true, the separator closure), then `String._fromSubstring` per element
-    ///   (0x1004a1e8c) into a fresh [String].
-    /// - three nested loops: over the outlined `[[String]]` at 0x100738518
-    ///   (`cmp x23, #3` 0x1004a2354), over each group's words (x9), over the
-    ///   lines (x28); `line.lowercased().contains(keyword)` (0x1004a2014 /
-    ///   0x1004a2048 — the line is the receiver, the word the argument); a line
-    ///   that fails goes on to the next line (0x1004a2058).
-    /// - `try? NSRegularExpression(pattern:…, options: [])` twice per hit line
-    ///   (initWithPattern:options:error: 0x1004a2098 / 0x1004a222c, the nil
-    ///   path converts and releases the NSError); `firstMatch(in: line, options:
-    ///   [], range: NSRange(line.startIndex..., in: line))` (`_NSRange.init(_:in:)`
-    ///   0x1004a213c, options 0) and `Range(match.range(at: match.numberOfRanges
-    ///   > 1 ? 1 : 0), in: line)` — `cset w2, gt` feeds the index in x2 of
-    ///   `rangeAtIndex:` (0x1004a217c/0x1004a2310); a nil range falls through to
-    ///   the second pattern (0x1004a21a0) and a non-hit line to the next line.
-    /// - the hit: `String(line[range]).trimmingCharacters(in: .whitespaces)`
-    ///   (subscript 0x1004a2394, `CharacterSet.whitespaces` 0x1004a23bc) and
-    ///   `String.append` of it onto the small string "₹" (0x1004a24a4-0x1004a24bc),
-    ///   returned at 0x1004a24f4; nothing hit → nil (0x1004a251c).
-    static func sum(in text: String) -> String? {
-        let lines = text.split(separator: "\n").map { String($0) }
-        let groups = [
-            ["paid via", "paid with", "paid using", "amount paid", "total paid"],
-            ["net payable", "amount payable", "total payable", "total amount due", "amount due", "bill amount", "payable"],
-            ["grand total", "total fare", "total amount", "order total", "amount", "total"]
-        ]
-        for group in groups {
-            for keyword in group {
-                for line in lines {
-                    guard line.lowercased().contains(keyword) else { continue }
-                    let rupee = try? NSRegularExpression(pattern: #"(?i)(?:₹|\bRs\.?|\bINR)\s?(\d[\d,]*(?:\.\d{1,2})?)"#)
-                    if let match = rupee?.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
-                       let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: line) {
-                        return "₹" + String(line[range]).trimmingCharacters(in: .whitespaces)
-                    }
-                    let labelled = try? NSRegularExpression(pattern: #"(?i)(?:amount|payable|due|paid|total|fare)\s*:?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?)\s*$"#)
-                    if let match = labelled?.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
-                       let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: line) {
-                        return "₹" + String(line[range]).trimmingCharacters(in: .whitespaces)
-                    }
-                }
+    /// Whether the text asks for money by a date: the inlined loop of isPaid
+    /// over the 7-word literal at 0x100738218. Evidence: isDue(String)
+    /// 0x10049e42c (664 bytes, the same SIMD constants 0x100617b20/b30, the
+    /// same `first` / padded / Arabic-suffix shape).
+    static func isDue(_ text: String) -> Bool {
+        let words = ["amount due", "total due", "balance due", "amount payable", "due date", "pay by", "net payable"]
+        for word in words {
+            if let first = word.unicodeScalars.first,
+               ("\u{3040}"..."\u{30FF}").contains(first) || ("\u{3400}"..."\u{9FFF}").contains(first)
+               || ("\u{F900}"..."\u{FAFF}").contains(first) || ("\u{AC00}"..."\u{D7AF}").contains(first)
+               || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
+                if text.contains(word) { return true }
+            } else {
+                if text.contains(" " + word + " ") { return true }
+                if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
+                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+            }
+        }
+        return false
+    }
+
+    /// The text after the first label found on a line, with the label's
+    /// separators taken off. Evidence: function signature specialization <Arg[2]
+    /// = Dead> of value(in:after:) 0x10049e6c4 (2396 bytes).
+    /// - `lines = text.split(whereSeparator: \.isNewline).map { String($0) }`
+    ///   (merged split 0x10049e78c, `_fromSubstring` loop 0x10049e7c4-0x10049e7fc).
+    /// - per line `line.lowercased()` (0x10049e904); per label
+    ///   `lower.range(of: label, options: .caseInsensitive, locale: nil)`
+    ///   (`range(of:options:range:locale:)` 0x10049e9ec, options w4 = 1,
+    ///   `Locale?` via the VWT store, nil → next label 0x10049ea1c).
+    /// - `lower[range.upperBound...]` (subscript with PartialRangeFrom
+    ///   0x10049ee64, after `distance(from:to:)` 0x10049ee40 and `index(_:offsetBy:)
+    ///   0x10049ee58 — the drop(while:) lowering) `.drop(while:)` over `"\r\n"`
+    ///   (0x0a0d, 0x10049eab0), `" "` (0x10049ec40), `"/"` (0x10049ec78) and
+    ///   `isWhitespace` (the ASCII fast path at 0x10049eb14-0x10049eb94).
+    /// - `.trimmingCharacters(in: CharacterSet(charactersIn: " :.-–"))` (the
+    ///   seven bytes 20 3a 2e 2d e2 80 93 at 0x10049ee7c, `charactersIn:`
+    ///   0x10049ee90, trimmingCharacters 0x10049eea8) and `.trimmingCharacters(in:
+    ///   .whitespaces)` (0x10049eee8); empty → the next label, else returned.
+    static func value(in text: String, after labels: [String]) -> String? {
+        let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }
+        for line in lines {
+            let lower = line.lowercased()
+            for label in labels {
+                guard let range = lower.range(of: label, options: .caseInsensitive) else { continue }
+                let rest = lower[range.upperBound...].drop(while: { $0 == "\r\n" || $0 == " " || $0 == "/" || $0.isWhitespace })
+                let value = rest.trimmingCharacters(in: CharacterSet(charactersIn: " :.-–")).trimmingCharacters(in: .whitespaces)
+                if !value.isEmpty { return value }
             }
         }
         return nil
     }
 
-    /// The company in the text, from a "from X" or "X pvt ltd" line.
+    /// The company in the text: the first comma field with its "pvt ltd"
+    /// ending removed, then its first five words. Evidence: company(String)
+    /// 0x10049f020 (516 bytes): `text.split(separator: ",")` (separator 0x2c,
+    /// Int.max, omitting true, 0x10049f060) `.first` → `String(_fromSubstring)`
+    /// 0x10049f0a0, the empty case keeps `text` (retain 0x10049f0c4 → `?? text`);
+    /// `replacingOccurrences(of: "(?i)\\s+(pvt\\.?|private)?\\s*(ltd\\.?|limited|llp)$",
+    /// with: "", options: .regularExpression, range: nil)` (the 48-byte pattern
+    /// at 0x1006d37e0, options 0x400, 0x10049f128); `split(separator: " ")`
+    /// 0x10049f15c `.prefix(5)` (`min(count, 5)` 0x10049f170, ArraySlice
+    /// 0x10049f4f4) `.joined(separator: " ")` 0x10049f1e8.
     static func company(_ text: String) -> String {
-        guard let line = text.split(separator: "\n").first else { return "" }
-        return line.trimmingCharacters(in: .whitespaces)
+        let line = text.split(separator: ",").first.map(String.init) ?? text
+        let cleaned = line.replacingOccurrences(of: #"(?i)\s+(pvt\.?|private)?\s*(ltd\.?|limited|llp)$"#,
+                                               with: "", options: .regularExpression)
+        return cleaned.split(separator: " ").prefix(5).joined(separator: " ")
     }
 
-    /// A person's name in the text, if one is addressed.
-    static func person(_ text: String?) -> String? {
-        guard let text, let range = text.range(of: #"dear\s+([a-z ]+)"#, options: .regularExpression) else { return nil }
-        let named = text[range].replacingOccurrences(of: "dear", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return named.isEmpty ? nil : named
+    /// The non-empty trimmed parts, joined with single spaces. Evidence:
+    /// join(String?...) 0x10049f224 (844 bytes): a first pass that
+    /// `compactMap`s `$0?.trimmingCharacters(in: .whitespaces)`
+    /// (0x10049f2f4-0x10049f30c, appended via `_consumeAndCreateNew`), a second
+    /// pass that drops the empty strings (count check 0x10049f408-0x10049f418,
+    /// `_createNewBuffer`), then `joined(separator: " ")` (" " = 0x20 / 0xe1,
+    /// 0x10049f520-0x10049f52c).
+    static func join(_ parts: String?...) -> String {
+        parts.compactMap { $0?.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
+
+    /// Whether the text carries a GST marker: the inlined loop of isPaid over
+    /// the 6-word literal at 0x1007391e8 ("goods and services tax" is the large
+    /// string at 0x1006d3920). Evidence: isGST(String) 0x10049f570 — the loop
+    /// only; the function returns false once the words run out
+    /// (`_swift_arrayDestroy(_, 6)` 0x10049f7b8, `mov w0, #0`). No regex here.
+    static func isGST(_ text: String) -> Bool {
+        let words = ["gst", "cgst", "sgst", "igst", "gstin", "goods and services tax"]
+        for word in words {
+            if let first = word.unicodeScalars.first,
+               ("\u{3040}"..."\u{30FF}").contains(first) || ("\u{3400}"..."\u{9FFF}").contains(first)
+               || ("\u{F900}"..."\u{FAFF}").contains(first) || ("\u{AC00}"..."\u{D7AF}").contains(first)
+               || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
+                if text.contains(word) { return true }
+            } else {
+                if text.contains(" " + word + " ") { return true }
+                if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
+                   !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+            }
+        }
+        return false
+    }
+
+    /// The first capture of a regular expression in the text, trimmed.
+    /// Evidence: match(_:in:) 0x10049f808 (612 bytes): `try? NSRegularExpression(pattern:
+    /// options: [])` (allocWithZone 0x10049f878, init 0x10049f89c, the throw path
+    /// releases the error 0x10049f8a8 → nil), `firstMatch(in: text, options: [],
+    /// range: NSRange(text.startIndex..., in: text))` (`_NSRange.init(_:in:)`
+    /// 0x10049f964 with the PartialRangeFrom witness, firstMatch 0x10049f97c,
+    /// nil → nil 0x10049f9dc), `Range(match.range(at: match.numberOfRanges > 1 ? 1
+    /// : 0), in: text)` (`numberOfRanges` 0x10049f99c, `cset w2, gt` 0x10049f9a4,
+    /// `rangeAtIndex:` 0x10049f9ac), `String(text[range])` (0x10049f9f0 +
+    /// `_fromSubstring`) `.trimmingCharacters(in: .whitespaces)` (0x10049fa2c).
+    static func match(_ pattern: String, in text: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: []),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: text) else { return nil }
+        return String(text[range]).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// A person's name in the text, if one is addressed. Evidence: function
+    /// signature specialization <Arg[1] = Dead> of person(String?) 0x10049fa6c
+    /// (1328 bytes): `guard let text` (0x10049fa90); `words = text.split(separator:
+    /// " ").map { String($0) }` (0x10049fab8, `_fromSubstring` loop 0x10049fb00).
+    /// - one word: `(2...5).contains(word.count)` (`sub x8, x0, #2; cmp x8, #3;
+    ///   b.hi` 0x10049fba8), `Classifier.joinsWords(word)` (0x10049fbbc), and
+    ///   every Character `isLetter` or "." (0x10049fbf4-0x10049fce4: `cmp x23,
+    ///   #0x2e` / `_stringCompareWithSmolCheck` with ".") — else nil
+    ///   (0x10049fd10); the word itself is returned as is (0x10049ff84 → the
+    ///   retained (count, object) pair).
+    /// - two to four words (`cmp x27, #2; b.lo`, `cmp x27, #5; b.hs`
+    ///   0x10049fc18-0x10049fc24), each only letters and "." (the loop
+    ///   0x10049fc5c-0x10049fd10, else nil), then `prefix(1).uppercased() +
+    ///   dropFirst().lowercased()` per word (0x10049fde0-0x10049fea8) and
+    ///   `joined(separator: " ")` (0x10049ff70).
+    static func person(_ text: String?) -> String? {
+        guard let text else { return nil }
+        let words = text.split(separator: " ").map { String($0) }
+        if words.count == 1 {
+            let word = words[0]
+            guard (2...5).contains(word.count), Classifier.joinsWords(word),
+                  word.allSatisfy({ $0.isLetter || $0 == "." }) else { return nil }
+            return word
+        }
+        guard (2..<5).contains(words.count),
+              words.allSatisfy({ $0.allSatisfy { $0.isLetter || $0 == "." } }) else { return nil }
+        return words.map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined(separator: " ")
+    }
+
+    /// The train a ticket is for, like "Rajdhani Express": the value after the
+    /// train-name labels, reduced to its letters and capitalised. Evidence:
+    /// function signature specialization <Arg[1] = Dead> of trainName(in:)
+    /// 0x10049ff9c (1092 bytes): `value(in: text, after: [...])` (0x1004a0008,
+    /// the 4-word literal at 0x100739188: "train no./name", "train no. / name"
+    /// (large, 0x1006d3900), "train name", "train no/name"; nil → nil
+    /// 0x1004a0158); `split(omittingEmptySubsequences: true, whereSeparator: {
+    /// !$0.isLetter && $0 != " " })` (the specialized split 0x100497fe4,
+    /// closure #1: `Character.isLetter` 0x1004980c0 → false, "==" 0x1004980f0
+    /// → false, else separator) `.joined(separator: " ")` (0x1004a0068);
+    /// `split(separator: " ").map { String($0) }` (0x1004a0094, `_fromSubstring`
+    /// 0x1004a00dc); `guard !words.isEmpty, words.count < 4` (0x1004a014c /
+    /// 0x1004a0178, else nil 0x1004a0334); `prefix(1).uppercased() +
+    /// dropFirst().lowercased()` per word (0x1004a0244-0x1004a02c8) and
+    /// `joined(separator: " ")` (0x1004a03a4).
+    static func trainName(in text: String) -> String? {
+        guard let line = value(in: text, after: ["train no./name", "train no. / name", "train name", "train no/name"]) else { return nil }
+        let cleaned = line.split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter && $0 != " " }).joined(separator: " ")
+        let words = cleaned.split(separator: " ").map { String($0) }
+        guard !words.isEmpty, words.count < 4 else { return nil }
+        return words.map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined(separator: " ")
+    }
+
 
     /// The station a ticket names, from its words: "Ndls Bct" for "NDLS BCT
     /// Junction". Evidence: function signature specialization <Arg[1] = Dead>
@@ -172,19 +392,6 @@ public enum KnownDocuments {
         let codes = kept.filter { $0.count <= 4 && $0 == $0.uppercased() && !["NEW", "OLD"].contains($0) }
         guard codes.count <= 3 else { return nil }
         return codes.map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined(separator: " ")
-    }
-
-    /// The route a document names, like "Delhi to Mumbai".
-    static func route(in text: String) -> String? {
-        guard let range = text.range(of: #"([a-z ]+)\s+to\s+([a-z ]+)"#, options: .regularExpression) else { return nil }
-        let route = text[range].trimmingCharacters(in: .whitespaces)
-        return route.isEmpty ? nil : route
-    }
-
-    /// The train a ticket is for, like "12951 Rajdhani".
-    static func trainName(in text: String) -> String? {
-        guard let range = text.range(of: #"\b\d{5}\s+\w+"#, options: .regularExpression) else { return nil }
-        return String(text[range])
     }
 
     /// The route a train ticket covers: "NDLS to BCT". Evidence: function
@@ -231,6 +438,35 @@ public enum KnownDocuments {
         return origin + " to " + destination
     }
 
+    /// The route a document names, like "Mumbai to Delhi": a line with exactly
+    /// one " to " in it, each side reduced to its first three plain words.
+    /// Evidence: function signature specialization <Arg[1] = Dead> of route(in:)
+    /// 0x1004a1544 (1560 bytes): `text.split(whereSeparator: \.isNewline)` (merged
+    /// split 0x1004a15c4); per line `line.components(separatedBy: " to ")` (" to "
+    /// = 0x7420 / count 4, 0x1004a1670), `guard parts.count == 2` (`cmp x8, #2;
+    /// b.ne` 0x1004a167c → next line); a loop over both parts (0x1004a1684-0x1004a16b0)
+    /// that splits the part on " " (the Character compare 0x1004a177c-0x1004a17b0),
+    /// keeps at most three words (`cmp x19, #3; b.hs` 0x1004a191c), and keeps a
+    /// word only when every Character is a letter or a space (isLetter 0x1004a1970,
+    /// "==" 0x10049a1a0); the kept words are joined, trimmed
+    /// (`trimmingCharacters(in: .whitespaces)` 0x1004a1a48 and 0x1004a1ac8) and
+    /// joined by `origin + " to " + destination` (append " to " 0x1004a1a84,
+    /// append 0x1004a1af4). The precise word-keep nesting is OPEN.
+    static func route(in text: String) -> String? {
+        for line in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
+            let parts = line.components(separatedBy: " to ")
+            guard parts.count == 2 else { continue }
+            let origin = parts[0].split(separator: " ").prefix(3)
+                .filter { $0.allSatisfy { $0.isLetter || $0 == " " } }
+                .map { String($0) }.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+            let destination = parts[1].split(separator: " ").prefix(3)
+                .filter { $0.allSatisfy { $0.isLetter || $0 == " " } }
+                .map { String($0) }.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+            return origin + " to " + destination
+        }
+        return nil
+    }
+
     /// The flight route a document names: "DEL to BOM". Evidence: function
     /// signature specialization <Arg[1] = Dead> of airportRoute(in:) 0x1004a1b5c:
     /// `try? NSRegularExpression(pattern: #"\b([A-Z]{3})\s+to\s+([A-Z]{3})\b"#,
@@ -252,8 +488,54 @@ public enum KnownDocuments {
     }
 
 
-    /// Joined non-empty parts, with the empty ones left out.
-    static func join(_ parts: String?...) -> String {
-        parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    /// The money amount a document names, as written: the first amount on a
+    /// line that carries one of the words, with "₹" put in front. Evidence:
+    /// function signature specialization <Arg[1] = Dead> of sum(in:) 0x1004a1db8.
+    /// - `text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }` — the merged split
+    ///   specialization 0x1004983c0 (maxSplits Int.max, omittingEmptySubsequences
+    ///   true, the separator closure), then `String._fromSubstring` per element
+    ///   (0x1004a1e8c) into a fresh [String].
+    /// - three nested loops: over the outlined `[[String]]` at 0x100738518
+    ///   (`cmp x23, #3` 0x1004a2354), over each group's words (x9), over the
+    ///   lines (x28); `line.lowercased().contains(keyword)` (0x1004a2014 /
+    ///   0x1004a2048 — the line is the receiver, the word the argument); a line
+    ///   that fails goes on to the next line (0x1004a2058).
+    /// - `try? NSRegularExpression(pattern:…, options: [])` twice per hit line
+    ///   (initWithPattern:options:error: 0x1004a2098 / 0x1004a222c, the nil
+    ///   path converts and releases the NSError); `firstMatch(in: line, options:
+    ///   [], range: NSRange(line.startIndex..., in: line))` (`_NSRange.init(_:in:)`
+    ///   0x1004a213c, options 0) and `Range(match.range(at: match.numberOfRanges
+    ///   > 1 ? 1 : 0), in: line)` — `cset w2, gt` feeds the index in x2 of
+    ///   `rangeAtIndex:` (0x1004a217c/0x1004a2310); a nil range falls through to
+    ///   the second pattern (0x1004a21a0) and a non-hit line to the next line.
+    /// - the hit: `String(line[range]).trimmingCharacters(in: .whitespaces)`
+    ///   (subscript 0x1004a2394, `CharacterSet.whitespaces` 0x1004a23bc) and
+    ///   `String.append` of it onto the small string "₹" (0x1004a24a4-0x1004a24bc),
+    ///   returned at 0x1004a24f4; nothing hit → nil (0x1004a251c).
+    static func sum(in text: String) -> String? {
+        let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }
+        let groups = [
+            ["paid via", "paid with", "paid using", "amount paid", "total paid"],
+            ["net payable", "amount payable", "total payable", "total amount due", "amount due", "bill amount", "payable"],
+            ["grand total", "total fare", "total amount", "order total", "amount", "total"]
+        ]
+        for group in groups {
+            for keyword in group {
+                for line in lines {
+                    guard line.lowercased().contains(keyword) else { continue }
+                    let rupee = try? NSRegularExpression(pattern: #"(?i)(?:₹|\bRs\.?|\bINR)\s?(\d[\d,]*(?:\.\d{1,2})?)"#)
+                    if let match = rupee?.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
+                       let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: line) {
+                        return "₹" + String(line[range]).trimmingCharacters(in: .whitespaces)
+                    }
+                    let labelled = try? NSRegularExpression(pattern: #"(?i)(?:amount|payable|due|paid|total|fare)\s*:?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?)\s*$"#)
+                    if let match = labelled?.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
+                       let range = Range(match.range(at: match.numberOfRanges > 1 ? 1 : 0), in: line) {
+                        return "₹" + String(line[range]).trimmingCharacters(in: .whitespaces)
+                    }
+                }
+            }
+        }
+        return nil
     }
 }

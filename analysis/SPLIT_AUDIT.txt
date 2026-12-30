@@ -1,0 +1,26 @@
+ContentReader                readPDF                          L101  binary: inlined? (no newline constants)
+ContentReader                pdftkHeadings                    L238  binary: no binary function
+Formats                      contact                          L212  binary: inlined? (no newline constants)
+Formats                      calendar                         L227  binary: inlined? (no newline constants)
+Formats                      fields                           L256  binary: inlined? (no newline constants)
+Formats                      splitHeaders                     L302  binary: inlined? (no newline constants)
+Formats                      displayName                      L473  binary: inlined? (no newline constants)
+KeyDetails                   clean                            L196  binary: no binary function
+KeyDetails                   vendor                           L223  binary: no binary function
+KnownDocuments               isPaid                           L77   binary: inlined? (no newline constants)
+KnownDocuments               sum                              L99   binary: {'KEYPATH': 1}
+KnownDocuments               company                          L127  binary: inlined? (no newline constants)
+Letterhead                   spelledAsPrinted                 L131  binary: inlined? (no newline constants)
+MoveJournal                  forget                           L85   binary: inlined? (no newline constants)
+MoveJournal                  unsaved                          L104  binary: inlined? (no newline constants)
+PDFSplitter                  startsNewDocument                L83   binary: inlined? (no newline constants)
+PDFSplitter                  startsNewDocument                L84   binary: inlined? (no newline constants)
+PDFSplitter                  name                             L91   binary: no binary function
+PictureTitle                 isHeading                        L187  binary: inlined? (no newline constants)
+PictureTitle                 sharpened                        L373  binary: inlined? (no newline constants)
+ReadingGuard                 unfinished                       L84   binary: inlined? (no newline constants)
+TextClues                    dueDates                         L213  binary: {'KEYPATH': 1}
+TextClues                    totalAmount                      L240  binary: inlined? (no newline constants)
+TextClues                    worldTotal                       L253  binary: inlined? (no newline constants)
+TextClues                    topic                            L282  binary: inlined? (no newline constants)
+Tidier                       reasons                          L340  binary: inlined? (no newline constants)

@@ -59,7 +59,7 @@ public enum Letterhead {
     /// The company that sent a paper, taken from the letterhead around its words.
     public static func sender(_ content: FileContent) -> String? {
         var best: (name: String, points: Int)?
-        let lines = content.text.split(separator: "\n").map(String.init)
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
         for (place, line) in lines.prefix(12).enumerated() {
             // Headings are printed large, and large print is letterhead.
             let large = content.headings.contains { $0 == line || $0.contains(line) }
@@ -76,7 +76,7 @@ public enum Letterhead {
     /// Who the paper was sent to, from the "billed to" corner.
     public static func billedTo(_ content: FileContent) -> String? {
         let heads = ["billed to", "invoice to", "sold to", "charge to", "ship to", "customer"]
-        for line in content.text.split(separator: "\n").map(String.init) {
+        for line in content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init) {
             let lowered = line.lowercased()
             guard let head = heads.first(where: { lowered.hasPrefix($0) }) else { continue }
             let name = clean(String(line.dropFirst(head.count)))

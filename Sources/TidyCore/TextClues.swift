@@ -272,7 +272,7 @@ public enum TextClues {
             guard bare.split(separator: " ").count <= 8 else { return nil }
             return bare
         }
-        return Array(text.split(separator: "\n").compactMap(titled).prefix(max(limit, 0)))
+        return Array(text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).compactMap(titled).prefix(max(limit, 0)))
     }
 
     /// What a message is about, from its first line that says so.

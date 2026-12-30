@@ -102,7 +102,7 @@ public enum PictureTitle {
             guard let line, line.count >= 4, line.count <= 32, isReference(line) else { return nil }
             return line
         }
-        let lines = content.text.split(separator: "\n").map(String.init)
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
         for line in lines {
             if let token = short(line) { return token }
         }
@@ -314,7 +314,7 @@ public enum PictureTitle {
 
     /// The kind of picture this is, from what it shows of the world.
     public static func kind(from content: FileContent, screenshot: Bool, screenLike: Bool) -> String? {
-        let lines = content.text.split(separator: "\n").map(String.init)
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
         if screenshot || screenLike {
             for line in lines {
                 let bare = line.trimmingCharacters(in: .whitespaces)
@@ -333,7 +333,7 @@ public enum PictureTitle {
 
     /// The title the rules would give a picture, read from its own lines.
     public static func forRules(heading: String?, content: FileContent, screenshot: Bool, screenLike: Bool) -> String? {
-        let lines = content.text.split(separator: "\n").map(String.init)
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
         // Screenshots are named by what they show of the screen.
         if screenshot || screenLike {
             for line in lines {
