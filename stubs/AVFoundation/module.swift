@@ -148,9 +148,10 @@ public class AVAssetImageGenerator: @unchecked Sendable {
     public var appliesPreferredTrackTransform: Bool { get { fatalError() } set { fatalError() } }
     public var requestedTimeToleranceBefore: CMTime { get { fatalError() } set { fatalError() } }
     public var requestedTimeToleranceAfter: CMTime { get { fatalError() } set { fatalError() } }
+    public var maximumSize: CGSize { get { fatalError() } set { fatalError() } }
     public func copyCGImage(at requestedTime: CMTime, actualTime: UnsafeMutablePointer<CMTime>?) throws -> CGImage { fatalError() }
     public func generateCGImageAsynchronously(for requestedTime: CMTime, completionHandler: @Sendable @escaping (CGImage?, CMTime?, Error?) -> Void) { fatalError() }
-    public func image(at requestedTime: CMTime) async throws -> (CGImage, CMTime) { fatalError() }
+    public func image(at requestedTime: CMTime) async throws -> (image: CGImage, actualTime: CMTime) { fatalError() }
     public func generateCGImage(for requestedTime: CMTime) async throws -> (CGImage, CMTime) { fatalError() }
 }
 
