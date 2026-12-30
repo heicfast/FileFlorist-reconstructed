@@ -2003,6 +2003,21 @@ extension AppModel {
     /// Evidence: 0x100049c88 (closure #1 in `rank`) — OPEN: the ordering of the
     /// index's hits for a text, by the search style.
     private func rank(_ text: String, in items: [SearchItem]) async -> [SearchHit] { [] }
+    /// OPEN — the map so far (0x100048930, resumes 0x100048a98 / 0x1000493a4 /
+    /// 0x1000493e8): `var known: [String: (summary: String, category: FileCategory?)]
+    /// = [:]` (the dictionaryLiteral 0x100048ad4) filled from the history — every
+    /// entry that is not undone (field #5 at metadata+0x24, 0x100048bac) keyed by
+    /// `to.standardizedFileURL.path` (field #4 at +0x20, 0x100048bdc–0x100048bf4)
+    /// with `summary ?? ""` (+0x30, 0x100048c14–0x100048c30) and `category` (+0x34,
+    /// 0x100048c38) — and then from every folder state's proposals (the states
+    /// loop 0x100048e00–0x100049028, Proposal fields at +0x10 / +0x1c / +0x20); the
+    /// index's items are re-made through SearchItem.init(url:summary:category:date:
+    /// folder:…) (0x100049200) with the URL standardized (0x100049084), the date from
+    /// FileInspector.dateAdded (0x100049090) or .distantPast (0x1000491bc), the
+    /// name losing its extension in one case (stringByDeletingPathExtension
+    /// 0x10004917c); after the hop to the index actor (0x100049324, 0x100049364)
+    /// resume 3 builds a Set of the indexed paths (0x1000494f8) and appends the
+    /// history entries whose `to` path is not among them (0x100049754).
     func searchableItems() async -> [SearchItem] { [] }
     func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
     /// Evidence 0x1000dec6c: access(\.settings) → willSet(\.settings) → the 46-byte
