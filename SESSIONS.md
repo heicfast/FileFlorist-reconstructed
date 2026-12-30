@@ -8567,3 +8567,20 @@ four stub bodies construct views in nonisolated code — so `BrowserView.body` a
 its helper funcs carry `@MainActor` explicitly; harmless on macOS where `View`
 is already isolated.) `st_flags` is `UInt32`, so the flag constants are wrapped:
 `info.st_flags & UInt32(UF_HIDDEN)`, as Cleanup.swift already does.
+
+- `TopBar` (FolderView.swift): `phase` (0x10011b2b0) tests error first, then sorting, scanning, proposals, `sorted.isEmpty ? .tidy : .sorted`
+  (no `done > 0`); `status` (0x10011b340) is a switch on it — reading: `total == 0 ? "Looking through the folder…" :
+  "Reading %lld of %lld files"` with `min(done + 1, total)`; sorting "Arranging into folders…"; sorted `"Sorted 1 file"` /
+  `"Sorted %lld files"`; failed "Can’t read this folder"; ready → `readyLine`, tidy → `idleLine`. `readyLine` (0x10011cc3c)
+  joins phrases with " · ": "1 file"/"%lld files" + (" to rename" | " into 1 folder" | " into %lld folders", the count being the
+  `Board.all` cards with a non-empty planned list and an id that is not "", "Renamed in place" or duplicatesFolder),
+  `duplicates >= 1` → "1 duplicate"/"%lld duplicates", `closerLeft >= 1` → "improving %lld", `waitingBeyond >= 1` →
+  "%lld more after these", `!sure` proposals → "%lld not sure". `idleLine` (0x10011d8b0) = "Nothing waiting · last sorted %@"
+  from the newest non-undone history entry whose `from` folder matches, else "Nothing waiting". The "N waiting to bloom" status
+  and the `lastSorted` field were inventions (the phrase belongs to the page-folders summary).
+- Harness: the demo generator's heredoc had a literal newline inside a Python string (`z.writestr("readme.txt", "…harness⏎")`),
+  a SyntaxError that `|| true` hid — the ZIP and CSV never existed in any run. Fixed, and the demo folder grows by four web samples
+  (HEIC image4.heic 41 KB from tigranbs/test-heic-images, sample.wav 939 KB from rafaelreis-hotmart/Audio-Sample-files, lena.jpg
+  92 KB and Megamind.avi 1.2 MB from opencv/opencv — all probed with curl: HTTP 200) and six generated files (a minimal-OOXML
+  "Report final.docx", a SpreadsheetML "budget.xlsx" — both verified with python-docx/openpyxl — "Backup old.zip" with two
+  members, "page.html", "config.json", "notes.md"). 20 files in "~/File Florist Demo" now.

@@ -522,9 +522,10 @@ sleep 1.5
 capture "23-tour-ended"; dump_tree "23-tour-ended"
 check_black "23-tour-ended"
 
-# 5c. REAL FILES: ten samples fetched from the web (a PDF with text, a
-#     second PDF, two JPEGs — one with EXIF — a PNG, two MP4s, a text file —
-#     plus a duplicate copy and a local ZIP) go into "~/File Florist Demo"
+# 5c. REAL FILES: samples fetched from the web (a PDF with text, a second
+#     PDF, two JPEGs — one with EXIF — a PNG, an MP4, a text file, a HEIC, a
+#     WAV, a portrait JPEG and an AVI — plus a duplicate copy and locally
+#     made ZIP/CSV/DOCX/XLSX/HTML/JSON/Markdown files) go into "~/File Florist Demo"
 #     under messy names and are opened the way a user would: Add Folder… →
 #     Go to Folder → Open. The app reads them (still "N waiting to bloom" with
 #     the cards on the right), a burst of stills records the reading, the
@@ -542,6 +543,14 @@ make_demo_folder() {
   fetch "https://httpbin.org/image/png" small.png
   fetch "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" bunny.mp4
   fetch "https://www.w3.org/TR/2003/REC-PNG-20031110/iso_8859-1.txt" latin1.txt
+  # 5c-2 (session 40, continued 16): four more web samples so the audio,
+  #       HEIC, face-photo and AVI paths get real bytes too, plus files
+  #       generated locally (a Word document, a spreadsheet, a real ZIP, a
+  #       web page, a JSON config, Markdown) — every one under a messy name.
+  fetch "https://raw.githubusercontent.com/tigranbs/test-heic-images/master/image4.heic" photo.heic
+  fetch "https://raw.githubusercontent.com/rafaelreis-hotmart/Audio-Sample-files/master/sample.wav" voice.wav
+  fetch "https://raw.githubusercontent.com/opencv/opencv/master/samples/data/lena.jpg" faces.jpg
+  fetch "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/Megamind.avi" clip.avi
   rm -rf "$demo_folder"; mkdir -p "$demo_folder"
   [ -s "$demo_assets/dummy.pdf" ]  && cp "$demo_assets/dummy.pdf"  "$demo_folder/scan_final_FINAL.pdf"
   [ -s "$demo_assets/sample.pdf" ] && cp "$demo_assets/sample.pdf" "$demo_folder/document.pdf"
@@ -551,14 +560,67 @@ make_demo_folder() {
   [ -s "$demo_assets/small.png" ]  && cp "$demo_assets/small.png"  "$demo_folder/Screenshot 2026-12-30 at 9.00.00 AM.png"
   [ -s "$demo_assets/bunny.mp4" ]  && cp "$demo_assets/bunny.mp4"  "$demo_folder/VID_20261230.mp4"
   [ -s "$demo_assets/latin1.txt" ] && cp "$demo_assets/latin1.txt" "$demo_folder/untitled.txt"
-  python3 - "$demo_folder" <<'PY' || true
+  [ -s "$demo_assets/photo.heic" ] && cp "$demo_assets/photo.heic" "$demo_folder/IMG_2207.heic"
+  [ -s "$demo_assets/voice.wav" ] && cp "$demo_assets/voice.wav" "$demo_folder/Voice Memo (12).wav"
+  [ -s "$demo_assets/faces.jpg" ] && cp "$demo_assets/faces.jpg" "$demo_folder/DSC04321.jpg"
+  [ -s "$demo_assets/clip.avi" ]  && cp "$demo_assets/clip.avi"  "$demo_folder/clip_0001.avi"
+  python3 - "$demo_folder" <<'PY' || log "demo generator failed"
 import sys, zipfile, os
 d = sys.argv[1]
 with zipfile.ZipFile(os.path.join(d, "a8f3e2b1c4d5e6f7a9b0.zip"), "w") as z:
-    z.writestr("readme.txt", "sample archive for the File Florist parity harness
-")
+    z.writestr("readme.txt", "sample archive for the File Florist parity harness\n")
 open(os.path.join(d, "export.csv"), "w").write("date,amount,vendor\n2026-11-02,1200.00,Acme\n")
+# A Word document (minimal OOXML), a spreadsheet (minimal SpreadsheetML), a
+# real ZIP with two members, a web page, a JSON config and a Markdown note.
+XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+doc_xml = XML + ('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+  '<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Quarterly report</w:t></w:r></w:p>'
+  '<w:p><w:r><w:t>Prepared for the board on 12 March 2026. Revenue grew 14% while costs held flat.</w:t></w:r></w:p>'
+  '<w:sectPr></w:sectPr></w:body></w:document>')
+def types(main, part):
+    return XML + ('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      '<Default Extension="xml" ContentType="application/xml"/>'
+      '<Override PartName="/%s" ContentType="%s"/></Types>') % (part, main)
+def rels(target):
+    return XML + ('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="%s"/>'
+      '</Relationships>') % target
+with zipfile.ZipFile(os.path.join(d, "Report final.docx"), "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("[Content_Types].xml", types("application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml", "word/document.xml"))
+    z.writestr("_rels/.rels", rels("word/document.xml"))
+    z.writestr("word/document.xml", doc_xml)
+sheet_xml = XML + ('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+  '<row r="1"><c r="A1" t="inlineStr"><is><t>Item</t></is></c><c r="B1" t="inlineStr"><is><t>Amount</t></is></c></row>'
+  '<row r="2"><c r="A2" t="inlineStr"><is><t>Rent</t></is></c><c r="B2"><v>2200</v></c></row>'
+  '<row r="3"><c r="A3" t="inlineStr"><is><t>Groceries</t></is></c><c r="B3"><v>487.5</v></c></row>'
+  '</sheetData></worksheet>')
+wb_xml = XML + ('<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+  'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+  '<sheet name="Budget" sheetId="1" r:id="rId1"/></sheets></workbook>')
+wb_rels = XML + ('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+  '</Relationships>')
+sml_types = XML + ('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+  '<Default Extension="xml" ContentType="application/xml"/>'
+  '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+  '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
+with zipfile.ZipFile(os.path.join(d, "budget.xlsx"), "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("[Content_Types].xml", sml_types)
+    z.writestr("_rels/.rels", rels("xl/workbook.xml"))
+    z.writestr("xl/workbook.xml", wb_xml)
+    z.writestr("xl/_rels/workbook.xml.rels", wb_rels)
+    z.writestr("xl/worksheets/sheet1.xml", sheet_xml)
+with zipfile.ZipFile(os.path.join(d, "Backup old.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("photos/notes.txt", "holiday notes\n")
+    z.writestr("photos/list.csv", "a,b\n1,2\n")
+open(os.path.join(d, "page.html"), "w").write('<!doctype html><html><head><title>Saved page</title></head>'
+    '<body><h1>Recipe: sourdough</h1><p>500 g flour, 350 g water, 100 g starter.</p></body></html>\n')
+open(os.path.join(d, "config.json"), "w").write('{"theme": "dark", "autosave": true, "recent": ["a.txt", "b.txt"]}\n')
+open(os.path.join(d, "notes.md"), "w").write('# Ideas\n\n- sort the downloads folder\n- back up photos\n')
 PY
+  log "generated: $(ls "$demo_folder" 2>/dev/null | grep -E "\.(zip|csv|docx|xlsx|html|json|md)$" | tr "\n" " ")"
   log "demo folder: $(ls "$demo_folder" 2>/dev/null | wc -l | tr -d ' ') files"
 }
 make_demo_folder

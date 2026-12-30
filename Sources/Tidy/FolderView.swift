@@ -1021,12 +1021,16 @@ private struct TopBar: View {
     /// Which phase the folder is in right now.
     /// Evidence: phase.getter 0x10011b2b0.
     var phase: Phase {
-        if state.scanning { return .reading }
-        if state.sorting { return .sorting }
-        if !state.proposals.isEmpty { return .ready }
-        if state.done > 0 || !state.sorted.isEmpty { return .sorted }
+        // Evidence: phase.getter 0x10011b2b0 (144 B) — error first (the
+        // Optional's tag at field offset 0x4c, 0x10011b2dc-0x10011b2e8 → 5),
+        // then sorting (byte +0x50 → 2), scanning (byte +8 → 0), a non-empty
+        // proposals list (+0x10 count → 1), else `sorted.isEmpty ? 4 : 3`
+        // (the cinc at 0x10011b330). There is no `done > 0` test here.
         if state.error != nil { return .failed }
-        return .tidy
+        if state.sorting { return .sorting }
+        if state.scanning { return .reading }
+        if !state.proposals.isEmpty { return .ready }
+        return state.sorted.isEmpty ? .tidy : .sorted
     }
 
     var body: some View {
@@ -1096,28 +1100,110 @@ private struct TopBar: View {
         }
     }
 
-    /// The one-line status under the headline.
-    /// Evidence: status.getter 0x10011b340; cstrings 0x1006c7930-0x1006c7950:
-    ///   "Nothing waiting" / "Nothing waiting · last sorted %@" /
-    ///   "%lld waiting to bloom" / "1 waiting to bloom".
+    /// The one-line status under the headline. Evidence: status.getter
+    /// 0x10011b340 (896 B) switches on `phase` (0x10011b414):
+    ///  - reading: `state.total == 0` (the +0x18 word, 0x10011b48c-0x10011b490)
+    ///    → "Looking through the folder…" (0x1006c78d0), else the
+    ///    interpolation "Reading %lld of %lld files" with
+    ///    `min(state.done + 1, state.total)` (the adds/csel 0x10011cbe0-
+    ///    0x10011bd0) and `state.total` (0x10011b518);
+    ///  - ready → readyLine (a tail call, 0x10011b448);
+    ///  - sorting → "Arranging into folders…" (0x1006c78b0);
+    ///  - sorted → `state.sorted.count == 1 ? "Sorted 1 file" : "Sorted
+    ///    \(count) files"` (0x10011b550-0x10011b648);
+    ///  - tidy → idleLine (tail call, 0x10011b474);
+    ///  - failed → "Can’t read this folder" (0x1006c78f0).
+    /// Every branch ends in String(localized:…). The old "N waiting to bloom"
+    /// wording was an invention (it belongs to the page-folders summary).
     var status: String {
-        if state.scanning { return "Looking through the folder…" }
-        if state.sorting { return "Arranging into folders…" }
-        if state.proposals.count == 1 { return "1 waiting to bloom" }
-        if !state.proposals.isEmpty { return "\(state.proposals.count) waiting to bloom" }
-        // The date comes from history, not from FolderState (the binary's
-        // FolderState has no "last sorted" field): TopBar.idleLine
-        // 0x10011d8b0 walks model.history newest first, skips undone entries
-        // (the byte at field offset 0x24, 0x10011dea4), and takes the first
-        // whose `from.deletingLastPathComponent().standardizedFileURL.path`
-        // equals the folder's (0x10011dec4-0x10011df34).
+        switch phase {
+        case .reading:
+            guard state.total > 0 else { return "Looking through the folder…".localized }
+            return String(format: "Reading %lld of %lld files".localized,
+                          min(state.done + 1, state.total), state.total)
+        case .ready:
+            return readyLine
+        case .sorting:
+            return "Arranging into folders…".localized
+        case .sorted:
+            return state.sorted.count == 1 ? "Sorted 1 file".localized
+                                            : String(format: "Sorted %lld files".localized, state.sorted.count)
+        case .tidy:
+            return idleLine
+        case .failed:
+            return "Can’t read this folder".localized
+        }
+    }
+
+    /// The phase-one summary: phrases joined by " · " (0x10011d788, joined
+    /// 0x10011d798). Evidence: readyLine.getter 0x10011cc3c (3188 B), in order:
+    ///  1. `files = state.proposals.count` (0x10011cd0c-0x10011cd18) as "1 file"
+    ///     (0x10011cfa4) or "%lld files" (0x10011cfc4-0x10011d024), then
+    ///     `folders` = the cards of `Board.all` (0x10011cd20) whose id is not
+    ///     empty, not "Renamed in place" and not Proposal.duplicatesFolder
+    ///     (0x10011ce08-0x10011ce6c) and whose `planned` is non-empty
+    ///     ([card+0x10] count, 0x10011cea8-0x10011ceb4): 0 → "… to rename"
+    ///     (0x10011d09c-0x10011d0e4), 1 → "… into 1 folder" (0x10011d0e8-
+    ///     0x10011d134), n → "… into %lld folders" (0x10011d13c-0x10011d1bc);
+    ///  2. `state.duplicates >= 1` (field offset 0x40, 0x10011d20c-0x10011d21c)
+    ///     → "1 duplicate" (0x10011d224) or "%lld duplicates" (0x10011d24c-
+    ///     0x10011d2bc);
+    ///  3. `state.closerLeft >= 1` (field offset 0x54, 0x10011d310-0x10011d31c)
+    ///     → "improving %lld" (0x10011d324-0x10011d38c);
+    ///  4. `state.waitingBeyond >= 1` (field offset 0x38, 0x10011d3e0-0x10011d3e8)
+    ///     → "%lld more after these" with `.formatted()` (0x10011d3f0-0x10011d464,
+    ///     the literal 0x1006c7910);
+    ///  5. `unsure = state.proposals.filter { !$0.sure }.count` (the `sure`
+    ///     byte at Proposal field offset 0x28, 0x10011d564-0x10011d578) when
+    ///     non-zero (0x10011d66c) → "%lld not sure" (0x10011d67c-0x10011d6e4).
+    var readyLine: String {
+        var parts: [String] = []
+        let files = state.proposals.count
+        let folders = board.all.filter { card in
+            !card.id.isEmpty && card.id != "Renamed in place"
+                && card.id != Proposal.duplicatesFolder && !card.planned.isEmpty
+        }.count
+        let named = files == 1 ? "1 file".localized : String(format: "%lld files".localized, files)
+        switch folders {
+        case 0: parts.append(named + " to rename".localized)
+        case 1: parts.append(named + " into 1 folder".localized)
+        default: parts.append(named + String(format: " into %lld folders".localized, folders))
+        }
+        if state.duplicates >= 1 {
+            parts.append(state.duplicates == 1 ? "1 duplicate".localized
+                                               : String(format: "%lld duplicates".localized, state.duplicates))
+        }
+        if state.closerLeft >= 1 {
+            parts.append(String(format: "improving %lld".localized, state.closerLeft))
+        }
+        if state.waitingBeyond >= 1 {
+            parts.append(String(format: "%lld more after these".localized, state.waitingBeyond))
+        }
+        let unsure = state.proposals.filter { !$0.sure }.count
+        if unsure != 0 {
+            parts.append(String(format: "%lld not sure".localized, unsure))
+        }
+        return parts.joined(separator: " · ".localized)
+    }
+
+    /// The tidy summary. Evidence: idleLine.getter 0x10011d8b0 (3496 B): the
+    /// date comes from history, not from FolderState (the binary's
+    /// FolderState has no "last sorted" field) — model.history is read
+    /// newest first, undone entries are skipped (the byte at field offset
+    /// 0x24, 0x10011dea4), and the first whose
+    /// `from.deletingLastPathComponent().standardizedFileURL.path` equals the
+    /// folder's (0x10011dec4-0x10011df34) gives "Nothing waiting · last
+    /// sorted %@" (0x1006c7930); otherwise "Nothing waiting" (small string
+    /// 0x10011e0e0).
+    var idleLine: String {
         let parent = folder.standardizedFileURL.path
         if let last = _model.history.first(where: {
             !$0.undone && $0.from.deletingLastPathComponent().standardizedFileURL.path == parent
         })?.date {
-            return String(format: "Nothing waiting · last sorted %@", last.formatted(date: .omitted, time: .shortened))
+            return String(format: "Nothing waiting · last sorted %@".localized,
+                          last.formatted(date: .omitted, time: .shortened))
         }
-        return "Nothing waiting"
+        return "Nothing waiting".localized
     }
 }
 
