@@ -247,7 +247,11 @@ case "click":
         var candidates: [AXUIElement] = []
         walk(w, maxDepth: 60) { el, _ in
             let r = describe(el).role
-            if [kAXButtonRole, kAXRowRole, kAXStaticTextRole, kAXImageRole, kAXCheckBoxRole, kAXRadioButtonRole, kAXMenuItemRole, kAXPopUpButtonRole, "AXLink", kAXGroupRole].contains(r) || r.isEmpty {
+            // AXTextField: an open panel's column view names each file in a text
+            // field inside its row (run 52842042447: the demo folder was in the
+            // texts but "File Florist Demo" was "not found" — the field was not a
+            // candidate); a text field is not pressable, so press() clicks it.
+            if [kAXButtonRole, kAXRowRole, kAXStaticTextRole, kAXImageRole, kAXCheckBoxRole, kAXRadioButtonRole, kAXMenuItemRole, kAXPopUpButtonRole, "AXLink", "AXGroupRole", kAXTextFieldRole].contains(r) || r.isEmpty {
                 candidates.append(el)
             }
         }
