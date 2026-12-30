@@ -30,6 +30,63 @@ def canon_target(t):
     return t
 
 
+DEMANGLE = os.path.join(os.environ.get("SWIFTBIN", "/tmp/tc/usr/bin"), "swift-demangle")
+
+
+def demangle_cands(names):
+    """Demangle the candidate's `_$s` symbols in one swift-demangle run (the
+    original side is already demangled).  Falls back to the mangled name."""
+    todo = sorted(set(n for n in names if n.startswith("_$s")))
+    out = {}
+    if not todo:
+        return out
+    try:
+        import subprocess
+        r = subprocess.run([DEMANGLE], input="\n".join(todo) + "\n", capture_output=True, text=True, timeout=60)
+        for m, d in zip(todo, r.stdout.split("\n")):
+            out[m] = d.strip()
+    except Exception:
+        pass
+    return out
+
+
+IDENT = re.compile(r"(generic|function signature|merged function signature) (specialization|outlined) ")
+CLOSURE = re.compile(r"\(closure #\d+.*")
+
+
+def norm_call(name, dem):
+    """A comparison key for a call target: runtime symbols keep their last
+    identifier; Swift functions are reduced to `kind` + innermost name so that
+    the candidate's own names (KD5.s1, kd_ldate.KD3.a) and the original's
+    (KnownDocuments.station) compare equal for the same specializations."""
+    name = name.replace(" [stub]", "").strip()
+    if name.startswith("_$s"):
+        name = dem.get(name, name)
+    name = re.sub(r"\bmerged ", "", name)
+    name = re.sub(r"\bSwift\.", "", name)
+    name = name.replace("(extension in Swift):", "")
+    # chain of specializations: keep every <...> head, replace the innermost
+    # (possibly nested) callee by its last two identifiers, or "closure"
+    heads = re.findall(r"(?:(?:generic|function signature) specialization <[^>]*(?:<[^>]*>[^>]*)*>) of ", name)
+    if heads:
+        inner = name
+        for h in heads:
+            inner = inner.replace(h, "", 1)
+        inner = re.sub(r"^(?:implicit |partial |outlined |merged )+", "", inner)
+        inner = re.sub(r"^(?:static |class )?(?:[A-Za-z_][A-Za-z0-9_]*\.)+", "", inner, count=1)
+        if CLOSURE.search(inner):
+            kind = "closure"
+        else:
+            m = re.match(r"^(?:outlined \w+(?: \w+)*|(?:[A-Za-z_][A-Za-z0-9_]*\.)?[A-Za-z_][A-Za-z0-9_]*)(?=<|\()", inner)
+            kind = m.group(0) if m else inner[:40]
+        return " ".join(h.rstrip(" of ") for h in heads) + " of " + kind
+    name = re.sub(r"^(?:static |class )?(?:[A-Za-z_][A-Za-z0-9_]*\.)+", "", name, count=1)
+    name = name.split(" -> ")[0]
+    if CLOSURE.search(name):
+        return "closure"
+    return name
+
+
 def sig_line(op, rest):
     imms = IMM.findall(rest)
     return op, [i.lower().replace("0x", "0x") for i in imms]
@@ -98,11 +155,25 @@ def main():
     orig, name, size = from_original(addr)
     print(f"original 0x{addr:x} (+0x{size:x}): {name[:160]}")
     print(f"{'ORIGINAL':70s} | CANDIDATE ({os.path.basename(asm)})")
-    calls_o = [x for x in orig if x[0] == "call"]
-    calls_c = [x for x in cand if x[0] == "call"]
-    i = j = 0
+    dem = demangle_cands([x[1] for x in cand if x[0] == "call"])
+    calls_o = [norm_call(x[1], dem) for x in orig if x[0] == "call"]
+    calls_c = [norm_call(x[1], dem) for x in cand if x[0] == "call"]
     same_calls = calls_o == calls_c
     print(f"call sequences equal: {same_calls}   ({len(calls_o)} vs {len(calls_c)} calls)")
+    import difflib
+    sm = difflib.SequenceMatcher(None, calls_o, calls_c, autojunk=False)
+    shown = 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            continue
+        shown += 1
+        if shown > 12:
+            print("   ...")
+            break
+        print(f"  {tag}: original[{i1}:{i2}] {[c[:60] for c in calls_o[i1:i2]]}")
+        print(f"  {' ' * len(tag)}  candidate[{j1}:{j2}] {[c[:60] for c in calls_c[j1:j2]]}")
+    if not shown:
+        print("  calls identical in order")
     for k in range(max(len(orig), len(cand))):
         a = (orig[k][0] + " " + str(orig[k][1])) if k < len(orig) else ""
         c = (cand[k][0] + " " + str(cand[k][1])) if k < len(cand) else ""

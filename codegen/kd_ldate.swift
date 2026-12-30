@@ -6,7 +6,8 @@ import Foundation
 // all emitted `cmp #42; b.hi`).
 
 enum TextClues {
-    static func dates(in text: String, now: Date, first: Bool) -> [Date] { [] }
+    @_optimize(none)
+    static func dates(in text: String, now: Date, first: Bool) -> [Date] { [now.addingTimeInterval(first ? 1 : 2)] }
 }
 
 enum KD3 {
@@ -230,6 +231,51 @@ enum KD4 {
                 surrounded += " "
                 if text.contains(surrounded) { return true }
                 if let first = word.unicodeScalars.first, first.value - 0x620 < 0x2B, !word.hasPrefix("ال") {
+                    var probe = " ال"
+                    probe += word
+                    probe += " "
+                    if text.contains(probe) { return true }
+                }
+            }
+        }
+        return false
+    }
+    static func q(_ text: String) -> Bool {
+        for word in ["amount due", "total due", "balance due", "amount payable", "due date", "pay by", "net payable"] {
+            if let first = word.unicodeScalars.first,
+               ("\u{3040}"..."\u{30FF}").contains(first) || ("\u{3400}"..."\u{9FFF}").contains(first)
+               || ("\u{F900}"..."\u{FAFF}").contains(first) || ("\u{AC00}"..."\u{D7AF}").contains(first)
+               || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
+                if text.contains(word) { return true }
+            } else {
+                var surrounded = " "
+                surrounded += word
+                surrounded += " "
+                if text.contains(surrounded) { return true }
+                if let first = word.unicodeScalars.first, (0x620..<0x64B).contains(first.value), !word.hasPrefix("ال") {
+                    var probe = " ال"
+                    probe += word
+                    probe += " "
+                    if text.contains(probe) { return true }
+                }
+            }
+        }
+        return false
+    }
+
+    static func r(_ text: String) -> Bool {
+        for word in ["amount due", "total due", "balance due", "amount payable", "due date", "pay by", "net payable"] {
+            if let first = word.unicodeScalars.first,
+               ("\u{3040}"..."\u{30FF}").contains(first) || ("\u{3400}"..."\u{9FFF}").contains(first)
+               || ("\u{F900}"..."\u{FAFF}").contains(first) || ("\u{AC00}"..."\u{D7AF}").contains(first)
+               || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
+                if text.contains(word) { return true }
+            } else {
+                var surrounded = " "
+                surrounded += word
+                surrounded += " "
+                if text.contains(surrounded) { return true }
+                if case 0x620..<0x64B = first.value, !word.hasPrefix("ال") {
                     var probe = " ال"
                     probe += word
                     probe += " "
