@@ -1,22 +1,28 @@
 // stub module ServiceManagement (local typecheck harness only — never shipped)
-// Surface from the original binary's bound symbols: _OBJC_CLASS_$_SMAppService
-// with the selectors mainAppService, registerAndReturnError:,
-// unregisterAndReturnError: and the class method openSystemSettingsLoginItems
-// (objc_opt_self on the class at 0x100273160, then that selector).
+// macOS shape. Surface from the original binary's objc selectors:
+//   _OBJC_CLASS_$_SMAppService — +mainAppService (objc_opt_self on the class,
+//   0x100273160), -registerAndReturnError:, -unregisterAndReturnError:,
+//   -status (-statusCode), +openSystemSettingsLoginItems.
+// AppModel.init reads .status (.enabled → opensAtLogin, .requiresApproval →
+// loginItemNeedsApproval); setOpensAtLogin registers/unregisters; the
+// GeneralPane's "Open Login Items" button opens the pane.
 @_exported import Foundation
 
-public final class SMAppService {
-    public enum Status: Int {
-        case notRegistered = 0
-        case enabled
-        case requiresApproval
-        case notFound
-    }
-
-    public static let mainAppService = SMAppService()
-    public var status: Status { .notRegistered }
-    public init() {}
+open class SMAppService: NSObject {
+    public static var mainAppService: SMAppService { SMAppService() }
+    public class func agent(plistName: String) -> SMAppService { SMAppService() }
+    public class func daemon(plistName: String) -> SMAppService { SMAppService() }
+    public class func loginItem(identifier: String) -> SMAppService { SMAppService() }
     public func register() throws {}
     public func unregister() throws {}
-    public static func openSystemSettingsLoginItems() {}
+    public func unregister() async throws {}
+    public var status: SMAppService.Status { .notRegistered }
+    public class func openSystemSettingsLoginItems() {}
+
+    public enum Status: Int, Sendable {
+        case notRegistered = 0
+        case enabled = 1
+        case requiresApproval = 2
+        case notFound = 3
+    }
 }

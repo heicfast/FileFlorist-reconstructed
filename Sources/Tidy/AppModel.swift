@@ -3,6 +3,7 @@ import AppKit
 import Observation
 import TidyCore
 import UserNotifications
+import ServiceManagement
 import FloristWidgetFace
 
 // Tidy/AppModel.swift — the app's central model object.
@@ -153,8 +154,11 @@ final class AppModel {
     /// driven run showed "Naming by rules" from the first frame — a .ready
     /// default would have shown "Naming with Apple Intelligence" instead.
     var aiStatus: AppleIntelligence.Status = AppleIntelligence.status
-    var opensAtLogin = false
-    var loginItemNeedsApproval = false
+    /// Login item state as macOS has it right now (AppModel.init 0x100012c78:
+    /// objc mainAppService → status, `cmp x25, #1; cset` = .enabled → this
+    /// field; the second read `cmp x22, #2` = .requiresApproval → the next).
+    var opensAtLogin = SMAppService.mainAppService.status == .enabled
+    var loginItemNeedsApproval = SMAppService.mainAppService.status == .requiresApproval
     /// Whether this launch came from the login item (AppDelegate's flag,
     /// consulted by showWindow before activating — 0x100046454).
     var launchedAtLogin = false
@@ -1131,7 +1135,25 @@ extension AppModel {
         requestedSettingsPane = pane
         settingsRequest += 1
     }
-    func setOpensAtLogin(_ on: Bool) { opensAtLogin = on }
+    /// Turn the login item on or off through ServiceManagement
+    /// (0x10004df0c: objc mainAppService, `tbz w20` → registerAndReturnError: /
+    /// unregisterAndReturnError:; on error "File Florist couldn’t change its
+    /// login setting: " + error.localizedDescription → message; then both flags
+    /// are re-read from mainAppService.status, .enabled → opensAtLogin,
+    /// .requiresApproval → loginItemNeedsApproval, via the observable setters).
+    func setOpensAtLogin(_ on: Bool) {
+        do {
+            if on {
+                try SMAppService.mainAppService.register()
+            } else {
+                try SMAppService.mainAppService.unregister()
+            }
+        } catch {
+            message = "File Florist couldn’t change its login setting: " + error.localizedDescription
+        }
+        opensAtLogin = SMAppService.mainAppService.status == .enabled
+        loginItemNeedsApproval = SMAppService.mainAppService.status == .requiresApproval
+    }
     func message(_ text: String) { message = text }
 
     // Updates (Sparkle): the manual check + the automatic checks toggle.

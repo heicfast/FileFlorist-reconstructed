@@ -35,6 +35,7 @@ public class PDFDocument {
 public class PDFPage {
     public var string: String? { fatalError() }
     public func thumbnail(of size: CGSize, for box: PDFDisplayBox) -> AppKit.NSImage { fatalError() }
+    /// macOS 10.13+: the page's attributed text (ContentReader.headings(of:)).
     public var attributedString: NSAttributedString? { fatalError() }
     public var bounds: CGRect { get { fatalError() } set { fatalError() } }
     public func characterBounds(at index: Int) -> CGRect { fatalError() }

@@ -313,6 +313,15 @@ extension NSAttributedString.Key {
     public static var foregroundColor: NSAttributedString.Key { NSAttributedString.Key(rawValue: "NSColor") }
 }
 
+/// Linux Foundation ships NSAttributedString without enumerateSubstrings
+/// (session 39: ContentReader.headings(of:) reads a PDFPage.attributedString).
+extension NSAttributedString {
+    public func enumerateSubstrings(in range: NSRange, options: NSString.EnumerationOptions,
+                                    using block: (String?, NSRange, NSRange, UnsafeMutablePointer<ObjCBool>) -> Void) {
+        block(string, range, range, UnsafeMutablePointer<ObjCBool>.allocate(capacity: 1))
+    }
+}
+
 /// A font, for NSAttributedString keys. macOS shape.
 public class NSFont: Sendable {
     public static func systemFont(ofSize fontSize: CGFloat) -> NSFont { NSFont() }
