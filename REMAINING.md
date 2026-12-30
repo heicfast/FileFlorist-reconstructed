@@ -25,7 +25,15 @@ decode session is active — Section A dropped 66 → 62 while this map was writ
 - 6th error class (run 52727743832 on a9a83c4): the ObjC attribute constants are
   Swift-3-obsoleted — `PDFDocumentTitleAttribute` → `PDFDocumentAttribute.
   titleAttribute`, `NSFontAttributeName` → `NSAttributedString.Key.font` — closed
-  in 0178c57; run **52729212588** (0178c57) queued at the time of writing.
+  in 0178c57.
+- 7th error class (run 52729212588 on 0178c57): `SMAppService.mainAppService` →
+  `mainApp` (6 sites) and `NSGlobalDomain` → `UserDefaults.globalDomain` — closed
+  in 9fed218 (stubs follow); run **52731511838** (9fed218) is the live probe.
+
+Pattern to know: the binary's own selectors/constant spellings are what the decode
+naturally writes, but the macOS SDK marks many ObjC constants Swift-3-obsoleted —
+when a run fails on "'X' has been renamed to 'Y'", the fix is the SDK's Y (same
+runtime member); keep the selector evidence in the doc comments.
 
 Watch for runner-pool cancellations (redispatch — not failures); cancel queued
 runs pinned to older heads when dispatching a fresher one.
