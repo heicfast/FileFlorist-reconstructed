@@ -42,7 +42,7 @@ public struct EmptyView: View {
 }
 extension Never: View { public var body: EmptyView { EmptyView() } }
 
-public struct TupleView<T>: View { public var body: EmptyView { EmptyView() } }
+public struct TupleView<T>: View { public init(_ value: T) {}; public var body: EmptyView { EmptyView() } }
 public struct _ConditionalContent<A: View, B: View>: View { public var body: EmptyView { EmptyView() } }
 extension Optional: View where Wrapped: View { public var body: some View { fatalError() } }
 public struct ModifiedContent<Content: View, Modifier>: View {
@@ -205,7 +205,7 @@ public struct TabView<SelectionValue: Hashable, Content: View>: View {
     public init(@ViewBuilder content: () -> Content) where SelectionValue == Never { fatalError("unused") }
     public var body: EmptyView { EmptyView() }
 }
-public extension ForEach {
+public extension ForEach where Content: View {
     func onMove(perform action: ((IndexSet, Int) -> ())?) -> some View { self }
 }
 public extension MutableCollection {
@@ -952,12 +952,13 @@ public struct Toggle<Label: View>: View {
     public var body: EmptyView { EmptyView() }
 }
 public struct Slider<Label: View>: View {
-    public init(value: Binding<Double>, in range: ClosedRange<Double> = 0...1, step: Double? = nil, @ViewBuilder label: () -> Label = { EmptyView() }) {}
+    public init(value: Binding<Double>, in range: ClosedRange<Double> = 0...1, step: Double? = nil, @ViewBuilder label: () -> Label) {}
     public init(value: Binding<Double>, in range: ClosedRange<Double> = 0...1, step: Double? = nil, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Label == EmptyView {}
     public var body: EmptyView { EmptyView() }
 }
 public struct Picker<Label: View, SelectionValue: Hashable, Content: View>: View {
     public init(selection: Binding<SelectionValue>, @ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content) {}
+    public init(selection: Binding<SelectionValue>, @ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {}
     public init(_ titleKey: LocalizedStringKey, selection: Binding<SelectionValue>, @ViewBuilder content: () -> Content) where Label == Text {}
     public init<S: StringProtocol>(_ title: S, selection: Binding<SelectionValue>, @ViewBuilder content: () -> Content) where Label == Text {}
     public var body: EmptyView { EmptyView() }

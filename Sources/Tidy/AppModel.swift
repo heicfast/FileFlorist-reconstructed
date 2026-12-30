@@ -1315,6 +1315,23 @@ extension AppModel {
     }
     func endPractice() { }
 
+    /// The Settings "Forget Everything" action: Lessons.forgetAll(), then the lessons are saved.
+    func forgetEverythingLearned() {
+        lessons.forgetAll()
+        saveLessons()
+    }
+
+    /// Writes lessons.json beside the index.
+    /// Evidence: (saveLessons in _8EE52…) 0x100011abc — `if let data = try?
+    /// JSONEncoder().encode(lessons) { try? data.write(to: profile.
+    /// searchIndex.deletingLastPathComponent().appendingPathComponent(
+    /// "lessons.json"), options: [.atomic]) }` (w1 = 1 = NSDataWritingAtomic).
+    private func saveLessons() {
+        guard let data = try? JSONEncoder().encode(lessons) else { return }
+        try? data.write(to: profile.searchIndex.deletingLastPathComponent()
+            .appendingPathComponent("lessons.json"), options: [.atomic])
+    }
+
     // Sidebar foot + folder rows (session 15; per the Sidebar closures)
     /// Stops watching/sorting one folder (the sidebar row's context menu).
     func stopSorting(_ folder: URL) {

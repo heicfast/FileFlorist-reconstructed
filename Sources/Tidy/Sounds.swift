@@ -23,4 +23,9 @@ enum Sounds {
     }
 
     static func play(_ cue: Cue) {}
+
+    /// Plays a sample of the chosen voice (the Settings "Play" button and the
+    /// voice picker's onChange; 0x1002b8530 -> async closure #1 0x1002b8894
+    /// with resumes (1)-(4)). Body OPEN.
+    static func preview() {}
 }

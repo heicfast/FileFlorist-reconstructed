@@ -6555,3 +6555,71 @@ spells `value: SettingsView.Pane.x` in its copy. Stale-module class: the dep
 block skipped a rebuild after the ContentReader edit (its `find -newer`
 never fired) — `rm -rf /tmp/tc/TidyCore /tmp/stubbuild/TidyCore.swiftmodule`
 before the gate. Tidy 0 errors / 0 DI; TidyCore 0 errors.
+
+### Session 40 (5) — GeneralPane decoded whole; LearnedSection; AppearanceTile/MiniWindow shells
+
+GeneralPane (fieldmd `_model`) — `SettingsForm { Section { HStack(alignment:
+.center, spacing: 18) { ForEach(Appearance.allCases, id: \.self) {
+AppearanceTile(appearance:selected:choose:) } }.frame(maxWidth: .infinity,
+alignment: .center).padding(.vertical, 6) } header: { Text("General") } … }`
+(closure #1 0x10026e0d0 -> closures 0x10026e614/0x10026e898/0x10026ea70/
+0x10026eb0c). Section 2 (0x10026ec4c, 5580 bytes): every binding is
+`Bindable(model).<property>` (keypaths 0x100610d48 motion, d78 season, da8
+textSize, dd8 playsSounds, e08 trackpadTaps, e38 soundVoice; the Slider's e88
+= soundVolume). Rows in order: Picker(motion) with label #2 ("Animation" +
+the motion's sentence — .full/.quick/.off carry the three cstrings at
+0x1006cb8f0/d0/90) `.pickerStyle(.segmented)`; Picker(season) with label #4
+("Season" + "The branch through the year…") — the row closure #1 (Season)
+0x100270960 builds "Follow the calendar (now " + `Season.resolved(on:
+Date.now, region: Locale.current.region?.identifier)` + ")" for `.automatic`
+(LocalizationValue.StringInterpolation) and `name.localized` otherwise;
+Picker(textSize) #6 (.segmented); Toggle(playsSounds) #7 ("Sounds"); Picker
+(soundVoice) #9 ("Voice" + the voice's sentence: mallet 'Warm wood, like a
+marimba.', glass 'A soft celesta, bell-like and clear.', water 'Droplets on a
+still pond.') `.pickerStyle(.segmented).onChange(of: model.soundVoice)
+{ Sounds.preview() }` (initial false); `if model.playsSounds { HStack(
+alignment: .center, spacing: 10) { Image(systemName: "speaker.wave.3.fill")
+.font(.system(size: 10 * Studio.textScale…)).foregroundStyle(.secondary);
+Slider(value: Bindable(model).soundVolume, in: 0.1...1) (0.1/1.0 at
+0x1006124d0); Image…; Text; Button("Play") { Sounds.preview() } }
+.accessibilityElement(children: .contain) }`; Toggle(trackpadTaps) #12
+("Trackpad taps" + "A light tap under your finger…"). Section 3 (0x1002724d4):
+`UpdatesToggle()`, `Toggle(isOn: Binding(get: { model.opensAtLogin }, set: {
+model.setOpensAtLogin($0) })) { Text("Open File Florist at login"); Text("Starts
+quietly in the menu bar…") }`, `if model.loginItemNeedsApproval { HStack {
+Text("macOS needs you to allow File Florist in Login Items.").foregroundStyle(
+.secondary); Spacer(); Button("Open Login Items") { NSWorkspace.shared.
+openSystemSettingsLoginItems() } } }` — `_objc_msgSend$
+openSystemSettingsLoginItems` at 0x100273164 (an NSWorkspace method in the
+26 SDK; the `x-apple.systempreferences:…LoginItems-Settings.extension` URL of
+the old reconstruction is not in the binary). Every two-line label is a bare
+`Text; Text` builder (TupleView<(Text, Text)> with no modifiers in its
+closure) — the invented `setting()` VStack(font 11, muted) stays only for the
+panes not yet decoded. `Sounds.preview()` (0x1002b8530 -> async closure #1
+0x1002b8894, resumes (1)-(4)) added as an OPEN stub next to play(_:).
+UpdatesToggle's strings were already right ("Check for updates automatically"
+31 chars / "Once a day, File Florist asks fileflorist.com…").
+**LearnedSection** is RulesPane's fourth VStack element (the closure #1 tuple
+carries it after the two Sections): `Section { if !model.lessons.taught.isEmpty
+{ ForEach(lessons.taught.reversed(), id: \.word) rows ("You said so once",
+kind label), ForEach(Array(lessons.placed.enumerated()), id: \.offset) rows
+("You moved one there yourself"), Text(count == 1 ? "1 name you chose, followed
+as your style" : "\(count) names you chose, followed as your style"),
+Button("Forget Everything Learned…").buttonStyle(.borderless).confirmationDialog(
+"Forget everything File Florist learned from your changes?", …, actions: {
+Button("Forget Everything", role: .destructive) }, message: { Text("Your rules
+stay. Sorting goes back to File Florist's own judgement.") }) } } header: {
+Text("Learned from your changes") } footer: { Text("Followed only when a file is
+what you said by its name, …") }` (0x100295a30 + closures 0x100295d4c/
+0x1002969b0/0x100296e30/0x1002972fc/0x1002975cc/0x1002976bc); its action is
+`lessons.forgetAll()` + `(saveLessons in _8EE…)` 0x100011abc decoded:
+`JSONEncoder().encode(lessons)` -> `data.write(to: profile.searchIndex.
+deletingLastPathComponent().appendingPathComponent("lessons.json"), options:
+[.atomic])`. AppearanceTile (fieldmd appearance/selected/choose) and
+MiniWindow (fieldmd dark) exist in the sources now as OPEN shells (their
+drawing: AppearanceTile.body 0x100273188, preview/Path 0x100274118, card
+0x100274c40 — next decode). Harness: Picker(selection:content:label:) and a
+non-default Slider label in the SwiftUI stub; NSWorkspace.
+openSystemSettingsLoginItems in the AppKit stub. The parallel commit 777509b
+carried a doc line without `///` (KnownDocuments.swift:166) that broke the
+TidyCore build — fixed. Gates: Tidy 0 errors / 0 DI, TidyCore 0 errors.

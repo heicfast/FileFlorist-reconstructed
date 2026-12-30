@@ -205,6 +205,7 @@ struct RulesPane: View {
                 }
                 .onMove(perform: model.settings.rules.count > 1 ? moveRules : nil)
             }
+            LearnedSection()
         }
     }
 
@@ -229,6 +230,76 @@ struct RulesPane: View {
 
     private func moveRules(from source: IndexSet, to destination: Int) {
         model.settings.rules.move(fromOffsets: source, toOffset: destination)
+    }
+}
+
+/// What File Florist learned from your changes, under the rules.
+/// Evidence: body 0x100295a30 `Section { if !model.lessons.taught.isEmpty {
+/// … } } header: { Text("Learned from your changes") } footer: { Text(closure #3
+/// 0x1002976bc "Followed only when a file is what you said by its name…") }`;
+/// closure #1 0x100295d4c: `ForEach(model.lessons.taught.reversed(), id: \.word)` rows
+/// (closure #1 (Taught) 0x1002969b0: `Text("You said so once")`, the kind's
+/// label) then `ForEach(Array(model.lessons.placed.enumerated()), id: \.offset)`
+/// rows (closure #2 (Int, Placed) 0x100296e30: "You moved one there yourself"),
+/// `Text(count == 1 ? "1 name you chose, followed as your style" : "\(count)
+/// names you chose, followed as your style")`, `Button("Forget Everything
+/// Learned…").buttonStyle(.borderless).confirmationDialog("Forget everything
+/// File Florist learned from your changes?", isPresented:, titleVisibility:,
+/// actions: { Button("Forget Everything", role: .destructive) { … } }, message:
+/// { Text("Your rules stay. Sorting goes back to File Florist's own judgement.")
+/// })` (closures #4 0x1002972fc, #5 0x1002975cc).
+struct LearnedSection: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirming = false
+
+    var body: some View {
+        Section {
+            if !model.lessons.taught.isEmpty {
+                ForEach(model.lessons.taught.reversed(), id: \.word) { taught in
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(taught.word)
+                            Text("You said so once")
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(taught.category.label)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                ForEach(Array(model.lessons.placed.enumerated()), id: \.offset) { _, placed in
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(placed.word)
+                            Text("You moved one there yourself")
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(placed.folder)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Text(model.lessons.taught.count == 1
+                     ? "1 name you chose, followed as your style"
+                     : "\(model.lessons.taught.count) names you chose, followed as your style")
+                Button("Forget Everything Learned…") {
+                    confirming = true
+                }
+                .buttonStyle(.borderless)
+                .confirmationDialog("Forget everything File Florist learned from your changes?",
+                                    isPresented: $confirming, titleVisibility: .visible) {
+                    Button("Forget Everything", role: .destructive) {
+                        model.forgetEverythingLearned()
+                    }
+                } message: {
+                    Text("Your rules stay. Sorting goes back to File Florist's own judgement.")
+                }
+            }
+        } header: {
+            Text("Learned from your changes")
+        } footer: {
+            Text("Followed only when a file is what you said by its name, sender or heading, never by a word it mentions, and never against what a paper clearly is: then it waits for a clearer sign.")
+        }
     }
 }
 
@@ -316,77 +387,179 @@ private func setting(_ title: String, _ detail: String) -> some View {
 
 // MARK: - General
 
-/// The general pane: login, the year's look, motion, and updates.
-/// Evidence: GeneralPane.body's three Sections (the demangled closure #1
-/// tree); the strings 0x6cb510-0x6cb8f0 (login, seasons, motion) plus the
-/// updates strings ('Check for Updates…' 0x6c8d80-region decode,
-/// 'Check for updates automatically', 'Show updates at the notch').
+/// The general pane: the look, motion, the year, text, sound, updates, login.
+/// Evidence: fieldmd `_model`; body -> closure #1 0x10026e0d0 `TupleView<(
+/// Section<Text, padding, EmptyView>, Section<EmptyView, TupleView<(…7 rows…),
+/// EmptyView>, Section<EmptyView, TupleView<(UpdatesToggle, Toggle<(Text, Text)>,
+/// HStack<(Text, Spacer, Button<Text>)>?), EmptyView>)>` inside SettingsForm.
+/// Section 1 (0x10026e614): `HStack(alignment: .center, spacing: 18) { ForEach(
+/// Appearance.allCases, id: \.self) { AppearanceTile(…) } }.frame(maxWidth:
+/// .infinity, alignment: .center).padding(.vertical, 6)` under the header
+/// Text("General"). Section 2 (0x10026ec4c) — every binding is
+/// `Bindable(model).<property>` (keypaths 0x100610d48…e38: motion, season,
+/// textSize, playsSounds, trackpadTaps, soundVoice): the Animation picker
+/// (label #2 0x1002705dc: "Animation" + the motion's own sentence;
+/// .segmented), the Season picker (label #4 0x100270e94 "Season" + "The branch
+/// through the year…"; rows 0x100270960 — `.automatic` reads "Follow the
+/// calendar (now <Season.resolved(on: .now, region: Locale.current.region?
+/// .identifier)>)", the rest `name.localized`), the Text size picker (#6
+/// 0x1002712b8, .segmented), Toggle playsSounds (#7 0x1002714cc "Sounds"),
+/// the Voice picker (#9 0x1002718ec "Voice" + the voice's sentence,
+/// .segmented, `.onChange(of: model.soundVoice)` #10), `if model.playsSounds
+/// { HStack(alignment: .center, spacing: 10) { Image(systemImage:
+/// "speaker.wave.3.fill").font(.system(size: 10 * Studio.textScale))
+/// .foregroundStyle(.secondary); Slider(value: Bindable(model).soundVolume,
+/// in: 0.1...1); Image…; Text; Button("Play")… } .accessibilityElement(
+/// children: .contain) }` (#11 0x100271c34), Toggle trackpadTaps (#12
+/// 0x1002722b8 "Trackpad taps"). Section 3 (0x1002724d4): UpdatesToggle(),
+/// the open-at-login Toggle(label #3 0x100272c04 "Open File Florist at login",
+/// Binding(get:set:) over model.opensAtLogin / setOpensAtLogin), and
+/// `if model.loginItemNeedsApproval { HStack { Text("macOS needs you to allow
+/// File Florist in Login Items."); Spacer(); Button("Open Login Items") } }`
+/// (#4 0x100272e1c). Labels are bare `Text; Text` builders (TupleView<(Text,
+/// Text)>, no modifiers in their closures).
 struct GeneralPane: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.season) private var _season
 
     var body: some View {
-        Section {
-            Text("General")
-                .font(.custom("HiraginoSans-W6", fixedSize: 16 * Studio.textScale))
-                .padding(.top, 6)
-        }
-        // Login: the two-line toggle plus the Login-Items notice row.
-        Section {
-            Toggle(isOn: Binding(get: { model.opensAtLogin },
-                                 set: { model.setOpensAtLogin($0) })) {
-                setting("Open File Florist at login",
-                        "Starts quietly in the menu bar, so new files keep being sorted after a restart.")
-            }
-            if model.loginItemNeedsApproval {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("macOS needs you to allow File Florist in Login Items.")
-                        .font(.system(size: 11 * Studio.textScale))
-                        .foregroundStyle(Studio.muted)
-                    Button("Open Login Items") {
-                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")!)
+        SettingsForm {
+            Section {
+                HStack(alignment: .center, spacing: 18) {
+                    ForEach(Appearance.allCases, id: \.self) { appearance in
+                        AppearanceTile(appearance: appearance,
+                                        selected: model.appearance == appearance) {
+                            model.appearance = appearance
+                        }
                     }
-                    .buttonStyle(.link)
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, 6)
+            } header: {
+                Text("General")
+            }
+            Section {
+                Picker(selection: Bindable(model).motion) {
+                    ForEach(Motion.allCases, id: \.self) { motion in
+                        Text(motion.rawValue.localized).tag(motion)
+                    }
+                } label: {
+                    Text("Animation")
+                    switch model.motion {
+                    case .full: Text("Files lift off the pond and fly into their folders, about three seconds in all.")
+                    case .quick: Text("The same, in about a second.")
+                    case .off: Text("Nothing flies or turns. Files simply appear in their folders.")
+                    }
+                }
+                .pickerStyle(.segmented)
+                Picker(selection: Bindable(model).season) {
+                    ForEach(Season.allCases, id: \.self) { season in
+                        Text(season.pickerTitle).tag(season)
+                    }
+                } label: {
+                    Text("Season")
+                    Text("The branch through the year: white plum blossom, green leaves, gold ginkgo leaves or snow, and what falls from it when a sort is done.")
+                }
+                Picker(selection: Bindable(model).textSize) {
+                    ForEach(AppModel.TextSize.allCases, id: \.self) { size in
+                        Text(size.rawValue.localized).tag(size)
+                    }
+                } label: {
+                    Text("Text size")
+                    Text("Everything but the headlines, for long reading.")
+                }
+                .pickerStyle(.segmented)
+                Toggle(isOn: Bindable(model).playsSounds) {
+                    Text("Sounds")
+                    Text("Two notes rising as a sort starts, a soft note as each file lands (every folder its own), a warm low chord as a folder is stamped 済, and a gentle rising chime when it's done. Made for File Florist, an")
+                }
+                Picker(selection: Bindable(model).soundVoice) {
+                    ForEach(SoundVoice.allCases, id: \.self) { voice in
+                        Text(voice.rawValue.localized).tag(voice)
+                    }
+                } label: {
+                    Text("Voice")
+                    switch model.soundVoice {
+                    case .mallet: Text("Warm wood, like a marimba.")
+                    case .glass: Text("A soft celesta, bell-like and clear.")
+                    case .water: Text("Droplets on a still pond.")
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: model.soundVoice) {
+                    Sounds.preview()
+                }
+                if model.playsSounds {
+                    HStack(alignment: .center, spacing: 10) {
+                        Image(systemName: "speaker.wave.3.fill")
+                            .font(.system(size: 10 * Studio.textScale, weight: .regular, design: .default))
+                            .foregroundStyle(.secondary)
+                        Slider(value: Bindable(model).soundVolume, in: 0.1...1)
+                        Image(systemName: "speaker.wave.3.fill")
+                            .font(.system(size: 10 * Studio.textScale, weight: .regular, design: .default))
+                            .foregroundStyle(.secondary)
+                        Text("\(Int(model.soundVolume * 100)) %")
+                        Button("Play") {
+                            Sounds.preview()
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                }
+                Toggle(isOn: Bindable(model).trackpadTaps) {
+                    Text("Trackpad taps")
+                    Text("A light tap under your finger as files land, and a firmer one as a folder is sealed 済.")
+                }
+            }
+            Section {
+                UpdatesToggle()
+                Toggle(isOn: Binding(get: { model.opensAtLogin },
+                                    set: { model.setOpensAtLogin($0) })) {
+                    Text("Open File Florist at login")
+                    Text("Starts quietly in the menu bar, so new files keep being sorted after a restart.")
+                }
+                if model.loginItemNeedsApproval {
+                    HStack {
+                        Text("macOS needs you to allow File Florist in Login Items.")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open Login Items") {
+                            NSWorkspace.shared.openSystemSettingsLoginItems()
+                        }
+                    }
                 }
             }
         }
-        // The year's look and the pace.
-        Section {
-            Picker("Season", selection: Binding(get: { model.season },
-                                                 set: { model.season = $0 })) {
-                ForEach(Season.allCases, id: \.self) { season in
-                    Text(season.pickerTitle).tag(season)
-                }
-            }
-            .pickerStyle(.menu)
-            Toggle(isOn: Binding(get: { model.playsSounds },
-                                 set: { model.playsSounds = $0 })) {
-                setting("Sounds",
-                        "Two notes rising as a sort starts, a soft note as each file lands (every folder its own), a warm low chord as a folder is sealed.")
-            }
-            Toggle(isOn: Binding(get: { model.quietDuringFocus },
-                                 set: { model.quietDuringFocus = $0 })) {
-                setting("Quiet during Focus",
-                        "While Do Not Disturb or another Focus is on: no pop-ups at the notch and no sounds. Sorting goes on, and the next day's note still arrives.")
-            }
-        }
-        // Updates: the automatic check, the notch notices, the manual button.
-        Section {
-            UpdatesToggle()
-            Toggle(isOn: Binding(get: { model.islandGlowsUntilSeen },
-                                 set: { model.islandGlowsUntilSeen = $0 })) {
-                setting("Show updates at the notch",
-                        "Any file in three points, recordings in titled parts, other languages in yours.")
-            }
-            HStack {
-                Text("Version 1.0.0")
-                    .foregroundStyle(Studio.muted)
-                Spacer()
-                Button("Check for Updates…") {
-                    model.checkForUpdates()
-                }
-            }
-        }
+    }
+}
+
+/// One look in the appearance row: a miniature window on a card.
+/// Evidence: fieldmd `appearance: Appearance`, `selected: Bool`,
+/// `choose: () -> ()`; body 0x100273188 (contentShape 0x100273658,
+/// preview 0x100273e70 with a GeometryProxy -> Path mask 0x100274118/0x1002741dc,
+/// card 0x100274894/0x100274c40). The drawing is OPEN (not yet decoded).
+struct AppearanceTile: View {
+    let appearance: Appearance
+    let selected: Bool
+    let choose: () -> ()
+
+    var body: some View {
+        MiniWindow(dark: appearance != .light)
+            .onTapGesture(perform: choose)
+    }
+}
+
+/// A miniature File Florist window used as a look preview.
+/// Evidence: fieldmd `dark: Bool`; `card: some View` and `preview: some View`
+/// getters (closures 0x100274118-0x100274c40). Body OPEN.
+struct MiniWindow: View {
+    let dark: Bool
+
+    var body: some View {
+        card
+    }
+
+    private var card: some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(Studio.card)
     }
 }
 
