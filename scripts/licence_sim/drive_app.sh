@@ -469,6 +469,14 @@ check_black "08-main-window"
 key 125; sleep 1; capture "09-browse-down"; dump_tree "09-browse-down"
 click_label "History"  && { sleep 1.2; } || log "sidebar History not clicked"
 capture "10-history"; dump_tree "10-history"
+# The other sidebar pages, each one still + element dump (session 40,
+# continued 25): the Browse page, the Activity pages.
+click_label "All Files" && { sleep 1.2; } || log "sidebar All Files not clicked"
+capture "10b-all-files"; dump_tree "10b-all-files"
+click_label "Today" && { sleep 1.2; } || log "sidebar Today not clicked"
+capture "10c-today"; dump_tree "10c-today"
+click_label "Clean Up" && { sleep 1.2; } || log "sidebar Clean Up not clicked"
+capture "10d-clean-up"; dump_tree "10d-clean-up"
 click_label "File Map" && { sleep 1.2; } || log "sidebar File Map not clicked"
 capture "11-file-map"; dump_tree "11-file-map"
 
@@ -708,6 +716,17 @@ for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "26-demo-sorting-$i"; s
 sleep 5
 capture "27-demo-sorted"; dump_tree "27-demo-sorted"
 tree_of "$demo_folder" "demo-tree-after-sort"
+
+# 5d. The search field: "invoice" typed through the accessibility value of
+#     the first text field (the sidebar's search box), the results given two
+#     seconds, then cleared.
+if [ "$AXOK" = 1 ] && resolve_pid && "$AX" settext "$PID" "invoice" >/dev/null 2>&1; then
+  sleep 2; capture "28-search-invoice"; dump_tree "28-search-invoice"
+  "$AX" settext "$PID" "" >/dev/null 2>&1 || true
+  sleep 0.5
+else
+  log "search field not set"
+fi
 
 # 6. quit cleanly, stop the video (SIGINT finalizes the file)
 osascript -e "tell application \"$PROC\" to quit" 2>/dev/null || pkill -f "File Florist" 2>/dev/null || true
