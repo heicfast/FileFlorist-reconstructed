@@ -394,16 +394,37 @@ public enum Journal {
         return url
     }
 
-    /// OPEN: cover 0x10048dba0 (6824 B) — begin page, paper, "FILE FLORIST ·
-    /// JOURNAL" in HiraginoSans-W5 8.5 plum at (46, maxY - 8), the title in
-    /// HiraMinProN-W6 34 at (46, maxY - 56), a line of parts joined ("first –
-    /// last" through `formatted(date: .long, time: .omitted)` or the single day
-    /// when `calendar.isDate(_:inSameDayAs:)`, "\(days) days" when ≥ 2,
-    /// "\(n) pictures" or "1 picture", "\(Int(km)) km" when the haversine length
-    /// over the located stills (12742 km diameter, 0x10048eb5c-0x10048ed04) is
-    /// ≥ 5) in W3 13, a rule under it, then a route or the last still in a panel
-    /// and a strip of stills, the flower bottom right, end page. Body still a stub.
-    static func cover(title: String, stills: [Still], days: Int, calendar: Calendar, in context: CGContext) {
+    /// OPEN: cover 0x10048dba0 (6824 B). Decoded so far: `CGPDFContextBeginPage
+    /// (context, nil)` 0x10048df60; the page `CGRect(x: 0, y: 0, width: 595,
+    /// height: 842)` filled with paper 0x10048df8c-0x10048dfc8; the baseline
+    /// `page.maxY - 46` = 796 (0x10048dfdc-0x10048dfe8, kept in d13 and spilled
+    /// at 0xb8); "FILE FLORIST · JOURNAL" in HiraginoSans-W5 8.5, plum, kern
+    /// 1.8, left at (46, 796 - 8) 0x10048dfec-0x10048e2a4 (the x is computed as
+    /// `page.width * -0.0 + 46`, 0x10048e270-0x10048e284); the title in
+    /// HiraMinProN-W6 34, sumi, left at (46, 796 - 56) 0x10048e2c8-0x10048e4cc;
+    /// the parts line in HiraMinProN-W3 13, rose, left at (46, 796 - 84)
+    /// 0x10048ee10-0x10048f00c, built as a `[String]` joined by " · " (0x10048ede0-
+    /// 0x10048ee04): the dates = the stills' `taken` (two `_consumeAndCreateNew`
+    /// 0x10048e5e4/0x10048e608) with `min()` 0x1004833b8 and `max()` 0x1003846dc;
+    /// `calendar.isDate(first, inSameDayAs: last)` 0x10048e7ac → one
+    /// `formatted(date: .long, time: .omitted)` 0x10048e7e4 else first + " – " +
+    /// last (0x10048e828-0x10048e874); `days >= 2` → "\(days) days"
+    /// (0x10048e8f8-0x10048e93c); `stills.count == 1 ? "1 picture" : "\(count)
+    /// pictures"` (0x10048e984-0x10048e9e8); the located stills as
+    /// `[(Double, Double)]` (0x10048ea34-0x10048ec00) with the haversine length
+    /// `12742 * atan2(sqrt(h), sqrt(1 - h))`, h = sin(dLat / 2)² + cos(lat₁) cos
+    /// (lat₂) sin(dLon / 2)² in radians (0.017453292519943295, 0x10048eb5c-
+    /// 0x10048ecd4), `km >= 5` → "\(Int(km)) km" (0x10048ed04-0x10048ed98); a
+    /// rule `CGRect(x: 46, y: 796 - 100, width: page.width - 92, height: 0.8)`
+    /// filled with a 0.55 copy of an ink (0x10048f028-0x10048f0c0); then when
+    /// `points.count >= 3 && km >= 5` `drawRoute(points, stills:, calendar:, in:,
+    /// context:)` 0x10048f104-0x10048f154, else `stills.last` (0x10048f168-
+    /// 0x10048f210) drawn aspect-fit into a rect inset 0.1 of its height
+    /// (0x10048f258-0x10048f400); the flower at `(page.maxX - 46 - 8, 56)`
+    /// radius 9 (0x10048f418-0x10048f460); `CGPDFContextEndPage` 0x10048f468.
+    /// The panel rects (the 86.0 at 0x10048f128, the 132 / 134 at 0x10048f0dc /
+    /// 0x10048f0e8 and the 0.1 inset) are still to be traced. Body still a stub.
+        static func cover(title: String, stills: [Still], days: Int, calendar: Calendar, in context: CGContext) {
         fatalError("Journal.cover is not yet reconstructed")
     }
 
