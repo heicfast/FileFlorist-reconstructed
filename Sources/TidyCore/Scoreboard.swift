@@ -14,32 +14,36 @@ import UniformTypeIdentifiers
 /// and snapshots of past runs kept to see whether things got better or worse.
 public enum Scoreboard {
 
-    /// Whether a proposal's new name is the heading read off the page: an image whose
-    /// new name, stripped of its extension and any trailing date, repeats the words of
-    /// the "read" reason (plain on both sides).
-    /// Evidence (session 40, continued 19): the 4-byte entry 0x100565514 tail-calls the
-    /// specialization 0x10057efd8 (1180 B): `UTType(filenameExtension: original.pathExtension,
-    /// conformingTo: .data)` (0x10057f0ac-0x10057f0d0), a nil type ends with false
-    /// (0x10057f0ec-0x10057f108), `conforms(to: .image)` (0x10057f10c-0x10057f140, false →
-    /// false); `why` (field offset slot 0x2c) is walked for the first reason whose kind byte
-    /// is 2 = `.read` (0x10057f164-0x10057f18c, none → false); `newName` (slot 0x14) through
+    /// Whether a screenshot was named after the heading read on it — an image whose
+    /// new name, stripped of its extension and any trailing date, flattened, equals the
+    /// first `.read` reason's flattened text (trimmed; empty → false), with " screenshot"
+    /// allowed after it or "screenshot " after the heading.
+    /// Evidence: the 4-byte entry 0x100565514 tail-calls the specialization 0x10057efd8
+    /// (1180 B): the image check (`isPicture`, 0x10057ee98, inlined here at
+    /// 0x10057f0ac-0x10057f140, a nil type or a non-image → false); `why` (field offset
+    /// slot 0x2c) is walked at 0x10057f164-0x10057f18c for the FIRST reason whose kind byte
+    /// is 2 = `.read` (the loop only advances, 0x10057f17c; exhausted → false, 0x10057f378)
+    /// — the remaining reasons are never looked at; `newName` (slot 0x14) through
     /// `stringByDeletingPathExtension` (0x10057f1a8), `replacingOccurrences(of:
     /// "\s*\d{4}-\d{2}-\d{2}(\s+\d+)?$", with: "", options: 0x400 = .regularExpression)`
-    /// (0x10057f1dc-0x10057f240) and `Classifier.plain` (0x10057f260) is compared with the
-    /// reason's text through `Classifier.plain(...).trimmingCharacters(in: .whitespaces)`
-    /// (0x10057f26c-0x10057f2a8; empty → false, 0x10057f2dc) — equal, or equal to it with
-    /// "screen shot " (11 chars, 0x10057f31c-0x10057f33c) or " screenshot" (0x10057f3e4-0x10057f410)
-    /// appended (String.append 0x1005f9638; `_stringCompareWithSmolCheck` expecting equal,
-    /// 0x1005f30c / 0x10057f3b0 / 0x10057f450).
+    /// (0x10057f1dc-0x10057f240) and `Classifier.plain` (0x10057f260); the reason's text
+    /// through `Classifier.plain` (0x10057f274) and `trimmingCharacters(in: .whitespaces)`
+    /// (0x10057f294-0x10057f2a8; empty → false, 0x10057f2dc); the bits-equal fast path
+    /// (0x10057f2e0-0x10057f2f0), then `_stringCompareWithSmolCheck` expecting equal
+    /// (0x10057f30c); the heading with the small string "screenshot " appended (raw0
+    /// 0x68736e65726373, raw1 0xeb000020_746f — "screensh" + "ot ", count 0xb, 0x10057f31c-
+    /// 0x10057f33c; String.append 0x1005f9638) compared 0x10057f3b0; the name with
+    /// " screenshot" (0x736e6565_72637320 / 0xeb000074_6f68, 0x10057f3e4-0x10057f3fc)
+    /// appended to the heading compared 0x10057f450; otherwise false (0x10057f440 → return).
     public static func namedByHeading(_ proposal: Proposal) -> Bool {
-        guard let type = UTType(filenameExtension: proposal.original.pathExtension, conformingTo: .data),
-              type.conforms(to: .image),
-              let read = proposal.why.first(where: { $0.kind == .read }) else { return false }
+        guard isPicture(proposal), let read = proposal.why.first(where: { $0.kind == .read }) else {
+            return false
+        }
         let heading = Classifier.plain(read.text).trimmingCharacters(in: .whitespaces)
         guard !heading.isEmpty else { return false }
-        let named = Classifier.plain(proposal.newName.deletingPathExtension
+        let name = Classifier.plain(proposal.newName.deletingPathExtension
             .replacingOccurrences(of: #"\s*\d{4}-\d{2}-\d{2}(\s+\d+)?$"#, with: "", options: .regularExpression))
-        return named == heading || named == heading + "screen shot " || named == heading + " screenshot"
+        return name == heading || name == heading + "screenshot " || name == heading + " screenshot"
     }
 
     /// One file's answer in a golden run: what it was called, where it went, how sure.
@@ -127,25 +131,11 @@ public enum Scoreboard {
 
     // MARK: - Reading a proposal
 
-    /// Whether the proposal moves a picture (0x10057ee98): the new file's extension
-    /// read as a UTType conforming to .data, asked whether it conforms to .image.
+    /// Whether the proposal moves a picture (0x10057ee98, called from two resume
+    /// fragments of `run`, 0x100576574 / 0x100578d94): the original file's extension read
+    /// as a UTType conforming to .data, asked whether it conforms to .image.
     static func isPicture(_ proposal: Proposal) -> Bool {
         UTType(filenameExtension: proposal.original.pathExtension, conformingTo: .data)?.conforms(to: .image) ?? false
-    }
-
-    /// Whether a screenshot was named after the heading read on it (0x10057efd8) — the
-    /// new name with its extension and trailing date removed, flattened, equals a
-    /// `.read` reason's flattened text, with " screenshot" allowed after it.
-    public static func namedByHeading(_ proposal: Proposal) -> Bool {
-        guard isPicture(proposal) else { return false }
-        let name = Classifier.plain((proposal.newName as NSString).deletingPathExtension
-            .replacingOccurrences(of: #"\s*\d{4}-\d{2}-\d{2}(\s+\d+)?$"#, with: "", options: .regularExpression))
-        for reason in proposal.why where reason.kind == .read {
-            let heading = Classifier.plain(reason.text)
-            guard !heading.trimmingCharacters(in: .whitespaces).isEmpty else { continue }
-            if name == heading || name == heading + "screenshot " || name == heading + " screenshot" { return true }
-        }
-        return false
     }
 
     /// The money a file name carries (0x10057f5f4): the first amount the name shows
