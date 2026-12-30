@@ -20,7 +20,7 @@ enum KDP2 {
                     if text.contains(" " + word + " ") { return true }
                     switch first.value {
                     case 0x620...0x64A:
-                        if !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                        if !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
                     default: break
                     }
                 }
@@ -38,7 +38,7 @@ enum KDP2 {
                     if text.contains(word) { return true }
                 default:
                     if text.contains(" " + word + " ") { return true }
-                    if (0x620...0x64A) ~= first.value, !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                    if (0x620...0x64A) ~= first.value, !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
                 }
             } else if text.contains(" " + word + " ") { return true }
         }
@@ -54,7 +54,7 @@ enum KDP2 {
                     if text.contains(word) { return true }
                 default:
                     if text.contains(" " + word + " ") { return true }
-                    if first.value >= 0x620, first.value <= 0x64A, !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                    if first.value >= 0x620, first.value <= 0x64A, !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
                 }
             } else if text.contains(" " + word + " ") { return true }
         }
@@ -72,7 +72,7 @@ enum KDP2 {
                     if text.contains(" " + word + " ") { return true }
                     switch first.value {
                     case 0x620..<0x64B:
-                        if !word.hasPrefix("ال"), text.contains(" ال" + word) { return true }
+                        if !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
                     default: break
                     }
                 }

@@ -141,18 +141,28 @@ public struct Tidier {
         }
     }
 
-    /// A document File Florist knows the shape of: statements, boarding passes and the like.
-    /// Evidence: Tidier.known(_:_:) 0x1005b8d90: `content.text.count` (0x1005b8dec,
-    /// `cbz` → nil 0x1005b8e04), `facts.type` through the FileFacts field-offset
-    /// vector (0x1005b8e14, `getEnumTagSinglePayload` 0x1005b8e28, `.none` → nil),
-    /// `conforms(to: .movie)` → nil (0x1005b8e38-0x1005b8e5c), then `conforms(to: .audio)`
-    /// (0x1005b8e64) or `conforms(to: .image)` (0x1005b8ed0) with `content.text.count`
-    /// `< 41` (0x1005b8efc, `cmp x0, #0x29; b.lt`) → nil, else `KnownDocuments.recognize(_:name:)`
-    /// with `facts.name` (0x1005b8f08-0x1005b8f20).
+    /// A document File Florist knows the shape of: statements, boarding passes
+    /// and the like. Evidence: static TidyCore.Tidier.known(_:FileContent:)
+    /// 0x1005b8d90 (408 bytes):
+    /// - `content.text` (FileContent's first field, `ldp x22, x23, [x20]`)
+    ///   empty → nil (0x1005b8df4-0x1005b8e04: the inlined count, `cbz`);
+    ///   `facts.type` nil → nil (field-offset vector entry +0x20 — the entries
+    ///   are 4 bytes, so +0x10 url, +0x14 name, +0x18 baseName, +0x1c
+    ///   fileExtension, +0x20 type; `getEnumTagSinglePayload` 0x1005b8e28).
+    /// - `UTType.movie.conforms(to:)` true → nil (0x1005b8e44, `tbnz`
+    ///   0x1005b8e5c), then `UTType.audio.conforms(to:)` true → nil (0x1005b8e70,
+    ///   `tbz` 0x1005b8e84 → 0x1005b8ecc when false): audio never reaches the
+    ///   recognizer whatever its length.
+    /// - `UTType.image.conforms(to:)` (0x1005b8edc) true and `content.text.count`
+    ///   below 41 (`String.count` 0x1005b8efc, `cmp x0, #0x29; b.lt`) → nil.
+    /// - `KnownDocuments.recognize(content.text, name: facts.baseName)` — the
+    ///   name is the +0x18 entry, `baseName` (`ldrsw x8, [x26, #0x18]`
+    ///   0x1005b8f08, the call 0x1005b8f20).
     static func known(_ facts: FileFacts, _ content: FileContent) -> KnownDocuments.Known? {
-        guard !content.text.isEmpty, let type = facts.type, !type.conforms(to: .movie) else { return nil }
-        if type.conforms(to: .audio) || type.conforms(to: .image), content.text.count < 41 { return nil }
-        return KnownDocuments.recognize(content.text, name: facts.name)
+        guard !content.text.isEmpty, let type = facts.type else { return nil }
+        if type.conforms(to: .movie) || type.conforms(to: .audio) { return nil }
+        if type.conforms(to: .image), content.text.count < 41 { return nil }
+        return KnownDocuments.recognize(content.text, name: facts.baseName)
     }
 
     /// The moment a photo or video captures, for occasions and their covers.

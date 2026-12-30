@@ -6,7 +6,8 @@ import Foundation
 // helpers airportRoute/company/isDue/isGST/isPaid/join/labelledDate/match/person/
 // route/station/sum/trainName/trainRoute/value(in:after:)).
 // Function order follows the binary's __text layout (TidyCore/KnownDocuments.o):
-// recognized 0x100498e58 → labelledDate 0x10049cb64 → isPaid 0x10049e194 →
+// recognize 0x100498be4 → recognized 0x100498e58 → labelledDate 0x10049cb64 →
+// isPaid 0x10049e194 →
 // isDue 0x10049e42c → value(in:after:) 0x10049e6c4 → company 0x10049f020 →
 // join 0x10049f224 → isGST 0x10049f570 → match 0x10049f808 → person 0x10049fa6c
 // → trainName 0x10049ff9c → station 0x1004a03e0 → trainRoute 0x1004a0e18 →
@@ -38,6 +39,30 @@ public enum KnownDocuments {
         }
     }
 
+    /// What a known document says, with the amount and the printed date filled
+    /// in when the category carries one. Evidence: recognize(_:name:) 0x100498be4
+    /// (an external nlist symbol, unlike `recognized`, which is local):
+    /// `recognized(_:name:)` 0x100498cd8, a nil result stores `.none` and
+    /// returns (0x100498cf0-0x100498d28); `String(text.prefix(3000))`
+    /// (0x100498d40: 0xBB8, `Collection.prefix`, `String._fromSubstring`
+    /// 0x100498d78); `ldrb` on the category with `cmp w8, #1; b.hi` 0x100498d8c
+    /// — invoice (0) or receipt (1); `known.amount = sum(in:)` (0x100498da0, the
+    /// old value released 0x100498dac, stored at +0x20) and
+    /// `known.date = labelledDate(in:labels:)` with the three-word outlined
+    /// object at 0x100738188 ("bill date", "invoice date", "date of issue";
+    /// destroyed 0x100498de4, count 3) through the field-offset vector
+    /// (0x100498df0, `outlined assign with take of Date?` 0x100498dfc); the
+    /// mutated `var` is copied out (outlined init with copy 0x100498e14).
+    public static func recognize(_ text: String, name: String) -> Known? {
+        guard var known = recognized(text, name: name) else { return nil }
+        let head = String(text.prefix(3000))
+        if known.category.carriesAmount {
+            known.amount = sum(in: head)
+            known.date = labelledDate(in: head, labels: ["bill date", "invoice date", "date of issue"])
+        }
+        return known
+    }
+
     /// OPEN (session 39): the real `recognized(_:name:)` is an 11.5 KB
     /// recognizer of Indian documents (0x100498e58, four newline splits, closure
     /// #13 at 0x100498924, `recognize(_:name:)` 0x100498be4 is its thin wrapper).
@@ -63,7 +88,8 @@ public enum KnownDocuments {
     /// `(?i)for the month of\\s+([A-Z]{3})`, " electricity bill", and the small
     /// titles "form no tax", "PAN card (back)", "Aadhaar ", "train". The body
     /// below is the earlier structural frame and is NOT the original.
-    public static func recognized(_ text: String, name: String) -> Known? {
+    /// Internal: unlike `recognize(_:name:)` it has no external nlist symbol.
+    static func recognized(_ text: String, name: String) -> Known? {
         let lowered = text.lowercased()
 
         // A boarding pass or train ticket: route, seat, and a time to leave.
@@ -91,49 +117,78 @@ public enum KnownDocuments {
         return nil
     }
 
-    static func recognize(_ text: String, name: String) -> Known? {
-        recognized(text, name: name)
-    }
-
-    /// The first date on a line that starts with one of the labels; failing
-    /// that, the first date that follows one of the German/French deadline
-    /// markers ("fällig am", "zahlbar bis", "zahlungsziel", "échéance"), and
-    /// failing that a date from the whole text that falls on the same day as a
-    /// marker date. Evidence: labelledDate(in:labels:) 0x10049cb64 (3790
-    /// bytes): `lines = text.split(whereSeparator: \.isNewline).map {
-    /// String($0) }` (merged split 0x10049cdf4, `_fromSubstring` 0x10049ce40);
-    /// per line `line.lowercased()` (0x10049cff8) `.trimmingCharacters(in:
-    /// .whitespaces)` (0x10049d038) and `labels.contains { trimmed.hasPrefix($0)
-    /// }` (hasPrefix 0x10049d080); a hit calls `Date.now` (0x10049d09c) and
-    /// `TextClues.dates(in: line, now: .now, first: true)` (w3 = 1, 0x10049d0b0).
-    /// The marker pass: `line.lowercased()` (Substring.lowercased 0x10049d3f8),
-    /// the four-word array at 0x100747f98, `lower.range(of: marker, options:
-    /// .caseInsensitive)` (options 1, locale nil, 0x10049d470), `lower[range.
-    /// upperBound...]` (0x10049d4fc) `.prefix(40)` (`index(_:offsetBy: 40,
-    /// limitedBy:)` 0x10049d534 + subscript 0x10049d564), `String(_)`, and
-    /// `TextClues.dates(in:now:first: true)` appended to a [Date] (0x10049d5b4,
-    /// `_consumeAndCreateNew <Foundation.Date>` 0x10049d66c). Then
-    /// `Calendar.current` (0x10049d6ac) and `isDate(_:inSameDayAs:)` (0x10049d6e8,
-    /// 0x10049d7cc), `TextClues.dates(in: text, now: .now, first: false)` (w3 =
-    /// 0, 0x10049d768). The exact nesting of the two same-day loops is OPEN.
+    /// The date on a line that starts with one of `labels` — "bill date",
+    /// "invoice date", "date of issue" — with the year corrected when the
+    /// document's other dates say otherwise. Evidence: static
+    /// KnownDocuments.labelledDate(in:labels:) 0x10049cb64 (3788 bytes).
+    /// - `text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }` (the
+    ///   merged key-path split specialization 0x1004983c0: maxSplits Int.max,
+    ///   omittingEmptySubsequences true, the `Character.isNewline` switch
+    ///   0x1004983dc-0x1004984bc; `_createNewBuffer` 0x10049ce2c and
+    ///   `String._fromSubstring` 0x10049ce40); an empty text goes straight to
+    ///   nil (0x10049cec0). Labels outer, lines inner (the label index
+    ///   0x10049cf20, the line index 0x10049cfa4).
+    /// - per line `line.lowercased()` (0x10049cff8) and
+    ///   `trimmingCharacters(in: .whitespaces)` (0x10049d018/0x10049d038), then
+    ///   `lowered.hasPrefix(label)` (0x10049d080 — the label is the prefix
+    ///   argument in x0/x1 and the lowered line `self` in x2/x3, the ABI the
+    ///   original isGST and the CI-compiled candidates agree on); a miss goes
+    ///   to the next line (0x10049d090).
+    /// - `let now = Date.now` (0x10049d09c); `TextClues.dates(in: line, now:,
+    ///   first: true)` (0x10049d0b0) — an empty result continues with the next
+    ///   line (0x10049d2c4: `now` destroyed, `.none` stored and re-read at
+    ///   0x10049d8e8-0x10049d914, back to 0x10049cfa4).
+    /// - `hits[0]` is copied out first (0x10049d0c0-0x10049d110: the base
+    ///   address as the 0x20 header rounded up to the element alignment,
+    ///   initializeWithCopy then initializeWithTake) and kept for the return
+    ///   paths (no enum tag anywhere: an index, not `first`).
+    /// - `var found: [Date] = []` (0x10049d3b8); `for piece in line.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)` (the key-path split inlined, 0x10049d1b0-0x10049d228) with `piece.lowercased()` (0x10049d3f8), over the outlined 36-word array at 0x100747f78 (`mov w27, #0x24`, the first element loaded from 0x100747f98): "fällig am", "fällig bis", "zahlbar bis", "zahlungsziel", "échéance", "à payer avant le", "à payer avant", "date limite de paiement", "vencimiento", "pagar antes del", "fecha de vencimiento", "scadenza", "da pagare entro il", "da pagare entro", "data di scadenza", "vencimento", "pagar até", "data de vencimento", "vervaldatum", "te betalen voor", "uiterste betaaldatum", "お支払期限", "支払期限", "お支払い期限", "付款期限", "缴费期限", "到期日", "납부기한", "납부 기한", "оплатить до", "срок оплаты", "تاريخ الاستحقاق", "son ödeme tarihi", "son ödeme", "jatuh tempo", "batas pembayaran".
+    /// - `guard let range = loweredPiece.range(of: word)` (0x10049d470, the
+    ///   specialization of StringProtocol.range(of:options:range:locale:); a
+    ///   miss is the next word 0x10049d4ac), `String(loweredPiece[range.upperBound...].prefix(40))`
+    ///   (subscript 0x10049d4fc, `index(_:offsetBy:limitedBy:)` with
+    ///   `mov w1, #0x28` 0x10049d534, `_fromSubstring` 0x10049d590) and
+    ///   `TextClues.dates(in: head, now:, first: true)` (0x10049d5b4); an empty
+    ///   result breaks out to the next piece (0x10049d5c8 → 0x10049d3c0), else
+    ///   `for date in dates { found.append(date) }` (0x10049d604-0x10049d654).
+    /// - `Calendar.current` once (0x10049d6ac). When `found` holds a date in
+    ///   the same day as the first hit (`isDate(_:inSameDayAs:)` 0x10049d6e8:
+    ///   `found[k]` the receiver, the first hit the argument) the answer is
+    ///   `TextClues.dates(in: line, now:, first: false)` (0x10049d768) — the
+    ///   first one with no same-day date in `found` (`isDate` 0x10049d7cc:
+    ///   `found[j]` against the candidate; a match goes on to the next
+    ///   candidate 0x10049d7e8, no match returns it 0x10049d85c), else the
+    ///   first hit again (0x10049d80c); otherwise the first hit (0x10049d6fc).
+    /// - the labels exhausted return nil (0x10049d9c8).
     static func labelledDate(in text: String, labels: [String]) -> Date? {
         let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }
-        for line in lines {
-            let trimmed = line.lowercased().trimmingCharacters(in: .whitespaces)
-            guard labels.contains(where: { trimmed.hasPrefix($0) }) else { continue }
-            if let date = TextClues.dates(in: line, now: .now, first: true).first { return date }
-        }
-        var found: [Date] = []
-        for line in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
-            let lower = line.lowercased()
-            for marker in ["fällig am", "zahlbar bis", "zahlungsziel", "échéance"] {
-                guard let range = lower.range(of: marker, options: .caseInsensitive) else { continue }
-                found += TextClues.dates(in: String(lower[range.upperBound...].prefix(40)), now: .now, first: true)
+        for label in labels {
+            for line in lines {
+                let lowered = line.lowercased().trimmingCharacters(in: .whitespaces)
+                guard lowered.hasPrefix(label) else { continue }
+                let now = Date.now
+                let hits = TextClues.dates(in: line, now: now, first: true)
+                guard !hits.isEmpty else { continue }
+                let first = hits[0]
+                var found: [Date] = []
+                for piece in line.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
+                    let loweredPiece = piece.lowercased()
+                    for word in ["fällig am", "fällig bis", "zahlbar bis", "zahlungsziel", "échéance", "à payer avant le", "à payer avant", "date limite de paiement", "vencimiento", "pagar antes del", "fecha de vencimiento", "scadenza", "da pagare entro il", "da pagare entro", "data di scadenza", "vencimento", "pagar até", "data de vencimento", "vervaldatum", "te betalen voor", "uiterste betaaldatum", "お支払期限", "支払期限", "お支払い期限", "付款期限", "缴费期限", "到期日", "납부기한", "납부 기한", "оплатить до", "срок оплаты", "تاريخ الاستحقاق", "son ödeme tarihi", "son ödeme", "jatuh tempo", "batas pembayaran"] {
+                        guard let range = loweredPiece.range(of: word) else { continue }
+                        let head = String(loweredPiece[range.upperBound...].prefix(40))
+                        let dates = TextClues.dates(in: head, now: now, first: true)
+                        if dates.isEmpty { break }
+                        for date in dates { found.append(date) }
+                    }
+                }
+                if found.contains(where: { Calendar.current.isDate($0, inSameDayAs: first) }) {
+                    return TextClues.dates(in: line, now: now, first: false)
+                        .first(where: { date in !found.contains(where: { Calendar.current.isDate($0, inSameDayAs: date) }) }) ?? first
+                }
+                return first
             }
         }
-        if let date = found.first(where: { Calendar.current.isDate($0, inSameDayAs: .now) }) { return date }
-        let rest = TextClues.dates(in: text, now: .now, first: false)
-        return rest.first { date in found.contains { Calendar.current.isDate(date, inSameDayAs: $0) } }
+        return nil
     }
 
     /// Whether the text says the money was already paid. Evidence: function
@@ -162,7 +217,7 @@ public enum KnownDocuments {
     ///   `sub w8, w0, #0x620; cmp w8, #0x2b`), `!word.hasPrefix("ال")` ("ال" =
     ///   D8 A7 D9 84, 0x10049f6e0 in isGST's copy / 0x10049e304 here) and
     ///   `text.contains(" ال" + word + " ")` (0x84d9a7d820, count 5, then the
-///   " " append 0x10049e340 — the trailing space found by the codegen diff).
+    ///   " " append 0x10049e340 — the trailing space found by the codegen diff).
     static func isPaid(_ text: String) -> Bool {
         let words = ["paid by", "paid via", "paid with", "paid using", "amount paid", "total paid",
                      "payment received", "received with thanks", "thank you for shopping",
@@ -174,9 +229,17 @@ public enum KnownDocuments {
                || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
                 if text.contains(word) { return true }
             } else {
-                if text.contains(" " + word + " ") { return true }
+                var surrounded = " "
+                surrounded += word
+                surrounded += " "
+                if text.contains(surrounded) { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
+                   !word.hasPrefix("ال") {
+                    var arabic = " ال"
+                    arabic += word
+                    arabic += " "
+                    if text.contains(arabic) { return true }
+                }
             }
         }
         return false
@@ -195,40 +258,83 @@ public enum KnownDocuments {
                || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
                 if text.contains(word) { return true }
             } else {
-                if text.contains(" " + word + " ") { return true }
+                var surrounded = " "
+                surrounded += word
+                surrounded += " "
+                if text.contains(surrounded) { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
+                   !word.hasPrefix("ال") {
+                    var arabic = " ال"
+                    arabic += word
+                    arabic += " "
+                    if text.contains(arabic) { return true }
+                }
             }
         }
         return false
     }
 
-    /// The text after the first label found on a line, with the label's
-    /// separators taken off. Evidence: function signature specialization <Arg[2]
-    /// = Dead> of value(in:after:) 0x10049e6c4 (2396 bytes).
-    /// - `lines = text.split(whereSeparator: \.isNewline).map { String($0) }`
-    ///   (merged split 0x10049e78c, `_fromSubstring` loop 0x10049e7c4-0x10049e7fc).
-    /// - per line `line.lowercased()` (0x10049e904); per label
-    ///   `lower.range(of: label, options: .caseInsensitive, locale: nil)`
-    ///   (`range(of:options:range:locale:)` 0x10049e9ec, options w4 = 1,
-    ///   `Locale?` via the VWT store, nil → next label 0x10049ea1c).
-    /// - `lower[range.upperBound...]` (subscript with PartialRangeFrom
-    ///   0x10049ee64, after `distance(from:to:)` 0x10049ee40 and `index(_:offsetBy:)
-    ///   0x10049ee58 — the drop(while:) lowering) `.drop(while:)` over `"\r\n"`
-    ///   (0x0a0d, 0x10049eab0), `" "` (0x10049ec40), `"/"` (0x10049ec78) and
-    ///   `isWhitespace` (the ASCII fast path at 0x10049eb14-0x10049eb94).
-    /// - `.trimmingCharacters(in: CharacterSet(charactersIn: " :.-–"))` (the
-    ///   seven bytes 20 3a 2e 2d e2 80 93 at 0x10049ee7c, `charactersIn:`
-    ///   0x10049ee90, trimmingCharacters 0x10049eea8) and `.trimmingCharacters(in:
-    ///   .whitespaces)` (0x10049eee8); empty → the next label, else returned.
+    /// The value a line carries after one of `labels`, if a line starts with
+    /// one of them (case-insensitively, allowing spaces, slashes and non-ASCII
+    /// marks before the label). Evidence: function signature specialization
+    /// <Arg[2] = Dead> of value(in:after:) 0x10049e6c4 (2396 bytes); the
+    /// macOS-26 codegen of this shape (run 52699137533, codegen/kd_unit.swift)
+    /// reproduces the block order, the `asciiValue` inlines and the two
+    /// `csel x8, x8, x9, eq` count tests.
+    /// - `text.split(whereSeparator: \.isNewline)` (merged split 0x1004983c0 —
+    ///   an implicit keypath closure `<Swift.Character,Swift.Bool>` in this
+    ///   function, maxSplits .max, omitting true) `.map { String($0) }`
+    ///   (0x10049e7a0-0x10049e840); no lines → nil (0x10049e84c-0x10049e86c).
+    /// - per line `lines[i].lowercased()` (0x10049e904), per label
+    ///   `lowered.range(of: label)` (0x10049e9ec; range and locale nil, a nil
+    ///   range → next label 0x10049ea1c); `before = lowered[..<range.lowerBound]`
+    ///   (`Range<Index>` subscript 0x10049ea30: startIndex 0xF, the lower bound,
+    ///   the lowered string); `marked = before.contains { $0.asciiValue == nil }`
+    ///   (the first walk 0x10049ea5c-0x10049eb98 hands over at the first
+    ///   non-ASCII character) `&& before.allSatisfy { $0.asciiValue == nil ||
+    ///   $0 == " " || $0 == "/" }` (the second walk from the start
+    ///   0x10049ebdc-0x10049ed74; the `Character.asciiValue` shape — the " ‑\r\n"
+    ///   compare 0x10049eab0/0x10049ec90, `_isSingleScalar` 0x10049eb38,
+    ///   `first` ≥ 0x80 0x10049eb60; an empty `before` leaves it false at
+    ///   0x10049ea54); `cleaned = before.trimmingCharacters(in: .whitespaces)`
+    ///   (0x10049edc4); `guard marked || cleaned.isEmpty else { continue }`
+    ///   (0x10049ee2c-0x10049ee34).
+    /// - `offset = lowered.distance(from: lowered.startIndex, to: range.upperBound)`
+    ///   (0x10049ee40, the bound saved 0x10049ea4c) and
+    ///   `lines[i][lines[i].index(lines[i].startIndex, offsetBy: offset)...]`
+    ///   (`index(_:offsetBy:)` 0x10049ee58 on the un-lowercased line, the
+    ///   `PartialRangeFrom` subscript 0x10049ee64) trimmed of
+    ///   `CharacterSet(charactersIn: " :.-–")` (0x10049ee90: 20 3A 2E 2D E2 80
+    ///   93) and then `.whitespaces` (0x10049eee8).
+    /// - `cmp x11, #0; eor w11, w23, #1; csinc w11, w11, wzr, eq; tbnz w11`
+    ///   (0x10049ef18-0x10049ef24): a non-empty value returns through the shared
+    ///   count test at 0x10049e960-0x10049e970 (0x10049efbc returns it); an
+    ///   empty one with `marked` falls through to `i + 1 < lines.count`
+    ///   (0x10049ef38), `lines[i + 1].trimmingCharacters(in: .whitespaces)`
+    ///   (0x10049ef48-0x10049ef80, the element address saved at 0x10049e944)
+    ///   and the same count test — returned when non-empty, otherwise the next
+    ///   label; an empty one without `marked` goes to the next label directly.
     static func value(in text: String, after labels: [String]) -> String? {
-        let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }
-        for line in lines {
-            let lower = line.lowercased()
+        let lines = text.split(whereSeparator: \.isNewline).map { String($0) }
+        guard !lines.isEmpty else { return nil }
+        for i in lines.indices {
+            let lowered = lines[i].lowercased()
             for label in labels {
-                guard let range = lower.range(of: label, options: .caseInsensitive) else { continue }
-                let rest = lower[range.upperBound...].drop(while: { $0 == "\r\n" || $0 == " " || $0 == "/" || $0.isWhitespace })
-                let value = rest.trimmingCharacters(in: CharacterSet(charactersIn: " :.-–")).trimmingCharacters(in: .whitespaces)
+                guard let range = lowered.range(of: label) else { continue }
+                let before = lowered[..<range.lowerBound]
+                let marked = before.contains { $0.asciiValue == nil } && before.allSatisfy { $0.asciiValue == nil || $0 == " " || $0 == "/" }
+                let cleaned = before.trimmingCharacters(in: .whitespaces)
+                guard marked || cleaned.isEmpty else { continue }
+                let offset = lowered.distance(from: lowered.startIndex, to: range.upperBound)
+                let value = lines[i][lines[i].index(lines[i].startIndex, offsetBy: offset)...]
+                    .trimmingCharacters(in: CharacterSet(charactersIn: " :.-–"))
+                    .trimmingCharacters(in: .whitespaces)
+                if marked, value.isEmpty {
+                    guard i + 1 < lines.count else { continue }
+                    let next = lines[i + 1].trimmingCharacters(in: .whitespaces)
+                    if !next.isEmpty { return next }
+                    continue
+                }
                 if !value.isEmpty { return value }
             }
         }
@@ -265,11 +371,34 @@ public enum KnownDocuments {
             .joined(separator: " ")
     }
 
-    /// Whether the text carries a GST marker: the inlined loop of isPaid over
-    /// the 6-word literal at 0x1007391e8 ("goods and services tax" is the large
-    /// string at 0x1006d3920). Evidence: isGST(String) 0x10049f570 — the loop
-    /// only; the function returns false once the words run out
-    /// (`_swift_arrayDestroy(_, 6)` 0x10049f7b8, `mov w0, #0`). No regex here.
+    /// Whether the text carries a GST marker. Evidence: isGST(String) 0x10049f570
+    /// (664 bytes), the same loop shape as isPaid 0x10049e194 and isDue
+    /// 0x10049e42c (the per-word shape is documented here once).
+    /// - the 6-word array at 0x1007391c8 (elements from 0x1007391e8, `mov w26,
+    ///   #6`): "gst", "cgst", "sgst", "igst", "gstin" and the 22-byte literal
+    ///   "goods and services tax" (0x1006d3920); destroyed at every exit
+    ///   (`_swift_arrayDestroy(_, 6)` 0x10049f7b8).
+    /// - per word `word.unicodeScalars.first` (0x10049f5f4); nil goes straight
+    ///   to the surrounded form (0x10049f600 `b.eq` → 0x10049f63c). The unspaced-
+    ///   script set is the SIMD four-range test (0xffffcfc0/0xffffcc00/
+    ///   0xffff0700/0xffff5400 against 0xc0/0x6c00/0x200/0x2bb0 =
+    ///   U+3040...U+30FF, U+3400...U+9FFF, U+F900...U+FAFF, U+AC00...U+D7AF)
+    ///   plus two masked compares — `and #0xffffff00; cmp #0x1100` =
+    ///   U+1100...U+11FF and `and #0xffffff80; cmp #0xe00` = U+0E00...U+0E7F
+    ///   (0x10049f620-0x10049f638) — and such a word matches bare through
+    ///   `text.contains(word)` (0x10049f63c slow path).
+    /// - every other word: `var surrounded = " "` (the small string stored to
+    ///   the stack slot, 0x10049f63c), `+= word` (`String.append` 0x10049f658)
+    ///   and `+= " "` (0x10049f668) — two appends on one temporary, no `String.+`
+    ///   call and no retain/release between them — then
+    ///   `text.contains(surrounded)` (0x10049f680).
+    /// - in that branch only, a second `word.unicodeScalars.first` (0x10049f6b0)
+    ///   kept when in U+0620...U+064A (`sub w8, w0, #0x620; cmp w8, #0x2b; b.hs`
+    ///   0x10049f6c0-0x10049f6c8), the word skipped when it `hasPrefix("ال")`
+    ///   (0x10049f6e0, the small string 0x84d9a7d8), then `var arabic = " ال"`
+    ///   (0x10049f6e8, 0x84d9a7d820), `+= word` (0x10049f70c), `+= " "`
+    ///   (0x10049f71c) and `text.contains(arabic)` (0x10049f740).
+    /// - a hit returns true (0x10049f7c4), the exhausted loop false (0x10049f7a4).
     static func isGST(_ text: String) -> Bool {
         let words = ["gst", "cgst", "sgst", "igst", "gstin", "goods and services tax"]
         for word in words {
@@ -279,9 +408,17 @@ public enum KnownDocuments {
                || ("\u{1100}"..."\u{11FF}").contains(first) || ("\u{0E00}"..."\u{0E7F}").contains(first) {
                 if text.contains(word) { return true }
             } else {
-                if text.contains(" " + word + " ") { return true }
+                var surrounded = " "
+                surrounded += word
+                surrounded += " "
+                if text.contains(surrounded) { return true }
                 if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
-                   !word.hasPrefix("ال"), text.contains(" ال" + word + " ") { return true }
+                   !word.hasPrefix("ال") {
+                    var arabic = " ال"
+                    arabic += word
+                    arabic += " "
+                    if text.contains(arabic) { return true }
+                }
             }
         }
         return false
@@ -310,9 +447,10 @@ public enum KnownDocuments {
     /// " ").map { String($0) }` (0x10049fab8, `_fromSubstring` loop 0x10049fb00).
     /// - one word: `(2...5).contains(word.count)` (`sub x8, x0, #2; cmp x8, #3;
     ///   b.hi` 0x10049fba8), `Classifier.joinsWords(word)` (0x10049fbbc), and
-    ///   every Character `isLetter` or "." (0x10049fbf4-0x10049fce4: `cmp x23,
-    ///   #0x2e` / `_stringCompareWithSmolCheck` with ".") — else nil
-    ///   (0x10049fd10); the word itself is returned as is (0x10049ff84 → the
+    ///   every Character `isLetter` — the Iterator loop 0x10049fbe8-0x10049fc04
+    ///   with only `Character.isLetter` 0x10049fbf4, no "." compare; a
+    ///   non-letter falls through to the count test 0x10049fc18 → nil
+    ///   (0x10049fd30); the word itself is returned as is (0x10049ff84 → the
     ///   retained (count, object) pair).
     /// - two to four words (`cmp x27, #2; b.lo`, `cmp x27, #5; b.hs`
     ///   0x10049fc18-0x10049fc24), each only letters and "." (the loop
@@ -325,7 +463,7 @@ public enum KnownDocuments {
         if words.count == 1 {
             let word = words[0]
             guard (2...5).contains(word.count), Classifier.joinsWords(word),
-                  word.allSatisfy({ $0.isLetter || $0 == "." }) else { return nil }
+                  word.allSatisfy(\.isLetter) else { return nil }
             return word
         }
         guard (2..<5).contains(words.count),
@@ -355,7 +493,6 @@ public enum KnownDocuments {
         guard !words.isEmpty, words.count < 4 else { return nil }
         return words.map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined(separator: " ")
     }
-
 
     /// The station a ticket names, from its words: "Ndls Bct" for "NDLS BCT
     /// Junction". Evidence: function signature specialization <Arg[1] = Dead>
@@ -487,7 +624,6 @@ public enum KnownDocuments {
               let to = Range(match.range(at: 2), in: text) else { return nil }
         return String(text[from]) + " to " + String(text[to])
     }
-
 
     /// The money amount a document names, as written: the first amount on a
     /// line that carries one of the words, with "₹" put in front. Evidence:

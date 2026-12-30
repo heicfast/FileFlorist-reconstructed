@@ -6362,3 +6362,115 @@ Gate: TidyCore 0 errors / 1 warning.
   .help("Back to Insights").
 - InsightsView.swift literal audit 14/27 → 1/21 (the remaining "Free trial
   ended" is the pausedCard's pre-existing gate string).
+
+## Session 42 (Z.ai, 2026-12-30, parallel) — labelledDate decoded whole; the probes are `var`/`+=`; xref and the codegen diff as the arbiter
+
+Setup as before (Swift 6.2 Linux gate at /tmp/tc, TidyCore 0 errors / 1 warning,
+Tidy 0 errors / 9 warnings). Worked in parallel with sessions 39/41 on the same
+unit; every difference was settled against the binary, not against the notes.
+
+### Session 42 (1) — tools
+
+- `scripts/xref.py`: callers/callees over the raw `bl`/`b` words of `__text`
+  (`--range A B`, `--callees @ADDR`, `@ADDR`, `NAME_REGEX`, `--ctx N`); 0.7 s
+  for the whole binary. It proved `recognize(_:name:)` 0x100498be4 has exactly
+  one caller (Tidier.known 0x1005b8f20) and found `isPaid`/`isDue` also in
+  `Classifier.judge`, `person` in NameDetails.completed / NamePatterns.apply /
+  ScreenApps.name(for:title:).
+- `.github/workflows/codegen.yml` (dispatch-only, macos-26): `-O -emit-assembly`
+  for every `codegen/*.swift`, artifact "codegen"; `scripts/codegen_diff.py`
+  aligns a candidate's call/immediate/branch skeleton with the original;
+  `scripts/outlined_array.py` decodes outlined `[String]` arrays (the chained-
+  fixup target is image base + (obj & 0xFFFFFFFF) + 0x20, 7/7 by count match).
+- Toolchain facts verified from the 6.2 stdlib and the real toolchain:
+  `String.hasPrefix` takes the prefix in x0/x1 and `self` in x2/x3 (both the
+  original isGST 0x10049f6e0 and the CI candidate agree); the arabic probe
+  `" ال" + word + " "` emits `sub #0x620; cmp #42; b.hi` in every spelling tried
+  (E-H), the original has `cmp #0x2b; b.hs` — spellings I-P queued.
+
+### Session 42 (2) — `labelledDate(in:labels:)` 0x10049cb64 (3788 bytes), whole
+
+The frame session 41 left open (its "two same-day loops") reads as:
+`lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map { String($0) }`
+(`_createNewBuffer` 0x10049ce2c, `_fromSubstring` 0x10049ce40; empty → nil
+0x10049cec0), labels outer / lines inner; per line `lowercased()` (0x10049cff8)
++ `trimmingCharacters(in: .whitespaces)` (0x10049d018/0x10049d038) +
+`hasPrefix(label)` (0x10049d080); `let now = Date.now` (0x10049d09c);
+`dates(in: line, now: now, first: true)` (0x10049d0b0) — empty → `now`
+destroyed and the next line (0x10049d2c4: the `.none` store/re-read at
+0x10049d8e8-0x10049d914 jumps back to 0x10049cfa4); `hits[0]` copied out first
+(0x10049d0c0-0x10049d110: base address = the 0x20 header rounded up to the
+element alignment `(flags + 0x20) & ~flags`, initializeWithCopy then
+initializeWithTake, no enum tag → an index, not `first`); `var found: [Date] = []`
+(0x10049d3b8); `for piece in line.split(…\.isNewline)` — inlined, 0x10049d1b0-
+0x10049d228 — `piece.lowercased()` (0x10049d3f8), over the 36-word outlined
+array 0x100747f78 (`mov w27, #0x24`, first element 0x100747f98: German, French,
+Spanish, Italian, Portuguese, Dutch, Japanese, Chinese, Korean, Russian,
+Arabic, Turkish, Indonesian due-date markers — decoded with outlined_array.py);
+`guard let range = loweredPiece.range(of: word)` (0x10049d470), `String(loweredPiece[range.upperBound...].prefix(40))`
+(subscript 0x10049d4fc, `index(_:offsetBy:limitedBy:)` with `mov w1, #0x28`
+0x10049d534, `_fromSubstring` 0x10049d590), `dates(in: head, now:, first: true)`
+(0x10049d5b4), `if dates.isEmpty { break }` (0x10049d5c8 → the piece latch
+0x10049d3c0), `for date in dates { found.append(date) }` (0x10049d604-0x10049d654).
+Tail: `Calendar.current` once (0x10049d6ac, the context x20 of both `isDate`
+calls); `found.contains(where: { Calendar.current.isDate($0, inSameDayAs: first) })`
+(0x10049d6e8: `found[k]` receiver, `hits[0]` the argument; the unique-buffer
+loop 0x10049d6bc-0x10049d6f8) → false: `return first` (0x10049d6fc); true:
+`TextClues.dates(in: line, now: now, first: false)` (0x10049d768) `.first(where: {
+date in !found.contains(where: { Calendar.current.isDate($0, inSameDayAs: date) }) }) ?? first`
+— the candidate is copied before the predicate (0x10049d7a4), a same-day date
+in `found` continues to the next candidate (`tbnz` 0x10049d7d0 → destroy
+0x10049d7e8), no same-day date returns it (0x10049d7e4 → 0x10049d85c: the
+copy taken into the result 0x10049d8b0-0x10049d8e0), the loop or an empty
+`again` returns the first hit (0x10049d80c → 0x10049d854). Labels exhausted →
+nil (0x10049d9c8). Probe candidates A-D (kd_ldate.swift) differ in
+`Calendar.current` spelling, `range(of:options:)`, `hits.first` and the
+`if let` form; the diff of the run tells which one matches.
+
+### Session 42 (3) — corrections against session 41's text (binary wins)
+
+- **The probes are `var`/`+=`**: isPaid/isDue/isGST have no `String.+` call
+  anywhere; each probe is two `String.append` calls on one temporary with no
+  retain/release between them (0x10049f658/0x10049f668 and
+  0x10049f70c/0x10049f71c) — `var surrounded = " "; surrounded += word;
+  surrounded += " "`, `var arabic = " ال"; arabic += word; arabic += " "`.
+  The CI candidates with a `+`-chain emit `bl String.+` (kd_unit.s), the
+  original does not. The `_swift_arrayDestroy(_, n)` at every exit is just the
+  owned array-literal temporary; no helper parameter is implied.
+- **The two small ranges are ranges**: `and #0xffffff00; cmp #0x1100` is
+  U+1100...U+11FF and `and #0xffffff80; cmp #0xe00` is U+0E00...U+0E7F
+  (0x10049f620-0x10049f638), not the single scalars 0x1100/0xE00 of the earlier
+  note. Session 41's `contains` form is kept.
+- **person's one-word path is `isLetter` only**: the loop 0x10049fbe8-0x10049fc04
+  calls `Character.isLetter` (0x10049fbf4) and branches straight back; the "."
+  compare (0x10049fcf0) is in the two-to-four-word loop alone.
+- **Tidier.known 0x1005b8d90**: audio returns nil whatever its length
+  (`tbz w20, #0, 0x1005b8ecc` — only a false audio goes to the image test; a
+  true one falls to 0x1005b8e88 = nil, never through `count`), and the name
+  passed is `facts.baseName` (+0x18: `ldrsw x8, [x26, #0x18]` 0x1005b8f08; the
+  vector runs url +0x10, name +0x14, baseName +0x18, fileExtension +0x1c,
+  type +0x20) — session 41's `audio || image` shape and `facts.name` are off.
+- **recognize**: the date is filled inside the `carriesAmount` branch
+  (`b.hi` 0x100498d94 skips the sum and labelledDate 0x10049cb64 alike), and
+  the file order is recognize → recognised → labelledDate (0x100498be4 is
+  below 0x100498e58).
+- `sum(in:)` splits with the same key-path closure (0x1004983c0), as the
+  header note says.
+
+- **5fe23e9 regressed the file**: that commit (Classifier statics + a doc-comment
+  prefix fix) re-based KnownDocuments on the pre-41 text — `recognized` public
+  again, `recognize` a plain forward, `value(in:after:)` back to
+  `range(of:options: .caseInsensitive)` + `drop(while:)` and `guard !lines.isEmpty`.
+  The `w4 = #1` before `range(of:options:range:locale:)` (0x10049e9d8, also
+  0x10049d45c in labelledDate) is part of the DEFAULT call — the CI candidate
+  with `options: []` emits the same `mov x3, #0; mov w4, #1` (kd_unit.s) — so
+  `.caseInsensitive` has no evidence; the three `trimmingCharacters` pairs of
+  `value` (0x10049edc4/0x10049ede4, 0x10049eed0/0x10049eee8, 0x10049ef48/
+  0x10049ef64) need the next-line path. The merge here keeps session 41's
+  text plus this session's corrections; the repaired `///` line is in.
+- `code/kd_unit.swift` E-H and `kd_ldate.swift` A-D use the `+`-chain spelling
+  without the trailing space; kd_ldate's M-P carry the var/+= form.
+
+Gate after the merge: TidyCore 0 errors / 1 warning. Next: `recognized(_:name:)`
+0x100498e58 (15,628 bytes; session 39's string list in reference order), the
+station scan 0x1004a091c-0x1004a0b68, `route(in:)`'s word-keep nesting.
