@@ -187,7 +187,10 @@ public struct Occasion: Codable, Equatable, Sendable {
     public var start: Date
     public var end: Date
     public var members: [Foundation.URL]
-    init(kind: OccasionKind, name: String, start: Date, end: Date, members: [Foundation.URL]) {
+    /// public: AppModel.occasions(among:) (Tidy) builds one at 0x100049ef4 — the
+    /// memberwise init has no symbol of its own (inlined everywhere), which is
+    /// not evidence of internal (its callers in another module prove public).
+    public init(kind: OccasionKind, name: String, start: Date, end: Date, members: [Foundation.URL]) {
         self.kind = kind
         self.name = name
         self.start = start

@@ -14,6 +14,20 @@ enum NameDetails {
     /// The draft, filled out with what the file itself says.
     static func completed(_ draft: String, _ facts: FileFacts, _ content: FileContent,
                                  category: FileCategory) -> String {
+        // A picture that reads like a write-up is named after the draft: the
+        // declared type conforms to .image (getEnumTag on facts.type then
+        // conforms(to:) 0x10051ab38-0x10051ab94), the text says "min read"
+        // (0x10051ac28, options 0x400), the draft says article/post/blog/story/
+        // news (0x10051acd8, searched in the draft), and the plain draft, once
+        // trimmed, is heard in the plain text (plain 0x10051ad1c,
+        // trimmingCharacters 0x10051ad44, has 0x10051ad90) — then plain(draft) +
+        // " article" is returned (append 0x10051dbd0).
+        if let type = facts.type, type.conforms(to: .image),
+           content.text.range(of: "(?i)\\bmin read\\b", options: .regularExpression) != nil,
+           draft.range(of: "(?i)\\b(article|post|blog|story|news)\\b", options: .regularExpression) != nil,
+           Classifier.has(Classifier.plain(draft).trimmingCharacters(in: .whitespaces), in: Classifier.plain(content.text)) {
+            return Classifier.plain(draft) + " article"
+        }
         // everything the file said, on one line for the patterns
         let said = ([content.text] + content.headings + content.imageLabels).joined(separator: " ")
         var name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
