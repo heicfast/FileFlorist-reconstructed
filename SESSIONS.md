@@ -9916,3 +9916,14 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   panel's column view names files in AXTextFields, which axtool's click did not consider; "Sort This Folder" then
   closed the panel with nothing chosen. axtool now clicks text fields too (the field is not pressable, so the
   real mouse click on its centre selects the row).
+- Run 52846085752 (fd435b8): the first run in which the rebuilt survives the WHOLE drive — every stage from 01 to
+  28-search-invoice has elements (13-tour-pond 92 lines, the original's count), no crash report, 63 stills — and
+  the FloristReader target builds against the real Vision SDK. Its practice tree differs from the original's in
+  three ways: the scanned lease stays "scan0001.pdf" (the original had OCR'd it to Documents/"Residential Lease
+  Agreement 2026-03-01.pdf" by then; the rebuilt's read now runs through the helper — whether it returns lines is
+  what the next run's History shows), the rebuilt moves IMG_2834.jpg → Images/, the screenshot → Screenshots/ and
+  the dmg → Installers/ where the original had not moved them by +51 s, and a stray DIRECTORY "Screenshot
+  2026-12-30" (no extension) appears at the practice root — open: which path creates a folder named after the
+  screenshot's new name (Organizer.apply creates destinationFolder; lessons.place / followed(_:) are the suspects).
+  The image practice files are closer in size (lease 55 838 vs 56 753, screenshot 41 696 vs 42 844, photo
+  37 065 vs 37 920) but not equal: the picture text still renders slightly differently.
