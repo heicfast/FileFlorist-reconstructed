@@ -4,6 +4,12 @@ import AVFoundation
 import ImageIO
 import UniformTypeIdentifiers
 import CoreText
+/// CoreText's attribute names are CFStrings on the SDK and NSAttributedString.Keys
+/// in the harness (which rewrites the two helpers); one spelling for both.
+private func ctKey(_ name: CFString) -> NSAttributedString.Key { NSAttributedString.Key(name as String) }
+/// CVPixelBuffer's attribute names, spelled as the SDK's String keys.
+private func pixelKey(_ name: CFString) -> String { name as String }
+
 
 // TidyCore/Keepsakes.swift — the two keepsakes (a highlight reel and a printed
 // journal) and what they share: the ink palette, the stills they are made of.
@@ -59,9 +65,9 @@ enum Ink {
     static func text(_ string: String, font: String, size: CGFloat, at point: CGPoint, color: CGColor,
                      kern: CGFloat? = nil, in context: CGContext) {
         let font = CTFontCreateWithName(font as CFString, size, nil)
-        var attributes: [NSAttributedString.Key: Any] = [.kCTFontAttributeName: font, .kCTForegroundColorAttributeName: color]
+        var attributes: [NSAttributedString.Key: Any] = [ctKey(kCTFontAttributeName): font, ctKey(kCTForegroundColorAttributeName): color]
         if let kern {
-            attributes[.kCTKernAttributeName] = kern
+            attributes[ctKey(kCTKernAttributeName)] = kern
         }
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: string, attributes: attributes))
         let width = CTLineGetTypographicBounds(line, nil, nil, nil)
@@ -201,7 +207,7 @@ public enum HighlightReel {
     /// → `cancelWriting` + the error 0x1004815fc, `pixelBufferPool` (nil → the
     /// finish 0x1004814c0), `CVPixelBufferPoolCreatePixelBuffer` (a status → the
     /// next frame 0x100481228), lock, `CGContext(data:width:height:bitsPerComponent:
-    /// 8, bytesPerRow:, space: CGColorSpace(name: kCGColorSpaceSRGB), bitmapInfo:
+    /// 8, bytesPerRow:, space: CGColorSpace(name: CGColorSpace.sRGB), bitmapInfo:
     /// premultipliedFirst | byteOrder32Little = 0x2002)` 0x1004812b4-0x1004812dc,
     /// `draw(at: Double(frame) / 30, …, titleLength: 2.6, fade: 0.7, total:)`
     /// 0x1004812f0-0x100481340, unlock, `while !input.isReadyForMoreMediaData {
@@ -226,7 +232,8 @@ public enum HighlightReel {
         ])
         input.expectsMediaDataInRealTime = false
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
-            kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey: width, kCVPixelBufferHeightKey: height,
+            pixelKey(kCVPixelBufferPixelFormatTypeKey): kCVPixelFormatType_32BGRA,
+            pixelKey(kCVPixelBufferWidthKey): width, pixelKey(kCVPixelBufferHeightKey): height,
         ])
         writer.add(input)
         if !writer.startWriting() { throw writer.error ?? TidyError.timedOut }
@@ -241,7 +248,7 @@ public enum HighlightReel {
             var buffer: CVPixelBuffer?
             guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer) == noErr, let buffer else { continue }
             _ = CVPixelBufferLockBaseAddress(buffer, [])
-            if let base = CVPixelBufferGetBaseAddress(buffer), let space = CGColorSpace(name: kCGColorSpaceSRGB),
+            if let base = CVPixelBufferGetBaseAddress(buffer), let space = CGColorSpace(name: CGColorSpace.sRGB),
                let context = CGContext(data: base, width: width, height: height, bitsPerComponent: 8,
                                        bytesPerRow: CVPixelBufferGetBytesPerRow(buffer), space: space,
                                        bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
@@ -390,7 +397,7 @@ public enum Journal {
                         part: part, stills: page, title: title, calendar: calendar, in: context)
             }
         }
-        CGPDFContextClose(context)
+        context.closePDF()
         return url
     }
 

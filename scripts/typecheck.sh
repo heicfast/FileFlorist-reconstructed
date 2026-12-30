@@ -107,6 +107,14 @@ for f in sorted(os.listdir(src)):
     text = text.replace('OS_dispatch_source_memorypressure', 'FFMemoryPressureWatch')
     text = text.replace('OS_dispatch_source_vnode', 'FFVnodeWatch')
     text = text.replace('DispatchSourceFileSystemObject', 'FFVnodeWatch')
+    # CoreText / CVPixelBuffer attribute names are NSAttributedString.Keys and
+    # plain Strings in the harness (Keepsakes' ctKey/pixelKey helpers)
+    text = re.sub(r'ctKey\((kCT\w+)\)', r'NSAttributedString.Key.\1', text)
+    text = re.sub(r'pixelKey\((kCV\w+)\)', r'\1', text)
+    text = text.replace('private func ctKey(_ name: CFString) -> NSAttributedString.Key { NSAttributedString.Key(name as String) }',
+                        'private func ctKey(_ name: NSAttributedString.Key) -> NSAttributedString.Key { name }')
+    text = text.replace('private func pixelKey(_ name: CFString) -> String { name as String }',
+                        'private func pixelKey(_ name: String) -> String { name }')
     # `isolated deinit` (Swift 6.1; the 6.0.3 toolchain has no keyword for it)
     text = text.replace('isolated deinit {', 'deinit {')
     # SwiftUI's concrete `ButtonStyle` class (the default look) shares its name with
