@@ -232,7 +232,7 @@ final class MacPermissions {
     /// already authorized (authorizationStatusForEntityType: == 3, 0x10021dedc–0x10021df00)
     /// → model.settings.namesFromCalendar = true (the Observable willSet/didSet pair at
     /// 0x10021df90–0x10021e028 carries AppModel's settingsChanged) then refreshCalendar();
-    /// else `let granted = (try? await PersonalContext.requestAccess()) ?? false`
+    /// else `let granted = await PersonalContext.requestAccess()`
     /// (the error copy at 0x10021e1e4), calendar = .allowed (both copies, stores
     /// 0x10021e160 / 0x10021e240), `if granted { model.settings.namesFromCalendar = true }`
     /// (the flag at +0x29, 0x10021e338), then refreshCalendar().
@@ -246,7 +246,7 @@ final class MacPermissions {
             model.settings.namesFromCalendar = true
             refreshCalendar()
         } else {
-            let granted = (try? await PersonalContext.requestAccess()) ?? false
+            let granted = await PersonalContext.requestAccess()
             calendar = .allowed
             if granted {
                 model.settings.namesFromCalendar = true
