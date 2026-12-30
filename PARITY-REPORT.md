@@ -91,3 +91,28 @@
   `AppModel.(read in _8EE52FBD…)` is a partial decode of a 10 KB function
   plus ~20 KB of closure resumes (SESSIONS 35 (18)); PondView.rebuildTiles
   structure; the remaining `_model` files.
+
+## Session 39 delta (Z.ai, this side) — 2026-12-30
+- **KnownDocuments.swift rebuilt from the binary in __text order**: the ten
+  helpers decoded to the call (addresses in every doc comment). The invented
+  `join` separator `" · "` is `" "`; `isGST` is a word loop, not a regex;
+  `company`/`person`/`trainName`/`route`/`match`/`value(in:after:)`/
+  `labelledDate` carry the real strings (German/French deadline markers,
+  "train no./name", `(?i)\s+(pvt\.?|private)?\s*(ltd\.?|limited|llp)$`).
+  `recognized(_:name:)` (11.5 KB Indian-document recognizer) is the next unit;
+  its full string map is in the file.
+- **Line splitting is `split(omittingEmptySubsequences: true, whereSeparator:
+  \.isNewline)`** wherever the original calls the merged keypath specialization
+  (15 isNewline + 3 isWhitespace specializations; `scripts/split_audit.py` →
+  `analysis/SPLIT_AUDIT.txt`). 10 more sites converted (Classifier ×5, Letterhead
+  ×2, PictureTitle ×3, TextClues ×1); 13 functions still lack a split the original
+  makes (list in SESSIONS 39).
+- **Invented function names found** (not in the binary's static inventory):
+  `ContentReader.readPDF`/`pdftkHeadings`, `PDFSplitter.name`,
+  `PDFSplitter.startsNewDocument(_:)` (binary takes `_:after:`),
+  `Formats.displayName`, `KeyDetails.clean`/`vendor`, `MoveJournal.unsaved`.
+- Tools: `scripts/litdump.py` (array literals; large strings' bytes at bridge
+  ptr + 32), `scripts/callers.py`, `scripts/split_audit.py`; codegen probe
+  `codegen/kd39_verbatim.swift` dispatched on macos-26 for the instruction-stream
+  diff. Gate: TidyCore 0 errors / 1 warning (Linux artifact). Junk `.env`,
+  `--out.*` untracked.
