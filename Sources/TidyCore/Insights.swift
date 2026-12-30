@@ -57,6 +57,28 @@ public struct InsightFile: Sendable {
     public var details: KeyDetails?
     public var suggestedName: String?
 
+    /// The card's title: the suggested name or file name without its extension
+    /// and money amounts, with the date stamp kept unless what's left ends in an
+    /// academic- or fiscal-year tag. Evidence: InsightFile.title.getter 0x10044e42c:
+    /// suggestedName (metadata field offset, nil test on its bridge word) ??
+    /// url.lastPathComponent; (raw as NSString).deletingPathExtension; a copy of
+    /// NameBuilder.withoutStamp's result as the receiver of range(of: "(?i)\\b(AY|FY)$",
+    /// options: .regularExpression) -- a match keeps the stamp-less name, no match
+    /// restores the name with its stamp; then replacingOccurrences of
+    /// "\\s*(?:[₹$€£]|\\bRs\\.?|\\bINR)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?" (0x1006d2440, 57)
+    /// with "" (.regularExpression), trimmingCharacters(in: .whitespaces), and
+    /// count > 2 ? that : the name before the amount was cut.
+    public var title: String {
+        let raw = suggestedName ?? url.lastPathComponent
+        let base = (raw as NSString).deletingPathExtension
+        let stripped = NameBuilder.withoutStamp(base)
+        let kept = stripped.range(of: "(?i)\\b(AY|FY)$", options: .regularExpression) != nil ? stripped : base
+        let trimmed = kept.replacingOccurrences(of: "\\s*(?:[₹$€£]|\\bRs\\.?|\\bINR)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?",
+                                                with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+        return trimmed.count > 2 ? trimmed : kept
+    }
+
     public init(url: URL, category: FileCategory?, date: Date, size: Int64,
                 folder: String, details: KeyDetails?, suggestedName: String?) {
         self.url = url
@@ -130,6 +152,12 @@ public struct Insight: Identifiable, Equatable, Sendable {
             self.urgent = urgent
             self.files = files
         }
+
+        /// The row's identity: its three words joined with "|". Evidence:
+        /// TidyCore.Insight.Row.id.getter 0x10044f3a0 (212 bytes): three String.append
+        /// calls of the "|" small string (0x7c, 0xE1) after title (+0), detail (+0x10)
+        /// and value (+0x20).
+        public var id: String { title + "|" + detail + "|" + value }
     }
 
     /// A titled group of rows.
@@ -142,6 +170,9 @@ public struct Insight: Identifiable, Equatable, Sendable {
             self.note = note
             self.rows = rows
         }
+
+        /// Evidence: TidyCore.Insight.Section.id.getter 0x10044f7ec (44 bytes) returns the first field, title.
+        public var id: String { title }
     }
 
     /// The card's name. Evidence: TidyCore.Insight.title.getter 0x1004504fc —

@@ -48,21 +48,37 @@ public enum NameBuilder {
         return (try? dayFormat.parse(found)) ?? (try? monthFormat.parse(found))
     }
 
-    /// The name without the date stamp it carries.
+    /// The name without the date stamp it carries. Evidence: specialization
+    /// <Arg[1] = Dead> 0x10051664c (284 bytes): two replacingOccurrences(of:with:
+    /// options:) calls, options 0x400 (.regularExpression), replacement "" -- first
+    /// "[ _-]+(\\d{4}-\\d{2}(?:-\\d{2})?)(?: to (?:\\d{4}-\\d{2}-\\d{2}|\\d{2}))?$"
+    /// (0x1006d3960, 67), then on the result "^(\\d{4}-\\d{2}(?:-\\d{2})?)(?: to (?:
+    /// \\d{4}-\\d{2}-\\d{2}|\\d{2}))?[ _-]+" (0x1006d39b0, 67).
     public static func withoutStamp(_ name: String) -> String {
-        guard let found = stamp(in: name) else { return name }
-        return name.replacingOccurrences(of: found, with: " ")
-            .split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
+        name.replacingOccurrences(of: "[ _-]+(\\d{4}-\\d{2}(?:-\\d{2})?)(?: to (?:\\d{4}-\\d{2}-\\d{2}|\\d{2}))?$",
+                                  with: "", options: .regularExpression)
+            .replacingOccurrences(of: "^(\\d{4}-\\d{2}(?:-\\d{2})?)(?: to (?:\\d{4}-\\d{2}-\\d{2}|\\d{2}))?[ _-]+",
+                                  with: "", options: .regularExpression)
     }
 
-    /// The date stamp standing in the name, if there is one.
+    /// The date stamp standing in the name, if there is one. Evidence:
+    /// specialization <Arg[1] = Dead> 0x1005163bc (656 bytes): a two-element
+    /// pattern literal (0x100730c20) tried in turn with
+    /// try? NSRegularExpression(pattern:) (initWithPattern:options:error: with the
+    /// NSError -> Error conversion and the thrown-error release), then
+    /// NSRange(name.startIndex..<name.endIndex, in: name) (0x100516524),
+    /// firstMatch(in:options:range:) with options 0, rangeAtIndex:1 turned into
+    /// Range(_:in:), String(substring); no match -> next pattern, nil at the end.
     public static func stamp(in name: String) -> String? {
-        for word in name.split(whereSeparator: \.isWhitespace) {
-            let token = word.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-            if (try? dayFormat.parse(token)) != nil || (try? monthFormat.parse(token)) != nil {
-                return token
-            }
+        for pattern in [
+            "(?<!\\d)(\\d{4}-\\d{2}(?:-\\d{2})?)(?: to (?:\\d{4}-\\d{2}-\\d{2}|\\d{2}))?$",
+            "^(\\d{4}-\\d{2}(?:-\\d{2})?)(?: to (?:\\d{4}-\\d{2}-\\d{2}|\\d{2}))?(?!\\d)",
+        ] {
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+            let range = NSRange(name.startIndex..<name.endIndex, in: name)
+            guard let match = regex.firstMatch(in: name, range: range),
+                  let whole = Range(match.range(at: 1), in: name) else { continue }
+            return String(name[whole])
         }
         return nil
     }

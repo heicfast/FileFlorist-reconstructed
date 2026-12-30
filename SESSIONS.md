@@ -7115,3 +7115,34 @@ Section A now 66 (was 91 at (7)); B 0.
   `codegen/*_parts/`), and `kd_recognized.swift` imports it — a cross-MODULE call is
   never inlined at -O, like the original's cross-file calls.
 - ContentReader.headings(of: PDFPage) (0x1003d5ab4 + closure 0x1003d1e50) — the macOS-side spelling the gate had masked: `attributedString`, its `length`, then `attributed.string **as NSString**` (objc_msgSend$string then $length on it — a Swift String has no `length`), `enumerateSubstrings(in: NSRange(location: 0, length: string.length), options: .byLines)` straight on the NSString (the imported `enumerateSubstringsInRange:options:usingBlock:`, closure typed (String?, _NSRange, _NSRange, UnsafeMutablePointer<ObjCBool>)), and `attributed.attribute(NSFontAttributeName, at: substringRange.location, effectiveRange: nil)` (the NSFontAttributeName **global** loaded from 0x100752870, the first NSRange = the closure's second argument, the specialized closure's x7 = the captured attributed string) — not Key.font / enclosing.location. macOS run 52720072570 failed on the String form (`enumerateSubstrings(in:) requires NSRange conform to RangeExpression`, `String has no member length`). Stubs: NSFontAttributeName global + the ObjC `attribute(_:at:effectiveRange:)` String form (the gate's old fake enumerateSubstrings on NSAttributedString removed).
+### Session 40 (9) — section A, second batch: SiteNames whole, NameBuilder's two regexes, three Insights members
+
+- `SiteNames` was an empty stub; now whole: `static let known` (38 (domain, name)
+  pairs, outlined once-init object 0x100746b30; `…SiteNamesO6known…WZ`), `static let
+  shown` (14 pairs, 0x100747010), `site(from: [String]) -> String?` (0x10059327c:
+  pieces x known, lowercased, `==` or hasSuffix("." + domain); callers pass
+  FileFacts.origins from BasicNamer.describe / pictureTitle and ModelJudge.lines) and
+  `name(ofHost:)` (0x100593400: shown + known via Array.append(contentsOf:), same
+  tests; else split("."), < 3 labels -> host, last label 2 characters and the one
+  before it in ["co","com","org","net","ac","gov","edu"] -> suffix(3) else suffix(2),
+  joined("."); called from Tidy.OverviewView's sites grouping).
+  Both `hasSuffix` spellings lower to the same call (checked with a local -O compile:
+  specializations reorder parameters), so the receiver reading is the natural one.
+- `NameBuilder.withoutStamp` and `stamp(in:)` were FormatStyle-parse guesses; the
+  binary is regex: withoutStamp = two replacingOccurrences(.regularExpression) of
+  "[ _-]+(date)(?: to (date|mm))?$" then "^(date)(?: to …)?[ _-]+" (0x1006d3960/b0);
+  stamp(in:) = for pattern in ["(?<!\\d)(date)(?: to …)?$", "^(date)(?: to …)?(?!\\d)"]
+  try? NSRegularExpression, NSRange(startIndex..<endIndex, in:), firstMatch,
+  Range(match.range(at: 1), in:) -> String(substring) (0x1005163bc).
+- `InsightFile.title` (0x10044e42c): suggestedName ?? lastPathComponent,
+  deletingPathExtension, NameBuilder.withoutStamp; the receiver of
+  range(of: "(?i)\\b(AY|FY)$", options: .regularExpression) is the stamp-less copy
+  (x20 context = &-0x70 just written with the withoutStamp result; the probe
+  compile confirms self is addressed through the context register) and the
+  `Range?` flag 1 (some) keeps it, otherwise the stamped base returns; then the
+  amount regex "\\s*(?:[₹$€£]|\\bRs\\.?|\\bINR)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?" cut,
+  .whitespaces trim, count > 2 ? that : the name before the cut.
+- `Insight.Row.id` = title + "|" + detail + "|" + value (0x10044f3a0);
+  `Insight.Section.id` = title (0x10044f7ec).
+Section A: 66 -> 62. Next: Theme.of (a ~3 KB scoring routine, half read), KeyDetails.isEmpty.
+>>>>>>> 34b29a3 (Section A batch 2: SiteNames decoded whole (known/shown tables, site(from:), name(ofHost:)); NameBuilder.withoutStamp and stamp(in:) are regex-based (two patterns, NSRegularExpression firstMatch, range 1); InsightFile.title, Insight.Row.id, Insight.Section.id)
