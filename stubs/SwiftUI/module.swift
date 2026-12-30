@@ -235,6 +235,8 @@ public struct OverlayAlignment {}
 // MARK: - Text, images, colors
 
 public struct Text: View {
+    /// (iOS 18 / macOS 15) draws the text through a TextRenderer (GlyphReveal 0x1002e36ac): View.textRenderer(_:).
+    public func textRenderer<R: TextRenderer>(_ renderer: R) -> some View { self }
     public init(_ key: LocalizedStringKey) {}
     public init<S: StringProtocol>(_ content: S) {}
     public init(_ content: AttributedString) {}
@@ -250,8 +252,6 @@ public struct Text: View {
     public func lineLimit(_ limit: Int?) -> Text { self }
     public func truncationMode(_ mode: Text.TruncationMode) -> Text { self }
     public func strikethrough(_ active: Bool = true, color: Color? = nil) -> Text { self }
-    /// (iOS 18 / macOS 15) draws the text through a TextRenderer (GlyphReveal 0x1002e36ac).
-    public func renderer<R: TextRenderer>(_ renderer: R) -> some View { self }
     public func underline(_ active: Bool = true, color: Color? = nil) -> Text { self }
     public func monospacedDigit() -> Text { self }
     public func tracking(_ tracking: CGFloat) -> Text { self }
@@ -1274,16 +1274,24 @@ public struct ResolvedText {}
 extension Text {
     public struct Resolved {}
     public struct Layout: RandomAccessCollection {
-        public struct Run {}
         public struct RunSlice {}
-        public struct Line {}
         public struct DrawingOptions { public init() {} }
         public typealias Element = Line
         public var startIndex: Int { 0 }
         public var endIndex: Int { 0 }
         public subscript(position: Int) -> Line { Line() }
-        /// The slices of every run of every line, in reading order.
-        public var flattenedRunSlices: [RunSlice] { [] }
+        public struct Line: RandomAccessCollection {
+            public typealias Element = Run
+            public var startIndex: Int { 0 }
+            public var endIndex: Int { 0 }
+            public subscript(position: Int) -> Run { Run() }
+        }
+        public struct Run: RandomAccessCollection {
+            public typealias Element = RunSlice
+            public var startIndex: Int { 0 }
+            public var endIndex: Int { 0 }
+            public subscript(position: Int) -> RunSlice { RunSlice() }
+        }
     }
 }
 // TimelineView.Context is one concrete struct for every schedule in the SDK

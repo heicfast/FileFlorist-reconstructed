@@ -798,7 +798,8 @@ struct FileTile: View {
 /// A name that writes itself in: the glyphs fade, sharpen and rise one
 /// after another from the left.
 /// Evidence (Tidy/Theme.swift ~L140-150): body 0x1002e44fc = `Text(text).
-/// renderer(GlyphReveal(progress:))` + an onAppear closure (#1 0x1002e4344,
+/// textRenderer(GlyphReveal(progress:))` (ModifiedContent<Text,
+/// _TextRendererViewModifier<GlyphReveal>>) + an onAppear closure (#1 0x1002e4344,
 /// MainActor) that runs `withAnimation(.easeOut(duration: 0.85).delay(delay))
 /// { progress = 1 }` (0x3feccccccccccccd at 0x1002e43b4, `Animation.delay`
 /// 0x1002e43d0, `LazyState.wrappedValue.setter` in the inner closure
@@ -821,7 +822,7 @@ struct RevealText: View, Equatable {
 
     var body: some View {
         Text(text)
-            .renderer(GlyphReveal(progress: progress))
+            .textRenderer(GlyphReveal(progress: progress))
             .onAppear {
                 withAnimation(.easeOut(duration: 0.85).delay(delay)) {
                     progress = 1
@@ -834,7 +835,9 @@ struct RevealText: View, Equatable {
 /// Evidence: GlyphReveal.draw(layout:in:) 0x1002e36ac (2 956 B) — with
 /// `progress >= 1` (fcmp at 0x1002e3a08) every line is drawn plain
 /// (`GraphicsContext.draw(Text.Layout.Line, options: [])`, 0x1002e3d80);
-/// otherwise the layout's flattened run slices are enumerated
+/// otherwise the layout's lines and runs are walked (the Collection witnesses
+/// `Text.LayoutVSlAAMc`, `LineVSlAAMc`, `RunVSlAAMc`) into one array of run
+/// slices (`_ArrayBuffer._consumeAndCreateNew<RunSlice>`, 0x1002e4208/0x1002e4228), enumerated
 /// ((offset: Int, element: RunSlice) 0x1002e36c6) and each one drawn through
 /// a copy of the context (0x1002e3ba4) with, for slice i of n,
 /// `t = min(1, max(0, (progress - 0.6 * Double(i) / n) / 0.35))` (0xbfe4cccccccccccd
@@ -863,7 +866,7 @@ struct GlyphReveal: TextRenderer, Animatable {
             }
             return
         }
-        let slices = layout.flattenedRunSlices
+        let slices = layout.flatMap { $0.flatMap { $0 } }
         let count = Double(slices.count)
         guard count > 0 else { return }
         for (index, slice) in slices.enumerated() {
