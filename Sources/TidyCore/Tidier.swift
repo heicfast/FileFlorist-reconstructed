@@ -82,7 +82,7 @@ public struct Tidier {
     }
 
     @TaskLocal public static var replay: Replay?
-    @TaskLocal static var trace: Trace?
+    @TaskLocal public static var trace: Trace?
 
     // MARK: - Model state
 
@@ -125,20 +125,24 @@ public struct Tidier {
 
     // MARK: - Kinds, known documents, moments
 
-    /// The kind a file certainly is, from its own shape alone, before anything is read.
-    static func certainKind(_ facts: FileFacts, _ content: FileContent) -> FileCategory? {
-        if facts.isScreenshot { return .screenshot }
-        switch facts.fileExtension.lowercased() {
-        case "app", "dmg", "pkg", "ipa": return .installer
-        case "zip", "rar", "7z", "tar", "gz": return .archive
-        case "mp3", "m4a", "wav", "aiff", "flac": return .audio
-        case "mov", "mp4", "m4v", "avi": return .video
-        case "swift", "py", "js", "sh", "go", "rs": return .code
-        case "csv", "numbers": return .spreadsheet
-        case "key": return .presentation
-        case "epub", "mobi": return .ebook
-        default: return nil
-        }
+    /// The kind a file certainly is: what a known document says it is, or
+    /// what the rules' own reading says with certainty. Evidence:
+    /// Tidier.certainKind(_:FileContent:) 0x1005c611c (312 B) — the invented
+    /// extension switch is gone:
+    /// - `known(facts, content)` (0x1005c61b8); a nil result
+    ///   (`getEnumTagSinglePayload` == 1, 0x1005c61cc-0x1005c61d4) destroys the
+    ///   optional (0x1005c61ec) and falls to the rules; otherwise the payload is
+    ///   taken out (`outlined init with take` 0x1005c6224) and its category byte
+    ///   read (`ldrb w19, [x22]` 0x1005c6228) — `known.category`, the Known's
+    ///   first field — and the copy destroyed (0x1005c6234).
+    /// - `Classifier.judge(facts, content)` (0x1005c61f8) returns (category,
+    ///   certainty) packed in w0: `and w8, w0, #0xff00; cmp w8, #0x200; csel w19,
+    ///   w0, #0x16, eq` (0x1005c61fc-0x1005c6208) — the category only when the
+    ///   certainty byte is 2 (`.certain`), else 0x16, the `.none` of FileCategory?.
+    public static func certainKind(_ facts: FileFacts, _ content: FileContent) -> FileCategory? {
+        if let known = known(facts, content) { return known.category }
+        let (category, certainty) = Classifier.judge(facts, content)
+        return certainty == .certain ? category : nil
     }
 
     /// A document File Florist knows the shape of: statements, boarding passes
@@ -173,9 +177,33 @@ public struct Tidier {
                       labels: content.imageLabels, faces: content.faceCount, text: facts.baseName)
     }
 
-    /// The date printed in a document; photos and videos keep the date they were taken instead.
+    /// The date a proposal carries: the model's own date when the kind is dated
+    /// by its creation (photos, videos, screenshots — unchanged, NOT
+    /// `content.taken`), otherwise the model's date again when the text prints a
+    /// date on the same day, else the first date the text prints, else the
+    /// model's. Evidence: Tidier.printedDate(_:FileContent:category:) 0x1005c4c10
+    /// (780 B):
+    /// - `category.datedByCreation` (0x1005c4cf0) true → the `Date?` argument is
+    ///   copied to the result (0x1005c4d10) and returned (0x1005c4ef8).
+    /// - `TextClues.dates(in: content.text, now: Date.now, first: false)`
+    ///   (`Date.now` 0x1005c4d24, `dates` 0x1005c4d3c with `w3 = 0`); the
+    ///   `date` argument is tested for nil (0x1005c4d78) and the array for empty
+    ///   (0x1005c4d88); otherwise the loop 0x1005c4d90-0x1005c4de8 calls
+    ///   `Calendar.current` (0x1005c4db8) and `isDate(printed[i], inSameDayAs:
+    ///   date)` (0x1005c4dc4); a hit destroys the array and stores the argument
+    ///   with tag `.some` (0x1005c4ec0-0x1005c4ef4) — `return date`.
+    /// - exhausted: the array destroyed, `Date.now` again (0x1005c4df8),
+    ///   `TextClues.firstDate(in: content.text, now:)` (0x1005c4e0c); nil → the
+    ///   argument copied to the result (0x1005c4e40, tag test 0x1005c4e38);
+    ///   non-nil → `assignWithCopy` of it into the result (0x1005c4ea4) and tag
+    ///   `.some` (0x1005c4eb0) — `?? date`.
     static func printedDate(_ date: Date?, _ content: FileContent, category: FileCategory) -> Date? {
-        category.datedByCreation ? content.taken : date
+        if category.datedByCreation { return date }
+        let printed = TextClues.dates(in: content.text, now: .now, first: false)
+        if let date, printed.contains(where: { Calendar.current.isDate($0, inSameDayAs: date) }) {
+            return date
+        }
+        return TextClues.firstDate(in: content.text, now: .now) ?? date
     }
 
     // MARK: - Proposals
@@ -403,13 +431,22 @@ public struct Tidier {
     ///   the field is `Bool?`, its `.none` is 2); `Classifier.fixedCategory(facts)`
     ///   nil → false (0x1005c3874-0x1005c3880). The category tag is kept in
     ///   [x29-0x6c] (0x1005c3868).
-    /// - `known(facts, content)` is called (0x1005c3890) and copied (0x1005c38d0);
-    ///   its value is only ever compared with a second `Known?` that nothing
-    ///   fills (`storeEnumTagSinglePayload` `.none` 0x1005c38a8, copy 0x1005c38e4,
-    ///   `getEnumTagSinglePayload` 0x1005c38ec/0x1005c3924, `Known.__derived_
-    ///   struct_equals` 0x1005c3a04 — equal → false, the result is otherwise
-    ///   unused): OPEN — the source shape that yields a dead comparison here is
-    ///   not identified; the call is kept because the binary makes it.
+    /// - `known(facts, content)` (0x1005c3890 → [x26]) is compared with a nil of
+    ///   its own type: the tuple `(lhs, rhs)` of the inlined `Optional.==` is
+    ///   built in [x22] (the type instantiation 0x1005c3798 is the mangled
+    ///   `(Known?, Known?)` — `Sg_ABt`, the same shape `_mangledTypeName` gives
+    ///   `(K?, K?)` on Linux: `Sg_AFt`), `rhs` written `.none` first
+    ///   (`storeEnumTagSinglePayload` 0x1005c38a8), `lhs` copied 0x1005c38d0 and
+    ///   `rhs` copied into the tuple 0x1005c38e4; `lhs` nil → 0x1005c3904 (both
+    ///   temporaries destroyed, falls through to the `.document` test); `lhs`
+    ///   non-nil and `rhs` nil (always, nothing else writes it) → 0x1005c3970 →
+    ///   `return false` (0x1005c39b0); the `__derived_struct_equals` path
+    ///   (0x1005c3a04) is the inlined `l == r` arm, equal → falls through,
+    ///   otherwise `tbz` → false. So: a recognized known document is never a
+    ///   disagreement. Spelled against `.none` (a `Known?`-typed nil: `== nil`
+    ///   would select the `_OptionalNilComparisonType` overload and build no
+    ///   tuple); `nil as Known?` compiles identically.
+    /// - `judged.category == .document` (tag 9, 0x1005c3a68) and
     /// - `judged.category == .document` (tag 9, 0x1005c3a68) and
     ///   `Classifier.callsItselfPlain(facts, content)` (0x1005c3a80) → false.
     /// - `Classifier.judge(facts, content)` (0x1005c3a90) packs (category,
@@ -420,7 +457,7 @@ public struct Tidier {
     static func wordsDisagree(with judged: Judgement?, _ facts: FileFacts, _ content: FileContent) -> Bool {
         guard let judged, judged.category != nil, judged.heard != true,
               Classifier.fixedCategory(facts) != nil else { return false }
-        _ = known(facts, content)
+        if known(facts, content) != .none { return false }
         if judged.category == .document, Classifier.callsItselfPlain(facts, content) { return false }
         let (category, certainty) = Classifier.judge(facts, content)
         guard certainty == .likely, judged.category != category else { return false }

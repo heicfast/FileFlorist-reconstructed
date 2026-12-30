@@ -7531,3 +7531,45 @@ tables).
 - Gate: TidyCore 0 errors / 4 warnings (the four pre-existing), Tidy 0 errors.
   LIT_AUDIT regenerated (ContentReader 0 invented of 13, Formats 1 of 10 —
   unchanged).
+### Session 42 (8) — `wordsDisagree`'s open middle closed; `printedDate` and `certainKind` decoded; the `(Known?, Known?)` tuple read
+
+- CI picture at this point: every macOS run since 52722201176 was *cancelled* by the next
+  dispatch (two lanes pushing), not failed; the last real result stays 52723595404 (failure,
+  closed in beb7747/062370d/a52bcb3). `ci_artifacts.py list` shows the state; a run only
+  finishes when no push follows for its whole duration.
+- `Tidier.wordsDisagree` 0x1005c36cc, the middle that was OPEN: the type instantiated at
+  0x1005c3798 (`_$s8TidyCore14KnownDocumentsO0C0VSg_ABt`) is the **tuple** `(Known?, Known?)` —
+  the same form `_mangledTypeName` gives `(K?, K?)` on Linux (`…VSg_AFt`, `…VSg_AEt` for
+  `(K?, K)`, `…VSg_A2Ft` for three): `<first> _A <second as substitution> t`. So [x22] is
+  the `(lhs, rhs)` of the inlined `Optional.==`, built from `known(facts, content)` and a
+  `Known?`-typed nil written `.none` (0x1005c38a8); nothing else writes it, and the
+  derived-equals arm is the `l == r` case. Semantics: known document → never a disagreement
+  (`return false`), nil → on to the `.document` test. Spelled `if known(facts, content) !=
+  .none { return false }`; `== nil` would take the `_OptionalNilComparisonType` overload (no
+  tuple). On Linux every spelling folds to a tag test (the VWT calls are direct there); on
+  Darwin the `storeEnumTagSinglePayload` goes through the VWT pointer, so the comparison
+  survives — that is why the binary shows it.
+- `Tidier.printedDate(_: FileContent, category:)` 0x1005c4c10 (780 B) decoded whole; the
+  invented `category.datedByCreation ? content.taken : date` is gone:
+  `datedByCreation` → the model's `Date?` argument unchanged (0x1005c4d10, a copy of
+  the argument — never `content.taken`); else `TextClues.dates(in: content.text, now:
+  .now, first: false)`, and when the argument is non-nil and one printed date is on its day
+  (`Calendar.current.isDate($0, inSameDayAs: date)`, loop 0x1005c4d90-0x1005c4de8) the
+  argument; else `TextClues.firstDate(in: content.text, now: .now) ?? date` (`Date.now`
+  twice: 0x1005c4d24 and 0x1005c4df8).
+- `Tidier.certainKind(_: FileContent) -> FileCategory?`: `known(facts, content)?.category`
+  (0x1005b8d90, tag test) else `Classifier.judge`, kept only when the certainty byte is
+  `.certain` (2).
+- `Tidier.known(_: FileContent)` 0x1005b8d90 (408 B) re-read against the source: unchanged
+  and confirmed — `UTType.image.conforms(to:)` gates the 41-character (`String.count`
+  0x1005b8efc, `cmp x0, #0x29`) cut on `content.text`, and the name handed to the
+  recognizer is the +0x18 entry, `facts.baseName`.
+- Toolchain note: `_ABt`/`_AFt` are tuple manglings (`A`/`B`/`F` = substitutions), not an
+  unknown type kind; swift-demangle 6.0.3 cannot read the 6.2 symbolic form but the
+  `_mangledTypeName` shapes match.
+- Gate: TidyCore 0 errors / 4 warnings after the three replacements (the three from the
+  NameDetails lane + the known `unsafeBitCast`).
+- Export audit follow-up for the same three: the export trie (`analysis/EXPORTS.tsv`) lists
+  `Tidier.certainKind` (0x1005c611c) and the `Tidier.trace` TaskLocal (getter/`$trace`) —
+  both now `public`; `Trace.note`/`keepSignals` are not exported and stay internal.
+  Gate: TidyCore 0 errors / 4 warnings, Tidy 0 errors / 11 warnings on the rebased tree.
