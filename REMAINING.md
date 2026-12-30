@@ -22,9 +22,10 @@ decode session is active — Section A dropped 66 → 62 while this map was writ
   `.currency(code: code, locale:)` that would have failed the Tidy module's
   compile on the very next run).
 
-Next: dispatch `mac-build.yml` (manual only — pushes never auto-trigger), watch
-for runner-pool cancellations (redispatch — not failures). A queued run may be
-pinned to an older head; cancel stale ones before dispatching.
+Next: run **52726504255 is dispatched on a52bcb3** (the first head carrying all
+five closures). Watch for runner-pool cancellations (redispatch — not failures);
+a queued run pinned to an older head should be cancelled before dispatching a
+fresher one.
 
 ## P1 — Public API, Section A: 62 exported members we don't have
 
