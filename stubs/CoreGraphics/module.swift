@@ -90,7 +90,7 @@ public class CGContext {
     public init?(data: UnsafeMutableRawPointer?, width: Int, height: Int,
                  bitsPerComponent: Int, bytesPerRow: Int, space: CGColorSpace?,
                  bitmapInfo: UInt32, releaseInfo: ((UnsafeMutableRawPointer?) -> Void)? = nil) { nil }
-    public init?(_ url: CFURL, mediaBox: UnsafeMutablePointer<CGRect>, _ aux: Any?) { nil }
+    public init?(_ url: CFURL, mediaBox: UnsafeMutablePointer<CGRect>?, _ aux: Any?) { nil }
     public func beginPDFPage(_ info: CFDictionary?) {}
     public func endPDFPage() {}
     public func closePDF() {}
@@ -142,6 +142,12 @@ public enum CGBlendMode: Int32 { case normal, multiply, screen, overlay, darken,
     softLight, difference, exclusion, hue, saturation, color, luminosity, clear, copy, sourceIn, sourceOut,
     sourceAtop, destinationOver, destinationIn, destinationOut, destinationAtop, xor, plusDarker, plusLighter }
 public let kCGColorSpaceSRGB: CFString = "kCGColorSpaceSRGB"
+// PDF contexts (Journal, TaxPack.summaryPDF)
+public let kCGPDFContextTitle: CFString = "kCGPDFContextTitle"
+public let kCGPDFContextCreator: CFString = "kCGPDFContextCreator"
+public func CGPDFContextClose(_ context: CGContext) {}
+public func CGPDFContextBeginPage(_ context: CGContext, _ pageInfo: CFDictionary?) {}
+public func CGPDFContextEndPage(_ context: CGContext) {}
 public func CGColorSpaceCreateDeviceGray() -> CGColorSpace { CGColorSpace() }
 public func CGColorSpaceCreateDeviceRGB() -> CGColorSpace { CGColorSpace() }
 public enum CGImageAlphaInfo: UInt32 {

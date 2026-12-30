@@ -350,3 +350,71 @@ public enum HighlightReel {
         return t * t * (3 - 2 * t)
     }
 }
+
+/// A printed journal: an A4 PDF with a cover, one page per dozen stills of each
+/// day, and the route drawn on the cover when the stills trace 5 km or more.
+public enum Journal {
+    /// Writes the journal for `from` to `to` and returns it.
+    /// Evidence: entry 0x1004823e4 (urls 0x98, title 0xa8, to 0xb8, calendar
+    /// 0xc0) → `Stills.load(from, maxPixels: 1100, scoring: false)` (0x1004806e0
+    /// pattern, `w1 = 0x44c`, the pointer 0x10061c730) → resume (2) 0x1004825fc:
+    /// no still → `TidyError.timedOut` 0x100482834; `CGPDFContextCreateWithURL(to,
+    /// nil, [kCGPDFContextTitle: title, kCGPDFContextCreator: "File Florist"])`
+    /// (the literal 0x100482618-0x100482700, the call 0x1004827xx) → nil → the
+    /// same error 0x1004828f0; `Dictionary(grouping: stills) { calendar.startOfDay(
+    /// for: $0.taken ?? .distantFuture) }` (closure #1 0x100483268, grouping
+    /// 0x10047fca4) sorted by closure #2 (`$0.key < $1.key`, 0x10047f96c) into an
+    /// array 0x100482984; `cover(title:stills:days: calendar: in:)` 0x100482dxx
+    /// with `days` = the sorted days' count; per day (`enumerated()` 0x100482a84-
+    /// 0x100482abc) the stills in pages of twelve (`stride(from: 0, to: count, by:
+    /// 12)` counted 0x100482b18-0x100482b40, each `Array(day.value[$0 ..< min($0 +
+    /// 12, count)])` 0x100482b80-0x100482e8c) and `dayPage(number: index + 1, of:
+    /// days.count, date: day.key == .distantFuture ? nil : day.key, part: part,
+    /// stills: page, title: title, calendar: calendar, in: context)` (the call
+    /// 0x100482d9c: number = [sp+0x68] = index + 1 set at 0x100482d14, part = x27
+    /// 0-based, the `distantFuture` test 0x100482dec-0x100482df8);
+    /// `CGPDFContextClose` 0x1004831xx and `to`.
+    public static func make(from urls: [URL], title: String, to url: URL, calendar: Calendar) async throws -> URL {
+        let stills = await Stills.load(urls, maxPixels: 1100, scoring: false)
+        guard !stills.isEmpty else { throw TidyError.timedOut }
+        guard let context = CGContext(url as CFURL, mediaBox: nil, [
+            kCGPDFContextTitle: title, kCGPDFContextCreator: "File Florist",
+        ] as CFDictionary) else { throw TidyError.timedOut }
+        let days = Dictionary(grouping: stills) { calendar.startOfDay(for: $0.taken ?? .distantFuture) }
+            .sorted { $0.key < $1.key }
+        cover(title: title, stills: stills, days: days.count, calendar: calendar, in: context)
+        for (index, day) in days.enumerated() {
+            let pages = stride(from: 0, to: day.value.count, by: 12).map { Array(day.value[$0 ..< min($0 + 12, day.value.count)]) }
+            for (part, page) in pages.enumerated() {
+                dayPage(number: index + 1, of: days.count, date: day.key == .distantFuture ? nil : day.key,
+                        part: part, stills: page, title: title, calendar: calendar, in: context)
+            }
+        }
+        CGPDFContextClose(context)
+        return url
+    }
+
+    /// OPEN: cover 0x10048dba0 (6824 B) — begin page, paper, "FILE FLORIST ·
+    /// JOURNAL" in HiraginoSans-W5 8.5 plum at (46, maxY - 8), the title in
+    /// HiraMinProN-W6 34 at (46, maxY - 56), a line of parts joined ("first –
+    /// last" through `formatted(date: .long, time: .omitted)` or the single day
+    /// when `calendar.isDate(_:inSameDayAs:)`, "\(days) days" when ≥ 2,
+    /// "\(n) pictures" or "1 picture", "\(Int(km)) km" when the haversine length
+    /// over the located stills (12742 km diameter, 0x10048eb5c-0x10048ed04) is
+    /// ≥ 5) in W3 13, a rule under it, then a route or the last still in a panel
+    /// and a strip of stills, the flower bottom right, end page. Body still a stub.
+    static func cover(title: String, stills: [Still], days: Int, calendar: Calendar, in context: CGContext) {
+        fatalError("Journal.cover is not yet reconstructed")
+    }
+
+    /// OPEN: dayPage 0x10048f648 (6300 B). Body still a stub.
+    static func dayPage(number: Int, of: Int, date: Date?, part: Int, stills: [Still], title: String,
+                        calendar: Calendar, in context: CGContext) {
+        fatalError("Journal.dayPage is not yet reconstructed")
+    }
+
+    /// OPEN: drawRoute 0x10048c84c (4948 B). Body still a stub.
+    static func drawRoute(_ points: [(Double, Double)], stills: [Still], calendar: Calendar, in rect: CGRect, context: CGContext) {
+        fatalError("Journal.drawRoute is not yet reconstructed")
+    }
+}
