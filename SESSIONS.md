@@ -9133,3 +9133,48 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   (0x100145294). `FolderChip { name; category }` added to Theme.swift (0x1002e4648).
 - Linux stubs: `List.init(_:rowContent:)` declared its own `Content` generic, shadowing the struct's and
   defeating inference for every `List(data)` (the first use in the tree); `InsetListStyle`/`.inset` added.
+### Session 40 (14) — Island's WorkingEars written whole; the audit's CodingKeys false positives
+
+- Rebased onto 6f56cb2 (the parallel sessions' TopBar/undo work); CI: every run of the
+  afternoon was cancelled by the next push except 52757136266 (fc1f2f9, the hasSymbol failure,
+  fixed by c7d0063) and 52767308052 (d46e0b1, "build cancelled").
+- `priv_audit.py`: the 27 `CodingKeys` it listed as "private missing" are false positives — a
+  6.0.3 probe (public struct with only public stored properties) still mangles
+  `t3.A.(CodingKeys in _81DA9E18…)` for the *synthesized* enum, and `fileprivate enum CodingKeys`
+  carries the same file discriminator as `private` (probes /tmp/ck/t3.swift, t4.swift: `private`
+  and `fileprivate` both mangle `t4.(name in _1D3D1AA2…)`). The audit now skips a `CodingKeys`
+  unless the unit declares one itself (22 skipped; 94 checked), and its type regexes accept
+  `final class`. Also seen on the probe: the macOS 26 `@Observable` setter is
+  `guard _folders != newValue else { return }` before `withMutation` (MacPermissions.folders.setter
+  0x100219888: ldrb/cmp/b.eq first) — every inlined `x = v` in the binary shows that compare.
+- `WorkingEars` (private, L691-709) written in Island.swift with the evidence in its doc comment:
+  `HStack(alignment: .center) { ZStack { trimmed arc 0→0.3 (0x10060a9f0 = 0.0/0.3), accent 0.9
+  stroke lineWidth 0.9 cap .round, 22×22, rotationEffect(.radians(spin ? 2 * .pi : 0)),
+  animation(reduceMotion ? nil : .linear(0.9).repeatForever(autoreverses: false), value: spin);
+  Circle().stroke(accent 0.18, lineWidth 0.9) 22×22; Bloom(size: 15, open: true).phaseAnimator(
+  reduceMotion ? [1] : [0.88, 1.06]) { $0.scaleEffect($1, anchor: .center) } animation: { _ in
+  .easeInOut(duration: 0.9) } }.frame(38 × height).onAppear { spin = true };
+  Spacer().frame(width: notchWidth); Text("\(count)").font(.system(12.5, .semibold, .rounded))
+  .monospacedDigit().foregroundStyle(accentText).contentTransition(.numericText(value:
+  Double(count))).animation(Studio.snap, value: count).frame(38 × height) }.frame(height: height)
+  .accessibilityElement(children: .ignore).accessibilityLabel("Sorting \(count) files")`.
+  The HStack's three children were settled by the demangled "lazy protocol witness table cache
+  variable for type HStack<…>" symbol at 0x100766658 (those demangle whole where the
+  `instantiateConcreteType` strings do not). The arrays are the two `__StaticArrayStorage`
+  objects 0x1007236b8 = [0.88, 1.06] and 0x1007236e8 = [1].
+- IslandView's `.working` case now builds it (0x1001b3884-0x1001b3a48): stage tag 1 →
+  `WorkingEars(count: island.workingOn, notchWidth: geometry.notchWidth, height:
+  geometry.notchHeight).padding(.top, geometry.top).transition(.opacity.combined(with:
+  .scale(scale: 0.9, anchor: .center)).animation(.easeOut(duration: 0.2)))` — the old
+  DottedRing + "Sorting N files…" was invented. IslandContent moved after WorkingEars (the
+  binary's order: IslandView L412-559, NotchGlow L602-675, WorkingEars L691, IslandContent
+  L732-805, ThumbnailStack L815).
+- IslandView.body's closure 0x1001b32c4 (L529-530) read for the next pass: it captures three
+  doubles (notchWidth, notchHeight, top) and holds a `TupleView<((transition.0)?, …)>` switch on
+  `island.stage`; `Geometry` is read as (d10 notchWidth, d8 notchHeight, byte hasNotch, byte
+  capsule, d9 top); the frame heights come out of a `tall ? 14 : 8` (0x1001b2314) and
+  stage-dependent 76/24/40/92/34 arithmetic — layout OPEN.
+- Harness (SwiftUI stub): `phaseAnimator` now the macOS 14 API (`PlaceholderContentView<Self>`,
+  a Sequence of phases, the real default animation), `Shape.trim(from:to:)` + `_TrimmedShape`,
+  `stroke(_:style:)` (was `with:`). Gates: Tidy 0 errors (the three known Linux-only warnings).
+  PARITY-REPORT: 15 → 14 missing private top-level types.

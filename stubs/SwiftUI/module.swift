@@ -784,9 +784,21 @@ extension Shape {
     public var body: EmptyView { EmptyView() }
     public func fill<S: ShapeStyle>(_ content: S, style: FillStyle = FillStyle()) -> some View { EmptyView() }
     public func stroke<S: ShapeStyle>(_ style: S, lineWidth: CGFloat = 1) -> some View { EmptyView() }
-    public func stroke<S: ShapeStyle>(_ fill: S, with style: StrokeStyle) -> some View { EmptyView() }
+    public func stroke<S: ShapeStyle>(_ content: S, style: StrokeStyle) -> some View { EmptyView() }
     public func strokeBorder<S: ShapeStyle>(_ style: S, lineWidth: CGFloat = 1) -> some View { EmptyView() }
     public func strokeBorder<S: ShapeStyle>(_ style: S, style stroke: StrokeStyle) -> some View { EmptyView() }
+}
+/// Shape.trim(from:to:) wraps the shape (binary: SwiftUI._TrimmedShape<SwiftUI.Circle>).
+public struct _TrimmedShape<Content: Shape>: Shape {
+    public var content: Content
+    public var startFraction: CGFloat
+    public var endFraction: CGFloat
+    public func path(in rect: CGRect) -> Path { content.path(in: rect) }
+}
+extension Shape {
+    public func trim(from startFraction: CGFloat = 0, to endFraction: CGFloat = 1) -> some Shape {
+        _TrimmedShape(content: self, startFraction: startFraction, endFraction: endFraction)
+    }
 }
 public struct Path: Shape, Sendable {
     public init() {}
@@ -1486,7 +1498,9 @@ extension View {
     public func compositingGroup() -> some View { self }
     public func blurReplaceTransition() -> some View { self }
     public func keyframeAnimator<Value: Equatable, Trigger: Equatable>(initialValue: Value, trigger: Trigger, @ViewBuilder content: (PlaceholderViewAlias, Value) -> some View, keyframes: (Value) -> KeyframeTrackAlias) -> some View { self }
-    public func phaseAnimator<Phase: Equatable, Trigger: Equatable>(_ phases: [Phase], trigger: Trigger, @ViewBuilder content: (PlaceholderViewAlias, Phase) -> some View, animation: (Phase) -> Animation? = { _ in nil }) -> some View { self }
+    /// macOS 14 API as the binary uses it (Island.swift WorkingEars): the placeholder wraps the
+    /// view the modifier is applied to (`PlaceholderContentView<Self>`), phases is a Sequence.
+    public func phaseAnimator<Phase: Equatable, Content: View>(_ phases: some Sequence<Phase>, @ViewBuilder content: @escaping (PlaceholderContentView<Self>, Phase) -> Content, animation: @escaping (Phase) -> Animation? = { _ in .default }) -> some View { self }
 
     // lifecycle
     public func task(priority: TaskPriority = .userInitiated, _ action: @escaping @Sendable @MainActor () async -> Void) -> some View { self }
@@ -1646,6 +1660,10 @@ public struct ToolbarPlacementAlias: Sendable, Hashable {
 extension ToolbarPlacementAlias { public func matches(_ other: ToolbarPlacementAlias) -> Bool { true } }
 public typealias TransactionAlias = Int
 public typealias PlaceholderViewAlias = Int
+/// The real SwiftUI type handed to phaseAnimator's content closure (binary: SwiftUI.PlaceholderContentView<Tidy.Bloom>).
+public struct PlaceholderContentView<Placeholder: View>: View {
+    public var body: some View { EmptyView() }
+}
 public typealias KeyframeTrackAlias = Int
 public typealias PresentationDetentAlias = Int
 public struct PresentationDetent: Hashable, Sendable {

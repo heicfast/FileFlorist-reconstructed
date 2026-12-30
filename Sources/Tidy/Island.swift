@@ -356,6 +356,151 @@ struct NotchShape: Shape {
     }
 }
 
+/// The island's window face: the notch capsule, opening and closing.
+/// Evidence: IslandView.body — TupleView<(transition?, shadow,
+/// transition?, clipShape?)> under simultaneousGesture + allowsHitTesting
+/// (closure #5 = the DragGesture's dismiss; closure #3 (Bool) = hover);
+/// the shadow rides the capsule, the clipShape = NotchShape.
+struct IslandView: View {
+    @Environment(AppModel.self) private var model
+    // Evidence: the FieldRecords of IslandView are `let island: Tidy.Island`
+    // (flags 0x0, no wrapper storage) beside the two @State vars, so the
+    // model is a plain stored constant here, not @State.
+    private let island: Island
+
+    init(island: Island) {
+        self.island = island
+    }
+
+    var body: some View {
+        Group {
+            switch island.stage {
+            case .hidden:
+                EmptyView()
+            case .working:
+                // 0x1001b3884-0x1001b3a48: stage tag 1 -> WorkingEars(count: workingOn,
+                // notchWidth: geometry.notchWidth, height: geometry.notchHeight)
+                // .padding(.top, geometry.top) .transition(opacity combined with
+                // scale(scale: 0.9, anchor: .center) (0x3feccccccccccccd at 0x1001b3978), animated
+                // .easeOut(duration: 0.2) (0x3fc999999999999a at 0x1001b39b4)
+                WorkingEars(count: island.workingOn, notchWidth: island.geometry.notchWidth, height: island.geometry.notchHeight)
+                    .padding(.top, island.geometry.top)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .center)).animation(.easeOut(duration: 0.2)))
+            case .open:
+                if let item = island.item ?? island.unseen.first {
+                    IslandContent(island: island, item: item, speaking: island.speaking)
+                        .transition(.opacity)
+                }
+            }
+        }
+        .background(Studio.ink)
+        .shadow(color: Color.black.opacity(0.4), radius: 12, y: 6)
+        .clipShape(NotchShape(width: island.geometry.notchWidth,
+                              height: island.geometry.notchHeight,
+                              bottomRadius: 12,
+                              shoulder: 6,
+                              top: island.geometry.top,
+                              capsule: island.geometry.capsule))
+        .simultaneousGesture(DragGesture()
+            .onEnded { value in
+                if value.translation.height > 20 { island.dismiss() }
+            })
+        .allowsHitTesting(island.stage != .hidden)
+        .onHover { island.hovering = $0 }
+        .animation(Studio.gentle, value: island.stage)
+    }
+}
+
+/// The glow that stays at the notch while unseen updates wait.
+/// Evidence: file map 'Tidy.…NotchGlow' + 'NotchGlow.GlowView' — the
+/// island's unread marker; the settings pane's 'Show updates at the notch'
+/// string ("a soft gold glow stays round the notch until you move the
+/// pointer to it").
+private struct NotchGlow: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if model.islandGlowsUntilSeen, Island.shared.hasUnseenUpdates {
+            Circle()
+                .fill(Studio.glow)
+                .frame(width: 10, height: 10)
+                .blur(radius: 4)
+        }
+    }
+}
+
+
+// MARK: - the stack of what moved (L815-827)
+
+/// The "Sorting N files" ears shown at the notch while a sort runs.
+/// Evidence (session 43): body 0x1001b5ddc (L691): `HStack(alignment: .center) { …
+/// }.frame(height: height, alignment: .center).accessibilityElement(children: .ignore)
+/// .accessibilityLabel("Sorting \(count) files")` (literalCapacity 14 = "Sorting " + " files",
+/// count as %lld); the HStack's content 0x1001b60ac = `TupleView<(onAppear.0, frame.0, frame.0)>`
+/// (full type: symbol 0x100766658). The ZStack's content 0x1001b68bc (L692) is
+/// `TupleView<(animation.0, frame.0, phaseAnimator.0)>`: a trimmed arc (0x10060a9f0 = 0.0/0.3)
+/// stroked Studio.accent.opacity(0.9) with StrokeStyle(lineWidth: 0.9, lineCap: .round)
+/// (0x3feccccccccccccd / 0x3fe6666666666666, cap tag 1 at 0x1001b6a5c), frame 22x22,
+/// rotationEffect(.radians(spin ? 2 * .pi : 0), anchor: .center) (0x40192… 2π, fcsel at
+/// 0x1001b6c98), .animation(reduceMotion ? nil : .linear(duration: 0.9).repeatForever(
+/// autoreverses: false), value: spin) (tbnz at 0x1001b6c50: _AnimationModifier<Bool>);
+/// a plain Circle().stroke(Studio.accent.opacity(0.18), lineWidth: 0.9) (0x3fc7a3d70a3d70a,
+/// StrokeShapeView<Circle, Color, EmptyView>, cap tag 0) frame 22x22; and
+/// Bloom(size: 15, open: true).phaseAnimator(reduceMotion ? [1] : [0.88, 1.06]) (the two static
+/// arrays 0x1007236b8 = [0.88, 1.06] and 0x1007236e8 = [1], csel on the reduceMotion read at
+/// 0x1001b6f6c) { view, phase in view.scaleEffect(phase, anchor: .center) } (closure L704 =
+/// 0x1001b7388: stp d10, d10) animation: { _ in .easeInOut(duration: 0.9) } (closure L706 =
+/// 0x1001b7484). ZStack.frame(width: 38, height: height, alignment: .center).onAppear { spin = true }
+/// (closure L709 = 0x1001b7520); Spacer().frame(width: notchWidth, alignment: .center)
+/// (FrameLayout at 0x1001b63b4, arg3 = 1); Text("\(count)") (literalCapacity 0,
+/// interpolationCount 1) .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+/// .monospacedDigit() .foregroundStyle(Studio.accentText) .contentTransition(
+/// .numericText(value: Double(count))) (scvtf d8, x20) .animation(Studio.snap, value: count)
+/// (_AnimationModifier<Int>) .frame(width: 38, height: height, alignment: .center).
+/// Fields (fieldmd 0x1006bcb7c): count let Int, notchWidth let CGFloat, height let CGFloat,
+/// _reduceMotion Environment<Bool>, __spin LazyState<Bool>.
+private struct WorkingEars: View {
+    let count: Int
+    let notchWidth: CGFloat
+    let height: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion: Bool
+    @LazyState private var spin = false
+
+    @MainActor var body: some View {
+        HStack(alignment: .center) {
+            ZStack {
+                Circle().trim(from: 0, to: 0.3)
+                    .stroke(Studio.accent.opacity(0.9), style: StrokeStyle(lineWidth: 0.9, lineCap: .round))
+                    .frame(width: 22, height: 22)
+                    .rotationEffect(.radians(spin ? 2 * .pi : 0), anchor: .center)
+                    .animation(reduceMotion ? nil : .linear(duration: 0.9).repeatForever(autoreverses: false), value: spin)
+                Circle()
+                    .stroke(Studio.accent.opacity(0.18), lineWidth: 0.9)
+                    .frame(width: 22, height: 22)
+                Bloom(size: 15, open: true)
+                    .phaseAnimator(reduceMotion ? [1] : [0.88, 1.06]) { view, phase in
+                        view.scaleEffect(phase, anchor: .center)
+                    } animation: { _ in
+                        .easeInOut(duration: 0.9)
+                    }
+            }
+            .frame(width: 38, height: height, alignment: .center)
+            .onAppear { spin = true }
+            Spacer().frame(width: notchWidth, alignment: .center)
+            Text("\(count)")
+                .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Studio.accentText)
+                .contentTransition(.numericText(value: Double(count)))
+                .animation(Studio.snap, value: count)
+                .frame(width: 38, height: height, alignment: .center)
+        }
+        .frame(height: height, alignment: .center)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Sorting \(count) files")
+    }
+}
+
 /// The content the island shows once it opens: what changed.
 /// Evidence: fieldmd — the item's before/after names, the folder, the
 /// thumbnails (a (url, NSImage) pair list read through QuickLook), the
@@ -402,83 +547,6 @@ private struct IslandContent: View {
         .frame(maxWidth: .infinity)
     }
 }
-
-/// The island's window face: the notch capsule, opening and closing.
-/// Evidence: IslandView.body — TupleView<(transition?, shadow,
-/// transition?, clipShape?)> under simultaneousGesture + allowsHitTesting
-/// (closure #5 = the DragGesture's dismiss; closure #3 (Bool) = hover);
-/// the shadow rides the capsule, the clipShape = NotchShape.
-struct IslandView: View {
-    @Environment(AppModel.self) private var model
-    // Evidence: the FieldRecords of IslandView are `let island: Tidy.Island`
-    // (flags 0x0, no wrapper storage) beside the two @State vars, so the
-    // model is a plain stored constant here, not @State.
-    private let island: Island
-
-    init(island: Island) {
-        self.island = island
-    }
-
-    var body: some View {
-        Group {
-            switch island.stage {
-            case .hidden:
-                EmptyView()
-            case .working:
-                HStack(spacing: 8) {
-                    DottedRing(dots: 8, size: 11, spinning: true)
-                    Text("Sorting \(island.workingOn) files…")
-                        .font(.custom("HiraginoSans-W5", fixedSize: 11 * Studio.textScale))
-                        .foregroundStyle(Studio.onInk)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 9)
-                .transition(.opacity)
-            case .open:
-                if let item = island.item ?? island.unseen.first {
-                    IslandContent(island: island, item: item, speaking: island.speaking)
-                        .transition(.opacity)
-                }
-            }
-        }
-        .background(Studio.ink)
-        .shadow(color: Color.black.opacity(0.4), radius: 12, y: 6)
-        .clipShape(NotchShape(width: island.geometry.notchWidth,
-                              height: island.geometry.notchHeight,
-                              bottomRadius: 12,
-                              shoulder: 6,
-                              top: island.geometry.top,
-                              capsule: island.geometry.capsule))
-        .simultaneousGesture(DragGesture()
-            .onEnded { value in
-                if value.translation.height > 20 { island.dismiss() }
-            })
-        .allowsHitTesting(island.stage != .hidden)
-        .onHover { island.hovering = $0 }
-        .animation(Studio.gentle, value: island.stage)
-    }
-}
-
-/// The glow that stays at the notch while unseen updates wait.
-/// Evidence: file map 'Tidy.…NotchGlow' + 'NotchGlow.GlowView' — the
-/// island's unread marker; the settings pane's 'Show updates at the notch'
-/// string ("a soft gold glow stays round the notch until you move the
-/// pointer to it").
-private struct NotchGlow: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        if model.islandGlowsUntilSeen, Island.shared.hasUnseenUpdates {
-            Circle()
-                .fill(Studio.glow)
-                .frame(width: 10, height: 10)
-                .blur(radius: 4)
-        }
-    }
-}
-
-
-// MARK: - the stack of what moved (L815-827)
 
 /// The sorted files' pictures, fanned round the centre of the opened island.
 /// Evidence: body 0x1001bae34 = ForEach<Array<(offset: Int, element: (url:

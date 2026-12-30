@@ -1371,3 +1371,16 @@ Both private types declared from the binary: the pond face (gradient + PondArt
 water 320×144 ×2 + DriftingPetals, dark by `colorScheme`) and the clear-shell
 NSView (Clearer.viewDidMoveToWindow). Harness: NSView.superview/subviews,
 NSWindow.contentView: NSView?, invalidateShadow. PARITY-REPORT: 17 → 15.
+
+**Session 40 (cont.) — Island's WorkingEars written whole (SESSIONS.md 40/14).**
+The private `WorkingEars` ("Sorting N files" ears: trimmed 0.3 arc spinning 2π with
+linear 0.9 repeatForever over a faint ring and a pulsing `Bloom(size: 15, open: true)`
+phaseAnimator [0.88, 1.06]/[1], the count in 12.5 rounded semibold with numericText) is
+declared in Island.swift with the evidence; IslandView's `.working` case builds it
+(padding .top geometry.top, opacity+scale 0.9 transition, easeOut 0.2). The audit's 27
+"private CodingKeys" were false positives (synthesized CodingKeys are always private;
+`priv_audit.py` skips them), `final` classes are matched now. Harness: the real
+`phaseAnimator`, `Shape.trim`, `stroke(_:style:)`. PARITY-REPORT: 15 → 14 missing
+private top-level types. MacPermissions (an @Observable class with fifteen methods in the
+binary, a struct + three free functions in the repo) and PermissionsPage/PermissionRow
+belonging to Permissions.swift are the next whole-unit job.

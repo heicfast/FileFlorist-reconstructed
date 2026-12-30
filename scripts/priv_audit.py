@@ -75,26 +75,34 @@ PRIV = r"(?:private |fileprivate )"
 print("\n== A. private TYPES in the binary vs source")
 bad = []
 nA = 0
+nSynthCK = 0
 for (mod, parents, name, disc), unit in sorted(priv_types.items()):
     if not unit or unit not in unit_files:
         bad.append((mod, parents, name, disc, f"file of _{disc[:8]}… not in Sources ({unit})"))
         continue
-    nA += 1
     src = strip_comments(read(unit))
+    if name == "CodingKeys" and not re.search(r"\b" + PRIV + r"?enum CodingKeys\b", src):
+        # synthesized: the compiler makes every synthesized CodingKeys `private`
+        # (probe: a public struct with only public stored properties still mangles
+        # `S.(CodingKeys in _...)`), so a discriminator here says nothing about
+        # the source unless the unit declares CodingKeys itself
+        nSynthCK += 1
+        continue
+    nA += 1
     if parents:
-        ok = re.search(PRIV + r"(struct|enum|class|actor) " + re.escape(name) + r"\b", src)
+        ok = re.search(PRIV + r"(?:final )?(struct|enum|class|actor) " + re.escape(name) + r"\b", src)
         if not ok:
             bad.append((mod, parents, name, disc, f"{unit[0]}/{unit[1]}: `private` missing on nested type {parents}.{name}"))
     else:
         # any top-level declaration (no indentation), private or not
-        m = re.search(r"^(" + PRIV + r")?((?:@\w+(?:\([^)\n]*\))?\s+)*)(struct|enum|class|actor) " + re.escape(name) + r"\b", src, re.M)
+        m = re.search(r"^(" + PRIV + r")?((?:@\w+(?:\([^)\n]*\))?\s+)*)(?:final )?(struct|enum|class|actor) " + re.escape(name) + r"\b", src, re.M)
         if not m:
             bad.append((mod, parents, name, disc, f"{unit[0]}/{unit[1]}: type {name} NOT DECLARED in that file"))
         elif not m.group(1):
             bad.append((mod, parents, name, disc, f"{unit[0]}/{unit[1]}: `private` missing on {m.group(3)} {name}"))
 for mod, parents, name, disc, msg in bad:
     print(f"  {mod}.{parents + '.' if parents else ''}({name} in _{disc[:8]}…): {msg}")
-print(f"  {len(bad)} problems / {nA} private types checked")
+print(f"  {len(bad)} problems / {nA} private types checked ({nSynthCK} synthesized CodingKeys skipped)")
 
 # B. binary-private MEMBERS vs source
 print("\n== B. private MEMBERS in the binary that the source does not declare private")
