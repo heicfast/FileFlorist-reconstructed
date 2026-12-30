@@ -9347,6 +9347,10 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   'GenerationError' in scope` (the SDK nests it: `LanguageModelSession.GenerationError`; source and stub
   now say so); `ReaderHelper.swift:282 CGContext has no member 'setGray'` (the binary imports
   `_CGContextSetGrayFillColor` 0x1005fa694 — `setGrayFillColor(_:alpha:)` on every platform, the `#if` gone).
+- **CI run 52794571586 (0bf96f6): TidyCore compiles on the macOS 26.0 SDK down to one pair —
+  `Scoreboard.swift:837/858 String has no member 'deletingLastPathComponent'/'lastPathComponent'`** (corelibs-
+  Foundation gives String those; Darwin does not): spelled as `(… as NSString)`; every other source in the
+  module, this session's ModelJudge/Models/FileQuestions/ReaderHelper changes included, passed that build.
 - **Tooling.** `scripts/cstr_gap.py` now reads `"""` literals (Swift's indentation rule, `ml()`);
   the baseline without it was 541 → 522 with it → 500 after this session's sources (ModelJudge 36 → 14).
   Gates on this tree: TidyCore 0 errors/16 warnings, Tidy 0 errors/8 warnings.
