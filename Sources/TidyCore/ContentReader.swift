@@ -40,7 +40,7 @@ public enum ContentReader {
 
     /// Read a file again from its bytes, ignoring anything remembered, but never
     /// one that was mid-write when the last run ended.
-    public static func readFresh(_ facts: FileFacts) async -> FileContent {
+    static func readFresh(_ facts: FileFacts) async -> FileContent {
         guard let guard_ = ReadingGuard.shared else { return await open(facts) }
         if guard_.isSuspect(facts.url) { return FileContent() }
         guard_.opened(facts.url.path)

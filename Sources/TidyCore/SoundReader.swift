@@ -13,10 +13,10 @@ import SoundAnalysis
 // audio branch has the real shape.
 
 /// Listening to a sound file through SoundAnalysis.
-public enum SoundReader {
+enum SoundReader {
 
     /// The sounds in a sound file, or nil when nothing could be heard.
-    public static func listen(to url: URL, duration: Double?) async -> Soundscape? { nil }
+    static func listen(to url: URL, duration: Double?) async -> Soundscape? { nil }
 
     /// The stretches of a recording worth a window each, across `of` seconds.
     static func stretches(of seconds: Double, each length: Double) -> [(start: Double, length: Double)] { [] }

@@ -8584,3 +8584,80 @@ is already isolated.) `st_flags` is `UInt32`, so the flag constants are wrapped:
   92 KB and Megamind.avi 1.2 MB from opencv/opencv — all probed with curl: HTTP 200) and six generated files (a minimal-OOXML
   "Report final.docx", a SpreadsheetML "budget.xlsx" — both verified with python-docx/openpyxl — "Backup old.zip" with two
   members, "page.html", "config.json", "notes.md"). 20 files in "~/File Florist Demo" now.
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued: PaperKinds decoded whole (the paper-kind reader)
+
+- **PaperKinds** (0x100537358–0x10053ac84) written from the body: `Held(model: NLModel)`
+  (0x18 bytes, field +0x10), private statics `held = load("PaperKinds")`,
+  `wordReader = load("PaperWords")`, `worldReader = load("PaperWorld")` (one-time inits
+  0x10053804c/0x100538080/0x1005380b4 → slots 0x100773e60/f38/f20), `lock = NSLock()`,
+  `loadedPaths = Mutex<[String: String]>([:])`, `fineKinds` = 72 `(String, FileCategory)`
+  pairs at 0x1007412a8 inserted with `Dictionary(uniqueKeysWithValues:)`'s duplicate trap.
+- **fineKinds**: the word model's labels, alphabetical — aadhaar→idDocument, archive,
+  assignment→studyMaterial, bank_statement, blank_form, book→ebook, bus_ticket, cafe_receipt,
+  card_statement, certificate, chat_export, course_handbook, donation_receipt, driving_licence,
+  employment_contract, event_ticket, exam_result, fee_receipt, flight_ticket, food_delivery,
+  freelance_invoice, fuel_receipt, gst_invoice, guide, hotel_booking→ticket,
+  insurance_policy→document, investment_statement→bankStatement, invitation,
+  job_description, lecture_notes, letter, list, loan_statement, manual, medical_report,
+  meeting_notes, nda→contract, newsletter, note, notice, offer_letter→contract,
+  online_order→receipt, pan_card, passport, payment_confirmation→receipt, payslip,
+  pharmacy_bill, phone_bill→invoice, plan, prescription, property_tax_bill→invoice,
+  quotation, release_notes, rent_agreement→contract, rent_receipt, report, research_paper,
+  resume, ride_receipt, saas_invoice, service_agreement→contract, service_invoice,
+  sheet→spreadsheet, shop_receipt, slides→presentation, syllabus, tax_form, tax_notice,
+  train_ticket, utility_bill, voter_id, warranty. The eight >15-character labels are
+  static `_StringStorage` objects: the pointer slot is 0x20 below the characters (the
+  object header), which is why a plain cstring read of the slot gives the previous string.
+- **kind(of:)** (0x10053a35c): `var scores: [FileCategory: Double] = [:]`; per guess
+  `fineKinds[label] ?? FileCategory(rawValue: label)`, skip nil, `scores[category,
+  default: 0] += probability`; `max(by:)` with a tie-break on the raw value. The tie-break
+  reads `_stringCompareWithSmolCheck(candidate.rawValue, best.rawValue, expecting: 1)` with a
+  bits-equal fast path that keeps the best — a Linux probe shows `expecting` is
+  0 = equal, 1 = less, so it is `$0.key.rawValue > $1.key.rawValue` (alphabetically first
+  raw value wins ties). The two 22-entry jump tables (0x100620e58/e6e) are the inlined
+  `rawValue` switches, not model labels (fffn's "prese"/"bankS" small-string notes are the
+  second words of "presentation"/"bankStatement").
+- **hypotheses** (0x100539c64): `words = text.split { $0.isWhitespace }`, `sample =
+  prefix(1500)`; `if let reader = worldReader, otherLanguage(text) != nil, words.count > 7 ||
+  text.count >= 60` → the world model, else `guard words.count >= 8, let reader = held`;
+  word model averaged in with `probability * 0.5` on both sides; `map { (label: $0.key,
+  probability: $0.value) }.sorted { $0.probability > $1.probability }`. Each prediction is
+  `lock.withLock { … }` — proven by the closure numbering: the binary names explicit
+  closures #1–#8 and implicit #2/#3 in hypotheses, and a raw-SIL probe of this exact source
+  reproduces them (#1 split, #2/#5/#6 withLock bodies, #3/#7 map, #4/#8 sort; implicit #1
+  the `||` RHS, #2/#3 the two `default: 0`). The keypath spelling `\.isWhitespace` takes no
+  closure number, so the original wrote `{ $0.isWhitespace }`.
+- **otherLanguage** (0x1005394bc): recognizer on `prefix(1500)`, `languageHypotheses(withMaximum: 1)`,
+  `probability >= 0.8`, member of a 14-language Set (German, French, Spanish, Italian,
+  Portuguese, Dutch, Japanese, Simplified/Traditional Chinese, Korean, Russian, Arabic,
+  Turkish, Indonesian — GOT 0x100753648…6b8, store order); then `long = text.split{…}.filter {
+  String($0.filter(\.isLetter)).count > 2 }`; nil for Japanese/Simplified/Traditional Chinese;
+  `Double(long.count) >= Double(words.count) * 0.5` else nil.
+- **fineKind(of:)** = `hypotheses(text).first` when `fineKinds[label] != nil`;
+  **whereLoaded** = `loadedPaths.withLock { $0.sorted { $0.key < $1.key }.map { $0.key +
+  ": " + $0.value }.joined("\n") }`; **available** = `held != nil`.
+- **load** (0x100538c38): candidates = the bundle's `url(forResource:withExtension: "mlmodelc")`
+  if any, then `cwd/Resources/<name>.mlmodelc`, then for each `CommandLine.arguments` entry
+  `URL(fileURLWithPath:).resolvingSymlinksInPath().deletingLastPathComponent()` and six
+  levels up, each adding `Resources/<name>.mlmodelc` and `<name>.mlmodelc`; first existing
+  candidate → `try? NLModel(contentsOf:)` (nil on error — no further candidates),
+  `loadedPaths[name] = candidate.path`.
+- **Access**: `SoundReader` + `listen`, `ContentReader.readFresh` are internal — nothing of
+  theirs is exported (api_parity B list). api_parity A list for TidyCore: 33 → 29.
+- NaturalLanguage stub: nine more NLLanguage constants, `NLModel.init(contentsOf:) throws`.
+- **Reconciled with fcd5221** (the parallel session's PaperKinds, committed while this one was
+  being written; the rebase conflicted). Their file is the base — its `whereLoaded`
+  (`map { key + ": " + value }.sorted()` on the lines; the three readers forced first),
+  `CommandLine.arguments.first` (0x100539050 reads element 0 only), the dictionary-literal
+  `fineKinds`, internal `loadedPaths` and the early-return shape of `otherLanguage` are kept.
+  Corrected against the body: `wordReader = load("PaperWords")` (0x10053809c; fcd5221 had it
+  loading "PaperWorld" twice), `kind(of:)` is public (exported) with the `.less` tie-break
+  (fcd5221: `$0.key != $1.key`, reading `expecting: 1` as equal), the splits are on
+  `isWhitespace` with a real closure `{ $0.isWhitespace }` (fcd5221: `\.isNewline` lines),
+  `Held` private, the three early-return languages are Japanese / Simplified / Traditional
+  Chinese (x28/x26/x21 ← GOT 0x680/0x6a0/0x6b0; fcd5221: Japanese/Indonesian/Korean/Arabic),
+  a failed `NLModel(contentsOf:)` ends `load` with nil instead of trying the next candidate
+  (0x100539324), and the three predictions run inside `lock.withLock { }` with a single
+  trailing map/sort on the English path (closure numbering, see above; fcd5221's `ranked`
+  helper and bare lock()/unlock() would number differently).

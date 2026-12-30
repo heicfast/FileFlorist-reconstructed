@@ -95,6 +95,9 @@ for f in sorted(os.listdir(src)):
     text = text.replace('Int(entry.pointee.d_namlen)', 'ffNameLength(&entry.pointee)')
     text = text.replace('size: isDirectory ? 0 : info.st_size', 'size: isDirectory ? 0 : Int64(info.st_size)')  # off_t is Int64 on Darwin
     text = text.replace('.documentsDirectory', '.documentDirectory')  # Linux corelibs spelling
+    # `#if hasSymbol(X)` needs a Swift 6.3+ compiler (Tidier.visionCapable, 7566058); this
+    # harness runs 6.1.2, so the block is simply not taken here (harness only)
+    text = re.sub(r'#if[ \t]+hasSymbol\((.*)\)[ \t]*$', r'#if false /* hasSymbol(\1) */', text, flags=re.M)
     text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
     # the Swift 6.3.3 SDK name of the global defaults domain (NSGlobalDomain is
     # obsoleted on macOS, run 52729212588); corelibs spells it only as NSGlobalDomain
@@ -414,6 +417,9 @@ for f in sorted(os.listdir(src)):
     text = text.replace('Int(entry.pointee.d_namlen)', 'ffNameLength(&entry.pointee)')
     text = text.replace('size: isDirectory ? 0 : info.st_size', 'size: isDirectory ? 0 : Int64(info.st_size)')  # off_t is Int64 on Darwin
     text = text.replace('.documentsDirectory', '.documentDirectory')  # Linux corelibs spelling
+    # `#if hasSymbol(X)` needs a Swift 6.3+ compiler (Tidier.visionCapable, 7566058); this
+    # harness runs 6.1.2, so the block is simply not taken here (harness only)
+    text = re.sub(r'#if[ \t]+hasSymbol\((.*)\)[ \t]*$', r'#if false /* hasSymbol(\1) */', text, flags=re.M)
     text = text.replace('.assumingMemoryBound(to: ', '.ffCast(to: ')
     # the Swift 6.3.3 SDK name of the global defaults domain (NSGlobalDomain is
     # obsoleted on macOS, run 52729212588); corelibs spells it only as NSGlobalDomain
