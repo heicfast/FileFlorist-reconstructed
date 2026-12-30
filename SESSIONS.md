@@ -9249,3 +9249,20 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
 - **Tooling.** `scripts/cstr_gap.py` now reads `"""` literals (Swift's indentation rule, `ml()`);
   the baseline without it was 541 → 522 with it → 500 after this session's sources (ModelJudge 36 → 14).
   Gates on this tree: TidyCore 0 errors/16 warnings, Tidy 0 errors/8 warnings.
+### Session 40 (15) — `@State`, not `@LazyState private var __x`: what the 26.4 SDK's State macro stores
+
+- Settled from the binary: all 52 `_initialStoredValue` thunks are named
+  `static Tidy.(Type in _DISC).$s<Type>V<name><DISC>LL5StatefMp_20_initialStoredValue_fMu_` with
+  the property name WITHOUT a leading underscore and the wrapper named `State` (e.g.
+  `WelcomeViewV4page`, `6access`, `InsightPanel…V4text`, `7reading`, `11translating`,
+  `RecordingCard…V9listening`, `WorkingEars…V4spin`), while fieldmd shows the storage as
+  `__name: SwiftUI.LazyState<T>`. So the sources say `@State private var text = ""` and the SDK's
+  `@State` (a macro on this SDK; Xcode 26.6 rejects a literal `@LazyState`) stores
+  `__name: LazyState<T>`. A 6.0.3 probe (/tmp/ck/pw.swift) shows the plain wrapper would name the
+  storage `_name: State<T>` and the thunk after the storage, so the old `@LazyState private var
+  __text` spelling in Viewer.swift (InsightPanel, RecordingCard, PhotoView) was a different source:
+  all now `@State private var <name>` with `self.` where a local shadows (read()'s `text`,
+  translate()'s `translated`, loadImage()'s `image`, the task's `outline`). WorkingEars.spin too.
+  The 12 `SwiftUI.State<…>` names in the binary (`(_started in _…).init : State<Date>?`) are the
+  lazily built projection structs of six properties, not storage.
+- Harness: the SwiftUI stub keeps `LazyState` (unused now) and `State` as before. Gate: Tidy 0 errors.

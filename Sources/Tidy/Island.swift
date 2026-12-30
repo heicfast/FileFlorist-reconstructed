@@ -458,13 +458,14 @@ private struct NotchGlow: View {
 /// .numericText(value: Double(count))) (scvtf d8, x20) .animation(Studio.snap, value: count)
 /// (_AnimationModifier<Int>) .frame(width: 38, height: height, alignment: .center).
 /// Fields (fieldmd 0x1006bcb7c): count let Int, notchWidth let CGFloat, height let CGFloat,
-/// _reduceMotion Environment<Bool>, __spin LazyState<Bool>.
+/// _reduceMotion Environment<Bool>, __spin LazyState<Bool> — the 26.4 SDK's @State macro stores
+/// `__name: LazyState<T>` (thunk `Tidy.(WorkingEars…).$s…spin…State…initialStoredValue…`).
 private struct WorkingEars: View {
     let count: Int
     let notchWidth: CGFloat
     let height: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion: Bool
-    @LazyState private var spin = false
+    @State private var spin = false
 
     @MainActor var body: some View {
         HStack(alignment: .center) {

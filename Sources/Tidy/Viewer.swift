@@ -10,15 +10,15 @@ import TidyCore
 //
 // Evidence base:
 //   • fieldmd (FF_FIELDS.json): FileView {url, at: Double?}; PhotoView {url,
-//     @LazyState __image: CGImage?}; PDFPages {url}; QuickLookView {url};
+//     @State image: CGImage?}; PDFPages {url}; QuickLookView {url};
 //     Previewing {url, among: [URL], at: Double?}; private PlayerView {url,
-//     at: Double?}; InsightPanel {url, @Environment model, @LazyState
-//     __text: String, __points: [String]?, __reading: Bool, __written:
-//     NLLanguage?, __translating: Bool, __translated: String?,
-//     __translationProblem: String?}; DetailsCard {url, @Environment model,
-//     @LazyState __details: KeyDetails?, @LazyState __reminded: String?};
-//     RecordingCard {url, @LazyState __outline: RecordingOutline?,
-//     @LazyState __listening: Bool}.
+//     at: Double?}; InsightPanel {url, @Environment model, @State
+//     text: String, points: [String]?, reading: Bool, written:
+//     NLLanguage?, translating: Bool, translated: String?,
+//     translationProblem: String?}; DetailsCard {url, @Environment model,
+//     @State details: KeyDetails?, @State reminded: String?};
+//     RecordingCard {url, @State outline: RecordingOutline?,
+//     @State listening: Bool}.
 //   • demangled closure tree of FileView.body:
 //     Group { if photo { PhotoView } else { PlayerView } }
 //     else { if pdf { PDFPages } else { QuickLookView } }
@@ -221,8 +221,8 @@ struct ViewerOverlay: View {
 
 /// What a file says: three points, key details, a recording's chapters, and a
 /// translation when it was written in another language.
-/// Evidence: the body tree decoded above; LazyState fields __text/__points/
-/// __reading/__written/__translating/__translated/__translationProblem;
+/// Evidence: the body tree decoded above; LazyState-stored @State fields text/points/
+/// reading/written/translating/translated/translationProblem;
 /// translate(from:) closure #1 async — NLLanguageRecognizer →
 /// LanguageTranslator (the panel shows the translated text or a problem
 /// line). Strings from the binary: "Sum up and translate" (CapsLabel),
@@ -232,25 +232,27 @@ struct ViewerOverlay: View {
 private struct InsightPanel: View {
     let url: URL
     @Environment(AppModel.self) private var model
-    // fieldmd: every InsightPanel state is SwiftUI.LazyState (Swift 6.2).
-    @LazyState private var __text = ""
-    @LazyState private var __points: [String]?
-    @LazyState private var __reading = false
-    @LazyState private var __written: NLLanguage?
-    @LazyState private var __translating = false
-    @LazyState private var __translated: String?
-    @LazyState private var __translationProblem: String?
+    // fieldmd: every InsightPanel state is SwiftUI.LazyState — the 26.4 SDK's @State
+    // macro stores `__name: LazyState<T>` (the initial-value thunks are named
+    // `Tidy.InsightPanel.(…text…State…initialStoredValue…)`, i.e. plain `@State`).
+    @State private var text = ""
+    @State private var points: [String]?
+    @State private var reading = false
+    @State private var written: NLLanguage?
+    @State private var translating = false
+    @State private var translated: String?
+    @State private var translationProblem: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 CapsLabel(text: "Sum up and translate", color: Studio.muted)
-                if __reading {
+                if reading {
                     HStack(spacing: 8) {
                         DottedRing(dots: 10, size: 22, spinning: true)
                         Text("Listening…")
                     }
-                } else if let points = __points, !points.isEmpty {
+                } else if let points = points, !points.isEmpty {
                     ForEach(points, id: \.self) { point in
                         HStack(alignment: .top, spacing: 8) {
                             Circle()
@@ -262,7 +264,7 @@ private struct InsightPanel: View {
                         }
                     }
                 } else {
-                    Text(verbatim: __text)
+                    Text(verbatim: text)
                         .textSelection(.enabled)
                 }
                 DetailsCard(url: url)
@@ -272,29 +274,29 @@ private struct InsightPanel: View {
                     || url.pathExtension.lowercased() == "aiff" {
                     RecordingCard(url: url)
                 }
-                if __written != nil {
+                if written != nil {
                     Divider()
                     VStack(alignment: .leading, spacing: 8) {
                         CapsLabel(text: "In your language", color: Studio.muted)
-                        if __translating {
+                        if translating {
                             Text("Translating…")
                                 .foregroundStyle(Studio.muted)
-                        } else if let problem = __translationProblem {
+                        } else if let problem = translationProblem {
                             Text(verbatim: problem)
                                 .foregroundStyle(Studio.muted)
-                        } else if let translated = __translated {
+                        } else if let translated = translated {
                             Text(verbatim: translated)
                                 .textSelection(.enabled)
                         }
                         Button {
-                            if let written = __written {
+                            if let written = written {
                                 translate(from: written)
                             }
                         } label: {
                             Label("Translate Again", systemImage: "character.bubble")
                         }
                         .buttonStyle(PillButtonStyle())
-                        .disabled(__translating)
+                        .disabled(translating)
                     }
                 }
                 Text("Read on this Mac. Nothing is uploaded.")
@@ -314,10 +316,10 @@ private struct InsightPanel: View {
     /// Read the file and sum it up in three points.
     /// Evidence: closure #2 () async -> () in body.getter — reads the file's
     /// text (ContentReader), calls FileQuestions.summary(of:name:in:) and
-    /// fills __points/__text; then NLLanguageRecognizer (the __written
+    /// fills points/text; then NLLanguageRecognizer (the written
     /// NLLanguage? field) and the translate(from:) closure when it's foreign.
     private func read() async {
-        __reading = true
+        reading = true
         let text = (try? String(contentsOf: url, encoding: .utf8))
             // CI 52231764957: the real SDK's NSAttributedString(url:options:)
             // is the throwing init WITH documentAttributes (the original calls
@@ -326,14 +328,14 @@ private struct InsightPanel: View {
             ?? (try? NSAttributedString(url: url, options: [:], documentAttributes: nil))?.string
             ?? ""
         let name = url.lastPathComponent
-        __points = await FileQuestions.summary(of: text, name: name)
-        __text = __points == nil ? "There are no words in this file to sum up." : text
-        __reading = false
+        points = await FileQuestions.summary(of: text, name: name)
+        self.text = points == nil ? "There are no words in this file to sum up." : text
+        reading = false
         // Recognise the language the file was written in.
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
-        __written = recognizer.dominantLanguage
-        if let written = __written, written != .english {
+        written = recognizer.dominantLanguage
+        if let written = written, written != .english {
             translate(from: written)
         }
     }
@@ -346,18 +348,18 @@ private struct InsightPanel: View {
     /// not support concurrency).
     private func translate(from written: NLLanguage) {
         Task {
-            __translating = true
-            __translationProblem = nil
+            translating = true
+            translationProblem = nil
             let source = Locale.Language(identifier: written.rawValue)
             let target = Locale.Language(identifier: Locale.current.identifier)
-            let outcome = await Translator.translate(__text, from: source, to: target)
+            let outcome = await Translator.translate(self.text, from: source, to: target)
             switch outcome {
             case .translated(let translated):
-                __translated = translated
+                self.translated = translated
             case .needsLanguage(let message), .unsupported(let message):
-                __translationProblem = message
+                translationProblem = message
             }
-            __translating = false
+            translating = false
         }
     }
 }
@@ -427,14 +429,14 @@ struct FileView: View {
 ///   (size 22.0) at 0x100324478-0x100324484.
 struct PhotoView: View {
     let url: URL
-    @State private var __image: CGImage?
+    @State private var image: CGImage?
 
     init(url: URL) {
         self.url = url
     }
 
     var body: some View {
-        if let image = __image {
+        if let image = image {
             // CI 52231764957: the real SDK has no single-argument
             // Image(decorative:) — the original's PhotoView closure
             // (0x100324330) materialises the call as fmov d0,#1.0 (scale 1)
@@ -457,7 +459,7 @@ struct PhotoView: View {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return }
         let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
         await MainActor.run {
-            __image = image
+            self.image = image
         }
     }
 }
@@ -591,8 +593,8 @@ struct Previewing: Equatable {
 /// (_TaskValueModifier2<URL>, the 26.4 SDK form).
 private struct RecordingCard: View {
     let url: URL
-    @LazyState private var __outline: RecordingOutline?
-    @LazyState private var __listening = false
+    @State private var outline: RecordingOutline?
+    @State private var listening = false
 
     static func time(_ seconds: Double) -> String {
         String(format: "%d:%02d", Int(seconds / 60), Int(seconds.truncatingRemainder(dividingBy: 60)))
@@ -601,14 +603,14 @@ private struct RecordingCard: View {
     @MainActor var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             CapsLabel(text: "What's said", color: Studio.serif)
-            if __listening {
+            if listening {
                 HStack(alignment: .center, spacing: 8) {
                     DottedRing(dots: 10, size: 13, spinning: true)
                     Text("Listening…")
                         .font(.system(size: 13 * Studio.textScale))
                         .foregroundStyle(Studio.muted)
                 }
-            } else if let outline = __outline {
+            } else if let outline = self.outline {
                 ForEach(outline.chapters, id: \.start) { chapter in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(Self.time(chapter.start))
@@ -637,12 +639,12 @@ private struct RecordingCard: View {
             }
         }
         .task(id: url) {
-            __listening = true
-            __outline = nil
+            listening = true
+            outline = nil
             let spoken = await SpeechReader.segments(of: url, longest: 7170, firstSeconds: nil)
             let outline = await FileQuestions.outline(spoken?.segments ?? [], duration: spoken?.duration ?? 0)
-            withAnimation(Studio.snap) { __listening = false }
-            withAnimation(Studio.snap) { __outline = outline }
+            withAnimation(Studio.snap) { listening = false }
+            withAnimation(Studio.snap) { self.outline = outline }
         }
     }
 
