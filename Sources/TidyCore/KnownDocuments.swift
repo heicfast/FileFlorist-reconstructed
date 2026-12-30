@@ -108,7 +108,7 @@ public enum KnownDocuments {
     public static func recognize(_ text: String, name: String) -> Known? {
         guard var known = recognized(text, name: name) else { return nil }
         let head = String(text.prefix(3000))
-        if known.category == .invoice || known.category == .receipt {
+        if known.category.carriesAmount {
             known.amount = sum(in: head)
             known.date = labelledDate(in: head, labels: ["bill date", "invoice date", "date of issue"])
         }
