@@ -7,6 +7,7 @@ Usage:
   ci_artifacts.py log RUN_ID [JOB]        the log of a job (default: build)
   ci_artifacts.py get RUN_ID OUTDIR       every artifact of the run, unzipped under OUTDIR
   ci_artifacts.py dispatch [REF]         start the (manual-only) workflow on REF (default main)
+  ci_artifacts.py dispatch-codegen [REF]  start the Codegen Probe workflow (codegen/*.swift)
 
 The GitHub token is read from the remote URL in git config (never stored in the
 repository). Artifact zips are fetched with curl -L because the 302 to the blob
@@ -89,11 +90,13 @@ def main():
             if len(sys.argv) > 4:
                 data = "\n".join(l for l in data.splitlines() if re.search(sys.argv[4], l))
             sys.stdout.write(data)
-    elif cmd == "dispatch":
+    elif cmd in ("dispatch", "dispatch-codegen"):
         # the workflow is workflow_dispatch ONLY (pushes never trigger it):
         # start a run on the given ref (default main) and print its id once listed
+        # dispatch-codegen starts "codegen.yml" (Codegen Probe: codegen/*.swift at -O)
         ref = sys.argv[2] if len(sys.argv) > 2 else "main"
-        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/{WORKFLOW}/dispatches",
+        wf = WORKFLOW if cmd == "dispatch" else "codegen.yml"
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/{wf}/dispatches",
                                      data=json.dumps({"ref": ref}).encode(), method="POST",
                                      headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
                                               "User-Agent": "fileflorist-tools"})
