@@ -1105,7 +1105,16 @@ struct TopBar: View {
         if state.sorting { return "Arranging into folders…" }
         if state.proposals.count == 1 { return "1 waiting to bloom" }
         if !state.proposals.isEmpty { return "\(state.proposals.count) waiting to bloom" }
-        if let last = state.lastSorted {
+        // The date comes from history, not from FolderState (the binary's
+        // FolderState has no "last sorted" field): TopBar.idleLine
+        // 0x10011d8b0 walks model.history newest first, skips undone entries
+        // (the byte at field offset 0x24, 0x10011dea4), and takes the first
+        // whose `from.deletingLastPathComponent().standardizedFileURL.path`
+        // equals the folder's (0x10011dec4-0x10011df34).
+        let parent = folder.standardizedFileURL.path
+        if let last = _model.history.first(where: {
+            !$0.undone && $0.from.deletingLastPathComponent().standardizedFileURL.path == parent
+        })?.date {
             return String(format: "Nothing waiting · last sorted %@", last.formatted(date: .omitted, time: .shortened))
         }
         return "Nothing waiting"

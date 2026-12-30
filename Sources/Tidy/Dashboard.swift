@@ -414,13 +414,3 @@ struct RowButtonStyle: View {
     }
 }
 
-enum Cue: String, CaseIterable {
-    case brush
-    case land
-    case seal
-    case chime
-    case undo
-    case attention
-    case open
-    case close
-}

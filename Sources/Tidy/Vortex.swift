@@ -146,7 +146,7 @@ extension FlightDeck {
     /// Evidence: launch(_:to:) 0x1003330bc — reserve a slot, queue the card,
     /// and debounce the deal with one 33 ms task; the Flight is built later
     /// in publish(), once the pond and card geometry are known.
-    private func launch(_ url: URL, to group: String) {
+    func launch(_ url: URL, to group: String) {
         let slot = reserved[group, default: tallies[group]?.landings ?? 0]
         reserved[group] = slot + 1
         waiting.append((url: url, group: group, slot: slot))

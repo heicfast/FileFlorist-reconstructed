@@ -8415,3 +8415,54 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
   0x10012f6dc; `cbz w20` 0x10012f700 → nil) and an optional `(Divider, Sort Just …, Leave
   These …)` group. The "Find in Card" action is the merged closure 0x10013d1d4 — OPEN.
 - Gate: Tidy 0 errors / 6 warnings (Linux), rebased over 69ce989.
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued, 16: `sort(_:in:)` and `noteEdits` decoded whole (the flight cadence, the AsyncStream pipeline, the consumer's five sleeps); 11th CI error class; `Sounds.Cue`'s two missing cases
+
+- CI: run 52748900345 (fcd5221) fails at "Build package" with **11th class**: `SystemLanguageModel.default.capabilities.contains(.vision)`
+  (Tidier.swift:885/903, inside `#available(macOS 27, *)`) — the binary binds `SystemLanguageModel.capabilities` →
+  `LanguageModelCapabilities` / `Capability.vision` / `contains(_:)` (ffmain_demangled 1182, 1269-1271), a macOS 27 SDK API the CI's
+  Xcode 26 SDK does not declare even inside an availability block. Closed with `#if hasSymbol(FoundationModels.LanguageModelCapabilities)`
+  (true on the Linux stub, where fcd5221's stub already carries the shape; false on a 26 SDK → `false`, which is also what macOS ≤ 26
+  would answer). Runs 52745687625 (7db104f), 52746743306 (2a528dc), 52747665174 (06f0c27) were cancelled — with
+  `cancel-in-progress: false` GitHub still drops the *pending* run of a group when a newer one is queued, so every new dispatch kills
+  the previous pending one; logs of cancelled runs are BlobNotFound.
+- `sort(_: [Proposal], in:)` (0x10002b6f0, 5932 B) + its closures decoded and written (doc comment cites every address). The shape:
+  - guard `access == .licensed || url == PracticeFiles.folder(for: profile)` else `proOffer = ProOffer(feature: nil)` (the stored tag 6 is
+    the first spare value of the six-case `Pro.Feature?` — by the same rule `needsPro(w0 = 0)` in updateSettings is `.autoSort`, not nil,
+    and InsightsView's `needsPro(w0 = 3)` is `.spending`); then `Organizer.preflight` → `message`.
+  - `live = proposals.filter { Set((states[url] ?? FolderState()).proposals.map(\.original)).contains($0.original) }`;
+    `guard !live.isEmpty, states[url]?.sorting != true`; `noteEdits(live, in: url)`; `withAnimation(Studio.settle) { sortsStarted += 1 }`;
+    `Sounds.play(.brush, note: 0)`.
+  - cadence: full → `min(max(0.018, 2.8 / n), 0.075)`, quick → `min(max(0.006, 1 / n), 0.0257)`, off → 0;
+    `deck.flightTime = motion == .full ? 0.95 : 0.55`.
+  - `groups[original] = proposal.group(of: moves ? destinationFolder : nil)` for the ones without a group, then an
+    `AsyncStream<(Proposal, String, Result<HistoryEntry, Error>)>(bufferingPolicy: .unbounded)` whose builder runs a `.userInitiated`
+    Task: `newName = NameBuilder.sanitize(newName)` (empty → skipped), missing file → `.failure(TidyError.missing(original))`, else
+    `Result { try Organizer.apply($0, batch:, settings:) }`, label `groups[original] ?? "Renamed in place"`, then `finish()`.
+  - consumer `Task { @MainActor [weak self] }`: `pause = n < 81 ? 0.09 : min(0.09 + n / 948, 0.3)`; per element: success → entry
+    queued, `Thumbnails.shared.moved(from:to:)` under its NSLock (inlined), `deck.launch(_, to: label)`, file added to the landed set;
+    failure → (TidyError.missing adds to the same set) `(file:, error:)` collected; when `now - started > pause` the queue goes to
+    `history` (+ `batchCache = nil`, `fileMapCache = nil`) and — n ≤ 80 — through the snap flush (`states[url]?.proposals.removeAll {
+    landed }`), `sleep(pace)` when pace > 0. Exit: the rest to history, flush, `saveHistory()`, `coverOccasions(history.filter {
+    batch })`, `UndoReport.notSorted(failed)` → `message` + `.attention`; sleep 0.95 (full) / 0.55 (quick) / none (off);
+    `settleSphere`; `withAnimation(Studio.settle) { states[url]?.sorting = false }` (closure #2 0x100032bd0, line 1052 of the
+    original file); `sortsFinished += 1`; `countTowardMilestones(entries.count)`; `_arrivalsAgain.remove(url)`;
+    `tidyArrivals(in:changed: nil)`; `pumpCloserLooks()`; `Task { sleep 0.35; Sounds.play(.chime, note: 0) }`; `sleep(2.5)`;
+    `scan(url, onlyNew: true, changed: nil)`; `if easyGoing { indexWaitsForPower = true }`; `refreshSearchIndex(after: 6)`.
+  - OPEN (documented in the doc comment): the five loop-local arrays (0x10002e3d8-0x10002e3ec, reset per iteration at 0x100030338),
+    the `sorted` append's mapping closure (0x100090b5c), which URL a success inserts (entry.from assumed), and `countTowardMilestones`
+    (0x10000f6c4, 1988 B — test-mode LaunchArguments overrides, a defaults Int, thresholds 72/24/40, withAnimation, three Tasks: a
+    milestone celebration). The old stub `sortsFinished += count` was wrong (sort raises `sortsFinished` itself) and is now an empty
+    OPEN stub. `FolderState.lastSorted` is no longer written by sort — the binary's FolderState has no such field (19 fields);
+    the "Nothing waiting · last sorted %@" line lives in `TopBar.status` (0x10011b340) → `readyLine` (0x10011cc3c) / `idleLine`
+    (0x10011d8b0), whose date source is still to decode (the field at +0x370 read at 0x10011b4dc).
+- `noteEdits(_:in:)` (0x10002ce1c, 1592 B) added: `edited[original]` → `lessons.noteRename(category:suggested:chosen:old:)` with the
+  lessons didSet's saveLessons inlined (`profile.searchIndex.deletingLastPathComponent()` + "lessons.json", atomic write).
+- Types corrected from fieldmd/exports: `Sounds.Cue` has **eight** cases (brush, land, seal, chime, undo, attention, open, close; String,
+  CaseIterable — `allCases` and `init(rawValue:)` are exported) and `play(_:note:)` takes a `note: Int` (18 call sites, all with a note);
+  the stray top-level `enum Cue` in Dashboard.swift (no such type in the binary) is gone; `SortedFile` is `id: URL, original: URL,
+  group: String` (was `id: UUID, original: String`); `FlightDeck.launch(_:to:)` is internal (AppModel calls it at 0x10002f054).
+- `Optional<no-payload enum>` tag rule confirmed again: a no-payload enum's spare values are its extra inhabitants, so `E?` encodes
+  `.none` as the first spare tag (6 for a six-case enum) and `.some(case)` as the case index — `Result?`/`Int?` differ (out-of-line tag
+  byte, 1 = none) because their payloads have no spare bits. Struct field offsets of `FolderState`/`Proposal` are read from a field
+  offset vector at metadata+0x10 in this function (`ldrsw [meta, #0x44]` = groups, #0x14 = newName, #0x30 = category).

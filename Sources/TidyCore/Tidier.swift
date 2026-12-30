@@ -905,9 +905,12 @@ public struct Tidier {
     /// (0x1005c3578-0x1005c3624 / 0x1005cc7e4-0x1005cc8b4). The original was built against an
     /// SDK that declares `capabilities`; the macOS 26 SDK on the CI runner does not (run
     /// 52748900345: "value of type 'SystemLanguageModel' has no member 'capabilities'"), so
-    /// the ask is only made where the SDK knows it — OPEN: the exact SDK condition.
+    /// the ask is only made where the SDK declares the symbol (`#if hasSymbol`).
     func visionCapable() -> Bool {
-        #if compiler(>=6.4)
+        // The SDK condition is the symbol itself, not the compiler version:
+        // `hasSymbol` is true wherever the SDK declares LanguageModelCapabilities
+        // (the Linux stub mirrors it) and false on the CI's Xcode 26 SDK.
+        #if hasSymbol(FoundationModels.LanguageModelCapabilities)
         if #available(macOS 27, *) {
             return SystemLanguageModel.default.capabilities.contains(.vision)
         }

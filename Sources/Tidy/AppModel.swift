@@ -517,15 +517,13 @@ enum SidebarItem: Hashable {
     }
 }
 
+/// One landed card of a sorted folder. Evidence: Tidy.SortedFile in
+/// __swift5_fieldmd — `id: Foundation.URL`, `original: Foundation.URL`,
+/// `group: Swift.String` (no explicit init is exported: memberwise).
 struct SortedFile: Equatable, Identifiable {
-    let id: UUID
-    let original: String
+    let id: URL
+    let original: URL
     let group: String
-    init(id: UUID = UUID(), original: String, group: String) {
-        self.id = id
-        self.original = original
-        self.group = group
-    }
 }
 
 struct SplitOffer: Equatable, Identifiable {
@@ -543,12 +541,10 @@ struct FolderState {
     var pending: [URL] = []
     var sphere: [URL] = []
     var waitingBeyond = 0
-    /// When the folder was last sorted (the header bullet's
-    /// "Nothing waiting · last sorted %@" — 0x1006c7930).
-    var lastSorted: Date?
-    // The remaining stored properties in fieldmd order (FolderState has 20
-    // fields in the original; the four above `lastSorted` keep the decoded
-    // semantics, the ones below are the untouched tail).
+    // The remaining stored properties in fieldmd order (19 fields in the
+    // original — there is no "last sorted" date here; the header's "Nothing
+    // waiting · last sorted %@" reads the newest history entry of the folder,
+    // TopBar.idleLine 0x10011d8b0).
     var listedCount = 0
     var sorted: [SortedFile] = []
     var sorting = false
@@ -1075,44 +1071,238 @@ extension AppModel {
     func reviewWaitingChanges() { reviewing = states.first(where: { $0.value.pending.isEmpty == false })?.key }
 
     // Sorting
-    /// Applies the chosen proposals: each file moves/renames on disk, one
-    /// history row + one batch record it, and the folder's state flips to
-    /// sorted (lastSorted = now — the header's "Nothing waiting · last
-    /// sorted now", 0x1006c7930, which the driven run's original shows at
-    /// the practice-folder pond stop while ours stayed plain).
-    func sort(_ proposals: [Proposal], in url: URL) {
-        guard !proposals.isEmpty else { return }
-        let batchID = UUID()
-        var rows: [HistoryEntry] = []
-        var moved = 0
+    /// The lessons a sort's renames teach, one per edited proposal. Evidence:
+    /// (noteEdits in _8EE52FBD…)(_: [TidyCore.Proposal], in: URL) 0x10002ce1c
+    /// (1592 B): `states` is read (key path 0x100600b28), `find(url)`
+    /// (0x10002cf7c) and the state's `edited` dictionary (field offset
+    /// vector +0x58, 0x10002d038) is walked — an empty one returns at
+    /// 0x10002d064; per proposal `edited[proposal.original]` (0x10002d17c,
+    /// the URL key at the proposal's start) feeds `lessons.noteRename(
+    /// category: proposal.category, suggested: proposal.newName, chosen:
+    /// chosen, old: proposal.original.lastPathComponent)` (0x10002d27c);
+    /// the `lessons` didSet's saveLessons is inlined after it (JSONEncoder
+    /// 0x10002d2b0, encode 0x10002d334, profile.searchIndex
+    /// .deletingLastPathComponent().appendingPathComponent("lessons.json")
+    /// 0x10002d388-0x10002d3b8, write with 0x1 = atomic 0x10002d3ec).
+    func noteEdits(_ proposals: [Proposal], in url: URL) {
+        guard let state = states[url], !state.edited.isEmpty else { return }
         for proposal in proposals {
-            let destination = Self.destination(for: proposal, in: url)
-            do {
-                try FileManager.default.createDirectory(
-                    at: destination.deletingLastPathComponent(),
-                    withIntermediateDirectories: true)
-                try FileManager.default.moveItem(at: proposal.original, to: destination)
-                moved += 1
-            } catch {
-                // The file could not move (locked, renamed elsewhere) — the
-                // row still records the attempt like the original does.
-            }
-            rows.append(HistoryEntry(batch: batchID, from: proposal.original,
-                                     to: destination, tag: proposal.destinationFolder?.lastPathComponent,
-                                     summary: proposal.summary, category: proposal.category,
-                                     amount: proposal.amount))
+            guard let chosen = state.edited[proposal.original] else { continue }
+            lessons.noteRename(category: proposal.category, suggested: proposal.newName,
+                               chosen: chosen, old: proposal.original.lastPathComponent)
         }
-        history.insert(contentsOf: rows, at: 0)
-        batchCache = (batchCache ?? []) + [Batch(entries: rows)]
-        let now = Date()
-        var state = states[url] ?? FolderState()
-        state.lastSorted = now
-        state.done += moved
-        state.pending.removeAll { p in proposals.contains(where: { $0.original == p }) }
-        state.sphere.removeAll { s in proposals.contains(where: { $0.original == s }) }
-        states[url] = state
-        for row in rows { MoveJournal.current?.noteMove(row) }
-        saveHistory()
+    }
+
+    /// Applies the chosen proposals — the Sort button's whole flight. Evidence:
+    /// Tidy.AppModel.sort(_: [TidyCore.Proposal], in: URL) 0x10002b6f0 (5932 B):
+    ///  - `guard access == .licensed || url == PracticeFiles.folder(for:
+    ///    profile) else { proOffer = ProOffer(feature: nil); return }` —
+    ///    access.getter 0x10002ba18 (tag 0 = licensed → on), the practice
+    ///    folder 0x10002ba34 / URL == 0x10002ba40, and the other way out
+    ///    stores tag 6 into _proOffer through withMutation(\.proOffer)
+    ///    (0x10002baa0-0x10002bb28; 6 is the first spare value of the
+    ///    six-case Pro.Feature?, i.e. nil).
+    ///  - `if let problem = Organizer.preflight(url) { message = problem;
+    ///    return }` (0x10002ba70; the merged setter is fed the `message`
+    ///    key path 0x100601168 at 0x10002ba80).
+    ///  - `let live = proposals.filter { current.contains($0.original) }`
+    ///    where `current = Set((states[url] ?? FolderState()).proposals.map(\.original))`
+    ///    (the FolderState? read 0x10002bb2c-0x10002bd04, the URL copies by
+    ///    Proposal stride 0x10002bd40-0x10002bd90, Set(sequence:) 0x10002be00,
+    ///    the membership loop 0x10002be48-0x10002c118); `guard !live.isEmpty,
+    ///    states[url]?.sorting != true` (0x10002c15c, 0x10002c1c8-0x10002c2c8).
+    ///  - noteEdits(live, in: url) 0x10002c2e4; `UUID()` 0x10002c2f4;
+    ///    `deck(for: url)` 0x10002c2fc; `withAnimation(Studio.settle)
+    ///    { sortsStarted += 1 }` (0x10002c344, the checked + 1 on
+    ///    sortsStarted at 0x10002c3bc); `Sounds.play(.brush, note: 0)`
+    ///    (cue 0, 0x10002c404).
+    ///  - the flight cadence from `motion` (0x10002c438-0x10002c508):
+    ///    full → min(max(0.018, 2.8 / count), 0.075), quick →
+    ///    min(max(0.006, 1 / count), 0.0257), off → 0; and
+    ///    `deck.flightTime = motion == .full ? 0.95 : 0.55` (0x10002c528).
+    ///  - `var groups = states[url]?.groups ?? [:]` (0x10002c5c4-0x10002c650,
+    ///    the group dictionary at the field offset vector +0x44); for each
+    ///    live proposal without a group yet: `groups[proposal.original] =
+    ///    proposal.group(of: proposal.moves ? proposal.destinationFolder :
+    ///    nil)` (find 0x10002c75c, moves 0x10002c780, the nil tag store
+    ///    0x10002c7d0, group(of:) 0x10002c7e4, insert 0x10002c864).
+    ///  - `AsyncStream<(Proposal, String, Result<HistoryEntry, Error>)>
+    ///    (bufferingPolicy: .unbounded) { continuation in Task(priority:
+    ///    .userInitiated) { … } }` (0x10002c9a8-0x10002ca08; closure #3
+    ///    0x10002d628 with its async closure #1 0x10002d9d8 / resume
+    ///    0x10002daf8): per proposal `newName = NameBuilder.sanitize(newName)`
+    ///    (0x10002dbc8, an empty result skips), `guard FileManager.default.
+    ///    fileExists(atPath: original.path)` else yield `(proposal, label,
+    ///    .failure(TidyError.missing(original)))` (0x10002dbf0-0x10002ddbc,
+    ///    TidyError metadata 0x10050934c), otherwise yield `(proposal,
+    ///    groups[original] ?? "Renamed in place", Result { try Organizer.
+    ///    apply(proposal, batch: batch, settings: settings) })` (0x10002de00,
+    ///    the multi-payload tag stores 0x10002de1c/0x10002de34);
+    ///    `continuation.finish()` 0x10002df14.
+    ///  - the consumer `Task { @MainActor [weak self] in … }` (closure #4
+    ///    0x10002df74; resume (1) 0x10002e2e8, (2) 0x10002e454 → next(),
+    ///    (3) 0x10002e4a8 = the body and the loop exit; (4)-(11) the sleeps;
+    ///    (12)-(14) the tail after 2.5 s): `pause = count < 81 ? 0.09 :
+    ///    min(0.09 + count / 948, 0.3)` (0x10002e320-0x10002e37c); the
+    ///    flush closure (0x100031cf8) under withAnimation(Studio.snap) drops
+    ///    the landed files from `states[url]?.proposals` (0x100031e90-0x100032170)
+    ///    and appends to `sorted` (0x100032240); a success appends its
+    ///    entry (0x10002ed74), moves the thumbnail (Thumbnails.shared under
+    ///    its NSLock 0x10002ee18-0x10002f040, closure 0x1002dbdd8) and
+    ///    launches the card (`deck.launch(_, to: label)` 0x10002f054, Set
+    ///    insert 0x10002f080); a failure with TidyError.missing inserts the
+    ///    file into the same set (0x10002f180) and every failure is collected
+    ///    as (file: proposal.original, error:) (0x10002f7c0-0x10002f0cc);
+    ///    when `Date.now().timeIntervalSince(started) > pause` and entries
+    ///    are waiting they go to `history` (append(contentsOf:) 0x10002f324,
+    ///    batchCache = nil, fileMapCache = nil) and — count ≤ 80 — through
+    ///    the snap flush (0x10002f3b8); then `if pace > 0 { try? await
+    ///    Task.sleep(for: .seconds(pace)) }` (0x10002f47c-0x10002f4e0).
+    ///    Exit: the rest goes to history (0x10002e53c), the ≤ 80 flush
+    ///    (0x10002e868), `saveHistory()` (0x10002e968),
+    ///    `coverOccasions(history.filter { $0.batch == batch && !$0.undone
+    ///    })` (0x10002ea00-0x10002ee74), `if let report = UndoReport.
+    ///    notSorted(failed) { message = report; Sounds.play(.attention,
+    ///    note: 0) }` (0x10002ee84-0x10002eeb0); motion full → sleep 0.95 s,
+    ///    quick → 0.55 s, off → none (0x10002eeb4-0x10002eee4); `if
+    ///    states[url] != nil { settleSphere(in: url) }` (0x10002f5c0-0x10002f64c);
+    ///    `withAnimation(Studio.settle) { states[url]?.sorting = false }`
+    ///    (closure #2 0x100032bd0, the sorting byte store 0x100032cac);
+    ///    `sortsFinished += 1` (0x10002f6b0-0x10002f754);
+    ///    `countTowardMilestones(entries.count)` (0x10002f988);
+    ///    `_arrivalsAgain.remove(url)` (0x10002fa14) then `tidyArrivals(in:
+    ///    url, changed: nil)` (0x10002fba4) and `pumpCloserLooks()`
+    ///    (0x10002fbb4); `Task { try? await Task.sleep(for: .seconds(0.35));
+    ///    Sounds.play(.chime, note: 0) }` (closure #4 0x100032cf4, resumes
+    ///    0x100032d84 / 0x100032e90); `try? await Task.sleep(for:
+    ///    .seconds(2.5))` (0x10002fd14); `scan(url, onlyNew: true, changed:
+    ///    nil)` (0x100031904), `if easyGoing { indexWaitsForPower = true }`
+    ///    (0x100031908-0x10003194c), `refreshSearchIndex(after: 6)` (0x100031960).
+    ///    OPEN: the exact loop-local arrays (five are declared at
+    ///    0x10002e3d8-0x10002e3ec and reset per iteration at 0x100030338), the
+    ///    flushed `sorted` mapping closure (0x100090b5c), and what the
+    ///    launched Set holds for a success (entry.to is assumed).
+    func sort(_ proposals: [Proposal], in url: URL) {
+        guard access == .licensed || url == PracticeFiles.folder(for: profile) else {
+            proOffer = ProOffer(feature: nil)
+            return
+        }
+        if let problem = Organizer.preflight(url) {
+            message = problem
+            return
+        }
+        let current = Set((states[url] ?? FolderState()).proposals.map(\.original))
+        let live = proposals.filter { current.contains($0.original) }
+        guard !live.isEmpty, states[url]?.sorting != true else { return }
+        noteEdits(live, in: url)
+        let batch = UUID()
+        let deck = deck(for: url)
+        withAnimation(Studio.settle) { sortsStarted += 1 }
+        Sounds.play(.brush, note: 0)
+        let count = live.count
+        let pace: Double
+        switch motion {
+        case .full: pace = min(max(0.018, 2.8 / Double(count)), 0.075)
+        case .quick: pace = min(max(0.006, 1 / Double(count)), 0.0257)
+        case .off: pace = 0
+        }
+        deck.flightTime = motion == .full ? 0.95 : 0.55
+        var groups = states[url]?.groups ?? [:]
+        for proposal in live where groups[proposal.original] == nil {
+            groups[proposal.original] = Proposal.group(of: proposal.moves ? proposal.destinationFolder : nil)
+        }
+        let settings = settings
+        let stream = AsyncStream<(Proposal, String, Result<HistoryEntry, Error>)>(bufferingPolicy: .unbounded) { continuation in
+            Task(priority: .userInitiated) {
+                var renamed = live
+                renamed = renamed.map { proposal in
+                    var proposal = proposal
+                    proposal.newName = NameBuilder.sanitize(proposal.newName)
+                    return proposal
+                }
+                for proposal in renamed where !proposal.newName.isEmpty {
+                    guard FileManager.default.fileExists(atPath: proposal.original.path) else {
+                        continuation.yield((proposal, groups[proposal.original] ?? "Renamed in place",
+                                           .failure(TidyError.missing(proposal.original))))
+                        continue
+                    }
+                    continuation.yield((proposal, groups[proposal.original] ?? "Renamed in place",
+                                       Result { try Organizer.apply(proposal, batch: batch, settings: settings) }))
+                }
+                continuation.finish()
+            }
+        }
+        let motion = motion
+        Task { @MainActor [weak self] in
+            let pause = count < 81 ? 0.09 : min(0.09 + Double(count) / 948, 0.3)
+            var waiting: [HistoryEntry] = []
+            var failed: [(file: URL, error: Error)] = []
+            var landed: Set<URL> = []
+            var started = Date.now
+            func flush() {
+                withAnimation(Studio.snap) {
+                    self?.states[url]?.proposals.removeAll { landed.contains($0.original) }
+                    landed = []
+                }
+            }
+            for await (proposal, label, result) in stream {
+                switch result {
+                case .success(let entry):
+                    waiting.append(entry)
+                    Thumbnails.shared.moved(from: entry.from, to: entry.to)
+                    deck.launch(entry.to, to: label)
+                    landed.insert(entry.from)
+                case .failure(let error):
+                    if let tidy = error as? TidyError, case .missing = tidy { landed.insert(proposal.original) }
+                    failed.append((file: proposal.original, error: error))
+                }
+                let elapsed = Date.now.timeIntervalSince(started)
+                if elapsed > pause, !waiting.isEmpty {
+                    self?.history.append(contentsOf: waiting)
+                    waiting = []
+                    self?.batchCache = nil
+                    self?.fileMapCache = nil
+                    flush()
+                }
+                if count <= 80 { flush() }
+                if pace > 0 { try? await Task.sleep(for: .seconds(pace)) }
+            }
+            if !waiting.isEmpty {
+                self?.history.append(contentsOf: waiting)
+                self?.batchCache = nil
+                self?.fileMapCache = nil
+            }
+            if count <= 80 { flush() }
+            let entries = self?.history.filter { $0.batch == batch && !$0.undone } ?? []
+            if let self {
+                saveHistory()
+                coverOccasions(entries)
+            }
+            if let report = UndoReport.notSorted(failed) {
+                self?.message = report
+                Sounds.play(.attention, note: 0)
+            }
+            switch motion {
+            case .full: try? await Task.sleep(for: .seconds(0.95))
+            case .quick: try? await Task.sleep(for: .seconds(0.55))
+            case .off: break
+            }
+            if self?.states[url] != nil { self?.settleSphere(in: url) }
+            withAnimation(Studio.settle) { self?.states[url]?.sorting = false }
+            self?.sortsFinished += 1
+            self?.countTowardMilestones(entries.count)
+            self?._arrivalsAgain.remove(url)
+            self?.tidyArrivals(in: url, changed: nil)
+            self?.pumpCloserLooks()
+            Task {
+                try? await Task.sleep(for: .seconds(0.35))
+                Sounds.play(.chime, note: 0)
+            }
+            try? await Task.sleep(for: .seconds(2.5))
+            self?.scan(url, onlyNew: true, changed: nil)
+            if self?.easyGoing == true { self?.indexWaitsForPower = true }
+            self?.refreshSearchIndex(after: 6)
+        }
     }
 
     /// History to disk, then let the journal forget what is now saved
@@ -1403,7 +1593,16 @@ extension AppModel {
     func undoLastSort(in url: URL) { }
     func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }
     func clearHistory() { history.removeAll() }
-    func countTowardMilestones(_ count: Int) { sortsFinished += count }
+    /// OPEN. Evidence: countTowardMilestones(_:) 0x10000f6c4 (1988 B) — only
+    /// sort's consumer calls it (0x10002f988 and the two duplicated tails),
+    /// with the batch's history count; `sortsFinished` is raised separately
+    /// by sort itself (0x10002f710), so this is NOT that counter. Seen: the
+    /// test-mode `LaunchArguments.string` / `.number` overrides, a
+    /// `profile.defaults.object(forKey:)` read bridged to Int
+    /// (0x10000f82c-0x10000f898), thresholds 0x48 / 0x18 / 0x28
+    /// (0x10000fb4c-0x10000fc7c), withAnimation and three Task creations —
+    /// a milestone celebration. Body still to decode.
+    func countTowardMilestones(_ count: Int) {}
 
     // Cards & decks
     func deck(for url: URL) -> FlightDeck { decks[url] ?? FlightDeck() }
@@ -1667,8 +1866,9 @@ extension AppModel {
     ///     !changed.isSubset(of: chosenSettings)` (0x1000044a8) →
     ///     `chosenSettings.formUnion(changed)` + `profile.defaults.set(
     ///     chosenSettings.sorted(), forKey: "chosenSettings")` (0x10000462c).
-    ///  3. `if settings.automatic, !from.automatic, !needsPro(nil)` (the ldrb
-    ///     [self+0x3a] / [from+0x2a] pair, needsPro(nil) at 0x100004694) →
+    ///  3. `if settings.automatic, !from.automatic, !needsPro(.autoSort)` (the ldrb
+    ///     [self+0x3a] / [from+0x2a] pair, needsPro with w0 = 0 at 0x10000468c/0x100004694 —
+    ///     `.autoSort`, since `Pro.Feature?` encodes `.none` as 6, its first spare value) →
     ///     `settings.automatic = false` (strb wzr at 0x100004a60 inside
     ///     willSet/didSet(\.settings)) and return.
     ///  4. `if settings.automatic != from.automatic` (0x1000046d8) →
@@ -1693,7 +1893,7 @@ extension AppModel {
             chosenSettings.formUnion(changed)
             profile.defaults.set(chosenSettings.sorted(), forKey: "chosenSettings")
         }
-        if settings.automatic, !oldValue.automatic, !needsPro(nil) {
+        if settings.automatic, !oldValue.automatic, !needsPro(.autoSort) {
             settings.automatic = false
             return
         }
