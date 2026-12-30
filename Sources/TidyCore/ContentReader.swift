@@ -269,10 +269,13 @@ public enum ContentReader {
             guard !clean.isEmpty else { continue }
             kept.append(clean)
         }
-        for index in 0..<min(5, kept.count - 1) {
-            if index + 1 < kept.count, isMonogram(kept[index], of: kept[index + 1]) {
-                kept.remove(at: index)
-            }
+        // The binary (0x1003d51d4) skips the loop on an empty `kept` (cbz on the count),
+        // takes the bound from the count at loop entry, re-reads the count for the
+        // `index + 1 <` guard, and leaves the loop for good after one removal.
+        for index in 0..<min(5, kept.count) {
+            guard index + 1 < kept.count, isMonogram(kept[index], of: kept[index + 1]) else { continue }
+            kept.remove(at: index)
+            break
         }
         let whole = kept.joined(separator: "\n")
         guard whole.count >= 6001 else { return whole }
