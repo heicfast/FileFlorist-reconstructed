@@ -473,7 +473,7 @@ public enum TaxPack {
     /// ReceiptExport.split(entry.amount ?? "") (field +0x38, nil → the empty
     /// small string) and Double(amount) added to sums[currency, default: 0];
     /// an empty selection yields nil.
-    static func totals(of history: [HistoryEntry]) -> [(kind: FileCategory, count: Int, sums: [String: Double])] {
+    public static func totals(of history: [HistoryEntry]) -> [(kind: FileCategory, count: Int, sums: [String: Double])] {
         kinds.compactMap { kind in
             let papers = history.filter { $0.category == kind }
             guard !papers.isEmpty else { return nil }

@@ -45,7 +45,7 @@ public actor ContentCache {
     }
 
     /// How many files are remembered.
-    var count: Int { entries.count }
+    public var count: Int { entries.count }
 
     /// A file's identity that survives renames: its number on its volume.
     static func identity(of url: URL) -> (key: String, size: Int64, modified: Date)? {
@@ -58,7 +58,7 @@ public actor ContentCache {
     }
 
     /// What a file said last time, when its modification date has not moved.
-    func content(for url: URL) -> FileContent? {
+    public func content(for url: URL) -> FileContent? {
         load()
         guard let identity = Self.identity(of: url), let entry = entries[identity.key] else { return nil }
         guard abs(entry.modified.timeIntervalSince(identity.modified)) < 0.001 else { return nil }
@@ -66,7 +66,7 @@ public actor ContentCache {
     }
 
     /// Remember what a file said, dropping the stalest entries past forty thousand.
-    func keep(_ content: FileContent, for url: URL) {
+    public func keep(_ content: FileContent, for url: URL) {
         load()
         guard let identity = Self.identity(of: url) else { return }
         entries[identity.key] = Entry(size: identity.size, modified: identity.modified, content: content)
@@ -99,7 +99,7 @@ public actor ContentCache {
     }
 
     /// Write the cache out as a binary property list.
-    func save() {
+    public func save() {
         guard let store else { return }
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
