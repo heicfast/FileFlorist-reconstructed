@@ -1252,3 +1252,62 @@ init), `carriesAmount`/`datedByCreation`'s cases, a plain `Task { }` in add().
 Rule's nine stored properties are all `var` (fieldmd); AppModel gets the real
 forgetKind/forgetPlace/forgetAllLessons and the lessons didSet. Gates: TidyCore
 0/4, Tidy 0/5. Details and addresses in SESSIONS.md (Session 40, continued 14).
+**Session 40 (2026-12-30) — Settings decoded to the last pane; the private-access audit; 47 missing private types found behind the "338/338" type count.**
+SettingsView.swift is now whole: NotificationsPane (Focus toggle asks
+`INFocusStatusCenter.default.authorizationStatus == .authorized` — the binary's
+`cmp #3` on the SDK enum notDetermined/restricted/denied/authorized — and warns
+"macOS hasn't let File Florist know when a Focus is on yet, so this can't work for
+now." only when that is granted; `FocusWatch.ask()` on appear), GeneralPane (sounds
+slider `Bindable(model).soundVolume` 0.1...1 + Play, season tag "Follow the calendar
+(now <season>.pickerTitle.lowercased())"), AppearanceTile/MiniWindow, UpdatesToggle
+("Once a day, File Florist asks fileflorist.com whether there's a newer version.
+Nothing else is sent."), Naming/Sorting (camera toggle text interpolates
+`importFolder/AppendingPathComponent("File Florist Imports")`), FoldersPane
+("More places to watch" over AppModel.extraPlaces; FolderRow sanitizes through
+NameBuilder), SearchPane + HearingSection (`.task { languages = await
+SpeechLanguages.all() }`, per-language Download with a ProgressView fed by the
+installer's KVO progress, "More Languages…" toggle, header "What File Florist can
+hear"), BrowserPane (FileViewer.isFileFlorist over the NSFileViewer global, two
+CommandRow copy lines, 2-second Timer publisher), AboutPane (HiraMinProN-W3
+"File Florist" / "Every file in its place.", support mailto, fileflorist.com),
+PrivacyPane (renamed/moved/sent-anywhere figures, "What happens where" rows,
+"Show in Finder" to profile.searchIndex). The unit's cstring gap fell from
+114/139 to 14/139 (two of the rest are unit-name strings).
+New types from the binary: `SpeechLanguages` (all()/download(_:progress:) through
+`SpeechTranscriber(locale:preset: .transcription)` +
+`AssetInventory.assetInstallationRequest(supporting:)`, `request.progress`
+KVO, `downloadAndInstall()`), `SearchIndex` actor + SQLite `IndexStore` (WAL,
+synchronous NORMAL, items(path, item, vector); bodies OPEN), `FileViewer`,
+`SuggestedRules` + `AppModel.ruleSuggestions()` (Habits.suggestions on a detached
+utility task; the parallel copy in CommandBar.swift was consolidated).
+Private-access audit (`scripts/priv_audit.py --module Tidy|TidyCore|…`, new):
+every `(Name in _DISC)` symbol is a private/fileprivate declaration and DISC names
+its file. Results: Tidy has **47 private top-level types with no source
+declaration** although all 47 are in `FF_FIELDS.json` under garbled keys
+(`Tidy.????[??????0t\t.NotchGlow`) — so PARITY-REPORT's "338/338 named app
+types" is a name-suffix count, not source coverage; the list is FolderView ×20,
+MainView ×6, Browser ×5, Island ×4, TidyApp ×3, Viewer ×2, SearchView ×2,
+Welcome ×2 and one each in ProView, FileMapView, OverviewView, Permissions, Tour,
+Vortex. TidyCore has none missing (only nested helpers: Eyes.Label,
+PaperKinds.Held, PaperPictures.Held/Guess/Page). Section B (members the binary
+shows private but the sources do not): 167, of which ~40 are missing outright
+(PondView ×8, Island ×7, MacPermissions ×4, Browser.watch, ImportSheet.choose,
+CommandBar.matching, CommandCard.destination, FileMapView.export, CheckSheet.kinds,
+ReviewSheet.chosen, OverviewView.hero(_:before:), Profile.carrySettingsOver,
+SearchView.caption(Int), WelcomeView.finish/suggested, ContentCache.scheduleSave).
+Section C: 142 source-private declarations with no private symbol in the binary
+(invented or dead-stripped). Privatized from the binary (bb14205): Browser.ahead/
+back, Island.dismissed, PondView.build, FlightDeck.publish, FlightView.launch,
+Lane.enter/leave, AnswerBook.scheduleSave, PhotoLooks.load/scheduleSave;
+BranchView.build/blow are `fileprivate` (BranchRepresentable in the same file).
+Stubs for the Linux gate: Combine (Timer.publish, autoconnect, NotificationCenter
+publisher), textSelection, LabelStyle, Section(content:footer:), NSGlobalDomain,
+FIFinderSyncController; `scripts/typecheck.sh` now rewrites
+`request.progress.observe(\.fractionCompleted, options: [.new])` to a helper
+(Linux Foundation has no KVO). Gates: TidyCore 0 errors, Tidy 0 errors.
+macOS CI 52727743832 (a9a83c4) still red on two Swift-3-obsolete global
+spellings in ContentReader.swift (`PDFDocumentTitleAttribute`,
+`NSFontAttributeName` — "obsoleted in Swift 3"); replaced by the SDK names the
+compiler gave (`PDFDocumentAttribute.titleAttribute`,
+`NSAttributedString.Key.font`), whose overlay statics inline to the same
+`_PDFDocumentTitleAttribute`/`_NSFontAttributeName` loads the binary has.

@@ -10,7 +10,7 @@ regenerate with the cited scripts.
 | Metric | Result | How measured |
 |---|---|---|
 | Source-file structure parity | **100%** — 45 Tidy + 69 TidyCore + FloristWidgetFace + FloristWidgets + FloristBadges + FloristReader (118 files, 30,789 lines), file names match the original `.o` unit lists | debug-map `__swift5_reflstr` link-order analysis (`reflstr_groups.py`, `FF_FILE_MAP.json`) |
-| Named app types | 338/338 = **100%** (measured session 35–40) | `__swift5_types` + field metadata (`FF_FIELDS.json`) |
+| Named app types | 338/338 by the name-suffix match — **but 47 private top-level Tidy types present in the field metadata have no source declaration** (Tidy.(BoardView in _DISC)…: FolderView ×20, MainView ×6, Browser ×5, Island ×4, TidyApp ×3, Viewer ×2, SearchView ×2, Welcome ×2, ProView/OverviewView/Permissions/Tour/Vortex/FileMapView ×1; SettingsView's five were added this session) and 24 nested CodingKeys/helper types lacked `private` until 2026-12-30 (now fixed) | `__swift5_types` + field metadata (`FF_FIELDS.json`); access level via `scripts/priv_audit.py` (private discriminators → file) |
 | Field-level parity (names + types) | exact for every type decoded from `__swift5_fieldmd` | `scripts/ff_fields.py` |
 | Field mutability (let/var) | **1231/1233 = 99.8%**; the 2 documented exceptions are intentional (see code) | `scripts/var_parity.py` reads FieldRecord bit 1 |
 | Public API — original exports we still lack | **50** members (incl. 4 whole types: `Engine`, `Journal`, `ReadingHelperStatus`; `HighlightReel` under-public) — fd7a18d added `SpeechLanguages`+`Language` whole | export trie vs sources, both directions (`api_parity.py`, snapshot `analysis/API_PARITY.txt`) |
@@ -120,6 +120,8 @@ OccasionKind.title, InsightKind.title/symbol, MeaningSearch.clock, Insights.mone
 SiteNames table, NameDetails.addressee/logName, DetailReader, KnownDocuments…).
 
 ## Known residual gaps
+
+**Access-level audit (new, `scripts/priv_audit.py`)**: every `Tidy.(Name in _DISC)` in the debug map is a `private`/`fileprivate` declaration and `_DISC` names its file. Tidy: 47 private top-level types missing from the sources (list above), 167 private members the sources do not declare private (most are the `body` getters of the missing types; ~40 are missing members outright — PondView ×8, Island ×7, MacPermissions ×4 …), 142 source-`private` declarations with no private symbol in the binary (invented or dead-stripped). TidyCore: no missing private types; the explicit nested CodingKeys are private, the rest synthesized. The B section is the work map for Tidy's private surface.
 
 See [REMAINING.md](REMAINING.md) — the prioritized, complete work map (CI blockers,
 the 62-member Section A list, the per-unit string gaps, the 370 stub-suspect and
