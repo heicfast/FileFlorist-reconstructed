@@ -4,12 +4,12 @@ import Foundation
 
 /// The clues a text carries: when it was written, when it's due, what it's about,
 /// and which lines look like titles.
-public enum TextClues {
+enum TextClues {
 
     // MARK: - Months
 
     /// Month names as they are printed, mapped to their numbers.
-    public static let monthNames: [String: Int] = {
+    static let monthNames: [String: Int] = {
         var table: [String: Int] = [:]
         let calendar = Calendar(identifier: .gregorian)
         for (index, name) in calendar.monthSymbols.enumerated() {
@@ -23,7 +23,7 @@ public enum TextClues {
     }()
 
     /// Whether dates around here are written with their day first.
-    public static let dayFirst: Bool = {
+    static let dayFirst: Bool = {
         let here = Locale.current.identifier
         let dayFirstPlaces = ["en_GB", "en_AU", "en_IN", "en_NZ", "en_IE", "en_ZA",
                               "de_", "fr_", "es_", "it_", "nl_", "pt_", "sv_", "da_",
@@ -35,7 +35,7 @@ public enum TextClues {
 
     /// Every date a text prints, in the order it prints them. When `first` is
     /// set, only the first one is worth the walk.
-    public static func dates(in text: String, now: Date, first: Bool) -> [Date] {
+    static func dates(in text: String, now: Date, first: Bool) -> [Date] {
         var found: [(at: String.Index, date: Date)] = isoDates(in: text) + worldDates(in: text)
         // The detector reads the dates people write out; the fast scans read the rest.
         let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue)
@@ -91,7 +91,7 @@ public enum TextClues {
     /// same day as now, if any, selects the first of dates(in:now:first: false)
     /// that shares no day with anything in found (0x1005a203c-0x1005a2098),
     /// else that same-day date; with no same-day date the copied first wins.
-    public static func firstDate(in text: String, now: Date = Date()) -> Date? {
+    static func firstDate(in text: String, now: Date = Date()) -> Date? {
         var found = dates(in: text, now: now, first: true)
         guard let first = found.first else { return nil }
         for piece in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
@@ -123,7 +123,7 @@ public enum TextClues {
     }
 
     /// Dates printed the ISO way — 2026-03-12 — with where they were printed.
-    public static func isoDates(in text: String) -> [(at: String.Index, date: Date)] {
+    static func isoDates(in text: String) -> [(at: String.Index, date: Date)] {
         let formatter = ISO8601DateFormatter()
         var found: [(at: String.Index, date: Date)] = []
         var rest = Substring(text)
@@ -137,7 +137,7 @@ public enum TextClues {
     }
 
     /// Dates printed as numbers — 12/03/2026 — with where they were printed.
-    public static func numericDates(in text: String) -> [(at: String.Index, date: Date)] {
+    static func numericDates(in text: String) -> [(at: String.Index, date: Date)] {
         var found: [(at: String.Index, date: Date)] = []
         var rest = Substring(text)
         while let spot = rest.range(of: "[0-9]{1,2}[/.][0-9]{1,2}[/.][0-9]{2,4}",
@@ -151,7 +151,7 @@ public enum TextClues {
 
     /// Dates printed the world's way — 12 March 2026 — with where they were
     /// printed, earliest place first.
-    public static func worldDates(in text: String) -> [(at: String.Index, date: Date)] {
+    static func worldDates(in text: String) -> [(at: String.Index, date: Date)] {
         var found: [(at: String.Index, date: Date)] = []
         var rest = Substring(text)
         while let spot = rest.range(of: "[0-9]{1,2}[ .-][A-Za-z]+[ .][0-9]{2,4}",
@@ -166,7 +166,7 @@ public enum TextClues {
     }
 
     /// A numeric date read again, with day and month in the order given.
-    public static func reread(_ printed: Substring, _ now: Date, dayFirst: Bool) -> Date {
+    static func reread(_ printed: Substring, _ now: Date, dayFirst: Bool) -> Date {
         let numbers = printed.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
         guard numbers.count >= 2 else { return now }
         // The year comes last when it's there, and from now when it's not.
@@ -191,7 +191,7 @@ public enum TextClues {
 
     /// Whether this page writes its dates day first, told by comparing what the
     /// detector read with what was printed. Nil when the page doesn't say.
-    public static func paperDayFirst(_ matches: [NSTextCheckingResult], in text: String) -> Bool? {
+    static func paperDayFirst(_ matches: [NSTextCheckingResult], in text: String) -> Bool? {
         var votes = 0
         for match in matches {
             guard let spot = Range(match.range, in: text), let date = match.date else { continue }
@@ -207,7 +207,7 @@ public enum TextClues {
     }
 
     /// Dates a text says something is due by — "pay by 12 March", "due 2026-04-01".
-    public static func dueDates(in text: String, now: Date) -> [Date] {
+    static func dueDates(in text: String, now: Date) -> [Date] {
         let leads = ["due", "pay by", "paid by", "payable", "expires", "deadline", "by"]
         var found: [Date] = []
         for line in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
@@ -222,7 +222,7 @@ public enum TextClues {
     // MARK: - Amounts
 
     /// A money amount read from the way it was printed.
-    public static func amount(_ printed: String) -> Double? {
+    static func amount(_ printed: String) -> Double? {
         // Keep the digits and the separators; the last separator is the decimal.
         let kept = printed.filter { $0.isNumber || $0 == "." || $0 == "," }
         guard kept.contains(where: \.isNumber) else { return nil }
@@ -236,7 +236,7 @@ public enum TextClues {
     }
 
     /// The total a text prints, as it prints it, for amounts that name a file.
-    public static func totalAmount(in text: String) -> String? {
+    static func totalAmount(in text: String) -> String? {
         for line in text.split(separator: "\n") {
             let lowered = line.lowercased()
             guard lowered.contains("total") || lowered.contains("amount due") || lowered.contains("balance due") else { continue }
@@ -249,7 +249,7 @@ public enum TextClues {
     }
 
     /// The total printed the world's way, with a comma for its decimal mark.
-    public static func worldTotal(in text: String) -> String? {
+    static func worldTotal(in text: String) -> String? {
         for line in text.split(separator: "\n") {
             let lowered = line.lowercased()
             guard lowered.contains("total") || lowered.contains("gesamt") || lowered.contains("montant") else { continue }
@@ -263,7 +263,7 @@ public enum TextClues {
     // MARK: - Lines
 
     /// Lines that look like titles: short, standing alone, starting tall.
-    public static func titleLikeLines(in text: String, limit: Int) -> [String] {
+    static func titleLikeLines(in text: String, limit: Int) -> [String] {
         let titled: (Substring) -> String? = { line in
             let bare = line.trimmingCharacters(in: .whitespaces)
             guard bare.count >= 3, bare.count <= 64,
@@ -276,7 +276,7 @@ public enum TextClues {
     }
 
     /// What a message is about, from its first line that says so.
-    public static func topic(of text: String) -> String? {
+    static func topic(of text: String) -> String? {
         let greetings: Set<String> = ["dear", "hello", "hi", "to", "from", "subject",
                                       "thanks", "thank", "regards", "sincerely"]
         for line in text.split(separator: "\n") {
@@ -291,7 +291,7 @@ public enum TextClues {
     }
 
     /// Whether a word is printed in a text, as a whole word and not inside another.
-    public static func appears(_ word: String, in text: String) -> Bool {
+    static func appears(_ word: String, in text: String) -> Bool {
         let wanted = word.lowercased()
         guard !wanted.isEmpty else { return false }
         var rest = text.lowercased()[...]

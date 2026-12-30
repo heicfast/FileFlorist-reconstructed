@@ -30,7 +30,7 @@ public enum KnownDocuments {
         public var amount: String?
         public var date: Date?
 
-        public init(category: FileCategory, title: String, undated: Bool, amount: String?, date: Date?) {
+        init(category: FileCategory, title: String, undated: Bool, amount: String?, date: Date?) {
             self.category = category
             self.title = title
             self.undated = undated

@@ -12,19 +12,19 @@ public enum FileSafety {
 
     /// Folders that a build tool owns — never tidied, never counted.
     /// 9 entries from toolFolders_WZ (cmp x23, #9).
-    public static let toolFolders: Set<String> = [
+    static let toolFolders: Set<String> = [
         "node_modules", "Pods", "Carthage", "DerivedData", "__pycache__",
         "venv", ".venv", "site-packages", "bower_components",
     ]
 
     /// Files whose folder is "surely" a project — a marker to respect.
     /// 7 entries from sureMarkers_WZ (mov w0, #7).
-    public static let sureMarkers: Set<String> = [
+    static let sureMarkers: Set<String> = [
         ".git", ".hg", ".svn", "node_modules", "Pods", "DerivedData", ".build",
     ]
 
     /// Marker files that make a folder a project (26 from projectMarkers_WZ).
-    public static let projectMarkers: Set<String> = [
+    static let projectMarkers: Set<String> = [
         ".git", ".hg", ".svn", "package.json", "Package.swift", "Cargo.toml",
         "go.mod", "pyproject.toml", "setup.py", "requirements.txt", "Pipfile",
         "Gemfile", "pom.xml", "build.gradle", "build.gradle.kts",
@@ -34,12 +34,12 @@ public enum FileSafety {
     ]
 
     /// Extensions that mark a path as a project (4 from projectExtensions_WZ).
-    public static let projectExtensions: Set<String> = [
+    static let projectExtensions: Set<String> = [
         "xcodeproj", "xcworkspace", "playground", "swiftpm",
     ]
 
     /// Folders that hold source code (8 from sourceFolders_WZ).
-    public static let sourceFolders: Set<String> = [
+    static let sourceFolders: Set<String> = [
         "src", "Sources", "lib", "app", "cmd", "pkg", "Tests", "test",
     ]
 

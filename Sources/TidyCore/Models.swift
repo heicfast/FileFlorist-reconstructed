@@ -149,7 +149,7 @@ public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
     case other
 
     /// Screenshots, pictures and sound clips are dated by creation, not by printed dates.
-    public var datedByCreation: Bool {
+    var datedByCreation: Bool {
         switch self {
         case .screenshot, .photo, .graphic, .audio, .video: true
         default: false
@@ -157,7 +157,7 @@ public enum FileCategory: String, Codable, CaseIterable, Hashable, Sendable {
     }
 
     /// Invoices and receipts carry an amount.
-    public var carriesAmount: Bool {
+    var carriesAmount: Bool {
         switch self {
         case .invoice, .receipt: true
         default: false
@@ -232,7 +232,7 @@ public struct FileFacts: Sendable {
     public var origins: [String]
     public var isScreenshot: Bool
 
-    public init(url: URL, name: String, baseName: String, fileExtension: String,
+    init(url: URL, name: String, baseName: String, fileExtension: String,
                 type: UTType?, size: Int, created: Date, modified: Date,
                 origins: [String], isScreenshot: Bool) {
         self.url = url
@@ -250,7 +250,7 @@ public struct FileFacts: Sendable {
 
 extension FileContent {
     /// The words one Vision reading found, joined for the text field.
-    var said: String {
+    public var said: String {
         spoken.map(\.text).joined(separator: " ")
     }
 }
@@ -526,7 +526,7 @@ public enum TidyError: Error, Equatable, LocalizedError, Sendable {
 public enum UndoReport {
 
     /// A joined list of names, for when only names were asked for.
-    public static func list(_ names: [String]) -> String {
+    static func list(_ names: [String]) -> String {
         names.joined(separator: ", ")
     }
 

@@ -11,7 +11,7 @@ import AVFoundation
 // (10), EventCover.note, and an implicit closure #2 (video).
 
 /// The capture facts behind a file: when it was taken and where.
-public enum Capture {
+enum Capture {
 
     /// What a photo's own metadata says. Evidence: 0x1003e19b0-0x1003e21a4.
     /// - `CGImageSourceCreateWithURL(url as CFURL, nil)` (0x1003e1a24; nil →
@@ -36,7 +36,7 @@ public enum Capture {
     ///   as? Double` (0x1003e1f70), longitude likewise (0x1003e1fc0) — a
     ///   missing one leaves both nil (0x1003e2060); "S" (0x1003e201c-0x1003e2090,
     ///   fneg 0x1003e20a4) negates the latitude, "W" (0x1003e2118) the longitude.
-    public static func photo(_ url: URL) -> (taken: Date?, latitude: Double?, longitude: Double?) {
+    static func photo(_ url: URL) -> (taken: Date?, latitude: Double?, longitude: Double?) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let raw = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else {
             return (nil, nil, nil)
@@ -81,7 +81,7 @@ public enum Capture {
     ///   `TimeZone.current` makes no call on this SDK (always-emit-into-client
     ///   constant), hence `.current` by inference — then
     ///   `Calendar.current.date(from:)` (0x1003e26f4).
-    public static func inName(_ name: String) -> Date? {
+    static func inName(_ name: String) -> Date? {
         let pattern = #"((?:19|20)\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?:[ _T-]|\s+at\s+)(\d{2})[.:_-]?(\d{2})[.:_-]?(\d{2})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []),
               let match = regex.firstMatch(in: name, options: [], range: NSRange(..<name.endIndex, in: name)) else {
@@ -111,7 +111,7 @@ public enum Capture {
     ///   the empty small string when the offset is nil (csel x25/x26 at
     ///   0x1003e7a14-0x1003e7a1c, String.append 0x1003e7a68), then
     ///   `dateFromString:` 0x1003e7a94 bridged 0x1003e7ab8.
-    public static func exifDate(_ text: String, offset: String?) -> Date? {
+    static func exifDate(_ text: String, offset: String?) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = offset == nil ? "yyyy:MM:dd HH:mm:ss" : "yyyy:MM:dd HH:mm:ssXXX"
@@ -155,7 +155,7 @@ public enum Capture {
     /// - `cmp x8, #1; b.ls` 0x1003e83a4 = `numbers.count > 1`: `latitude =
     ///   numbers[0]`, `longitude = numbers[1]` (0x1003e83ac, one tag for both,
     ///   0x1003e83b8); otherwise both stay nil (0x1003e83c0).
-    public static func video(_ asset: AVURLAsset) async -> (taken: Date?, latitude: Double?, longitude: Double?) {
+    static func video(_ asset: AVURLAsset) async -> (taken: Date?, latitude: Double?, longitude: Double?) {
         var taken: Date? = nil
         if let item = try? await asset.load(.creationDate) {
             taken = try? await item.load(.dateValue)
@@ -187,7 +187,7 @@ public struct Occasion: Codable, Equatable, Sendable {
     public var start: Date
     public var end: Date
     public var members: [Foundation.URL]
-    public init(kind: OccasionKind, name: String, start: Date, end: Date, members: [Foundation.URL]) {
+    init(kind: OccasionKind, name: String, start: Date, end: Date, members: [Foundation.URL]) {
         self.kind = kind
         self.name = name
         self.start = start

@@ -4,12 +4,12 @@ import Foundation
 
 /// Finding the sender on a letterhead: the company at the top, the name in the
 /// from line, and the heading that says what kind of paper this is.
-public enum Letterhead {
+enum Letterhead {
 
     // MARK: - Words that tell
 
     /// Endings that mark a line as a company's name.
-    public static let companyEnds: Set<String> = [
+    static let companyEnds: Set<String> = [
         "ltd", "ltd.", "limited", "llc", "llp", "inc", "inc.", "incorporated",
         "plc", "gmbh", "ag", "sa", "sas", "sarl", "bv", "nv", "oy", "ab",
         "pvt", "pte", "corp", "corp.", "corporation", "company", "co", "co.",
@@ -17,12 +17,12 @@ public enum Letterhead {
     ]
 
     /// Kinds whose names are built from who sent them.
-    public static let namedBySender: Set<FileCategory> = [
+    static let namedBySender: Set<FileCategory> = [
         .invoice, .receipt, .bankStatement, .taxDocument, .ticket
     ]
 
     /// Words that make a line a sentence rather than a name.
-    public static let sentenceWords: Set<String> = [
+    static let sentenceWords: Set<String> = [
         "the", "a", "an", "and", "or", "of", "for", "to", "from", "with", "by",
         "is", "are", "was", "were", "be", "been", "this", "that", "these", "those",
         "we", "you", "your", "our", "their", "it", "its", "at", "on", "in", "as",
@@ -32,7 +32,7 @@ public enum Letterhead {
 
     /// Headings that say which world of paper this is: an invoice's, a bill's,
     /// a statement's.
-    public static let worldHeadings: Set<String> = [
+    static let worldHeadings: Set<String> = [
         "invoice", "receipt", "statement", "bill", "billing", "quotation", "quote",
         "order", "confirmation", "reminder", "notice", "summary", "account",
         "subscription", "membership", "policy", "certificate", "contract",
@@ -40,14 +40,14 @@ public enum Letterhead {
     ]
 
     /// Words that qualify a kind, worth keeping when they tell two papers apart.
-    public static let kindQualifiers: Set<String> = [
+    static let kindQualifiers: Set<String> = [
         "tax", "vat", "gst", "proforma", "final", "revised", "credit", "debit",
         "purchase", "sales", "monthly", "annual", "yearly", "quarterly", "duplicate",
         "original", "copy", "amended", "supplementary"
     ]
 
     /// The nouns a paper can be called by.
-    public static let kindNouns: Set<String> = [
+    static let kindNouns: Set<String> = [
         "invoice", "receipt", "statement", "bill", "quote", "quotation", "order",
         "notice", "reminder", "certificate", "policy", "contract", "agreement",
         "report", "return", "ticket", "booking", "reservation", "pass", "licence",
@@ -57,7 +57,7 @@ public enum Letterhead {
     // MARK: - Finding the sender
 
     /// The company that sent a paper, taken from the letterhead around its words.
-    public static func sender(_ content: FileContent) -> String? {
+    static func sender(_ content: FileContent) -> String? {
         var best: (name: String, points: Int)?
         let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
         for (place, line) in lines.prefix(12).enumerated() {
@@ -74,7 +74,7 @@ public enum Letterhead {
     }
 
     /// Who the paper was sent to, from the "billed to" corner.
-    public static func billedTo(_ content: FileContent) -> String? {
+    static func billedTo(_ content: FileContent) -> String? {
         let heads = ["billed to", "invoice to", "sold to", "charge to", "ship to", "customer"]
         for line in content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init) {
             let lowered = line.lowercased()
@@ -86,7 +86,7 @@ public enum Letterhead {
     }
 
     /// The heading that names what kind of paper this is, when there is one.
-    public static func kindHeading(_ content: FileContent) -> String? {
+    static func kindHeading(_ content: FileContent) -> String? {
         for line in content.headings {
             let words = line.split(whereSeparator: { $0.isWhitespace || $0.isPunctuation })
                 .map { $0.lowercased() }
@@ -101,7 +101,7 @@ public enum Letterhead {
 
     /// How much a line looks like a company's name; nil when it can't be one.
     /// First lines count for more, and so does large print.
-    public static func score(_ line: String, first: Bool, large: Bool) -> Int? {
+    static func score(_ line: String, first: Bool, large: Bool) -> Int? {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         guard trimmed.count >= 2, trimmed.count < 60 else { return nil }
         let words = trimmed.split(separator: " ").map(String.init)
@@ -124,7 +124,7 @@ public enum Letterhead {
     }
 
     /// A name spelled the way the paper spells it, not the way we guessed it.
-    public static func spelledAsPrinted(_ name: String, _ text: String) -> String {
+    static func spelledAsPrinted(_ name: String, _ text: String) -> String {
         let printedThere: (String) -> Bool = { line in
             line.range(of: name, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
@@ -137,7 +137,7 @@ public enum Letterhead {
     }
 
     /// A line turned into a name: trimmed, squashed together, and titled.
-    public static func clean(_ line: String) -> String {
+    static func clean(_ line: String) -> String {
         let squashed = line.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let titled = squashed.lowercased().split(separator: " ").map { word in
             word.prefix(1).uppercased() + word.dropFirst()
@@ -146,14 +146,14 @@ public enum Letterhead {
     }
 
     /// Whether a block is an address in a script the reader can't read yet.
-    public static func isForeignAddress(_ block: String) -> Bool {
+    static func isForeignAddress(_ block: String) -> Bool {
         block.unicodeScalars.contains { scalar in
             scalar.value > 0x24FF && !scalar.properties.isWhitespace
         }
     }
 
     /// How far two names sit from each other, letter by letter.
-    public static func distance(_ a: String, _ b: String) -> Int {
+    static func distance(_ a: String, _ b: String) -> Int {
         let left = Array(a.lowercased())
         let right = Array(b.lowercased())
         guard !left.isEmpty else { return right.count }
@@ -173,7 +173,7 @@ public enum Letterhead {
     // MARK: - Names from senders
 
     /// The name a paper gets from its sender and its kind: "Acme Invoice".
-    public static func title(sender: String, kind: String) -> String {
+    static func title(sender: String, kind: String) -> String {
         let who = sender.trimmingCharacters(in: .whitespaces)
         let what = kind.trimmingCharacters(in: .whitespaces)
         if who.isEmpty { return what }
@@ -183,7 +183,7 @@ public enum Letterhead {
 
     /// A name with its sender put in front, for the kinds that are named by who
     /// sent them.
-    public static func withSender(_ name: String, _ content: FileContent, category: FileCategory) -> String {
+    static func withSender(_ name: String, _ content: FileContent, category: FileCategory) -> String {
         guard namedBySender.contains(category) else { return name }
         guard let who = sender(content) else { return name }
         let cleanWho = clean(who)
@@ -194,7 +194,7 @@ public enum Letterhead {
 
     /// A name with the "billed to" company taken out, when the recipient would
     /// otherwise claim a name the sender owns.
-    public static func withoutRecipient(_ name: String, _ content: FileContent) -> String {
+    static func withoutRecipient(_ name: String, _ content: FileContent) -> String {
         guard let recipient = billedTo(content)?.lowercased(), recipient.count >= 2 else { return name }
         let kept = name.split(separator: " ").filter { word in
             !recipient.contains(word.lowercased())

@@ -40,7 +40,7 @@ public enum SpeechReader {
     }
 
     /// The locale that hears this recording best, or nil when none can.
-    public static func bestLocale(for url: URL) async -> Locale? {
+    static func bestLocale(for url: URL) async -> Locale? {
         guard let file = try? AVAudioFile(forReading: url) else { return nil }
         for locale in await candidates() {
             if await sureness(of: file, locale: locale, seconds: forNaming) != nil { return locale }
@@ -75,7 +75,7 @@ public enum SpeechReader {
     }
 
     /// How confident the transcriber is about this file in this locale, or nil when it fails.
-    public static func sureness(of file: AVAudioFile, locale: Locale, seconds: Double) async -> Double? {
+    static func sureness(of file: AVAudioFile, locale: Locale, seconds: Double) async -> Double? {
         let transcriber = SpeechTranscriber(
             locale: locale, transcriptionOptions: [], reportingOptions: [],
             attributeOptions: [.transcriptionConfidence])
@@ -158,7 +158,7 @@ public enum SpeechReader {
     }
 
     /// Which stretches of a recording to hear: the whole thing when it's short enough.
-    static func stretches(of length: Double, hearing: Double) -> [(start: Double, length: Double)]? {
+public     static func stretches(of length: Double, hearing: Double) -> [(start: Double, length: Double)]? {
         guard length > 0, hearing > 0 else { return nil }
         if length <= hearing { return [(0, length)] }
         var parts: [(start: Double, length: Double)] = []

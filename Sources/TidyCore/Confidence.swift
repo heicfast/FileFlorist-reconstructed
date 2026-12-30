@@ -9,25 +9,25 @@ import Foundation
 
 /// How much to trust an answer: the signals that went in, and the chance that
 /// comes out.
-public enum Confidence {
+enum Confidence {
 
     /// Everything one answer depends on, as the confidence model sees it.
-    public struct Inputs: Sendable {
-        public var facts: FileFacts
-        public var content: FileContent
-        public var category: FileCategory
-        public var reading: (category: FileCategory, certainty: Classifier.Certainty)
-        public var judged: Judgement?
-        public var known: Bool
-        public var headed: Bool
-        public var formatKind: Bool
-        public var pickedRules: Bool
-        public var description: FileDescription?
-        public var newName: String
-        public var evidenceDoubt: Bool
-        public var nameDoubt: Bool
+    struct Inputs: Sendable {
+        var facts: FileFacts
+        var content: FileContent
+        var category: FileCategory
+        var reading: (category: FileCategory, certainty: Classifier.Certainty)
+        var judged: Judgement?
+        var known: Bool
+        var headed: Bool
+        var formatKind: Bool
+        var pickedRules: Bool
+        var description: FileDescription?
+        var newName: String
+        var evidenceDoubt: Bool
+        var nameDoubt: Bool
 
-        public init(facts: FileFacts, content: FileContent, category: FileCategory,
+        init(facts: FileFacts, content: FileContent, category: FileCategory,
                     reading: (category: FileCategory, certainty: Classifier.Certainty),
                     judged: Judgement?, known: Bool, headed: Bool, formatKind: Bool,
                     pickedRules: Bool, description: FileDescription?, newName: String,
@@ -49,7 +49,7 @@ public enum Confidence {
     }
 
     /// The one-hot categories the rules model was trained on.
-    public static let ruleCategories: [String] = [
+    static let ruleCategories: [String] = [
         "audio", "bankStatement", "contract", "document", "graphic", "idDocument",
         "invoice", "photo", "presentation", "receipt", "resume", "screenshot",
         "spreadsheet", "studyMaterial", "taxDocument", "ticket", "video"
@@ -75,7 +75,7 @@ public enum Confidence {
     }
 
     /// The signals one set of inputs gives off, named for the rules model.
-    public static func signals(_ inputs: Inputs) -> [String: Double] {
+    static func signals(_ inputs: Inputs) -> [String: Double] {
         var signals: [String: Double] = [:]
         for kind in ruleCategories {
             signals["cat_\(kind)"] = inputs.category.rawValue == kind ? 1 : 0
@@ -96,7 +96,7 @@ public enum Confidence {
     }
 
     /// The chance an answer is right, from the rules model (or a plain guess).
-    public static func chance(_ signals: [String: Double], rulesOnly: Bool) -> Double? {
+    static func chance(_ signals: [String: Double], rulesOnly: Bool) -> Double? {
         guard isOn, let model = load("ConfidenceRules") else { return nil }
         guard let features = try? MLDictionaryFeatureProvider(dictionary: signals as [String: Any]),
               let prediction = try? model.prediction(from: features),
@@ -107,7 +107,7 @@ public enum Confidence {
     }
 
     /// Human string for the confidence gauge.
-    public static func label(_ probability: Double) -> String {
+    static func label(_ probability: Double) -> String {
         probability > 0.8 ? "very sure" : probability > 0.6 ? "fairly sure" : "unsure"
     }
 }

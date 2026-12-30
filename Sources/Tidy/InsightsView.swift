@@ -335,12 +335,18 @@ struct InsightChart: View {
     let insight: Insight
     var height: CGFloat
 
-    /// How a value is said on the axis. Evidence: describe(Double) -> String.
+    /// How a value is said on the axis. Evidence: InsightChart.describe(Double) -> String
+    /// 0x1001985ec -- .money(code): FloatingPointFormatStyle.Currency(code:locale:) with
+    /// Locale.autoupdatingCurrent and .precision(.fractionLength(0)) (the view's own
+    /// formatting, not Insights.money), then BinaryFloatingPoint.formatted; .count:
+    /// Int(value).formatted() (BinaryInteger.formatted() stub); .bytes:
+    /// ByteCountFormatter.string(fromByteCount: Int64(value), countStyle: .file) (x3 = 0).
     private func describe(_ value: Double) -> String {
         switch insight.monthUnit {
-        case .money: Insights.money(value, "")
-        case .count: "\(Int(value))"
-        case .bytes: ByteCountFormatter().string(fromByteCount: Int64(value))
+        case .money(let code):
+            value.formatted(.currency(code: code, locale: .autoupdatingCurrent).precision(.fractionLength(0)))
+        case .count: Int(value).formatted()
+        case .bytes: ByteCountFormatter.string(fromByteCount: Int64(value), countStyle: .file)
         }
     }
 

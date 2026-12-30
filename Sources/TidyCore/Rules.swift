@@ -11,7 +11,7 @@ public struct Rule: Codable, Identifiable, Hashable, Sendable {
         case leaveAlone = "leave-alone"
         case keepName = "keep-name"
 
-        public var title: String {
+        var title: String {
             switch self {
             case .moveTo: "Move to"
             case .leaveAlone: "Leave alone"

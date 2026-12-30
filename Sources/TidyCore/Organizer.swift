@@ -12,7 +12,7 @@ public enum Organizer {
         case occupied
         case failed(Int32)
 
-        public var errorDescription: String? {
+        var errorDescription: String? {
             switch self {
             case .missing: "The file wasn't where File Florist left it."
             case .occupied: "A file with the new name is already there."

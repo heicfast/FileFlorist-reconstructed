@@ -6,13 +6,13 @@ import CryptoKit
 // (Session 10: Edition.name/seats decoded from disassembly —
 //  name returns "Pro"/"Family" (inline small strings), seats returns 2/5.)
 
-public struct LicenceField: Codable, Equatable, Sendable {
-    public let _model: String
-    public let __key: String
-    public let __problem: String
-    public let __checking: String
-    public let __moving: String
-    public init(_model: String, __key: String, __problem: String, __checking: String, __moving: String) {
+struct LicenceField: Codable, Equatable, Sendable {
+    let _model: String
+    let __key: String
+    let __problem: String
+    let __checking: String
+    let __moving: String
+    init(_model: String, __key: String, __problem: String, __checking: String, __moving: String) {
         self._model = _model
         self.__key = __key
         self.__problem = __problem

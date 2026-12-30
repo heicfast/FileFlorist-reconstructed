@@ -55,7 +55,7 @@ public struct SearchHit: Equatable, Hashable, Identifiable, Sendable {
     public var reasons: [String]
     public var moment: Double?
 
-    public init(item: SearchItem, score: Double, reasons: [String], moment: Double? = nil) {
+    init(item: SearchItem, score: Double, reasons: [String], moment: Double? = nil) {
         self.item = item
         self.score = score
         self.reasons = reasons
@@ -199,7 +199,7 @@ public final class MeaningSearch: @unchecked Sendable {
     }
 
     /// The vector for a phrase, remembered for next time.
-    public func vector(for phrase: String, remember: Bool) -> [Double]? {
+    func vector(for phrase: String, remember: Bool) -> [Double]? {
         if let held = vectors[phrase] { return held }
         guard let embedding, let vector = embedding.vector(for: phrase) else { return nil }
         if remember {
@@ -211,7 +211,7 @@ public final class MeaningSearch: @unchecked Sendable {
     }
 
     /// The unit-length vector for a question, or nil when words aren't known.
-    public func vector(forQuestion question: String) -> [Float]? {
+    func vector(forQuestion question: String) -> [Float]? {
         guard let vector = vector(for: question, remember: true) else { return nil }
         let length = sqrt(vector.reduce(0) { $0 + $1 * $1 })
         guard length > 0 else { return nil }

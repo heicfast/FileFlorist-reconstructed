@@ -18,21 +18,21 @@ import ImageIO
 // the image it is handed.
 
 /// The FloristReader subprocess: one long-lived reader, fed frames as JSON.
-public final class ReaderHelper: @unchecked Sendable {
+final class ReaderHelper: @unchecked Sendable {
     /// The answer that comes back from the helper for one ask.
-    public struct Answer: Codable {
-        public let id: Int
-        public var lines: [String]?
-        public var heights: [Double]?
-        public var tops: [Double]?
-        public var lefts: [Double]?
-        public var rights: [Double]?
-        public var confidence: Double?
-        public var error: String?
+    struct Answer: Codable {
+        let id: Int
+        var lines: [String]?
+        var heights: [Double]?
+        var tops: [Double]?
+        var lefts: [Double]?
+        var rights: [Double]?
+        var confidence: Double?
+        var error: String?
     }
 
     /// The one helper the app uses, when its executable is present.
-    public static let shared: ReaderHelper? = { () -> ReaderHelper? in
+    static let shared: ReaderHelper? = { () -> ReaderHelper? in
         var candidates: [URL] = []
         if let bundled = Bundle.main.url(forAuxiliaryExecutable: "FloristReader") {
             candidates.append(bundled)
@@ -76,12 +76,12 @@ public final class ReaderHelper: @unchecked Sendable {
     }()
 
     /// Point the helper at its executable.
-    public init(executable: URL) {
+    init(executable: URL) {
         self.executable = executable
     }
 
     /// Read one image's lines through the helper, or nil when it can't be read.
-    public func read(_ image: CGImage, orientation: CGImagePropertyOrientation,
+    func read(_ image: CGImage, orientation: CGImagePropertyOrientation,
                      quick: Bool, languages: [String]?, seconds: Double) async -> Eyes.Reading? {
         defer { restartCount = 0 }
         // The frame as the helper sees it (closure #1; folded away in Release).
@@ -126,7 +126,7 @@ public final class ReaderHelper: @unchecked Sendable {
     }
 
     /// A plain white card, whatever frame is handed in.
-    public static func onWhite(_ image: CGImage) -> CGImage {
+    static func onWhite(_ image: CGImage) -> CGImage {
         let width = 64
         let height = 64
         let context = CGContext(data: nil, width: width, height: height,

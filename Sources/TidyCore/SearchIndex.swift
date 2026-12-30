@@ -4,8 +4,8 @@ import Foundation
 // Evidence: __swift5_fieldmd + demangled symbols (SQLite search index)
 
 public final class SearchIndex: @unchecked Sendable {
-    public var queue: DispatchQueue
-    public var open: Bool
+    var queue: DispatchQueue
+    var open: Bool
 
     public init(queue: DispatchQueue = .init(label: "tidy.search"), open: Bool = false) {
         self.queue = queue
@@ -13,6 +13,6 @@ public final class SearchIndex: @unchecked Sendable {
     }
 }
 
-public enum SpotlightSearch {
-    public static func search(_ text: String) -> [SearchItem] { [] }
+enum SpotlightSearch {
+    static func search(_ text: String) -> [SearchItem] { [] }
 }

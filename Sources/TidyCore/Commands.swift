@@ -16,7 +16,7 @@ public struct RuleSuggestion: Identifiable, Equatable {
 
     public var id: String { rule.id.uuidString }
 
-    public init(rule: Rule, because: String) {
+    init(rule: Rule, because: String) {
         self.rule = rule
         self.because = because
     }
@@ -111,7 +111,7 @@ public enum Habits {
     }
 
     /// A word as a rule's text shows it: the one word, trimmed and kept short.
-    public static func short(_ word: String) -> String {
+    static func short(_ word: String) -> String {
         var plain = word.trimmingCharacters(in: .whitespacesAndNewlines)
         if let first = plain.split(whereSeparator: { $0.isWhitespace || $0.isPunctuation }).first {
             plain = String(first)

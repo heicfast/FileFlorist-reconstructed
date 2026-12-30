@@ -6,12 +6,12 @@ import QuickLookThumbnailing
 // TidyCore/Formats.swift — what a file's format says: previews, packages and plain text
 
 /// Readers for the formats that carry more than text: mail, archives, passes, books.
-public enum Formats {
+enum Formats {
 
     // MARK: - Kinds of format
 
     /// Extensions whose words can be read straight from their bytes.
-    public static let readable: Set<String> = [
+    static let readable: Set<String> = [
         "txt", "text", "md", "markdown", "json", "xml", "html", "htm", "csv", "tsv",
         "log", "yaml", "yml", "rtf", "strings", "plist", "eml", "emlx", "ics", "vcf",
         "webarchive", "epub", "pkpass"
@@ -19,19 +19,19 @@ public enum Formats {
 
     /// The Microsoft formats from before Office opened its files up; their words
     /// live behind Quick Look, not in anything a reader can reach.
-    public static let oldOffice: Set<String> = ["doc", "xls", "ppt", "pub", "dot", "xlt"]
+    static let oldOffice: Set<String> = ["doc", "xls", "ppt", "pub", "dot", "xlt"]
 
     /// Extensions that hold rows and columns.
-    public static let spreadsheets: Set<String> = ["csv", "tsv", "xls", "xlsx", "numbers", "ods"]
+    static let spreadsheets: Set<String> = ["csv", "tsv", "xls", "xlsx", "numbers", "ods"]
 
     /// Extensions that hold slides.
-    public static let presentations: Set<String> = ["ppt", "pptx", "key", "odp"]
+    static let presentations: Set<String> = ["ppt", "pptx", "key", "odp"]
 
     // MARK: - Reading by format
 
     /// Read the formats that need a reader of their own; nil when this format
     /// is none of File Florist's special cases.
-    public static func read(_ facts: FileFacts) async -> FileContent? {
+    static func read(_ facts: FileFacts) async -> FileContent? {
         let kind = facts.fileExtension.lowercased()
         switch kind {
         case "eml", "emlx": return email(facts.url)
@@ -69,7 +69,7 @@ public enum Formats {
 
     /// The picture Quick Look makes of a file, bounded by time so one odd file
     /// can't hold up a whole sort.
-    public static func quickLookPicture(_ url: URL, longestSide: CGFloat, within seconds: Double) async -> CGImage? {
+    static func quickLookPicture(_ url: URL, longestSide: CGFloat, within seconds: Double) async -> CGImage? {
         // The pixels cross the continuation inside a small class: CGImage is an
         // opaque pointer, so a box carries it where values can't.
         final class Picture: @unchecked Sendable {
@@ -99,7 +99,7 @@ public enum Formats {
     // MARK: - Packages
 
     /// A Safari web archive: the page's words, its title, and its headings.
-    public static func webArchive(_ url: URL) -> FileContent? {
+    static func webArchive(_ url: URL) -> FileContent? {
         guard let bytes = try? Data(contentsOf: url),
               let plist = try? PropertyListSerialization.propertyList(from: bytes, format: nil) as? [String: Any],
               let main = plist["WebMainResource"] as? [String: Any],
@@ -113,7 +113,7 @@ public enum Formats {
     }
 
     /// An ebook: its title from the package, and the words of its opening chapters.
-    public static func book(_ url: URL) -> FileContent? {
+    static func book(_ url: URL) -> FileContent? {
         guard let held = ZipReader(url: url) else { return nil }
         guard let container = held.read("META-INF/container.xml").flatMap({ String(data: $0, encoding: .utf8) }),
               let mark = container.range(of: "full-path=\"") else { return nil }
@@ -142,7 +142,7 @@ public enum Formats {
     }
 
     /// A boarding pass or ticket from Apple Wallet, read from its JSON.
-    public static func pass(_ url: URL) -> FileContent? {
+    static func pass(_ url: URL) -> FileContent? {
         guard let held = ZipReader(url: url),
               let bytes = held.read("pass.json"),
               let pass = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any] else { return nil }
@@ -181,7 +181,7 @@ public enum Formats {
     // MARK: - Single files
 
     /// One email: who sent it, what it's about, and what it says.
-    public static func email(_ url: URL) -> FileContent? {
+    static func email(_ url: URL) -> FileContent? {
         guard let raw = try? String(contentsOf: url, encoding: .utf8) else { return nil }
         let (headers, body) = splitHeaders(raw)
         guard !headers.isEmpty else { return nil }
@@ -194,7 +194,7 @@ public enum Formats {
     }
 
     /// A zip: what it holds, as the names of its contents.
-    public static func archive(_ url: URL) -> FileContent? {
+    static func archive(_ url: URL) -> FileContent? {
         guard let held = ZipReader(url: url), !held.names.isEmpty else { return nil }
         var content = FileContent()
         content.text = held.names.joined(separator: " ")
@@ -203,7 +203,7 @@ public enum Formats {
     }
 
     /// One contact card: the name up front, the details as words.
-    public static func contact(_ url: URL) -> FileContent? {
+    static func contact(_ url: URL) -> FileContent? {
         guard let raw = try? String(contentsOf: url, encoding: .utf8),
               raw.uppercased().contains("BEGIN:VCARD") else { return nil }
         var content = FileContent()
@@ -218,7 +218,7 @@ public enum Formats {
     }
 
     /// One calendar invitation: the event's name, and where and when it happens.
-    public static func calendar(_ url: URL) -> FileContent? {
+    static func calendar(_ url: URL) -> FileContent? {
         guard let raw = try? String(contentsOf: url, encoding: .utf8),
               raw.uppercased().contains("BEGIN:VCALENDAR") else { return nil }
         // Folded lines unfold, then the fields that name the event come out.
@@ -245,7 +245,7 @@ public enum Formats {
     }
 
     /// The "Key: Value" pairs at the head of a file, for headers and plists of text.
-    public static func fields(_ url: URL) -> [(String, String)] {
+    static func fields(_ url: URL) -> [(String, String)] {
         guard let raw = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         let pair: (Substring) -> (String, String)? = { line in
             guard let colon = line.firstIndex(of: ":") else { return nil }
@@ -259,7 +259,7 @@ public enum Formats {
     // MARK: - Message bodies
 
     /// A message body made readable: each part decoded, markup stripped away.
-    public static func bodyText(_ body: String, contentType: String, encoding: String) -> String {
+    static func bodyText(_ body: String, contentType: String, encoding: String) -> String {
         // One part of a multipart body, carrying its own type and encoding.
         let part: (String) -> (type: String, text: String)? = { piece in
             let (head, raw) = splitHeaders(piece)

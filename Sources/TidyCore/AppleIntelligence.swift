@@ -45,20 +45,20 @@ public actor Lane {
 
 /// How the model has been doing: timeouts, failures, and rests between asks.
 public actor ModelHealth {
-    public var missed: Int = 0
+    var missed: Int = 0
     public var timeouts: Int = 0
     var restingUntil: ContinuousClock.Instant?
     public var trouble: Int = 0
     var failures: Int = 0
 
-    public init() {}
+    init() {}
 
-    public func timedOut() {
+    func timedOut() {
         timeouts += 1
         missed += 1
     }
 
-    public func failed() {
+    func failed() {
         failures += 1
         missed += 1
     }
@@ -155,12 +155,12 @@ public enum AppleIntelligence {
         Task.detached(priority: .utility) { _ = LanguageModelSession(model: SystemLanguageModel.default) }
     }
 
-    static func timeouts() async -> Int {
+public     static func timeouts() async -> Int {
         await health.timeouts
     }
 
     /// One sentence in your own words, turned into a rule — or nil if it can't be.
-    public static func rule(from text: String) async throws -> Rule? {
+    static func rule(from text: String) async throws -> Rule? {
         guard canSee else { return nil }
         let ai = try await lane.run {
             let instructions = """

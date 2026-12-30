@@ -43,7 +43,7 @@ public struct PhotoLook {
 public enum BestShot {
 
     /// The types that make a loose file a photo, for picture judging.
-    public static let photoTypes: [UTType] = [.jpeg, .png, .heic, .tiff, .rawImage, .webP]
+    static let photoTypes: [UTType] = [.jpeg, .png, .heic, .tiff, .rawImage, .webP]
 
     /// Whether a loose file is a photo by type.
     public static func isPhoto(_ url: URL) -> Bool {

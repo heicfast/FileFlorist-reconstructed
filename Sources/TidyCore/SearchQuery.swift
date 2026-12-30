@@ -27,7 +27,7 @@ public struct SearchQuery: Codable, Equatable, Sendable {
         words.isEmpty && kinds.isEmpty && looseKinds.isEmpty && themes.isEmpty
             && extensions.isEmpty && dates == nil
     }
-    public init(text: String, words: [String], kinds: Swift.Set<TidyCore.FileCategory>, looseKinds: Swift.Set<TidyCore.FileCategory>, looseWords: [String], narrowing: [String], themes: Swift.Set<TidyCore.Theme>, askedKinds: Swift.Set<TidyCore.FileCategory>, wordsCanAnswer: Bool, extensions: Set<String>, dates: Foundation.DateInterval?, understood: [String]) {
+    init(text: String, words: [String], kinds: Swift.Set<TidyCore.FileCategory>, looseKinds: Swift.Set<TidyCore.FileCategory>, looseWords: [String], narrowing: [String], themes: Swift.Set<TidyCore.Theme>, askedKinds: Swift.Set<TidyCore.FileCategory>, wordsCanAnswer: Bool, extensions: Set<String>, dates: Foundation.DateInterval?, understood: [String]) {
         self.text = text
         self.words = words
         self.kinds = kinds

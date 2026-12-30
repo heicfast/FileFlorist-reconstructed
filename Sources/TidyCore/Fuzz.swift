@@ -85,7 +85,7 @@ public enum Fuzz {
     // MARK: - File shapes
 
     /// A small, real, one-page PDF whose page says the given lines.
-    public static func pdf(_ lines: [String]) -> Data {
+    static func pdf(_ lines: [String]) -> Data {
         var content = "BT /F1 12 Tf 72 720 Td 16 TL\n"
         for line in lines {
             let safe = line
@@ -120,7 +120,7 @@ public enum Fuzz {
     }
 
     /// A real ZIP archive holding the given entries, each deflated as ZIP entries are.
-    public static func zip(_ entries: [(String, Data)]) -> Data {
+    static func zip(_ entries: [(String, Data)]) -> Data {
         var out = Data()
         var central: [(name: String, crc: UInt32, size: Int, squeezed: Int, method: UInt16, at: Int)] = []
         for (name, raw) in entries {
@@ -173,7 +173,7 @@ public enum Fuzz {
     }
 
     /// Bytes squeezed the way ZIP entries are: raw DEFLATE, with no header around it.
-    public static func deflate(_ data: Data) -> Data {
+    static func deflate(_ data: Data) -> Data {
         guard !data.isEmpty else { return Data() }
         let capacity = data.count + data.count / 2 + 256
         var output = Data(count: capacity)

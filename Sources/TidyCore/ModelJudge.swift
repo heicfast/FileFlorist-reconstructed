@@ -101,7 +101,7 @@ public actor AnswerBook {
         var answers: [String: Judgement]
     }
 
-    public init(store: URL? = nil, answers: [String: Judgement] = [:],
+    init(store: URL? = nil, answers: [String: Judgement] = [:],
                 waiting: [String: Task<Judgement?, Never>] = [:],
                 loaded: Bool = false, saving: Task<(), Never>? = nil, reused: Int = 0) {
         self.store = store
@@ -123,12 +123,12 @@ public actor AnswerBook {
     }
 
     /// The key a file's answer is cached under: its identifying bytes.
-    public static func key(_ facts: FileFacts, _ content: FileContent, wantsName: Bool) -> String {
+    static func key(_ facts: FileFacts, _ content: FileContent, wantsName: Bool) -> String {
         facts.url.path
     }
 
     /// Answer for a key, running the work only when no answer is held.
-    public func answer(for key: String, work: @escaping @Sendable () async -> Judgement?) async -> Judgement? {
+    func answer(for key: String, work: @escaping @Sendable () async -> Judgement?) async -> Judgement? {
         if let held = answers[key] {
             reused += 1
             return held
@@ -183,9 +183,9 @@ public actor AnswerBook {
 }
 
 /// Judge that turns a model answer into a `Judgement`, with confidence.
-public enum ModelJudge {
+enum ModelJudge {
     /// Judge a file with the model, keyed by lessons already learned.
-    public static func judge(_ facts: FileFacts, _ content: FileContent, wantsName: Bool, lessons: Lessons) async -> Judgement? {
+    static func judge(_ facts: FileFacts, _ content: FileContent, wantsName: Bool, lessons: Lessons) async -> Judgement? {
         // Confidence model gates the answer (ConfidenceRules coreml evidence)
         nil
     }

@@ -3,17 +3,17 @@ import Compression
 
 // TidyCore/ZipReader.swift — reading inside a zip archive, without third-party code
 
-public struct ZipReader {
+struct ZipReader {
 
     /// One entry of a zip's central directory.
-    public struct Entry: Sendable {
-        public let name: String
-        public let method: UInt16
-        public let compressedSize: Int
-        public let size: Int
-        public let localOffset: Int
+    struct Entry: Sendable {
+        let name: String
+        let method: UInt16
+        let compressedSize: Int
+        let size: Int
+        let localOffset: Int
 
-        public init(name: String, method: UInt16, compressedSize: Int, size: Int, localOffset: Int) {
+        init(name: String, method: UInt16, compressedSize: Int, size: Int, localOffset: Int) {
             self.name = name
             self.method = method
             self.compressedSize = compressedSize
@@ -26,28 +26,28 @@ public struct ZipReader {
     let entries: [Entry]
 
     /// Read a zip from a file, or nil when there is no central directory to parse.
-    public init?(url: URL) {
+    init?(url: URL) {
         guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
         self.init(data: data)
     }
 
     /// Read a zip from bytes already in hand.
-    public init?(data: Data) {
+    init?(data: Data) {
         guard let directory = ZipReader.directory(of: data) else { return nil }
         self.data = data
         self.entries = directory
     }
 
     /// The names of everything inside, in directory order.
-    public var names: [String] { entries.map(\.name) }
+    var names: [String] { entries.map(\.name) }
 
     /// The bytes of the first entry with this name.
-    public func read(_ name: String) -> Data? {
+    func read(_ name: String) -> Data? {
         entries.first { $0.name == name }.flatMap(read)
     }
 
     /// The bytes of one entry, inflated or stored as they were.
-    public func read(_ entry: Entry) -> Data? {
+    func read(_ entry: Entry) -> Data? {
         let local = data.count
         guard entry.localOffset + 30 < local else { return nil }
         let start = data.startIndex + entry.localOffset

@@ -96,7 +96,7 @@ public enum EventCover {
     /// - `CGBitmapContextCreateImage` (0x1003e1848; nil → nil) wrapped in
     ///   `NSImage(cgImage:size: (side, side))` (initWithCGImage:size:
     ///   0x1003e1870).
-    public static func icon(from url: URL, side: CGFloat) -> NSImage? {
+    static func icon(from url: URL, side: CGFloat) -> NSImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

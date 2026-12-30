@@ -38,6 +38,7 @@ SYNTH = {"__derived_struct_equals", "__derived_enum_equals", "hash", "hashValue"
          "rawValue", "deinit", "__deallocating_deinit", "init(raw", "_read", "_modify"}
 exp_types = {}                     # type path -> kinds seen
 exp_members = collections.defaultdict(set)   # (type path, name) -> kinds
+synth_members = set()                        # exported synthesized witnesses (not required in the sources)
 SKIP_PREFIX = ("method descriptor for", "type metadata", "protocol conformance", "protocol witness",
                "associated type descriptor", "value witness", "reflection metadata", "corresponding",
                "outlined ", "key path", "named virtual table", "class metadata", "enum case",
@@ -82,9 +83,11 @@ for _addr, _flags, mangled, dem in rows:
                    or member.startswith("$"))
     if member == "__allocating_init":
         member = "init"
-    if synthesized or ".closure #" in dem or "(store in _" in dem or "(loaded in _" in dem:
+    if ".closure #" in dem or "(store in _" in dem or "(loaded in _" in dem:
         continue
     exp_members[(type_path, member)].add(dem)
+    if synthesized:
+        synth_members.add((type_path, member))
 
 # ---------------------------------------------------------------- our sources
 MODS = {"TidyCore": "Sources/TidyCore", "FloristWidgetFace": "Sources/FloristWidgetFace",
@@ -117,6 +120,17 @@ def clean_code(text):
             j = text.find("*/", i + 2)
             j = n - 2 if j < 0 else j
             out.append("".join(ch if ch == "\n" else " " for ch in text[i:j + 2])); i = j + 2
+        elif c == "/" and (not "".join(out).rstrip()[-1:] or "".join(out).rstrip()[-1] in "=([{,:|&?!<>;^%~+*-"
+                                                     or "".join(out).rstrip()[-1:] == "\n"):
+            # regex literal /…/ (may span lines; ends at a "/" not followed by an identifier char)
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2; continue
+                if text[j] == "/" and (j + 1 >= n or not (text[j + 1].isalnum() or text[j + 1] == "_")):
+                    break
+                j += 1
+            out.append("".join(ch if ch == "\n" else " " for ch in text[i:j + 1])); i = j + 1
         elif c == '"':
             # raw string ###"…"### or "…"
             h = len(text) - len(text[i:].lstrip("#")) if False else 0
@@ -124,8 +138,6 @@ def clean_code(text):
             k = i
             while k > 0 and text[k - 1] == "#":
                 hashes += 1; k -= 1
-            if text[i + 1:i + 2] == '"':      # empty literal
-                out.append('""'); i += 2; continue
             # multi-line """ literal
             if text[i + 1:i + 3] == '""':
                 close = '"""' + "#" * hashes
@@ -133,9 +145,12 @@ def clean_code(text):
                 j = n - 3 if j < 0 else j
                 out.append('""' + "".join("\n" for ch in text[i:j + 3] if ch == "\n")); i = j + 3
                 continue
+            if text[i + 1:i + 2] == '"':      # empty literal (checked after the multi-line forms)
+                out.append('""'); i += 2; continue
             out.append('"'); i += 1
-            depth_here = 0
             while i < n and text[i] != '"':
+                if text[i] == "\\" and text[i + 1:i + 2] != "(":   # escaped char (not an interpolation)
+                    out.append("  " if text[i + 1:i + 2] != "\n" else "\n"); i += 2; continue
                 if text[i] == "\\" and text[i + 1:i + 2] == "(":
                     # interpolation: emit as (…) with nested content untouched
                     d = 1; j = i + 2
@@ -207,7 +222,7 @@ for mod, folder in MODS.items():
             continue
         rel = os.path.relpath(path, os.path.join(REPO, "Sources"))
         for p, (kw, access, ln) in rt.items():
-            src_types[p] = (mod, rel, kw, access)
+            src_types[p] = (mod, rel, kw, access, ln)
         for (p, kw, name, access, ln) in rm:
             src_members[(p, name)].append((kw, access, rel, ln))
 
@@ -217,7 +232,9 @@ for (tp, name), kinds in sorted(exp_members.items()):
     if ONLY and not ONLY.search(tp + "." + name):
         continue
     members = src_members.get((tp, name), [])
-    f = members[0][2] if members else (src_types.get(tp, ("", "", "", ""))[1] if tp in src_types else None)
+    f = members[0][2] if members else (src_types.get(tp, ("", "", "", "", 0))[1] if tp in src_types else None)
+    if not members and (tp, name) in synth_members:
+        continue          # a synthesized witness the sources don't spell out: fine
     if not members:
         A.append((tp, name, "member missing", f))
     elif not any(a == "public" for _k, a, _f, _l in members):
@@ -234,7 +251,7 @@ for tp in sorted(exp_types):
 # ---------------------------------------------------------------- B: source public -> exports
 B = []  # (file, path, name, kw, line, why)
 over_types = {}      # path -> (file, kind)
-for p, (mod, rel, kw, access) in sorted(src_types.items()):
+for p, (mod, rel, kw, access, _ln) in sorted(src_types.items()):
     if not p.startswith(MODULE + ".") or access != "public":
         continue
     if ONLY and not ONLY.search(p):

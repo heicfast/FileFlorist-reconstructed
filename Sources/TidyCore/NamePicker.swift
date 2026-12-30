@@ -3,17 +3,17 @@
 import Foundation
 
 /// Checks that a name keeps what the file itself says.
-public enum NamePicker {
+enum NamePicker {
 
     /// Words too vague to insist a name keeps them.
-    public static let vague: Set<String> = [
+    static let vague: Set<String> = [
         "document", "file", "image", "photo", "picture", "scan",
         "new", "untitled", "unknown", "misc", "various", "stuff",
         "things", "other", "general", "personal", "work", "important"
     ]
 
     /// The words each kind owns in a name, commonest first.
-    public static let kindsOwnWords: [FileCategory: [String]] = [
+    static let kindsOwnWords: [FileCategory: [String]] = [
         .invoice: ["invoice", "bill", "vat"],
         .receipt: ["receipt", "till"],
         .bankStatement: ["bank statement", "statement", "bank"],
@@ -38,7 +38,7 @@ public enum NamePicker {
     ]
 
     /// Whether the model's answer keeps the subject the pictures saw.
-    public static func keepsSubject(model: String, rules: String, content: FileContent) -> Bool {
+    static func keepsSubject(model: String, rules: String, content: FileContent) -> Bool {
         // what the pictures say it's of
         let seen = content.imageHints + content.imageLabels
         guard !seen.isEmpty else { return true }

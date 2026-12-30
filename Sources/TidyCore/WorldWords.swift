@@ -3,18 +3,18 @@ import Foundation
 // TidyCore/WorldWords.swift — the words that give a file away in fifteen scripts
 // Reconstructed from the binary's outlined constant arrays (scripts/gen_worldwords.py).
 
-public enum WorldWords {
+enum WorldWords {
 
     /// Words that point at one kind of document, in the languages a paper can be in.
-    public struct Words {
-        public var settling: [String]
-        public var pointing: [String]
-        public var headings: [String]
+    struct Words {
+        var settling: [String]
+        var pointing: [String]
+        var headings: [String]
     }
 
     /// For each kind of paper: the words that settle what it is, the words that
     /// point at it, and the headings it travels under.
-    public static let signs: [FileCategory: Words] = [
+    static let signs: [FileCategory: Words] = [
         .invoice: Words(
             settling: [
                 "Rechnungsnummer", "Rechnungsnr", "Rechnungsdatum", "Rechnungsbetrag", "Rechnungsempfänger", "Zahlbar bis", "Zu zahlender Betrag",
@@ -228,7 +228,7 @@ public enum WorldWords {
     ]
 
     /// formWords: 35 words.
-    public static let formWords: [String] = [
+    static let formWords: [String] = [
             "formular", "bewerbungsformular", "antragsformular", "anmeldeformular", "antrag auf", "formulaire", "formulaire de demande",
             "bulletin d inscription", "solicitud", "formulario", "hoja de inscripción", "modulo di", "domanda di", "scheda di iscrizione",
             "formulário", "requerimento", "ficha de inscrição", "ficha de cadastro", "aanvraagformulier", "inschrijfformulier", "aanmeldformulier",
@@ -237,14 +237,14 @@ public enum WorldWords {
         ]
 
     /// numberedWork: 19 words.
-    public static let numberedWork: [String] = [
+    static let numberedWork: [String] = [
             "vorlesung", "lektion", "übung", "kapitel", "leçon", "chapitre", "lección",
             "capítulo", "lezione", "capitolo", "aula", "hoorcollege", "hoofdstuk", "лекция",
             "глава", "ders", "kuliah", "pertemuan", "bab"
         ]
 
     /// letterOpenings: 36 words.
-    public static let letterOpenings: [String] = [
+    static let letterOpenings: [String] = [
             "sehr geehrte", "sehr geehrter", "liebe", "lieber", "madame monsieur", "chère", "cher",
             "estimado", "estimada", "estimados", "gentile", "egregio", "caro", "cara",
             "prezado", "prezada", "geachte", "beste", "уважаемый", "уважаемая", "уважаемые",
@@ -254,7 +254,7 @@ public enum WorldWords {
         ]
 
     /// letterClosings: 30 words.
-    public static let letterClosings: [String] = [
+    static let letterClosings: [String] = [
             "mit freundlichen grüßen", "freundliche grüße", "cordialement", "salutations distinguées", "bien à vous", "atentamente", "un saludo",
             "saludos cordiales", "cordiali saluti", "distinti saluti", "atenciosamente", "cumprimentos", "met vriendelijke groet", "met vriendelijke groeten",
             "с уважением", "saygılarımızla", "saygılarımla", "hormat kami", "hormat saya", "salam hormat", "مع خالص التحيات",

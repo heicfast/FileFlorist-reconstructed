@@ -3,18 +3,18 @@
 import Foundation
 
 /// The no-AI fallback: what a file can be called from its own facts and words.
-public enum BasicNamer {
+enum BasicNamer {
 
     /// Words a title is cut at: the attribution begins.
-    public static let breakWords: Set<String> = ["by", "from", "via"]
+    static let breakWords: Set<String> = ["by", "from", "via"]
 
     /// Small words that may sit inside a title but never at its ends.
-    public static let joiningWords: Set<String> = [
+    static let joiningWords: Set<String> = [
         "and", "or", "at", "in", "of", "with", "to", "for"
     ]
 
     /// Words the menu bar puts into a screenshot, saying nothing.
-    public static let menuBarWords: Set<String> = [
+    static let menuBarWords: Set<String> = [
         "file", "edit", "view", "history", "bookmarks", "window", "help",
         "search", "share", "save", "close", "cut", "paste", "undo", "redo",
         "settings", "preferences", "account", "inbox", "compose", "reply",
@@ -22,7 +22,7 @@ public enum BasicNamer {
     ]
 
     /// Each kind's plain noun, and the words that mean it.
-    public static let kindWords: [FileCategory: (noun: String, synonyms: [String])] = [
+    static let kindWords: [FileCategory: (noun: String, synonyms: [String])] = [
         .invoice: ("invoice", ["bill", "vat invoice"]),
         .receipt: ("receipt", ["till receipt"]),
         .bankStatement: ("statement", ["bank statement"]),
@@ -47,7 +47,7 @@ public enum BasicNamer {
     ]
 
     /// What the file is, from its own facts and words, without any model.
-    public static func describe(_ facts: FileFacts, _ content: FileContent) -> FileDescription? {
+    static func describe(_ facts: FileFacts, _ content: FileContent) -> FileDescription? {
         // the kind: its own words first, then its facts
         let said = ([content.text] + content.headings).joined(separator: " ").lowercased()
         let guessed: FileCategory? = FileCategory.allCases.first { kind in

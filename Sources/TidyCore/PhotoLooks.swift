@@ -84,7 +84,7 @@ public actor PhotoLooks {
     /// The one cache the app uses.
     public static let shared = PhotoLooks()
 
-    public init(store: URL? = nil) {
+    init(store: URL? = nil) {
         self.store = store
         self.entries = [:]
     }

@@ -43,7 +43,7 @@ public enum OccasionContext {
 
     /// The words that mark each kind of occasion in what's near it.
     /// Evidence: kindWords : [OccasionKind : [String]].
-    public static let kindWords: [OccasionKind: [String]] = [
+    static let kindWords: [OccasionKind: [String]] = [
         .wedding: ["wedding", "marriage", "bride", "groom", "shaadi"],
         .birthday: ["birthday", "b'day", "janamdin", "cake"],
         .graduation: ["graduation", "convocation", "degree", "commencement"],
@@ -60,7 +60,7 @@ public enum OccasionContext {
 
     /// The calendar event the photos of one occasion most likely belong to.
     /// Evidence: bestEvent(for:moments:among:calendar:) -> CalendarEvent?.
-    public static func bestEvent(for occasion: Occasion, moments: [Date],
+    static func bestEvent(for occasion: Occasion, moments: [Date],
                                  among events: [CalendarEvent],
                                  calendar: Calendar) -> CalendarEvent? {
         let candidates = events.filter { event in

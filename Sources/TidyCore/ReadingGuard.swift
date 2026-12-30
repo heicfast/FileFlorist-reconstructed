@@ -78,7 +78,7 @@ public final class ReadingGuard: @unchecked Sendable {
     }
 
     /// The paths a log says were left open, by runs that never closed them.
-    public static func unfinished(in log: URL) -> Set<String> {
+    static func unfinished(in log: URL) -> Set<String> {
         guard let text = try? String(contentsOf: log, encoding: .utf8) else { return [] }
         var counts: [String: Int] = [:]
         for line in text.split(separator: "\n") {

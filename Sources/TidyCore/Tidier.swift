@@ -231,7 +231,7 @@ public struct Tidier {
     }
 
     /// What your rules say about a proposal, once it is made.
-    public func following(rulesFor proposal: Proposal, in folder: URL) -> Proposal {
+    func following(rulesFor proposal: Proposal, in folder: URL) -> Proposal {
         var changed = proposal
         let facts = FileInspector.facts(for: proposal.original)
         let folderName = folder.lastPathComponent
@@ -244,7 +244,7 @@ public struct Tidier {
     }
 
     /// The proposal for a file that came back with nothing: keep it, say why.
-    public func waiting(_ url: URL, in folder: URL) -> Proposal {
+    func waiting(_ url: URL, in folder: URL) -> Proposal {
         let facts = FileInspector.facts(for: url)
         return build(facts, FileContent(), judged: nil, folder: folder)
     }
@@ -281,7 +281,7 @@ public struct Tidier {
     }
 
     /// The proposal to make from what a file is and what it said, without asking anything more.
-    public func build(_ facts: FileFacts, _ content: FileContent,
+    func build(_ facts: FileFacts, _ content: FileContent,
                       judged: Judgement?, folder: URL) -> Proposal {
         let known = Self.known(facts, content)
         let category = judged?.category ?? known?.category ?? Self.certainKind(facts, content) ?? .other
@@ -330,7 +330,7 @@ public struct Tidier {
     // MARK: - Judgements
 
     /// What a recording's own words say it is, when they can be heard.
-    public func spokenTitle(_ facts: FileFacts, _ content: FileContent) -> Judgement? {
+    func spokenTitle(_ facts: FileFacts, _ content: FileContent) -> Judgement? {
         guard let title = content.documentTitle, !title.isEmpty else { return nil }
         let category = Self.certainKind(facts, content) ?? .other
         return Judgement(category: category, title: title, date: content.taken,
@@ -338,14 +338,14 @@ public struct Tidier {
     }
 
     /// Whether a file deserves a second, closer reading before it is placed.
-    public func wantsCloserLook(_ facts: FileFacts, _ content: FileContent) -> Bool {
+    func wantsCloserLook(_ facts: FileFacts, _ content: FileContent) -> Bool {
         guard modelReady else { return false }
         if content.text.isEmpty && content.imageLabels.isEmpty { return true }
         return Self.wordsDisagree(with: nil, facts, content)
     }
 
     /// Whether a file's own name is unclear and needs a new one.
-    public func wantsName(_ facts: FileFacts) -> Bool {
+    func wantsName(_ facts: FileFacts) -> Bool {
         guard settings.renameFiles else { return false }
         guard settings.onlyUnclearNames else { return true }
         let lowered = facts.baseName.lowercased()
@@ -396,12 +396,12 @@ public struct Tidier {
 }
 
 /// One first answer at a time: the ask in flight, and whether it has landed.
-public final class FirstAnswer: @unchecked Sendable {
+final class FirstAnswer: @unchecked Sendable {
     let lock = NSLock()
     var continuation: CheckedContinuation<Proposal, Never>?
     var answered: Bool
 
-    public init() {
+    init() {
         self.answered = false
     }
 }

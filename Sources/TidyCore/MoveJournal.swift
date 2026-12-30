@@ -28,11 +28,11 @@ public final class MoveJournal: @unchecked Sendable {
     }
 
     /// One journal line: either a move that was made, or an id that was undone.
-    public struct Line: Codable {
-        public var made: HistoryEntry?
-        public var undone: UUID?
+    struct Line: Codable {
+        var made: HistoryEntry?
+        var undone: UUID?
 
-        public init(made: HistoryEntry? = nil, undone: UUID? = nil) {
+        init(made: HistoryEntry? = nil, undone: UUID? = nil) {
             self.made = made
             self.undone = undone
         }

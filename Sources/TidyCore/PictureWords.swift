@@ -9,7 +9,7 @@ public enum PictureWords {
     // MARK: - Labels
 
     /// Labels so broad they name nothing in particular.
-    public static let broad: Set<String> = [
+    static let broad: Set<String> = [
         "object", "text", "screenshot", "wallpaper", "background", "interface",
         "device", "computer", "screen", "monitor", "keyboard", "font", "graphic",
         "design", "pattern", "material", "surface", "equipment", "appliance",
@@ -17,7 +17,7 @@ public enum PictureWords {
     ]
 
     /// Labels too vague to sort by.
-    public static let vague: Set<String> = [
+    static let vague: Set<String> = [
         "close-up", "macro", "angle", "view", "shot", "scene", "still", "frame",
         "photograph", "snapshot", "image", "picture", "sample", "example",
         "layout", "illustration", "vector", "render", "stock", "clip art",

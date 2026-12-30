@@ -3,10 +3,10 @@
 import Foundation
 
 /// How a name comes to say what the file is.
-public enum NamePatterns {
+enum NamePatterns {
 
     /// The words each kind answers to, in names and in what was read.
-    public static let kindsSaid: [FileCategory: Set<String>] = [
+    static let kindsSaid: [FileCategory: Set<String>] = [
         .invoice: ["invoice", "bill", "vat"],
         .receipt: ["receipt", "till"],
         .bankStatement: ["statement", "bank"],

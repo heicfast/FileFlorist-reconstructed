@@ -47,6 +47,8 @@ public class EKReminder {
 }
 
 /// SDK shape (session 39): EKAlarm(absoluteDate:) is the init Paperwork.add uses.
+/// SDK shape (session 39): EKAlarm(absoluteDate:) is the init Paperwork.add uses;
+/// EKReminder.addAlarm(_:) / EKCalendarItem.alarms are the callers' side.
 public class EKAlarm {
     public var absoluteDate: Date? { get { nil } set { } }
     public var relativeOffset: TimeInterval { get { 0 } set { } }

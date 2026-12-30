@@ -116,7 +116,7 @@ public enum Duplicates {
     }
 
     /// A quick fingerprint of a file's first bytes, for telling twins apart.
-    public static func glance(of url: URL) -> String? {
+    static func glance(of url: URL) -> String? {
         guard let handle = try? FileHandle(forReadingFrom: url),
               let head = try? handle.read(upToCount: 65_536) else { return nil }
         try? handle.close()

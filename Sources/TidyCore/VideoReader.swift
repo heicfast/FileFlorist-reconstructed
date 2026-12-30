@@ -11,7 +11,7 @@ import Vision
 // readRecord(of:into:)/frames(of:at:longestSide:)/lookClosely(at:close:),
 // nested FrameLook {close, lines, labels, faces} and Frame {sample, image}).
 
-public enum VideoReader {
+enum VideoReader {
 
     /// What one frame of video showed when looked at closely.
     struct FrameLook: Sendable {
@@ -44,7 +44,7 @@ public enum VideoReader {
     static let socialNamePattern = "Instagram|TikTok|Snapchat|WhatsApp|Telegram|CapCut"
 
     /// Everything one video said and showed, read once from its asset.
-    public static func read(_ facts: FileFacts) async throws -> FileContent {
+    static func read(_ facts: FileFacts) async throws -> FileContent {
         let asset = AVURLAsset(url: facts.url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
         guard let seconds = try? await asset.load(.duration).seconds, seconds > 0 else {
             return await unopenable(facts)
@@ -63,7 +63,7 @@ public enum VideoReader {
     }
 
     /// What a video shows at a spread of frames, without its length or metadata.
-    public static func look(at asset: AVURLAsset, seconds: Double) async -> FileContent {
+    static func look(at asset: AVURLAsset, seconds: Double) async -> FileContent {
         let marks: [Double] = stride(from: 0.0, to: max(seconds, 0.1), by: max(seconds / 5, 0.5)).map { $0 }
         let looks = await withTaskGroup(of: (Int, FrameLook).self) { group in
             for (index, mark) in marks.enumerated() {
@@ -87,7 +87,7 @@ public enum VideoReader {
     }
 
     /// A file that couldn't be opened as video at all.
-    public static func unopenable(_ facts: FileFacts) async -> FileContent {
+    static func unopenable(_ facts: FileFacts) async -> FileContent {
         FileContent()
     }
 

@@ -11,7 +11,7 @@ import Foundation
 // callback 0x1004247e0.
 
 public final class FolderWatcher: @unchecked Sendable {
-    public let queue: DispatchQueue
+    let queue: DispatchQueue
     var stream: OpaquePointer?
     var handler: Unmanaged<Handler>?
 
@@ -77,11 +77,11 @@ public final class FolderWatcher: @unchecked Sendable {
 }
 
 /// What the stream is watching and whom to tell.
-public final class Handler: @unchecked Sendable {
-    public let roots: [URL]
-    public let changes: @Sendable (URL, Set<URL>?) -> Void
+final class Handler: @unchecked Sendable {
+    let roots: [URL]
+    let changes: @Sendable (URL, Set<URL>?) -> Void
 
-    public init(roots: [URL], changes: @escaping @Sendable (URL, Set<URL>?) -> Void) {
+    init(roots: [URL], changes: @escaping @Sendable (URL, Set<URL>?) -> Void) {
         self.roots = roots
         self.changes = changes
     }

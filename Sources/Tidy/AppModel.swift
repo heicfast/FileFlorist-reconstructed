@@ -603,7 +603,7 @@ extension AppModel {
             var state = states[url] ?? FolderState()
             state.scanning = true
             states[url] = state
-            let listing: Result<Listing, Error>
+            let listing: Result<FileInspector.Listing, Error>
             do {
                 listing = .success(try FileInspector.listing(of: url, newest: 400, now: Date()))
             } catch {
@@ -617,7 +617,7 @@ extension AppModel {
     /// The read(_:listed:onlyNew:arriving:) shape from the closure's calls
     /// (Result unwrap 0x10001da90/0x10001dd10, state(for:) 0x10001e07c,
     /// states subscript 0x10001e29c, HistoryEntry at the tail).
-    func read(_ url: URL, listed: Result<Listing, Error>?, onlyNew: Bool, arriving: Set<URL>) {
+    func read(_ url: URL, listed: Result<FileInspector.Listing, Error>?, onlyNew: Bool, arriving: Set<URL>) {
         guard let listing = try? listed?.get() else {
             states[url]?.scanning = false
             return

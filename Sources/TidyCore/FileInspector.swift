@@ -4,34 +4,19 @@ import UniformTypeIdentifiers
 // TidyCore/FileInspector.swift — reconstructed from binary reflection metadata
 // Evidence: __swift5_fieldmd + __swift5_types + demangled symbols
 
-public struct DetailsCard: Codable, Equatable, Sendable {
-    public let url: URL
-    public let _model: String
-    public let __details: String
-    public let __reminded: String
-    public init(url: URL, _model: String, __details: String, __reminded: String) {
-        self.url = url
-        self._model = _model
-        self.__details = __details
-        self.__reminded = __reminded
-    }
-}
-
-public struct Listing: Codable, Equatable, Sendable {
-    public let files: [Foundation.URL]
-    public let unfinished: Bool
-    public var removed: [Foundation.URL]?
-    public var total: Int
-    public init(files: [Foundation.URL], unfinished: Bool, removed: [Foundation.URL]?, total: Int) {
-        self.files = files
-        self.unfinished = unfinished
-        self.removed = removed
-        self.total = total
-    }
-}
-
-
 public enum FileInspector {
+    /// What a folder listing comes to. Evidence: nominal type descriptor for
+    /// TidyCore.FileInspector.Listing (public, nested); getters/setters for removed
+    /// and total only (let files, let unfinished, var removed, var total); the
+    /// property initializers at 0x10035d2f4 / 0x10035d2fc return nil / 0; no
+    /// protocol conformance descriptors (not Equatable, Codable or Sendable).
+    public struct Listing {
+        public let files: [URL]
+        public let unfinished: Bool
+        public var removed: [URL]? = nil
+        public var total: Int = 0
+    }
+
     /// The facts a file says about itself: name, dates, size, type.
     /// Evidence: facts(for:) 0x1004086c8 — the resource-key Set literal is
     /// [.fileSizeKey, .creationDateKey, .contentModificationDateKey,
@@ -157,7 +142,7 @@ public enum FileInspector {
     /// lastPathComponent.lowercased() against the three-element literal
     /// ["screen shot", "screenshot", "clean shot"] (arrayDestroy count 3 at
     /// 0x10040c45c).
-    public static func isScreenshot(_ url: URL) -> Bool {
+    static func isScreenshot(_ url: URL) -> Bool {
         if extendedAttribute("com.apple.metadata:kMDItemIsScreenCapture", of: url) != nil {
             return true
         }

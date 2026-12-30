@@ -33,7 +33,7 @@ public struct KeyDetails: Codable, Equatable, Sendable {
 
 /// Reads the vendor, number, amount and dates a bill, receipt or ticket
 /// prints about itself.
-enum DetailReader {
+public enum DetailReader {
     /// Every currency the amount reader knows, as (symbol, code).
     static let currencies: [(String, String)] = [
         ("₹", "INR"), ("Rs.", "INR"), ("Rs", "INR"), ("INR", "INR"),
@@ -90,7 +90,7 @@ enum DetailReader {
     /// (0x100492f80) and vendor(in:name:) (0x100492f94) are stored last;
     /// the temp is copied to the caller and destroyed. The evaluation order
     /// amount, dates, number, vendor rules out a single trailing init call.
-    static func read(_ text: String, name: String) -> KeyDetails {
+public     static func read(_ text: String, name: String) -> KeyDetails {
         var details = KeyDetails(vendor: nil, number: nil, amount: nil, value: nil,
                                 currency: nil, date: nil, due: nil, expires: nil)
         if let (printed, value, currency) = amount(in: text) {

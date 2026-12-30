@@ -6,7 +6,7 @@ import Foundation
 public enum NameQuality {
 
     /// Words the machine writes when nobody has named anything.
-    public static let defaultNameWords: Set<String> = [
+    static let defaultNameWords: Set<String> = [
         "img", "image", "dsc", "dcp", "pxl", "mvc", "shot", "screen",
         "screenshot", "scan", "document", "untitled", "new", "file",
         "download", "recording", "clip", "video", "audio", "photo",
@@ -14,14 +14,14 @@ public enum NameQuality {
     ]
 
     /// Words that name the tool the file came through, not the file.
-    public static let toolWords: Set<String> = [
+    static let toolWords: Set<String> = [
         "copy", "export", "whatsapp", "telegram", "signal", "zoom",
         "slack", "discord", "pages", "keynote", "numbers", "excel",
         "word", "docs", "gmail", "scanned"
     ]
 
     /// Words so broad they could mean anything.
-    public static let genericWords: Set<String> = [
+    static let genericWords: Set<String> = [
         "stuff", "things", "misc", "various", "general", "other", "others",
         "items", "documents", "files", "pictures", "photos", "material",
         "information", "info", "data", "personal", "private", "important",
@@ -29,7 +29,7 @@ public enum NameQuality {
     ]
 
     /// Words that say the name was never really decided.
-    public static let unclearWords: Set<String> = [
+    static let unclearWords: Set<String> = [
         "unknown", "unnamed", "temp", "tmp", "test", "draft", "final",
         "version", "todo", "xxx", "aaa", "asdf", "qwerty", "pending",
         "unsorted"

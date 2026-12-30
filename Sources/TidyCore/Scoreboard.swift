@@ -75,13 +75,13 @@ public enum Scoreboard {
 
     /// A snapshot of one run: when it was, how files were grouped, and whether
     /// the model took part — kept so later runs can be compared against it.
-    public struct Past: Codable {
-        public var label: String
-        public var date: Date
-        public var groups: [String: [Int]]
-        public var withModel: Bool?
+    struct Past: Codable {
+        var label: String
+        var date: Date
+        var groups: [String: [Int]]
+        var withModel: Bool?
 
-        public init(label: String, date: Date, groups: [String: [Int]], withModel: Bool?) {
+        init(label: String, date: Date, groups: [String: [Int]], withModel: Bool?) {
             self.label = label
             self.date = date
             self.groups = groups

@@ -48,7 +48,7 @@ public struct Lessons: Codable, Equatable, Sendable {
     public init() {}
 
     /// What you keep calling a word's kind, when it comes back.
-    var repeated: [Taught] {
+public     var repeated: [Taught] {
         taught.filter { ($0.times ?? 0) >= 3 }
     }
 

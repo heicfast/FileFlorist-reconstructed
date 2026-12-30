@@ -52,17 +52,17 @@ public enum Translator {
 }
 
 /// Which frames of a video are worth a closer look, and what they carry.
-public enum FramePicker {
+enum FramePicker {
 
     /// One sampled frame's own numbers, for picking the steadiest and clearest.
-    public struct Sample: Equatable, Sendable {
-        public let time: Double
-        public let brightness: Double
-        public let contrast: Double
-        public let detail: Double
-        public let small: [UInt8]
+    struct Sample: Equatable, Sendable {
+        let time: Double
+        let brightness: Double
+        let contrast: Double
+        let detail: Double
+        let small: [UInt8]
 
-        public init(time: Double, brightness: Double, contrast: Double, detail: Double, small: [UInt8]) {
+        init(time: Double, brightness: Double, contrast: Double, detail: Double, small: [UInt8]) {
             self.time = time
             self.brightness = brightness
             self.contrast = contrast
@@ -72,13 +72,13 @@ public enum FramePicker {
     }
 
     /// The moments worth sampling in a video of a given length.
-    public static func pick(from length: Double, every: Double) -> [Double] {
+    static func pick(from length: Double, every: Double) -> [Double] {
         guard length > 0, every > 0 else { return [] }
         return stride(from: 0.0, to: length, by: every).map { $0 }
     }
 
     /// Whether two videos show the same words, by reading a frame of each.
-    public static func sameWords(_ first: URL, _ second: URL, seconds: Double) async -> Bool {
+    static func sameWords(_ first: URL, _ second: URL, seconds: Double) async -> Bool {
         let one = await words(of: first, at: seconds)
         let two = await words(of: second, at: seconds)
         return one == two

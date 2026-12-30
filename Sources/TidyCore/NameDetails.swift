@@ -3,16 +3,16 @@
 import Foundation
 
 /// The details a draft name can be filled out with.
-public enum NameDetails {
+enum NameDetails {
 
     /// Everyday settings that don't say where a photo was.
-    public static let notPlaces: Set<String> = [
+    static let notPlaces: Set<String> = [
         "home", "house", "work", "school", "office", "gym", "car",
         "room", "table", "indoors", "outdoors"
     ]
 
     /// The draft, filled out with what the file itself says.
-    public static func completed(_ draft: String, _ facts: FileFacts, _ content: FileContent,
+    static func completed(_ draft: String, _ facts: FileFacts, _ content: FileContent,
                                  category: FileCategory) -> String {
         // everything the file said, on one line for the patterns
         let said = ([content.text] + content.headings + content.imageLabels).joined(separator: " ")

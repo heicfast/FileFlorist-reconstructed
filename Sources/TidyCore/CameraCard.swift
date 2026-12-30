@@ -6,10 +6,10 @@ import UniformTypeIdentifiers
 public enum CameraCard {
 
     /// Media files that mean "a camera was here".
-    static let mediaExtensions: Set<String> = ["jpg", "jpeg", "heic", "heif", "png", "cr2", "cr3", "nef", "arw", "raf", "dng", "rw2", "orf", "mp4", "mov", "avi", "m4v"]
+    public static let mediaExtensions: Set<String> = ["jpg", "jpeg", "heic", "heif", "png", "cr2", "cr3", "nef", "arw", "raf", "dng", "rw2", "orf", "mp4", "mov", "avi", "m4v"]
 
     /// A volume is a camera card when it carries a DCIM folder.
-    public static func isCard(at url: URL) -> Bool {
+    static func isCard(at url: URL) -> Bool {
         dcim(on: url) != nil
     }
 
@@ -21,7 +21,7 @@ public enum CameraCard {
     }
 
     /// Every mounted volume that looks like a camera card.
-    public static func mountPoints() -> [URL] {
+    static func mountPoints() -> [URL] {
         (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeIsReadOnlyKey], options: []) ?? [])
             .filter { !$0.path.hasPrefix("/System") && isCard(at: $0) }
     }

@@ -6,13 +6,13 @@ import Foundation
 public enum NameBuilder {
 
     /// The day stamp: 2026-03-08.
-    public static let dayFormat: Date.ISO8601FormatStyle = .iso8601.year().month().day()
+    static let dayFormat: Date.ISO8601FormatStyle = .iso8601.year().month().day()
 
     /// The month stamp: 2026-03.
-    public static let monthFormat: Date.ISO8601FormatStyle = .iso8601.year().month()
+    static let monthFormat: Date.ISO8601FormatStyle = .iso8601.year().month()
 
     /// Names no file system wants to meet.
-    public static let reservedNames: Set<String> = [
+    static let reservedNames: Set<String> = [
         "con", "prn", "aux", "nul",
         "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
         "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"
@@ -43,7 +43,7 @@ public enum NameBuilder {
     }
 
     /// The date a name already carries, if it carries one.
-    public static func dateInName(_ name: String) -> Date? {
+    static func dateInName(_ name: String) -> Date? {
         guard let found = stamp(in: name) else { return nil }
         return (try? dayFormat.parse(found)) ?? (try? monthFormat.parse(found))
     }

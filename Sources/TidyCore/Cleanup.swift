@@ -274,7 +274,7 @@ public enum TaxPack {
         ///     (ccmp/cset pairs at 0x10038743c-0x1003872d4; the +1 adds traps on
         ///     overflow — matches `y + 1` arithmetic)
         ///   .month(y, m): year == y && month == m
-        public func contains(_ s: String) -> Bool {
+        func contains(_ s: String) -> Bool {
             guard let year = Int(s.prefix(4)) else { return false }
             switch self {
             case .calendar(let calendarYear):
@@ -356,7 +356,7 @@ public enum TaxPack {
 
     /// Write the one-page PDF that lists what the pack holds.
     /// Evidence: summaryPDF(_:title:to:) throws — PDFKit/PDF writer path.
-    public static func summaryPDF(_ history: [HistoryEntry], title: String, to destination: URL) throws {
+    static func summaryPDF(_ history: [HistoryEntry], title: String, to destination: URL) throws {
         let lines = ["Tax Pack — \(title)", ""] + history.map { entry in
             "\(entry.to.lastPathComponent) — \(entry.category?.label ?? "Paper")"
         }
@@ -428,7 +428,7 @@ public enum ReceiptExport {
     /// The paper's date: the stamp in its name when it carries one, else the
     /// day it was filed (0x10039e714: deletingPathExtension → lastPathComponent
     /// → the stamp regex's group 1 → ISO 8601 year-month-day otherwise).
-    public static func date(of entry: HistoryEntry) -> String {
+    static func date(of entry: HistoryEntry) -> String {
         let name = entry.to.deletingPathExtension().lastPathComponent
         if let match = stamp.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
            let range = Range(match.range(at: 1), in: name) {
@@ -441,7 +441,7 @@ public enum ReceiptExport {
     /// comma form the number (0x10039f57c-0x10039f604), what follows minus its
     /// whitespace is the currency (0x10039f634-0x10039f6fc), and the number is
     /// printed with "%.2f" (0x10039f784).
-    public static func split(_ text: String) -> (String, String) {
+    static func split(_ text: String) -> (String, String) {
         var digits = ""
         var currency = ""
         var inDigits = true

@@ -14,7 +14,7 @@ public enum PDFSplitter {
         public var pages: ClosedRange<Int>
         public var title: String
 
-        public init(pages: ClosedRange<Int>, title: String) {
+        init(pages: ClosedRange<Int>, title: String) {
             self.pages = pages
             self.title = title
         }
@@ -71,7 +71,7 @@ public enum PDFSplitter {
     }
 
     /// Whether a page's words are really the start of a new document inside the PDF.
-    public static func startsNewDocument(_ words: String, after previous: String) async -> Bool {
+    static func startsNewDocument(_ words: String, after previous: String) async -> Bool {
         guard !words.isEmpty, !previous.isEmpty else { return false }
         let detector = NLTagger(tagSchemes: [.lexicalClass])
         detector.string = words

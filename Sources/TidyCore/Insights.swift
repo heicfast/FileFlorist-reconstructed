@@ -49,22 +49,24 @@ public struct Insight: Identifiable, Equatable, Sendable {
     public struct Month: Equatable, Sendable {
         public var start: Date
         public var value: Double
-        public init(start: Date, value: Double) {
+        init(start: Date, value: Double) {
             self.start = start
             self.value = value
         }
     }
 
     /// What a month's numbers count.
+    /// fieldmd: kind 2, 3 cases -- money carries its currency code (String),
+    /// count and bytes carry nothing. InsightChart.describe formats each.
     public enum MonthUnit: Equatable, Sendable {
-        case money, count, bytes
+        case money(String), count, bytes
     }
 
     /// A small figure shown beside the headline.
     public struct Mini: Equatable, Sendable {
         public var value: String
         public var label: String
-        public init(value: String, label: String) {
+        init(value: String, label: String) {
             self.value = value
             self.label = label
         }
@@ -79,7 +81,7 @@ public struct Insight: Identifiable, Equatable, Sendable {
         public var date: Date?
         public var urgent: Bool
         public var files: [URL]
-        public init(title: String, detail: String, value: String, fraction: Double?,
+        init(title: String, detail: String, value: String, fraction: Double?,
                     date: Date?, urgent: Bool, files: [URL]) {
             self.title = title
             self.detail = detail
@@ -96,7 +98,7 @@ public struct Insight: Identifiable, Equatable, Sendable {
         public var title: String
         public var note: String?
         public var rows: [Insight.Row]
-        public init(title: String, note: String?, rows: [Insight.Row]) {
+        init(title: String, note: String?, rows: [Insight.Row]) {
             self.title = title
             self.note = note
             self.rows = rows
@@ -145,7 +147,7 @@ public struct Insight: Identifiable, Equatable, Sendable {
         }
     }
 
-    public init(kind: InsightKind, relevance: Double, figure: String, figureLabel: String,
+    init(kind: InsightKind, relevance: Double, figure: String, figureLabel: String,
                 line: String, months: [Insight.Month], monthUnit: Insight.MonthUnit,
                 sections: [Insight.Section], files: [URL], minis: [Insight.Mini]) {
         self.kind = kind
@@ -170,12 +172,12 @@ public struct Insight: Identifiable, Equatable, Sendable {
 ///   payee(String?) -> String?, subject(of: String) -> String?
 public enum Insights {
     /// What the insights are made from.
-    public struct Context {
-        public let files: [InsightFile]
-        public let now: Date
-        public let calendar: Calendar
+    struct Context {
+        let files: [InsightFile]
+        let now: Date
+        let calendar: Calendar
 
-        public init(files: [InsightFile], now: Date, calendar: Calendar) {
+        init(files: [InsightFile], now: Date, calendar: Calendar) {
             self.files = files
             self.now = now
             self.calendar = calendar
@@ -183,7 +185,7 @@ public enum Insights {
 
         /// The files of one kind, newest first.
         /// Evidence: Context.of(TidyCore.FileCategory...) -> [TidyCore.InsightFile]
-        public func of(_ categories: FileCategory...) -> [InsightFile] {
+        func of(_ categories: FileCategory...) -> [InsightFile] {
             files.filter { entry in
                 guard let category = entry.category else { return false }
                 return categories.contains(category)
@@ -192,30 +194,34 @@ public enum Insights {
 
         /// Days from today until a date (negative once past).
         /// Evidence: Context.days(until: Date) -> Int
-        public func days(until date: Date) -> Int {
+        func days(until date: Date) -> Int {
             calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
                                     to: calendar.startOfDay(for: date)).day ?? 0
         }
 
         /// A date said the short way: "12 Feb".
         /// Evidence: Context.when(Date) -> String
-        public func `when`(_ date: Date) -> String {
+        func `when`(_ date: Date) -> String {
             date.formatted(.dateTime.day().month(.wide))
         }
     }
 
     /// A day said shortly, for rows and figures. Evidence: day(Date) -> String.
-    public static func day(_ date: Date) -> String {
+    static func day(_ date: Date) -> String {
         date.formatted(.dateTime.day().month())
     }
 
-    /// An amount of money with its currency. Evidence: money(Double, String) -> String.
-    public static func money(_ value: Double, _ currency: String) -> String {
-        String(format: "%@ %@", currency, value.formatted(.number.precision(.fractionLength(0...2))))
+    /// An amount of money with its currency. Evidence: money(Double, String) -> String,
+    /// specialization <Arg[2] = Dead> 0x10046f864: Currency(code:locale:) with
+    /// Locale.autoupdatingCurrent, .precision(.fractionLength(n)) with n = 0 when
+    /// value.rounded() == value else 2 (frinta + fcmp + csel 0/2), BinaryFloatingPoint.formatted.
+    static func money(_ value: Double, _ currency: String) -> String {
+        value.formatted(.currency(code: currency, locale: .autoupdatingCurrent)
+            .precision(.fractionLength(value.rounded() == value ? 0 : 2)))
     }
 
     /// "1 receipt" / "3 receipts". Evidence: plural(Int, String, String) -> String.
-    public static func plural(_ count: Int, _ one: String, _ many: String) -> String {
+    static func plural(_ count: Int, _ one: String, _ many: String) -> String {
         count == 1 ? "1 \(one)" : "\(count) \(many)"
     }
 
@@ -252,13 +258,13 @@ public enum Insights {
     }
 
     /// Turn files into insights, best first.
-    public static func make(_ context: Context) -> [Insight] {
+    static func make(_ context: Context) -> [Insight] {
         found(in: context.files, mine: [], now: context.now, calendar: context.calendar)
     }
 
     /// Bills to pay and papers to renew, added to Reminders on the right day.
     /// Evidence: bills(Context) -> Insight? — closure #8 builds rows grouped by payee.
-    public static func bills(_ context: Context) -> Insight? {
+    static func bills(_ context: Context) -> Insight? {
         let due = context.of(.invoice, .receipt)
             .compactMap { file -> (InsightFile, Date)? in
                 guard let date = file.details?.due else { return nil }
@@ -286,7 +292,7 @@ public enum Insights {
 
     /// Papers that run out: visas, insurances, warranties.
     /// Evidence: expiring(Context) -> Insight?
-    public static func expiring(_ context: Context) -> Insight? {
+    static func expiring(_ context: Context) -> Insight? {
         let papers = context.of(.idDocument, .contract, .ticket, .taxDocument)
             .compactMap { file -> (InsightFile, Date)? in
                 guard let date = file.details?.expires, context.days(until: date) <= 90 else { return nil }
@@ -310,7 +316,7 @@ public enum Insights {
 
     /// Where the money went, by month and by who was paid.
     /// Evidence: spending(Context) -> Insight? — months charted in money.
-    public static func spending(_ context: Context) -> Insight? {
+    static func spending(_ context: Context) -> Insight? {
         let papers = context.of(.invoice, .receipt, .bankStatement)
         guard !papers.isEmpty else { return nil }
         let byMonth = Dictionary(grouping: papers) { file in
@@ -324,18 +330,24 @@ public enum Insights {
             return Insight.Month(start: start, value: total)
         }.sorted { $0.start < $1.start }
         let total = months.map(\.value).reduce(0, +)
+        // The currency most papers were in: Dictionary(grouping:by:) over the papers by
+        // currency (closure propagated into 0x10044db74), the largest group taken with
+        // max(by:) (closure #3: ((key: String, value: [InsightFile]), (key: String,
+        // value: [InsightFile])) -> Bool); its key feeds money(total, code) four times.
+        let byCurrency = Dictionary(grouping: papers) { $0.details?.currency ?? "" }
+        let code = byCurrency.max { $0.value.count < $1.value.count }?.key ?? ""
         return Insight(kind: .spending, relevance: 0.7,
-                       figure: money(total, ""),
+                       figure: money(total, code),
                        figureLabel: "Where the money went, by month and by who was paid.",
                        line: "",
-                       months: months, monthUnit: .money,
+                       months: months, monthUnit: .money(code),
                        sections: [], files: papers.map(\.url), minis: [])
     }
 
     /// Trips, from tickets and boarding passes.
     /// Evidence: trips(Context) -> Insight? — returns Optional of Optional
     /// (a found trip can itself be empty).
-    public static func trips(_ context: Context) -> Insight? {
+    static func trips(_ context: Context) -> Insight? {
         let tickets = context.of(.ticket)
         guard !tickets.isEmpty else { return nil }
         let rows = tickets.map { file in
@@ -356,7 +368,7 @@ public enum Insights {
 
     /// Tax documents gathered for the year's pack.
     /// Evidence: tax(Context) -> Insight? — closure #3 tests a (String, String) pair.
-    public static func tax(_ context: Context) -> Insight? {
+    static func tax(_ context: Context) -> Insight? {
         let papers = context.of(.taxDocument, .receipt, .invoice)
             .filter { file in
                 let year = context.calendar.component(.year, from: file.date)
@@ -378,7 +390,7 @@ public enum Insights {
 
     /// Study material that piles up quietly.
     /// Evidence: studies(Context) -> Insight?
-    public static func studies(_ context: Context) -> Insight? {
+    static func studies(_ context: Context) -> Insight? {
         let study = context.of(.studyMaterial)
         guard !study.isEmpty else { return nil }
         return Insight(kind: .studies, relevance: 0.4,
@@ -397,7 +409,7 @@ public enum Insights {
 
     /// Photos of people and days worth remembering.
     /// Evidence: memories(Context) -> Insight? — closure #3 filters (String, [InsightFile]) groups.
-    public static func memories(_ context: Context) -> Insight? {
+    static func memories(_ context: Context) -> Insight? {
         let photos = context.of(.photo)
         guard !photos.isEmpty else { return nil }
         let grouped = Dictionary(grouping: photos) { file in
@@ -420,7 +432,7 @@ public enum Insights {
 
     /// Screenshots taken and never looked at again.
     /// Evidence: screenshots(Context) -> Insight? — closure #1 maps InsightFile -> String (folder).
-    public static func screenshots(_ context: Context) -> Insight? {
+    static func screenshots(_ context: Context) -> Insight? {
         let shots = context.of(.screenshot)
         guard !shots.isEmpty else { return nil }
         let byFolder = Dictionary(grouping: shots, by: \.folder)
@@ -441,7 +453,7 @@ public enum Insights {
 
     /// Videos and where they live.
     /// Evidence: videos(Context) -> Insight?
-    public static func videos(_ context: Context) -> Insight? {
+    static func videos(_ context: Context) -> Insight? {
         let films = context.of(.video)
         guard !films.isEmpty else { return nil }
         return Insight(kind: .videos, relevance: 0.4,
@@ -455,7 +467,7 @@ public enum Insights {
     /// Big files you may have forgotten, biggest first.
     /// Evidence: storage(Context) -> Insight? — closure #2 maps
     /// (FileCategory, [InsightFile]) -> (FileCategory, Int64, [InsightFile]).
-    public static func storage(_ context: Context) -> Insight? {
+    static func storage(_ context: Context) -> Insight? {
         let big = context.files.sorted { $0.size > $1.size }.prefix(10)
         guard !big.isEmpty else { return nil }
         let grouped = Dictionary(grouping: big) { $0.category ?? .other }
@@ -473,54 +485,5 @@ public enum Insights {
                        months: [], monthUnit: .bytes,
                        sections: [Insight.Section(title: "Storage", note: nil, rows: rows)],
                        files: big.map(\.url), minis: [])
-    }
-}
-
-/// Places on the disk everyone shares, with the names users know them by.
-/// Evidence: statics in TidyCore/Insights — displayName(_:) at 0x1000b41b0
-/// (specialized with Arg[1] dead), freeSpace(at:), statics home/desktop/
-/// pictures/documents/downloads, cached `names: [URL: String]` and
-/// `free: [URL: (bytes: Int64?, at: Date)]` maps
-/// (module-cache discriminators _7A7FCEE484EA5A8C6DAF27FC2EBE4E70).
-public enum DiskFacts {
-    /// The names users know the standard places by, cached after first ask.
-    private static var names: [URL: String] = [:]
-    /// Free-space samples, so the number settles instead of flickering.
-    private static var free: [URL: (bytes: Int64?, at: Date)] = [:]
-
-    /// The home folder of whoever is running the app.
-    public static var home: URL { FileManager.default.homeDirectoryForCurrentUser }
-
-    /// The Desktop.
-    public static var desktop: URL { home.appendingPathComponent("Desktop") }
-
-    /// The Documents folder.
-    public static var documents: URL { home.appendingPathComponent("Documents") }
-
-    /// The Pictures folder.
-    public static var pictures: URL { home.appendingPathComponent("Pictures") }
-
-    /// The Downloads folder.
-    public static var downloads: URL { home.appendingPathComponent("Downloads") }
-
-    /// The name a folder shows in the Finder, localized when the Mac is.
-    public static func displayName(_ url: URL) -> String {
-        if let cached = names[url] { return cached }
-        let name = FileManager.default.displayName(atPath: url.path)
-        names[url] = name
-        return name
-    }
-
-    /// Bytes free on the volume that holds the URL, or nil when unknown.
-    /// Cached for a minute at a time so the figure settles.
-    public static func freeSpace(at url: URL) -> Int64? {
-        let now = Date()
-        if let sample = free[url], now.timeIntervalSince(sample.at) < 60 {
-            return sample.bytes
-        }
-        let values = (try? url.resourceValues(forKeys: [.volumeAvailableCapacityKey]))?.volumeAvailableCapacity
-        let bytes = values.map(Int64.init)
-        free[url] = (bytes, now)
-        return bytes
     }
 }

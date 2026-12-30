@@ -4,12 +4,12 @@ import Foundation
 
 /// Duplicate and version names: spotting the marker that says a file is another
 /// file again, and marking a name as the next version when it has to stand aside.
-public enum Versions {
+enum Versions {
 
     /// The marker that makes a name a version of another: "2" in "Report 2"
     /// or "Report (2)", "copy" in "copy of Report" or "Report copy". Nil when
     /// the name is no version of anything.
-    public static func marker(_ name: String) -> String? {
+    static func marker(_ name: String) -> String? {
         let lowered = name.lowercased()
 
         // "copy of Report", "Report copy" — the classic duplicate shapes.
@@ -31,7 +31,7 @@ public enum Versions {
     /// The name a duplicate should take: if it collides with `baseName` (or is already
     /// a numbered version of it), it comes back as the next number along — "Report",
     /// "Report 2", "Report 3". A name that clashes with nothing comes back as it was.
-    public static func marked(_ name: String, baseName: String) -> String {
+    static func marked(_ name: String, baseName: String) -> String {
         let base = plain(baseName)
         guard !base.isEmpty, plain(name) == base else { return name }
         let next = (Int(marker(name) ?? "") ?? 1) + 1
@@ -39,7 +39,7 @@ public enum Versions {
     }
 
     /// A name with its version marker taken off, so "Report 2" and "Report" meet as "Report".
-    public static func plain(_ name: String) -> String {
+    static func plain(_ name: String) -> String {
         var words = name.split(separator: " ").map(String.init)
         if words.count > 1, let last = words.last, last.allSatisfy(\.isNumber), last.count <= 3 {
             words.removeLast()
@@ -58,7 +58,7 @@ public enum Versions {
     }
 
     /// Whether two names are the same name, once their markers are out of the way.
-    public static func sameFile(_ one: String, _ other: String) -> Bool {
+    static func sameFile(_ one: String, _ other: String) -> Bool {
         let left = plain(one).lowercased()
         let right = plain(other).lowercased()
         return !left.isEmpty && left == right

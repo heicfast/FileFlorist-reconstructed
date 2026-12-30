@@ -25,7 +25,7 @@ public enum FileQuestions {
         public var text: String
         public var sources: [URL]
 
-        public init(text: String, sources: [URL] = []) {
+        init(text: String, sources: [URL] = []) {
             self.text = text
             self.sources = sources
         }
@@ -71,7 +71,7 @@ public enum FileQuestions {
 
     /// The numbers written in a text.
     /// Evidence: static FileQuestions.figures(in: String) -> [String].
-    public static func figures(in text: String) -> [String] {
+    static func figures(in text: String) -> [String] {
         text.split(whereSeparator: { $0.isWhitespace || $0 == "," || $0 == "\n" })
             .filter { $0.contains(where: { $0.isNumber }) }
             .map(String.init)
@@ -79,7 +79,7 @@ public enum FileQuestions {
 
     /// The words that carry a text's meaning.
     /// Evidence: static FileQuestions.keywords(String) -> [String].
-    public static func keywords(_ text: String) -> [String] {
+    static func keywords(_ text: String) -> [String] {
         let stops: Set<String> = ["the", "a", "of", "and", "to", "in", "is", "it", "was", "for"]
         return text
             .split(whereSeparator: { $0.isWhitespace || $0.isPunctuation })
@@ -126,16 +126,16 @@ struct AIOutline {
 
 
 /// An answer that arrives in pieces.
-public enum Streamed {
+enum Streamed {
 
     /// One piece in flight, and the lock that keeps it whole.
-    public final class Progress: @unchecked Sendable {
+    final class Progress: @unchecked Sendable {
         let lock = NSLock()
         var value: String?
         var updated = ContinuousClock.now
         var done = false
 
-        public init() {}
+        init() {}
     }
 }
 
@@ -164,7 +164,7 @@ public struct RecordingOutline: Sendable, Equatable {
         public var title: String
         public var text: String
 
-        public init(start: Double, title: String, text: String) {
+        init(start: Double, title: String, text: String) {
             self.start = start
             self.title = title
             self.text = text
@@ -180,7 +180,7 @@ public struct RecordingOutline: Sendable, Equatable {
     public var title: String?
     public var chapters: [Chapter]
 
-    public init(title: String? = nil, chapters: [Chapter] = []) {
+    init(title: String? = nil, chapters: [Chapter] = []) {
         self.title = title
         self.chapters = chapters
     }

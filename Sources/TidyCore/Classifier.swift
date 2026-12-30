@@ -14,17 +14,17 @@ import Foundation
 // in the binary). Signs: category + settling + pointing + headings (fieldmd).
 
 /// The reading of a file's own words.
-public enum Classifier {
+enum Classifier {
 
     /// How surely a file's words name its kind.
-    public enum Certainty: String, RawRepresentable, Sendable {
+    enum Certainty: String, RawRepresentable, Sendable {
         case weak
         case likely
         case certain
     }
 
     /// The signs one category leaves in a document's words.
-    public struct Signs {
+    struct Signs {
         let category: FileCategory
         let settling: [String]
         let pointing: [String]
@@ -202,7 +202,7 @@ public enum Classifier {
     /// Words that say a document is a form, in any language the words come in.
     static let formPhrases: [String] = WorldWords.formWords.map { plain($0).trimmingCharacters(in: .whitespaces) }
     /// Read a file's words and name its kind, with how surely.
-    public static func judge(_ facts: FileFacts, _ content: FileContent) -> (category: FileCategory, certainty: Certainty) {
+    static func judge(_ facts: FileFacts, _ content: FileContent) -> (category: FileCategory, certainty: Certainty) {
         if let fixed = fixedCategory(facts) { return (fixed, .certain) }
         if let kind = formatKind(facts) { return (kind, .certain) }
         let top = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(40).map(String.init)
