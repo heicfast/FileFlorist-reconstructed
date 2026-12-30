@@ -701,11 +701,10 @@ private struct BrowserPane: View {
 ///   notch (or the top of the screen) for a moment." } (label 0x100291c9c);
 ///   Toggle(isOn: \quietDuringFocus [0x100611300]) { "Quiet during Focus";
 ///   "While Do Not Disturb or another Focus is on: …"; `if model.
-///   quietDuringFocus, INFocusStatusCenter.default.authorizationStatus
-///   != .authorized { Text("macOS hasn't let File Florist know when a Focus is on
-///   yet, so this can't work for now.").foregroundStyle(Studio.accentText) }` }
-///   (label 0x100291eb4: ldrb +0x7b, objc defaultCenter → authorizationStatus,
-///   `cmp x22, #3; b.ne` = status != 3 (.authorized) shows the notice)
+///   quietDuringFocus, INFocusStatusCenter.defaultCenter().authorizationStatus
+///   == 3 { Text("macOS hasn't let File Florist know when a Focus is on yet,
+///   so this can't work for now.").foregroundStyle(Studio.accentText) }` }
+///   (label 0x100291eb4: ldrb +0x7b, objc authorizationStatus, cmp #3)
 ///   .onAppear { if model.quietDuringFocus { FocusWatch.ask() } }
 ///   (closure #3 0x100292384: ldrb +0x7b, bl 0x10011094c);
 ///   Toggle(isOn: \islandGlowsUntilSeen [0x100611330]) { "Glow until you
@@ -752,7 +751,11 @@ private struct NotificationsPane: View {
                 Toggle(isOn: Bindable(model).quietDuringFocus) {
                     Text("Quiet during Focus")
                     Text("While Do Not Disturb or another Focus is on: no pop-ups at the notch and no sounds. Sorting goes on, and the notch glows for what you missed.")
-                    if model.quietDuringFocus, INFocusStatusCenter.default.authorizationStatus != .authorized {
+                    // closure #2 0x100291eb4: the class property (objc_opt_self on the
+                    // INFocusStatusCenter class + defaultCenter), and cmp x22, #3 at
+                    // 0x1002920f4 — the note is for the *authorized* status: the user
+                    // said yes, and macOS still reports no Focus.
+                    if model.quietDuringFocus, INFocusStatusCenter.default.authorizationStatus == .authorized {
                         Text("macOS hasn't let File Florist know when a Focus is on yet, so this can't work for now.")
                             .foregroundStyle(Studio.accentText)
                     }

@@ -52,56 +52,102 @@ public enum NameDetails {
         return sentenceCase(name)
     }
 
-    /// Who a letter is addressed to, if it says.
+    /// Who a letter is addressed to, when it names a role rather than a person
+    /// (addressee 0x100519300). Only a letter gets this far: a line beginning
+    /// dear/to/subject/sub/respected somewhere in the text, else nothing. Of
+    /// the first 8 lines (trimmed), skipping any that starts "dear", the first
+    /// that opens with a role — To / The / Branch Manager … Customer Service —
+    /// contributes what follows the role (group 1); when nothing follows, the
+    /// next line stands in. Its first comma-free part, trimmed of whitespace
+    /// and full stops, is the addressee when it reads as a name: at most four
+    /// words, no digit, every word capitalised or "of"/"&", and not itself a
+    /// salutation (subject/sub/dear/sir/madam/re).
     static func addressee(_ content: FileContent) -> String? {
-        // "Dear Sarah," or "To Sarah," near the top of the page
-        let lines = content.text.split(whereSeparator: \.isNewline).prefix(20)
-        for line in lines {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            for opener in ["Dear ", "To "] where trimmed.hasPrefix(opener) {
-                let rest = trimmed.dropFirst(opener.count)
-                let named = rest.prefix(while: { !$0.isPunctuation && !$0.isWhitespace })
-                if !named.isEmpty { return String(named) }
-            }
+        guard content.text.range(of: "(?im)^\\s*(dear|to|subject|sub|respected)\\b", options: .regularExpression) != nil else { return nil }
+        let lines = content.text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.prefix(8)
+        for (index, line) in lines.enumerated() {
+            if line.lowercased().hasPrefix("dear") { continue }
+            guard let roles = try? NSRegularExpression(pattern: "(?i)^(?:to,?\\s+)?(?:the\\s+)?(?:branch manager|hiring manager|hr manager|general manager|manager|principal|registrar|director|head of admissions|admissions office|customer care|customer service)\\s*,?\\s*(.*)$"),
+                  let match = roles.firstMatch(in: line, options: [], range: NSRange(line.startIndex..., in: line)),
+                  let range = Range(match.range(at: 1), in: line) else { continue }
+            let who = String(line[range]).trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
+            let named = who.isEmpty && index + 1 < lines.count ? lines[index + 1] : who
+            let first = String(named.split(separator: ",").first ?? "").trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: ".")))
+            let words = first.split(separator: " ")
+            guard words.count <= 4, !first.contains(where: \.isNumber),
+                  words.allSatisfy({ $0 == "of" || $0 == "&" || $0.first?.isUppercase == true }) else { return nil }
+            if first.range(of: "(?i)^(subject|sub|dear|sir|madam|re)\\b", options: .regularExpression) != nil { return nil }
+            return first
         }
         return nil
     }
 
-    /// The first line that says anything.
+    /// The name of a log file from its own lines (logName 0x100517a00): the
+    /// messages of the first 20 lines stamped as log entries (a date-time,
+    /// then a level, INFO … FATAL, bracketed or not, then the message); with
+    /// fewer than three it is not a log. The service is the first thing that
+    /// looks like one — word characters with a - _ . inside, or a d-suffixed
+    /// daemon like syslogd — in the first 15 characters of any message after
+    /// the first; "System log" when none.
     static func logName(_ lines: [String]) -> String? {
-        lines
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .first { !$0.isEmpty }
-    }
-
-    /// The first character down, the rest left alone.
-    static func lowerFirst(_ word: String) -> String {
-        guard let first = word.first else { return word }
-        return first.lowercased() + String(word.dropFirst())
-    }
-
-    /// The first character up, and shouting in the rest calmed.
-    static func sentenceCase(_ line: String) -> String {
-        // word by word: an all-caps word is shouting, a mixed word is a name
-        let words = line.split(separator: " ").map { word -> String in
-            let letters = word.filter(\.isLetter)
-            let shouty = letters.count >= 3 && letters.allSatisfy(\.isUppercase)
-            return shouty ? word.lowercased() : String(word)
+        let stamp = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?\S*\s+(?:\[?(?:INFO|WARN|WARNING|ERROR|DEBUG|TRACE|FATAL)\]?)\s+(.+)/
+        let messages = lines.prefix(20).compactMap { try? $0.wholeMatch(of: stamp)?.output.1 }.map(String.init)
+        guard messages.count > 2 else { return nil }
+        let service = /^([A-Za-z][\w.-]*[-_.][\w.-]+|[a-z]+d)\b/
+        for (index, message) in messages.enumerated() {
+            if let stem = try? message.prefix(15).firstMatch(of: service)?.output.1, index > 0 {
+                return "\(stem) log"
+            }
         }
-        guard let head = words.first else { return "" }
-        let cased = head.first.map { String($0).uppercased() + String(head.dropFirst()) } ?? head
-        let rest = words.dropFirst().joined(separator: " ")
-        return rest.isEmpty ? cased : cased + " " + rest
+        return "System log"
     }
 
-    /// The file's plain kind, from its own words alone.
+    /// The first character down when it heads a plain word before another plain
+    /// word (lowerFirst 0x10051a084): two space-separated parts, the first
+    /// word's first character up and the rest lowercase, the next word
+    /// starting lowercase — "Gas bill" becomes "gas bill", "NASA budget" stays.
+    static func lowerFirst(_ word: String) -> String {
+        let parts = word.split(separator: " ")
+        guard parts.count >= 2, let first = word.first, first.isUppercase,
+              parts[0].dropFirst().allSatisfy({ $0.isLowercase }),
+              let second = parts[1].first, second.isLowercase else { return word }
+        return first.lowercased() + word.dropFirst()
+    }
+
+    /// Only a shouting line is touched (sentenceCase 0x100518e08): one that
+    /// equals its uppercased form with more than four letters. Its long words
+    /// (over three) and its small words are lowercased, short acronyms stay,
+    /// and the first character goes up — "THE NASA BUDGET" → "The NASA budget".
+    static func sentenceCase(_ line: String) -> String {
+        guard line == line.uppercased() else { return line }
+        guard line.filter(\.isLetter).count > 4 else { return line }
+        let small: Set<String> = ["and", "of", "the", "for", "to", "in", "on", "by", "with", "a", "an"]
+        let calmed = line.split(separator: " ").map { word in
+            word.count > 3 || small.contains(word.lowercased()) ? word.lowercased() : String(word)
+        }.joined(separator: " ")
+        return calmed.prefix(1).uppercased() + calmed.dropFirst()
+    }
+
+    /// A diary page's plain kind (plainKind 0x10051838c). Its trimmed,
+    /// non-empty lines: unless the first three all open with "dear diary" it
+    /// is one entry, "Diary entry"/"diary"; a page of greetings is a log,
+    /// named by logName (kind "log"). When no log name comes of it, a first
+    /// line of 4–40 characters, 1–5 words, opening uppercase without digits
+    /// that mentions a list/notes/plan/to-do/shopping/packing/groceries/checklist,
+    /// followed by three or more unbulleted lines each opening lowercase with
+    /// 4–10 words, no ":" ending and no digit, makes it a poem.
     static func plainKind(_ content: FileContent) -> (name: String, kind: String)? {
-        // the clearest line it printed: its title, or its first heading
-        guard let line = logName([content.documentTitle ?? ""] + content.headings) else { return nil }
-        // the kind words across every kind, longest first
-        let every = NamePatterns.kindsSaid.values.flatMap { $0 }.sorted { $0.count > $1.count }
-        let lowered = line.lowercased()
-        guard let kind = every.first(where: lowered.contains) else { return nil }
-        return (name: line, kind: kind)
+        let lines = content.text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard lines.prefix(3).allSatisfy({ $0.range(of: "(?i)^dear diary\\b", options: .regularExpression) != nil }) else {
+            return ("Diary entry", "diary")
+        }
+        if let name = logName(lines) { return (name, "log") }
+        guard let line = lines.first, (4..<41).contains(line.count), (1..<6).contains(line.split(separator: " ").count),
+              let first = line.first, first.isUppercase, !line.contains(where: \.isNumber) else { return nil }
+        let prose = lines.dropFirst().filter { !$0.hasPrefix("•") }
+        guard line.range(of: "(?i)\\b(list|notes|plan|to-?do|shopping|packing|groceries|checklist)\\b", options: .regularExpression) != nil,
+              prose.count >= 3,
+              prose.allSatisfy({ $0.first?.isLowercase == true && (4..<11).contains($0.split(separator: " ").count) && !$0.hasSuffix(":") && !$0.contains(where: \.isNumber) }) else { return nil }
+        return (line + " poem", "poem")
     }
 }
