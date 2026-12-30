@@ -161,12 +161,21 @@ public enum ContentReader {
     static func headings(of page: PDFPage) -> [String] {
         guard let attributed = page.attributedString, attributed.length > 0 else { return [] }
         var lines: [(text: String, size: CGFloat)] = []
-        let string = attributed.string
-        string.enumerateSubstrings(in: NSRange(location: 0, length: string.length), options: .byLines) { substring, enclosing, _, stop in
+        // Binary (0x1003d5ab4): attributedString, its length, then `string`
+        // and `length` again on it (objc_msgSend$string / $length) and
+        // enumerateSubstringsInRange:options:usingBlock: straight on the
+        // NSString — a Swift String has no `length` and the overlay's
+        // enumerateSubstrings(in:) takes a Range, so the receiver is the
+        // bridged NSString (macOS CI 52720072570 failed on the String form).
+        let string = attributed.string as NSString
+        string.enumerateSubstrings(in: NSRange(location: 0, length: string.length), options: .byLines) { substring, substringRange, _, stop in
             guard let substring else { return }
             let text = substring.trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty else { return }
-            let font = attributed.attribute(.font, at: enclosing.location, effectiveRange: nil) as? NSFont
+            // the closure (0x1003d1e50) asks for the NSFontAttributeName global
+            // (loaded from 0x100752870, not Key.font) at the substring's own range
+            // (its second argument), effectiveRange nil.
+            let font = attributed.attribute(NSFontAttributeName, at: substringRange.location, effectiveRange: nil) as? NSFont
             lines.append((text, font?.pointSize ?? 0))
             if lines.count >= 60 { stop.pointee = true }
         }
