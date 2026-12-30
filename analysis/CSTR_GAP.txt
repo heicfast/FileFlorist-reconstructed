@@ -1,6 +1,6 @@
-# units 97; strings referenced 1371; missing from sources 612 (45%)
+# units 97; strings referenced 1371; missing from sources 541 (39%)
 
-== Tidy/FolderView  missing 47/75
+== Tidy/FolderView  missing 46/75
    0x1006c7130 <- 0x100111010 closure #1 () -> SwiftUI.ScrollPosition in static Tidy.FolderView.($s4Tidy10FolderViewV14s
         'Tidy/FolderView.swift'
    0x1006c7800 <- 0x10011b6c0 closure #2 () -> SwiftUI.TupleView<((<<opaque return type of (extension in SwiftUI):SwiftU
@@ -11,8 +11,6 @@
         'Move every file into its folder (⌘↩). Undo puts them all back.'
    0x1006c76b0 <- 0x10011c1d4 Tidy.(TopBar in _3174B0A1C0656B9B453690C3136EB24F).action.getter : some
         'Put every file back where it was, with its old name (⌥⌘Z)'
-   0x1006c7910 <- 0x10011cc3c Tidy.(TopBar in _3174B0A1C0656B9B453690C3136EB24F).readyLine.getter : Swift.String
-        ' more after these'
    0x1006c7680 <- 0x10011f268 Tidy.(SortedBar in _3174B0A1C0656B9B453690C3136EB24F).body.getter : some
         'View.task @ Tidy/FolderView.swift:'
    0x1006c7e10 <- 0x1001257a4 closure #1 () -> SwiftUI.TupleView<(SwiftUI.ModifiedContent<<<opaque return type of (exten
@@ -96,7 +94,7 @@
    0x1006c7660 <- 0x100163118 function signature specialization <Arg[1] = Dead> of static Tidy.WhyLines.saying(TidyCore.
         'You taught this: '
 
-== TidyCore/PictureTitle  missing 47/52
+== TidyCore/PictureTitle  missing 46/52
    0x1006d7910 <- 0x100542688 function signature specialization <Arg[0] = [Closure Propagated : closure #20 (Swift.Strin
         '(?i)(•\\s*leave$|^leave$|^end call$|^mute$|^unmute$|^share screen$)'
    0x1006d7280 <- 0x100542ba4 function signature specialization <Arg[0] = [Closure Propagated : closure #25 (Swift.Strin
@@ -183,8 +181,6 @@
         "&'’.,:!?-+#/()"
    0x1006d7960 <- 0x10054fb68 function signature specialization <Arg[2] = Dead> of static TidyCore.PictureTitle.printed(
         '"“”\'‘’.,:;'
-   0x1006cf8b0 <- 0x10054fb68 function signature specialization <Arg[2] = Dead> of static TidyCore.PictureTitle.printed(
-        '^(photo|photos|shot|image|picture)\\s+by\\b|\\b(photography|studio|pictures)\\b.*\\b(19|20)\\d{2}\\b|\\bnot for sale\\b|\\bwatermark\\b'
    0x1006d7a60 <- 0x100550e50 function signature specialization <Arg[3] = Dead> of static TidyCore.PictureTitle.sharpene
         'note|list|to-do|todo|checklist|schedule|plan'
    0x1006d7a00 <- 0x100550e50 function signature specialization <Arg[3] = Dead> of static TidyCore.PictureTitle.sharpene
@@ -278,7 +274,7 @@
    0x1006d2550 <- 0x10047a508 function signature specialization <Arg[1] = Dead> of static TidyCore.Insights.storage(Tidy
         'arrived this month'
 
-== TidyCore/ModelJudge  missing 39/56
+== TidyCore/ModelJudge  missing 36/56
    0x1006d4b00 <- 0x1004c4db4 one-time initialization function for documents
         "You sort a person's files and give them clear, short names. Decide what one file IS, by its purpose, never by words it happens to mention.\ninvoice: a bill still asking to be paid, sent by a seller or "
    0x1006d5170 <- 0x1004c4db4 one-time initialization function for documents
@@ -303,14 +299,8 @@
         'model: picture with writing'
    0x1006d57b0 <- 0x1004d09f4 (29) suspend resume partial function for static TidyCore.ModelJudge.(aboutPicture in _E029
         'model: picture, exactly which'
-   0x1006d48d0 <- 0x1004d66a8 (1) suspend resume partial function for static TidyCore.ModelJudge.verdict(_: TidyCore.Fil
-        '\nAnother reader thought this is '
    0x1006d4900 <- 0x1004d66a8 (1) suspend resume partial function for static TidyCore.ModelJudge.verdict(_: TidyCore.Fil
         '. Look again, carefully, at what it is for.'
-   0x1006d48b0 <- 0x1004d6f24 (3) suspend resume partial function for static TidyCore.ModelJudge.settled(TidyCore.FileCa
-        'model: second opinion'
-   0x1006d4930 <- 0x1004d7270 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #1 () async throws -> TidyCore
-        'Text in the file'
    0x1006d5bc0 <- 0x1004d7270 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #1 () async throws -> TidyCore
         '\nThe picture is the first page of the file.'
    0x1006d5ba0 <- 0x1004d73bc one-time initialization function for pictureRoom
@@ -358,81 +348,7 @@
    0x1006cf330 <- 0x1004ef86c function signature specialization <Arg[1] = Dead> of TidyCore.AIKind.init(FoundationModels
         'Unexpected value "'
 
-== TidyCore/Tidier  missing 36/37
-   0x1006d95f0 <- 0x1005bac88 (4) suspend resume partial function for TidyCore.Tidier.sharpened(_: TidyCore.Proposal, in
-        'model, asked again: '
-   0x1006d9570 <- 0x1005bbd80 (11) suspend resume partial function for TidyCore.Tidier.sharpened(_: TidyCore.Proposal, i
-        'Apple Intelligence couldn’t answer this time, so this file waits for you to check.'
-   0x1006d95d0 <- 0x1005bbd80 (11) suspend resume partial function for TidyCore.Tidier.sharpened(_: TidyCore.Proposal, i
-        'model had trouble: waits'
-   0x1006d9790 <- 0x1005bdcfc TidyCore.Tidier.spokenTitle(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.Judgemen
-        'A meeting or talk: '
-   0x1006d99f0 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'Password-protected PDF'
-   0x1006d9a10 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'Locked with a password'
-   0x1006d98a0 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'com.apple.quarantine'
-   0x1006d9880 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'you keep these in '
-   0x1006d9860 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'FLORIST_NO_LADDER'
-   0x1006d9800 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'Files like this one are often named or filed wrongly, so it waits for you to check.'
-   0x1006d99d0 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        ' (the model said '
-   0x1006d9920 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        "Its name is only the words written on it; what it is wasn't clear."
-   0x1006d98c0 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        "Nothing else in it bears out Apple Intelligence's name for it."
-   0x1006d9970 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'Apple Intelligence called it “'
-   0x1006d99a0 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        "”, but its own description doesn't say so."
-   0x1006d9900 <- 0x1005bdf78 TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Jud
-        'picture not sure: '
-   0x1006d97b0 <- 0x1005c2cd8 TidyCore.Tidier.wantsCloserLook(TidyCore.FileFacts, TidyCore.FileContent) -> Swift.Bool
-        'FLORIST_ASK_SETTLED'
-   0x1006d97d0 <- 0x1005c2cd8 TidyCore.Tidier.wantsCloserLook(TidyCore.FileFacts, TidyCore.FileContent) -> Swift.Bool
-        'settled by its own writing: no model'
-   0x1006cf8b0 <- 0x1005c8b60 function signature specialization <Arg[0] = Owned To Guaranteed> of function signature spe
-        '^(photo|photos|shot|image|picture)\\s+by\\b|\\b(photography|studio|pictures)\\b.*\\b(19|20)\\d{2}\\b|\\bnot for sale\\b|\\bwatermark\\b'
-   0x1006d9a30 <- 0x1005c9010 function signature specialization <Arg[2] = Dead> of static TidyCore.Tidier.plausible(Tidy
-        '([$€£₹¥]|\\b(rs|inr|usd|eur)\\.?)\\s?\\d|\\d[\\d,]*\\.\\d{2}\\b|\\b\\d{1,3}(,\\d{2,3})+\\b'
-   0x1006d9a90 <- 0x1005c9010 function signature specialization <Arg[2] = Dead> of static TidyCore.Tidier.plausible(Tidy
-        '\\b(form|itr|pan|tds|gst|assessment year)\\b'
-   0x1006d9bd0 <- 0x1005c9010 function signature specialization <Arg[2] = Dead> of static TidyCore.Tidier.plausible(Tidy
-        '\\b\\d{1,2}[/ .-](\\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\\w*[/ .-]\\d{2,4}\\b|\\b(pnr|booking|seat|gate|flight|train)\\b'
-   0x1006d9c60 <- 0x1005c9010 function signature specialization <Arg[2] = Dead> of static TidyCore.Tidier.plausible(Tidy
-        '(19|20)\\d{2}\\s*[年년.]\\s*\\d{1,2}|搭乗|乗車|座席|登机|车票|座位|탑승|승차|좌석|билет|место|bilet|billet|billete|biglietto|bilhete|fahrkarte|bordkarte|tiket|تذكرة|المقعد'
-   0x1006d9b60 <- 0x1005c9010 function signature specialization <Arg[2] = Dead> of static TidyCore.Tidier.plausible(Tidy
-        '\\b[A-Z]{5}\\d{4}[A-Z]\\b|\\b\\d{4}\\s\\d{4}\\s\\d{4}\\b|\\b[A-Z]{1,3}\\d{6,}\\b|passport|licen[cs]e|identity'
-   0x1006d9dc0 <- 0x1005c9404 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.weigh(_: TidyC
-        'second opinion: '
-   0x1006d9de0 <- 0x1005c9404 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.weigh(_: TidyC
-        ' (not borne out)'
-   0x1006d9ac0 <- 0x1005ca350 function signature specialization <Arg[1] = Dead> of static TidyCore.Tidier.billLike(TidyC
-        '\\b(total|subtotal|amount|paid|payment|cash|change|balance|due|bill|invoice|receipt|gst|vat|tax|upi|rs|inr)\\b|कुल|राशि|रसीद|बिल'
-   0x1006d9d40 <- 0x1005cb1d8 function signature specialization <Arg[4] = Dead> of static TidyCore.Tidier.weakName(_: Ti
-        "Its name doesn't say who it's from."
-   0x1006d9d70 <- 0x1005cb1d8 function signature specialization <Arg[4] = Dead> of static TidyCore.Tidier.weakName(_: Ti
-        "Its name says only that it's a document; what it is wasn't clear."
-   0x1006d9700 <- 0x1005cba48 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.doubts(_: Tidy
-        'Its words point to '
-   0x1006d9610 <- 0x1005cba48 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.doubts(_: Tidy
-        "Its words don't say much about what it is."
-   0x1006d96e0 <- 0x1005cba48 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.doubts(_: Tidy
-        'The paper-kind reader leans to '
-   0x1006d96c0 <- 0x1005cba48 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.doubts(_: Tidy
-        'Apple Intelligence read it as '
-   0x1006d9690 <- 0x1005cba48 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.doubts(_: Tidy
-        "It's shaped like a till receipt."
-   0x1006d9670 <- 0x1005cba48 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.doubts(_: Tidy
-        "It's shaped like an ID card."
-   0x1006d9640 <- 0x1005cba48 function signature specialization <Arg[6] = Dead> of static TidyCore.Tidier.doubts(_: Tidy
-        ', but this one reads as something else.'
-
-== TidyCore/Scoreboard  missing 29/33
+== TidyCore/Scoreboard  missing 28/33
    0x1006d7c70 <- 0x100565be8 (6) suspend resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.U
         'video: %.0f s, %.0f×%.0f, still %.2f, frames %@'
    0x1006d7cb0 <- 0x100565be8 (6) suspend resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.U
@@ -479,8 +395,6 @@
         '\\s*\\d{4}-\\d{2}-\\d{2}(\\s+\\d+)?$'
    0x1006d8060 <- 0x10057f5f4 function signature specialization <Arg[1] = Dead> of static TidyCore.Scoreboard.sumInName(
         '(?:(?:R\\$|[$€£₹¥₩]|\\brs\\.?)\\s?(\\d[\\d.,]*\\d|\\d)(?![\\d-]))|(?:(?<![\\d-])(\\d[\\d.,]*\\d|\\d)\\s?(?:€|£|₹|¥|₩|\\bEUR\\b|\\bINR\\b))'
-   0x1006d8040 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
-        "name doesn't say "
    0x1006d8020 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
         "name doesn't say which: "
    0x1006d7fe0 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
@@ -538,50 +452,6 @@
    0x1006caf90 <- 0x1002618f8 (1) suspend resume partial function for function signature specialization <Arg[2] = Dead> 
         'files(containing:in:)'
 
-== Tidy/AppModel  missing 21/40
-   0x1006c5690 <- 0x100002868 Tidy.SidebarItem.init(saved: Swift.String?, folders: [Foundation.URL]) -> Tidy.SidebarItem
-        'Tidy/AppModel.swift'
-   0x1006c58f0 <- 0x1000063c0 (1) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.(_sends
-        '_createCheckedThrowingContinuation(_:)'
-   0x1006c54d0 <- 0x1000123fc Tidy.AppModel.() -> Tidy.AppModel(in _8EE52FBDAE984CEEAA6CC2EB11118D6C).init() -> Tidy.App
-        'search-index.sqlite'
-   0x1006c5760 <- 0x10001ddf4 Tidy.AppModel.(read in _8EE52FBDAE984CEEAA6CC2EB11118D6C)(_: Foundation.URL, listed: Swift
-        'This folder is a code project, so File Florist leaves it as it is: moving or renaming a file here could break it. Its downloads and documents are safe to sort in other folders.'
-   0x1006c5820 <- 0x10001ddf4 Tidy.AppModel.(read in _8EE52FBDAE984CEEAA6CC2EB11118D6C)(_: Foundation.URL, listed: Swift
-        'File Florist can’t open this folder. Check that it still exists, and that File Florist is allowed to use it in System Settings › Privacy & Security › Files and Folders.'
-   0x1006c5ca0 <- 0x10002aa14 Tidy.AppModel.tag(_: [Foundation.URL], as: Swift.String) -> ()
-        '1 file tagged “'
-   0x1006c5c80 <- 0x10002aa14 Tidy.AppModel.tag(_: [Foundation.URL], as: Swift.String) -> ()
-        ' files tagged “'
-   0x1006c5c60 <- 0x10002ae44 Tidy.AppModel.untag(_: [Foundation.URL], tag: Swift.String) -> ()
-        '” is off those files.'
-   0x1006c56e0 <- 0x10003f428 Tidy.AppModel.(sortArrivals in _8EE52FBDAE984CEEAA6CC2EB11118D6C)(_: [Foundation.URL], in:
-        ' files arrived in “'
-   0x1006c5700 <- 0x10003f428 Tidy.AppModel.(sortArrivals in _8EE52FBDAE984CEEAA6CC2EB11118D6C)(_: [Foundation.URL], in:
-        '” at once. Auto-sort leaves a batch this big for you: open the folder to sort it.'
-   0x1006c5980 <- 0x100043b10 Tidy.AppModel.(showWeeklyNote in _8EE52FBDAE984CEEAA6CC2EB11118D6C)(now: Foundation.Date) 
-        'Your week with File Florist'
-   0x1006c5a20 <- 0x100051e20 (3) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.setName
-        'File Florist wasn’t allowed to read Calendar or Contacts. You can allow it in System Settings › Privacy & Security.'
-   0x1006c5ce0 <- 0x100053128 (4) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.make(_:
-        'File Florist couldn’t make the '
-   0x1006c5cc0 <- 0x1000581f8 (2) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.lookFor
-        '” looks like one document.'
-   0x1006c59c0 <- 0x10005d90c Tidy.AppModel.addFolder() -> ()
-        'Sort This Folder'
-   0x1006c56c0 <- 0x10008aa38 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.defaultFolders()
-        'com.apple.screencapture'
-   0x1006c5aa0 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
-        'Attachments opened from Mail'
-   0x1006c5ac0 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
-        'Mail keeps the attachments you open (not the ones you save, which go to Downloads) in a folder of its own. macOS will ask once to let File Florist see it.'
-   0x1006c5b60 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
-        'Library/Containers/com.apple.mail/Data/Library/Mail Downloads'
-   0x1006c5bc0 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
-        'The Downloads folder in iCloud Drive, for files saved there from your iPhone or iPad.'
-   0x1006c5c20 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
-        'Library/Mobile Documents/com~apple~CloudDocs/Downloads'
-
 == Tidy/OverviewView  missing 16/50
    0x1006c8df0 <- 0x1001ef5d0 function signature specialization <Arg[0] = [Closure Propagated : closure #5 ((key: TidyCo
         'Tidy/OverviewView.swift'
@@ -615,6 +485,38 @@
         'Every file is in its place, and nothing is due.'
    0x1006c93e0 <- 0x1001fff44 closure #2 () -> SwiftUI.TupleView<(Tidy.CardTitle<SwiftUI.EmptyView>, SwiftUI.Text?, Swif
         'ellipsis.circle.fill'
+
+== Tidy/AppModel  missing 15/40
+   0x1006c5690 <- 0x100002868 Tidy.SidebarItem.init(saved: Swift.String?, folders: [Foundation.URL]) -> Tidy.SidebarItem
+        'Tidy/AppModel.swift'
+   0x1006c58f0 <- 0x1000063c0 (1) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.(_sends
+        '_createCheckedThrowingContinuation(_:)'
+   0x1006c54d0 <- 0x1000123fc Tidy.AppModel.() -> Tidy.AppModel(in _8EE52FBDAE984CEEAA6CC2EB11118D6C).init() -> Tidy.App
+        'search-index.sqlite'
+   0x1006c5ca0 <- 0x10002aa14 Tidy.AppModel.tag(_: [Foundation.URL], as: Swift.String) -> ()
+        '1 file tagged “'
+   0x1006c5c80 <- 0x10002aa14 Tidy.AppModel.tag(_: [Foundation.URL], as: Swift.String) -> ()
+        ' files tagged “'
+   0x1006c5c60 <- 0x10002ae44 Tidy.AppModel.untag(_: [Foundation.URL], tag: Swift.String) -> ()
+        '” is off those files.'
+   0x1006c5980 <- 0x100043b10 Tidy.AppModel.(showWeeklyNote in _8EE52FBDAE984CEEAA6CC2EB11118D6C)(now: Foundation.Date) 
+        'Your week with File Florist'
+   0x1006c5a20 <- 0x100051e20 (3) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.setName
+        'File Florist wasn’t allowed to read Calendar or Contacts. You can allow it in System Settings › Privacy & Security.'
+   0x1006c5ce0 <- 0x100053128 (4) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.make(_:
+        'File Florist couldn’t make the '
+   0x1006c5cc0 <- 0x1000581f8 (2) suspend resume partial function for closure #1 () async -> () in Tidy.AppModel.lookFor
+        '” looks like one document.'
+   0x1006c5aa0 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
+        'Attachments opened from Mail'
+   0x1006c5ac0 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
+        'Mail keeps the attachments you open (not the ones you save, which go to Downloads) in a folder of its own. macOS will ask once to let File Florist see it.'
+   0x1006c5b60 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
+        'Library/Containers/com.apple.mail/Data/Library/Mail Downloads'
+   0x1006c5bc0 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
+        'The Downloads folder in iCloud Drive, for files saved there from your iPhone or iPad.'
+   0x1006c5c20 <- 0x100093850 function signature specialization <Arg[0] = Dead> of static Tidy.AppModel.extraPlaces.gett
+        'Library/Mobile Documents/com~apple~CloudDocs/Downloads'
 
 == TidyCore/TextClues  missing 15/15
    0x1006d8b00 <- 0x1005a2268 static TidyCore.TextClues.dates(in: Swift.String, now: Foundation.Date, first: Swift.Bool)
@@ -734,30 +636,6 @@
    0x1006c9e20 <- 0x100224fb4 function signature specialization <Arg[0] = Exploded> of Tidy.PermissionsPage.(foldersNote
         'Not allowed: %@. File Florist can’t sort there until it is.'
 
-== Tidy/Browser  missing 11/17
-   0x1006c5d80 <- 0x1000a02e8 Tidy.Browser.shown.getter : [Tidy.BrowserItem]
-        'Tidy/Browser.swift'
-   0x1006c5e90 <- 0x1000a4b50 closure #1 () -> SwiftUI._ConditionalContent<SwiftUI._ConditionalContent<<<opaque return t
-        'Nothing here is called “'
-   0x1006c5eb0 <- 0x1000a4b50 closure #1 () -> SwiftUI._ConditionalContent<SwiftUI._ConditionalContent<<<opaque return t
-        'This folder is empty.'
-   0x1006c5f30 <- 0x1000a8678 closure #1 (Swift.Int, Foundation.URL) -> SwiftUI.TupleView<((<<opaque return type of (ext
-        'chevron.compact.right'
-   0x1006c5df0 <- 0x1000aafc4 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.TupleView<(SwiftUI.Text, <<opaqu
-        '; search to find the rest'
-   0x1006c5e10 <- 0x1000aafc4 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.TupleView<(SwiftUI.Text, <<opaqu
-        'A folder this big shows its folders and its newest files. Everything is still there, and search finds any of it.'
-   0x1006c5dc0 <- 0x1000aafc4 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.TupleView<(SwiftUI.Text, <<opaqu
-        'Space looks · Return opens · ⌘↑ goes up'
-   0x1006c5f70 <- 0x1000ad0a0 Tidy.(BrowserMenu in _7A7FCEE484EA5A8C6DAF27FC2EBE4E70).body.getter : some
-        ' Files with File Florist'
-   0x1006c59c0 <- 0x1000ad0a0 Tidy.(BrowserMenu in _7A7FCEE484EA5A8C6DAF27FC2EBE4E70).body.getter : some
-        'Sort This Folder'
-   0x1006c5f90 <- 0x1000ad0a0 Tidy.(BrowserMenu in _7A7FCEE484EA5A8C6DAF27FC2EBE4E70).body.getter : some
-        'Already Sorting This Folder'
-   0x1006c5fd0 <- 0x1000af4b4 closure #8 @Swift.MainActor () -> () in Tidy.(BrowserMenu in _7A7FCEE484EA5A8C6DAF27FC2EBE
-        '/System/Library/CoreServices/Finder.app'
-
 == Tidy/MainView  missing 11/33
    0x1006c8a10 <- 0x1001c8ea4 closure #1 () -> Swift.Bool in static Tidy.MainView.($s4Tidy8MainViewV8dropping33_6164D24B
         'Tidy/MainView.swift'
@@ -846,26 +724,6 @@
    0x1006cf330 <- 0x10035f130 function signature specialization <Arg[1] = Dead> of TidyCore.AIRuleAction.init(Foundation
         'Unexpected value "'
 
-== TidyCore/Eyes  missing 9/9
-   0x1006d1620 <- 0x1003f9980 _$s8TidyCore4EyesO11onOwnThread7through7seconds6counts_xSgAA5VigilC_SdSgSbxyYbKctYas8Senda
-        'onOwnThread(through:seconds:counts:_:)'
-   0x1006d1670 <- 0x1003fe4e4 one-time initialization function for (threads in _BBF868BCFBCD8FE8B0812F5D7576DD93)
-        'file-florist.eyes'
-   0x1006d1690 <- 0x1003ff730 one-time initialization function for usesHelper
-        'FLORIST_IN_PROCESS'
-   0x1006d1730 <- 0x1003ffaf0 closure #4 (Swift.String) -> Swift.Bool in TidyCore.Eyes.Reading.garbled.getter : Swift.Do
-        '(?i)^[a-z]{1,5}-?\\d+$|^\\d+[a-z]{1,3}$'
-   0x1006d1760 <- 0x100400b5c closure #1 @Sendable () throws -> TidyCore.Eyes.Shown? in static TidyCore.Eyes.page(in: __
-        'CIPerspectiveCorrection'
-   0x1006d1780 <- 0x100400b5c closure #1 @Sendable () throws -> TidyCore.Eyes.Shown? in static TidyCore.Eyes.page(in: __
-        'inputBottomRight'
-   0x1006d1650 <- 0x100404430 one-time initialization function for (clock in _BBF868BCFBCD8FE8B0812F5D7576DD93)
-        'file-florist.eyes.clock'
-   0x1006d1600 <- 0x100404910 (1) suspend resume partial function for TidyCore.Turns.enter() async -> ()
-        'TidyCore/Eyes.swift'
-   0x1006d16f0 <- 0x100406828 function signature specialization <Arg[0] = Exploded> of TidyCore.Eyes.Reading.summary.get
-        '%d words, %d letters, junk %.2f, sure %.2f%@: %@'
-
 == TidyCore/Models  missing 9/17
    0x1006d5c80 <- 0x1004f92e8 TidyCore.FileContent.(CodingKeys in _08C4869C0E4C0E2368C48797962B85ED).stringValue.getter 
         'pageKindProbability'
@@ -904,23 +762,23 @@
    0x1006c6090 <- 0x1000bf18c closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
         ' not imported before. They’re copied, named and sorted into occasions and folders; the card is left exactly as it is.'
 
-== Tidy/Island  missing 8/11
-   0x1006c8900 <- 0x1001abfd8 Tidy.Island.showSample() -> ()
-        '/tmp/Finance/Uber receipt ₹1,255.00 2026-10-14.pdf'
-   0x1006c8870 <- 0x1001ac2c4 Tidy.Island.(preparePanel in _B0CFD491C3C22FF52F83320F378D1AFB)() -> Swift.Bool
-        'Tidy/Island.swift'
-   0x1006c8940 <- 0x1001b7718 Tidy.(IslandContent in _B0CFD491C3C22FF52F83320F378D1AFB).body.getter : some
-        'View.task @ Tidy/Island.swift:'
-   0x1006c58f0 <- 0x1001ba098 (1) suspend resume partial function for closure #3 () async -> () in Tidy.(IslandContent i
-        '_createCheckedThrowingContinuation(_:)'
-   0x1006c89a0 <- 0x1001bb280 closure #1 (Swift.Int, (url: Foundation.URL, image: __C.NSImage)) -> <<opaque return type 
-        'Drag it anywhere, or click to see it in Finder'
-   0x1006c5fd0 <- 0x1001bd250 function signature specialization <Arg[1] = Dead> of static Tidy.Island.revealInFinder([Fo
-        '/System/Library/CoreServices/Finder.app'
-   0x1006c88c0 <- 0x1001bd250 function signature specialization <Arg[1] = Dead> of static Tidy.Island.revealInFinder([Fo
-        'com.apple.finder'
-   0x1006c8890 <- 0x1001bd678 function signature specialization <Arg[0] = Dead> of Tidy.(NotchGlow in _B0CFD491C3C22FF52
-        'init(coder:) has not been implemented'
+== Tidy/FileMapView  missing 8/18
+   0x1006c6df0 <- 0x1000fb470 closure #1 () -> Swift.String in static Tidy.FileMapView.($s4Tidy11FileMapViewV6search33_A
+        'Tidy/FileMapView.swift'
+   0x1006c6e10 <- 0x1000fb828 Tidy.FileMapView.body.getter : some
+        'View.task @ Tidy/FileMapView.swift:'
+   0x1006c7080 <- 0x1000ff7bc closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
+        'Find a file or folder'
+   0x1006e58d0 <- 0x1000ffb74 closure #3 @Swift.MainActor () -> () in closure #3 () -> SwiftUI.TupleView<(<<opaque retur
+        "Accessing Environment<%s>'s value outside of being installed on a View. This will always read the default value and will not update."
+   0x1006c6ec0 <- 0x1000ffb74 closure #3 @Swift.MainActor () -> () in closure #3 () -> SwiftUI.TupleView<(<<opaque retur
+        "Accessing Environment's value outside of being installed on a View. This will always read the default value and will not update."
+   0x1006c6020 <- 0x100105490 closure #5 (Swift.Set<Foundation.UUID>) -> SwiftUI.TupleView<(SwiftUI.Button<SwiftUI.Text>
+        'Incorrect actor executor assumption; Expected same executor as '
+   0x1006c6e40 <- 0x100107e8c closure #7 () -> SwiftUI.Text? in closure #4 () -> SwiftUI.TupleView<(SwiftUI.VStack<Swift
+        'Nothing matches.'
+   0x1006c6e60 <- 0x100107e8c closure #7 () -> SwiftUI.Text? in closure #4 () -> SwiftUI.TupleView<(SwiftUI.VStack<Swift
+        'Files appear here once File Florist has sorted some.'
 
 == TidyCore/Classifier  missing 8/8
    0x1006d08b0 <- 0x10037d70c function signature specialization <Arg[2] = Dead> of static TidyCore.Classifier.isLetter([
@@ -958,21 +816,37 @@
    0x1006d1b10 <- 0x10041a324 (1) suspend resume partial function for function signature specialization <Arg[2] = Dead> 
         "You answer questions about the user's own files, using only the text given from them. Answer in one or two short sentences. Copy amounts, dates and names exactly as they are written. Say which numbere"
 
-== Tidy/FileMapView  missing 7/18
-   0x1006c6df0 <- 0x1000fb470 closure #1 () -> Swift.String in static Tidy.FileMapView.($s4Tidy11FileMapViewV6search33_A
-        'Tidy/FileMapView.swift'
-   0x1006c6e10 <- 0x1000fb828 Tidy.FileMapView.body.getter : some
-        'View.task @ Tidy/FileMapView.swift:'
-   0x1006e58d0 <- 0x1000ffb74 closure #3 @Swift.MainActor () -> () in closure #3 () -> SwiftUI.TupleView<(<<opaque retur
-        "Accessing Environment<%s>'s value outside of being installed on a View. This will always read the default value and will not update."
-   0x1006c6ec0 <- 0x1000ffb74 closure #3 @Swift.MainActor () -> () in closure #3 () -> SwiftUI.TupleView<(<<opaque retur
-        "Accessing Environment's value outside of being installed on a View. This will always read the default value and will not update."
-   0x1006c6020 <- 0x100105490 closure #5 (Swift.Set<Foundation.UUID>) -> SwiftUI.TupleView<(SwiftUI.Button<SwiftUI.Text>
-        'Incorrect actor executor assumption; Expected same executor as '
-   0x1006c6e40 <- 0x100107e8c closure #7 () -> SwiftUI.Text? in closure #4 () -> SwiftUI.TupleView<(SwiftUI.VStack<Swift
-        'Nothing matches.'
-   0x1006c6e60 <- 0x100107e8c closure #7 () -> SwiftUI.Text? in closure #4 () -> SwiftUI.TupleView<(SwiftUI.VStack<Swift
-        'Files appear here once File Florist has sorted some.'
+== Tidy/Island  missing 7/11
+   0x1006c8900 <- 0x1001abfd8 Tidy.Island.showSample() -> ()
+        '/tmp/Finance/Uber receipt ₹1,255.00 2026-10-14.pdf'
+   0x1006c8870 <- 0x1001ac2c4 Tidy.Island.(preparePanel in _B0CFD491C3C22FF52F83320F378D1AFB)() -> Swift.Bool
+        'Tidy/Island.swift'
+   0x1006c8940 <- 0x1001b7718 Tidy.(IslandContent in _B0CFD491C3C22FF52F83320F378D1AFB).body.getter : some
+        'View.task @ Tidy/Island.swift:'
+   0x1006c58f0 <- 0x1001ba098 (1) suspend resume partial function for closure #3 () async -> () in Tidy.(IslandContent i
+        '_createCheckedThrowingContinuation(_:)'
+   0x1006c89a0 <- 0x1001bb280 closure #1 (Swift.Int, (url: Foundation.URL, image: __C.NSImage)) -> <<opaque return type 
+        'Drag it anywhere, or click to see it in Finder'
+   0x1006c5fd0 <- 0x1001bd250 function signature specialization <Arg[1] = Dead> of static Tidy.Island.revealInFinder([Fo
+        '/System/Library/CoreServices/Finder.app'
+   0x1006c88c0 <- 0x1001bd250 function signature specialization <Arg[1] = Dead> of static Tidy.Island.revealInFinder([Fo
+        'com.apple.finder'
+
+== TidyCore/Eyes  missing 7/9
+   0x1006d1620 <- 0x1003f9980 _$s8TidyCore4EyesO11onOwnThread7through7seconds6counts_xSgAA5VigilC_SdSgSbxyYbKctYas8Senda
+        'onOwnThread(through:seconds:counts:_:)'
+   0x1006d1670 <- 0x1003fe4e4 one-time initialization function for (threads in _BBF868BCFBCD8FE8B0812F5D7576DD93)
+        'file-florist.eyes'
+   0x1006d1690 <- 0x1003ff730 one-time initialization function for usesHelper
+        'FLORIST_IN_PROCESS'
+   0x1006d1760 <- 0x100400b5c closure #1 @Sendable () throws -> TidyCore.Eyes.Shown? in static TidyCore.Eyes.page(in: __
+        'CIPerspectiveCorrection'
+   0x1006d1780 <- 0x100400b5c closure #1 @Sendable () throws -> TidyCore.Eyes.Shown? in static TidyCore.Eyes.page(in: __
+        'inputBottomRight'
+   0x1006d1650 <- 0x100404430 one-time initialization function for (clock in _BBF868BCFBCD8FE8B0812F5D7576DD93)
+        'file-florist.eyes.clock'
+   0x1006d1600 <- 0x100404910 (1) suspend resume partial function for TidyCore.Turns.enter() async -> ()
+        'TidyCore/Eyes.swift'
 
 == TidyCore/VideoReader  missing 7/7
    0x1006c58f0 <- 0x1005d5dbc (3) suspend resume partial function for static TidyCore.VideoReader.read(TidyCore.FileFact
@@ -990,19 +864,19 @@
    0x1006da1b0 <- 0x1005dd5b8 @objc TidyCore.SoundReader.(Hearing in _C7841FDD6AE1C0967E15FE1431CD94F0).init() -> TidyCo
         'TidyCore.Hearing'
 
-== TidyCore/ContentReader  missing 6/10
-   0x1006d1250 <- 0x1003c8ee4 (3) suspend resume partial function for static TidyCore.ContentReader.(open in _E619E7A7B4
-        'read: other formats'
-   0x1006d12f0 <- 0x1003ca2d0 (13) suspend resume partial function for static TidyCore.ContentReader.(open in _E619E7A7B
-        'read: video, in all'
-   0x1006d11f0 <- 0x1003d1994 (7) suspend resume partial function for static TidyCore.ContentReader.deepen(TidyCore.File
-        'listen: speech, in all'
-   0x1006d1390 <- 0x1003d21b4 $defer #1 () -> () in static TidyCore.ContentReader.bestReading(of: __C.CGImageRef, starti
-        'best reading kept: '
-   0x1006d13b0 <- 0x1003d39f0 function signature specialization <Arg[1] = Dead> of static TidyCore.ContentReader.stripTa
-        '(?s)<(script|style)[^>]*>.*?</\\1>'
-   0x1006d13e0 <- 0x1003d39f0 function signature specialization <Arg[1] = Dead> of static TidyCore.ContentReader.stripTa
-        '(?i)</?(b|i|u|em|strong|span|a|font|small|big|sub|sup|mark|abbr|code)\\b[^>]*>'
+== Tidy/Commands  missing 6/8
+   0x1006c6a20 <- 0x1000dd584 (1) suspend resume partial function for Tidy.AppModel.ruleSuggestions() async -> [TidyCore
+        'Tidy/Commands.swift'
+   0x1006c6af0 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
+        'No files match “'
+   0x1006c6b10 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
+        '”, so nothing would move.'
+   0x1006c6b90 <- 0x1000e0030 closure #1 () -> SwiftUI.TupleView<(<<opaque return type of (extension in SwiftUI):SwiftUI
+        'arrow.turn.down.right'
+   0x1006c6b30 <- 0x1000e01a4 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Spacer, <<opaque return type of 
+        "They're listed below. Nothing moves until you press the button, and Undo is in History."
+   0x1006c6bd0 <- 0x1000e0d5c Tidy.SuggestedRules.body.getter : some
+        'View.task @ Tidy/Commands.swift:'
 
 == TidyCore/Fuzz  missing 6/7
    0x1006d2000 <- 0x100434ad4 static TidyCore.Fuzz.make(in: Foundation.URL) throws -> Swift.Int
@@ -1017,18 +891,6 @@
         'slowest: %@ in %.1f s'
    0x1006d20b0 <- 0x100437c48 (6) suspend resume partial function for static TidyCore.Fuzz.run(_: Foundation.URL, settin
         ': extension changed to '
-
-== Tidy/Commands  missing 5/8
-   0x1006c6a20 <- 0x1000dd584 (1) suspend resume partial function for Tidy.AppModel.ruleSuggestions() async -> [TidyCore
-        'Tidy/Commands.swift'
-   0x1006c6af0 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
-        'No files match “'
-   0x1006c6b10 <- 0x1000dfa88 closure #1 () -> SwiftUI.TupleView<(SwiftUI.HStack<SwiftUI.TupleView<(<<opaque return type
-        '”, so nothing would move.'
-   0x1006c6b30 <- 0x1000e01a4 closure #2 () -> SwiftUI.TupleView<(SwiftUI.Text, SwiftUI.Spacer, <<opaque return type of 
-        "They're listed below. Nothing moves until you press the button, and Undo is in History."
-   0x1006c6bd0 <- 0x1000e0d5c Tidy.SuggestedRules.body.getter : some
-        'View.task @ Tidy/Commands.swift:'
 
 == Tidy/ProView  missing 5/41
    0x1006ca5c0 <- 0x10023d180 (3) suspend resume partial function for Tidy.AppModel.recheckLicence() async -> ()
@@ -1078,18 +940,6 @@
    0x1006d9e30 <- 0x1005d0328 function signature specialization <Arg[4] = Dead> of static TidyCore.TitleBlock.completed(
         '(?i)^minutes of (?:the )?meeting$'
 
-== TidyCore/BasicNamer  missing 5/5
-   0x1006cf8b0 <- 0x100362b14 static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.
-        '^(photo|photos|shot|image|picture)\\s+by\\b|\\b(photography|studio|pictures)\\b.*\\b(19|20)\\d{2}\\b|\\bnot for sale\\b|\\bwatermark\\b'
-   0x1006cf930 <- 0x100362b14 static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.
-        '^\\s*(subject|sub|re)\\s*[:.-]\\s*'
-   0x1006cf950 <- 0x100362b14 static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.
-        '^(request|complaint|application)\\s+(for|regarding)\\s+'
-   0x1006cf990 <- 0x100362b14 static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.
-        '^(billed to|bill to|ship to|to|from|dear|date|invoice to|payment due|payment terms|amount due|balance due|due date|due within|pay by|please pay)\\b'
-   0x1006cfa30 <- 0x1003651f4 function signature specialization <Arg[1] = Dead> of static TidyCore.BasicNamer.formTitle(
-        '\\d{4,5}\\s+\\p{L}|@|www\\.|https?:'
-
 == Tidy/Dashboard  missing 4/4
    0x1006c6c80 <- 0x1000e50c8 closure #1 () -> SwiftUI.TupleView<(SwiftUI.VStack<SwiftUI.TupleView<(Tidy.CapsLabel, Tidy
         'Tidy/Dashboard.swift'
@@ -1109,16 +959,6 @@
         'Click to look at it'
    0x1006c8690 <- 0x10019af00 closure #1 (Swift.Int, TidyCore.Insight.Row) -> SwiftUI.TupleView<(Tidy.RowRule?, <<opaque
         'Click to look through them'
-
-== Tidy/Vortex  missing 4/4
-   0x1006cda50 <- 0x1003329e4 function signature specialization <Arg[1] = [Closure Propagated : closure #1 (Swift.Int, S
-        'Tidy/Sounds.swift'
-   0x1006c7ec0 <- 0x100335838 closure #1 () -> () in Tidy.FlightDeck.dissolve(Foundation.URL) -> ()
-        'Tidy/Vortex.swift'
-   0x1006c8890 <- 0x10033a4f8 @objc Tidy.FlightView.init(coder: __C.NSCoder) -> Tidy.FlightView?
-        'init(coder:) has not been implemented'
-   0x1006c89f0 <- 0x10033a6e0 Tidy.FlightView.(launch in _1E07126DA6A8DF38769D7AA765571170)(_: Tidy.FlightDeck.Flight, t
-        'transform.rotation.z'
 
 == Tidy/Welcome  missing 4/34
    0x1006ced00 <- 0x1003450f4 closure #1 () -> Swift.Int in static Tidy.WelcomeView.($s4Tidy11WelcomeViewV4page33_322300
@@ -1140,6 +980,16 @@
    0x1006d0fb0 <- 0x1003b1294 static TidyCore.Habits.suggestions(history: [TidyCore.HistoryEntry], keptNames: [TidyCore.
         ' with everything else.'
 
+== TidyCore/BasicNamer  missing 4/5
+   0x1006cf930 <- 0x100362b14 static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.
+        '^\\s*(subject|sub|re)\\s*[:.-]\\s*'
+   0x1006cf950 <- 0x100362b14 static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.
+        '^(request|complaint|application)\\s+(for|regarding)\\s+'
+   0x1006cf990 <- 0x100362b14 static TidyCore.BasicNamer.describe(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.
+        '^(billed to|bill to|ship to|to|from|dear|date|invoice to|payment due|payment terms|amount due|balance due|due date|due within|pay by|please pay)\\b'
+   0x1006cfa30 <- 0x1003651f4 function signature specialization <Arg[1] = Dead> of static TidyCore.BasicNamer.formTitle(
+        '\\d{4,5}\\s+\\p{L}|@|www\\.|https?:'
+
 == Tidy/CleanupView  missing 3/18
    0x1006c61d0 <- 0x1000c3834 closure #1 () -> [TidyCore.CleanupItem] in static Tidy.CleanupView.($s4Tidy11CleanupViewV8
         'Tidy/CleanupView.swift'
@@ -1155,14 +1005,6 @@
         "File Florist can't add reminders. Allow it in System Settings › Privacy & Security › Reminders."
    0x1006c6d80 <- 0x1000f9d0c (3) suspend resume partial function for function signature specialization <Arg[4] = Dead> 
         "File Florist couldn't add the reminder: "
-
-== Tidy/LivingBranch  missing 3/3
-   0x1006c89d0 <- 0x1001c1a80 Tidy.BranchView.(build in _D60EE90E83F0BD859B1A5947085F785F)() -> ()
-        'Tidy/LivingBranch.swift'
-   0x1006c89f0 <- 0x1001c1a80 Tidy.BranchView.(build in _D60EE90E83F0BD859B1A5947085F785F)() -> ()
-        'transform.rotation.z'
-   0x1006c8890 <- 0x1001c6a40 function signature specialization <Arg[0] = Dead> of Tidy.BranchView.init(coder: __C.NSCod
-        'init(coder:) has not been implemented'
 
 == Tidy/Paperwork  missing 3/8
    0x1006c95e0 <- 0x100213948 static Tidy.Reminders.title(for: TidyCore.KeyDetails, file: Foundation.URL) -> (Swift.Stri
@@ -1180,6 +1022,14 @@
    0x1006cec60 <- 0x10032a474 closure #1 () -> SwiftUI.TupleView<(Tidy.CapsLabel, SwiftUI._ConditionalContent<SwiftUI._C
         "No speech this Mac can read in this recording. Transcripts need Apple's speech model, which comes with Dictation."
 
+== Tidy/Vortex  missing 3/4
+   0x1006cda50 <- 0x1003329e4 function signature specialization <Arg[1] = [Closure Propagated : closure #1 (Swift.Int, S
+        'Tidy/Sounds.swift'
+   0x1006c7ec0 <- 0x100335838 closure #1 () -> () in Tidy.FlightDeck.dissolve(Foundation.URL) -> ()
+        'Tidy/Vortex.swift'
+   0x1006c89f0 <- 0x10033a6e0 Tidy.FlightView.(launch in _1E07126DA6A8DF38769D7AA765571170)(_: Tidy.FlightDeck.Flight, t
+        'transform.rotation.z'
+
 == TidyCore/Cleanup  missing 3/7
    0x1006d0c10 <- 0x1003a231c function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.summaryPDF(_:
         'FILE FLORIST · TAX PACK'
@@ -1187,14 +1037,6 @@
         ', copied as filed'
    0x1006d0bf0 <- 0x1003a4f48 function signature specialization <Arg[3] = Dead> of static TidyCore.TaxPack.make(from: [T
         'FileFloristTaxPack-'
-
-== TidyCore/Confidence  missing 3/3
-   0x1006d1150 <- 0x1003b62c8 one-time initialization function for cut
-        'FLORIST_CONFIDENCE_CUT'
-   0x1006d1130 <- 0x1003b63d4 one-time initialization function for rulesCut
-        'FLORIST_CONFIDENCE_RULES_CUT'
-   0x1006d11d0 <- 0x1003ba05c function signature specialization <Arg[0] = Dead> of static TidyCore.Confidence.isOn.gette
-        'FLORIST_NO_CONFIDENCE'
 
 == TidyCore/Letterhead  missing 3/3
    0x1006d3a90 <- 0x1004acc34 function signature specialization <Arg[1] = Dead> of static TidyCore.Letterhead.isForeignA
@@ -1235,14 +1077,6 @@
         " files weren't where File Florist left them (moved or deleted since), so they stay as they are: "
    0x1006d6ab0 <- 0x10052dbd4 function signature specialization <Arg[2] = Dead> of static TidyCore.Organizer.copyThenRem
         '.file-florist-copy-'
-
-== TidyCore/Rules  missing 3/6
-   0x1006d7be0 <- 0x10055ebd4 static TidyCore.RuleReader.read(Swift.String) -> TidyCore.Rule?
-        '\\b(ever|ever again)\\b ?'
-   0x1006d7c00 <- 0x10055ebd4 static TidyCore.RuleReader.read(Swift.String) -> TidyCore.Rule?
-        'keep the names of '
-   0x1006d7c20 <- 0x10055ebd4 static TidyCore.RuleReader.read(Swift.String) -> TidyCore.Rule?
-        'keep the name of '
 
 == FloristWidgetFace/WidgetFace  missing 3/6
    0x1006dc8a0 <- 0x1005eebb8 closure #1 () -> SwiftUI.TupleView<(SwiftUI.VStack<SwiftUI.TupleView<(SwiftUI.HStack<Swift

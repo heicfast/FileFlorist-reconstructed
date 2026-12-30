@@ -191,6 +191,95 @@ enum ModelJudge {
         nil
     }
 
+    /// A dispute settled: when the file's own words are certain of a kind other
+    /// than the one the model called it, the model is asked once more with its
+    /// first answer as the hint; the result is the kind to go by and whether
+    /// that is sure.
+    /// Evidence: ModelJudge.settled(_:_:_:) 0x1004d6c74 (200 B) + 7 resumes:
+    /// entry keeps the args (facts/content at 0x28-0x30, the hint byte 0x8a) and
+    /// allocates two `Judgement?` slots (0x38, 0x40), the start `Instant?` (0x48-0x58,
+    /// `ContinuousClock.Instant` accessor 0x1005fa088) and a `FileContent?` (0x60)
+    /// → (1) 0x1004d6d3c:
+    /// - `Classifier.judge(facts, content)` 0x10037eee4 kept as a halfword 0x88;
+    ///   certainty byte (w0 & 0xff00) `!= 0x200` (`.certain`) → 0x1004d6e38, or
+    ///   `reading.category == hint` (`cmp w19, w0 uxtb`) → 0x1004d6e38: both return
+    ///   `(hint, true)` — `orr w0, w23, #0x100` 0x1004d6e6c after the deallocs;
+    /// - `Classifier.fallbackCategory(facts, nil)` 0x1004d6db4 on a fresh `.none`
+    ///   `FileContent?` (storeEnumTag 1, 0x1004d6d94, FileContent metadata
+    ///   0x100500e28; destroyed 0x1004d6dcc); `fallback == reading.category` and
+    ///   `hint == 0xb` (`.photo`) → 0x1004d6e40 returns `(.photo, true)`
+    ///   (`cmp w21, w20 uxtb; ccmp w23, #0xb, #0, eq; b.eq`);
+    /// - `Stopwatch.on` (0x1007761c8, `beginAccess`) 1 → `ContinuousClock.now`
+    ///   0x1005fa04c into the `Instant?` (0x1004d6e08), else the ask without a
+    ///   start (0x1004d6e84); either way `ModelJudge.verdict(facts, content, hint:)`
+    ///   0x1004d6ec4, the result into 0x38 — the resume (5) 0x1004d6ec8 awaits it
+    ///   (the throw path 0x1004d7034 releases the error, `_swift_errorRelease`
+    ///   0x1004d707c, → (6) 0x1004d7134);
+    /// - the `$defer #1` of `Stopwatch.time` 0x1005a0ff8 with "model: second
+    ///   opinion" (0x1006d48b0, 21) and the start 0x1004d6fbc / 0x1004d7064; the
+    ///   verdict's tag (0x1004d6f58 / 0x1004d715c): none → 0x16, some → its category
+    ///   byte; sure = `category == reading.category` (`cmp w21, w23; csel w8, 0x100,
+    ///   wzr, eq`), none → 0; returns `(reading.category, sure)` as two bytes
+    ///   (0x1004d6fdc-0x1004d7000, 0x1004d71b4-0x1004d71f0) → (2) 0x1004d6fc8 /
+    ///   (7) 0x1004d71d4 → the caller.
+    static func settled(_ category: FileCategory, _ facts: FileFacts, _ content: FileContent) async -> (FileCategory, Bool) {
+        let reading = Classifier.judge(facts, content)
+        guard reading.certainty == .certain, reading.category != category else { return (category, true) }
+        if Classifier.fallbackCategory(facts, nil) == reading.category, category == .photo {
+            return (.photo, true)
+        }
+        let again = try? await Stopwatch.time("model: second opinion") {
+            try await verdict(facts, content, hint: category)
+        }
+        return (reading.category, again?.category == reading.category)
+    }
+
+    /// The second look itself: the model asked, in the lane, for a verdict on a
+    /// file another reader called `hint` — a `Judgement` carrying only the
+    /// second kind and the one-sentence purpose.
+    /// Evidence: ModelJudge.verdict(_:_:hint:) 0x1004d65f0 (184 B) + 7 resumes —
+    /// OPEN: the ask's own pieces (`ModelJudge.ask<A>`, `lines(about:…)`, the
+    /// instructions constant) are not decoded yet, so the body is still missing.
+    /// - entry keeps facts 0x30, content 0x38, hint byte 0xd9; allocates a
+    ///   `CharacterSet` (0x48-0x58, accessor 0x1005f5e1c), a `FileContent` copy
+    ///   (0x60-0x70) and a `FileFacts` copy (0x78-0x88).
+    /// - (1) 0x1004d66a8: the hint line — `hint == .none` → nil (0x1004d66dc);
+    ///   else `"\nAnother reader thought this is " (0x1006d48d0) +
+    ///   AIKind.init(hint) 0x1004ee150 + ". Look again, carefully, at what it is
+    ///   for." (0x1006d4900)`; the `documents` one-time global (0x100772b48,
+    ///   0x1004c4db4) is loaded into 0x90-0x98; a closure context (0x1004d6844,
+    ///   type 0x10073b858) captures a `FileFacts` copy and a `FileContent` copy
+    ///   (0x1004d6850-0x1004d686c) and the line (0x1004d6874-0x1004d6878);
+    ///   `AppleIntelligence.lane` (0x100775de8) → 0xa8; `Lane.enter()` 0x10035c500
+    ///   → (2).
+    /// - (2) 0x1004d6908: `ask<AIVerdict>(AIVerdict.self, instructions: <the
+    ///   documents string 0x90-0x98>, prompt: closure #2 0x1004d732c, images: []
+    ///   (0x100756a28), tokens: 0x5a)` — the generic specialization's closure
+    ///   0x1004dea64 → (3) await resume 0x1004d6980 keeps (purpose 0xc8-0xd0,
+    ///   kind 0xda) → (4) 0x1004d6a00 `Lane.leave()` 0x10035c7e0 → (5).
+    /// - (5) 0x1004d6a3c: the `FileFacts` copy's slot is reused as the result:
+    ///   `Judgement(category: kind, title: nil (0x1004d6b1c), date: nil (storeEnumTag 1
+    ///   0x1004d6b94, Date metadata 0x1005f6860), amount: nil (0x1004d6b28), summary:
+    ///   purpose.trimmingCharacters(in: .whitespacesAndNewlines) (0x1004d6ad4-
+    ///   0x1004d6aec, the charset destroyed 0x1004d6b0c), theme: nil (0xb
+    ///   0x1004d6b40), videoKind: nil (9 0x1004d6b4c), saw: false 0x1004d6b54,
+    ///   heard: nil (2) 0x1004d6b5c, whatItIs: nil 0x1004d6b6c, whichOne: nil
+    ///   0x1004d6b78)`, storeEnumTag 0 = some 0x1004d6b94 — the `kind` byte is
+    ///   stored straight (0x1004d6b18): AIKind's tags 0-8 are the same-named
+    ///   `FileCategory` cases and `otherDocument` (9) is `document`, so the
+    ///   conversion in the source compiled to the identity (a `FileCategory(_ kind:
+    ///   AIKind)` switch with those arms — OPEN, not yet found as its own symbol;
+    ///   the reverse, `AIKind.init(FileCategory)`, is 0x1004ee150: `csel w0, tag,
+    ///   #9, lo` — tags 0-8 as themselves, 9 and up `.otherDocument`).
+    /// - (6) 0x1004d6bd8 `Lane.leave()` on the throwing path → (7) 0x1004d6c14
+    ///   returns the error.
+    /// - closure #2 0x1004d732c: `ModelJudge.lines(about: facts, content, style:
+    ///   ["Text in the file" (0x1006d4910)], …)` 0x1004ee164, then the prompt
+    ///   line appended to it (0x1004d7388-0x1004d73b8).
+    static func verdict(_ facts: FileFacts, _ content: FileContent, hint: FileCategory?) async throws -> Judgement? {
+        nil
+    }
+
     private static func categoryFrom(_ answer: String) -> FileCategory? {
         FileCategory.allCases.first { answer.localizedCaseInsensitiveContains($0.rawValue) }
     }

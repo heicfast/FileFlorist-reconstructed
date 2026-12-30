@@ -339,25 +339,137 @@ public struct Tidier {
         try? await withTimeout(seconds: seconds) { await firstAnswer(for: url, in: folder) }
     }
 
-    /// A second, closer look at a file the first answer was unsure about.
-    /// Evidence: sharpened 0x1005ba6d0 + 16 resumes: (1) 0x1005ba9a8 calls
-    /// FileInspector.facts(for: proposal.original) 0x1005ba9d8 and ContentReader.read
-    /// 0x1005baa80; (2) 0x1005bac3c tail-calls ContentReader.deepen on the reading; the
-    /// rest reaches spokenTitle 0x1005bad10, known 0x1005bad70, modelReady 0x1005bafc8,
-    /// FileContent.isEmpty 0x1005bafd4, canLook(at:) 0x1005bafe0, wordsDisagree
-    /// 0x1005bb078, build 0x1005bb0bc, Classifier.judge 0x1005bb110, doubts 0x1005bb168,
-    /// moment 0x1005bb1a8, following 0x1005bb204 and ModelJudge.judge (closure 0x1005bc910)
-    /// — the middle is still the repo's invented shape: OPEN.
+    /// A second, closer look at a file the first answer was unsure about: the
+    /// reading deepened, the model asked once more through the answer book (or
+    /// the recorded answer replayed), the answer settled against the rules, and
+    /// the proposal rebuilt.
+    /// Evidence: sharpened 0x1005ba6d0 + 16 resumes (context slots 0x108-0x250:
+    /// result buffer, proposal, folder, self, then Moment?/Proposal/Instant?/Instant×2/
+    /// ModelAnswer?×2/ModelAnswer×2/Known×2/(Known?, Known?)/Known?×2/Judgement/
+    /// Judgement?×4/FileContent×2/FileFacts×2):
+    /// - entry 0x1005ba6d0 allocates and switches → (1) 0x1005ba9a8:
+    ///   `FileInspector.facts(for: proposal.original)` 0x1005ba9d8,
+    ///   `FileManager.default.fileExists(atPath: proposal.original.path)` 0x1005baa18 (a
+    ///   miss returns a copy of the proposal, 0x1005baaa8), tail-call
+    ///   `ContentReader.read(facts)` 0x1005baa80 → (2) 0x1005bac3c tail-calls
+    ///   `ContentReader.deepen(facts, content)` → (3) 0x1005bac40 → (4).
+    /// - (4) 0x1005bac88: the deeper reading moved into the first reading's slot
+    ///   (0x1005bacd4-0x1005bace4; the outlined copy/take helpers are (src x0, dest x1,
+    ///   metadata x2) — they end in `vwt.initializeWithTake(x1, x0, …)`); `heard` = none
+    ///   (storeEnumTag 1, 0x1005bacfc); `spokenTitle(facts, deeper)` 0x1005bad10 — some →
+    ///   `heard = spoken` (0x1005bae6c-0x1005baeb4, storeEnumTag 0) and the tail; none →
+    ///   `known(facts, deeper) == .none` (the inlined `Optional.==` builds `(Known?, Known?)`
+    ///   0x1005bad74-0x1005baf24 with a fresh `.none` rhs; some → the no-model exit
+    ///   0x1005bb01c), `modelReady` 0x1005bafc8, `!deeper.isEmpty || canLook(at: facts)`
+    ///   0x1005bafd4/0x1005bafe0, then `$replay` 0x1005bb004.
+    /// - replay 0x1005bb38c: `heard = answer.judged` (0x1005bb410), `said = answer.said`,
+    ///   `sure = answer.sure` (bytes +0x14/+0x18, 0x1005bb3fc-0x1005bb404); the note
+    ///   "model said: …, agrees: …" (0x1005bb4dc-0x1005bb628) and "model, asked again: …"
+    ///   when `!(heard?.category == said && sure)` (0x1005bb6ac-0x1005bb6e0, 0x1005bb718-
+    ///   0x1005bb7e8); `trace.answered = ModelAnswer(judged: heard, said: said, sure: sure)`
+    ///   (0x1005bb8d0-0x1005bb9a0) → the tail.
+    /// - model: (5) 0x1005bba98 reads `health.trouble` on the actor (offset global
+    ///   0x100775de0) → (6) 0x1005bbafc `wantsName(facts)` inlined (renameFiles byte 0,
+    ///   onlyUnclearNames 0x28, isScreenshot +0x34, isUnclear 0x1005bbb90) → (7)
+    ///   0x1005bbb9c `health.restingUntil` (+0x248), `ContinuousClock.now` 0x1005bbc54
+    ///   `<` 0x1005bbc60: resting → (8) 0x1005bbcc0 `health.trouble += 1` in one on-actor
+    ///   hop (an inlined actor method — `troubled()` here; overflow trap brk #1), (9) 0x1005bbcf0
+    ///   `heard = nil`, (10) 0x1005bbd5c reads `health.trouble`
+    ///   again; else → (12) 0x1005bc76c: `AnswerBook.key(facts, deeper, wantsName:)`
+    ///   0x1005bc7a8, `Classifier.judge` 0x1005bc7bc → `lessons.exampleTitles(for:)`
+    ///   0x1005bc7c4, `AnswerBook.shared.answer(for: key, work:)` 0x1005bc940 with the
+    ///   closure capturing facts, deeper, wantsName and lessons (0x1005bc884) → (13) →
+    ///   (14) 0x1005bc9bc: an answer whose title, lowercased, is an example title gets
+    ///   `title = nil` (0x1005bca3c-0x1005bca9c), `heard = answer` 0x1005bca14 → (10).
+    /// - (11) 0x1005bbd80: `troubled = heard == nil && troubleBefore < troubleAfter`
+    ///   (0x1005bbdbc-0x1005bbdd0); the note "model said: … | title: … | summary: …"
+    ///   (0x1005bbe24-0x1005bbf90); `said = heard?.category` (0x1005bc01c-0x1005bc030);
+    ///   `if let category = said, Classifier.fixedCategory(facts) == nil` (0x1005bc040-
+    ///   0x1005bc068) → `ModelJudge.settled(category, facts, deeper)` 0x1005bc0b4 → (15)
+    ///   0x1005bcaa0 keeps (category, sure) as a halfword → (16) 0x1005bcaf0: `heard?.
+    ///   category = settled` (0x1005bcc8c), "model, asked again: …" when the settled kind
+    ///   is the model's and not sure (0x1005bcb14-0x1005bcc04), `sure = settledSure`
+    ///   (0x1005bcdd4), `trace.answered = ModelAnswer(judged: heard, said: said, sure:)`
+    ///   (0x1005bccf4-0x1005bcdc4); without a category: `trace.answered = ModelAnswer(
+    ///   judged: heard, said: said, sure: true)` (0x1005bc0e0-0x1005bc1b0).
+    /// - the tail, three copies (0x1005bb02c, 0x1005bc1b4, 0x1005bcdc8): `build(facts,
+    ///   deeper, judged: heard, folder:)`, `wordsDisagree(with: heard, …)`, `sure = sure &&
+    ///   !disagree && settledSure` (the +0x28 field, 0x1005bb0d0-0x1005bb0ec); `if troubled,
+    ///   made.sure, made.rule == nil` (+0x40 field, 0x1005bc288-0x1005bc29c): `sure =
+    ///   false`, `doubts.append("Apple Intelligence couldn’t answer this time, so this file
+    ///   waits for you to check.")` (0x1006d9550), `trace.note("model had trouble: waits")`
+    ///   (0x1006d95d0); `if made.doubts.isEmpty` (+0x30): `doubts(facts, deeper, reading:
+    ///   Classifier.judge(facts, deeper), judged: said ?? heard?.category, lessonDoubt: nil)`
+    ///   (0x1005bb0f8-0x1005bb168; x5-x7 zero); `made.moment = moment(facts, deeper)` (+0x44),
+    ///   `made.occasion = proposal.occasion` (+0x48); `following(rulesFor:in:)` 0x1005bb204.
     public func sharpened(_ proposal: Proposal, in folder: URL) async -> Proposal {
-        var changed = proposal
-        changed.sharpens = true
+        guard FileManager.default.fileExists(atPath: proposal.original.path) else { return proposal }
         let facts = FileInspector.facts(for: proposal.original)
-        let deeper = await ContentReader.deepen(facts, await ContentReader.read(facts))
-        if modelReady, let judged = await ModelJudge.judge(facts, deeper, wantsName: wantsName(facts), lessons: lessons) {
-            changed = build(facts, deeper, judged: judged, folder: folder)
-            changed.sharpens = true
+        let content = await ContentReader.read(facts)
+        let deeper = await ContentReader.deepen(facts, content)
+        var heard: Judgement? = nil
+        var said: FileCategory? = nil
+        var sure = true
+        var troubled = false
+        if let spoken = spokenTitle(facts, deeper) {
+            heard = spoken
+        } else if Self.known(facts, deeper) == .none, modelReady, !deeper.isEmpty || canLook(at: facts) {
+            if let replay = Self.replay, let answer = replay.answer {
+                heard = answer.judged
+                said = answer.said
+                sure = answer.sure
+                Self.trace?.note("model said: \(said?.rawValue ?? "-") | title: \(heard?.title ?? "-") | summary: \(heard?.summary ?? "-"), agrees: \(sure ? "true" : "false")")
+                if !(heard?.category == said && sure) {
+                    Self.trace?.note("model, asked again: \(heard?.category?.rawValue ?? "-"), agrees: \(sure ? "true" : "false")")
+                }
+                Self.trace?.answered = ModelAnswer(judged: heard, said: said, sure: sure)
+            } else {
+                let troubleBefore = await AppleIntelligence.health.trouble
+                let wantsName = wantsName(facts)
+                if let until = await AppleIntelligence.health.restingUntil, ContinuousClock.now < until {
+                    await AppleIntelligence.health.troubled()
+                    heard = nil
+                } else {
+                    let key = AnswerBook.key(facts, deeper, wantsName: wantsName)
+                    let examples = lessons.exampleTitles(for: Classifier.judge(facts, deeper).category)
+                    var answer = await AnswerBook.shared.answer(for: key) {
+                        await ModelJudge.judge(facts, deeper, wantsName: wantsName, lessons: lessons)
+                    }
+                    if let title = answer?.title, examples.contains(title.lowercased()) { answer?.title = nil }
+                    heard = answer
+                }
+                let troubleAfter = await AppleIntelligence.health.trouble
+                troubled = heard == nil && troubleBefore < troubleAfter
+                Self.trace?.note("model said: \(heard?.category?.rawValue ?? "-") | title: \(heard?.title ?? "-") | summary: \(heard?.summary ?? "-")")
+                said = heard?.category
+                if let category = said, Classifier.fixedCategory(facts) == nil {
+                    let (settled, settledSure) = await ModelJudge.settled(category, facts, deeper)
+                    heard?.category = settled
+                    if settled == said, !settledSure {
+                        Self.trace?.note("model, asked again: \(settled.rawValue), agrees: \(settledSure ? "true" : "false")")
+                    }
+                    sure = settledSure
+                    Self.trace?.answered = ModelAnswer(judged: heard, said: said, sure: settledSure)
+                } else {
+                    Self.trace?.answered = ModelAnswer(judged: heard, said: said, sure: true)
+                }
+            }
         }
-        return changed
+        var made = build(facts, deeper, judged: heard, folder: folder)
+        let disagree = Self.wordsDisagree(with: heard, facts, deeper)
+        made.sure = made.sure && !disagree && sure
+        if troubled, made.sure, made.rule == nil {
+            made.sure = false
+            made.doubts.append("Apple Intelligence couldn’t answer this time, so this file waits for you to check.")
+            Self.trace?.note("model had trouble: waits")
+        }
+        if made.doubts.isEmpty {
+            made.doubts = Self.doubts(facts, deeper, reading: Classifier.judge(facts, deeper),
+                                     judged: said ?? heard?.category, lessonDoubt: nil)
+        }
+        made.moment = Self.moment(facts, deeper)
+        made.occasion = proposal.occasion
+        return following(rulesFor: made, in: folder)
     }
 
     /// The same within a time limit; the unsharpened proposal when the time ran out.
@@ -734,7 +846,7 @@ public struct Tidier {
     /// non-letters (closure #5 `{ !$0.isLetter }`, 0x1005c2970) and `contains { count
     /// > 1 }` (0x1005c2988-0x1005c29bc); then `agrees` / `seen` (0x1005c2a30-
     /// 0x1005c2a74) → "Apple Intelligence called it “\(sharpened)”, but its own
-    /// description didn't say so." (0x1006d9970 + 0x1006d99a0), else `PictureTitle.
+    /// description doesn't say so." (0x1006d9970 + 0x1006d99a0), else `PictureTitle.
     /// printed(title, in: content)` (0x1005c2a90) → "Its name is only the words
     /// written on it; what it is wasn't clear." (0x1006d9920) / "Nothing else in it
     /// bears out Apple Intelligence's name for it." (0x1006d98c0).
@@ -762,7 +874,7 @@ public struct Tidier {
         guard words.contains(where: { $0.count > 1 }) else { return nil }
         if model != nil, sharpened == whatItIs {
             if !PictureTitle.agrees(sharpened, summary: summary), !PictureTitle.seen(sharpened, in: content) {
-                return "Apple Intelligence called it “\(sharpened)”, but its own description didn't say so."
+                return "Apple Intelligence called it “\(sharpened)”, but its own description doesn't say so."
             }
             return nil
         }
@@ -906,14 +1018,17 @@ public struct Tidier {
     /// SDK that declares `capabilities`; the macOS 26 SDK on the CI runner does not (run
     /// 52748900345: "value of type 'SystemLanguageModel' has no member 'capabilities'"), so
     /// the ask is only made where the compiler pairs with an SDK that declares the
-    /// symbol (`#if compiler(>=6.3)`, see visionCapable()).
+    /// symbol (`#if compiler(>=6.4)`, see visionCapable()).
     func visionCapable() -> Bool {
         // The ask needs an SDK that declares `capabilities`. `#if hasSymbol(...)` is
-        // the exact condition but is Swift 6.3 syntax (the CI's Xcode 26 rejects it:
-        // run 52757136266, "invalid conditional compilation expression"), so the
-        // gate is the compiler version that ships with such SDKs; Xcode 26 and the
-        // Linux gate take the `false` path.
-        #if compiler(>=6.3) && canImport(FoundationModels)
+        // the exact condition but the CI's Xcode 26 rejects it (run 52757136266,
+        // "invalid conditional compilation expression"), so the gate is the first
+        // compiler version that could ship such an SDK: the CI's Swift 6.3.3 takes
+        // the `false` path here (`compiler(>=6.3)` would be true there and compile
+        // the macOS 27 API against the macOS 26 SDK — run 52748900345's error), and
+        // the Linux gate's 6.4.4 takes it only because its FoundationModels stub
+        // declares `capabilities`. OPEN: the SDK condition itself (REMAINING P0).
+        #if compiler(>=6.4)
         if #available(macOS 27, *) {
             return SystemLanguageModel.default.capabilities.contains(.vision)
         }

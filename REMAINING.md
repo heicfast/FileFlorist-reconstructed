@@ -67,34 +67,40 @@ them public:
   (same Swift 6.3.3 compiler, newer SDK), so a build on the original's SDK would need the
   guard widened.
 
-## P1 — Original strings absent from our sources: 612/1371 (45%)
+## P1 — Original strings absent from our sources: 541/1371 (39%)
 
 `python3 -I scripts/cstr_gap.py` / `analysis/CSTR_GAP.txt` (per-string with the
 referencing function address). Worst units:
 
 | Unit | Missing | Note |
 |---|---|---|
-| Tidy/FolderView | 47/75 | folder/browsing UI |
-| TidyCore/PictureTitle | 47/52 | picture-title word/casing tables |
+| Tidy/FolderView | 46/75 | folder/browsing UI |
+| TidyCore/PictureTitle | 46/52 | picture-title word/casing tables |
 | Tidy/Welcome | 4/34 | collapsed in the parallel decode (was 34/34) |
-| Tidy/OverviewView | 17/50 | overview cards (partly decoded in 494363b) |
-| Tidy/SearchView | 23/25 | search UI |
-| TidyCore/ModelJudge | 39/56 | judgement prompts/results |
-| TidyCore/Tidier | 36/37 | incl. `sharpened` suspend-resume strings |
+| Tidy/OverviewView | 16/50 | overview cards (partly decoded in 494363b) |
+| Tidy/SearchView | 22/25 | search UI |
+| TidyCore/ModelJudge | 36/56 | judgement prompts/results — `settled` decoded, `verdict` skeleton (session 42); the rest is the `ask<A>`/`lines`/`aboutX` cluster |
+| TidyCore/Insights | 42/55 | insight bodies |
+| TidyCore/Formats | 14/21 | |
+| TidyCore/NameDetails | 14/21 | |
 | Tidy/Permissions | 12/28 | worst pixel-diff stage (30.1 rms) |
 | Tidy/Tour | 10/37 | tour stops 8–9 (17.5% pixel diff) |
-| TidyCore/Scoreboard | 29/33 | harness report strings |
+| TidyCore/Scoreboard | 28/33 | harness report strings |
 | TidyCore/TextClues | 15/15 | TidyCore/Classifier 8/8, NameQuality 3/3, Cleanup 7/7, VideoReader 7/7, BasicNamer 5/5 — whole units of format strings |
 
 Each string carries the referencing function address — decode the function, then
-write the string verbatim. 612 is down from 903 (session 39) → 712 (1710d80) → 707 (33ed879) —
-steady progress, keep the loop.
+write the string verbatim. 612 is down from 903 (session 39) → 712 (1710d80) → 707 (33ed879) →
+612 → 541 (Tidier 1/37 after `sharpened`/`spokenTitle`/`wantsCloserLook`; Lessons 0/2) —
+steady progress, keep the loop. The Tidier gap also caught a wording slip: `build`'s doubt
+is "…but its own description doesn't say so." (the binary), not "didn't" — fixed.
 
-## P1 — Function bodies: 373 stub-suspect + 388 missing functions
+## P1 — Function bodies: 378 stub-suspect + 378 missing functions
 
 `scripts/fn_parity.py` / `analysis/FN_PARITY.json` (rows carry addr/size/ratio/site).
 
-- **373 stub-suspect** (compiled size ÷ body-lines ≥ 8): top offenders by size —
+- **378 stub-suspect** (compiled size ÷ body-lines ≥ 8; async functions count only their entry, so
+  decoded `Tidier.sharpened` (728 B entry, 16 resumes) and `ModelJudge.settled` (200 B + 7) still
+  show here): top offenders by size —
   `AppModel.recheckLicence()` (308 B), `Tidier.certainKind` (312 B),
   `LayerClock.run` (220 B), `PageArrival.body` (368 B), `VideoReader.read`
   (336 B), `SortDownloadsIntent.perform` (220 B), `BestShot.sets` (300 B),
@@ -105,7 +111,8 @@ steady progress, keep the loop.
   (632 B — body decoded; gated by the P0 fix), `Translator.translate` (348 B),
   `Journal.make` (412 B), `PDFSplitter.parts` (264 B), `ReaderHelper.read`
   (496 B), `ReadingHelperStatus.describe` (676 B), `Formats.read` (296 B).
-- **388 missing functions** (no source candidate): dominated by `AppModel`
+- **378 missing functions** (no source candidate; `ModelJudge.settled`/`verdict` now have
+  candidates): dominated by `AppModel`
   property `didset` observers (`settingsChanged` 2988 B, `_selection.didset`,
   `_previewing.didset` 1636 B, `pumpCloserLooks` 1420 B, …) — the original's
   `@Observable` didSet side-effects; plus `SidebarItem.init(saved:folders:)`

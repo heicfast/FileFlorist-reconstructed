@@ -8866,3 +8866,76 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   address in x20, which fixes `label.contains("rules")` vs `"rules".contains(label)`.
 - Still to decode in Scoreboard: `golden` 0x10056b2f4, `explain` 0x100565518, `calibration`
   0x100568c9c, `time` 0x10056d66c, `run` 0x100571308 (async; 40 KB of resume fragments).
+
+### Session 42 (14) — `Tidier.sharpened` decoded whole (16 resumes), `ModelJudge.settled`, `Lessons.exampleTitles`; `verdict` skeleton; the string gap 612 → 541
+- **ABI facts settled while reading `sharpened`**: the merged outlined copy/take helpers take
+  `(src x0, dest x1, metadata x2)` — they end in `vwt.initializeWithCopy/Take(x1, x0, …)`
+  (0x1005c8f88 / 0x1005c8fcc / 0x1005ceb74 / 0x1005ceb2c); the dump's "…of ModelAnswer?"
+  label is the merged generic's kept name, the real type is in the (cache, ref) pair
+  ((0x100770560, 0x10061a4b0) Judgement?, (0x100772050, 0x10061c9e0) Known?,
+  (0x1007747b0, 0x100621a00) `(Known?, Known?)`, (0x1007747d0, 0x1006210a10) ModelAnswer?,
+  (0x100773148, 0x10061f1e0) Moment?); the non-generic ones take the *accessor* (`…VMa`)
+  as metadata. storeEnumTagSinglePayload: 0 = `.some`, 1 = `.none`. The async context's
+  slots and the Proposal/Judgement/ModelAnswer field-offset vectors: `decode-notes/
+  Tidier.sharpened.md`. Async entry ABI: x0 = result buffer, x1 = proposal, x2 = folder
+  (indirect — Foundation's URL under library evolution), x20 = self.
+- **sharpened** (0x1005ba6d0 + 16): `fileExists` guard (miss → a copy of the proposal);
+  `read` → `deepen`; `var heard: Judgement? = nil, said: FileCategory? = nil, sure = true,
+  troubled = false`; `spokenTitle` → heard; else `known == .none && modelReady && (!isEmpty ||
+  canLook(at:))`; replay (`replay.answer` → heard/said/sure, the two notes, `trace.answered`);
+  else `troubleBefore = await health.trouble`, `wantsName`, resting (`health.troubled()` +
+  `heard = nil`) or `AnswerBook.key` + `lessons.exampleTitles(for: judge.category)` +
+  `AnswerBook.shared.answer(for:) { ModelJudge.judge(…) }` with an example-title title
+  dropped, `troubleAfter`, `troubled = heard == nil && before < after`, the note, `said =
+  heard?.category`, `ModelJudge.settled` when a category and no fixed category (`heard?.
+  category = settled`, the "asked again" note when settled == said && !sure, `trace.answered`),
+  then the one tail (three copies): `build`, `wordsDisagree`, `sure && !disagree && sure`, the
+  trouble block (`sure = false`, the 72-char doubt, "model had trouble: waits") when
+  `troubled && made.sure && made.rule == nil`, `doubts(…reading: Classifier.judge(…), judged:
+  said ?? heard?.category, lessonDoubt: nil)` when `doubts` is empty, `moment`, `occasion =
+  proposal.occasion`, `following(rulesFor:in:)`.
+- **`health.trouble += 1`**: the binary does the read-modify-write in ONE on-actor hop (resume
+  (8) 0x1005bbcc0) and `await health.trouble += 1` does not compile (an inout access to an
+  isolated property: "actor-isolated property 'trouble' can not be mutated from a nonisolated
+  context") — so the original called a method that was inlined away; added
+  `ModelHealth.troubled()` (name OPEN).
+- **settled(_:_:_)** (0x1004d6c74 + 7): `reading = Classifier.judge`; `guard certainty ==
+  .certain, reading.category != category else { (category, true) }`; `fallbackCategory(facts,
+  nil) == reading.category && category == .photo → (.photo, true)`; `again = try? await
+  Stopwatch.time("model: second opinion") { try await verdict(…) }` (the `Stopwatch.on` flag
+  0x1007761c8 decides whether `ContinuousClock.now` is read; the `$defer` 0x1005a0ff8);
+  `(reading.category, again?.category == reading.category)`.
+- **verdict** (0x1004d65f0 + 7): skeleton recorded, body still a stub — needs `ask<A>` (the
+  generic closure 0x1004dea64…), `lines(about:style:…)`, the `documents` instructions constant
+  (one-time global 0x100772b48) and the `aboutX` family: the next cluster (ModelJudge 36/56
+  strings). Found: the hint line `"\nAnother reader thought this is \(AIKind(hint)). Look
+  again, carefully, at what it is for."`, `Lane.enter()`/`leave()` around the ask
+  (`AIVerdict`, 90 tokens, no images), and the result `Judgement(category: kind byte —
+  AIKind's tags are FileCategory's first ten, otherDocument = document —, title/date/amount
+  nil, summary: purpose.trimmingCharacters(in: .whitespacesAndNewlines), rest nil)`.
+  `AIKind.init(FileCategory)` 0x1004ee150 = `tag < 9 ? tag : .otherDocument` (csel).
+- **exampleTitles(for:)** (0x1004a8d2c): the renamed lessons of a kind → each `chosen` twice:
+  lowercased, and with a leading / trailing date or date range cut by two 67-character
+  regexes (`replacingOccurrences(of:with:options: .regularExpression)`), lowercased;
+  `Set(_:)`.
+- **String gap** 612 → 541 (39%): TidyCore/Tidier 36/37 → 1/37 (and that one was a real slip —
+  `build`'s doubt reads "…but its own description doesn't say so." in the binary, ours said
+  "didn't"; fixed), Lessons 0/2, ModelJudge 39 → 36. fn_parity regenerated (378 stub-suspect
+  + 378 missing; `sharpened`/`settled` are flagged only because the ratio sees the entry
+  function, not the resumes). Decode notes: `Tidier.sharpened.md`, `Tidier.sharpened.dump.txt`,
+  `Tidier.sharpened.skeleton.md`, `ModelJudge.settled-verdict.md`.
+- Gates (re-provisioned toolchain): TidyCore 0 errors / 6 warnings (tc36). The first Tidy
+  gate (t26) failed in InsightsView.swift:345 with "failed to produce diagnostic" — the
+  compiler's type-check timeout under a loaded box (the file is unchanged since the green
+  t32); rerun with the isolated roots is the record (t27).
+- **CI run 52757136266 (fc1f2f9) is a real failure**, not a cancellation: 7566058's `#if
+  hasSymbol(FoundationModels.LanguageModelCapabilities)` is rejected by the CI's Swift 6.3.3
+  ("invalid conditional compilation expression", Tidier.swift:913). 00344d6 replaced it with
+  `#if compiler(>=6.3) && canImport(FoundationModels)` — true on the CI (6.3.3), which would
+  compile the macOS 27 `capabilities` API against the macOS 26 SDK again (run 52748900345's
+  "no member 'capabilities'"); set to `#if compiler(>=6.4)` (false on CI, the Linux stub's
+  6.4.4 takes it) — the SDK condition itself stays OPEN (REMAINING P0). 00344d6 also dropped
+  the only `RecordingOutline.transcript` (the "duplicate" was in FileQuestions.swift, the
+  real one; Viewer.swift:628/665 use it, and it is exported) — restored verbatim; the local
+  Tidy gate was red at that head (t28) and the rebase cleared the InsightsView SILGen issue
+  (9cbf547's `case let .money(code)`).

@@ -52,6 +52,36 @@ public     var repeated: [Taught] {
         taught.filter { ($0.times ?? 0) >= 3 }
     }
 
+    /// The names you chose for a kind, lowercased — plainly, and again with a
+    /// leading or trailing date or date range cut — so a fresh answer can be
+    /// checked for merely echoing one of them (`Tidier.sharpened`).
+    /// Evidence: TidyCore.Lessons.exampleTitles(for:) 0x1004a8d2c (992 B,
+    /// `<Arg[1] = Exploded>` — only the `renamed` storage is read, x1): the
+    /// 40-byte `Renamed` elements whose category matches are copied into a new
+    /// array (0x1004a8d88-0x1004a8e5c, `ContiguousArray._createNewBuffer` of
+    /// `Renamed`); per lesson 0x1004a8ebc-0x1004a90ac: `chosen.lowercased()`
+    /// 0x1004a8ef8, and on that `replacingOccurrences(of:with:options:range:)`
+    /// 0x1005f9e84 twice — options 0x400 (`.regularExpression`), `with: ""`,
+    /// `range: nil` — with the two 67-character patterns (0x1006d3960 and
+    /// 0x1006d39b0), then `lowercased()` 0x1004a8ff0; the two strings go in as
+    /// one two-element array (`swift_initStackObject` 0x1004a8ee0, count 2 and
+    /// capacity 4<<1, `_arrayInitWithCopy` 0x1004a9088, count + 2 0x1004a9094);
+    /// `Set.init(_:)` 0x1004a90c8 on the array — or on the empty array when
+    /// nothing matched (0x1004a90b4).
+    func exampleTitles(for category: FileCategory) -> Set<String> {
+        var titles: [String] = []
+        for lesson in renamed.filter({ $0.category == category }) {
+            let plain = lesson.chosen.lowercased()
+            titles += [plain,
+                       plain.replacingOccurrences(of: #"^(\d{4}-\d{2}(?:-\d{2})?)(?: to (?:\d{4}-\d{2}-\d{2}|\d{2}))?[ _-]+"#,
+                                                 with: "", options: .regularExpression)
+                           .replacingOccurrences(of: #"[ _-]+(\d{4}-\d{2}(?:-\d{2})?)(?: to (?:\d{4}-\d{2}-\d{2}|\d{2}))?$"#,
+                                                 with: "", options: .regularExpression)
+                           .lowercased()]
+        }
+        return Set(titles)
+    }
+
     // Month names, so "March" in a name can be told from a word you taught.
     static let months: Set<String> = [
         "january", "february", "march", "april", "may", "june", "july",

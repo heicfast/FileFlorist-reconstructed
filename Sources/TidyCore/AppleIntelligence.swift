@@ -62,6 +62,16 @@ public actor ModelHealth {
         failures += 1
         missed += 1
     }
+
+    /// A file went by while the model was resting: one more trouble to count
+    /// against the answer that is being waited for (`Tidier.sharpened`'s resting
+    /// branch, resume (8) 0x1005bbcc0 does `trouble += 1` on the actor in one
+    /// hop — a mutation an `await health.trouble += 1` cannot spell (an inout
+    /// access to an isolated property), so the original called a method; its
+    /// name was inlined away — OPEN, `troubled` is our word for it).
+    func troubled() {
+        trouble += 1
+    }
 }
 
 @Generable

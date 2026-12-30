@@ -13,40 +13,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     1482,
+     2342,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1482",
+   "src": "AppModel.swift:2342",
    "body": 0,
    "ratio": 11464.0
-  },
-  {
-   "addr": "0x100036afc",
-   "size": 4660,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.move(_: [Foundation.URL], toCard: Swift.String, in: Foundation.URL) -> Swift.Bool",
-   "short": "move",
-   "type": "AppModel",
-   "labels": [
-    "_",
-    "toCard",
-    "in"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     811,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:811",
-   "body": 0,
-   "ratio": 4660.0
   },
   {
    "addr": "0x100058434",
@@ -61,13 +36,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     970,
+     1820,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:970",
+   "src": "AppModel.swift:1820",
    "body": 0,
    "ratio": 3800.0
   },
@@ -85,18 +60,18 @@
    "candidates": [
     [
      "AppModel.swift",
-     825,
+     1593,
      0
     ],
     [
      "AppModel.swift",
-     826,
+     1594,
      0
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "AppModel.swift:825",
+   "src": "AppModel.swift:1593",
    "body": 0,
    "ratio": 3324.0
   },
@@ -113,66 +88,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     827,
+     1595,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:827",
+   "src": "AppModel.swift:1595",
    "body": 0,
    "ratio": 2948.0
-  },
-  {
-   "addr": "0x100038158",
-   "size": 2576,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.teach(_: TidyCore.Proposal, is: TidyCore.FileCategory, in: Foundation.URL) -> ()",
-   "short": "teach",
-   "type": "AppModel",
-   "labels": [
-    "_",
-    "is",
-    "in"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     810,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:810",
-   "body": 0,
-   "ratio": 2576.0
-  },
-  {
-   "addr": "0x1005600f8",
-   "size": 2520,
-   "module": "TidyCore",
-   "name": "static TidyCore.RuleReader.rule(_: Swift.String, about: Swift.String, action: TidyCore.Rule.Action, folder: Swift.String) -> TidyCore.Rule?",
-   "short": "rule",
-   "type": "RuleReader",
-   "labels": [
-    "_",
-    "about",
-    "action",
-    "folder"
-   ],
-   "candidates": [
-    [
-     "ContentReader.swift",
-     420,
-     0
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "ContentReader.swift:420",
-   "body": 0,
-   "ratio": 2520.0
   },
   {
    "addr": "0x1000298ec",
@@ -187,38 +111,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     862,
+     1712,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:862",
+   "src": "AppModel.swift:1712",
    "body": 0,
    "ratio": 2304.0
-  },
-  {
-   "addr": "0x10000f6c4",
-   "size": 1988,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.countTowardMilestones(Swift.Int) -> ()",
-   "short": "countTowardMilestones",
-   "type": "AppModel",
-   "labels": [
-    "Swift.Int"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     830,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:830",
-   "body": 0,
-   "ratio": 1988.0
   },
   {
    "addr": "0x100010798",
@@ -233,15 +134,40 @@
    "candidates": [
     [
      "AppModel.swift",
-     861,
+     1711,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:861",
+   "src": "AppModel.swift:1711",
    "body": 0,
    "ratio": 1928.0
+  },
+  {
+   "addr": "0x10058ca1c",
+   "size": 5652,
+   "module": "TidyCore",
+   "name": "static TidyCore.QueryReader.read(_: Swift.String, now: Foundation.Date, calendar: Foundation.Calendar) -> TidyCore.SearchQuery",
+   "short": "read",
+   "type": "QueryReader",
+   "labels": [
+    "_",
+    "now",
+    "calendar"
+   ],
+   "candidates": [
+    [
+     "ContentReader.swift",
+     36,
+     2
+    ]
+   ],
+   "n_cands": 12,
+   "exact": false,
+   "src": "ContentReader.swift:36",
+   "body": 2,
+   "ratio": 1884.0
   },
   {
    "addr": "0x1000bc480",
@@ -256,40 +182,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     1114,
+     1965,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1114",
+   "src": "AppModel.swift:1965",
    "body": 0,
    "ratio": 1772.0
-  },
-  {
-   "addr": "0x100036438",
-   "size": 1732,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.rename(_: TidyCore.Proposal, to: Swift.String, in: Foundation.URL) -> ()",
-   "short": "rename",
-   "type": "AppModel",
-   "labels": [
-    "_",
-    "to",
-    "in"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     809,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:809",
-   "body": 0,
-   "ratio": 1732.0
   },
   {
    "addr": "0x10004f350",
@@ -304,13 +205,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     828,
+     1596,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:828",
+   "src": "AppModel.swift:1596",
    "body": 0,
    "ratio": 1628.0
   },
@@ -329,13 +230,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1486,
+     2356,
      0
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:1486",
+   "src": "AppModel.swift:2356",
    "body": 0,
    "ratio": 1584.0
   },
@@ -350,13 +251,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     666,
+     1075,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:666",
+   "src": "AppModel.swift:1075",
    "body": 0,
    "ratio": 1552.0
   },
@@ -373,13 +274,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     863,
+     1713,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:863",
+   "src": "AppModel.swift:1713",
    "body": 0,
    "ratio": 1464.0
   },
@@ -418,38 +319,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     1109,
+     1960,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1109",
+   "src": "AppModel.swift:1960",
    "body": 0,
    "ratio": 1328.0
-  },
-  {
-   "addr": "0x1003bff50",
-   "size": 1308,
-   "module": "TidyCore",
-   "name": "TidyCore.ContentCache.content(for: Foundation.URL) -> TidyCore.FileContent?",
-   "short": "content",
-   "type": "ContentCache",
-   "labels": [
-    "for"
-   ],
-   "candidates": [
-    [
-     "ContentCache.swift",
-     8,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "ContentCache.swift:8",
-   "body": 0,
-   "ratio": 1308.0
   },
   {
    "addr": "0x1000192e0",
@@ -462,13 +340,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     879,
+     1729,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:879",
+   "src": "AppModel.swift:1729",
    "body": 0,
    "ratio": 1248.0
   },
@@ -485,45 +363,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     1113,
+     1964,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1113",
+   "src": "AppModel.swift:1964",
    "body": 0,
    "ratio": 1144.0
-  },
-  {
-   "addr": "0x10058ca1c",
-   "size": 5652,
-   "module": "TidyCore",
-   "name": "static TidyCore.QueryReader.read(_: Swift.String, now: Foundation.Date, calendar: Foundation.Calendar) -> TidyCore.SearchQuery",
-   "short": "read",
-   "type": "QueryReader",
-   "labels": [
-    "_",
-    "now",
-    "calendar"
-   ],
-   "candidates": [
-    [
-     "ContentReader.swift",
-     36,
-     4
-    ],
-    [
-     "ContentReader.swift",
-     418,
-     0
-    ]
-   ],
-   "n_cands": 12,
-   "exact": false,
-   "src": "ContentReader.swift:36",
-   "body": 4,
-   "ratio": 1130.4
   },
   {
    "addr": "0x100051874",
@@ -538,13 +386,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1115,
+     1966,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1115",
+   "src": "AppModel.swift:1966",
    "body": 0,
    "ratio": 1108.0
   },
@@ -562,67 +410,38 @@
    "candidates": [
     [
      "AppModel.swift",
-     812,
+     1584,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:812",
+   "src": "AppModel.swift:1584",
    "body": 0,
    "ratio": 1072.0
   },
   {
-   "addr": "0x10055ebd4",
-   "size": 5248,
-   "module": "TidyCore",
-   "name": "static TidyCore.RuleReader.read(Swift.String) -> TidyCore.Rule?",
-   "short": "read",
-   "type": "RuleReader",
+   "addr": "0x10005c9c8",
+   "size": 3620,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.receive([Foundation.URL]) -> ()",
+   "short": "receive",
+   "type": "AppModel",
    "labels": [
-    "Swift.String"
+    "[Foundation.URL]"
    ],
    "candidates": [
     [
-     "ContentReader.swift",
-     36,
-     4
-    ],
-    [
-     "ContentReader.swift",
-     418,
-     0
+     "AppModel.swift",
+     1070,
+     3
     ]
    ],
-   "n_cands": 12,
+   "n_cands": 1,
    "exact": false,
-   "src": "ContentReader.swift:36",
-   "body": 4,
-   "ratio": 1049.6
-  },
-  {
-   "addr": "0x1003c046c",
-   "size": 1984,
-   "module": "TidyCore",
-   "name": "TidyCore.ContentCache.keep(_: TidyCore.FileContent, for: Foundation.URL) -> ()",
-   "short": "keep",
-   "type": "ContentCache",
-   "labels": [
-    "_",
-    "for"
-   ],
-   "candidates": [
-    [
-     "ContentCache.swift",
-     17,
-     1
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "ContentCache.swift:17",
-   "body": 1,
-   "ratio": 992.0
+   "src": "AppModel.swift:1070",
+   "body": 3,
+   "ratio": 905.0
   },
   {
    "addr": "0x100018f80",
@@ -638,13 +457,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1483,
+     2343,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1483",
+   "src": "AppModel.swift:2343",
    "body": 0,
    "ratio": 864.0
   },
@@ -661,13 +480,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     849,
+     1664,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:849",
+   "src": "AppModel.swift:1664",
    "body": 0,
    "ratio": 860.0
   },
@@ -684,13 +503,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1110,
+     1961,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1110",
+   "src": "AppModel.swift:1961",
    "body": 0,
    "ratio": 844.0
   },
@@ -705,41 +524,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     1339,
+     2190,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1339",
+   "src": "AppModel.swift:2190",
    "body": 0,
    "ratio": 840.0
-  },
-  {
-   "addr": "0x1005bdf78",
-   "size": 19808,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Judgement?, folder: Foundation.URL) -> TidyCore.Proposal",
-   "short": "build",
-   "type": "Tidier",
-   "labels": [
-    "_",
-    "_",
-    "judged",
-    "folder"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     316,
-     23
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Tidier.swift:316",
-   "body": 23,
-   "ratio": 825.3
   },
   {
    "addr": "0x10018b99c",
@@ -754,62 +547,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     1484,
+     2344,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1484",
+   "src": "AppModel.swift:2344",
    "body": 0,
    "ratio": 752.0
-  },
-  {
-   "addr": "0x1000dec6c",
-   "size": 716,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.adopt(TidyCore.RuleSuggestion) -> ()",
-   "short": "adopt",
-   "type": "AppModel",
-   "labels": [
-    "TidyCore.RuleSuggestion"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     857,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:857",
-   "body": 0,
-   "ratio": 716.0
-  },
-  {
-   "addr": "0x1005c2cd8",
-   "size": 2548,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.wantsCloserLook(TidyCore.FileFacts, TidyCore.FileContent) -> Swift.Bool",
-   "short": "wantsCloserLook",
-   "type": "Tidier",
-   "labels": [
-    "TidyCore.FileFacts",
-    "TidyCore.FileContent"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     373,
-     3
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Tidier.swift:373",
-   "body": 3,
-   "ratio": 637.0
   },
   {
    "addr": "0x100515634",
@@ -835,52 +581,6 @@
    "ratio": 614.7
   },
   {
-   "addr": "0x10005c9c8",
-   "size": 3620,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.receive([Foundation.URL]) -> ()",
-   "short": "receive",
-   "type": "AppModel",
-   "labels": [
-    "[Foundation.URL]"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     659,
-     5
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:659",
-   "body": 5,
-   "ratio": 603.3
-  },
-  {
-   "addr": "0x1000dd21c",
-   "size": 580,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.noteKeptName(TidyCore.FileCategory) -> ()",
-   "short": "noteKeptName",
-   "type": "AppModel",
-   "labels": [
-    "TidyCore.FileCategory"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     1485,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:1485",
-   "body": 0,
-   "ratio": 580.0
-  },
-  {
    "addr": "0x10005965c",
    "size": 572,
    "module": "Tidy",
@@ -893,13 +593,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     793,
+     1437,
      0
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "AppModel.swift:793",
+   "src": "AppModel.swift:1437",
    "body": 0,
    "ratio": 572.0
   },
@@ -914,13 +614,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1219,
+     2070,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1219",
+   "src": "AppModel.swift:2070",
    "body": 0,
    "ratio": 572.0
   },
@@ -937,18 +637,18 @@
    "candidates": [
     [
      "AppModel.swift",
-     825,
+     1593,
      0
     ],
     [
      "AppModel.swift",
-     826,
+     1594,
      0
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "AppModel.swift:825",
+   "src": "AppModel.swift:1593",
    "body": 0,
    "ratio": 524.0
   },
@@ -963,13 +663,13 @@
    "candidates": [
     [
      "Sounds.swift",
-     30,
+     38,
      0
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "Sounds.swift:30",
+   "src": "Sounds.swift:38",
    "body": 0,
    "ratio": 524.0
   },
@@ -1011,7 +711,7 @@
      1
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 7,
    "exact": true,
    "src": "IndexStore.swift:46",
    "body": 1,
@@ -1054,13 +754,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     585,
+     608,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:585",
+   "src": "AppModel.swift:608",
    "body": 4,
    "ratio": 484.8
   },
@@ -1077,13 +777,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     642,
+     886,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:642",
+   "src": "AppModel.swift:886",
    "body": 0,
    "ratio": 484.0
   },
@@ -1101,38 +801,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     813,
+     1585,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:813",
+   "src": "AppModel.swift:1585",
    "body": 0,
    "ratio": 476.0
-  },
-  {
-   "addr": "0x100535cf8",
-   "size": 2352,
-   "module": "TidyCore",
-   "name": "static TidyCore.PaperFields.of(TidyCore.FileContent) -> TidyCore.PaperFields",
-   "short": "of",
-   "type": "PaperFields",
-   "labels": [
-    "TidyCore.FileContent"
-   ],
-   "candidates": [
-    [
-     "Insights.swift",
-     258,
-     4
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Insights.swift:258",
-   "body": 4,
-   "ratio": 470.4
   },
   {
    "addr": "0x10045af54",
@@ -1223,31 +900,6 @@
    "ratio": 396.0
   },
   {
-   "addr": "0x1005c4c10",
-   "size": 780,
-   "module": "TidyCore",
-   "name": "static TidyCore.Tidier.printedDate(_: Foundation.Date?, _: TidyCore.FileContent, category: TidyCore.FileCategory) -> Foundation.Date?",
-   "short": "printedDate",
-   "type": "Tidier",
-   "labels": [
-    "_",
-    "_",
-    "category"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     177,
-     1
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "Tidier.swift:177",
-   "body": 1,
-   "ratio": 390.0
-  },
-  {
    "addr": "0x10021b614",
    "size": 372,
    "module": "Tidy",
@@ -1315,29 +967,6 @@
    "ratio": 368.4
   },
   {
-   "addr": "0x1000def38",
-   "size": 368,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.dismiss(TidyCore.RuleSuggestion) -> ()",
-   "short": "dismiss",
-   "type": "AppModel",
-   "labels": [
-    "TidyCore.RuleSuggestion"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     858,
-     0
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "AppModel.swift:858",
-   "body": 0,
-   "ratio": 368.0
-  },
-  {
    "addr": "0x100048930",
    "size": 360,
    "module": "Tidy",
@@ -1348,13 +977,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     855,
+     1689,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:855",
+   "src": "AppModel.swift:1689",
    "body": 0,
    "ratio": 360.0
   },
@@ -1369,13 +998,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     829,
+     1597,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:829",
+   "src": "AppModel.swift:1597",
    "body": 0,
    "ratio": 360.0
   },
@@ -1403,6 +1032,29 @@
    "ratio": 358.7
   },
   {
+   "addr": "0x1000dec6c",
+   "size": 716,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.adopt(TidyCore.RuleSuggestion) -> ()",
+   "short": "adopt",
+   "type": "AppModel",
+   "labels": [
+    "TidyCore.RuleSuggestion"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1695,
+     1
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:1695",
+   "body": 1,
+   "ratio": 358.0
+  },
+  {
    "addr": "0x100037d30",
    "size": 1064,
    "module": "Tidy",
@@ -1415,13 +1067,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     834,
+     1649,
      2
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:834",
+   "src": "AppModel.swift:1649",
    "body": 2,
    "ratio": 354.7
   },
@@ -1449,30 +1101,6 @@
    "ratio": 353.6
   },
   {
-   "addr": "0x100035d00",
-   "size": 700,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.skip(_: TidyCore.Proposal, in: Foundation.URL) -> ()",
-   "short": "skip",
-   "type": "AppModel",
-   "labels": [
-    "_",
-    "in"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     806,
-     1
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:806",
-   "body": 1,
-   "ratio": 350.0
-  },
-  {
    "addr": "0x1004b911c",
    "size": 10084,
    "module": "TidyCore",
@@ -1492,60 +1120,11 @@
      28
     ]
    ],
-   "n_cands": 3,
+   "n_cands": 4,
    "exact": false,
    "src": "MeaningSearch.swift:159",
    "body": 28,
    "ratio": 347.7
-  },
-  {
-   "addr": "0x1000a1908",
-   "size": 680,
-   "module": "Tidy",
-   "name": "Tidy.Browser.goUp() -> ()",
-   "short": "goUp",
-   "type": "Browser",
-   "labels": [],
-   "candidates": [
-    [
-     "Browser.swift",
-     41,
-     1
-    ],
-    [
-     "Browser.swift",
-     199,
-     0
-    ]
-   ],
-   "n_cands": 2,
-   "exact": true,
-   "src": "Browser.swift:41",
-   "body": 1,
-   "ratio": 340.0
-  },
-  {
-   "addr": "0x1000a31b8",
-   "size": 984,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.reveal([Foundation.URL]) -> ()",
-   "short": "reveal",
-   "type": "AppModel",
-   "labels": [
-    "[Foundation.URL]"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     814,
-     2
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:814",
-   "body": 2,
-   "ratio": 328.0
   },
   {
    "addr": "0x100387728",
@@ -1583,38 +1162,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     856,
+     1690,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:856",
+   "src": "AppModel.swift:1690",
    "body": 0,
    "ratio": 320.0
-  },
-  {
-   "addr": "0x1003bfa54",
-   "size": 1276,
-   "module": "TidyCore",
-   "name": "static TidyCore.ContentCache.identity(of: Foundation.URL) -> (key: Swift.String, size: Swift.Int64, modified: Foundation.Date)?",
-   "short": "identity",
-   "type": "ContentCache",
-   "labels": [
-    "of"
-   ],
-   "candidates": [
-    [
-     "Organizer.swift",
-     72,
-     3
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Organizer.swift:72",
-   "body": 3,
-   "ratio": 319.0
   },
   {
    "addr": "0x10040f014",
@@ -1652,13 +1208,13 @@
    "candidates": [
     [
      "Formats.swift",
-     197,
+     208,
      5
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:197",
+   "src": "Formats.swift:208",
    "body": 5,
    "ratio": 316.0
   },
@@ -1673,13 +1229,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1293,
+     2144,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1293",
+   "src": "AppModel.swift:2144",
    "body": 1,
    "ratio": 312.0
   },
@@ -1697,13 +1253,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     111,
+     232,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:111",
+   "src": "Lessons.swift:232",
    "body": 1,
    "ratio": 308.0
   },
@@ -1801,66 +1357,6 @@
    "ratio": 298.9
   },
   {
-   "addr": "0x10022905c",
-   "size": 4680,
-   "module": "Tidy",
-   "name": "Tidy.PondView.update(files: [Foundation.URL], departed: Swift.Set<Foundation.URL>, unread: Swift.Set<Foundation.URL>, looseness: Swift.Double, epoch: Foundation",
-   "short": "update",
-   "type": "PondView",
-   "labels": [
-    "files",
-    "departed",
-    "unread",
-    "looseness",
-    "epoch",
-    "dark",
-    "moving",
-    "running"
-   ],
-   "candidates": [
-    [
-     "Pond.swift",
-     85,
-     15
-    ],
-    [
-     "Pond.swift",
-     324,
-     5
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "Pond.swift:85",
-   "body": 15,
-   "ratio": 292.5
-  },
-  {
-   "addr": "0x10001c018",
-   "size": 4336,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.scan(_: Foundation.URL, onlyNew: Swift.Bool, changed: Swift.Set<Foundation.URL>?) -> ()",
-   "short": "scan",
-   "type": "AppModel",
-   "labels": [
-    "_",
-    "onlyNew",
-    "changed"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     605,
-     14
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "AppModel.swift:605",
-   "body": 14,
-   "ratio": 289.1
-  },
-  {
    "addr": "0x100387ebc",
    "size": 2308,
    "module": "TidyCore",
@@ -1884,30 +1380,6 @@
    "ratio": 288.5
   },
   {
-   "addr": "0x100017520",
-   "size": 2568,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.tidyArrivals(in: Foundation.URL, changed: Swift.Set<Foundation.URL>?) -> ()",
-   "short": "tidyArrivals",
-   "type": "AppModel",
-   "labels": [
-    "in",
-    "changed"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     649,
-     8
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:649",
-   "body": 8,
-   "ratio": 285.3
-  },
-  {
    "addr": "0x10042a6d8",
    "size": 2760,
    "module": "TidyCore",
@@ -1920,13 +1392,13 @@
    "candidates": [
     [
      "Formats.swift",
-     184,
+     195,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:184",
+   "src": "Formats.swift:195",
    "body": 9,
    "ratio": 276.0
   },
@@ -1943,13 +1415,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     833,
+     1648,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:833",
+   "src": "AppModel.swift:1648",
    "body": 0,
    "ratio": 272.0
   },
@@ -1987,13 +1459,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     818,
+     1586,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:818",
+   "src": "AppModel.swift:1586",
    "body": 1,
    "ratio": 268.0
   },
@@ -2036,13 +1508,13 @@
    "candidates": [
     [
      "Models.swift",
-     502,
+     585,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Models.swift:502",
+   "src": "Models.swift:585",
    "body": 1,
    "ratio": 264.0
   },
@@ -2060,15 +1532,38 @@
    "candidates": [
     [
      "Models.swift",
-     534,
+     617,
      6
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "Models.swift:534",
+   "src": "Models.swift:617",
    "body": 6,
    "ratio": 262.9
+  },
+  {
+   "addr": "0x1003bff50",
+   "size": 1308,
+   "module": "TidyCore",
+   "name": "TidyCore.ContentCache.content(for: Foundation.URL) -> TidyCore.FileContent?",
+   "short": "content",
+   "type": "ContentCache",
+   "labels": [
+    "for"
+   ],
+   "candidates": [
+    [
+     "ContentCache.swift",
+     61,
+     4
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "ContentCache.swift:61",
+   "body": 4,
+   "ratio": 261.6
   },
   {
    "addr": "0x1004a47dc",
@@ -2083,15 +1578,39 @@
    "candidates": [
     [
      "Lessons.swift",
-     107,
+     228,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:107",
+   "src": "Lessons.swift:228",
    "body": 1,
    "ratio": 254.0
+  },
+  {
+   "addr": "0x1005d8314",
+   "size": 248,
+   "module": "TidyCore",
+   "name": "static TidyCore.SoundReader.listen(to: Foundation.URL, duration: Swift.Double?) async -> TidyCore.Soundscape?",
+   "short": "listen",
+   "type": "SoundReader",
+   "labels": [
+    "to",
+    "duration"
+   ],
+   "candidates": [
+    [
+     "SoundReader.swift",
+     19,
+     0
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "SoundReader.swift:19",
+   "body": 0,
+   "ratio": 248.0
   },
   {
    "addr": "0x10023c15c",
@@ -2104,39 +1623,15 @@
    "candidates": [
     [
      "AppModel.swift",
-     1027,
+     1877,
      2
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1027",
+   "src": "AppModel.swift:1877",
    "body": 2,
    "ratio": 242.7
-  },
-  {
-   "addr": "0x100228de4",
-   "size": 480,
-   "module": "Tidy",
-   "name": "Tidy.FileSphere.updateNSView(_: Tidy.PondView, context: SwiftUI.NSViewRepresentableContext<Tidy.FileSphere>) -> ()",
-   "short": "updateNSView",
-   "type": "FileSphere",
-   "labels": [
-    "_",
-    "context"
-   ],
-   "candidates": [
-    [
-     "Pond.swift",
-     320,
-     1
-    ]
-   ],
-   "n_cands": 7,
-   "exact": true,
-   "src": "Pond.swift:320",
-   "body": 1,
-   "ratio": 240.0
   },
   {
    "addr": "0x100434ad4",
@@ -2174,13 +1669,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     639,
+     883,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:639",
+   "src": "AppModel.swift:883",
    "body": 1,
    "ratio": 238.0
   },
@@ -2208,6 +1703,29 @@
    "ratio": 237.0
   },
   {
+   "addr": "0x10022b0b8",
+   "size": 236,
+   "module": "Tidy",
+   "name": "@objc Tidy.PondView.setFrameSize(__C.CGSize) -> ()",
+   "short": "setFrameSize",
+   "type": "PondView",
+   "labels": [
+    "__C.CGSize"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     262,
+     0
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "Pond.swift:262",
+   "body": 0,
+   "ratio": 236.0
+  },
+  {
    "addr": "0x10030a040",
    "size": 4104,
    "module": "Tidy",
@@ -2220,38 +1738,36 @@
    "candidates": [
     [
      "AppModel.swift",
-     1251,
+     2102,
      17
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1251",
+   "src": "AppModel.swift:2102",
    "body": 17,
    "ratio": 228.0
   },
   {
-   "addr": "0x10055e638",
-   "size": 228,
-   "module": "TidyCore",
-   "name": "static TidyCore.RuleReader.understand(Swift.String) async -> TidyCore.Rule?",
-   "short": "understand",
-   "type": "RuleReader",
-   "labels": [
-    "Swift.String"
-   ],
+   "addr": "0x1000a1908",
+   "size": 680,
+   "module": "Tidy",
+   "name": "Tidy.Browser.goUp() -> ()",
+   "short": "goUp",
+   "type": "Browser",
+   "labels": [],
    "candidates": [
     [
-     "ContentReader.swift",
-     422,
-     0
+     "Browser.swift",
+     70,
+     2
     ]
    ],
    "n_cands": 1,
-   "exact": false,
-   "src": "ContentReader.swift:422",
-   "body": 0,
-   "ratio": 228.0
+   "exact": true,
+   "src": "Browser.swift:70",
+   "body": 2,
+   "ratio": 226.7
   },
   {
    "addr": "0x1004aab20",
@@ -2278,6 +1794,30 @@
    "ratio": 225.2
   },
   {
+   "addr": "0x1003c046c",
+   "size": 1984,
+   "module": "TidyCore",
+   "name": "TidyCore.ContentCache.keep(_: TidyCore.FileContent, for: Foundation.URL) -> ()",
+   "short": "keep",
+   "type": "ContentCache",
+   "labels": [
+    "_",
+    "for"
+   ],
+   "candidates": [
+    [
+     "ContentCache.swift",
+     69,
+     8
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "ContentCache.swift:69",
+   "body": 8,
+   "ratio": 220.4
+  },
+  {
    "addr": "0x10031e0d0",
    "size": 440,
    "module": "Tidy",
@@ -2292,13 +1832,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     838,
+     1653,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:838",
+   "src": "AppModel.swift:1653",
    "body": 1,
    "ratio": 220.0
   },
@@ -2324,6 +1864,27 @@
    "src": "Studio.swift:291",
    "body": 8,
    "ratio": 213.3
+  },
+  {
+   "addr": "0x10022afe4",
+   "size": 212,
+   "module": "Tidy",
+   "name": "@objc Tidy.PondView.layout() -> ()",
+   "short": "layout",
+   "type": "PondView",
+   "labels": [],
+   "candidates": [
+    [
+     "Pond.swift",
+     261,
+     0
+    ]
+   ],
+   "n_cands": 2,
+   "exact": true,
+   "src": "Pond.swift:261",
+   "body": 0,
+   "ratio": 212.0
   },
   {
    "addr": "0x1001a6424",
@@ -2361,13 +1922,13 @@
    "candidates": [
     [
      "Models.swift",
-     473,
+     543,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:473",
+   "src": "Models.swift:543",
    "body": 9,
    "ratio": 210.8
   },
@@ -2384,13 +1945,13 @@
    "candidates": [
     [
      "Formats.swift",
-     102,
+     113,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:102",
+   "src": "Formats.swift:113",
    "body": 10,
    "ratio": 203.3
   },
@@ -2427,32 +1988,6 @@
    "src": "Updates.swift:212",
    "body": 4,
    "ratio": 201.6
-  },
-  {
-   "addr": "0x10009f8ec",
-   "size": 1180,
-   "module": "Tidy",
-   "name": "Tidy.Browser.reload() -> ()",
-   "short": "reload",
-   "type": "Browser",
-   "labels": [],
-   "candidates": [
-    [
-     "Browser.swift",
-     44,
-     5
-    ],
-    [
-     "Browser.swift",
-     200,
-     0
-    ]
-   ],
-   "n_cands": 2,
-   "exact": true,
-   "src": "Browser.swift:44",
-   "body": 5,
-   "ratio": 196.7
   },
   {
    "addr": "0x100526c1c",
@@ -2493,13 +2028,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     854,
+     1688,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:854",
+   "src": "AppModel.swift:1688",
    "body": 0,
    "ratio": 196.0
   },
@@ -2596,13 +2131,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     76,
+     197,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:76",
+   "src": "Lessons.swift:197",
    "body": 4,
    "ratio": 190.4
   },
@@ -2663,13 +2198,13 @@
    "candidates": [
     [
      "Models.swift",
-     544,
+     627,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:544",
+   "src": "Models.swift:627",
    "body": 4,
    "ratio": 188.8
   },
@@ -2689,13 +2224,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     96,
+     217,
      8
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:96",
+   "src": "Lessons.swift:217",
    "body": 8,
    "ratio": 188.4
   },
@@ -2713,13 +2248,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     910,
+     1760,
      22
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:910",
+   "src": "AppModel.swift:1760",
    "body": 22,
    "ratio": 187.8
   },
@@ -2736,15 +2271,63 @@
    "candidates": [
     [
      "Formats.swift",
-     145,
+     156,
      18
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:145",
+   "src": "Formats.swift:156",
    "body": 18,
    "ratio": 184.2
+  },
+  {
+   "addr": "0x100038158",
+   "size": 2576,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.teach(_: TidyCore.Proposal, is: TidyCore.FileCategory, in: Foundation.URL) -> ()",
+   "short": "teach",
+   "type": "AppModel",
+   "labels": [
+    "_",
+    "is",
+    "in"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1518,
+     13
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:1518",
+   "body": 13,
+   "ratio": 184.0
+  },
+  {
+   "addr": "0x1003bfa54",
+   "size": 1276,
+   "module": "TidyCore",
+   "name": "static TidyCore.ContentCache.identity(of: Foundation.URL) -> (key: Swift.String, size: Swift.Int64, modified: Foundation.Date)?",
+   "short": "identity",
+   "type": "ContentCache",
+   "labels": [
+    "of"
+   ],
+   "candidates": [
+    [
+     "ContentCache.swift",
+     51,
+     6
+    ]
+   ],
+   "n_cands": 3,
+   "exact": false,
+   "src": "ContentCache.swift:51",
+   "body": 6,
+   "ratio": 182.3
   },
   {
    "addr": "0x10058f020",
@@ -2761,7 +2344,7 @@
    "candidates": [
     [
      "KeyDetails.swift",
-     254,
+     269,
      23
     ],
     [
@@ -2775,31 +2358,6 @@
    "src": "TextClues.swift:38",
    "body": 35,
    "ratio": 181.4
-  },
-  {
-   "addr": "0x1000a0f54",
-   "size": 1268,
-   "module": "Tidy",
-   "name": "Tidy.Browser.go(to: Foundation.URL, selecting: [Foundation.URL], remember: Swift.Bool) -> ()",
-   "short": "go",
-   "type": "Browser",
-   "labels": [
-    "to",
-    "selecting",
-    "remember"
-   ],
-   "candidates": [
-    [
-     "Browser.swift",
-     33,
-     6
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Browser.swift:33",
-   "body": 6,
-   "ratio": 181.1
   },
   {
    "addr": "0x100386d50",
@@ -2824,30 +2382,6 @@
    "src": "Cleanup.swift:271",
    "body": 4,
    "ratio": 180.0
-  },
-  {
-   "addr": "0x10002b6f0",
-   "size": 5932,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.sort(_: [TidyCore.Proposal], in: Foundation.URL) -> ()",
-   "short": "sort",
-   "type": "AppModel",
-   "labels": [
-    "_",
-    "in"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     674,
-     32
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:674",
-   "body": 32,
-   "ratio": 179.8
   },
   {
    "addr": "0x10021d46c",
@@ -2967,6 +2501,30 @@
    "ratio": 175.3
   },
   {
+   "addr": "0x100035d00",
+   "size": 700,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.skip(_: TidyCore.Proposal, in: Foundation.URL) -> ()",
+   "short": "skip",
+   "type": "AppModel",
+   "labels": [
+    "_",
+    "in"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1460,
+     3
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:1460",
+   "body": 3,
+   "ratio": 175.0
+  },
+  {
    "addr": "0x1004f9718",
    "size": 2092,
    "module": "TidyCore",
@@ -2979,7 +2537,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -2990,32 +2548,9 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 174.3
-  },
-  {
-   "addr": "0x10005de60",
-   "size": 860,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.watch(Foundation.URL) -> ()",
-   "short": "watch",
-   "type": "AppModel",
-   "labels": [
-    "Foundation.URL"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     591,
-     4
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:591",
-   "body": 4,
-   "ratio": 172.0
   },
   {
    "addr": "0x100422d30",
@@ -3053,38 +2588,39 @@
    "candidates": [
     [
      "AppModel.swift",
-     1032,
+     1882,
      2
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1032",
+   "src": "AppModel.swift:1882",
    "body": 2,
    "ratio": 169.3
   },
   {
-   "addr": "0x1005c3cc4",
-   "size": 832,
-   "module": "TidyCore",
-   "name": "static TidyCore.Tidier.moment(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.Moment?",
-   "short": "moment",
-   "type": "Tidier",
+   "addr": "0x100036afc",
+   "size": 4660,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.move(_: [Foundation.URL], toCard: Swift.String, in: Foundation.URL) -> Swift.Bool",
+   "short": "move",
+   "type": "AppModel",
    "labels": [
-    "TidyCore.FileFacts",
-    "TidyCore.FileContent"
+    "_",
+    "toCard",
+    "in"
    ],
    "candidates": [
     [
-     "Tidier.swift",
-     169,
-     4
+     "AppModel.swift",
+     1555,
+     27
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:169",
-   "body": 4,
+   "src": "AppModel.swift:1555",
+   "body": 27,
    "ratio": 166.4
   },
   {
@@ -3111,6 +2647,31 @@
    "src": "SearchIndex.swift:54",
    "body": 3,
    "ratio": 164.0
+  },
+  {
+   "addr": "0x100036438",
+   "size": 1732,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.rename(_: TidyCore.Proposal, to: Swift.String, in: Foundation.URL) -> ()",
+   "short": "rename",
+   "type": "AppModel",
+   "labels": [
+    "_",
+    "to",
+    "in"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1480,
+     10
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:1480",
+   "body": 10,
+   "ratio": 157.5
   },
   {
    "addr": "0x10052ac18",
@@ -3148,13 +2709,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     954,
+     1804,
      3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:954",
+   "src": "AppModel.swift:1804",
    "body": 3,
    "ratio": 156.0
   },
@@ -3182,6 +2743,48 @@
    "ratio": 152.0
   },
   {
+   "addr": "0x10005d90c",
+   "size": 1352,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.addFolder() -> ()",
+   "short": "addFolder",
+   "type": "AppModel",
+   "labels": [],
+   "candidates": [
+    [
+     "AppModel.swift",
+     593,
+     8
+    ]
+   ],
+   "n_cands": 2,
+   "exact": true,
+   "src": "AppModel.swift:593",
+   "body": 8,
+   "ratio": 150.2
+  },
+  {
+   "addr": "0x10022a2a4",
+   "size": 296,
+   "module": "Tidy",
+   "name": "Tidy.PondView.stop() -> ()",
+   "short": "stop",
+   "type": "PondView",
+   "labels": [],
+   "candidates": [
+    [
+     "Pond.swift",
+     266,
+     1
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Pond.swift:266",
+   "body": 1,
+   "ratio": 148.0
+  },
+  {
    "addr": "0x10053d020",
    "size": 1176,
    "module": "TidyCore",
@@ -3203,6 +2806,29 @@
    "src": "PhotoLooks.swift:93",
    "body": 7,
    "ratio": 147.0
+  },
+  {
+   "addr": "0x1000dd21c",
+   "size": 580,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.noteKeptName(TidyCore.FileCategory) -> ()",
+   "short": "noteKeptName",
+   "type": "AppModel",
+   "labels": [
+    "TidyCore.FileCategory"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     2351,
+     3
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:2351",
+   "body": 3,
+   "ratio": 145.0
   },
   {
    "addr": "0x1003837b0",
@@ -3243,38 +2869,15 @@
    "candidates": [
     [
      "Cleanup.swift",
-     406,
+     528,
      29
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Cleanup.swift:406",
+   "src": "Cleanup.swift:528",
    "body": 29,
    "ratio": 143.7
-  },
-  {
-   "addr": "0x1002133f8",
-   "size": 284,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.details(for: Foundation.URL) async -> TidyCore.KeyDetails",
-   "short": "details",
-   "type": "AppModel",
-   "labels": [
-    "for"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     851,
-     1
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "AppModel.swift:851",
-   "body": 1,
-   "ratio": 142.0
   },
   {
    "addr": "0x10017c5fc",
@@ -3310,13 +2913,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1179,
+     2030,
      2
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1179",
+   "src": "AppModel.swift:2030",
    "body": 2,
    "ratio": 141.3
   },
@@ -3333,13 +2936,13 @@
    "candidates": [
     [
      "KeyDetails.swift",
-     254,
+     269,
      23
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "KeyDetails.swift:254",
+   "src": "KeyDetails.swift:269",
    "body": 23,
    "ratio": 139.3
   },
@@ -3357,13 +2960,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     234,
+     485,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:234",
+   "src": "Tidier.swift:485",
    "body": 9,
    "ratio": 139.2
   },
@@ -3389,6 +2992,36 @@
    "ratio": 137.3
   },
   {
+   "addr": "0x1004095c4",
+   "size": 1096,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileInspector.arrivals(in: Foundation.URL, since: Foundation.Date, now: Foundation.Date) throws -> [Foundation.URL]",
+   "short": "arrivals",
+   "type": "FileInspector",
+   "labels": [
+    "in",
+    "since",
+    "now"
+   ],
+   "candidates": [
+    [
+     "FileInspector.swift",
+     139,
+     6
+    ],
+    [
+     "FileInspector.swift",
+     154,
+     7
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "FileInspector.swift:154",
+   "body": 7,
+   "ratio": 137.0
+  },
+  {
    "addr": "0x1005c36cc",
    "size": 1092,
    "module": "TidyCore",
@@ -3403,15 +3036,40 @@
    "candidates": [
     [
      "Tidier.swift",
-     420,
+     1118,
      7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:420",
+   "src": "Tidier.swift:1118",
    "body": 7,
    "ratio": 136.5
+  },
+  {
+   "addr": "0x10001c018",
+   "size": 4336,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.scan(_: Foundation.URL, onlyNew: Swift.Bool, changed: Swift.Set<Foundation.URL>?) -> ()",
+   "short": "scan",
+   "type": "AppModel",
+   "labels": [
+    "_",
+    "onlyNew",
+    "changed"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     693,
+     31
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "AppModel.swift:693",
+   "body": 31,
+   "ratio": 135.5
   },
   {
    "addr": "0x10004d768",
@@ -3426,13 +3084,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1135,
+     1986,
      2
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1135",
+   "src": "AppModel.swift:1986",
    "body": 2,
    "ratio": 134.7
   },
@@ -3472,14 +3130,14 @@
    ],
    "candidates": [
     [
-     "Vortex.swift",
-     320,
+     "Pond.swift",
+     260,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Pond.swift:260",
    "body": 0,
    "ratio": 132.0
   },
@@ -3496,13 +3154,13 @@
    "candidates": [
     [
      "Vortex.swift",
-     320,
+     323,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Vortex.swift:323",
    "body": 0,
    "ratio": 132.0
   },
@@ -3541,13 +3199,13 @@
    "candidates": [
     [
      "PhotoLooks.swift",
-     142,
+     152,
      6
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
-   "src": "PhotoLooks.swift:142",
+   "src": "PhotoLooks.swift:152",
    "body": 6,
    "ratio": 129.7
   },
@@ -3564,13 +3222,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     841,
+     1656,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:841",
+   "src": "AppModel.swift:1656",
    "body": 4,
    "ratio": 129.6
   },
@@ -3587,7 +3245,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -3598,7 +3256,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 129.3
   },
@@ -3649,30 +3307,6 @@
    "ratio": 128.0
   },
   {
-   "addr": "0x1005bdcfc",
-   "size": 636,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.spokenTitle(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.Judgement?",
-   "short": "spokenTitle",
-   "type": "Tidier",
-   "labels": [
-    "TidyCore.FileFacts",
-    "TidyCore.FileContent"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     365,
-     4
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Tidier.swift:365",
-   "body": 4,
-   "ratio": 127.2
-  },
-  {
    "addr": "0x1005a2268",
    "size": 4520,
    "module": "TidyCore",
@@ -3696,6 +3330,36 @@
    "src": "TextClues.swift:38",
    "body": 35,
    "ratio": 125.6
+  },
+  {
+   "addr": "0x100409090",
+   "size": 1004,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileInspector.arrivals(among: [Foundation.URL], since: Foundation.Date, now: Foundation.Date) -> [Foundation.URL]",
+   "short": "arrivals",
+   "type": "FileInspector",
+   "labels": [
+    "among",
+    "since",
+    "now"
+   ],
+   "candidates": [
+    [
+     "FileInspector.swift",
+     139,
+     6
+    ],
+    [
+     "FileInspector.swift",
+     154,
+     7
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "FileInspector.swift:154",
+   "body": 7,
+   "ratio": 125.5
   },
   {
    "addr": "0x1003334f4",
@@ -3735,36 +3399,15 @@
    "candidates": [
     [
      "Tidier.swift",
-     306,
+     557,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:306",
+   "src": "Tidier.swift:557",
    "body": 6,
    "ratio": 124.6
-  },
-  {
-   "addr": "0x10005d90c",
-   "size": 1352,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.addFolder() -> ()",
-   "short": "addFolder",
-   "type": "AppModel",
-   "labels": [],
-   "candidates": [
-    [
-     "AppModel.swift",
-     573,
-     10
-    ]
-   ],
-   "n_cands": 2,
-   "exact": true,
-   "src": "AppModel.swift:573",
-   "body": 10,
-   "ratio": 122.9
   },
   {
    "addr": "0x10017d24c",
@@ -3848,13 +3491,13 @@
    "candidates": [
     [
      "Formats.swift",
-     262,
+     273,
      18
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Formats.swift:262",
+   "src": "Formats.swift:273",
    "body": 18,
    "ratio": 119.2
   },
@@ -3889,24 +3532,14 @@
    "labels": [],
    "candidates": [
     [
-     "ModelJudge.swift",
-     177,
+     "ContentCache.swift",
+     102,
      6
-    ],
-    [
-     "PhotoLooks.swift",
-     142,
-     6
-    ],
-    [
-     "SearchIndex.swift",
-     60,
-     3
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
-   "src": "ModelJudge.swift:177",
+   "src": "ContentCache.swift:102",
    "body": 6,
    "ratio": 118.9
   },
@@ -3925,11 +3558,36 @@
      6
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "ModelJudge.swift:177",
    "body": 6,
    "ratio": 118.9
+  },
+  {
+   "addr": "0x1000a0f54",
+   "size": 1268,
+   "module": "Tidy",
+   "name": "Tidy.Browser.go(to: Foundation.URL, selecting: [Foundation.URL], remember: Swift.Bool) -> ()",
+   "short": "go",
+   "type": "Browser",
+   "labels": [
+    "to",
+    "selecting",
+    "remember"
+   ],
+   "candidates": [
+    [
+     "Browser.swift",
+     50,
+     10
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Browser.swift:50",
+   "body": 10,
+   "ratio": 115.3
   },
   {
    "addr": "0x10050fe1c",
@@ -3978,6 +3636,55 @@
    "ratio": 112.0
   },
   {
+   "addr": "0x100017520",
+   "size": 2568,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.tidyArrivals(in: Foundation.URL, changed: Swift.Set<Foundation.URL>?) -> ()",
+   "short": "tidyArrivals",
+   "type": "AppModel",
+   "labels": [
+    "in",
+    "changed"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     940,
+     22
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:940",
+   "body": 22,
+   "ratio": 111.7
+  },
+  {
+   "addr": "0x1005c4c10",
+   "size": 780,
+   "module": "TidyCore",
+   "name": "static TidyCore.Tidier.printedDate(_: Foundation.Date?, _: TidyCore.FileContent, category: TidyCore.FileCategory) -> Foundation.Date?",
+   "short": "printedDate",
+   "type": "Tidier",
+   "labels": [
+    "_",
+    "_",
+    "category"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     263,
+     6
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Tidier.swift:263",
+   "body": 6,
+   "ratio": 111.4
+  },
+  {
    "addr": "0x10033c9ec",
    "size": 332,
    "module": "Tidy",
@@ -3988,15 +3695,38 @@
    "candidates": [
     [
      "Vortex.swift",
-     373,
+     376,
      2
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "Vortex.swift:373",
+   "src": "Vortex.swift:376",
    "body": 2,
    "ratio": 110.7
+  },
+  {
+   "addr": "0x1000a31b8",
+   "size": 984,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.reveal([Foundation.URL]) -> ()",
+   "short": "reveal",
+   "type": "AppModel",
+   "labels": [
+    "[Foundation.URL]"
+   ],
+   "candidates": [
+    [
+     "Browser.swift",
+     215,
+     8
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Browser.swift:215",
+   "body": 8,
+   "ratio": 109.3
   },
   {
    "addr": "0x10040947c",
@@ -4087,13 +3817,13 @@
    "candidates": [
     [
      "Formats.swift",
-     116,
+     127,
      25
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:116",
+   "src": "Formats.swift:127",
    "body": 25,
    "ratio": 107.4
   },
@@ -4122,6 +3852,29 @@
    "ratio": 107.2
   },
   {
+   "addr": "0x10055ebd4",
+   "size": 5248,
+   "module": "TidyCore",
+   "name": "static TidyCore.RuleReader.read(Swift.String) -> TidyCore.Rule?",
+   "short": "read",
+   "type": "RuleReader",
+   "labels": [
+    "Swift.String"
+   ],
+   "candidates": [
+    [
+     "Rules.swift",
+     154,
+     48
+    ]
+   ],
+   "n_cands": 12,
+   "exact": false,
+   "src": "Rules.swift:154",
+   "body": 48,
+   "ratio": 107.1
+  },
+  {
    "addr": "0x1004b3704",
    "size": 1372,
    "module": "TidyCore",
@@ -4144,6 +3897,32 @@
    "src": "Licence.swift:58",
    "body": 12,
    "ratio": 105.5
+  },
+  {
+   "addr": "0x1005600f8",
+   "size": 2520,
+   "module": "TidyCore",
+   "name": "static TidyCore.RuleReader.rule(_: Swift.String, about: Swift.String, action: TidyCore.Rule.Action, folder: Swift.String) -> TidyCore.Rule?",
+   "short": "rule",
+   "type": "RuleReader",
+   "labels": [
+    "_",
+    "about",
+    "action",
+    "folder"
+   ],
+   "candidates": [
+    [
+     "Rules.swift",
+     215,
+     23
+    ]
+   ],
+   "n_cands": 2,
+   "exact": true,
+   "src": "Rules.swift:215",
+   "body": 23,
+   "ratio": 105.0
   },
   {
    "addr": "0x1003e7914",
@@ -4170,6 +3949,30 @@
    "ratio": 104.0
   },
   {
+   "addr": "0x1005c3cc4",
+   "size": 832,
+   "module": "TidyCore",
+   "name": "static TidyCore.Tidier.moment(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.Moment?",
+   "short": "moment",
+   "type": "Tidier",
+   "labels": [
+    "TidyCore.FileFacts",
+    "TidyCore.FileContent"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     233,
+     7
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Tidier.swift:233",
+   "body": 7,
+   "ratio": 104.0
+  },
+  {
    "addr": "0x10056487c",
    "size": 1240,
    "module": "TidyCore",
@@ -4182,7 +3985,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -4193,32 +3996,9 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 103.3
-  },
-  {
-   "addr": "0x100228b14",
-   "size": 720,
-   "module": "Tidy",
-   "name": "Tidy.PondView.spot(of: Foundation.URL) -> (point: __C.CGPoint, size: CoreGraphics.CGFloat, tilt: Swift.Double)?",
-   "short": "spot",
-   "type": "PondView",
-   "labels": [
-    "of"
-   ],
-   "candidates": [
-    [
-     "Pond.swift",
-     110,
-     6
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "Pond.swift:110",
-   "body": 6,
-   "ratio": 102.9
   },
   {
    "addr": "0x10052ce60",
@@ -4308,13 +4088,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1043,
+     1893,
      5
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1043",
+   "src": "AppModel.swift:1893",
    "body": 5,
    "ratio": 100.7
   },
@@ -4398,13 +4178,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     62,
+     183,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:62",
+   "src": "Lessons.swift:183",
    "body": 10,
    "ratio": 100.0
   },
@@ -4469,7 +4249,7 @@
      11
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 6,
    "exact": true,
    "src": "Studio.swift:426",
    "body": 11,
@@ -4548,6 +4328,29 @@
    "ratio": 95.7
   },
   {
+   "addr": "0x10000f6c4",
+   "size": 1988,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.countTowardMilestones(Swift.Int) -> ()",
+   "short": "countTowardMilestones",
+   "type": "AppModel",
+   "labels": [
+    "Swift.Int"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1624,
+     20
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:1624",
+   "body": 20,
+   "ratio": 94.7
+  },
+  {
    "addr": "0x100367b28",
    "size": 468,
    "module": "TidyCore",
@@ -4571,6 +4374,29 @@
    "ratio": 93.6
   },
   {
+   "addr": "0x1000def38",
+   "size": 368,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.dismiss(TidyCore.RuleSuggestion) -> ()",
+   "short": "dismiss",
+   "type": "AppModel",
+   "labels": [
+    "TidyCore.RuleSuggestion"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1704,
+     3
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "AppModel.swift:1704",
+   "body": 3,
+   "ratio": 92.0
+  },
+  {
    "addr": "0x10031d468",
    "size": 184,
    "module": "Tidy",
@@ -4592,6 +4418,61 @@
    "src": "Updates.swift:35",
    "body": 1,
    "ratio": 92.0
+  },
+  {
+   "addr": "0x1004d65f0",
+   "size": 184,
+   "module": "TidyCore",
+   "name": "static TidyCore.ModelJudge.verdict(_: TidyCore.FileFacts, _: TidyCore.FileContent, hint: TidyCore.FileCategory?) async throws -> TidyCore.Judgement?",
+   "short": "verdict",
+   "type": "ModelJudge",
+   "labels": [
+    "_",
+    "_",
+    "hint"
+   ],
+   "candidates": [
+    [
+     "ModelJudge.swift",
+     280,
+     1
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "ModelJudge.swift:280",
+   "body": 1,
+   "ratio": 92.0
+  },
+  {
+   "addr": "0x10022905c",
+   "size": 4680,
+   "module": "Tidy",
+   "name": "Tidy.PondView.update(files: [Foundation.URL], departed: Swift.Set<Foundation.URL>, unread: Swift.Set<Foundation.URL>, looseness: Swift.Double, epoch: Foundation",
+   "short": "update",
+   "type": "PondView",
+   "labels": [
+    "files",
+    "departed",
+    "unread",
+    "looseness",
+    "epoch",
+    "dark",
+    "moving",
+    "running"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     291,
+     50
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Pond.swift:291",
+   "body": 50,
+   "ratio": 91.8
   },
   {
    "addr": "0x10052a428",
@@ -4642,6 +4523,55 @@
    "ratio": 91.2
   },
   {
+   "addr": "0x10009f8ec",
+   "size": 1180,
+   "module": "Tidy",
+   "name": "Tidy.Browser.reload() -> ()",
+   "short": "reload",
+   "type": "Browser",
+   "labels": [],
+   "candidates": [
+    [
+     "Browser.swift",
+     98,
+     12
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Browser.swift:98",
+   "body": 12,
+   "ratio": 90.8
+  },
+  {
+   "addr": "0x100535cf8",
+   "size": 2352,
+   "module": "TidyCore",
+   "name": "static TidyCore.PaperFields.of(TidyCore.FileContent) -> TidyCore.PaperFields",
+   "short": "of",
+   "type": "PaperFields",
+   "labels": [
+    "TidyCore.FileContent"
+   ],
+   "candidates": [
+    [
+     "Insights.swift",
+     258,
+     4
+    ],
+    [
+     "Themes.swift",
+     91,
+     25
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "Themes.swift:91",
+   "body": 25,
+   "ratio": 90.5
+  },
+  {
    "addr": "0x10052ca34",
    "size": 808,
    "module": "TidyCore",
@@ -4658,7 +4588,7 @@
      8
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": false,
    "src": "HistoryDatabase.swift:103",
    "body": 8,
@@ -4677,7 +4607,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -4688,9 +4618,35 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 88.3
+  },
+  {
+   "addr": "0x1005bdf78",
+   "size": 19808,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.build(_: TidyCore.FileFacts, _: TidyCore.FileContent, judged: TidyCore.Judgement?, folder: Foundation.URL) -> TidyCore.Proposal",
+   "short": "build",
+   "type": "Tidier",
+   "labels": [
+    "_",
+    "_",
+    "judged",
+    "folder"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     605,
+     229
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Tidier.swift:605",
+   "body": 229,
+   "ratio": 86.1
   },
   {
    "addr": "0x10044b21c",
@@ -4752,13 +4708,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1215,
+     2066,
      2
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1215",
+   "src": "AppModel.swift:2066",
    "body": 2,
    "ratio": 84.0
   },
@@ -4776,13 +4732,13 @@
    "candidates": [
     [
      "Eyes.swift",
-     54,
+     60,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Eyes.swift:54",
+   "src": "Eyes.swift:60",
    "body": 1,
    "ratio": 84.0
   },
@@ -4799,7 +4755,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -4810,7 +4766,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 83.7
   },
@@ -4872,13 +4828,13 @@
    "candidates": [
     [
      "Formats.swift",
-     206,
+     217,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:206",
+   "src": "Formats.swift:217",
    "body": 11,
    "ratio": 82.0
   },
@@ -4918,7 +4874,7 @@
      10
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 7,
    "exact": true,
    "src": "HistoryDatabase.swift:85",
    "body": 10,
@@ -4938,15 +4894,86 @@
    "candidates": [
     [
      "Tidier.swift",
-     161,
+     208,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:161",
+   "src": "Tidier.swift:208",
    "body": 4,
    "ratio": 81.6
+  },
+  {
+   "addr": "0x100228b14",
+   "size": 720,
+   "module": "Tidy",
+   "name": "Tidy.PondView.spot(of: Foundation.URL) -> (point: __C.CGPoint, size: CoreGraphics.CGFloat, tilt: Swift.Double)?",
+   "short": "spot",
+   "type": "PondView",
+   "labels": [
+    "of"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     275,
+     8
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "Pond.swift:275",
+   "body": 8,
+   "ratio": 80.0
+  },
+  {
+   "addr": "0x1005c2cd8",
+   "size": 2548,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.wantsCloserLook(TidyCore.FileFacts, TidyCore.FileContent) -> Swift.Bool",
+   "short": "wantsCloserLook",
+   "type": "Tidier",
+   "labels": [
+    "TidyCore.FileFacts",
+    "TidyCore.FileContent"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     968,
+     31
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Tidier.swift:968",
+   "body": 31,
+   "ratio": 79.6
+  },
+  {
+   "addr": "0x1005bdcfc",
+   "size": 636,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.spokenTitle(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.Judgement?",
+   "short": "spokenTitle",
+   "type": "Tidier",
+   "labels": [
+    "TidyCore.FileFacts",
+    "TidyCore.FileContent"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     935,
+     7
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Tidier.swift:935",
+   "body": 7,
+   "ratio": 79.5
   },
   {
    "addr": "0x100498be4",
@@ -4997,6 +5024,30 @@
    "ratio": 78.4
   },
   {
+   "addr": "0x1005c611c",
+   "size": 312,
+   "module": "TidyCore",
+   "name": "static TidyCore.Tidier.certainKind(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.FileCategory?",
+   "short": "certainKind",
+   "type": "Tidier",
+   "labels": [
+    "TidyCore.FileFacts",
+    "TidyCore.FileContent"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     185,
+     3
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Tidier.swift:185",
+   "body": 3,
+   "ratio": 78.0
+  },
+  {
    "addr": "0x1001eade0",
    "size": 2248,
    "module": "Tidy",
@@ -5031,13 +5082,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     889,
+     1739,
      9
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:889",
+   "src": "AppModel.swift:1739",
    "body": 9,
    "ratio": 75.2
   },
@@ -5082,7 +5133,7 @@
      4
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "Insights.swift:258",
    "body": 4,
@@ -5110,27 +5161,6 @@
    "ratio": 74.0
   },
   {
-   "addr": "0x10022a2a4",
-   "size": 296,
-   "module": "Tidy",
-   "name": "Tidy.PondView.stop() -> ()",
-   "short": "stop",
-   "type": "PondView",
-   "labels": [],
-   "candidates": [
-    [
-     "Pond.swift",
-     103,
-     3
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "Pond.swift:103",
-   "body": 3,
-   "ratio": 74.0
-  },
-  {
    "addr": "0x10052b480",
    "size": 952,
    "module": "TidyCore",
@@ -5154,35 +5184,6 @@
    "ratio": 73.2
   },
   {
-   "addr": "0x1005ba6d0",
-   "size": 728,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.sharpened(_: TidyCore.Proposal, in: Foundation.URL) async -> TidyCore.Proposal",
-   "short": "sharpened",
-   "type": "Tidier",
-   "labels": [
-    "_",
-    "in"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     217,
-     1
-    ],
-    [
-     "Tidier.swift",
-     221,
-     9
-    ]
-   ],
-   "n_cands": 3,
-   "exact": false,
-   "src": "Tidier.swift:221",
-   "body": 9,
-   "ratio": 72.8
-  },
-  {
    "addr": "0x1005bd938",
    "size": 872,
    "module": "TidyCore",
@@ -5196,13 +5197,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     270,
+     521,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:270",
+   "src": "Tidier.swift:521",
    "body": 11,
    "ratio": 72.7
   },
@@ -5217,13 +5218,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     938,
+     1788,
      10
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:938",
+   "src": "AppModel.swift:1788",
    "body": 10,
    "ratio": 72.4
   },
@@ -5240,60 +5241,43 @@
    "candidates": [
     [
      "VideoReader.swift",
-     90,
+     195,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "VideoReader.swift:90",
+   "src": "VideoReader.swift:195",
    "body": 1,
    "ratio": 72.0
   },
   {
-   "addr": "0x10022afe4",
-   "size": 212,
+   "addr": "0x10005de60",
+   "size": 860,
    "module": "Tidy",
-   "name": "@objc Tidy.PondView.layout() -> ()",
-   "short": "layout",
-   "type": "PondView",
-   "labels": [],
-   "candidates": [
-    [
-     "Vortex.swift",
-     373,
-     2
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "Vortex.swift:373",
-   "body": 2,
-   "ratio": 70.7
-  },
-  {
-   "addr": "0x1002f4bb0",
-   "size": 212,
-   "module": "Tidy",
-   "name": "@objc Tidy.AppDelegate.reveal(_: __C.NSAppleEventDescriptor, reply: __C.NSAppleEventDescriptor) -> ()",
-   "short": "reveal",
-   "type": "AppDelegate",
+   "name": "Tidy.AppModel.watch(Foundation.URL) -> ()",
+   "short": "watch",
+   "type": "AppModel",
    "labels": [
-    "_",
-    "reply"
+    "Foundation.URL"
    ],
    "candidates": [
     [
      "AppModel.swift",
-     814,
-     2
+     619,
+     3
+    ],
+    [
+     "Browser.swift",
+     114,
+     11
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:814",
-   "body": 2,
-   "ratio": 70.7
+   "src": "Browser.swift:114",
+   "body": 11,
+   "ratio": 71.7
   },
   {
    "addr": "0x1005106a8",
@@ -5354,7 +5338,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -5365,9 +5349,61 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 68.7
+  },
+  {
+   "addr": "0x100228de4",
+   "size": 480,
+   "module": "Tidy",
+   "name": "Tidy.FileSphere.updateNSView(_: Tidy.PondView, context: SwiftUI.NSViewRepresentableContext<Tidy.FileSphere>) -> ()",
+   "short": "updateNSView",
+   "type": "FileSphere",
+   "labels": [
+    "_",
+    "context"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     587,
+     6
+    ]
+   ],
+   "n_cands": 7,
+   "exact": true,
+   "src": "Pond.swift:587",
+   "body": 6,
+   "ratio": 68.6
+  },
+  {
+   "addr": "0x10022d1b0",
+   "size": 4104,
+   "module": "Tidy",
+   "name": "Tidy.PondTile.arrive(from: Swift.Double, distance: CoreGraphics.CGFloat, at: Swift.Double, after: Swift.Double, flies: Swift.Bool, dark: Swift.Bool) -> ()",
+   "short": "arrive",
+   "type": "PondTile",
+   "labels": [
+    "from",
+    "distance",
+    "at",
+    "after",
+    "flies",
+    "dark"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     135,
+     59
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Pond.swift:135",
+   "body": 59,
+   "ratio": 68.4
   },
   {
    "addr": "0x10056a964",
@@ -5382,7 +5418,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -5393,7 +5429,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 68.3
   },
@@ -5435,13 +5471,13 @@
    "candidates": [
     [
      "Rules.swift",
-     96,
+     99,
      17
     ]
    ],
    "n_cands": 4,
    "exact": false,
-   "src": "Rules.swift:96",
+   "src": "Rules.swift:99",
    "body": 17,
    "ratio": 68.2
   },
@@ -5492,29 +5528,6 @@
    "ratio": 67.7
   },
   {
-   "addr": "0x1005c6254",
-   "size": 1016,
-   "module": "TidyCore",
-   "name": "static TidyCore.Tidier.readingOrder([Foundation.URL]) -> [Foundation.URL]",
-   "short": "readingOrder",
-   "type": "Tidier",
-   "labels": [
-    "[Foundation.URL]"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     109,
-     14
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Tidier.swift:109",
-   "body": 14,
-   "ratio": 67.7
-  },
-  {
    "addr": "0x1004ffec8",
    "size": 944,
    "module": "TidyCore",
@@ -5528,13 +5541,13 @@
    "candidates": [
     [
      "Models.swift",
-     452,
+     522,
      13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:452",
+   "src": "Models.swift:522",
    "body": 13,
    "ratio": 67.4
   },
@@ -5551,13 +5564,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1145,
+     1996,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1145",
+   "src": "AppModel.swift:1996",
    "body": 11,
    "ratio": 67.3
   },
@@ -5582,11 +5595,35 @@
      14
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
    "src": "OccasionContext.swift:81",
    "body": 14,
    "ratio": 66.9
+  },
+  {
+   "addr": "0x10035031c",
+   "size": 1668,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.finishWelcome(folders: [Foundation.URL], automatic: Swift.Bool) -> ()",
+   "short": "finishWelcome",
+   "type": "AppModel",
+   "labels": [
+    "folders",
+    "automatic"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     2316,
+     24
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "AppModel.swift:2316",
+   "body": 24,
+   "ratio": 66.7
   },
   {
    "addr": "0x1000462c0",
@@ -5601,13 +5638,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1127,
+     1978,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1127",
+   "src": "AppModel.swift:1978",
    "body": 6,
    "ratio": 66.3
   },
@@ -5648,7 +5685,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -5659,8 +5696,31 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
+   "ratio": 65.3
+  },
+  {
+   "addr": "0x100538268",
+   "size": 196,
+   "module": "TidyCore",
+   "name": "static TidyCore.PaperKinds.fineKind(of: Swift.String) -> (label: Swift.String, probability: Swift.Double)?",
+   "short": "fineKind",
+   "type": "PaperKinds",
+   "labels": [
+    "of"
+   ],
+   "candidates": [
+    [
+     "PaperKinds.swift",
+     175,
+     2
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "PaperKinds.swift:175",
+   "body": 2,
    "ratio": 65.3
   },
   {
@@ -5686,30 +5746,6 @@
    "src": "PDFSplitter.swift:49",
    "body": 21,
    "ratio": 64.9
-  },
-  {
-   "addr": "0x10035031c",
-   "size": 1668,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.finishWelcome(folders: [Foundation.URL], automatic: Swift.Bool) -> ()",
-   "short": "finishWelcome",
-   "type": "AppModel",
-   "labels": [
-    "folders",
-    "automatic"
-   ],
-   "candidates": [
-    [
-     "AppModel.swift",
-     1455,
-     25
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "AppModel.swift:1455",
-   "body": 25,
-   "ratio": 64.2
   },
   {
    "addr": "0x100514124",
@@ -5797,13 +5833,13 @@
    "candidates": [
     [
      "Formats.swift",
-     221,
+     232,
      23
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:221",
+   "src": "Formats.swift:232",
    "body": 23,
    "ratio": 61.2
   },
@@ -5843,13 +5879,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     53,
+     54,
      3
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:53",
+   "src": "Tidier.swift:54",
    "body": 3,
    "ratio": 60.0
   },
@@ -5919,13 +5955,13 @@
    "candidates": [
     [
      "Pond.swift",
-     570,
+     834,
      15
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Pond.swift:570",
+   "src": "Pond.swift:834",
    "body": 15,
    "ratio": 57.2
   },
@@ -6013,13 +6049,13 @@
    "candidates": [
     [
      "Vortex.swift",
-     373,
+     376,
      2
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "Vortex.swift:373",
+   "src": "Vortex.swift:376",
    "body": 2,
    "ratio": 52.0
   },
@@ -6037,13 +6073,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     133,
+     167,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:133",
+   "src": "FileInspector.swift:167",
    "body": 1,
    "ratio": 52.0
   },
@@ -6060,7 +6096,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -6071,9 +6107,32 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 51.3
+  },
+  {
+   "addr": "0x1005c6254",
+   "size": 1016,
+   "module": "TidyCore",
+   "name": "static TidyCore.Tidier.readingOrder([Foundation.URL]) -> [Foundation.URL]",
+   "short": "readingOrder",
+   "type": "Tidier",
+   "labels": [
+    "[Foundation.URL]"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     149,
+     19
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Tidier.swift:149",
+   "body": 19,
+   "ratio": 50.8
   },
   {
    "addr": "0x1003e2ff0",
@@ -6088,7 +6147,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -6099,7 +6158,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 50.0
   },
@@ -6162,13 +6221,13 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 49.0
   },
@@ -6219,6 +6278,30 @@
    "ratio": 48.4
   },
   {
+   "addr": "0x10002b6f0",
+   "size": 5932,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.sort(_: [TidyCore.Proposal], in: Foundation.URL) -> ()",
+   "short": "sort",
+   "type": "AppModel",
+   "labels": [
+    "_",
+    "in"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1189,
+     122
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:1189",
+   "body": 122,
+   "ratio": 48.2
+  },
+  {
    "addr": "0x100357dbc",
    "size": 336,
    "module": "Tidy",
@@ -6229,13 +6312,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     871,
+     1721,
      6
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:871",
+   "src": "AppModel.swift:1721",
    "body": 6,
    "ratio": 48.0
   },
@@ -6263,29 +6346,6 @@
    "src": "HistoryDatabase.swift:242",
    "body": 18,
    "ratio": 47.4
-  },
-  {
-   "addr": "0x10022b0b8",
-   "size": 236,
-   "module": "Tidy",
-   "name": "@objc Tidy.PondView.setFrameSize(__C.CGSize) -> ()",
-   "short": "setFrameSize",
-   "type": "PondView",
-   "labels": [
-    "__C.CGSize"
-   ],
-   "candidates": [
-    [
-     "Pond.swift",
-     77,
-     4
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "Pond.swift:77",
-   "body": 4,
-   "ratio": 47.2
   },
   {
    "addr": "0x10024f55c",
@@ -6357,6 +6417,29 @@
    "ratio": 46.7
   },
   {
+   "addr": "0x1003c84cc",
+   "size": 140,
+   "module": "TidyCore",
+   "name": "static TidyCore.ContentReader.read(TidyCore.FileFacts) async -> TidyCore.FileContent",
+   "short": "read",
+   "type": "ContentReader",
+   "labels": [
+    "TidyCore.FileFacts"
+   ],
+   "candidates": [
+    [
+     "ContentReader.swift",
+     36,
+     2
+    ]
+   ],
+   "n_cands": 12,
+   "exact": false,
+   "src": "ContentReader.swift:36",
+   "body": 2,
+   "ratio": 46.7
+  },
+  {
    "addr": "0x1004a594c",
    "size": 556,
    "module": "TidyCore",
@@ -6369,7 +6452,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -6380,7 +6463,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 46.3
   },
@@ -6466,6 +6549,31 @@
    "ratio": 43.4
   },
   {
+   "addr": "0x10022c314",
+   "size": 2472,
+   "module": "Tidy",
+   "name": "Tidy.PondTile.place(index: Swift.Int, count: Swift.Int, view: Tidy.PondView) -> ()",
+   "short": "place",
+   "type": "PondTile",
+   "labels": [
+    "index",
+    "count",
+    "view"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     71,
+     57
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Pond.swift:71",
+   "body": 57,
+   "ratio": 42.6
+  },
+  {
    "addr": "0x100589520",
    "size": 208,
    "module": "TidyCore",
@@ -6503,13 +6611,13 @@
    "candidates": [
     [
      "Rules.swift",
-     78,
+     81,
      14
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Rules.swift:78",
+   "src": "Rules.swift:81",
    "body": 14,
    "ratio": 41.1
   },
@@ -6549,13 +6657,36 @@
    "candidates": [
     [
      "Pond.swift",
-     314,
+     581,
      3
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Pond.swift:314",
+   "src": "Pond.swift:581",
+   "body": 3,
+   "ratio": 40.0
+  },
+  {
+   "addr": "0x1003bf964",
+   "size": 160,
+   "module": "TidyCore",
+   "name": "TidyCore.ContentCache.use(Foundation.URL?) -> ()",
+   "short": "use",
+   "type": "ContentCache",
+   "labels": [
+    "Foundation.URL?"
+   ],
+   "candidates": [
+    [
+     "ContentCache.swift",
+     41,
+     3
+    ]
+   ],
+   "n_cands": 3,
+   "exact": false,
+   "src": "ContentCache.swift:41",
    "body": 3,
    "ratio": 40.0
   },
@@ -6573,13 +6704,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     156,
+     190,
      2
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:156",
+   "src": "FileInspector.swift:190",
    "body": 2,
    "ratio": 40.0
   },
@@ -6596,7 +6727,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -6607,7 +6738,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 40.0
   },
@@ -6624,7 +6755,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -6635,7 +6766,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 40.0
   },
@@ -6673,13 +6804,13 @@
    "candidates": [
     [
      "ReadingGuard.swift",
-     51,
+     54,
      3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ReadingGuard.swift:51",
+   "src": "ReadingGuard.swift:54",
    "body": 3,
    "ratio": 39.0
   },
@@ -6696,7 +6827,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -6707,7 +6838,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 39.0
   },
@@ -6773,15 +6904,38 @@
    "candidates": [
     [
      "Vortex.swift",
-     324,
+     327,
      39
     ]
    ],
    "n_cands": 5,
    "exact": true,
-   "src": "Vortex.swift:324",
+   "src": "Vortex.swift:327",
    "body": 39,
    "ratio": 37.7
+  },
+  {
+   "addr": "0x10053cf40",
+   "size": 224,
+   "module": "TidyCore",
+   "name": "TidyCore.PhotoLooks.use(Foundation.URL?) -> ()",
+   "short": "use",
+   "type": "PhotoLooks",
+   "labels": [
+    "Foundation.URL?"
+   ],
+   "candidates": [
+    [
+     "PhotoLooks.swift",
+     122,
+     5
+    ]
+   ],
+   "n_cands": 3,
+   "exact": false,
+   "src": "PhotoLooks.swift:122",
+   "body": 5,
+   "ratio": 37.3
   },
   {
    "addr": "0x10059520c",
@@ -6828,6 +6982,35 @@
    "src": "NameBuilder.swift:142",
    "body": 26,
    "ratio": 37.2
+  },
+  {
+   "addr": "0x1005b8b98",
+   "size": 148,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.proposal(for: Foundation.URL, in: Foundation.URL) async -> TidyCore.Proposal",
+   "short": "proposal",
+   "type": "Tidier",
+   "labels": [
+    "for",
+    "in"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     328,
+     3
+    ],
+    [
+     "Tidier.swift",
+     338,
+     1
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "Tidier.swift:328",
+   "body": 3,
+   "ratio": 37.0
   },
   {
    "addr": "0x1004b68e8",
@@ -6884,6 +7067,32 @@
    "ratio": 36.6
   },
   {
+   "addr": "0x1005c5048",
+   "size": 512,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.destination(for: TidyCore.FileCategory, in: Foundation.URL, theme: TidyCore.Theme?, kind: TidyCore.VideoKind?) -> Foundation.URL?",
+   "short": "destination",
+   "type": "Tidier",
+   "labels": [
+    "for",
+    "in",
+    "theme",
+    "kind"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     908,
+     13
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Tidier.swift:908",
+   "body": 13,
+   "ratio": 36.6
+  },
+  {
    "addr": "0x100410f40",
    "size": 504,
    "module": "TidyCore",
@@ -6919,13 +7128,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1018,
+     1868,
      6
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1018",
+   "src": "AppModel.swift:1868",
    "body": 6,
    "ratio": 35.4
   },
@@ -6952,61 +7161,6 @@
    "src": "Seasons.swift:46",
    "body": 16,
    "ratio": 35.1
-  },
-  {
-   "addr": "0x1005b9ce0",
-   "size": 380,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.firstAnswer(for: Foundation.URL, in: Foundation.URL) async -> TidyCore.Proposal",
-   "short": "firstAnswer",
-   "type": "Tidier",
-   "labels": [
-    "for",
-    "in"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     184,
-     1
-    ],
-    [
-     "Tidier.swift",
-     188,
-     10
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "Tidier.swift:188",
-   "body": 10,
-   "ratio": 34.5
-  },
-  {
-   "addr": "0x1005c5048",
-   "size": 512,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.destination(for: TidyCore.FileCategory, in: Foundation.URL, theme: TidyCore.Theme?, kind: TidyCore.VideoKind?) -> Foundation.URL?",
-   "short": "destination",
-   "type": "Tidier",
-   "labels": [
-    "for",
-    "in",
-    "theme",
-    "kind"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     345,
-     14
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Tidier.swift:345",
-   "body": 14,
-   "ratio": 34.1
   },
   {
    "addr": "0x10052cd5c",
@@ -7069,7 +7223,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -7080,9 +7234,32 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 33.7
+  },
+  {
+   "addr": "0x10055e638",
+   "size": 228,
+   "module": "TidyCore",
+   "name": "static TidyCore.RuleReader.understand(Swift.String) async -> TidyCore.Rule?",
+   "short": "understand",
+   "type": "RuleReader",
+   "labels": [
+    "Swift.String"
+   ],
+   "candidates": [
+    [
+     "Rules.swift",
+     140,
+     6
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Rules.swift:140",
+   "body": 6,
+   "ratio": 32.6
   },
   {
    "addr": "0x1004141e4",
@@ -7111,29 +7288,6 @@
    "exact": false,
    "src": "FileQuestions.swift:40",
    "body": 2,
-   "ratio": 32.0
-  },
-  {
-   "addr": "0x10053cf40",
-   "size": 224,
-   "module": "TidyCore",
-   "name": "TidyCore.PhotoLooks.use(Foundation.URL?) -> ()",
-   "short": "use",
-   "type": "PhotoLooks",
-   "labels": [
-    "Foundation.URL?"
-   ],
-   "candidates": [
-    [
-     "ModelJudge.swift",
-     118,
-     6
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "ModelJudge.swift:118",
-   "body": 6,
    "ratio": 32.0
   },
   {
@@ -7168,6 +7322,29 @@
    "ratio": 31.6
   },
   {
+   "addr": "0x1002133f8",
+   "size": 284,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.details(for: Foundation.URL) async -> TidyCore.KeyDetails",
+   "short": "details",
+   "type": "AppModel",
+   "labels": [
+    "for"
+   ],
+   "candidates": [
+    [
+     "AppModel.swift",
+     1678,
+     8
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "AppModel.swift:1678",
+   "body": 8,
+   "ratio": 31.6
+  },
+  {
    "addr": "0x100340ae0",
    "size": 500,
    "module": "Tidy",
@@ -7184,11 +7361,41 @@
      15
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 6,
    "exact": true,
    "src": "Washi.swift:425",
    "body": 15,
    "ratio": 31.2
+  },
+  {
+   "addr": "0x1005b869c",
+   "size": 124,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.proposal(for: Foundation.URL, in: Foundation.URL, within: Swift.Double) async -> TidyCore.Proposal?",
+   "short": "proposal",
+   "type": "Tidier",
+   "labels": [
+    "for",
+    "in",
+    "within"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     328,
+     3
+    ],
+    [
+     "Tidier.swift",
+     338,
+     1
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "Tidier.swift:328",
+   "body": 3,
+   "ratio": 31.0
   },
   {
    "addr": "0x1003cccec",
@@ -7203,18 +7410,18 @@
    "candidates": [
     [
      "ContentReader.swift",
-     280,
+     321,
      5
     ],
     [
      "ContentReader.swift",
-     289,
+     330,
      12
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "ContentReader.swift:289",
+   "src": "ContentReader.swift:330",
    "body": 12,
    "ratio": 30.2
   },
@@ -7231,7 +7438,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -7242,7 +7449,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 29.7
   },
@@ -7301,7 +7508,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -7312,7 +7519,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 29.0
   },
@@ -7350,7 +7557,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -7361,7 +7568,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 28.7
   },
@@ -7378,7 +7585,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -7389,37 +7596,9 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 28.3
-  },
-  {
-   "addr": "0x1003c84cc",
-   "size": 140,
-   "module": "TidyCore",
-   "name": "static TidyCore.ContentReader.read(TidyCore.FileFacts) async -> TidyCore.FileContent",
-   "short": "read",
-   "type": "ContentReader",
-   "labels": [
-    "TidyCore.FileFacts"
-   ],
-   "candidates": [
-    [
-     "ContentReader.swift",
-     36,
-     4
-    ],
-    [
-     "ContentReader.swift",
-     418,
-     0
-    ]
-   ],
-   "n_cands": 12,
-   "exact": false,
-   "src": "ContentReader.swift:36",
-   "body": 4,
-   "ratio": 28.0
   },
   {
    "addr": "0x1002e36ac",
@@ -7439,22 +7618,17 @@
      105
     ],
     [
-     "Pond.swift",
-     294,
-     0
-    ],
-    [
      "PracticeFiles.swift",
      259,
      11
     ],
     [
      "Vortex.swift",
-     392,
+     395,
      3
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 3,
    "exact": false,
    "src": "Blossom.swift:207",
    "body": 105,
@@ -7473,7 +7647,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -7484,7 +7658,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 27.3
   },
@@ -7501,18 +7675,18 @@
    "candidates": [
     [
      "AppModel.swift",
-     788,
+     1432,
      3
     ],
     [
      "AppModel.swift",
-     793,
+     1437,
      0
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:788",
+   "src": "AppModel.swift:1432",
    "body": 3,
    "ratio": 27.0
   },
@@ -7530,13 +7704,13 @@
    "candidates": [
     [
      "Rules.swift",
-     78,
+     81,
      14
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Rules.swift:78",
+   "src": "Rules.swift:81",
    "body": 14,
    "ratio": 26.1
   },
@@ -7576,13 +7750,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1004,
+     1854,
      11
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1004",
+   "src": "AppModel.swift:1854",
    "body": 11,
    "ratio": 25.7
   },
@@ -7604,58 +7778,56 @@
      6
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "Stopwatch.swift:20",
    "body": 6,
    "ratio": 24.6
   },
   {
-   "addr": "0x1005c611c",
-   "size": 312,
-   "module": "TidyCore",
-   "name": "static TidyCore.Tidier.certainKind(TidyCore.FileFacts, TidyCore.FileContent) -> TidyCore.FileCategory?",
-   "short": "certainKind",
-   "type": "Tidier",
-   "labels": [
-    "TidyCore.FileFacts",
-    "TidyCore.FileContent"
-   ],
+   "addr": "0x1000dd460",
+   "size": 292,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.ruleSuggestions() async -> [TidyCore.RuleSuggestion]",
+   "short": "ruleSuggestions",
+   "type": "AppModel",
+   "labels": [],
    "candidates": [
     [
-     "Tidier.swift",
-     129,
-     12
+     "Commands.swift",
+     185,
+     11
     ]
    ],
    "n_cands": 1,
-   "exact": false,
-   "src": "Tidier.swift:129",
-   "body": 12,
-   "ratio": 24.0
+   "exact": true,
+   "src": "Commands.swift:185",
+   "body": 11,
+   "ratio": 24.3
   },
   {
-   "addr": "0x1003bf964",
-   "size": 160,
-   "module": "TidyCore",
-   "name": "TidyCore.ContentCache.use(Foundation.URL?) -> ()",
-   "short": "use",
-   "type": "ContentCache",
+   "addr": "0x1002f4bb0",
+   "size": 212,
+   "module": "Tidy",
+   "name": "@objc Tidy.AppDelegate.reveal(_: __C.NSAppleEventDescriptor, reply: __C.NSAppleEventDescriptor) -> ()",
+   "short": "reveal",
+   "type": "AppDelegate",
    "labels": [
-    "Foundation.URL?"
+    "_",
+    "reply"
    ],
    "candidates": [
     [
-     "ModelJudge.swift",
-     118,
-     6
+     "Browser.swift",
+     215,
+     8
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ModelJudge.swift:118",
-   "body": 6,
-   "ratio": 22.9
+   "src": "Browser.swift:215",
+   "body": 8,
+   "ratio": 23.6
   },
   {
    "addr": "0x1004e7ed0",
@@ -7674,7 +7846,7 @@
      6
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
    "src": "ModelJudge.swift:118",
    "body": 6,
@@ -7700,27 +7872,6 @@
    "src": "SmartRename.swift:200",
    "body": 5,
    "ratio": 22.7
-  },
-  {
-   "addr": "0x1000dd460",
-   "size": 292,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.ruleSuggestions() async -> [TidyCore.RuleSuggestion]",
-   "short": "ruleSuggestions",
-   "type": "AppModel",
-   "labels": [],
-   "candidates": [
-    [
-     "Commands.swift",
-     156,
-     12
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "Commands.swift:156",
-   "body": 12,
-   "ratio": 22.5
   },
   {
    "addr": "0x1001c37c0",
@@ -7767,7 +7918,7 @@
      4
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 6,
    "exact": true,
    "src": "MainView.swift:543",
    "body": 16,
@@ -7786,13 +7937,13 @@
    "candidates": [
     [
      "VideoReader.swift",
-     47,
+     152,
      15
     ]
    ],
    "n_cands": 12,
    "exact": false,
-   "src": "VideoReader.swift:47",
+   "src": "VideoReader.swift:152",
    "body": 15,
    "ratio": 21.0
   },
@@ -7857,6 +8008,31 @@
    "ratio": 20.0
   },
   {
+   "addr": "0x1004d6c74",
+   "size": 200,
+   "module": "TidyCore",
+   "name": "static TidyCore.ModelJudge.settled(TidyCore.FileCategory, TidyCore.FileFacts, TidyCore.FileContent) async -> (TidyCore.FileCategory, Swift.Bool)",
+   "short": "settled",
+   "type": "ModelJudge",
+   "labels": [
+    "TidyCore.FileCategory",
+    "TidyCore.FileFacts",
+    "TidyCore.FileContent"
+   ],
+   "candidates": [
+    [
+     "ModelJudge.swift",
+     226,
+     9
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "ModelJudge.swift:226",
+   "body": 9,
+   "ratio": 20.0
+  },
+  {
    "addr": "0x100510540",
    "size": 80,
    "module": "TidyCore",
@@ -7890,13 +8066,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     59,
+     60,
      3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:59",
+   "src": "Tidier.swift:60",
    "body": 3,
    "ratio": 20.0
   },
@@ -7978,27 +8154,6 @@
    "ratio": 19.2
   },
   {
-   "addr": "0x1002362e4",
-   "size": 244,
-   "module": "Tidy",
-   "name": "Tidy.AppModel.startPractice() async -> ()",
-   "short": "startPractice",
-   "type": "AppModel",
-   "labels": [],
-   "candidates": [
-    [
-     "AppModel.swift",
-     1325,
-     12
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "AppModel.swift:1325",
-   "body": 12,
-   "ratio": 18.8
-  },
-  {
    "addr": "0x10044a1c8",
    "size": 112,
    "module": "TidyCore",
@@ -8055,74 +8210,6 @@
    "ratio": 18.7
   },
   {
-   "addr": "0x1005b8b98",
-   "size": 148,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.proposal(for: Foundation.URL, in: Foundation.URL) async -> TidyCore.Proposal",
-   "short": "proposal",
-   "type": "Tidier",
-   "labels": [
-    "for",
-    "in"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     202,
-     1
-    ],
-    [
-     "Tidier.swift",
-     206,
-     7
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "Tidier.swift:206",
-   "body": 7,
-   "ratio": 18.5
-  },
-  {
-   "addr": "0x100492d08",
-   "size": 744,
-   "module": "TidyCore",
-   "name": "static TidyCore.DetailReader.read(_: Swift.String, name: Swift.String) -> TidyCore.KeyDetails",
-   "short": "read",
-   "type": "DetailReader",
-   "labels": [
-    "_",
-    "name"
-   ],
-   "candidates": [
-    [
-     "Codes.swift",
-     34,
-     0
-    ],
-    [
-     "Commands.swift",
-     148,
-     11
-    ],
-    [
-     "ContentReader.swift",
-     36,
-     4
-    ],
-    [
-     "ContentReader.swift",
-     418,
-     0
-    ]
-   ],
-   "n_cands": 12,
-   "exact": false,
-   "src": "ReaderHelper.swift:84",
-   "body": 41,
-   "ratio": 17.7
-  },
-  {
    "addr": "0x1002d3ee4",
    "size": 120,
    "module": "Tidy",
@@ -8136,13 +8223,13 @@
    "candidates": [
     [
      "Studio.swift",
-     631,
+     633,
      6
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Studio.swift:631",
+   "src": "Studio.swift:633",
    "body": 6,
    "ratio": 17.1
   },
@@ -8185,45 +8272,38 @@
    "candidates": [
     [
      "AppModel.swift",
-     979,
+     1829,
      22
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:979",
+   "src": "AppModel.swift:1829",
    "body": 22,
    "ratio": 16.7
   },
   {
-   "addr": "0x1005c43f8",
-   "size": 164,
+   "addr": "0x1005bd364",
+   "size": 100,
    "module": "TidyCore",
-   "name": "TidyCore.Tidier.sharpened(_: TidyCore.Proposal, in: Foundation.URL, within: Swift.Double) async -> TidyCore.Proposal",
-   "short": "sharpened",
+   "name": "TidyCore.Tidier.wantsName(TidyCore.FileFacts) -> Swift.Bool",
+   "short": "wantsName",
    "type": "Tidier",
    "labels": [
-    "_",
-    "in",
-    "within"
+    "TidyCore.FileFacts"
    ],
    "candidates": [
     [
      "Tidier.swift",
-     217,
-     1
-    ],
-    [
-     "Tidier.swift",
-     221,
-     9
+     1076,
+     5
     ]
    ],
-   "n_cands": 3,
+   "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:221",
-   "body": 9,
-   "ratio": 16.4
+   "src": "Tidier.swift:1076",
+   "body": 5,
+   "ratio": 16.7
   },
   {
    "addr": "0x100235b24",
@@ -8272,66 +8352,6 @@
    "ratio": 15.5
   },
   {
-   "addr": "0x1005b869c",
-   "size": 124,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.proposal(for: Foundation.URL, in: Foundation.URL, within: Swift.Double) async -> TidyCore.Proposal?",
-   "short": "proposal",
-   "type": "Tidier",
-   "labels": [
-    "for",
-    "in",
-    "within"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     202,
-     1
-    ],
-    [
-     "Tidier.swift",
-     206,
-     7
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "Tidier.swift:206",
-   "body": 7,
-   "ratio": 15.5
-  },
-  {
-   "addr": "0x1005c4004",
-   "size": 168,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.firstAnswer(for: Foundation.URL, in: Foundation.URL, within: Swift.Double) async -> TidyCore.Proposal",
-   "short": "firstAnswer",
-   "type": "Tidier",
-   "labels": [
-    "for",
-    "in",
-    "within"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     184,
-     1
-    ],
-    [
-     "Tidier.swift",
-     188,
-     10
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "Tidier.swift:188",
-   "body": 10,
-   "ratio": 15.3
-  },
-  {
    "addr": "0x1001c4cc4",
    "size": 152,
    "module": "Tidy",
@@ -8358,6 +8378,95 @@
    "exact": true,
    "src": "LivingBranch.swift:242",
    "body": 9,
+   "ratio": 15.2
+  },
+  {
+   "addr": "0x1002362e4",
+   "size": 244,
+   "module": "Tidy",
+   "name": "Tidy.AppModel.startPractice() async -> ()",
+   "short": "startPractice",
+   "type": "AppModel",
+   "labels": [],
+   "candidates": [
+    [
+     "AppModel.swift",
+     2173,
+     15
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "AppModel.swift:2173",
+   "body": 15,
+   "ratio": 15.2
+  },
+  {
+   "addr": "0x100492d08",
+   "size": 744,
+   "module": "TidyCore",
+   "name": "static TidyCore.DetailReader.read(_: Swift.String, name: Swift.String) -> TidyCore.KeyDetails",
+   "short": "read",
+   "type": "DetailReader",
+   "labels": [
+    "_",
+    "name"
+   ],
+   "candidates": [
+    [
+     "Codes.swift",
+     52,
+     0
+    ],
+    [
+     "Commands.swift",
+     148,
+     11
+    ],
+    [
+     "ContentReader.swift",
+     36,
+     2
+    ],
+    [
+     "FloristLink.swift",
+     41,
+     9
+    ]
+   ],
+   "n_cands": 12,
+   "exact": false,
+   "src": "Rules.swift:154",
+   "body": 48,
+   "ratio": 15.2
+  },
+  {
+   "addr": "0x1005b9ce0",
+   "size": 380,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.firstAnswer(for: Foundation.URL, in: Foundation.URL) async -> TidyCore.Proposal",
+   "short": "firstAnswer",
+   "type": "Tidier",
+   "labels": [
+    "for",
+    "in"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     288,
+     24
+    ],
+    [
+     "Tidier.swift",
+     320,
+     2
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "Tidier.swift:288",
+   "body": 24,
    "ratio": 15.2
   },
   {
@@ -8436,29 +8545,6 @@
    "ratio": 14.6
   },
   {
-   "addr": "0x1005bd364",
-   "size": 100,
-   "module": "TidyCore",
-   "name": "TidyCore.Tidier.wantsName(TidyCore.FileFacts) -> Swift.Bool",
-   "short": "wantsName",
-   "type": "Tidier",
-   "labels": [
-    "TidyCore.FileFacts"
-   ],
-   "candidates": [
-    [
-     "Tidier.swift",
-     380,
-     6
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Tidier.swift:380",
-   "body": 6,
-   "ratio": 14.3
-  },
-  {
    "addr": "0x1005ea294",
    "size": 228,
    "module": "TidyCore",
@@ -8497,13 +8583,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     115,
+     236,
      3
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:115",
+   "src": "Lessons.swift:236",
    "body": 3,
    "ratio": 14.0
   },
@@ -8603,18 +8689,18 @@
    "candidates": [
     [
      "Codes.swift",
-     38,
+     56,
      14
     ],
     [
      "Codes.swift",
-     99,
+     117,
      45
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:99",
+   "src": "Codes.swift:117",
    "body": 45,
    "ratio": 13.7
   },
@@ -8826,6 +8912,35 @@
    "ratio": 11.8
   },
   {
+   "addr": "0x1005ba6d0",
+   "size": 728,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.sharpened(_: TidyCore.Proposal, in: Foundation.URL) async -> TidyCore.Proposal",
+   "short": "sharpened",
+   "type": "Tidier",
+   "labels": [
+    "_",
+    "in"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     405,
+     67
+    ],
+    [
+     "Tidier.swift",
+     480,
+     1
+    ]
+   ],
+   "n_cands": 3,
+   "exact": false,
+   "src": "Tidier.swift:405",
+   "body": 67,
+   "ratio": 10.7
+  },
+  {
    "addr": "0x100449820",
    "size": 104,
    "module": "TidyCore",
@@ -8946,13 +9061,13 @@
    "candidates": [
     [
      "ContentReader.swift",
-     336,
+     393,
      19
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentReader.swift:336",
+   "src": "ContentReader.swift:393",
    "body": 19,
    "ratio": 9.4
   },
@@ -8978,29 +9093,6 @@
    "ratio": 8.8
   },
   {
-   "addr": "0x100425510",
-   "size": 296,
-   "module": "TidyCore",
-   "name": "static TidyCore.Formats.read(TidyCore.FileFacts) async -> TidyCore.FileContent?",
-   "short": "read",
-   "type": "Formats",
-   "labels": [
-    "TidyCore.FileFacts"
-   ],
-   "candidates": [
-    [
-     "Formats.swift",
-     34,
-     33
-    ]
-   ],
-   "n_cands": 12,
-   "exact": false,
-   "src": "Formats.swift:34",
-   "body": 33,
-   "ratio": 8.7
-  },
-  {
    "addr": "0x1001c1a78",
    "size": 8,
    "module": "Tidy",
@@ -9012,14 +9104,19 @@
    ],
    "candidates": [
     [
+     "Pond.swift",
+     260,
+     0
+    ],
+    [
      "Vortex.swift",
-     320,
+     323,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Pond.swift:260",
    "body": 0,
    "ratio": 8.0
   },
@@ -9035,14 +9132,19 @@
    ],
    "candidates": [
     [
+     "Pond.swift",
+     260,
+     0
+    ],
+    [
      "Vortex.swift",
-     320,
+     323,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Pond.swift:260",
    "body": 0,
    "ratio": 8.0
   },
@@ -9095,6 +9197,36 @@
    "ratio": 7.0
   },
   {
+   "addr": "0x1005c4004",
+   "size": 168,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.firstAnswer(for: Foundation.URL, in: Foundation.URL, within: Swift.Double) async -> TidyCore.Proposal",
+   "short": "firstAnswer",
+   "type": "Tidier",
+   "labels": [
+    "for",
+    "in",
+    "within"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     288,
+     24
+    ],
+    [
+     "Tidier.swift",
+     320,
+     2
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "Tidier.swift:288",
+   "body": 24,
+   "ratio": 6.7
+  },
+  {
    "addr": "0x1003e7b1c",
    "size": 108,
    "module": "TidyCore",
@@ -9115,6 +9247,29 @@
    "exact": false,
    "src": "Events.swift:158",
    "body": 16,
+   "ratio": 6.4
+  },
+  {
+   "addr": "0x100425510",
+   "size": 296,
+   "module": "TidyCore",
+   "name": "static TidyCore.Formats.read(TidyCore.FileFacts) async -> TidyCore.FileContent?",
+   "short": "read",
+   "type": "Formats",
+   "labels": [
+    "TidyCore.FileFacts"
+   ],
+   "candidates": [
+    [
+     "Formats.swift",
+     33,
+     45
+    ]
+   ],
+   "n_cands": 12,
+   "exact": false,
+   "src": "Formats.swift:33",
+   "body": 45,
    "ratio": 6.4
   },
   {
@@ -9139,29 +9294,6 @@
    "ratio": 6.2
   },
   {
-   "addr": "0x1003c87d8",
-   "size": 24,
-   "module": "TidyCore",
-   "name": "static TidyCore.ContentReader.readFresh(TidyCore.FileFacts) async -> TidyCore.FileContent",
-   "short": "readFresh",
-   "type": "ContentReader",
-   "labels": [
-    "TidyCore.FileFacts"
-   ],
-   "candidates": [
-    [
-     "ContentReader.swift",
-     44,
-     3
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "ContentReader.swift:44",
-   "body": 3,
-   "ratio": 6.0
-  },
-  {
    "addr": "0x10052ac00",
    "size": 24,
    "module": "TidyCore",
@@ -9178,7 +9310,7 @@
      3
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
    "src": "Organizer.swift:72",
    "body": 3,
@@ -9220,13 +9352,13 @@
    "candidates": [
     [
      "Themes.swift",
-     136,
+     256,
      22
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Themes.swift:136",
+   "src": "Themes.swift:256",
    "body": 22,
    "ratio": 4.2
   },
@@ -9254,6 +9386,53 @@
    "ratio": 4.0
   },
   {
+   "addr": "0x100595c0c",
+   "size": 4,
+   "module": "TidyCore",
+   "name": "static TidyCore.SpeechReader.stretches(of: Swift.Double, hearing: Swift.Double) -> [(start: Swift.Double, length: Swift.Double)]?",
+   "short": "stretches",
+   "type": "SpeechReader",
+   "labels": [
+    "of",
+    "hearing"
+   ],
+   "candidates": [
+    [
+     "SoundReader.swift",
+     22,
+     0
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "SoundReader.swift:22",
+   "body": 0,
+   "ratio": 4.0
+  },
+  {
+   "addr": "0x1003c87d8",
+   "size": 24,
+   "module": "TidyCore",
+   "name": "static TidyCore.ContentReader.readFresh(TidyCore.FileFacts) async -> TidyCore.FileContent",
+   "short": "readFresh",
+   "type": "ContentReader",
+   "labels": [
+    "TidyCore.FileFacts"
+   ],
+   "candidates": [
+    [
+     "ContentReader.swift",
+     43,
+     6
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "ContentReader.swift:43",
+   "body": 6,
+   "ratio": 3.4
+  },
+  {
    "addr": "0x1002da448",
    "size": 116,
    "module": "Tidy",
@@ -9266,13 +9445,13 @@
    "candidates": [
     [
      "Studio.swift",
-     573,
+     575,
      36
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Studio.swift:573",
+   "src": "Studio.swift:575",
    "body": 36,
    "ratio": 3.1
   },
@@ -9299,6 +9478,36 @@
    "src": "Cleanup.swift:361",
    "body": 3,
    "ratio": 3.0
+  },
+  {
+   "addr": "0x1005c43f8",
+   "size": 164,
+   "module": "TidyCore",
+   "name": "TidyCore.Tidier.sharpened(_: TidyCore.Proposal, in: Foundation.URL, within: Swift.Double) async -> TidyCore.Proposal",
+   "short": "sharpened",
+   "type": "Tidier",
+   "labels": [
+    "_",
+    "in",
+    "within"
+   ],
+   "candidates": [
+    [
+     "Tidier.swift",
+     405,
+     67
+    ],
+    [
+     "Tidier.swift",
+     480,
+     1
+    ]
+   ],
+   "n_cands": 3,
+   "exact": false,
+   "src": "Tidier.swift:405",
+   "body": 67,
+   "ratio": 2.4
   },
   {
    "addr": "0x1001c37b0",
@@ -9389,14 +9598,14 @@
    "candidates": [
     [
      "ContentReader.swift",
-     98,
-     60
+     136,
+     61
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentReader.swift:98",
-   "body": 60,
+   "src": "ContentReader.swift:136",
+   "body": 61,
    "ratio": 2.2
   },
   {
@@ -9410,13 +9619,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     154,
+     164,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppleIntelligence.swift:154",
+   "src": "AppleIntelligence.swift:164",
    "body": 1,
    "ratio": 2.0
   },
@@ -9517,13 +9726,13 @@
    "candidates": [
     [
      "VideoReader.swift",
-     66,
+     171,
      20
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "VideoReader.swift:66",
+   "src": "VideoReader.swift:171",
    "body": 20,
    "ratio": 1.3
   },
@@ -9540,13 +9749,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     163,
+     173,
      23
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppleIntelligence.swift:163",
+   "src": "AppleIntelligence.swift:173",
    "body": 23,
    "ratio": 1.2
   },
@@ -9563,13 +9772,13 @@
    "candidates": [
     [
      "Themes.swift",
-     116,
+     236,
      16
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Themes.swift:116",
+   "src": "Themes.swift:236",
    "body": 16,
    "ratio": 1.2
   },
@@ -9757,32 +9966,6 @@
    "n_cands": 1,
    "exact": false,
    "src": "PictureWords.swift:30",
-   "body": 4,
-   "ratio": 0.8
-  },
-  {
-   "addr": "0x1005ad148",
-   "size": 4,
-   "module": "TidyCore",
-   "name": "static TidyCore.Theme.of(labels: [Swift.String], text: Swift.String, faces: Swift.Int, largestFace: Swift.Double) -> TidyCore.Theme?",
-   "short": "of",
-   "type": "Theme",
-   "labels": [
-    "labels",
-    "text",
-    "faces",
-    "largestFace"
-   ],
-   "candidates": [
-    [
-     "Insights.swift",
-     258,
-     4
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Insights.swift:258",
    "body": 4,
    "ratio": 0.8
   },
@@ -9986,13 +10169,36 @@
    "candidates": [
     [
      "FileInspector.swift",
-     172,
+     206,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:172",
+   "src": "FileInspector.swift:206",
+   "body": 10,
+   "ratio": 0.4
+  },
+  {
+   "addr": "0x100537d44",
+   "size": 4,
+   "module": "TidyCore",
+   "name": "static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)?",
+   "short": "kind",
+   "type": "PaperKinds",
+   "labels": [
+    "of"
+   ],
+   "candidates": [
+    [
+     "PaperKinds.swift",
+     91,
+     10
+    ]
+   ],
+   "n_cands": 5,
+   "exact": false,
+   "src": "PaperKinds.swift:91",
    "body": 10,
    "ratio": 0.4
   },
@@ -10036,7 +10242,7 @@
      9
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
    "src": "SiteNames.swift:74",
    "body": 9,
@@ -10054,20 +10260,15 @@
    ],
    "candidates": [
     [
-     "Letterhead.swift",
-     176,
-     5
-    ],
-    [
-     "PDFSplitter.swift",
-     131,
-     9
+     "SpokenTitle.swift",
+     40,
+     10
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
-   "src": "PDFSplitter.swift:131",
-   "body": 9,
+   "src": "SpokenTitle.swift:40",
+   "body": 10,
    "ratio": 0.4
   },
   {
@@ -10096,6 +10297,29 @@
    "exact": false,
    "src": "BestShot.swift:108",
    "body": 14,
+   "ratio": 0.3
+  },
+  {
+   "addr": "0x1003889b8",
+   "size": 4,
+   "module": "TidyCore",
+   "name": "static TidyCore.TaxPack.totals(of: [TidyCore.HistoryEntry]) -> [(kind: TidyCore.FileCategory, count: Swift.Int, sums: [Swift.String : Swift.Double])]",
+   "short": "totals",
+   "type": "TaxPack",
+   "labels": [
+    "of"
+   ],
+   "candidates": [
+    [
+     "Cleanup.swift",
+     476,
+     12
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Cleanup.swift:476",
+   "body": 12,
    "ratio": 0.3
   },
   {
@@ -10221,31 +10445,29 @@
    "ratio": 0.2
   },
   {
-   "addr": "0x100537d44",
+   "addr": "0x1005ad148",
    "size": 4,
    "module": "TidyCore",
-   "name": "static TidyCore.PaperKinds.kind(of: Swift.String) -> (category: TidyCore.FileCategory, probability: Swift.Double)?",
-   "short": "kind",
-   "type": "PaperKinds",
+   "name": "static TidyCore.Theme.of(labels: [Swift.String], text: Swift.String, faces: Swift.Int, largestFace: Swift.Double) -> TidyCore.Theme?",
+   "short": "of",
+   "type": "Theme",
    "labels": [
-    "of"
+    "labels",
+    "text",
+    "faces",
+    "largestFace"
    ],
    "candidates": [
     [
-     "PaperPictures.swift",
-     14,
-     0
-    ],
-    [
-     "PictureTitle.swift",
-     364,
-     15
+     "Themes.swift",
+     91,
+     25
     ]
    ],
    "n_cands": 2,
-   "exact": false,
-   "src": "PictureTitle.swift:364",
-   "body": 15,
+   "exact": true,
+   "src": "Themes.swift:91",
+   "body": 25,
    "ratio": 0.2
   },
   {
@@ -10259,13 +10481,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1215,
+     2066,
      2
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1215",
+   "src": "AppModel.swift:2066",
    "body": 2,
    "ratio": 0.0
   },
@@ -10282,14 +10504,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     830,
-     0
+     1624,
+     20
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:830",
-   "body": 0,
+   "src": "AppModel.swift:1624",
+   "body": 20,
    "ratio": 0.0
   },
   {
@@ -10305,13 +10527,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     861,
+     1711,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:861",
+   "src": "AppModel.swift:1711",
    "body": 0,
    "ratio": 0.0
   },
@@ -10329,14 +10551,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     649,
-     8
+     940,
+     22
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:649",
-   "body": 8,
+   "src": "AppModel.swift:940",
+   "body": 22,
    "ratio": 0.0
   },
   {
@@ -10353,13 +10575,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1483,
+     2343,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1483",
+   "src": "AppModel.swift:2343",
    "body": 0,
    "ratio": 0.0
   },
@@ -10374,13 +10596,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     879,
+     1729,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:879",
+   "src": "AppModel.swift:1729",
    "body": 0,
    "ratio": 0.0
   },
@@ -10397,13 +10619,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     642,
+     886,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:642",
+   "src": "AppModel.swift:886",
    "body": 0,
    "ratio": 0.0
   },
@@ -10420,13 +10642,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     833,
+     1648,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:833",
+   "src": "AppModel.swift:1648",
    "body": 0,
    "ratio": 0.0
   },
@@ -10445,14 +10667,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     605,
-     14
+     693,
+     31
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:605",
-   "body": 14,
+   "src": "AppModel.swift:693",
+   "body": 31,
    "ratio": 0.0
   },
   {
@@ -10468,13 +10690,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     862,
+     1712,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:862",
+   "src": "AppModel.swift:1712",
    "body": 0,
    "ratio": 0.0
   },
@@ -10492,13 +10714,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     812,
+     1584,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:812",
+   "src": "AppModel.swift:1584",
    "body": 0,
    "ratio": 0.0
   },
@@ -10516,13 +10738,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     813,
+     1585,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:813",
+   "src": "AppModel.swift:1585",
    "body": 0,
    "ratio": 0.0
   },
@@ -10539,13 +10761,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     639,
+     883,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:639",
+   "src": "AppModel.swift:883",
    "body": 1,
    "ratio": 0.0
   },
@@ -10563,14 +10785,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     674,
-     32
+     1189,
+     122
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:674",
-   "body": 32,
+   "src": "AppModel.swift:1189",
+   "body": 122,
    "ratio": 0.0
   },
   {
@@ -10586,13 +10808,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     827,
+     1595,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:827",
+   "src": "AppModel.swift:1595",
    "body": 0,
    "ratio": 0.0
   },
@@ -10610,18 +10832,18 @@
    "candidates": [
     [
      "AppModel.swift",
-     825,
+     1593,
      0
     ],
     [
      "AppModel.swift",
-     826,
+     1594,
      0
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "AppModel.swift:825",
+   "src": "AppModel.swift:1593",
    "body": 0,
    "ratio": 0.0
   },
@@ -10639,14 +10861,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     806,
-     1
+     1460,
+     3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:806",
-   "body": 1,
+   "src": "AppModel.swift:1460",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -10664,14 +10886,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     809,
-     0
+     1480,
+     10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:809",
-   "body": 0,
+   "src": "AppModel.swift:1480",
+   "body": 10,
    "ratio": 0.0
   },
   {
@@ -10689,14 +10911,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     811,
-     0
+     1555,
+     27
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:811",
-   "body": 0,
+   "src": "AppModel.swift:1555",
+   "body": 27,
    "ratio": 0.0
   },
   {
@@ -10712,13 +10934,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     834,
+     1649,
      2
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:834",
+   "src": "AppModel.swift:1649",
    "body": 2,
    "ratio": 0.0
   },
@@ -10737,14 +10959,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     810,
-     0
+     1518,
+     13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:810",
-   "body": 0,
+   "src": "AppModel.swift:1518",
+   "body": 13,
    "ratio": 0.0
   },
   {
@@ -10760,13 +10982,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1127,
+     1978,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1127",
+   "src": "AppModel.swift:1978",
    "body": 6,
    "ratio": 0.0
   },
@@ -10781,13 +11003,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     855,
+     1689,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:855",
+   "src": "AppModel.swift:1689",
    "body": 0,
    "ratio": 0.0
   },
@@ -10804,13 +11026,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     849,
+     1664,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:849",
+   "src": "AppModel.swift:1664",
    "body": 0,
    "ratio": 0.0
   },
@@ -10827,13 +11049,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1135,
+     1986,
      2
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1135",
+   "src": "AppModel.swift:1986",
    "body": 2,
    "ratio": 0.0
   },
@@ -10848,13 +11070,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     666,
+     1075,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:666",
+   "src": "AppModel.swift:1075",
    "body": 0,
    "ratio": 0.0
   },
@@ -10871,13 +11093,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1145,
+     1996,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1145",
+   "src": "AppModel.swift:1996",
    "body": 11,
    "ratio": 0.0
   },
@@ -10894,18 +11116,18 @@
    "candidates": [
     [
      "AppModel.swift",
-     825,
+     1593,
      0
     ],
     [
      "AppModel.swift",
-     826,
+     1594,
      0
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "AppModel.swift:825",
+   "src": "AppModel.swift:1593",
    "body": 0,
    "ratio": 0.0
   },
@@ -10922,13 +11144,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     828,
+     1596,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:828",
+   "src": "AppModel.swift:1596",
    "body": 0,
    "ratio": 0.0
   },
@@ -10945,13 +11167,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     818,
+     1586,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:818",
+   "src": "AppModel.swift:1586",
    "body": 1,
    "ratio": 0.0
   },
@@ -10968,13 +11190,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1115,
+     1966,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1115",
+   "src": "AppModel.swift:1966",
    "body": 0,
    "ratio": 0.0
   },
@@ -10993,13 +11215,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1486,
+     2356,
      0
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:1486",
+   "src": "AppModel.swift:2356",
    "body": 0,
    "ratio": 0.0
   },
@@ -11014,13 +11236,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     889,
+     1739,
      9
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:889",
+   "src": "AppModel.swift:1739",
    "body": 9,
    "ratio": 0.0
   },
@@ -11035,13 +11257,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     938,
+     1788,
      10
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:938",
+   "src": "AppModel.swift:1788",
    "body": 10,
    "ratio": 0.0
   },
@@ -11058,13 +11280,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     954,
+     1804,
      3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:954",
+   "src": "AppModel.swift:1804",
    "body": 3,
    "ratio": 0.0
   },
@@ -11082,13 +11304,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     910,
+     1760,
      22
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:910",
+   "src": "AppModel.swift:1760",
    "body": 22,
    "ratio": 0.0
   },
@@ -11105,13 +11327,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     863,
+     1713,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:863",
+   "src": "AppModel.swift:1713",
    "body": 0,
    "ratio": 0.0
   },
@@ -11128,13 +11350,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     970,
+     1820,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:970",
+   "src": "AppModel.swift:1820",
    "body": 0,
    "ratio": 0.0
   },
@@ -11149,13 +11371,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     829,
+     1597,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:829",
+   "src": "AppModel.swift:1597",
    "body": 0,
    "ratio": 0.0
   },
@@ -11172,18 +11394,18 @@
    "candidates": [
     [
      "AppModel.swift",
-     788,
+     1432,
      3
     ],
     [
      "AppModel.swift",
-     793,
+     1437,
      0
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:788",
+   "src": "AppModel.swift:1432",
    "body": 3,
    "ratio": 0.0
   },
@@ -11200,13 +11422,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     793,
+     1437,
      0
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "AppModel.swift:793",
+   "src": "AppModel.swift:1437",
    "body": 0,
    "ratio": 0.0
   },
@@ -11223,14 +11445,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     659,
-     5
+     1070,
+     3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:659",
-   "body": 5,
+   "src": "AppModel.swift:1070",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -11244,14 +11466,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     573,
-     10
+     593,
+     8
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "AppModel.swift:573",
-   "body": 10,
+   "src": "AppModel.swift:593",
+   "body": 8,
    "ratio": 0.0
   },
   {
@@ -11267,14 +11489,19 @@
    "candidates": [
     [
      "AppModel.swift",
-     591,
-     4
+     619,
+     3
+    ],
+    [
+     "Browser.swift",
+     114,
+     11
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:591",
-   "body": 4,
+   "src": "Browser.swift:114",
+   "body": 11,
    "ratio": 0.0
   },
   {
@@ -11290,13 +11517,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     585,
+     608,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:585",
+   "src": "AppModel.swift:608",
    "body": 4,
    "ratio": 0.0
   },
@@ -11311,19 +11538,14 @@
    "candidates": [
     [
      "Browser.swift",
-     44,
-     5
-    ],
-    [
-     "Browser.swift",
-     200,
-     0
+     98,
+     12
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 1,
    "exact": true,
-   "src": "Browser.swift:44",
-   "body": 5,
+   "src": "Browser.swift:98",
+   "body": 12,
    "ratio": 0.0
   },
   {
@@ -11341,14 +11563,14 @@
    "candidates": [
     [
      "Browser.swift",
-     33,
-     6
+     50,
+     10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Browser.swift:33",
-   "body": 6,
+   "src": "Browser.swift:50",
+   "body": 10,
    "ratio": 0.0
   },
   {
@@ -11362,19 +11584,14 @@
    "candidates": [
     [
      "Browser.swift",
-     41,
-     1
-    ],
-    [
-     "Browser.swift",
-     199,
-     0
+     70,
+     2
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 1,
    "exact": true,
-   "src": "Browser.swift:41",
-   "body": 1,
+   "src": "Browser.swift:70",
+   "body": 2,
    "ratio": 0.0
   },
   {
@@ -11389,15 +11606,15 @@
    ],
    "candidates": [
     [
-     "AppModel.swift",
-     814,
-     2
+     "Browser.swift",
+     215,
+     8
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:814",
-   "body": 2,
+   "src": "Browser.swift:215",
+   "body": 8,
    "ratio": 0.0
   },
   {
@@ -11413,13 +11630,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1113,
+     1964,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1113",
+   "src": "AppModel.swift:1964",
    "body": 0,
    "ratio": 0.0
   },
@@ -11436,13 +11653,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1114,
+     1965,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1114",
+   "src": "AppModel.swift:1965",
    "body": 0,
    "ratio": 0.0
   },
@@ -11459,14 +11676,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     1485,
-     0
+     2351,
+     3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1485",
-   "body": 0,
+   "src": "AppModel.swift:2351",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -11480,14 +11697,14 @@
    "candidates": [
     [
      "Commands.swift",
-     156,
-     12
+     185,
+     11
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Commands.swift:156",
-   "body": 12,
+   "src": "Commands.swift:185",
+   "body": 11,
    "ratio": 0.0
   },
   {
@@ -11503,14 +11720,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     857,
-     0
+     1695,
+     1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:857",
-   "body": 0,
+   "src": "AppModel.swift:1695",
+   "body": 1,
    "ratio": 0.0
   },
   {
@@ -11526,14 +11743,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     858,
-     0
+     1704,
+     3
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:858",
-   "body": 0,
+   "src": "AppModel.swift:1704",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -11637,13 +11854,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     856,
+     1690,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:856",
+   "src": "AppModel.swift:1690",
    "body": 0,
    "ratio": 0.0
   },
@@ -11660,13 +11877,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     854,
+     1688,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:854",
+   "src": "AppModel.swift:1688",
    "body": 0,
    "ratio": 0.0
   },
@@ -11683,13 +11900,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1484,
+     2344,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1484",
+   "src": "AppModel.swift:2344",
    "body": 0,
    "ratio": 0.0
   },
@@ -12025,14 +12242,19 @@
    ],
    "candidates": [
     [
+     "Pond.swift",
+     260,
+     0
+    ],
+    [
      "Vortex.swift",
-     320,
+     323,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Pond.swift:260",
    "body": 0,
    "ratio": 0.0
   },
@@ -12123,14 +12345,19 @@
    ],
    "candidates": [
     [
+     "Pond.swift",
+     260,
+     0
+    ],
+    [
      "Vortex.swift",
-     320,
+     323,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Pond.swift:260",
    "body": 0,
    "ratio": 0.0
   },
@@ -12179,7 +12406,7 @@
      4
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 6,
    "exact": true,
    "src": "MainView.swift:543",
    "body": 16,
@@ -12246,13 +12473,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1482,
+     2342,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1482",
+   "src": "AppModel.swift:2342",
    "body": 0,
    "ratio": 0.0
   },
@@ -12269,13 +12496,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1110,
+     1961,
      0
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1110",
+   "src": "AppModel.swift:1961",
    "body": 0,
    "ratio": 0.0
   },
@@ -12292,14 +12519,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     851,
-     1
+     1678,
+     8
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:851",
-   "body": 1,
+   "src": "AppModel.swift:1678",
+   "body": 8,
    "ratio": 0.0
   },
   {
@@ -12488,13 +12715,13 @@
    "candidates": [
     [
      "Pond.swift",
-     314,
+     581,
      3
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Pond.swift:314",
+   "src": "Pond.swift:581",
    "body": 3,
    "ratio": 0.0
   },
@@ -12511,14 +12738,14 @@
    "candidates": [
     [
      "Pond.swift",
-     110,
-     6
+     275,
+     8
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Pond.swift:110",
-   "body": 6,
+   "src": "Pond.swift:275",
+   "body": 8,
    "ratio": 0.0
   },
   {
@@ -12535,14 +12762,14 @@
    "candidates": [
     [
      "Pond.swift",
-     320,
-     1
+     587,
+     6
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Pond.swift:320",
-   "body": 1,
+   "src": "Pond.swift:587",
+   "body": 6,
    "ratio": 0.0
   },
   {
@@ -12565,19 +12792,14 @@
    "candidates": [
     [
      "Pond.swift",
-     85,
-     15
-    ],
-    [
-     "Pond.swift",
-     324,
-     5
+     291,
+     50
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 1,
    "exact": false,
-   "src": "Pond.swift:85",
-   "body": 15,
+   "src": "Pond.swift:291",
+   "body": 50,
    "ratio": 0.0
   },
   {
@@ -12591,14 +12813,14 @@
    "candidates": [
     [
      "Pond.swift",
-     103,
-     3
+     266,
+     1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Pond.swift:103",
-   "body": 3,
+   "src": "Pond.swift:266",
+   "body": 1,
    "ratio": 0.0
   },
   {
@@ -12613,14 +12835,14 @@
    ],
    "candidates": [
     [
-     "Vortex.swift",
-     320,
+     "Pond.swift",
+     260,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Pond.swift:260",
    "body": 0,
    "ratio": 0.0
   },
@@ -12634,15 +12856,15 @@
    "labels": [],
    "candidates": [
     [
-     "Vortex.swift",
-     373,
-     2
+     "Pond.swift",
+     261,
+     0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "Vortex.swift:373",
-   "body": 2,
+   "src": "Pond.swift:261",
+   "body": 0,
    "ratio": 0.0
   },
   {
@@ -12658,14 +12880,67 @@
    "candidates": [
     [
      "Pond.swift",
-     77,
-     4
+     262,
+     0
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Pond.swift:77",
-   "body": 4,
+   "src": "Pond.swift:262",
+   "body": 0,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x10022c314",
+   "size": 0,
+   "module": "Tidy",
+   "name": "Tidy.PondTile.place(index: Swift.Int, count: Swift.Int, view: Tidy.PondView) -> ()",
+   "short": "place",
+   "type": "PondTile",
+   "labels": [
+    "index",
+    "count",
+    "view"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     71,
+     57
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Pond.swift:71",
+   "body": 57,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x10022d1b0",
+   "size": 0,
+   "module": "Tidy",
+   "name": "Tidy.PondTile.arrive(from: Swift.Double, distance: CoreGraphics.CGFloat, at: Swift.Double, after: Swift.Double, flies: Swift.Bool, dark: Swift.Bool) -> ()",
+   "short": "arrive",
+   "type": "PondTile",
+   "labels": [
+    "from",
+    "distance",
+    "at",
+    "after",
+    "flies",
+    "dark"
+   ],
+   "candidates": [
+    [
+     "Pond.swift",
+     135,
+     59
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Pond.swift:135",
+   "body": 59,
    "ratio": 0.0
   },
   {
@@ -12683,13 +12958,13 @@
    "candidates": [
     [
      "Pond.swift",
-     570,
+     834,
      15
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Pond.swift:570",
+   "src": "Pond.swift:834",
    "body": 15,
    "ratio": 0.0
   },
@@ -12773,14 +13048,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     1325,
-     12
+     2173,
+     15
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1325",
-   "body": 12,
+   "src": "AppModel.swift:2173",
+   "body": 15,
    "ratio": 0.0
   },
   {
@@ -12794,13 +13069,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1339,
+     2190,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1339",
+   "src": "AppModel.swift:2190",
    "body": 0,
    "ratio": 0.0
   },
@@ -12817,13 +13092,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1032,
+     1882,
      2
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1032",
+   "src": "AppModel.swift:1882",
    "body": 2,
    "ratio": 0.0
   },
@@ -12840,13 +13115,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1043,
+     1893,
      5
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1043",
+   "src": "AppModel.swift:1893",
    "body": 5,
    "ratio": 0.0
   },
@@ -12861,13 +13136,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1109,
+     1960,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1109",
+   "src": "AppModel.swift:1960",
    "body": 0,
    "ratio": 0.0
   },
@@ -12884,13 +13159,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     979,
+     1829,
      22
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:979",
+   "src": "AppModel.swift:1829",
    "body": 22,
    "ratio": 0.0
   },
@@ -12928,13 +13203,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1027,
+     1877,
      2
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1027",
+   "src": "AppModel.swift:1877",
    "body": 2,
    "ratio": 0.0
   },
@@ -12949,13 +13224,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1018,
+     1868,
      6
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1018",
+   "src": "AppModel.swift:1868",
    "body": 6,
    "ratio": 0.0
   },
@@ -12993,13 +13268,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1004,
+     1854,
      11
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1004",
+   "src": "AppModel.swift:1854",
    "body": 11,
    "ratio": 0.0
   },
@@ -13149,13 +13424,13 @@
    "candidates": [
     [
      "Sounds.swift",
-     30,
+     38,
      0
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "Sounds.swift:30",
+   "src": "Sounds.swift:38",
    "body": 0,
    "ratio": 0.0
   },
@@ -13173,13 +13448,13 @@
    "candidates": [
     [
      "Studio.swift",
-     631,
+     633,
      6
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Studio.swift:631",
+   "src": "Studio.swift:633",
    "body": 6,
    "ratio": 0.0
   },
@@ -13200,7 +13475,7 @@
      11
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 6,
    "exact": true,
    "src": "Studio.swift:426",
    "body": 11,
@@ -13219,13 +13494,13 @@
    "candidates": [
     [
      "Studio.swift",
-     573,
+     575,
      36
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Studio.swift:573",
+   "src": "Studio.swift:575",
    "body": 36,
    "ratio": 0.0
   },
@@ -13247,22 +13522,17 @@
      105
     ],
     [
-     "Pond.swift",
-     294,
-     0
-    ],
-    [
      "PracticeFiles.swift",
      259,
      11
     ],
     [
      "Vortex.swift",
-     392,
+     395,
      3
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 3,
    "exact": false,
    "src": "Blossom.swift:207",
    "body": 105,
@@ -13281,15 +13551,15 @@
    ],
    "candidates": [
     [
-     "AppModel.swift",
-     814,
-     2
+     "Browser.swift",
+     215,
+     8
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:814",
-   "body": 2,
+   "src": "Browser.swift:215",
+   "body": 8,
    "ratio": 0.0
   },
   {
@@ -13303,13 +13573,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1179,
+     2030,
      2
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1179",
+   "src": "AppModel.swift:2030",
    "body": 2,
    "ratio": 0.0
   },
@@ -13324,13 +13594,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1293,
+     2144,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1293",
+   "src": "AppModel.swift:2144",
    "body": 1,
    "ratio": 0.0
   },
@@ -13345,13 +13615,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1219,
+     2070,
      0
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1219",
+   "src": "AppModel.swift:2070",
    "body": 0,
    "ratio": 0.0
   },
@@ -13368,13 +13638,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     1251,
+     2102,
      17
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:1251",
+   "src": "AppModel.swift:2102",
    "body": 17,
    "ratio": 0.0
   },
@@ -13416,13 +13686,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     838,
+     1653,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppModel.swift:838",
+   "src": "AppModel.swift:1653",
    "body": 1,
    "ratio": 0.0
   },
@@ -13439,13 +13709,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     841,
+     1656,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "AppModel.swift:841",
+   "src": "AppModel.swift:1656",
    "body": 4,
    "ratio": 0.0
   },
@@ -13692,13 +13962,13 @@
    "candidates": [
     [
      "Vortex.swift",
-     324,
+     327,
      39
     ]
    ],
    "n_cands": 5,
    "exact": true,
-   "src": "Vortex.swift:324",
+   "src": "Vortex.swift:327",
    "body": 39,
    "ratio": 0.0
   },
@@ -13715,13 +13985,13 @@
    "candidates": [
     [
      "Vortex.swift",
-     320,
+     323,
      0
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Vortex.swift:320",
+   "src": "Vortex.swift:323",
    "body": 0,
    "ratio": 0.0
   },
@@ -13736,13 +14006,13 @@
    "candidates": [
     [
      "Vortex.swift",
-     373,
+     376,
      2
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "Vortex.swift:373",
+   "src": "Vortex.swift:376",
    "body": 2,
    "ratio": 0.0
   },
@@ -13757,13 +14027,13 @@
    "candidates": [
     [
      "Vortex.swift",
-     373,
+     376,
      2
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "Vortex.swift:373",
+   "src": "Vortex.swift:376",
    "body": 2,
    "ratio": 0.0
   },
@@ -13784,7 +14054,7 @@
      15
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 6,
    "exact": true,
    "src": "Washi.swift:425",
    "body": 15,
@@ -13804,14 +14074,14 @@
    "candidates": [
     [
      "AppModel.swift",
-     1455,
-     25
+     2316,
+     24
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:1455",
-   "body": 25,
+   "src": "AppModel.swift:2316",
+   "body": 24,
    "ratio": 0.0
   },
   {
@@ -13846,13 +14116,13 @@
    "candidates": [
     [
      "AppModel.swift",
-     871,
+     1721,
      6
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppModel.swift:871",
+   "src": "AppModel.swift:1721",
    "body": 6,
    "ratio": 0.0
   },
@@ -13867,13 +14137,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     154,
+     164,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppleIntelligence.swift:154",
+   "src": "AppleIntelligence.swift:164",
    "body": 1,
    "ratio": 0.0
   },
@@ -13890,13 +14160,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     163,
+     173,
      23
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppleIntelligence.swift:163",
+   "src": "AppleIntelligence.swift:173",
    "body": 23,
    "ratio": 0.0
   },
@@ -14229,13 +14499,13 @@
    "candidates": [
     [
      "Cleanup.swift",
-     406,
+     528,
      29
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Cleanup.swift:406",
+   "src": "Cleanup.swift:528",
    "body": 29,
    "ratio": 0.0
   },
@@ -14381,6 +14651,29 @@
    "ratio": 0.0
   },
   {
+   "addr": "0x1003889b8",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.TaxPack.totals(of: [TidyCore.HistoryEntry]) -> [(kind: TidyCore.FileCategory, count: Swift.Int, sums: [Swift.String : Swift.Double])]",
+   "short": "totals",
+   "type": "TaxPack",
+   "labels": [
+    "of"
+   ],
+   "candidates": [
+    [
+     "Cleanup.swift",
+     476,
+     12
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Cleanup.swift:476",
+   "body": 12,
+   "ratio": 0.0
+  },
+  {
    "addr": "0x100388dec",
    "size": 0,
    "module": "TidyCore",
@@ -14453,13 +14746,13 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -14476,18 +14769,18 @@
    "candidates": [
     [
      "Codes.swift",
-     38,
+     56,
      14
     ],
     [
      "Codes.swift",
-     99,
+     117,
      45
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:99",
+   "src": "Codes.swift:117",
    "body": 45,
    "ratio": 0.0
   },
@@ -14601,15 +14894,15 @@
    ],
    "candidates": [
     [
-     "ModelJudge.swift",
-     118,
-     6
+     "ContentCache.swift",
+     41,
+     3
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:118",
-   "body": 6,
+   "src": "ContentCache.swift:41",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -14624,15 +14917,15 @@
    ],
    "candidates": [
     [
-     "Organizer.swift",
-     72,
-     3
+     "ContentCache.swift",
+     51,
+     6
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
-   "src": "Organizer.swift:72",
-   "body": 3,
+   "src": "ContentCache.swift:51",
+   "body": 6,
    "ratio": 0.0
   },
   {
@@ -14648,14 +14941,14 @@
    "candidates": [
     [
      "ContentCache.swift",
-     8,
-     0
+     61,
+     4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentCache.swift:8",
-   "body": 0,
+   "src": "ContentCache.swift:61",
+   "body": 4,
    "ratio": 0.0
   },
   {
@@ -14672,14 +14965,14 @@
    "candidates": [
     [
      "ContentCache.swift",
-     17,
-     1
+     69,
+     8
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "ContentCache.swift:17",
-   "body": 1,
+   "src": "ContentCache.swift:69",
+   "body": 8,
    "ratio": 0.0
   },
   {
@@ -14692,24 +14985,14 @@
    "labels": [],
    "candidates": [
     [
-     "ModelJudge.swift",
-     177,
+     "ContentCache.swift",
+     102,
      6
-    ],
-    [
-     "PhotoLooks.swift",
-     142,
-     6
-    ],
-    [
-     "SearchIndex.swift",
-     60,
-     3
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
-   "src": "ModelJudge.swift:177",
+   "src": "ContentCache.swift:102",
    "body": 6,
    "ratio": 0.0
   },
@@ -14750,18 +15033,13 @@
     [
      "ContentReader.swift",
      36,
-     4
-    ],
-    [
-     "ContentReader.swift",
-     418,
-     0
+     2
     ]
    ],
    "n_cands": 12,
    "exact": false,
    "src": "ContentReader.swift:36",
-   "body": 4,
+   "body": 2,
    "ratio": 0.0
   },
   {
@@ -14777,14 +15055,14 @@
    "candidates": [
     [
      "ContentReader.swift",
-     44,
-     3
+     43,
+     6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentReader.swift:44",
-   "body": 3,
+   "src": "ContentReader.swift:43",
+   "body": 6,
    "ratio": 0.0
   },
   {
@@ -14800,14 +15078,14 @@
    "candidates": [
     [
      "ContentReader.swift",
-     98,
-     60
+     136,
+     61
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentReader.swift:98",
-   "body": 60,
+   "src": "ContentReader.swift:136",
+   "body": 61,
    "ratio": 0.0
   },
   {
@@ -14823,18 +15101,18 @@
    "candidates": [
     [
      "ContentReader.swift",
-     280,
+     321,
      5
     ],
     [
      "ContentReader.swift",
-     289,
+     330,
      12
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "ContentReader.swift:289",
+   "src": "ContentReader.swift:330",
    "body": 12,
    "ratio": 0.0
   },
@@ -14852,13 +15130,13 @@
    "candidates": [
     [
      "ContentReader.swift",
-     336,
+     393,
      19
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentReader.swift:336",
+   "src": "ContentReader.swift:393",
    "body": 19,
    "ratio": 0.0
   },
@@ -15014,7 +15292,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -15025,7 +15303,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -15066,13 +15344,13 @@
    "candidates": [
     [
      "Rules.swift",
-     78,
+     81,
      14
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Rules.swift:78",
+   "src": "Rules.swift:81",
    "body": 14,
    "ratio": 0.0
   },
@@ -15185,13 +15463,13 @@
    "candidates": [
     [
      "Eyes.swift",
-     54,
+     60,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Eyes.swift:54",
+   "src": "Eyes.swift:60",
    "body": 1,
    "ratio": 0.0
   },
@@ -15274,13 +15552,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     156,
+     190,
      2
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:156",
+   "src": "FileInspector.swift:190",
    "body": 2,
    "ratio": 0.0
   },
@@ -15344,6 +15622,36 @@
    "ratio": 0.0
   },
   {
+   "addr": "0x100409090",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileInspector.arrivals(among: [Foundation.URL], since: Foundation.Date, now: Foundation.Date) -> [Foundation.URL]",
+   "short": "arrivals",
+   "type": "FileInspector",
+   "labels": [
+    "among",
+    "since",
+    "now"
+   ],
+   "candidates": [
+    [
+     "FileInspector.swift",
+     139,
+     6
+    ],
+    [
+     "FileInspector.swift",
+     154,
+     7
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "FileInspector.swift:154",
+   "body": 7,
+   "ratio": 0.0
+  },
+  {
    "addr": "0x10040947c",
    "size": 0,
    "module": "TidyCore",
@@ -15367,6 +15675,36 @@
    "ratio": 0.0
   },
   {
+   "addr": "0x1004095c4",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileInspector.arrivals(in: Foundation.URL, since: Foundation.Date, now: Foundation.Date) throws -> [Foundation.URL]",
+   "short": "arrivals",
+   "type": "FileInspector",
+   "labels": [
+    "in",
+    "since",
+    "now"
+   ],
+   "candidates": [
+    [
+     "FileInspector.swift",
+     139,
+     6
+    ],
+    [
+     "FileInspector.swift",
+     154,
+     7
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "FileInspector.swift:154",
+   "body": 7,
+   "ratio": 0.0
+  },
+  {
    "addr": "0x100409a0c",
    "size": 0,
    "module": "TidyCore",
@@ -15380,13 +15718,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     133,
+     167,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:133",
+   "src": "FileInspector.swift:167",
    "body": 1,
    "ratio": 0.0
   },
@@ -15427,13 +15765,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     172,
+     206,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:172",
+   "src": "FileInspector.swift:206",
    "body": 10,
    "ratio": 0.0
   },
@@ -16058,14 +16396,14 @@
    "candidates": [
     [
      "Formats.swift",
-     34,
-     33
+     33,
+     45
     ]
    ],
    "n_cands": 12,
    "exact": false,
-   "src": "Formats.swift:34",
-   "body": 33,
+   "src": "Formats.swift:33",
+   "body": 45,
    "ratio": 0.0
   },
   {
@@ -16081,13 +16419,13 @@
    "candidates": [
     [
      "Formats.swift",
-     102,
+     113,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:102",
+   "src": "Formats.swift:113",
    "body": 10,
    "ratio": 0.0
   },
@@ -16104,13 +16442,13 @@
    "candidates": [
     [
      "Formats.swift",
-     221,
+     232,
      23
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:221",
+   "src": "Formats.swift:232",
    "body": 23,
    "ratio": 0.0
   },
@@ -16127,13 +16465,13 @@
    "candidates": [
     [
      "Formats.swift",
-     206,
+     217,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:206",
+   "src": "Formats.swift:217",
    "body": 11,
    "ratio": 0.0
   },
@@ -16150,13 +16488,13 @@
    "candidates": [
     [
      "Formats.swift",
-     145,
+     156,
      18
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:145",
+   "src": "Formats.swift:156",
    "body": 18,
    "ratio": 0.0
   },
@@ -16173,13 +16511,13 @@
    "candidates": [
     [
      "Formats.swift",
-     116,
+     127,
      25
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:116",
+   "src": "Formats.swift:127",
    "body": 25,
    "ratio": 0.0
   },
@@ -16196,13 +16534,13 @@
    "candidates": [
     [
      "Formats.swift",
-     197,
+     208,
      5
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:197",
+   "src": "Formats.swift:208",
    "body": 5,
    "ratio": 0.0
   },
@@ -16219,13 +16557,13 @@
    "candidates": [
     [
      "Formats.swift",
-     184,
+     195,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Formats.swift:184",
+   "src": "Formats.swift:195",
    "body": 9,
    "ratio": 0.0
   },
@@ -16244,13 +16582,13 @@
    "candidates": [
     [
      "Formats.swift",
-     262,
+     273,
      18
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Formats.swift:262",
+   "src": "Formats.swift:273",
    "body": 18,
    "ratio": 0.0
   },
@@ -16441,7 +16779,7 @@
      1
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 7,
    "exact": true,
    "src": "IndexStore.swift:46",
    "body": 1,
@@ -16606,7 +16944,7 @@
      4
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "Insights.swift:258",
    "body": 4,
@@ -16800,7 +17138,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -16811,7 +17149,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -16829,7 +17167,7 @@
    "candidates": [
     [
      "Codes.swift",
-     34,
+     52,
      0
     ],
     [
@@ -16840,18 +17178,18 @@
     [
      "ContentReader.swift",
      36,
-     4
+     2
     ],
     [
-     "ContentReader.swift",
-     418,
-     0
+     "FloristLink.swift",
+     41,
+     9
     ]
    ],
    "n_cands": 12,
    "exact": false,
-   "src": "ReaderHelper.swift:84",
-   "body": 41,
+   "src": "Rules.swift:154",
+   "body": 48,
    "ratio": 0.0
   },
   {
@@ -16867,13 +17205,13 @@
    "candidates": [
     [
      "KeyDetails.swift",
-     254,
+     269,
      23
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "KeyDetails.swift:254",
+   "src": "KeyDetails.swift:269",
    "body": 23,
    "ratio": 0.0
   },
@@ -16962,7 +17300,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -16973,7 +17311,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -16990,7 +17328,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17001,7 +17339,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17018,7 +17356,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17029,7 +17367,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17048,13 +17386,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     76,
+     197,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:76",
+   "src": "Lessons.swift:197",
    "body": 4,
    "ratio": 0.0
   },
@@ -17071,13 +17409,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     107,
+     228,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:107",
+   "src": "Lessons.swift:228",
    "body": 1,
    "ratio": 0.0
   },
@@ -17095,13 +17433,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     111,
+     232,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:111",
+   "src": "Lessons.swift:232",
    "body": 1,
    "ratio": 0.0
   },
@@ -17116,13 +17454,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     115,
+     236,
      3
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:115",
+   "src": "Lessons.swift:236",
    "body": 3,
    "ratio": 0.0
   },
@@ -17142,13 +17480,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     96,
+     217,
      8
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:96",
+   "src": "Lessons.swift:217",
    "body": 8,
    "ratio": 0.0
   },
@@ -17166,13 +17504,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     62,
+     183,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:62",
+   "src": "Lessons.swift:183",
    "body": 10,
    "ratio": 0.0
   },
@@ -17189,7 +17527,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17200,7 +17538,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17288,7 +17626,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17299,7 +17637,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17368,7 +17706,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17379,7 +17717,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17449,7 +17787,7 @@
      28
     ]
    ],
-   "n_cands": 3,
+   "n_cands": 4,
    "exact": false,
    "src": "MeaningSearch.swift:159",
    "body": 28,
@@ -17517,7 +17855,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17528,8 +17866,58 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x1004d65f0",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.ModelJudge.verdict(_: TidyCore.FileFacts, _: TidyCore.FileContent, hint: TidyCore.FileCategory?) async throws -> TidyCore.Judgement?",
+   "short": "verdict",
+   "type": "ModelJudge",
+   "labels": [
+    "_",
+    "_",
+    "hint"
+   ],
+   "candidates": [
+    [
+     "ModelJudge.swift",
+     280,
+     1
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "ModelJudge.swift:280",
+   "body": 1,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x1004d6c74",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.ModelJudge.settled(TidyCore.FileCategory, TidyCore.FileFacts, TidyCore.FileContent) async -> (TidyCore.FileCategory, Swift.Bool)",
+   "short": "settled",
+   "type": "ModelJudge",
+   "labels": [
+    "TidyCore.FileCategory",
+    "TidyCore.FileFacts",
+    "TidyCore.FileContent"
+   ],
+   "candidates": [
+    [
+     "ModelJudge.swift",
+     226,
+     9
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "ModelJudge.swift:226",
+   "body": 9,
    "ratio": 0.0
   },
   {
@@ -17572,7 +17960,7 @@
      6
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
    "src": "ModelJudge.swift:118",
    "body": 6,
@@ -17617,7 +18005,7 @@
      6
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "ModelJudge.swift:177",
    "body": 6,
@@ -17636,7 +18024,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17647,7 +18035,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17664,7 +18052,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17675,7 +18063,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17692,7 +18080,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17703,7 +18091,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17720,13 +18108,13 @@
    "candidates": [
     [
      "Models.swift",
-     502,
+     585,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Models.swift:502",
+   "src": "Models.swift:585",
    "body": 1,
    "ratio": 0.0
   },
@@ -17743,7 +18131,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -17754,7 +18142,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -17772,13 +18160,13 @@
    "candidates": [
     [
      "Models.swift",
-     452,
+     522,
      13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:452",
+   "src": "Models.swift:522",
    "body": 13,
    "ratio": 0.0
   },
@@ -17795,13 +18183,13 @@
    "candidates": [
     [
      "Models.swift",
-     473,
+     543,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:473",
+   "src": "Models.swift:543",
    "body": 9,
    "ratio": 0.0
   },
@@ -18150,7 +18538,7 @@
      14
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
    "src": "OccasionContext.swift:81",
    "body": 14,
@@ -18195,7 +18583,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -18206,7 +18594,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -18252,7 +18640,7 @@
      3
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
    "src": "Organizer.swift:72",
    "body": 3,
@@ -18341,13 +18729,13 @@
    "candidates": [
     [
      "Models.swift",
-     534,
+     617,
      6
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "Models.swift:534",
+   "src": "Models.swift:617",
    "body": 6,
    "ratio": 0.0
   },
@@ -18364,13 +18752,13 @@
    "candidates": [
     [
      "Models.swift",
-     544,
+     627,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:544",
+   "src": "Models.swift:627",
    "body": 4,
    "ratio": 0.0
   },
@@ -18389,7 +18777,7 @@
      10
     ]
    ],
-   "n_cands": 5,
+   "n_cands": 7,
    "exact": true,
    "src": "HistoryDatabase.swift:85",
    "body": 10,
@@ -18412,7 +18800,7 @@
      8
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": false,
    "src": "HistoryDatabase.swift:103",
    "body": 8,
@@ -18555,12 +18943,17 @@
      "Insights.swift",
      258,
      4
+    ],
+    [
+     "Themes.swift",
+     91,
+     25
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
-   "src": "Insights.swift:258",
-   "body": 4,
+   "src": "Themes.swift:91",
+   "body": 25,
    "ratio": 0.0
   },
   {
@@ -18575,20 +18968,38 @@
    ],
    "candidates": [
     [
-     "PaperPictures.swift",
-     14,
-     0
-    ],
-    [
-     "PictureTitle.swift",
-     364,
-     15
+     "PaperKinds.swift",
+     91,
+     10
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 5,
    "exact": false,
-   "src": "PictureTitle.swift:364",
-   "body": 15,
+   "src": "PaperKinds.swift:91",
+   "body": 10,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x100538268",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.PaperKinds.fineKind(of: Swift.String) -> (label: Swift.String, probability: Swift.Double)?",
+   "short": "fineKind",
+   "type": "PaperKinds",
+   "labels": [
+    "of"
+   ],
+   "candidates": [
+    [
+     "PaperKinds.swift",
+     175,
+     2
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "PaperKinds.swift:175",
+   "body": 2,
    "ratio": 0.0
   },
   {
@@ -18649,15 +19060,15 @@
    ],
    "candidates": [
     [
-     "ModelJudge.swift",
-     118,
-     6
+     "PhotoLooks.swift",
+     122,
+     5
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:118",
-   "body": 6,
+   "src": "PhotoLooks.swift:122",
+   "body": 5,
    "ratio": 0.0
   },
   {
@@ -18717,13 +19128,13 @@
    "candidates": [
     [
      "PhotoLooks.swift",
-     142,
+     152,
      6
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
-   "src": "PhotoLooks.swift:142",
+   "src": "PhotoLooks.swift:152",
    "body": 6,
    "ratio": 0.0
   },
@@ -18880,13 +19291,13 @@
    "candidates": [
     [
      "ReadingGuard.swift",
-     51,
+     54,
      3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ReadingGuard.swift:51",
+   "src": "ReadingGuard.swift:54",
    "body": 3,
    "ratio": 0.0
   },
@@ -18907,13 +19318,13 @@
    "candidates": [
     [
      "Rules.swift",
-     78,
+     81,
      14
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Rules.swift:78",
+   "src": "Rules.swift:81",
    "body": 14,
    "ratio": 0.0
   },
@@ -18931,13 +19342,13 @@
    "candidates": [
     [
      "Rules.swift",
-     96,
+     99,
      17
     ]
    ],
    "n_cands": 4,
    "exact": false,
-   "src": "Rules.swift:96",
+   "src": "Rules.swift:99",
    "body": 17,
    "ratio": 0.0
   },
@@ -18954,7 +19365,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -18965,7 +19376,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -18981,15 +19392,15 @@
    ],
    "candidates": [
     [
-     "ContentReader.swift",
-     422,
-     0
+     "Rules.swift",
+     140,
+     6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentReader.swift:422",
-   "body": 0,
+   "src": "Rules.swift:140",
+   "body": 6,
    "ratio": 0.0
   },
   {
@@ -19004,20 +19415,15 @@
    ],
    "candidates": [
     [
-     "ContentReader.swift",
-     36,
-     4
-    ],
-    [
-     "ContentReader.swift",
-     418,
-     0
+     "Rules.swift",
+     154,
+     48
     ]
    ],
    "n_cands": 12,
    "exact": false,
-   "src": "ContentReader.swift:36",
-   "body": 4,
+   "src": "Rules.swift:154",
+   "body": 48,
    "ratio": 0.0
   },
   {
@@ -19035,15 +19441,15 @@
    ],
    "candidates": [
     [
-     "ContentReader.swift",
-     420,
-     0
+     "Rules.swift",
+     215,
+     23
     ]
    ],
    "n_cands": 2,
-   "exact": false,
-   "src": "ContentReader.swift:420",
-   "body": 0,
+   "exact": true,
+   "src": "Rules.swift:215",
+   "body": 23,
    "ratio": 0.0
   },
   {
@@ -19059,7 +19465,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -19070,7 +19476,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -19087,7 +19493,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -19098,7 +19504,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -19115,7 +19521,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -19126,7 +19532,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -19301,18 +19707,13 @@
     [
      "ContentReader.swift",
      36,
-     4
-    ],
-    [
-     "ContentReader.swift",
-     418,
-     0
+     2
     ]
    ],
    "n_cands": 12,
    "exact": false,
    "src": "ContentReader.swift:36",
-   "body": 4,
+   "body": 2,
    "ratio": 0.0
   },
   {
@@ -19330,7 +19731,7 @@
    "candidates": [
     [
      "KeyDetails.swift",
-     254,
+     269,
      23
     ],
     [
@@ -19362,7 +19763,7 @@
      9
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
    "src": "SiteNames.swift:74",
    "body": 9,
@@ -19441,6 +19842,30 @@
    "ratio": 0.0
   },
   {
+   "addr": "0x100595c0c",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.SpeechReader.stretches(of: Swift.Double, hearing: Swift.Double) -> [(start: Swift.Double, length: Swift.Double)]?",
+   "short": "stretches",
+   "type": "SpeechReader",
+   "labels": [
+    "of",
+    "hearing"
+   ],
+   "candidates": [
+    [
+     "SoundReader.swift",
+     22,
+     0
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "SoundReader.swift:22",
+   "body": 0,
+   "ratio": 0.0
+  },
+  {
    "addr": "0x1005973f4",
    "size": 0,
    "module": "TidyCore",
@@ -19453,7 +19878,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -19464,7 +19889,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -19525,20 +19950,15 @@
    ],
    "candidates": [
     [
-     "Letterhead.swift",
-     176,
-     5
-    ],
-    [
-     "PDFSplitter.swift",
-     131,
-     9
+     "SpokenTitle.swift",
+     40,
+     10
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
-   "src": "PDFSplitter.swift:131",
-   "body": 9,
+   "src": "SpokenTitle.swift:40",
+   "body": 10,
    "ratio": 0.0
   },
   {
@@ -19601,7 +20021,7 @@
      6
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "Stopwatch.swift:20",
    "body": 6,
@@ -19696,15 +20116,15 @@
    ],
    "candidates": [
     [
-     "Insights.swift",
-     258,
-     4
+     "Themes.swift",
+     91,
+     25
     ]
    ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "Insights.swift:258",
-   "body": 4,
+   "n_cands": 2,
+   "exact": true,
+   "src": "Themes.swift:91",
+   "body": 25,
    "ratio": 0.0
   },
   {
@@ -19720,13 +20140,13 @@
    "candidates": [
     [
      "Themes.swift",
-     136,
+     256,
      22
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Themes.swift:136",
+   "src": "Themes.swift:256",
    "body": 22,
    "ratio": 0.0
   },
@@ -19743,13 +20163,13 @@
    "candidates": [
     [
      "Themes.swift",
-     116,
+     236,
      16
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Themes.swift:116",
+   "src": "Themes.swift:236",
    "body": 16,
    "ratio": 0.0
   },
@@ -19766,13 +20186,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     53,
+     54,
      3
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:53",
+   "src": "Tidier.swift:54",
    "body": 3,
    "ratio": 0.0
   },
@@ -19791,19 +20211,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     202,
-     1
+     328,
+     3
     ],
     [
      "Tidier.swift",
-     206,
-     7
+     338,
+     1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Tidier.swift:206",
-   "body": 7,
+   "src": "Tidier.swift:328",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -19820,19 +20240,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     202,
-     1
+     328,
+     3
     ],
     [
      "Tidier.swift",
-     206,
-     7
+     338,
+     1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Tidier.swift:206",
-   "body": 7,
+   "src": "Tidier.swift:328",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -19849,13 +20269,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     161,
+     208,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:161",
+   "src": "Tidier.swift:208",
    "body": 4,
    "ratio": 0.0
   },
@@ -19872,13 +20292,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     59,
+     60,
      3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:59",
+   "src": "Tidier.swift:60",
    "body": 3,
    "ratio": 0.0
   },
@@ -19895,7 +20315,7 @@
    "candidates": [
     [
      "Codes.swift",
-     182,
+     200,
      11
     ],
     [
@@ -19906,7 +20326,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:182",
+   "src": "Codes.swift:200",
    "body": 11,
    "ratio": 0.0
   },
@@ -19924,19 +20344,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     184,
-     1
+     288,
+     24
     ],
     [
      "Tidier.swift",
-     188,
-     10
+     320,
+     2
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Tidier.swift:188",
-   "body": 10,
+   "src": "Tidier.swift:288",
+   "body": 24,
    "ratio": 0.0
   },
   {
@@ -19953,19 +20373,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     217,
-     1
+     405,
+     67
     ],
     [
      "Tidier.swift",
-     221,
-     9
+     480,
+     1
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:221",
-   "body": 9,
+   "src": "Tidier.swift:405",
+   "body": 67,
    "ratio": 0.0
   },
   {
@@ -19981,14 +20401,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     380,
-     6
+     1076,
+     5
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:380",
-   "body": 6,
+   "src": "Tidier.swift:1076",
+   "body": 5,
    "ratio": 0.0
   },
   {
@@ -20005,13 +20425,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     234,
+     485,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:234",
+   "src": "Tidier.swift:485",
    "body": 9,
    "ratio": 0.0
   },
@@ -20029,13 +20449,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     270,
+     521,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:270",
+   "src": "Tidier.swift:521",
    "body": 11,
    "ratio": 0.0
   },
@@ -20053,14 +20473,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     365,
-     4
+     935,
+     7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:365",
-   "body": 4,
+   "src": "Tidier.swift:935",
+   "body": 7,
    "ratio": 0.0
   },
   {
@@ -20079,14 +20499,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     316,
-     23
+     605,
+     229
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:316",
-   "body": 23,
+   "src": "Tidier.swift:605",
+   "body": 229,
    "ratio": 0.0
   },
   {
@@ -20103,14 +20523,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     373,
-     3
+     968,
+     31
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:373",
-   "body": 3,
+   "src": "Tidier.swift:968",
+   "body": 31,
    "ratio": 0.0
   },
   {
@@ -20128,13 +20548,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     420,
+     1118,
      7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:420",
+   "src": "Tidier.swift:1118",
    "body": 7,
    "ratio": 0.0
   },
@@ -20152,14 +20572,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     169,
-     4
+     233,
+     7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:169",
-   "body": 4,
+   "src": "Tidier.swift:233",
+   "body": 7,
    "ratio": 0.0
   },
   {
@@ -20177,19 +20597,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     184,
-     1
+     288,
+     24
     ],
     [
      "Tidier.swift",
-     188,
-     10
+     320,
+     2
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Tidier.swift:188",
-   "body": 10,
+   "src": "Tidier.swift:288",
+   "body": 24,
    "ratio": 0.0
   },
   {
@@ -20207,19 +20627,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     217,
-     1
+     405,
+     67
     ],
     [
      "Tidier.swift",
-     221,
-     9
+     480,
+     1
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:221",
-   "body": 9,
+   "src": "Tidier.swift:405",
+   "body": 67,
    "ratio": 0.0
   },
   {
@@ -20237,14 +20657,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     177,
-     1
+     263,
+     6
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Tidier.swift:177",
-   "body": 1,
+   "src": "Tidier.swift:263",
+   "body": 6,
    "ratio": 0.0
   },
   {
@@ -20263,14 +20683,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     345,
-     14
+     908,
+     13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:345",
-   "body": 14,
+   "src": "Tidier.swift:908",
+   "body": 13,
    "ratio": 0.0
   },
   {
@@ -20287,14 +20707,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     129,
-     12
+     185,
+     3
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:129",
-   "body": 12,
+   "src": "Tidier.swift:185",
+   "body": 3,
    "ratio": 0.0
   },
   {
@@ -20310,14 +20730,14 @@
    "candidates": [
     [
      "Tidier.swift",
-     109,
-     14
+     149,
+     19
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:109",
-   "body": 14,
+   "src": "Tidier.swift:149",
+   "body": 19,
    "ratio": 0.0
   },
   {
@@ -20335,13 +20755,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     306,
+     557,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:306",
+   "src": "Tidier.swift:557",
    "body": 6,
    "ratio": 0.0
   },
@@ -20383,13 +20803,13 @@
    "candidates": [
     [
      "VideoReader.swift",
-     47,
+     152,
      15
     ]
    ],
    "n_cands": 12,
    "exact": false,
-   "src": "VideoReader.swift:47",
+   "src": "VideoReader.swift:152",
    "body": 15,
    "ratio": 0.0
   },
@@ -20406,14 +20826,38 @@
    "candidates": [
     [
      "VideoReader.swift",
-     90,
+     195,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "VideoReader.swift:90",
+   "src": "VideoReader.swift:195",
    "body": 1,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x1005d8314",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.SoundReader.listen(to: Foundation.URL, duration: Swift.Double?) async -> TidyCore.Soundscape?",
+   "short": "listen",
+   "type": "SoundReader",
+   "labels": [
+    "to",
+    "duration"
+   ],
+   "candidates": [
+    [
+     "SoundReader.swift",
+     19,
+     0
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "SoundReader.swift:19",
+   "body": 0,
    "ratio": 0.0
   },
   {
@@ -20430,13 +20874,13 @@
    "candidates": [
     [
      "VideoReader.swift",
-     66,
+     171,
      20
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "VideoReader.swift:66",
+   "src": "VideoReader.swift:171",
    "body": 20,
    "ratio": 0.0
   },
@@ -23509,38 +23953,6 @@
    "exact": false
   },
   {
-   "addr": "0x10022c314",
-   "size": 0,
-   "module": "Tidy",
-   "name": "Tidy.PondTile.place(index: Swift.Int, count: Swift.Int, view: Tidy.PondView) -> ()",
-   "short": "place",
-   "type": "PondTile",
-   "labels": [
-    "index",
-    "count",
-    "view"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x10022c314",
-   "size": 2472,
-   "module": "Tidy",
-   "name": "Tidy.PondTile.place(index: Swift.Int, count: Swift.Int, view: Tidy.PondView) -> ()",
-   "short": "place",
-   "type": "PondTile",
-   "labels": [
-    "index",
-    "count",
-    "view"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
    "addr": "0x10022ccbc",
    "size": 0,
    "module": "Tidy",
@@ -23563,44 +23975,6 @@
    "type": "PondView",
    "labels": [
     "flyIn in _029A4BC38C58A9DD7A39CEFB52F72B97"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x10022d1b0",
-   "size": 0,
-   "module": "Tidy",
-   "name": "Tidy.PondTile.arrive(from: Swift.Double, distance: CoreGraphics.CGFloat, at: Swift.Double, after: Swift.Double, flies: Swift.Bool, dark: Swift.Bool) -> ()",
-   "short": "arrive",
-   "type": "PondTile",
-   "labels": [
-    "from",
-    "distance",
-    "at",
-    "after",
-    "flies",
-    "dark"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x10022d1b0",
-   "size": 4104,
-   "module": "Tidy",
-   "name": "Tidy.PondTile.arrive(from: Swift.Double, distance: CoreGraphics.CGFloat, at: Swift.Double, after: Swift.Double, flies: Swift.Bool, dark: Swift.Bool) -> ()",
-   "short": "arrive",
-   "type": "PondTile",
-   "labels": [
-    "from",
-    "distance",
-    "at",
-    "after",
-    "flies",
-    "dark"
    ],
    "candidates": [],
    "n_cands": 0,
@@ -26165,34 +26539,6 @@
    "exact": false
   },
   {
-   "addr": "0x1003889b8",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.TaxPack.totals(of: [TidyCore.HistoryEntry]) -> [(kind: TidyCore.FileCategory, count: Swift.Int, sums: [Swift.String : Swift.Double])]",
-   "short": "totals",
-   "type": "TaxPack",
-   "labels": [
-    "of"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1003889b8",
-   "size": 4,
-   "module": "TidyCore",
-   "name": "static TidyCore.TaxPack.totals(of: [TidyCore.HistoryEntry]) -> [(kind: TidyCore.FileCategory, count: Swift.Int, sums: [Swift.String : Swift.Double])]",
-   "short": "totals",
-   "type": "TaxPack",
-   "labels": [
-    "of"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
    "addr": "0x1003a6884",
    "size": 0,
    "module": "TidyCore",
@@ -26732,70 +27078,6 @@
    "short": "silent",
    "type": "Vigil",
    "labels": [],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100409090",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.FileInspector.arrivals(among: [Foundation.URL], since: Foundation.Date, now: Foundation.Date) -> [Foundation.URL]",
-   "short": "arrivals",
-   "type": "FileInspector",
-   "labels": [
-    "among",
-    "since",
-    "now"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100409090",
-   "size": 1004,
-   "module": "TidyCore",
-   "name": "static TidyCore.FileInspector.arrivals(among: [Foundation.URL], since: Foundation.Date, now: Foundation.Date) -> [Foundation.URL]",
-   "short": "arrivals",
-   "type": "FileInspector",
-   "labels": [
-    "among",
-    "since",
-    "now"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1004095c4",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.FileInspector.arrivals(in: Foundation.URL, since: Foundation.Date, now: Foundation.Date) throws -> [Foundation.URL]",
-   "short": "arrivals",
-   "type": "FileInspector",
-   "labels": [
-    "in",
-    "since",
-    "now"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1004095c4",
-   "size": 1096,
-   "module": "TidyCore",
-   "name": "static TidyCore.FileInspector.arrivals(in: Foundation.URL, since: Foundation.Date, now: Foundation.Date) throws -> [Foundation.URL]",
-   "short": "arrivals",
-   "type": "FileInspector",
-   "labels": [
-    "in",
-    "since",
-    "now"
-   ],
    "candidates": [],
    "n_cands": 0,
    "exact": false
@@ -28559,70 +28841,6 @@
    "exact": false
   },
   {
-   "addr": "0x1004d65f0",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.ModelJudge.verdict(_: TidyCore.FileFacts, _: TidyCore.FileContent, hint: TidyCore.FileCategory?) async throws -> TidyCore.Judgement?",
-   "short": "verdict",
-   "type": "ModelJudge",
-   "labels": [
-    "_",
-    "_",
-    "hint"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1004d65f0",
-   "size": 184,
-   "module": "TidyCore",
-   "name": "static TidyCore.ModelJudge.verdict(_: TidyCore.FileFacts, _: TidyCore.FileContent, hint: TidyCore.FileCategory?) async throws -> TidyCore.Judgement?",
-   "short": "verdict",
-   "type": "ModelJudge",
-   "labels": [
-    "_",
-    "_",
-    "hint"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1004d6c74",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.ModelJudge.settled(TidyCore.FileCategory, TidyCore.FileFacts, TidyCore.FileContent) async -> (TidyCore.FileCategory, Swift.Bool)",
-   "short": "settled",
-   "type": "ModelJudge",
-   "labels": [
-    "TidyCore.FileCategory",
-    "TidyCore.FileFacts",
-    "TidyCore.FileContent"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1004d6c74",
-   "size": 200,
-   "module": "TidyCore",
-   "name": "static TidyCore.ModelJudge.settled(TidyCore.FileCategory, TidyCore.FileFacts, TidyCore.FileContent) async -> (TidyCore.FileCategory, Swift.Bool)",
-   "short": "settled",
-   "type": "ModelJudge",
-   "labels": [
-    "TidyCore.FileCategory",
-    "TidyCore.FileFacts",
-    "TidyCore.FileContent"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
    "addr": "0x1004e4f30",
    "size": 0,
    "module": "TidyCore",
@@ -30065,34 +30283,6 @@
    "exact": false
   },
   {
-   "addr": "0x100538268",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.PaperKinds.fineKind(of: Swift.String) -> (label: Swift.String, probability: Swift.Double)?",
-   "short": "fineKind",
-   "type": "PaperKinds",
-   "labels": [
-    "of"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100538268",
-   "size": 196,
-   "module": "TidyCore",
-   "name": "static TidyCore.PaperKinds.fineKind(of: Swift.String) -> (label: Swift.String, probability: Swift.Double)?",
-   "short": "fineKind",
-   "type": "PaperKinds",
-   "labels": [
-    "of"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
    "addr": "0x10053c454",
    "size": 0,
    "module": "TidyCore",
@@ -31023,36 +31213,6 @@
    "exact": false
   },
   {
-   "addr": "0x100595c0c",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.SpeechReader.stretches(of: Swift.Double, hearing: Swift.Double) -> [(start: Swift.Double, length: Swift.Double)]?",
-   "short": "stretches",
-   "type": "SpeechReader",
-   "labels": [
-    "of",
-    "hearing"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100595c0c",
-   "size": 4,
-   "module": "TidyCore",
-   "name": "static TidyCore.SpeechReader.stretches(of: Swift.Double, hearing: Swift.Double) -> [(start: Swift.Double, length: Swift.Double)]?",
-   "short": "stretches",
-   "type": "SpeechReader",
-   "labels": [
-    "of",
-    "hearing"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
    "addr": "0x100597138",
    "size": 0,
    "module": "TidyCore",
@@ -31475,36 +31635,6 @@
    "labels": [
     "TidyCore.Translator.Outcome",
     "TidyCore.Translator.Outcome"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1005d8314",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.SoundReader.listen(to: Foundation.URL, duration: Swift.Double?) async -> TidyCore.Soundscape?",
-   "short": "listen",
-   "type": "SoundReader",
-   "labels": [
-    "to",
-    "duration"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1005d8314",
-   "size": 248,
-   "module": "TidyCore",
-   "name": "static TidyCore.SoundReader.listen(to: Foundation.URL, duration: Swift.Double?) async -> TidyCore.Soundscape?",
-   "short": "listen",
-   "type": "SoundReader",
-   "labels": [
-    "to",
-    "duration"
    ],
    "candidates": [],
    "n_cands": 0,
