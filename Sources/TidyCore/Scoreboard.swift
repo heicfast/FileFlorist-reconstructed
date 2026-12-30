@@ -384,4 +384,131 @@ public enum Scoreboard {
         }
         return goldens
     }
+
+    /// Explains one file the way the florist sees it: what reading it took and showed,
+    /// what the paper model says on its own, what was answered and why — one line each.
+    /// Evidence: explain 0x100565518 (entry: the url 0x2b0, the settings 0x2b8, a URL
+    /// temp 0x2d0, a Proposal temp 0x2e0, a PaperFields temp 0x2e8, two FileContent
+    /// temps 0x2f8/0x300, four Instant temps 0x318-0x330, a FileFacts temp 0x340) →
+    /// resume (1) 0x100565660: `FileInspector.facts(for: url)` (0x100565680),
+    /// `Tidier(settings:lessons: Lessons())` (0x1005656c4-0x1005656e0, three empty
+    /// arrays), `await ContentReader.warmUp()` (0x1005656e4, the relative pointer
+    /// 0x10061a918); resume (3) 0x100565770: `ContinuousClock.now` (0x10056578c, the
+    /// instant 0x330), a `Tidier.Trace` (0x100565790-0x10056580c), `Tidier.$trace`
+    /// pushed (0x100565868) around closure #1 0x100567a74 = `ContentReader.read(facts)`
+    /// (0x100567acc); resume (4) 0x1005658e8: the first line `facts.name + "  read in "
+    /// + start.duration(to: ContinuousClock.now).description` (0x1005659a0-0x100565a1c)
+    /// as a one-element array (the buffer 0x10056598c), `lines.append(contentsOf:
+    /// trace.lines.map { "  look: " + $0 })` (0x100565a2c-0x100565b48, closure #2), the
+    /// second instant (0x100565b50) and `ContentReader.deepen(facts, content)`
+    /// (0x100565b9c). Resume (6) 0x100565be8: `content.heard` (field 24, 0x100565c44)
+    /// → "heard in \(…): \(content.spoken.count) pieces" (the interpolation's literal
+    /// capacity 0x16 = 22 = 18 + 2 × 2, 0x100565c78); "words: \(Classifier.judge(facts,
+    /// content))" (0x100565d8c-0x100565df4, `_print_unlocked`); "labels: \(…)
+    /// hints: \(…) theme: \(Theme.of(labels: content.imageLabels, text: content.text,
+    /// faces: content.faceCount, largestFace: content.largestFace)?.rawValue ?? "none")"
+    /// (capacity 0x20 = 32, 0x100565e4c; the nil tag 0xb at 0x100565f2c); then, only
+    /// with a `duration` (the tag at 0x48, 0x100565f90, nil skips to 0x100566744): the
+    /// video line `String(format: "video: %.0f s, %.0f×%.0f, still %.2f, frames %@",
+    /// arguments: [duration, width, height, content.stillness, frames])` (the CVarArg
+    /// buffer 0x100535fcc-0x10053609c: an Int 0 for a missing size 0x100566000, a
+    /// CGFloat 0x100566054; frames = `goodFrames.map { String(format: "%.1f", $0)
+    /// }.joined(separator: " ")` 0x1005660f8-0x1005661fc, closure #3), "sounds: " +
+    /// (`content.sounds.map { "speech \(…), music \(…), quiet \(…), \(…)" } ?? "none"`)
+    /// (capacity 0x21 = 33 = 25 + 2 × 4, closure #4), the record line (capacity
+    /// 0x54 = 84 = 72 + 2 × 6, 0x1005663f4), "sort by itself: \(VideoReader.kind(name:
+    /// facts.baseName, origins: facts.origins, content: content, screenCapture:
+    /// facts.isScreenshot))" (0x1005666ac-0x100566708); the text line when the text is
+    /// not empty (0x100566754, `prefix(200)` 0x100566780, newlines as " / "
+    /// 0x1005667e4); "fields: " + `PaperFields.of(content).summary` (0x100566880);
+    /// "codes: " + the codes mapped through closure #5 0x100567b10 (the kind names
+    /// as its own switch — "sepaTranl" is the binary's spelling — then the payee or
+    /// the flight, the written amount and the date, each after a space); "said: " +
+    /// `String(content.said.prefix(200))` when spoken is not empty (0x100566a44); the
+    /// third instant (0x100566afc), a new Trace pushed around closure #6 0x100567d64 =
+    /// `tidier.proposal(for: url, in: url.deletingLastPathComponent())`. Resume (7)
+    /// 0x100566da0: `lines.append(contentsOf: answer.lines)`, `PaperKinds.hypotheses(
+    /// content.text)` reduced through closure #7 0x100567f80 (the label mapped as
+    /// `PaperKinds.kind` maps it) and, when not empty, "paper model alone: " + the
+    /// first three by value (closure #8, the `>` at 0x10057ca58's `fcmp`/`b.pl`) as
+    /// `key + " " + String(format: "%.3f", value)` joined with ", " (0x100566f14-
+    /// 0x10056714c); "answered in " + the third duration + ": " + `proposal.category.
+    /// rawValue` + ", " + `source.rawValue` (appleIntelligence / basicRules /
+    /// unchanged, 0x100567258-0x1005672ac) + ", " + (`sure` ? "sure" : "NOT SURE");
+    /// "name: " + newName; "folder: " + (the destination's path without the source
+    /// folder's path, or "stays") (0x1005673cc-0x1005674c8); "summary: " + summary;
+    /// "why: " + the reasons as "kind: text" (the kinds' raw values 0x1005675c0-
+    /// 0x10056763c); "doubts: " + the doubts when not empty (0x10056772c); the lines
+    /// joined with "\n" (0x100567840).
+    public static func explain(_ url: URL, settings: TidySettings) async -> String {
+        let facts = FileInspector.facts(for: url)
+        let tidier = Tidier(settings: settings, lessons: Lessons())
+        await ContentReader.warmUp()
+        let start = ContinuousClock.now
+        let trace = Tidier.Trace()
+        var content = await Tidier.$trace.withValue(trace) { await ContentReader.read(facts) }
+        var lines = [facts.name + "  read in " + start.duration(to: ContinuousClock.now).description]
+        lines.append(contentsOf: trace.lines.map { "  look: " + $0 })
+        let deepenStart = ContinuousClock.now
+        content = await ContentReader.deepen(facts, content)
+        if content.heard {
+            lines.append("heard in \(deepenStart.duration(to: ContinuousClock.now)): \(content.spoken.count) pieces")
+        }
+        lines.append("words: \(Classifier.judge(facts, content))")
+        lines.append("labels: \(content.imageLabels)  hints: \(content.imageHints)  theme: \(Theme.of(labels: content.imageLabels, text: content.text, faces: content.faceCount, largestFace: content.largestFace)?.rawValue ?? "none")")
+        if let duration = content.duration {
+            var width: CVarArg = 0
+            var height: CVarArg = 0
+            if let size = content.pictureSize {
+                width = size.width
+                height = size.height
+            }
+            let frames = content.goodFrames.map { String(format: "%.1f", $0) }.joined(separator: " ")
+            lines.append(String(format: "video: %.0f s, %.0f×%.0f, still %.2f, frames %@", arguments: [duration, width, height, content.stillness, frames]))
+            lines.append("sounds: " + (content.sounds.map { "speech \($0.speech), music \($0.music), quiet \($0.quiet), \($0.others)" } ?? "none"))
+            lines.append("record: camera \(content.camera ?? "-"), software \(content.software ?? "-"), artist \(content.artist ?? "-"), title \(content.documentTitle ?? "-"), chapters \(content.chapters.count), subtitles \(content.subtitles.count) chars")
+            lines.append("sort by itself: \(VideoReader.kind(name: facts.baseName, origins: facts.origins, content: content, screenCapture: facts.isScreenshot))")
+        }
+        if !content.text.isEmpty {
+            lines.append("text: " + content.text.prefix(200).replacingOccurrences(of: "\n", with: " / "))
+        }
+        lines.append("fields: " + PaperFields.of(content).summary)
+        if let codes = content.codes {
+            lines.append("codes: " + codes.map { code in
+                let kind: String
+                switch code.kind {
+                case .boardingPass: kind = "boardingPass"
+                case .sepaTransfer: kind = "sepaTranl"
+                case .swissBill: kind = "swissBill"
+                case .upi: kind = "upi"
+                case .pix: kind = "pix"
+                case .gstInvoice: kind = "gstInvoice"
+                case .eInvoice: kind = "eInvoice"
+                }
+                return "\(kind) \(code.payee ?? code.flight ?? "") \(code.writtenAmount ?? "") \(code.date ?? "")"
+            }.description)
+        }
+        if !content.spoken.isEmpty {
+            lines.append("said: " + String(content.said.prefix(200)))
+        }
+        let answerStart = ContinuousClock.now
+        let answer = Tidier.Trace()
+        let proposal = await Tidier.$trace.withValue(answer) { await tidier.proposal(for: url, in: url.deletingLastPathComponent()) }
+        lines.append(contentsOf: answer.lines)
+        let scores = PaperKinds.hypotheses(content.text).reduce(into: [String: Double]()) { scores, guess in
+            scores[(PaperKinds.fineKinds[guess.label] ?? FileCategory(rawValue: guess.label))?.rawValue ?? guess.label, default: 0] += guess.probability
+        }
+        if !scores.isEmpty {
+            lines.append("paper model alone: " + scores.sorted { $0.value > $1.value }.prefix(3).map { $0.key + " " + String(format: "%.3f", $0.value) }.joined(separator: ", "))
+        }
+        lines.append("answered in " + answerStart.duration(to: ContinuousClock.now).description + ": " + proposal.category.rawValue + ", " + proposal.source.rawValue + ", " + (proposal.sure ? "sure" : "NOT SURE"))
+        lines.append("name: " + proposal.newName)
+        lines.append("folder: " + (proposal.destinationFolder.map { $0.path.replacingOccurrences(of: url.deletingLastPathComponent().path, with: "") } ?? "stays"))
+        lines.append("summary: " + proposal.summary)
+        lines.append("why: " + proposal.why.map { "\($0.kind.rawValue): \($0.text)" }.description)
+        if !proposal.doubts.isEmpty {
+            lines.append("doubts: " + proposal.doubts.description)
+        }
+        return lines.joined(separator: "\n")
+    }
 }
