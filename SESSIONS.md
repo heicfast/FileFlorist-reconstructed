@@ -6059,6 +6059,42 @@ Still OPEN: `recognized(_:name:)` 0x100498e58 (15,628 bytes; session 39's string
 list in reference order is above the stub), the nested station scan
 0x1004a091c-0x1004a0b68, the two same-day loops of `labelledDate`.
 
+### Session 39 (continued, 6) — Reminders (Tidy/Paperwork.swift) decoded whole
+
+- `Problem.errorDescription` (witness 0x1002142ec; `failureReason`/`recoverySuggestion`
+  witnesses are 4-byte nils): the texts were right except the apostrophes — the
+  binary has straight `'` ("File Florist isn't allowed …", 112 B at 0x1006c9630;
+  "There's no Reminders list to add it to.", 39 B at 0x1006c9600).
+- `title(for:file:)` 0x100213948 (1,820 B): `who = details.vendor ?? file.deletingPathExtension().lastPathComponent`;
+  `if let due = details.due, due > Date.now` (the `Date.>` call takes `&due` as
+  lhs — `1goiy` is `>` — and the `now` temp as rhs; the due/expires fields are
+  read through KeyDetails' field-offset vector at metadata+0x28/+0x2c, the
+  vendor/amount `String?`s at fixed 0x00/0x20): `var title = "Pay " + who`; when
+  `details.amount` is non-nil, `MainActor.assumeIsolated { title.append(", ");
+  title.append(amount) }` (inlined `_checkExpectedExecutor`: `isCurrentExecutor`,
+  else `reportUnexpectedExecutor("Tidy/Paperwork.swift", 20, …)` — the original
+  file's line 20); returns `(title, due)`. Else `if let expires = details.expires,
+  expires > Date.now`: `"Renew " + who + " (runs out " + expires.formatted(date:
+  .abbreviated, time: .omitted) + ")"` ("Renew ", " (runs out " and ")" are small
+  strings; the format styles are written into their temps at 0x100213f40/0x100213f4c),
+  and the date `max(Calendar.current.date(byAdding: .month, value: -1, to: expires,
+  wrappingComponents: false) ?? expires, Date.now)` (a nil month-before falls back
+  to `expires` via `initializeWithCopy`; the final `>=` + two csel + destroy of the
+  loser is `max`). Otherwise nil. The old 3-line `due ?? expires` body is gone.
+- `add(_:on:file:)` 0x1002176b0 (+4 resumes): the entry hops to
+  `MainActor.shared.unownedExecutor` → `@MainActor`. `EKEventStore()`;
+  `withCheckedThrowingContinuation` around `requestFullAccessToReminders {
+  granted, error in … }` (boxed `Error` existential, `_createCheckedThrowingContinuation(_:)`);
+  `guard granted else { throw Problem.notAllowed }`; `guard let calendar =
+  store.defaultCalendarForNewReminders() else { throw Problem.noList }`;
+  `EKReminder(eventStore:)`, `calendar`, `title`, `url = file`, `notes = file.path`
+  (new), `var parts = Calendar.current.dateComponents([.year, .month, .day],
+  from: date); parts.hour = 9` (the `DateComponents.hour` setter with 9 — new),
+  `dueDateComponents = parts`, and `if let when = Calendar.current.date(from:
+  parts) { reminder.addAlarm(EKAlarm(absoluteDate: when)) }` (new), then
+  `try store.save(reminder, commit: true)`.
+Audit: Tidy/Paperwork.swift 0/2. Gate: Tidy 0 errors / 0 warnings.
+
 ## Session 39 (Z.ai, 2026-12-30, parallel) — HistoryView decoded to the string and the constant; ReceiptExport found; file-level inventory tooling
 
 **Tooling** (all under `scripts/`, FF_REPO-set, path-independent):
