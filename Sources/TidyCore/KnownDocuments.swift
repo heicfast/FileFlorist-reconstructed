@@ -233,7 +233,7 @@ public enum KnownDocuments {
                 surrounded += word
                 surrounded += " "
                 if text.contains(surrounded) { return true }
-                if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
+                if let first = word.unicodeScalars.first, case 0x620..<0x64B = first.value,
                    !word.hasPrefix("ال") {
                     var arabic = " ال"
                     arabic += word
@@ -262,7 +262,7 @@ public enum KnownDocuments {
                 surrounded += word
                 surrounded += " "
                 if text.contains(surrounded) { return true }
-                if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
+                if let first = word.unicodeScalars.first, case 0x620..<0x64B = first.value,
                    !word.hasPrefix("ال") {
                     var arabic = " ال"
                     arabic += word
@@ -393,8 +393,10 @@ public enum KnownDocuments {
     ///   call and no retain/release between them — then
     ///   `text.contains(surrounded)` (0x10049f680).
     /// - in that branch only, a second `word.unicodeScalars.first` (0x10049f6b0)
-    ///   kept when in U+0620...U+064A (`sub w8, w0, #0x620; cmp w8, #0x2b; b.hs`
-    ///   0x10049f6c0-0x10049f6c8), the word skipped when it `hasPrefix("ال")`
+    ///   kept by `if case 0x620..<0x64B = first.value` (the macos-26 codegen of
+    ///   this spelling is the original's `sub w8, w0, #0x620; cmp w8, #0x2b; b.hs`
+    ///   0x10049f6c0-0x10049f6c8; a `contains`/`switch`/`>= && <` spelling emits
+    ///   `cmp #42; b.hi` or two compares — probe run 52711826961), the word skipped when it `hasPrefix("ال")`
     ///   (0x10049f6e0, the small string 0x84d9a7d8), then `var arabic = " ال"`
     ///   (0x10049f6e8, 0x84d9a7d820), `+= word` (0x10049f70c), `+= " "`
     ///   (0x10049f71c) and `text.contains(arabic)` (0x10049f740).
@@ -412,7 +414,7 @@ public enum KnownDocuments {
                 surrounded += word
                 surrounded += " "
                 if text.contains(surrounded) { return true }
-                if let first = word.unicodeScalars.first, ("\u{0620}"..."\u{064A}").contains(first),
+                if let first = word.unicodeScalars.first, case 0x620..<0x64B = first.value,
                    !word.hasPrefix("ال") {
                     var arabic = " ال"
                     arabic += word

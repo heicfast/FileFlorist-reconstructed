@@ -6819,3 +6819,67 @@ Gates: TidyCore 0 errors / 2 warnings (the new one is the original's own:
 - macOS CI green again after the @Generable fix: 52708788885 (9b2c63f),
   52710064721 (763e397). 52709406369 (2ae5e4b) died in the runner-pool eviction
   two minutes in (documented class), not in a build step.
+
+### Session 42 (4) — codegen probe 52708788885 / 52710064721 (macos-26, -O) and the regressions closed
+
+- **station S1–S4 (kd_station.swift)**: the four gate spellings produce the
+  same code (S3 and S4 are `b`-thunks onto S1/S2); the real body (S1) matches the
+  original 0x1004a03e0 call for call up to ARC bookkeeping and two inlining
+  differences the single-file probe cannot reproduce (the original calls the
+  `<Arg[3] = Owned To Guaranteed>` split specialization 0x1003b42a4 and has the
+  first `filter` inlined; the probe keeps the `Sequence.filter` call). The
+  `removeAll(where:)` shape — `swapAt` then `replaceSubrange(_:with:
+  EmptyCollection)` — is reproduced exactly.
+- **labelledDate A–D (kd_ldate.swift)**: b, c and d are `b a` thunks — the
+  four spellings (`Calendar.current` at each use vs one `let`, `range(of:)` vs
+  `options: .caseInsensitive`, `hits[0]` vs `hits.first`, `?? first` vs `if
+  let`) compile to identical code, so the choice cannot be settled by codegen;
+  the source keeps the plain forms. The first probe's stub
+  `TextClues.dates { [] }` let -O delete everything after the guard; the stub
+  is `@_optimize(none)` and non-empty now (run 52710064721).
+- **Arabic range settled**: M–P (`(0x620...0x64A).contains`, `>= 0x620 &&
+  < 0x64B`, `(0x620..<0x64B).contains`, `first.value - 0x620 < 0x2B`) all emit
+  `sub #0x620; cmp #42; b.hi` or two compares; the original has `cmp #0x2b;
+  b.hs`; run 52711826961: R — `if let first = word.unicodeScalars.first,
+  case 0x620..<0x64B = first.value, …` — is the ONE spelling that emits
+  `sub w8, w0, #0x620; cmp w8, #43; b.hs`; the three predicates use it.
+- **The probes are `var`/`+=`, settled on the retain/release shape**: the
+  `+`-chain candidate (kd_unit E) has `release(word)` + `retain(temp)` between
+  its two appends; the original (0x10049f658 → 0x10049f668) and the var/+=
+  candidates (kd_ldate M) have none. `_$sS2SSysWl`, which an earlier note here
+  read as `String.+`, is the lazy `String: StringProtocol` witness-table
+  accessor; no `String.+` symbol exists in the binary at all.
+- **5fe23e9 regressed KnownDocuments** (pre-41 text: `recognized` public,
+  `recognize` a forward, `value(in:after:)` with `.caseInsensitive` and
+  `drop(while:)`). Settled against the binary: `w4 = #1` before
+  `range(of:options:range:locale:)` (0x10049e9d8, 0x10049d45c) is part of the
+  DEFAULT call — the CI candidate with `options: []` emits the same
+  `mov x3, #0; mov w4, #1` — and `value` has three
+  `CharacterSet.whitespaces`/`trimmingCharacters` pairs (0x10049edc4/0x10049ede4,
+  0x10049eed0/0x10049eee8, 0x10049ef48/0x10049ef64), which only the next-line
+  path needs. The merge keeps session 41's text plus this session's corrections.
+- **Tidier.duplicate** 0x1005c6e38 (872 B) decoded: `fixedCategory(facts) ??
+  fallbackCategory(facts, nil)` (tag 0x16 is `.none`; a `.none` FileContent?
+  is stored first), `newName` = `facts.name` (+0x14), `destinationFolder` =
+  `folder.appendingPathComponent("Duplicates", isDirectory: true)`,
+  `summary` = `"Same as “\(other.lastPathComponent)”"` (DefaultStringInterpolation
+  `grow(0x10)` 0x1005c7000, "Same as “", `lastPathComponent`, "”"), `source`
+  `.unchanged` (tag 2), `sure` true, empty `why`/`doubts`, the rest nil/false.
+  The literal audit had flagged 'Copy of another file' (and "Copy of ",
+  "Identical to …") — inventions, no such bytes in the binary. Enum tags:
+  `storeEnumTagSinglePayload(whichCase: 0)` is the PAYLOAD case (`.some`), 1 is
+  `.none` (labelledDate 0x10049d2f0 stores 1 for the nil result).
+- **macOS run 52709406369 failed** at Paperwork.swift:47 (`generic
+  parameter 'T' could not be inferred` for `withCheckedThrowingContinuation`) —
+  not a Linux-only limit; the continuation is typed in the source now
+  (`CheckedContinuation<Bool, Error>`), the copy-only transform is gone.
+  `typecheck.sh`: a stub naming its own type saw its previous swiftmodule
+  through `-I` and called it ambiguous (`EKAlarm`); the stale module is
+  removed before each emission.
+- Still OPEN in Tidier: `build` 0x1005b… (30+ closures) still carries the
+  invented `doubts.append("Its name says one thing, its words another")`
+  (Tidier.swift:298) and two trace strings; the binary's
+  `Tidier.doubts(_:FileFacts,reading:)` 0x1005cba48 reads 'Its words don't say
+  much about what it is.' and ', but this one reads as something else.',
+  `weakName` 0x1005cb1d8 'Its name says only that it's a document; what it is
+  wasn't clear.' — the next decode here, with `waiting` beside it.

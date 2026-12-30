@@ -61,7 +61,7 @@ def norm_call(name, dem):
     (KnownDocuments.station) compare equal for the same specializations."""
     name = name.replace(" [stub]", "").strip()
     if name.startswith("_$s"):
-        name = dem.get(name, name)
+        name = dem.get(name, dem.get(name + " [stub]", name))
     name = re.sub(r"\bmerged ", "", name)
     name = re.sub(r"\bSwift\.", "", name)
     name = name.replace("(extension in Swift):", "")
@@ -155,9 +155,13 @@ def main():
     orig, name, size = from_original(addr)
     print(f"original 0x{addr:x} (+0x{size:x}): {name[:160]}")
     print(f"{'ORIGINAL':70s} | CANDIDATE ({os.path.basename(asm)})")
-    dem = demangle_cands([x[1] for x in cand if x[0] == "call"])
-    calls_o = [norm_call(x[1], dem) for x in orig if x[0] == "call"]
-    calls_c = [norm_call(x[1], dem) for x in cand if x[0] == "call"]
+    dem = demangle_cands([x[1] for x in cand if x[0] == "call"] + [x[1] for x in orig if x[0] == "call"])
+
+    def is_bl(x):
+        return x[1].startswith(("x", "via GOT")) or x[1] == "blr"
+
+    calls_o = [norm_call(x[1], dem) for x in orig if x[0] == "call" and not is_bl(x)]
+    calls_c = [norm_call(x[1], dem) for x in cand if x[0] == "call" and not is_bl(x)]
     same_calls = calls_o == calls_c
     print(f"call sequences equal: {same_calls}   ({len(calls_o)} vs {len(calls_c)} calls)")
     import difflib
