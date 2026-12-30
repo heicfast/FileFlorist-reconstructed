@@ -186,6 +186,30 @@ struct MainView: View {
             // and its resume (0x1001cf704) calls AppModel.resumeTour()
             // (0x1003090c0); searchableItems() is not awaited here.
             .task { model.resumeTour() }
+            // The window never runs past the screen. The scene asks for
+            // 1320 × 840 (defaultSize, TidyApp 0x1002ef114) but the original's
+            // window on the 1024 × 768 runner is the visible frame — every
+            // element dump from 01 on reads [0,31,1024,674]; ours came up at
+            // [-148,31,1320,674] (runs 52846085752 and earlier), clipped on both
+            // sides — the sidebar cut off, no traffic lights, the content 8–14%
+            // of pixels off per stage. Fit the window to its screen once shown.
+            .onAppear { Self.fitWindowToScreen() }
+    }
+
+    /// Narrows the main window to its screen's visible frame when the scene's
+    /// default size is wider than the screen (a 1024-wide runner); nothing to
+    /// do on a screen that holds the full 1320 × 840.
+    private static func fitWindowToScreen() {
+        let candidates = NSApp.windows.filter { $0.isVisible && $0.contentView != nil }
+        let window = candidates.first(where: { $0.identifier?.rawValue == "main" })
+            ?? NSApp.keyWindow ?? candidates.max(by: { $0.frame.width < $1.frame.width })
+        guard let window,
+              let screen = window.screen ?? NSScreen.main else { return }
+        let visible = screen.visibleFrame
+        guard window.frame.width > visible.width || window.frame.height > visible.height else { return }
+        window.setFrame(NSRect(x: visible.minX, y: visible.minY,
+                               width: min(window.frame.width, visible.width),
+                               height: min(window.frame.height, visible.height)), display: true)
     }
 
     /// The split itself — sidebar + detail, with the chrome and the title.

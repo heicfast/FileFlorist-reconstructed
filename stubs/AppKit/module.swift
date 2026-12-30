@@ -18,6 +18,7 @@ public class NSMenuItem {
     public static func separator() -> NSMenuItem { NSMenuItem() }
 }
 public class NSApplication {
+    public var keyWindow: NSWindow? { nil }
     // real API: every window the app has (MenuBarPond.closeMenu scans them)
     public var windows: [NSWindow] { [] }
     public static let shared = NSApplication()
@@ -205,6 +206,7 @@ public class NSRunningApplication {
 }
 
 public class NSWindow {
+    public var screen: NSScreen? { nil }
     // real API: visibility, and NSObject's className (MenuBarPond.closeMenu scans the windows)
     public var isVisible: Bool { false }
     public var backingScaleFactor: CGFloat { 2 }
