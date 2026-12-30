@@ -449,7 +449,18 @@ public enum Journal {
         fatalError("Journal.dayPage is not yet reconstructed")
     }
 
-    /// OPEN: drawRoute 0x10048c84c (4948 B). Body still a stub.
+    /// OPEN: drawRoute 0x10048c84c (4948 B). Decoded so far: the latitudes and
+    /// longitudes' `min()`/`max()` (0x10038496c ×2, 0x10048cb50) and a mean-
+    /// latitude `cos` scale (0x10048cb60-0x10048cba0) project the points into the
+    /// rect; four stroked ellipses (0x10048cd1c-0x10048d000, a 0.3 line of an
+    /// alpha copy 0x10048cd00-0x10048cd4c) ring the middle; the route is
+    /// `addLines(between:)` 0x10048d613 in an alpha copy with line width, cap and
+    /// join set (0x10048cfa4-0x10048d00c); one filled ellipse per day
+    /// (`calendar.startOfDay` 0x10048d9xx grouping the stills, 0x10048d880-
+    /// 0x10048da70); a label in HiraMinProN-W3 10 at offsets -8 / 8 / -12
+    /// (0x10048d658-0x10048d6d8) and a second filled ellipse 0x10048e2xx. The
+    /// exact projection constants and label text are still to be traced.
+    /// Body still a stub.
     static func drawRoute(_ points: [(Double, Double)], stills: [Still], calendar: Calendar, in rect: CGRect, context: CGContext) {
         fatalError("Journal.drawRoute is not yet reconstructed")
     }
