@@ -180,7 +180,7 @@ public actor SearchIndex {
                 content.text = (try? ContentReader.readPrefix(of: url)) ?? ""
             }
         }
-        var item = SearchItem(id: url, summary: summary, category: nil, date: date, folder: folder,
+        var item = SearchItem(url: url, summary: summary, category: nil, date: date, folder: folder,
                               labels: content.imageLabels, faces: content.faceCount, largestFace: content.largestFace,
                               text: "", tags: values?.tagNames ?? [],
                               modified: values?.contentModificationDate ?? .distantPast, size: Int64(values?.fileSize ?? 0))

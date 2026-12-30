@@ -29,11 +29,15 @@ public struct SearchItem: Codable, Equatable, Hashable, Sendable {
     /// 0x1004b78d8 — URL.deletingPathExtension() then lastPathComponent.
     public var name: String { id.deletingPathExtension().lastPathComponent }
 
-    public init(id: URL, summary: String, category: FileCategory?, date: Date,
+    /// The binary's signature (SearchItem.init 0x1004b7740): thirteen
+    /// parameters, `url:` first — the property is `id` — and no vector or
+    /// spoken parameters (SearchIndex.read sets `spoken` afterwards, the
+    /// vectors come from the store).
+    public init(url: URL, summary: String, category: FileCategory?, date: Date,
                 folder: String, labels: [String], faces: Int, largestFace: Double,
                 text: String, tags: [String], modified: Date, size: Int64,
-                vector: [Float]? = nil, spoken: [SpokenPiece]? = nil, upcoming: String = "") {
-        self.id = id
+                upcoming: String = "") {
+        self.id = url
         self.summary = summary
         self.category = category
         self.date = date
@@ -45,8 +49,8 @@ public struct SearchItem: Codable, Equatable, Hashable, Sendable {
         self.tags = tags
         self.modified = modified
         self.size = size
-        self.vector = vector
-        self.spoken = spoken
+        self.vector = nil
+        self.spoken = nil
         self.upcoming = upcoming
     }
 }

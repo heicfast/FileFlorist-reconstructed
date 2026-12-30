@@ -2053,25 +2053,87 @@ extension AppModel {
             if !Task.isCancelled { self.searching = false }
         }
     }
-    /// Evidence: 0x100049c88 (closure #1 in `rank`) — OPEN: the ordering of the
-    /// index's hits for a text, by the search style.
-    private func rank(_ text: String, in items: [SearchItem]) async -> [SearchHit] { [] }
-    /// OPEN — the map so far (0x100048930, resumes 0x100048a98 / 0x1000493a4 /
-    /// 0x1000493e8): `var known: [String: (summary: String, category: FileCategory?)]
-    /// = [:]` (the dictionaryLiteral 0x100048ad4) filled from the history — every
-    /// entry that is not undone (field #5 at metadata+0x24, 0x100048bac) keyed by
-    /// `to.standardizedFileURL.path` (field #4 at +0x20, 0x100048bdc–0x100048bf4)
-    /// with `summary ?? ""` (+0x30, 0x100048c14–0x100048c30) and `category` (+0x34,
-    /// 0x100048c38) — and then from every folder state's proposals (the states
-    /// loop 0x100048e00–0x100049028, Proposal fields at +0x10 / +0x1c / +0x20); the
-    /// index's items are re-made through SearchItem.init(url:summary:category:date:
-    /// folder:…) (0x100049200) with the URL standardized (0x100049084), the date from
-    /// FileInspector.dateAdded (0x100049090) or .distantPast (0x1000491bc), the
-    /// name losing its extension in one case (stringByDeletingPathExtension
-    /// 0x10004917c); after the hop to the index actor (0x100049324, 0x100049364)
-    /// resume 3 builds a Set of the indexed paths (0x1000494f8) and appends the
-    /// history entries whose `to` path is not among them (0x100049754).
-    func searchableItems() async -> [SearchItem] { [] }
+    /// The ranking itself. Evidence: the original's search is `find(_:show:)`
+    /// async (specialization 0x100046e74 + 13 resumes; QueryReader.read(text,
+    /// now: .now, calendar: .current) in resume (1) 0x100046ee8, the items
+    /// fetched in a Task(priority: .userInitiated) 0x100047278, the ranking
+    /// in another 0x10004849c, the `show` closure inlined as the two setters
+    /// 0x10000d1c4 / 0x10000d440 in every resume). Its local `rank #1
+    /// (Set<URL>)` (closure 0x100049c88, resume 0x100049cb8): the style byte
+    /// at +0x48 picks `meaning.classic(items, for: text, contentMatches:,
+    /// limit: 200)` (0x100049cfc, w4 = 0xc8) or `meaning.rank(items, for:
+    /// query, contentMatches:, limit: 60)` (0x100049d10, w3 = 0x3c), and the
+    /// hits keep only files still on disk (`FileManager.default.fileExists(
+    /// atPath: hit.item.id.path)`, 0x100049d7c-0x100049db0). OPEN: the pass
+    /// that builds `contentMatches` in resume (6) 0x1000475d8 (an awaited
+    /// call over the query's words, then `Set(hits.map(\.item.id))` at
+    /// 0x1000478ec-0x1000479a8); until it is decoded the content set comes
+    /// from a classic pass over the raw text.
+    private func rank(_ text: String, in items: [SearchItem]) async -> [SearchHit] {
+        let query = QueryReader.read(text, now: .now, calendar: .current)
+        let content = Set(meaning.classic(items, for: text, contentMatches: [], limit: 200).map(\.item.id))
+        let hits = searchStyle == .classic
+            ? meaning.classic(items, for: text, contentMatches: content, limit: 200)
+            : meaning.rank(items, for: query, contentMatches: content, limit: 60)
+        return hits.filter { FileManager.default.fileExists(atPath: $0.item.id.path) }
+    }
+    /// Everything a search or a question may look at. Evidence:
+    /// searchableItems() 0x100048930 + resume (1) 0x100048a98 (2 316 B),
+    /// (2) 0x1000493a4, (3) 0x1000493e8 (1 608 B). (1): `var known:
+    /// [String: (summary: String, category: FileCategory?)] = [:]`
+    /// (dictionaryLiteral 0x100048ad4); from the history, every entry not
+    /// undone (field 5 at metadata+0x24, 0x100048bac) keyed by
+    /// `entry.to.standardizedFileURL.path` (0x100048bec-0x100048bf4) with
+    /// `summary ?? ""` (0x100048c14) and `category` (0x100048c38); then for
+    /// every state's proposals (the states.values loop 0x100048e88-0x100048e64,
+    /// Proposal fields 0 / 3 / 4): the same key (0x100048f0c) overwrites
+    /// `known`, and an item is made per proposal — `SearchItem(url:
+    /// proposal.original.standardizedFileURL, summary: url.lastPathComponent
+    /// == proposal.summary ? "" : (proposal.summary as NSString).
+    /// deletingPathExtension, category: proposal.category, date:
+    /// FileInspector.dateAdded(url) ?? .now (0x100049090, the nil branch
+    /// Date.now 0x1000490c4), folder: "", labels: [], faces: 0,
+    /// largestFace: 0, text: "", tags: [], modified: .distantPast
+    /// (0x1000491bc), size: 0)` (the init 0x100049200, the name test
+    /// 0x10004911c-0x100049160, stringByDeletingPathExtension 0x10004917c)
+    /// appended to `items` (0x10004920c-0x100049268). Then `await
+    /// searchIndex.all` (the getter 0x100049324, the hop 0x100049364). (3):
+    /// `let paths = Set(indexed.map(\.id.path))` (0x100049478-0x1000494f8);
+    /// `items = items.filter { !paths.contains($0.id.path) }` (the loop
+    /// 0x100049528-0x100049720 into a fresh array); `items += indexed`
+    /// (0x100049754); then over every item (0x1000497a0-0x100049978): `if
+    /// let info = known[item.id.path]` (the find 0x100049800) — a non-empty
+    /// summary replaces the item's (0x100049848-0x100049898, the store
+    /// 0x1000498d4) and a non-nil category its category (the 0x16 test
+    /// 0x10004991c, the store 0x100049954).
+    func searchableItems() async -> [SearchItem] {
+        var known: [String: (summary: String, category: FileCategory?)] = [:]
+        for entry in history where !entry.undone {
+            known[entry.to.standardizedFileURL.path] = (entry.summary ?? "", entry.category)
+        }
+        var items: [SearchItem] = []
+        for state in states.values {
+            for proposal in state.proposals {
+                known[proposal.original.standardizedFileURL.path] = (proposal.summary, proposal.category)
+                let url = proposal.original.standardizedFileURL
+                let summary = url.lastPathComponent == proposal.summary
+                    ? "" : (proposal.summary as NSString).deletingPathExtension
+                items.append(SearchItem(url: url, summary: summary, category: proposal.category,
+                                        date: FileInspector.dateAdded(url) ?? .now, folder: "", labels: [], faces: 0,
+                                        largestFace: 0, text: "", tags: [], modified: .distantPast, size: 0))
+            }
+        }
+        let indexed = await searchIndex.all
+        let paths = Set(indexed.map(\.id.path))
+        items.removeAll { paths.contains($0.id.path) }
+        items += indexed
+        for index in items.indices {
+            guard let info = known[items[index].id.path] else { continue }
+            if !info.summary.isEmpty, info.summary != items[index].summary { items[index].summary = info.summary }
+            if let category = info.category { items[index].category = category }
+        }
+        return items
+    }
     func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
     /// Evidence 0x1000dec6c: access(\.settings) → willSet(\.settings) → the 46-byte
     /// settings copy's rules buffer grown and `suggestion.rule` copied in at
