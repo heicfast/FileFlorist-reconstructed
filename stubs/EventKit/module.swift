@@ -8,6 +8,11 @@ public class EKEventStore {
     public func requestFullAccessToEvents() async throws -> Bool { false }
     public func requestFullAccessToReminders() async throws -> Bool { false }
     public func requestFullAccessToReminders(_ completion: @escaping (Bool, Error?) -> Void) { completion(false, nil) }
+
+    /// SDK shape (session 39): the completion-handler forms the decoded
+    /// Paperwork.add(_:on:file:) wraps in withCheckedThrowingContinuation.
+    public func requestFullAccessToEvents(completion: @escaping (Bool, Error?) -> Void) { completion(false, nil) }
+    public func requestFullAccessToReminders(completion: @escaping (Bool, Error?) -> Void) { completion(false, nil) }
     public func requestAccessToEvents() async throws -> Bool { false }
     public func defaultCalendarForNewReminders() -> EKCalendar? { nil }
     public var defaultCalendarForNewEvents: EKCalendar? { nil }
@@ -44,4 +49,15 @@ public class EKReminder {
 
 public class EKAlarm {
     public init(absoluteDate: Date) {}
+
+    /// SDK shape (session 39): EKReminder.addAlarm(_:) / EKCalendarItem.alarms.
+    public func addAlarm(_ alarm: EKAlarm) {}
+}
+
+/// SDK shape (session 39): EKAlarm(absoluteDate:) is the init Paperwork.add uses.
+public class EKAlarm {
+    public var absoluteDate: Date? { get { nil } set { } }
+    public var relativeOffset: TimeInterval { get { 0 } set { } }
+    public init(absoluteDate: Date) {}
+    public init(relativeOffset: TimeInterval) {}
 }
