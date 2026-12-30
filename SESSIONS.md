@@ -9927,3 +9927,45 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   screenshot's new name (Organizer.apply creates destinationFolder; lessons.place / followed(_:) are the suspects).
   The image practice files are closer in size (lease 55 838 vs 56 753, screenshot 41 696 vs 42 844, photo
   37 065 vs 37 920) but not equal: the picture text still renders slightly differently.
+- Session 40, continued 27 (0db55d1 → b67a9a8): run 52852661411 (5720c14) green, but green is not alive — the
+  rebuilt still showed its main window at [-148,31,1320,674] (the fit ran in `.onAppear`, before the window is
+  ordered front, and found nothing) and trapped again ~20 s after the practice sort, at the tour's 5 → 6 step
+  (`File Florist-2026-12-30-225339.ips`, the same `NSHostingView.updateConstraints →
+  updateWindowContentSizeExtremaIfNecessary → invalidateTransform → requestUpdate` loop as class 20). Run
+  52855225543 (0db55d1, with the headings) repeated both, and for the FIRST time closed the picker for both apps —
+  "Sort This Folder" pressed after the AX row selection — without either adding the folder (no sidebar row; the
+  AX selection is not the panel's URL). Decoded and rebuilt in this continuation:
+  • `Eyes.Reading.headings` (0db55d1): the tall lines of a reading (≥ 1.25× the median height, top order, four).
+  • `SortLog` (da11a36): our own diagnostic, inert unless FLORIST_SORTLOG names a file — one line per content
+    read, Eyes.reading (the OCR summary), build/quick/waiting proposal (category, destination, sure, why) and
+    Organizer.apply; the drive sets it for the rebuilt through `launchctl setenv` and keeps `rebuilt-sort.log`
+    with the stage artifacts, so the practice trees can be compared decision by decision (the lease at the root
+    as "contract 2026 2026-12-30.pdf" vs the original's Documents/"Residential Lease Agreement 2026-03-01.pdf").
+  • The opened island's content (5e9719a), from IslandContent.body 0x1001b7718 and its closures: HStack of
+    [Bloom(42) | ThumbnailStack].frame(44×44).scaleEffect(x: crossedOut ? 1 : 0.7).opacity(crossedOut ? 1 : 0)
+    .animation(Island.speak), the VStack(spacing 2.5) of "Sorted N files"/"Sorted a file" (11.5 semibold,
+    accentText, lineLimit 1) + RevealText(newName, delay 0.1) (15 semibold white, truncationMode .middle; "In
+    <folder>" / "Named and put away" when islandShowsNames is off) + the old name (11.5, white 45 %,
+    strikethrough(crossedOut, white 55 %)), a Spacer, and the HStack(spacing 8) of FolderChip + "Undo"
+    (plain, 12 semibold, white 62 %/95 % by hovering, padding 11, height 24, Capsule white 7 %/18 %,
+    Island.speak); `.onChange(of: speaking, initial: true) { withAnimation(.easeOut(0.3).delay(0.7)) { crossedOut
+    = true } }`; `.task(id: item.id)` fetches up to three QuickLook thumbnails (44×44 @2x, .thumbnail). The
+    original's AX (run 52829721990, stops 3–4): "3 of the sorted files", "Sorted 10 files", "Residential Lease
+    Agreement 2026-03-01", chip "Move"+"Documents", "Undo", "scan0001" — ours had read "a8f3…zip → a8f3…zip +5 /
+    in Archives" in a 53 px panel. `Island.speaking` is set by presentNext's closures #2/#3 (0x1001ae738 /
+    0x1001afa1c, withMutation stores 1 / 0) and now rises with the open stage.
+  • `RevealText` (Theme.swift ~L140–150): a View — `Text(text).renderer(GlyphReveal(progress:))` with
+    `withAnimation(.easeOut(duration: 0.85).delay(delay)) { progress = 1 }` on appear; `GlyphReveal.draw`
+    (0x1002e36ac): with progress ≥ 1 every line plain, else each flattened run slice i of n through a copy of
+    the context with t = clamp((progress − 0.6·i/n) / 0.35), opacity t, blur (1 − t)·4, y (1 − t)·4. Stubs:
+    `TextRenderer`, `Text.Layout` (RandomAccessCollection, flattenedRunSlices), `Text.renderer`, GraphicsContext
+    draw(RunSlice/Line).
+  • The notice's xmark is "Hide this" (0x100146f94, FolderView.swift line 115), not "Dismiss" (3f5b2d3).
+  • The island's hosting view now sits in a plain NSView container pinned to 760 × 224 with
+    contentMinSize = contentMaxSize — the measured 53 px panel showed the content was still sizing the window.
+  • The window fit retries for 0.6 s until the window exists and lowers minSize/contentMinSize to the screen
+    (2429731). The picker goes through Go to Folder first (axtool `pressmod`/`type`, 5a41bfb).
+  • Linux-stub drift caught by the real SDK (run 52861843213): QLThumbnailRepresentation.cgImage is non-optional,
+    String has no deletingPathExtension — dd46d4a/b67a9a8.
+  Open: the 52862959500 run (b67a9a8) is to confirm the island fix (no .ips, panel at [132,0,760,230] like the
+  original), the window at [0,31,1024,674], the demo folder added, and to read `rebuilt-sort.log` for the lease.
