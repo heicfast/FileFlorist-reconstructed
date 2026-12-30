@@ -8939,3 +8939,45 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   real one; Viewer.swift:628/665 use it, and it is exported) — restored verbatim; the local
   Tidy gate was red at that head (t28) and the rebase cleared the InsightsView SILGen issue
   (9cbf547's `case let .money(code)`).
+### Session 40 (12) — Island's ThumbnailStack and revealInFinder; WorkingEars read (not written yet)
+
+- `Island.revealInFinder(_:)` (0x1001bd250, Arg[1] dead): `NSRunningApplication.
+  yieldActivation(toApplicationWithBundleIdentifier: "com.apple.finder")`, then
+  `if FileViewer.isFileFlorist { NSWorkspace.shared.open(urls, withApplicationAt:
+  URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app").
+  deletingLastPathComponent(), configuration: NSWorkspace.OpenConfiguration(),
+  completionHandler: nil) } else { NSWorkspace.shared.activateFileViewerSelecting(
+  urls) }` (the "com.apple.finder" literal is also listed by
+  runningApplicationsWithBundleIdentifier further down).
+- `Island.lookedAt` is `fileprivate`, not `private`: ThumbnailStack (L827, 0x1001bbce0)
+  stores it from outside the class (`island.lookedAt = true` — the store is
+  guarded by an equal-value skip, the @Observable setter's own).
+- `ThumbnailStack` (private, L815-827): body = `ForEach(Array(thumbnails.
+  enumerated().reversed()), id: \.offset)` (0x1001bae34: the buffer is built by
+  the <ReversedCollection<EnumeratedSequence<…>>> map) with
+  `.accessibilityElement(children: .ignore)` and the label
+  `thumbnails.count == 1 ? "The sorted file" : "\(count) of the sorted files"`
+  (both strings at 0x1006c59xx); each picture (0x1001bb280): Image(nsImage:) →
+  resizable → frame(38 × 44, .center) → 6-pt continuous rounded clip →
+  white 0.18 stroke (lineWidth 0.5, miterLimit 10) → black 0.11 shadow →
+  rotation/scale fan (2° for offset 1, a π/180 factor beyond — OPEN) →
+  `.onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider() }` (0x1001bbc04
+  allocs both) → `.onTapGesture { island.lookedAt = true;
+  Island.revealInFinder([url]) }` → `.help("Drag it anywhere, or click to see it
+  in Finder")`. The fan's exact angles are OPEN; the rest is as above.
+- `WorkingEars` (private, L691-709) read for the next pass: body 0x1001b5ddc =
+  `HStack(alignment: .center) { … }.frame(height: height, alignment: .center)
+  .accessibilityElement(children: .ignore).accessibilityLabel("Sorting \(count)
+  files")` ("Sorting " + %lld + " files", capacity 14); the content closure
+  0x1001b60ac: `ZStack { arc… }.frame(38 × 38, .center)…` + `Text("\(count)")
+  .contentTransition(.numericText(value: Double(count))).animation(Studio.snap,
+  value: count).font(.system(size: 12.5 * textScale, weight: .semibold))
+  .monospacedDigit().foregroundStyle(…).frame(width: 38, .center)` + a third
+  element; the arc is a `phaseAnimator([…], animation: { _ in .easeInOut(
+  duration: 0.9) })` whose content closure scales a PlaceholderContentView<
+  Bloom> (0x1001b7388) around `Circle().trim(from: 0.9…).stroke(Studio.accent.
+  opacity(0.9), style: StrokeStyle(lineWidth: 0.9, miterLimit: 10)).frame(22 ×
+  22).rotationEffect(… .center)`; `.animation(spin && !_reduceMotion ?
+  .linear(duration: 0.9).repeatForever(autoreverses: false) : nil, value: spin)`;
+  `.onAppear { spin = true }` (0x1001b7520); `@LazyState spin` (initialiser
+  closure 0x1001b5dd4 returns a constant Bool), `@Environment(\.accessibilityReduceMotion)`.

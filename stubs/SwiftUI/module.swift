@@ -1396,7 +1396,7 @@ extension View {
     public func highPriorityGesture<G: Gesture>(_ gesture: G, including mask: GestureMask = .all) -> some View { self }
     public func simultaneousGesture<G: Gesture>(_ gesture: G, including mask: GestureMask = .all) -> some View { self }
     public func onLongPressGesture(minimumDuration: Double = 0.5, perform action: @escaping () -> Void) -> some View { self }
-    public func onDrag(_ data: @escaping () -> NSItemProviderAlias) -> some View { self }
+    public func onDrag(_ data: @escaping () -> NSItemProvider) -> some View { self }
     public func draggable<T>(_ payload: @autoclosure @escaping () -> T) -> some View { self }
     public func onDrop(of supportedTypes: [UTTypeAlias], isTargeted: ((Bool) -> Void)? = nil, perform: ([NSItemProviderAlias]) -> Bool) -> some View { self }
     public func focusable(_ isFocusable: Bool = true, interactions: FocusInteractionsAlias = .automatic) -> some View { self }

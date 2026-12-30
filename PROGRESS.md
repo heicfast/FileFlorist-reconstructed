@@ -1353,3 +1353,15 @@ the Linux gate, true only where a 6.3+ compiler pairs with the SDK that declares
 `next()` (a valid witness on both). The rebased `RecordingOutline.transcript`
 duplicated the parallel session's identical reconstruction; one kept.
 Gates: TidyCore 0 errors, Tidy 0 errors.
+
+**Session 40 (cont.) — Island: ThumbnailStack and revealInFinder (SESSIONS.md 40/12).**
+`Island.revealInFinder(_:)` reconstructed (yield to Finder; open in Finder's
+bundle or activateFileViewerSelecting by FileViewer.isFileFlorist); `lookedAt`
+is fileprivate; the private `ThumbnailStack` added (reversed enumerated fan,
+onDrag/onTapGesture/help, the two accessibility labels). WorkingEars read and
+recorded, not written yet (the phaseAnimator arc is OPEN). The rebase race left
+`RecordingOutline.transcript` undeclared at 00344d6 (70bec7b and 00344d6 each
+dropped one of the two copies) — restored once. Harness: NSRunningApplication,
+NSWorkspace.open(_:withApplicationAt:configuration:completionHandler:),
+OpenConfiguration, onDrag returning NSItemProvider. PARITY-REPORT: 18 → 17
+missing private types.

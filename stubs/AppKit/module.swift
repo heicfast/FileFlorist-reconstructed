@@ -146,6 +146,12 @@ public class NSWorkspace {
     public func open(_ url: URL) {}
     public func activateFileViewerSelecting(_ urls: [URL]) {}
     public func recycle(_ urls: [URL]) {}
+    /// SDK shape (macOS 10.15+): opens the URLs in the app bundle at `applicationURL`.
+    public func open(_ urls: [URL], withApplicationAt applicationURL: URL, configuration: NSWorkspace.OpenConfiguration, completionHandler: ((NSRunningApplication?, Error?) -> Void)? = nil) {}
+    public struct OpenConfiguration {
+        public init() {}
+        public var activates = true
+    }
     public func selectFile(_ fullPath: String?, inFileViewerRootedAtPath rootPath: String) -> Bool { false }
     public var notificationCenter: NotificationCenter { fatalError() }
     // real API (Foundation exports these next to NSWorkspace): the volume
@@ -184,6 +190,14 @@ public class NSLayoutConstraint {
 }
 public class NSClickGestureRecognizer {}
 public let NSApp = NSApplication.shared
+
+// NSRunningApplication: the two members the sources use (Island.revealInFinder
+// yields to Finder first; Spotlight/Island code lists running apps by bundle id).
+public class NSRunningApplication {
+    public class func runningApplications(withBundleIdentifier bundleIdentifier: String) -> [NSRunningApplication] { [] }
+    /// SDK shape (macOS 14+): `yieldActivation(toApplicationWithBundleIdentifier:) -> Bool`.
+    @discardableResult public class func yieldActivation(toApplicationWithBundleIdentifier bundleIdentifier: String) -> Bool { false }
+}
 
 public class NSWindow {
     // real API: visibility, and NSObject's className (MenuBarPond.closeMenu scans the windows)

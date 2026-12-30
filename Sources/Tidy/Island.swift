@@ -55,7 +55,8 @@ final class Island {
     private var dismissed = false
     private(set) var unseen: [IslandItem] = []
     var glowing = false
-    private var lookedAt = false
+    // fileprivate: ThumbnailStack (same file, L815-827) flips it on a tap.
+    fileprivate var lookedAt = false
     @ObservationIgnored private var glowMonitors: [Any] = []
     @ObservationIgnored private var glowWatch: Task<(), Never>?
     @ObservationIgnored private var panel: NSPanel?
@@ -121,6 +122,23 @@ final class Island {
     func markSeen() {
         unseen.removeAll()
         lookedAt = true
+    }
+
+    /// 0x1001bd250: with File Florist as the default viewer the files are
+    /// handed to Finder itself (`openURLs:withApplicationAtURL:configuration:
+    /// completionHandler:` on a fresh configuration, the app bundle behind
+    /// "/System/Library/CoreServices/Finder.app"); otherwise Finder is
+    /// activated on them. Finder is first yielded to by bundle id.
+    static func revealInFinder(_ urls: [URL]) {
+        NSRunningApplication.yieldActivation(toApplicationWithBundleIdentifier: "com.apple.finder")
+        if FileViewer.isFileFlorist {
+            NSWorkspace.shared.open(urls,
+                                   withApplicationAt: URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app").deletingLastPathComponent(),
+                                   configuration: NSWorkspace.OpenConfiguration(),
+                                   completionHandler: nil)
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting(urls)
+        }
     }
 
     /// Undo the last batch.
@@ -456,5 +474,55 @@ private struct NotchGlow: View {
                 .frame(width: 10, height: 10)
                 .blur(radius: 4)
         }
+    }
+}
+
+
+// MARK: - the stack of what moved (L815-827)
+
+/// The sorted files' pictures, fanned round the centre of the opened island.
+/// Evidence: body 0x1001bae34 = ForEach<Array<(offset: Int, element: (url:
+/// URL, image: NSImage))>, Int, …>(Array(thumbnails.enumerated().reversed()),
+/// id: \.offset) { … }.accessibilityElement(children: .ignore)
+/// .accessibilityLabel(thumbnails.count == 1 ? "The sorted file" :
+/// "\(thumbnails.count) of the sorted files"); the row 0x1001bb280:
+/// Image(nsImage:) → resizable → frame(38 × 44, .center) → rounded clip →
+/// white 0.18 stroke (lineWidth 0.5, miterLimit 10) → black 0.11 shadow →
+/// a rotation/scale fan (OPEN: the exact per-offset angles — degrees at
+/// offset 0, 2° at 1, a π/180 factor beyond) → .onDrag { NSItemProvider } →
+/// .onTapGesture { island.lookedAt = true; Island.revealInFinder([url]) } →
+/// .help("Drag it anywhere, or click to see it in Finder").
+private struct ThumbnailStack: View {
+    let thumbnails: [(url: URL, image: NSImage)]
+    let island: Island
+
+    @MainActor var body: some View {
+        ZStack {
+            ForEach(Array(thumbnails.enumerated().reversed()), id: \.offset) { _, thumbnail in
+                Image(nsImage: thumbnail.image)
+                    .resizable()
+                    .frame(width: 38, height: 44, alignment: .center)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.18),
+                                           style: StrokeStyle(lineWidth: 0.5, miterLimit: 10, dash: []))
+                    )
+                    .shadow(color: Color.black.opacity(0.11), radius: 2)
+                    .rotationEffect(.degrees(0), anchor: .center)
+                    .onDrag {
+                        NSItemProvider(contentsOf: thumbnail.url) ?? NSItemProvider()
+                    }
+                    .onTapGesture {
+                        island.lookedAt = true
+                        Island.revealInFinder([thumbnail.url])
+                    }
+                    .help("Drag it anywhere, or click to see it in Finder")
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(thumbnails.count == 1
+                            ? "The sorted file"
+                            : "\(thumbnails.count) of the sorted files")
     }
 }
