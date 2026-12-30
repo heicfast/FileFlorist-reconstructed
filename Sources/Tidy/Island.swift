@@ -52,7 +52,7 @@ final class Island {
     var workingOn = 0
     var hovering = false
     private var queue: [IslandItem] = []
-    var dismissed = false
+    private var dismissed = false
     private(set) var unseen: [IslandItem] = []
     var glowing = false
     private var lookedAt = false

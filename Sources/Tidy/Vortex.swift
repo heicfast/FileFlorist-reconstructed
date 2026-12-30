@@ -146,7 +146,7 @@ extension FlightDeck {
     /// Evidence: launch(_:to:) 0x1003330bc — reserve a slot, queue the card,
     /// and debounce the deal with one 33 ms task; the Flight is built later
     /// in publish(), once the pond and card geometry are known.
-    func launch(_ url: URL, to group: String) {
+    private func launch(_ url: URL, to group: String) {
         let slot = reserved[group, default: tallies[group]?.landings ?? 0]
         reserved[group] = slot + 1
         waiting.append((url: url, group: group, slot: slot))
@@ -198,7 +198,7 @@ extension FlightDeck {
     /// Evidence: (publish) 0x100335cc8 — publishing=false first; a card only
     /// animates when reduce-motion is off and the deck knows where the pond
     /// and the destination card are; otherwise it lands at once.
-    func publish() {
+    private func publish() {
         publishing = false
         let animate = flightTime > 0
             && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion

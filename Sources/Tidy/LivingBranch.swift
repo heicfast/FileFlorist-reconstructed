@@ -122,7 +122,7 @@ final class BranchView: NSView {
     }
 
     /// Draws the branch into the canvas layer via a GraphicsContext.
-    func build() {
+    fileprivate func build() {
         canvas.sublayers?.forEach { $0.removeFromSuperlayer() }
         limbLayers.removeAll()
         let size = bounds.size
@@ -141,7 +141,7 @@ final class BranchView: NSView {
     }
 
     /// One gust: nudges the limb layers around their anchor like wind.
-    func blow() {
+    fileprivate func blow() {
         let gust = Int.random(in: 0..<7)
         guard gust != lastGust else { return }
         lastGust = gust

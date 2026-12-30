@@ -165,7 +165,7 @@ public actor AnswerBook {
     /// Swift 6.3.3 no longer infers it in Swift 5 mode, so the hop is
     /// spelled `await` here — semantics identical (actor hop before save),
     /// same shape as PhotoLooks' scheduleSave.
-    func scheduleSave() {
+    private func scheduleSave() {
         if saving != nil { return }
         saving = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))

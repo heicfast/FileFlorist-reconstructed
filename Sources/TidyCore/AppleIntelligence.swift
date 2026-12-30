@@ -16,7 +16,7 @@ public actor Lane {
         self.free = width
     }
 
-    func enter() async {
+    private func enter() async {
         if free > 0 {
             free -= 1
         } else {
@@ -26,7 +26,7 @@ public actor Lane {
         }
     }
 
-    func leave() {
+    private func leave() {
         if let next = waiting.first {
             waiting.removeFirst()
             next.resume()

@@ -16,8 +16,8 @@ final class Browser {
     var style: Style = .list
     var order: Order = .name
     let defaults: UserDefaults
-    var back: [URL] = []
-    var ahead: [URL] = []
+    private var back: [URL] = []
+    private var ahead: [URL] = []
     var watcher: FolderWatcher
 
     init(location: URL, defaults: UserDefaults, watcher: FolderWatcher) {

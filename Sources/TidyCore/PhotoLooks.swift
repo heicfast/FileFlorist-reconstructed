@@ -118,7 +118,7 @@ public actor PhotoLooks {
     }
 
     /// Read the looks from disk, once.
-    func load() {
+    private func load() {
         guard !loaded, let store, let data = try? Data(contentsOf: store) else {
             loaded = true
             return
@@ -130,7 +130,7 @@ public actor PhotoLooks {
     }
 
     /// Write the looks to disk, eventually.
-    func scheduleSave() {
+    private func scheduleSave() {
         if saving != nil { return }
         saving = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))

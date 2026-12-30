@@ -117,7 +117,7 @@ final class PondView: NSView {
     }
 
     /// Builds the pond's furniture once per size/appearance.
-    func build() {
+    private func build() {
         guard bounds.width > 0, bounds.height > 0 else { return }
         let rect = CGRect(origin: .zero, size: bounds.size)
         world.frame = rect
