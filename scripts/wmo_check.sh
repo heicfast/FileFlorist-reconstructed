@@ -6,8 +6,8 @@
 # per-file -typecheck misses.
 # Usage: ./scripts/wmo_check.sh
 set -u
-export LD_LIBRARY_PATH=/tmp/lib
-SWIFT=${SWIFTBIN:-/tmp/toolchain/usr/bin}
+export LD_LIBRARY_PATH=${FF_LIBS:-/tmp/lib:/tmp/tc/usr/lib/swift/linux:/tmp/tc/usr/lib/swift/host/compiler}
+SWIFT=${SWIFTBIN:-/tmp/tc/usr/bin}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 STUBS="$REPO/stubs"
 BUILD=/tmp/stubbuild

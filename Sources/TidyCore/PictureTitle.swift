@@ -130,12 +130,34 @@ public enum PictureTitle {
 
     // MARK: - Judging lines
 
-    /// A line washed of the marks screens print: pipes, carets, lone bullets.
+    /// A line as a person would read it: long words lowercased, calendar words and "I"
+    /// keeping their first letter, short words left alone, and the line capitalised.
     public static func readable(_ line: String) -> String {
-        let washed = line.replacingOccurrences(of: "|", with: " ")
-            .split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
-        return washed.trimmingCharacters(in: CharacterSet(charactersIn: "•‣⁃·▪▫-—–"))
+        let calendarWords: Set<String> = [
+            "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+            "january", "february", "march", "april", "june", "july", "august",
+            "september", "october", "november", "december", "christmas", "diwali", "eid", "easter",
+        ]
+        let fillerWords: Set<String> = [
+            "me", "my", "you", "the", "and", "for", "one", "on", "of", "to", "in", "at", "is", "it", "vs",
+            "a", "an", "be", "we", "us", "our", "all", "get", "got", "new", "now", "out", "how", "why",
+            "who", "day", "so", "or", "no", "not", "but", "can", "her", "his", "him", "she", "he", "i",
+        ]
+        var kept: [String] = []
+        let words = line.split(whereSeparator: \.isWhitespace)
+        kept.reserveCapacity(words.count)
+        for word in words {
+            let letters = String(word.filter(\.isLetter))
+            if letters.count < 4 && !fillerWords.contains(letters.lowercased()) {
+                kept.append(String(word))
+            } else if calendarWords.contains(letters.lowercased()) || letters.lowercased() == "i" {
+                kept.append(word.prefix(1) + word.dropFirst().lowercased())
+            } else {
+                kept.append(word.lowercased())
+            }
+        }
+        let text = kept.joined(separator: " ")
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 
     /// Whether a line is OCR noise: rune soup, lone numbers, bare codes.
