@@ -6262,3 +6262,23 @@ lines, `candidates += lines.prefix(5)`, per candidate `lowercased().contains("pa
 `count > 13` (that branch OPEN), firstMatch → `Int` on both captures. Gate: TidyCore
 0 errors. Remaining invented names: ContentReader.readPDF/pdftkHeadings, Formats.displayName,
 KeyDetails.clean/vendor, MoveJournal.unsaved.
+
+### Session 39 (close) — state on main
+
+- Runs 52702355397 (Codegen Probe) and 52702858797 (macOS Build) on 777509b
+  were **cancelled before any step ran** (the concurrency group cancels
+  in-progress when the next head lands; parallel sessions push every few
+  minutes) — not code failures. The pending macOS build 52705773905 on 2442fc9
+  carries every commit of this session (KnownDocuments, the 11 split
+  conversions, PDFSplitter.title/pageNumber, TextClues.dueDates); the codegen
+  probe for the helper form (KDP39.mentions) was re-dispatched on main.
+- Gate on the merged tree after every rebase: TidyCore 0 errors / 1 warning.
+- Next, in order of value: (1) `KnownDocuments.recognized(_:name:)` — the
+  11.5 KB Indian-document recognizer, string map in the file; (2) the helper
+  form for isPaid/isDue/isGST once the probe lands (arrayDestroy at the exits
+  says "words is a parameter", `+=` not `+`); (3) the 13 functions that lack a
+  split the original makes (list above); (4) the invented names still open:
+  ContentReader.readPDF/pdftkHeadings, Formats.displayName, KeyDetails.clean/
+  vendor, MoveJournal.unsaved; TextClues.totalAmount/worldTotal/topic split on
+  something the binary never splits on (topic uses a custom closure);
+  (5) labelledDate's same-day nesting and route's word-keep nesting.
