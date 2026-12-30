@@ -191,15 +191,38 @@ final class AppModel {
     /// original's ONLY selection property (no `sidebar` field exists in
     /// FF_FIELDS); the tour's page-walking and startPractice both write it
     /// (setter 0x10000a14c), and every view reads it.
-    var selection: SidebarItem = .history
-    var searchText = ""
+    var selection: SidebarItem = .history {
+        didSet {
+            if selection != oldValue {
+                if openGroup != nil { openGroup = nil }
+                if focusedCard != nil { focusedCard = nil }
+            }
+            let name: String
+            switch selection {
+            case .folder(let url): name = "folder:" + url.path
+            case .browse: name = "browse"
+            case .insights: name = "insights"
+            case .overview: name = "overview"
+            case .history: name = "history"
+            case .fileMap: name = "fileMap"
+            case .cleanup: name = "cleanup"
+            }
+            profile.defaults.set(name, forKey: "lastPage")
+        }
+    }
+    var searchText = "" { didSet { search() } }
     var searchResults: [SearchHit] = []
     var searchUnderstood: [String] = []
     var searching = false
     var answer: FileQuestions.Answer?
     var answering = false
     var command: FileCommand?
-    var searchStyle: SearchStyle = .smart
+    var searchStyle: SearchStyle = .smart {
+        didSet {
+            profile.defaults.set(searchStyle.rawValue, forKey: "searchStyle")
+            search()
+        }
+    }
     var searchReadsInsides = true
     var welcomed = false
     var indexing: (done: Int, total: Int)?
@@ -519,9 +542,29 @@ enum SidebarItem: Hashable {
     /// Evidence: init?(saved:f…) failable initializer symbol
     /// SidebarItemO5saved7foldersACSgSSSg_Say10Foundation3URLVGtcfC — the
     /// welcome flow hands over chosen folders; nil when they don't parse.
+    /// Evidence: the body 0x100002868 — nil → the first folder, else nil
+    /// (0x100002ae4); "folder:" (the hasPrefix at 0x100002964, the prefix word
+    /// x0/x1 and the string x2/x3) → the text past it (dropFirst(7) 0x100002984)
+    /// matched against every folder's path (0x100002a64–0x100002aa4) or made
+    /// into a URL (0x100002ac4); then the names "browse" (0x100002af8),
+    /// "insights" (0x100002b4c), "overview" (0x100002c68), "history"
+    /// (0x100002cb4), "fileMap" (0x100002d00) and "cleanup" (0x100002d4c);
+    /// anything else is nil (0x100002d9c).
     init?(saved name: String?, folders: [URL]) {
-        if let name { self = .folder(URL(fileURLWithPath: name)) }
-        else if let first = folders.first { self = .folder(first) }
+        guard let name else {
+            guard let first = folders.first else { return nil }
+            self = .folder(first)
+            return
+        }
+        if name.hasPrefix("folder:") {
+            let path = String(name.dropFirst("folder:".count))
+            self = .folder(folders.first { $0.path == path } ?? URL(fileURLWithPath: path))
+        } else if name == "browse" { self = .browse }
+        else if name == "insights" { self = .insights }
+        else if name == "overview" { self = .overview }
+        else if name == "history" { self = .history }
+        else if name == "fileMap" { self = .fileMap }
+        else if name == "cleanup" { self = .cleanup }
         else { return nil }
     }
 }
@@ -1586,8 +1629,30 @@ extension AppModel {
         withAnimation { states[url] = state }
         return true
     }
-    func tag(_ urls: [URL], as tag: String) { }
-    func untag(_ urls: [URL], tag: String) { }
+    /// Tags the files that exist, and says how many. Evidence 0x10002aa14:
+    /// the loop over urls checks `FileManager.default.fileExists(atPath:)`
+    /// (0x10002ac0c) before `FinderMarks.addTag(_:to:)` (0x10002ac30) and
+    /// keeps only the ones it answered true for (the append 0x10002aca8);
+    /// then message = count == 1 ? "1 file tagged “\(tag)” in Finder."
+    /// (cstr 0x1006c5ca0 + "” in Finder." small string 0x10002ada4) :
+    /// "\(count) files tagged “\(tag)” in Finder." (cstr 0x1006c5c80), both
+    /// String(localized:) (0x10002adfc) into `message` (keyPath 0x100601168).
+    func tag(_ urls: [URL], as tag: String) {
+        let tagged = urls.filter {
+            FileManager.default.fileExists(atPath: $0.path) && FinderMarks.addTag(tag, to: $0)
+        }
+        message = tagged.count == 1
+            ? String(localized: "1 file tagged “\(tag)” in Finder.")
+            : String(localized: "\(tagged.count) files tagged “\(tag)” in Finder.")
+    }
+    /// Evidence 0x10002ae44: `FinderMarks.removeTag(_:from:)` for every url
+    /// (0x10002af40), then message = String(localized: "The tag “\(tag)” is
+    /// off those files.") — small string "The tag “" 0x10002af60 + cstr
+    /// 0x1006c5c60 (0x10002afdc).
+    func untag(_ urls: [URL], tag: String) {
+        for url in urls { FinderMarks.removeTag(tag, from: url) }
+        message = String(localized: "The tag “\(tag)” is off those files.")
+    }
     func entry(sortedTo url: URL) -> HistoryEntry? {
         history.last { $0.to == url }
     }
@@ -1803,8 +1868,62 @@ extension AppModel {
     }
 
     // Search
-    func refreshSearchIndex(after delay: Double) { }
-    func rebuildSearchIndex() { }
+    /// Re-indexes the folders a moment from now, replacing any refresh already
+    /// waiting. Evidence 0x10004c6c0: indexTask?.cancel() (0x10004c760); the
+    /// task reads searchReadsInsides (0x10004c818) and the folders (the
+    /// beginAccess at 0x10004c7d4) before `Task(priority: .utility)` (0x10004c834,
+    /// 0x10004c9c0). The closure (0x10004ca1c, resumes 0x10004cae8…0x10004d118):
+    /// `try? await Task.sleep(for: .seconds(delay))` (Duration.seconds 0x10004cb10,
+    /// the error release 0x10004cc5c), `guard !Task.isCancelled` (0x10004cb88);
+    /// `await searchIndex.update(folders:insides:progress:)` — called twice,
+    /// each after its own isCancelled check (0x10004ccb8 / 0x10004cd78, the
+    /// vtable entry at +0xe0, the same arguments 0x10004cd20 / 0x10004cde0),
+    /// with a context-free progress closure (async pointer 0x100601448 →
+    /// 0x10004d29c) that hops to the main actor (0x10004d38c) and sets
+    /// `indexing = done >= total ? nil : (done, total)` from a weak self
+    /// (0x10004d43c–0x10004d4bc); back on the main actor (resume 7
+    /// 0x10004cea8): `indexing = nil` (keyPath 0x100601450), `let count =
+    /// searchIndex.count` (the vtable entry at +0xd8, 0x10004ce84) and
+    /// `if indexedFiles != count { indexedFiles = count }` (0x10004cf94–
+    /// 0x10004cfe0), `if !searchText.isEmpty { search() }` (0x10004d034–
+    /// 0x10004d044), `let items = await searchableItems()` (tail 0x10004d088),
+    /// then `Task(priority: .utility) { meaning.prepare(items) }` (0x10004d234,
+    /// the prepare call 0x10004d544).
+    func refreshSearchIndex(after delay: Double) {
+        indexTask?.cancel()
+        let readsInsides = searchReadsInsides
+        let folders = folders
+        let index = searchIndex
+        indexTask = Task(priority: .utility) { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled, let self else { return }
+            await index.update(folders: folders, insides: readsInsides) { done, total in
+                await MainActor.run { self.indexing = done >= total ? nil : (done, total) }
+            }
+            guard !Task.isCancelled else { return }
+            await index.update(folders: folders, insides: readsInsides) { done, total in
+                await MainActor.run { self.indexing = done >= total ? nil : (done, total) }
+            }
+            let count = await index.count
+            self.indexing = nil
+            if indexedFiles != count { indexedFiles = count }
+            if !searchText.isEmpty { search() }
+            let items = await searchableItems()
+            Task(priority: .utility) { self.meaning.prepare(items) }
+        }
+    }
+    /// Forgets the index and indexes again at once. Evidence: closure #1
+    /// 0x10004d55c (no priority argument) runs searchIndex.clear() (the vtable
+    /// entry at +0xe8, 0x10004d594 / 0x10004d5e0) off the main actor, then
+    /// hops to MainActor.shared (0x10004d5f4) and calls
+    /// refreshSearchIndex(after: 0) (the zero double 0x10004d644, 0x10004d648).
+    func rebuildSearchIndex() {
+        let index = searchIndex
+        Task.detached {
+            await index.clear()
+            await MainActor.run { self.refreshSearchIndex(after: 0) }
+        }
+    }
     /// The paperwork of one file, read once and kept. Evidence: entry 0x1002133f8
     /// hops to the main actor (swift_task_switch → (1) 0x100213514); the cache
     /// lookup 0x10021355c–0x100213574 (detailCache.beginAccess + find; a hit
@@ -1828,6 +1947,62 @@ extension AppModel {
         return details
     }
     func currentKind(for url: URL) async -> FileCategory? { kindCache[url] ?? nil }
+    /// The synchronous half of a search. Evidence 0x10000c52c: searchTask?
+    /// .cancel() (0x10000c640); the text trimmed of whitespacesAndNewlines
+    /// (0x10000c6c4–0x10000c6e0); `answer = nil` (keyPath 0x100601588, 0x10000c71c);
+    /// `command = CommandReader.read(text)` (0x10000c78c, the setter 0x10000c794).
+    /// Empty text (0x10000c7f4–0x10000c804): searchResults = [] and searchUnderstood
+    /// = [] (the merged array setters 0x10000c870 / 0x10000c878), searching = false
+    /// (0x10000c87c–0x10000cabc), answering = false (0x10000cac4–0x10000cb20), done.
+    /// Else searching = true (0x10000c808–0x10000c930). A question — no command
+    /// (0x10000c968–0x10000c9bc), FileQuestions.isQuestion (0x10000cac4),
+    /// settings.useAppleIntelligence (the byte at self+0x39 = settings+0x29,
+    /// 0x10000c9fc) and aiStatus != 0 (0x10000ca3c–0x10000ca44) — sets answering
+    /// when licensed (access at 0x10000cb2c → 0x10000ce48, w20 = 1) or, otherwise,
+    /// when the practice folder is among the folders (the contains 0x10000cb70–
+    /// 0x10000cc1c); any other text leaves answering false (0x10000ca48); the flag
+    /// is stored with or without mutation at 0x10000cc64 / 0x10000ca60. Then
+    /// `searchTask = Task { … }` with a weak self (0x10000cc6c–0x10000cdf8; the
+    /// nil priority → flags 0x1c00). The task body (closure #1 0x100046490 and its
+    /// thirteen resumes, the rank(_:) local 0x100049c88, FileQuestions.ask in
+    /// closure #2 0x100049a30, answer = … in closure #3 0x100049b14) — OPEN.
+    private func search() {
+        searchTask?.cancel()
+        let text = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        answer = nil
+        command = CommandReader.read(text)
+        guard !text.isEmpty else {
+            searchResults = []
+            searchUnderstood = []
+            searching = false
+            answering = false
+            return
+        }
+        searching = true
+        if let command {
+            searchUnderstood = [command.files, command.folder].filter { !$0.isEmpty }
+        } else {
+            searchUnderstood = []
+        }
+        let asks = command == nil && FileQuestions.isQuestion(text)
+            && settings.useAppleIntelligence && aiStatus != .unavailable
+        answering = asks && (access == .licensed
+            || folders.contains(PracticeFiles.folder(for: profile)))
+        searchTask = Task { [weak self] in
+            guard let self else { return }
+            let items = await self.searchableItems()
+            guard !Task.isCancelled else { return }
+            if self.answering {
+                self.answer = await FileQuestions.ask(text, among: items, meaning: self.meaning)
+            } else {
+                self.searchResults = await self.rank(text, in: items)
+            }
+            if !Task.isCancelled { self.searching = false }
+        }
+    }
+    /// Evidence: 0x100049c88 (closure #1 in `rank`) — OPEN: the ordering of the
+    /// index's hits for a text, by the search style.
+    private func rank(_ text: String, in items: [SearchItem]) async -> [SearchHit] { [] }
     func searchableItems() async -> [SearchItem] { [] }
     func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
     /// Evidence 0x1000dec6c: access(\.settings) → willSet(\.settings) → the 46-byte
@@ -1868,7 +2043,118 @@ extension AppModel {
         }
         updateWidgets()
     }
-    func learnFromYourChanges() { }
+    /// True while any folder is sorting, an undo is running or an arrival
+    /// batch is being tidied. Evidence: the getter 0x100038dcc — `!undoing
+    /// .isEmpty` (keyPath 0x100601718, 0x100038e9c), `|| !_arrivalRuns.isEmpty`
+    /// (0x100038ef0), `|| states.values.contains { $0.sorting }` (the value
+    /// loop 0x100038fc0–0x100038fe4, the byte at +0x50 of FolderState).
+    private var busyMoving: Bool {
+        !undoing.isEmpty || !_arrivalRuns.isEmpty || states.values.contains { $0.sorting }
+    }
+    /// The background tick's lesson from the user's own Finder moves. Evidence
+    /// 0x1000192e0: `guard !busyMoving` (0x1000193cc); the cutoff is
+    /// Date.now − 30 days (0xc143c68000000000 = −2592000, 0x1000193e0–0x1000193f8);
+    /// `history.suffix(600).filter { $0.date > cutoff && !$0.undone && $0.fileID
+    /// != nil }` (the 600 at 0x10001958c, the date test 0x100019650, undone =
+    /// field #5 at metadata+0x24 0x100019658, fileID's nil tag = the byte at
+    /// entry + 8 + field #11 0x100019664–0x100019674); empty → return
+    /// (0x1000194c4); `Task.detached(priority: .utility)` (0x1000194d0 — its
+    /// closure captures no MainActor.shared, unlike refreshSearchIndex's, and
+    /// the task flags 0x1000 lack the 0x0c00 of an actor-isolated task) with a
+    /// weak self (0x10001951c). Its closure #2 (0x1000390b8, resume 0x100039178) walks
+    /// the entries: skip when the file still sits at `to` (fileExistsAtPath:
+    /// 0x100039288), else `Organizer.whereIsNow(entry)` (0x1000392b0) and skip
+    /// when nil or when `now.path.contains("/.Trash/")` (the small string
+    /// 0x1000392f0, 0x10003932c); the rest collect as (id: entry.id, now:)
+    /// (0x10003936c–0x10003941c) and go to followed(_:) on the main actor
+    /// (0x100039578) when non-empty and self is alive (0x100039478–0x100039498).
+    func learnFromYourChanges() {
+        guard !busyMoving else { return }
+        let cutoff = Date.now.addingTimeInterval(-30 * 24 * 60 * 60)
+        let recent = history.suffix(600).filter { $0.date > cutoff && !$0.undone && $0.fileID != nil }
+        guard !recent.isEmpty else { return }
+        Task.detached(priority: .utility) { [weak self] in
+            var moved: [(id: UUID, now: URL)] = []
+            for entry in recent {
+                guard !FileManager.default.fileExists(atPath: entry.to.path),
+                      let now = Organizer.whereIsNow(entry), !now.path.contains("/.Trash/") else {
+                    continue
+                }
+                moved.append((id: entry.id, now: now))
+            }
+            guard !moved.isEmpty, let self else { return }
+            // The original hops to the main actor here (0x100039504); the rebuilt
+            // package has no default main-actor isolation, so the call is plain.
+            self.followed(moved)
+        }
+    }
+    /// What each hand move teaches. Evidence 0x1000395f0: `guard !busyMoving`
+    /// (0x100039808); a local copy of lessons (the stack copy 0x100039810–
+    /// 0x100039934); for every move the history entry with that id
+    /// (`history.firstIndex { $0.id == move.id }`, UUID == 0x100039a9c; none →
+    /// next), skipped when undone (0x100039b28) or when the file still sits at
+    /// `to` (fileExistsAtPath: 0x100039bdc). Back where it came from
+    /// (`now.deletingLastPathComponent().standardizedFileURL ==
+    /// entry.from.…`, field #3 at metadata+0x1c, 0x100039c70–0x100039cd8) →
+    /// `history[index].undone = true` (0x100039da4) and on. Else
+    /// `history[index].to = now` (0x100039e14–0x100039ed8); `let category =
+    /// entry.category ?? .other` (the nil payload 0x16 → 0x15, 0x100039f2c–
+    /// 0x100039f38); a renamed file (`deletingPathExtension().lastPathComponent`
+    /// differs, 0x100039f54–0x100039fec) → `learned.noteRename(category:suggested:
+    /// old.lastPathComponent, chosen: now.lastPathComponent, old:
+    /// entry.from.lastPathComponent)` (0x10003a04c); a different folder
+    /// (0x10003a068–0x10003a114) → the first watched folder holding it
+    /// (`now's parent hasPrefix(folder.path + "/")`, 0x10003a1b0–0x10003a2ac;
+    /// none → next), the folder's name being the parent path past the watched
+    /// folder's (`dropFirst(count + 1)` 0x10003a370, split on "/" 0x10003a3f0,
+    /// first or ""), then: the category whose settings.folderName(for:) equals
+    /// that name (the allCases loop 0x10003a470–0x10003a598) — if it is another
+    /// category than the entry's (0x10003a5d8) `noteKind(of: Proposal(original:
+    /// now, newName: now.lastPathComponent, destinationFolder: parent, category:
+    /// placed, source: .unchanged), is: placed)` (0x10003a790 / 0x10003a7a4);
+    /// otherwise, when the name is not the entry category's own folder
+    /// (0x10003a634–0x10003a6a4), `notePlace(of: now, category: category,
+    /// folder: name)` (0x10003a6c4). After the loop `if learned != lessons {
+    /// lessons = learned }` (the compare 0x10003a884, the setter 0x10003a8d0)
+    /// and saveHistory() (0x10003a8d8).
+    private func followed(_ moved: [(id: UUID, now: URL)]) {
+        guard !busyMoving else { return }
+        var learned = lessons
+        for move in moved {
+            guard let index = history.firstIndex(where: { $0.id == move.id }) else { continue }
+            let entry = history[index]
+            guard !entry.undone, !FileManager.default.fileExists(atPath: entry.to.path) else { continue }
+            let parent = move.now.deletingLastPathComponent().standardizedFileURL
+            if parent == entry.from.deletingLastPathComponent().standardizedFileURL {
+                history[index].undone = true
+                continue
+            }
+            history[index].to = move.now
+            let category = entry.category ?? .other
+            let old = entry.to
+            if old.deletingPathExtension().lastPathComponent != move.now.deletingPathExtension().lastPathComponent {
+                learned.noteRename(category: category, suggested: old.lastPathComponent,
+                                   chosen: move.now.lastPathComponent, old: entry.from.lastPathComponent)
+            }
+            guard parent != old.deletingLastPathComponent().standardizedFileURL,
+                  let folder = folders.first(where: { parent.path.hasPrefix($0.standardizedFileURL.path + "/") }) else {
+                continue
+            }
+            let root = folder.standardizedFileURL.path
+            let name = String(parent.path.dropFirst(root.count + 1))
+                .split(separator: "/", omittingEmptySubsequences: true).first.map(String.init) ?? ""
+            if let placed = FileCategory.allCases.first(where: { settings.folderName(for: $0) == name }),
+               placed != category {
+                let proposal = Proposal(original: move.now, newName: move.now.lastPathComponent,
+                                        destinationFolder: parent, category: placed, source: .unchanged)
+                learned.noteKind(of: proposal, is: placed)
+            } else if settings.folderName(for: category) != name {
+                learned.notePlace(of: move.now, category: category, folder: name)
+            }
+        }
+        if learned != lessons { lessons = learned }
+        saveHistory()
+    }
 
     // Cleanup
     /// Evidence 0x100054100: `guard !lookingForCleanup` (ldrb/tbnz on the
@@ -2099,8 +2385,56 @@ extension AppModel {
             for folder in states.keys { scan(folder, onlyNew: false, changed: nil) }
         }
     }
-    func keyArrived() { }
-    func act(on nudge: Nudge) { }
+    /// A key arrived: when the practice folder is not among the folders, the
+    /// welcome shows again — on page 1 if a tour is running (so the lesson
+    /// ends into "choose folders"), else back from page 1 to page 0. Evidence
+    /// 0x10023b054: folders.filter { $0 == PracticeFiles.folder(for: profile) }
+    /// (the inlined folder(for:) 0x10023b1ac–0x10023b2b8, the == 0x10023b314,
+    /// appends 0x10023b3c0 — no early exit, a filter) with .isEmpty at
+    /// 0x10023b41c; then `tour == nil` (tag 0xb, 0x10023b46c): `if
+    /// welcomePage == 1 { welcomePage = 0; welcomed = false }` (0x10023b474,
+    /// 0x10023b4d0, 0x10023b4e4); else chooseFoldersAfterLesson = true
+    /// (0x10023b4f4–0x10023b554).
+    func keyArrived() {
+        if folders.filter({ $0 == PracticeFiles.folder(for: profile) }).isEmpty {
+            if tour == nil {
+                if welcomePage == 1 {
+                    welcomePage = 0
+                    welcomed = false
+                }
+            } else {
+                chooseFoldersAfterLesson = true
+            }
+        }
+    }
+    /// What a nudge's button does, by kind. Evidence 0x1001f488c — the
+    /// multi-payload tag (0x1001f4954): waiting → selection = .folder(file)
+    /// (storeEnumTagSinglePayload whichCase 0 at 0x1001f49f4, the selection
+    /// setter 0x10000a14c); due / expires → preview(file, among: [], at: nil)
+    /// (0x1001f4994, the empty storage 0x1001f4984 and the nil tag w3 = 1);
+    /// rule → adopt(rule) (tail call 0x1001f4b48); cleanup / similar →
+    /// selection = .cleanup (whichCase 6 of 6 empty cases, 0x1001f49ec);
+    /// autoSort → settings.automatic = true (the byte at settings+0x2a,
+    /// 0x1001f4abc, inside willSet/didSet of `settings` 0x1001f4a8c/0x1001f4b18
+    /// with settingsChanged(from:) 0x1001f4ae8); intelligence →
+    /// NSWorkspace.shared.open(AppleIntelligence.settingsURL) (0x1001f4b4c–
+    /// 0x1001f4ba4).
+    func act(on nudge: Nudge) {
+        switch nudge.kind {
+        case .waiting(let url):
+            selection = .folder(url)
+        case .due(let url), .expires(let url):
+            preview(url, among: [], at: nil)
+        case .rule(let rule):
+            adopt(rule)
+        case .cleanup, .similar:
+            selection = .cleanup
+        case .autoSort:
+            settings.automatic = true
+        case .intelligence:
+            NSWorkspace.shared.open(AppleIntelligence.settingsURL)
+        }
+    }
 
     // Import
     func offerImport(from url: URL) { }
@@ -2209,7 +2543,24 @@ extension AppModel {
         let status = AppleIntelligence.status
         if aiStatus != status { aiStatus = status }
     }
-    func endTour() { tour = nil }
+    /// Evidence 0x100309cc8 (session 40): withAnimation(Studio.settle) {
+    /// tour = nil } (closure #1 0x100318e6c → 0x100309f04); then
+    /// profile.defaults.set(true, forKey: "tourSeen") (small string
+    /// 0x100309d30, setBool:forKey: 0x100309d58) and removeObject(forKey:
+    /// "tourAt") (0x100309d64, 0x100309d84); then `if chooseFoldersAfterLesson,
+    /// access == .licensed` (0x100309df0–0x100309e08): chooseFoldersAfterLesson
+    /// = false (0x100309e54 / 0x100309e64), welcomePage = 1 (keyPath
+    /// 0x1006159b0, 0x100309eb8), welcomed = false (0x100309ecc).
+    func endTour() {
+        withAnimation(Studio.settle) { tour = nil }
+        profile.defaults.set(true, forKey: "tourSeen")
+        profile.defaults.removeObject(forKey: "tourAt")
+        if chooseFoldersAfterLesson, access == .licensed {
+            chooseFoldersAfterLesson = false
+            welcomePage = 1
+            welcomed = false
+        }
+    }
     /// Moves the lesson along its stops. Evidence (moveTour 0x10030a040,
     /// session 35 re-decode):
     ///   • the next index comes from the stop's own raw value + step
@@ -2329,7 +2680,26 @@ extension AppModel {
             message = NSLocalizedString("There's already a folder called “File Florist Practice” in your home folder that File Florist didn't make. Rename or move it, then try again.", comment: "")
         }
     }
-    func endPractice() { }
+    /// Ends the practice: the practice folder leaves the sidebar, and its
+    /// marker file goes — to the Trash on a real profile, deleted outright in
+    /// tests. Evidence 0x1002368b8: PracticeFiles.folder(for: profile)
+    /// (0x1002359f4); `if folders.contains(folder) { removeFolder(folder) }`
+    /// (the == loop 0x100236a14–0x100236a38, 0x100236a58); the marker
+    /// ".file-florist-practice" (cstr 0x1006c9fe0) under it, when
+    /// FileManager.default.fileExists(atPath:) says so (0x100236ad8); then
+    /// `try?` removeItem(at:) (0x100236b40) or trashItem(at:resultingItemURL:)
+    /// (0x100236b5c) by profile.isTest (field #3 at metadata+0x1c, 0x100236b28).
+    func endPractice() {
+        let folder = PracticeFiles.folder(for: profile)
+        if folders.contains(folder) { removeFolder(folder) }
+        let marker = folder.appendingPathComponent(".file-florist-practice")
+        guard FileManager.default.fileExists(atPath: marker.path) else { return }
+        if profile.isTest {
+            try? FileManager.default.removeItem(at: marker)
+        } else {
+            try? FileManager.default.trashItem(at: marker, resultingItemURL: nil)
+        }
+    }
 
     /// Evidence (session 40): the closures 0x10002a53c/0x10002a6dc/0x10002a884
     /// (AppModel.forgetKind(_:) / forgetPlace(_:folder:) / forgetAllLessons(),
@@ -2482,8 +2852,68 @@ extension AppModel {
         }
     }
     func nudges(rules: [RuleSuggestion]) -> [Nudge] { [] }
-    func showWeeklyNoteIfDue(now: Date, force: Bool) { }
-    func addBillingName(_ name: String) { }
+    /// Once a week, with the setting on: the last showing is remembered under
+    /// "weeklyNoteShown" (a Date), and seven days must pass (604800 s, the
+    /// double 0x4122750000000000 compared at 0x1000191b0–0x1000191c4). Evidence
+    /// 0x100018f80: force → showWeeklyNote(now:) at once (0x100019040); else
+    /// `guard weeklyNote` (keyPath 0x100601740, 0x1000190b0); `object(forKey:)`
+    /// 0x1000190f4 as? Date (0x10001915c); nil or a cast failure shows; else
+    /// `now.timeIntervalSince(last) < 604800` returns (0x1000191b0–0x1000191c4);
+    /// the showing records now (set(_:forKey:) 0x1000191fc / 0x1000192ac).
+    func showWeeklyNoteIfDue(now: Date, force: Bool) {
+        if force {
+            showWeeklyNote(now: now)
+            return
+        }
+        guard weeklyNote else { return }
+        if let last = profile.defaults.object(forKey: "weeklyNoteShown") as? Date,
+           now.timeIntervalSince(last) < 7 * 24 * 60 * 60 {
+            return
+        }
+        profile.defaults.set(now, forKey: "weeklyNoteShown")
+        showWeeklyNote(now: now)
+    }
+    /// "Your week with File Florist" as a menu-bar note: the week's history
+    /// (not undone, dated within the last 7 days — `date > now - 604800`,
+    /// 0x100043d28–0x100043d54) and nothing to say if it is empty (0x100043e0c);
+    /// the lines are "N files sorted" (week.count, " file" 0x1000441ec + "s" +
+    /// " sorted" 0x100044230), "N copies gathered" when any entry was gathered
+    /// into the Duplicates folder (`to.deletingLastPathComponent()
+    /// .lastPathComponent == Proposal.duplicatesFolder` — field #4 at
+    /// metadata+0x20, 0x100043ec4–0x100043f18;
+    /// " cop" + "y"/"ies" + " gathered" 0x1000442a0–0x1000442f4), and "N
+    /// receipts filed" when any entry's category is invoice or receipt (the
+    /// payload byte < 2 at 0x1000440ac–0x1000440c0; " receipt" + "s" + " filed"
+    /// 0x100044368–0x1000443b8); joined with " · " (0x100044448) and given to
+    /// Island.shared.showNote (0x100044478, the title cstr 0x1006c5980).
+    private func showWeeklyNote(now: Date) {
+        let week = history.filter { !$0.undone && $0.date > now.addingTimeInterval(-7 * 24 * 60 * 60) }
+        guard !week.isEmpty else { return }
+        let copies = week.filter {
+            $0.to.deletingLastPathComponent().lastPathComponent == Proposal.duplicatesFolder
+        }
+        let receipts = week.filter { $0.category == .invoice || $0.category == .receipt }
+        var parts = ["\(week.count) file\(week.count == 1 ? "" : "s") sorted"]
+        if !copies.isEmpty {
+            parts.append("\(copies.count) cop\(copies.count == 1 ? "y" : "ies") gathered")
+        }
+        if !receipts.isEmpty {
+            parts.append("\(receipts.count) receipt\(receipts.count == 1 ? "" : "s") filed")
+        }
+        Island.shared.showNote("Your week with File Florist", parts.joined(separator: " · "))
+    }
+    /// Remembers a name the Insights page's billing rows were asked about, lower-
+    /// cased, unique and in order, under "billingNames". Evidence 0x10018b99c:
+    /// stringArray(forKey: "billingNames") 0x10018ba0c (nil → []), Set 0x10018ba54,
+    /// name.lowercased() 0x10018ba70 inserted 0x10018ba8c, Array(set) 0x10018bab4
+    /// sorted with `<` (0x10008752c) 0x10018bb38, setObject:forKey: 0x10018bb7c;
+    /// then insightsChanged += 1 (keyPath 0x100609cc8, 0x10018bc24).
+    func addBillingName(_ name: String) {
+        var names = Set(profile.defaults.stringArray(forKey: "billingNames") ?? [])
+        names.insert(name.lowercased())
+        profile.defaults.set(names.sorted(), forKey: "billingNames")
+        insightsChanged += 1
+    }
     /// Evidence 0x1000dd21c: profile.defaults.dictionary(forKey: "keptNames") 0x1000dd278
     /// (the 9-byte key built at 0x1000dd23c–0x1000dd264), bridged and `as? [String: Int]`
     /// 0x1000dd2c8 ?? [:] 0x1000dd2e4; `kept[category.rawValue, default: 0] += 1`

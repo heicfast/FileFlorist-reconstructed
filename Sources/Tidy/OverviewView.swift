@@ -563,9 +563,17 @@ struct Nudge: Equatable, Identifiable {
         self.urgent = urgent
     }
 
+    /// Evidence: __swift5_fieldmd "enum Tidy.Nudge.Kind" — eight cases in this
+    /// order (waiting/due/expires carry the file, rule the suggestion); the
+    /// switch in AppModel.act(on:) 0x1001f488c walks the same tags.
     enum Kind: Equatable {
-        case folder
-        case reminder
-        case suggestion
+        case waiting(URL)
+        case due(URL)
+        case expires(URL)
+        case rule(RuleSuggestion)
+        case cleanup
+        case similar
+        case autoSort
+        case intelligence
     }
 }
