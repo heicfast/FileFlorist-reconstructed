@@ -8232,3 +8232,44 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
   it (a branch on found.category and on the `edited` entry, two `states[url]` modifies
   0x100036924/0x1000369f0, a [URL: String] setValue 0x1000369b4, the newName store
   0x100036a60, the array growth 0x100036ae8).
+
+### Session 39 (Z.ai, 2026-12-30, parallel) — continued: Theme.of, Proposal/FileContent/TidySettings, TaxPack's four helpers
+- **Theme.of(labels:text:faces:largestFace:) decoded whole** (0x1005b1f44, 3448 bytes):
+  labels.map lowercased; largestFace > 0.06 → .people; faces >= 1 + the 9 peopleCues
+  (static 0x100749a98) → .people on the first hit; text.count >= 161 → .text;
+  `[Theme: Double]` scores weighted `Double(max(5 - i, 1))` over the 10 `cues` tables
+  (static 0x1007499d8, 16-byte entries); faces >= 1 adds 3 to .people; the best wins at
+  >= 2, ties by rank food…text, people last. The matcher: a cue with a space is a
+  substring (`contains`), a word must equal a `split(" ")` part or its "s" plural
+  (`hasSuffix("s")` + dropLast ==). `Theme.style`'s folder is **"Outfits & style"**
+  (15, mov/movk 0x1005acb74) — the earlier "Outfit style" (12) was a misread.
+- **scripts/fffields.py** (new): field names + types in declaration order from
+  __swift5_fieldmd/__swift5_reflstr; symbolic 0x01/0x02 refs resolved. Found FileContent
+  at 35 fields (the parallel agent had added the last 10 by then); Proposal 15, KeyDetails 8.
+- **Proposal.renames / tagName / target**: newName != original.lastPathComponent;
+  tagName = nil/Duplicates/Events guards then `Set(Theme.allCases.map(\.folderName) +
+  VideoKind.allCases.compactMap(\.folderName))` deciding parent-vs-component;
+  target = (destinationFolder ?? original.deletingLastPathComponent()).appendingPathComponent(newName).
+  **TidySettings.folders** = `FileCategory.allCases.compactMap(\.folderName)` deduped
+  (first occurrence); **Separator.character** table [0x20, 0x2d, 0x5f]; separator = .space.
+- **KeyDetails.isEmpty** = `self == KeyDetails(vendor: nil, number: nil, amount: nil,
+  value: value, currency: currency, date: date, due: nil, expires: nil)` — the three
+  String? nil words branch to false, due/expires go through Equatable.== against a
+  storeEnumTag .none template (a Linux probe shows `== nil` compiles to bare tag checks).
+- **TaxPack**: `totals(of:)` (kinds.compactMap, filter by category, split/Double summed
+  per currency), `money(_:)` (keys sorted, "?" → "", .currency(code:).locale(
+  .autoupdatingCurrent).precision(.fractionLength(2)), joined " + "), `months(of:)`
+  (invoices + receipts; currencies grouped/sorted; per paper the 7-character month from
+  the `^(…)` stamp regex on the file name or the date's dayFormat prefix; label =
+  (Date(month + "-01", strategy: .iso8601) ?? .now).formatted(.month(.abbreviated).year())),
+  `payees(of:top:)` (nine paper words dropped, stamps and "-_" removed, [payee:
+  [currency: sum]], totals first with the key on a tie, prefix(top)). `summaryPDF`
+  (11 KB, the drawn PDF) is still the text-file stub — next.
+- **Harness**: scratch dirs overridable (FF_TC_STUBS / FF_TC_COPYROOT) — two agents
+  racing on /tmp/stubbuild produced spurious STUB BUILD FAIL; FAIL is now reported only
+  for a stub still missing after the last pass. My sync loop (/tmp/sync_push.sh) refuses to
+  push unless both gates print `=== 0 errors` (I pushed e5b2fca once with a red merged gate).
+- **CI**: 494363b failed on two real Settings errors (Focus notice inverted + an invented
+  NSWorkspace call); 9fed218 on SNResultsStreamObserving (the parallel agent fixed it, 778d202
+  green); 23251fb on Pond's SDK names (parallel agent fixed; I added FlightView's missing
+  layerContentsRedrawPolicy). Run 52742516079 (a21398f) pending at the time of writing.
