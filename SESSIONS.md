@@ -8782,3 +8782,49 @@ writtenAmount/SpokenTitle entries are now declared; HighlightReel, Journal, Scor
 - Tidy module: `case let .money(code)` in InsightsView.describe removes the `-emit-module` "failed to produce diagnostic / cannot find 'code'" pair on the `#if compiler(>=6.3)` split.
 - Discovered, not yet written: `Still` struct (url/image/taken/latitude/longitude/score), `Stills.load(_:maxPixels:scoring:) async -> [Still]` (0x100488318 etc.), `Journal.make` shape (CGPDFContextCreateWithURL with kCGPDFContextTitle/Creator "File Florist", Dictionary(grouping:) by `calendar.startOfDay(for: $0.taken ?? .distantFuture)`, sorted by key, cover, 12 stills per page via `stride(from:to:by: 12).map`, dayPage(number: i+1, of:, date: key == .distantFuture ? nil : key, part: j, …), CGPDFContextClose), A4 page 595x842. Decode notes with addresses: drafts/journal_decode_notes.md (copied to download/). Four decode agents were launched for Scoreboard (differences/regressions, time/explain, calibration/golden/run) and Journal cover/dayPage, writing drafts under drafts/ (independent of this session's end).
 - New technique: `-O -emit-ir` with the local toolchain to compare candidate loop shapes against the binary (settled `stride(...).map` for the page split).
+### Session 40 (11) — the showings belong to Viewer.swift: PlayerView/RecordingCard decoded, `RecordingOutline.transcript`
+
+The debug map puts FileView, PhotoView, PlayerView, PDFPages, QuickLookView,
+Previewing and RecordingCard in the `Tidy/Viewer.swift` unit (Updates.swift holds
+only RehearsalFeed, Updates and CheckForUpdatesButton); the sources had all seven
+in Updates.swift. They moved to Viewer.swift, and the two that were placeholder
+bodies were decoded (line map: PlayerView witness at L90, RecordingCard body
+L370-393, save L424):
+- `PlayerView.makeNSView` (0x10032c864): `AVPlayerView()` → `controlsStyle =
+  .floating` (2) → `showsFullScreenToggleButton = true` → `AVPlayer(url:)` →
+  `player = player` → `if let at { player.seek(to: CMTime(seconds: at,
+  preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter:
+  .positiveInfinity) }` (kCMTimeZero / kCMTimePositiveInfinity loads at
+  0x1007530b8/b0 — the old note's "1/60 tolerances" was wrong). `updateNSView`
+  (0x10032c980): `let playing = (player?.currentItem?.asset as? AVURLAsset)?.url;
+  if playing != url { player = AVPlayer(url: url) }` — no pause, no seek.
+- `RecordingCard` (private): `VStack(alignment: .leading, spacing: 10) {
+  CapsLabel("What's said", Studio.serif); if __listening { HStack(8) {
+  DottedRing(10, 13, true); Text("Listening…").font(.system(size: 13 *
+  textScale)).foregroundStyle(muted) } } else if let outline { ForEach(chapters,
+  id: \.start) { HStack(.firstTextBaseline, 10) { Text(time(start)).font(
+  .custom("HiraginoSans-W4", 11.5).monospacedDigit()).foregroundStyle(accentText)
+  .frame(width: 44, .leading); Text(title).font(.system(13 * textScale))
+  .foregroundStyle(ink) }.help(…) }; HStack(8) { Button("Copy Transcript") {
+  pasteboard.clearContents(); setString(outline.transcript) }; Button("Save…")
+  { save(outline) } }.buttonStyle(ButtonStyle()) } else { Text("No speech this
+  Mac can read in this recording. …").font(.system(12.5 * textScale)) } }
+  .task(id: url, priority: .userInitiated)` (the 26.4 `_TaskValueModifier2`
+  form); the task (five suspend points, 0x10032c438-0x10032c860): `listening =
+  true; outline = nil; let spoken = await SpeechReader.segments(of: url,
+  longest: 7170, firstSeconds: nil); let outline = await FileQuestions.outline(
+  spoken?.segments ?? [], duration: spoken?.duration ?? 0); withAnimation(…)
+  { listening = false }; withAnimation(…){ outline = outline }`.
+  `static func time(_ seconds: Double) -> String { String(format: "%d:%02d",
+  Int(seconds / 60), Int(seconds.truncatingRemainder(dividingBy: 60))) }`
+  (0x1003321b4). `save(_:)`: NSSavePanel, `directoryURL = url.deletingLastPathComponent()`,
+  `nameFieldStringValue = url.deletingPathExtension().lastPathComponent +
+  " transcript.txt"`, `allowedContentTypes = [.plainText]`, `runModal()`,
+  text written atomically as UTF-8 (OPEN: the exact assembly — appends "\n\n",
+  time, "] ", title, "\n", "\n\n", transcript, "\n").
+- `RecordingOutline.transcript` is a computed `String` (TidyCore 0x1004149ec):
+  `chapters.map(\.text).joined(separator: "\n\n")` — added.
+- InsightPanel's seven states are `@LazyState` (fieldmd), as the header note of
+  Viewer.swift already said; switched from `@State`.
+Harness: `NSSavePanel.directoryURL`, `AVURLAsset.url` stubs; `ButtonStyle()` (the
+concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate.

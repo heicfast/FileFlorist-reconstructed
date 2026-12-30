@@ -403,6 +403,8 @@ public class NSHostingView<Content>: NSView {
 
 public class NSSavePanel: NSOpenPanel {
     public var nameFieldStringValue: String { get { "" } set { } }
+    /// SDK shape: `var directoryURL: URL?` (NSSavePanel, 10.6+) — RecordingCard.save sets the folder.
+    public var directoryURL: URL? { get { nil } set { } }
     /// SDK shape: `[UTType]` (session 39 — was `[Any]`, which hid .commaSeparatedText/.zip).
     public var allowedContentTypes: [UTType] { get { [] } set { } }
 }

@@ -1330,3 +1330,14 @@ Harness (Linux gate, never shipped): vnode/memorypressure source stand-ins,
 `isolated deinit`, Darwin `stat`/`dirent` spellings, `O_EVTONLY`, `@MainActor`
 on the stub `View` protocol (as the real one). PARITY-REPORT: 25 → 20 missing
 private types.
+
+**Session 40 (cont.) — the showings moved into Viewer.swift and decoded (SESSIONS.md 40/11).**
+FileView, PhotoView, PlayerView, PDFPages, QuickLookView, Previewing, RecordingCard
+sat in Updates.swift; the debug map puts all seven in the Viewer.swift unit.
+PlayerView (floating controls, 600-timescale seek with .zero/.positiveInfinity
+tolerances, update = compare the asset URL and swap the player) and RecordingCard
+(What's said; chapters as m:ss + title with HiraginoSans-W4 monospaced digits in a
+44-wide column; Copy Transcript / Save…; the `.task(id: url)` with
+SpeechReader.segments(longest: 7170) → FileQuestions.outline) reconstructed;
+`RecordingOutline.transcript` added (map + joined "\n\n"). InsightPanel's states
+are `@LazyState`. PARITY-REPORT: 20 → 18 missing private types.

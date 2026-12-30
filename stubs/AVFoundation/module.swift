@@ -8,6 +8,9 @@ public struct CMTime: Sendable {
     public var seconds: Double { fatalError() }
     public init(seconds: Double, preferredTimescale: Int32) { fatalError() }
     public static let zero = CMTime(seconds: 0, preferredTimescale: 600)
+    /// SDK shape: kCMTimePositiveInfinity / kCMTimeNegativeInfinity (PlayerView.makeNSView seeks with .positiveInfinity).
+    public static let positiveInfinity = CMTime(seconds: .infinity, preferredTimescale: 600)
+    public static let negativeInfinity = CMTime(seconds: -.infinity, preferredTimescale: 600)
 }
 public struct CMTimeRange: Sendable {
     public var start: CMTime
@@ -69,6 +72,8 @@ extension AVAsyncProperty where Owner == AVAssetTrack, Value == CGAffineTransfor
 }
 public final class AVURLAsset: AVAsset {
     public init(url: URL, options: [String: Any]? = nil) { fatalError() }
+    /// SDK shape: `var url: URL { get }` (non-optional on the real class; PlayerView.updateNSView reads it).
+    public var url: URL { get { URL(fileURLWithPath: "/") } }
 }
 public class AVAssetTrack: Sendable {
     public var naturalSize: CGSize { fatalError() }

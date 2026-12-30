@@ -232,13 +232,14 @@ struct ViewerOverlay: View {
 private struct InsightPanel: View {
     let url: URL
     @Environment(AppModel.self) private var model
-    @State private var __text = ""
-    @State private var __points: [String]?
-    @State private var __reading = false
-    @State private var __written: NLLanguage?
-    @State private var __translating = false
-    @State private var __translated: String?
-    @State private var __translationProblem: String?
+    // fieldmd: every InsightPanel state is SwiftUI.LazyState (Swift 6.2).
+    @LazyState private var __text = ""
+    @LazyState private var __points: [String]?
+    @LazyState private var __reading = false
+    @LazyState private var __written: NLLanguage?
+    @LazyState private var __translating = false
+    @LazyState private var __translated: String?
+    @LazyState private var __translationProblem: String?
 
     var body: some View {
         ScrollView {
@@ -358,5 +359,310 @@ private struct InsightPanel: View {
             }
             __translating = false
         }
+    }
+}
+
+// MARK: - the showings (L90-250) — these types live in this file in the
+// binary (debug map unit Tidy/Viewer.swift); they were reconstructed in
+// Updates.swift before and moved here 2026-12-30.
+
+// MARK: - FileView
+
+/// One file, shown in the best way its kind allows.
+/// Evidence: body = Group { photo ? PhotoView : PlayerView }
+///   : pdf ? PDFPages : QuickLookView }.frame(maxWidth:.infty, maxHeight:.infty).
+struct FileView: View {
+    let url: URL
+    var at: Double?
+
+    init(url: URL, at: Double?) {
+        self.url = url
+        self.at = at
+    }
+
+    /// Which of the four showings fits this file.
+    /// Evidence: the two nested _ConditionalContent branches — photo vs
+    /// video (AVPlayerView), PDF vs other (QuickLook); the extension probes
+    /// the pathExtension (small-string compares in the closure tree).
+    private var isPhoto: Bool {
+        ["jpg", "jpeg", "png", "heic", "heif", "tiff", "tif", "gif", "webp"]
+            .contains(url.pathExtension.lowercased())
+    }
+
+    private var isPDF: Bool {
+        url.pathExtension.lowercased() == "pdf"
+    }
+
+    private var isVideo: Bool {
+        ["mov", "mp4", "m4v", "avi", "mkv"].contains(url.pathExtension.lowercased())
+    }
+
+    var body: some View {
+        Group {
+            if isVideo {
+                // The video branch: PhotoView when the file is a still
+                // image the system can show; PlayerView for movies.
+                PlayerView(url: url, at: at)
+            } else if isPhoto {
+                PhotoView(url: url)
+            } else if isPDF {
+                PDFPages(url: url)
+            } else {
+                QuickLookView(url: url)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - PhotoView
+
+/// A photo, decoded off the main thread.
+/// Evidence: body closure = _ConditionalContent<
+///   transition(.opacity) aspectRatio(nil, .fit) Image(decorative:) |
+///   DottedRing(dots: 10, size: 22, spinning: true)>; the load closure is
+///   async (#2 () async -> () in body.getter) writing the CGImage through
+///   CGImageSourceCreateWithData; the else branch's constants — mov w8, #1
+///   (spinning true), mov w27, #0xa (dots 10), mov x9, #0x4036000000000000
+///   (size 22.0) at 0x100324478-0x100324484.
+struct PhotoView: View {
+    let url: URL
+    @State private var __image: CGImage?
+
+    init(url: URL) {
+        self.url = url
+    }
+
+    var body: some View {
+        if let image = __image {
+            // CI 52231764957: the real SDK has no single-argument
+            // Image(decorative:) — the original's PhotoView closure
+            // (0x100324330) materialises the call as fmov d0,#1.0 (scale 1)
+            // + mov w1,#0 (orientation .up): Image(decorative:scale:orientation:).
+            Image(decorative: image, scale: 1)
+                .resizable()
+                .aspectRatio(nil, contentMode: .fit)
+                .transition(.opacity)
+        } else {
+            DottedRing(dots: 10, size: 22, spinning: true)
+                .transition(.opacity)
+        }
+    }
+
+    /// The decode task: reads the file's bytes and takes the first image.
+    /// Evidence: closure #2 async in body.getter — CGImageSourceCreateWithData
+      /// then CGImageSourceCreateImageAtIndex; the frame's .task(id: url) wraps it.
+    private func loadImage() async {
+        guard let data = try? Data(contentsOf: url) else { return }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return }
+        let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        await MainActor.run {
+            __image = image
+        }
+    }
+}
+
+// MARK: - PlayerView (L90-...)
+
+/// A movie, with its sound, at the moment it was being watched.
+/// makeNSView 0x10032c864: AVPlayerView() → setControlsStyle: 2 (.floating) →
+/// setShowsFullScreenToggleButton: YES → AVPlayer(url:) → setPlayer: →
+/// seek(to: CMTime(seconds: at, preferredTimescale: 600), toleranceBefore:
+/// .zero, toleranceAfter: .positiveInfinity) when `at` is set
+/// (kCMTimeZero / kCMTimePositiveInfinity loads at 0x1007530b8/b0).
+/// updateNSView 0x10032c980: the playing URL is read back from
+/// player?.currentItem?.asset as? AVURLAsset → url; a different one gets a
+/// fresh AVPlayer(url:). No pause, no seek here.
+private struct PlayerView: NSViewRepresentable {
+    let url: URL
+    var at: Double?
+
+    func makeNSView(context: Context) -> AVPlayerView {
+        let view = AVPlayerView()
+        view.controlsStyle = .floating
+        view.showsFullScreenToggleButton = true
+        let player = AVPlayer(url: url)
+        view.player = player
+        if let at {
+            player.seek(to: CMTime(seconds: at, preferredTimescale: 600),
+                        toleranceBefore: .zero,
+                        toleranceAfter: .positiveInfinity)
+        }
+        return view
+    }
+
+    func updateNSView(_ view: AVPlayerView, context: Context) {
+        let playing = (view.player?.currentItem?.asset as? AVURLAsset)?.url
+        if playing != url {
+            view.player = AVPlayer(url: url)
+        }
+    }
+}
+
+// MARK: - PDFPages
+
+/// A PDF, page by page.
+/// Evidence: makeNSView 0x100324b48 — PDFView() + setAutoScales: YES +
+/// setDisplayMode: + setBackgroundColor: clearColor + PDFDocument(url:) +
+/// setDocument:; updateNSView re-checks the documentURL.
+struct PDFPages: NSViewRepresentable, Equatable {
+    let url: URL
+
+    init(url: URL) {
+        self.url = url
+    }
+
+    func makeNSView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.autoScales = true
+        view.displayMode = .singlePageContinuous
+        view.backgroundColor = .clear
+        view.document = PDFDocument(url: url)
+        return view
+    }
+
+    func updateNSView(_ view: PDFView, context: Context) {
+        if view.document?.documentURL != url {
+            view.document = PDFDocument(url: url)
+        }
+    }
+}
+
+// MARK: - QuickLookView
+
+/// Anything else, through Quick Look.
+/// Evidence: makeNSView 0x100325128 — QLPreviewView(frame:style:) +
+/// setAutostarts: YES + setShouldCloseWithWindow: YES + setPreviewItem: (url
+/// as QLPreviewItem); updateNSView re-sets previewItem (0x100325454); close
+/// on dismantle (0x100325558).
+struct QuickLookView: NSViewRepresentable {
+    let url: URL
+
+    init(url: URL) {
+        self.url = url
+    }
+
+    func makeNSView(context: Context) -> QLPreviewView {
+        // The original's makeNSView (0x100325128-138): initWithFrame:style:
+        // is FAILABLE on the real SDK — the binary checks the nil (cbnz) and
+        // falls back to a plain init(). shouldCloseWithWindow is set with
+        // w2=#0 — FALSE (the earlier session note saying YES misread the
+        // register; the disassembly is the ground truth).
+        let view = QLPreviewView(frame: .zero, style: .normal) ?? QLPreviewView()
+        view.autostarts = true
+        view.shouldCloseWithWindow = false
+        view.previewItem = url as QLPreviewItem
+        return view
+    }
+
+    func updateNSView(_ view: QLPreviewView, context: Context) {
+        view.previewItem = url as QLPreviewItem
+    }
+
+    static func dismantleNSView(_ view: QLPreviewView, coordinator: ()) {
+        view.close()
+    }
+
+}
+
+// MARK: - Previewing
+
+/// One file stepped through, with its neighbours.
+struct Previewing: Equatable {
+    var url: URL
+    var among: [URL]
+    var at: Double?
+
+    init(url: URL, among: [URL], at: Double?) {
+        self.url = url
+        self.among = among
+        self.at = at
+    }
+}
+
+// MARK: - RecordingCard (L370-424; private in the binary)
+
+/// A recording's outline: its title and chapters, each playable from where it
+/// begins, with the transcript to copy or save.
+/// Body 0x100329ff8 = VStack(alignment: .leading, spacing: 10) { CapsLabel,
+/// ConditionalContent<HStack<(DottedRing, Text)> | ForEach<[Chapter], Double,
+/// help<…>> | Text>, HStack<TupleView<(Button<Text>, Button<Text>)>>
+/// .buttonStyle(ButtonStyle) }.task(id: url, priority: .userInitiated)
+/// (_TaskValueModifier2<URL>, the 26.4 SDK form).
+private struct RecordingCard: View {
+    let url: URL
+    @LazyState private var __outline: RecordingOutline?
+    @LazyState private var __listening = false
+
+    static func time(_ seconds: Double) -> String {
+        String(format: "%d:%02d", Int(seconds / 60), Int(seconds.truncatingRemainder(dividingBy: 60)))
+    }
+
+    @MainActor var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CapsLabel(text: "What's said", color: Studio.serif)
+            if __listening {
+                HStack(alignment: .center, spacing: 8) {
+                    DottedRing(dots: 10, size: 13, spinning: true)
+                    Text("Listening…")
+                        .font(.system(size: 13 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                }
+            } else if let outline = __outline {
+                ForEach(outline.chapters, id: \.start) { chapter in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(Self.time(chapter.start))
+                            .font(.custom("HiraginoSans-W4", size: 11.5).monospacedDigit())
+                            .foregroundStyle(Studio.accentText)
+                            .frame(width: 44, alignment: .leading)
+                        Text(chapter.title)
+                            .font(.system(size: 13 * Studio.textScale))
+                            .foregroundStyle(Studio.ink)
+                    }
+                    .help(chapter.title)   // OPEN: the help string is the chapter's text (0x10032b1b4)
+                }
+                HStack(spacing: 8) {
+                    Button("Copy Transcript") {
+                        let board = NSPasteboard.general
+                        board.clearContents()
+                        board.setString(outline.transcript, forType: .string)
+                    }
+                    Button("Save…") { save(outline) }
+                }
+                .buttonStyle(ButtonStyle())
+            } else {
+                Text("No speech this Mac can read in this recording. Transcripts need Apple's speech model, which comes with Dictation.")
+                    .font(.system(size: 12.5 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+            }
+        }
+        .task(id: url) {
+            __listening = true
+            __outline = nil
+            let spoken = await SpeechReader.segments(of: url, longest: 7170, firstSeconds: nil)
+            let outline = await FileQuestions.outline(spoken?.segments ?? [], duration: spoken?.duration ?? 0)
+            withAnimation(Studio.snap) { __listening = false }
+            withAnimation(Studio.snap) { __outline = outline }
+        }
+    }
+
+    /// L424: a save panel next to the recording, " transcript.txt", plain
+    /// text; the chapters as "m:ss] title" lines, then the transcript.
+    /// (The exact text assembly is partly OPEN: appends at 0x10032c0dc-0x10032c220
+    /// are "\n\n", String(format: "%d:%02d"), "] ", chapter title, "\n",
+    /// "\n\n", transcript, "\n".)
+    private func save(_ outline: RecordingOutline) {
+        let panel = NSSavePanel()
+        panel.directoryURL = url.deletingLastPathComponent()
+        panel.nameFieldStringValue = url.deletingPathExtension().lastPathComponent + " transcript.txt"
+        panel.allowedContentTypes = [.plainText]
+        guard panel.runModal() == .OK, let target = panel.url else { return }
+        var text = outline.title ?? url.deletingPathExtension().lastPathComponent
+        text += "\n\n"
+        for chapter in outline.chapters {
+            text += Self.time(chapter.start) + "] " + chapter.title + "\n"
+        }
+        text += "\n\n" + outline.transcript + "\n"
+        try? text.write(to: target, atomically: true, encoding: .utf8)
     }
 }
