@@ -7901,3 +7901,10 @@ In-progress deltas of the parallel session land on top of this green base.
 - Repo still lacks `Tidier.canLook(at:)` (0x1005cc690, `<Arg[1] = Dead>` specialisation of a
   static `canLook(at: FileFacts) -> Bool`) and `Tidier.doubts(_: _: reading: …)`
   (0x1005cba48) — both are needed before the body can be written.
+- macOS run 52738424553 on 09f2e28 (the Tidier/Eyes rewrite included): **TidyCore compiles** on the
+  real toolchain (0 TidyCore errors — the 46-byte-layout `firstAnswer`, `Eyes.$waitsForWarmUp`
+  and the three `withTimeout` wrappers all build); the run fails only in the parallel
+  session's new `Sources/Tidy/Pond.swift` (135 errors: `affineTransform` is a method,
+  `additive` → `isAdditive`, `presentationLayer()` → `presentation()`,
+  `LayerContentsRedrawPolicy.none`, a missing `layer:` argument) — left to its author.
+  (Run 52735388388 on aa91a00 was cancelled, not a compile failure.)
