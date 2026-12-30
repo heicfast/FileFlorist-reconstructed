@@ -474,8 +474,32 @@ enum ModelJudge {
 
     /// Name a document from its text.
     /// Evidence: `ModelJudge.(aboutDocument in _E029C7D7B3692CEA9ECE3D3443835131)(_:style:)`
-    /// 0x1004d44c0 + resumes (1)-(13) 0x1004d44e0-0x1004d659c — OPEN (its prompt
-    /// closures 0x1004d7270 "The picture is the first page of the file.").
+    /// 0x1004d44c0 + resumes (1)-(13) 0x1004d44dc-0x1004d659c — the shape is known,
+    /// the settle steps are OPEN:
+    /// - (1) 0x1004d44dc: `content.scanned` (vector slot 0x40) and
+    ///   `_stdlib_isOSVersionAtLeast(27, 0, 0)` 0x1004d452c and
+    ///   `SystemLanguageModel.default.capabilities.contains(.vision)` 0x1004d4540-
+    ///   0x1004d45b0 → `PDFDocument(url: facts.url)` (`pageAtIndex: 0`,
+    ///   `thumbnailOfSize: 1024×1024, forBox: nil`, `CGImageForProposedRect:…`) → one
+    ///   image, else `[]`; `Stopwatch.on` (0x1007761c8) → `ContinuousClock.now`;
+    ///   `style` non-empty kept as a flag; `documents`, facts and content copied
+    ///   into a context; `AppleIntelligence.lane` → `Lane.enter` 0x10035c500 → (2);
+    /// - (2) 0x1004d4aac: `ask<AIDocument>(instructions: documents, prompt: <forwarder
+    ///   0x1004f6b30>, images:, tokens: 0xb4 = 180)` → (3): a throw → (4) `Lane.leave`
+    ///   + rethrow; an answer → (5) 0x1004d4bc0 (3060 B): the settle code — `trimming
+    ///   Characters`, `FileContent.said`, the `dayFormat` one-time (0x100773aa0, an
+    ///   `ISO8601FormatStyle` `Date(_:strategy:)` 0x1004d5044), `TextClues.appears`, the
+    ///   two picture/video prefix regexes (0x1006d5280, 0x1006d52e0, options 0x401),
+    ///   `.whitespacesAndNewlines`/`". "` trims, the first letter uppercased, the
+    ///   `echoes` set (0x100775fd8) / `PictureWords.isList` checks, `madeUpDigits(in:
+    ///   source:)` 0x1004edc50, a date sanity window (`Date(timeIntervalSince1970:
+    ///   -3221225472)` … `addingTimeInterval`, `<=`/`>=`), then (6) `Lane.leave`;
+    /// - (7) 0x1004d57f0: the `$defer` of `Stopwatch.time("model: document")` (15
+    ///   chars, 0x1004d5830) — a first answer that failed a check leads to (8) a second
+    ///   `ask<AIDocument>` (same images, tokens 180, prompt forwarder 0x1004f33d8 —
+    ///   closure 0x1004d7270 adds "The picture is the first page of the file.") → (9)
+    ///   → (10) `Lane.leave` → (11) 0x1004d59b4 (2988 B): the same settle code → (13)
+    ///   returns the Judgement.
     static func aboutDocument(_ facts: FileFacts, _ content: FileContent, style: [String]) async throws -> Judgement? {
         nil
     }
