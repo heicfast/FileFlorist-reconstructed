@@ -70,13 +70,30 @@ public enum Eyes {
     }
 
     /// Face rectangles as flat doubles (x, y, w, h per face).
+    /// Evidence: closure #1 0x100401618 — VNDetectFaceRectanglesRequest through
+    /// VNImageRequestHandler(cgImage:options: [:]) on a detached task (the
+    /// pictures gate's Turns witness table is in the closure), results bridged
+    /// as [VNDetectFaceRectanglesRequest], each box flattened to x, y, w, h.
     static func faces(in image: CGImage) async -> [Double]? {
-        []
+        await pictures.turns.enter()
+        let boxes = await Task.detached(priority: .userInitiated) { () throws -> [Double] in
+            let request = VNDetectFaceRectanglesRequest()
+            let handler = VNImageRequestHandler(cgImage: image, options: [:])
+            try handler.perform([request])
+            return (request.results ?? []).flatMap { face in
+                let box = face.boundingBox
+                return [box.minX, box.minY, box.width, box.height].map(Double.init)
+            }
+        }.result
+        await pictures.turns.leave()
+        return try? boxes.get()
     }
 
     /// Text lines only, quick pass.
+    /// The same read, lines only (Eyes.lines 0x1003fda6c carries the same
+    /// 60-odd resume points as the inlined reading).
     static func lines(in image: CGImage, quick: Bool) async -> [String]? {
-        []
+        await reading(in: image, quick: quick)?.lines
     }
 
     /// The dominant page of a document scan (Vision rectangle detection).
