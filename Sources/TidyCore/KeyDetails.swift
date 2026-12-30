@@ -19,6 +19,21 @@ public struct KeyDetails: Codable, Equatable, Sendable {
     public var date: Foundation.Date?
     public var due: Foundation.Date?
     public var expires: Foundation.Date?
+
+    /// Nothing was read: no vendor, number, amount, due or expiry (the value,
+    /// currency and date that go with them don't count).
+    /// Evidence: TidyCore.KeyDetails.isEmpty.getter 0x100491f7c — the three
+    /// String? nil words (+8, +0x18, +0x28) each branch to false, then fields 6
+    /// and 7 (due, expires; field offset vector +0x28/+0x2c) are compared with
+    /// a `Date?.none` built by storeEnumTagSinglePayload(…, 1, …) through
+    /// Equatable.== with the Date witness (0x100492228/0x1004923ec) — the
+    /// template's value, currency and date are self's own, so their comparisons
+    /// folded away; `vendor == nil && … && due == nil` compiles to bare tag
+    /// checks instead (probe).
+    public var isEmpty: Bool {
+        self == KeyDetails(vendor: nil, number: nil, amount: nil, value: value, currency: currency, date: date, due: nil, expires: nil)
+    }
+
     public init(vendor: String?, number: String?, amount: String?, value: Double?, currency: String?, date: Foundation.Date?, due: Foundation.Date?, expires: Foundation.Date?) {
         self.vendor = vendor
         self.number = number
