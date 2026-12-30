@@ -200,7 +200,14 @@ final class AppModel {
     var explaining: Explanation?
     var message: String?
     var undoing: Set<UUID> = []
-    var lessons = Lessons()
+    /// Every change to the lessons is written straight out: the three forget
+    /// methods (0x10002a53c / 0x10002a6dc / 0x10002a884) each run access →
+    /// willSet(\.lessons) → Lessons.forgetKind/forgetPlace/forgetAll →
+    /// saveLessons (0x100011abc) → didSet(\.lessons): a didSet observer
+    /// (AppModel.lessons.vpACTk / vsyyXEfU_ 0x100011f24 / _TA 0x10009161c).
+    var lessons = Lessons() {
+        didSet { saveLessons() }
+    }
     var cleanup: [CleanupItem] = []
     var lookingForCleanup = false
     var similar: [SimilarPhotos] = []
@@ -1339,10 +1346,20 @@ extension AppModel {
     }
     func endPractice() { }
 
-    /// The Settings "Forget Everything" action: Lessons.forgetAll(), then the lessons are saved.
-    func forgetEverythingLearned() {
+    /// Evidence (session 40): the closures 0x10002a53c/0x10002a6dc/0x10002a884
+    /// (AppModel.forgetKind(_:) / forgetPlace(_:folder:) / forgetAllLessons(),
+    /// partial applies 0x1002a4884/0x1002a4720/0x1002a45f8) call
+    /// Lessons.forgetKind(_:) 0x1004a47dc, Lessons.forgetPlace(_:folder:)
+    /// 0x1004a49d8 and Lessons.forgetAll() 0x1004a4c40 on `lessons`; the
+    /// lessons didSet then runs saveLessons(). Nothing else happens in them.
+    func forgetKind(_ word: String) {
+        lessons.forgetKind(word)
+    }
+    func forgetPlace(_ word: String, folder: String) {
+        lessons.forgetPlace(word, folder: folder)
+    }
+    func forgetAllLessons() {
         lessons.forgetAll()
-        saveLessons()
     }
 
     /// Writes lessons.json beside the index.

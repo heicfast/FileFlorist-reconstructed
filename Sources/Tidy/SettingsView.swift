@@ -154,21 +154,31 @@ struct SettingsView: View {
     }
 }
 
-/// Your rules, in your own words.
-/// Evidence: fieldmd — `_model`, `@State draft: String`, `@State reading: Bool`,
-/// `@State problem: String?`; body 0x100280288 -> closure #1 0x1002804d0
-/// (`TupleView<(SuggestedRules, Section<Text, TupleView<(HStack<…>, Text?)>>,
-/// Section<Text, ForEach<[Rule], UUID, …onMove…>>>)`), the HStack 0x100281070
-/// (`TextField<Text>("New rule", text: $draft, prompt: Text("Put Uber
-/// receipts in Finance/Rides")).textFieldStyle(.plain).onSubmit(of: .text)`,
-/// `if reading { ProgressView().controlSize(.small) } else { Button("Add") },
-/// .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)`), the
-/// footer/help Text 0x100281d24, `Section("Your rules")` with the onMove
-/// 0x100281ecc; add() 0x10028197c -> closure #1 0x100282508 ->
-/// `RuleReader.understand(text)` (0x10055e638), resumes (1)/(2) 0x1002825e4/
-/// 0x100282648: reading = false, nil -> problem = "File Florist couldn't
-/// turn that into a rule…", rule -> `withAnimation(Studio.snap) {
-/// model.settings.rules.append(rule) }` + draft = "".
+/// The rules pane: File Florist's suggestions, a field for a rule in your own
+/// words, your rules in their winning order, and what it has learned.
+/// fieldmd: RulesPane { _model: Environment<AppModel>, _draft: LazyState<
+/// String>, _reading: LazyState<Bool>, _problem: LazyState<String?> }.
+/// Evidence (body 0x100280288, content closure 0x1002804d0 on line 556,
+/// session 40): a plain Form (no SettingsForm) holding SuggestedRules, the
+/// add Section (HStack content 0x100280d2c/0x100281070: TextField "New rule" /
+/// prompt "Put Uber receipts in Finance/Rides" with PlainTextFieldStyle and
+/// onSubmit; `if reading { ProgressView().controlSize(.small) } else {
+/// Button("Add").disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty) }`
+/// at 0x100281070-0x1002811c0; footer literal 0x1006cd150 at 0x100281d24),
+/// the rules Section (0x100281ecc: `if !model.settings.rules.isEmpty`, header
+/// "Your rules", ForEach(model.settings.rules) { RuleRow(rule:) } with
+/// onMove 0x100282128/0x1002822b4 → Array.move(fromOffsets:toOffset:)) and
+/// LearnedSection(); then .formStyle(.grouped) (GroupedFormStyle
+/// 0x100280a04) and .frame(height: 480, alignment: .center) (480.0 at
+/// 0x100280b1c, FlexFrameLayout). add() 0x10028197c: the draft trimmed of
+/// whitespacesAndNewlines, `guard !text.isEmpty, !reading`, reading = true,
+/// problem = nil, Task { let rule = await
+/// RuleReader.understand(text); reading = false; if let rule { withAnimation(
+/// Studio.snap) { model.settings.rules.append(rule) }; draft = "" } else {
+/// problem = "File Florist couldn't turn that into a rule. …" } } (task
+/// closure 0x100282508 — mangled `…addyyFyyYacfU_`, no `ScM` marker, so a
+/// plain Task inheriting the view's isolation; inner withAnimation closure
+/// 0x100282840 `yyXEfU_`; swift_task_reportUnexpectedExecutor line 0x25c = 604).
 private struct RulesPane: View {
     @Environment(AppModel.self) private var model
     @State private var draft = ""
@@ -176,14 +186,13 @@ private struct RulesPane: View {
     @State private var problem: String?
 
     var body: some View {
-        VStack {
+        Form {
             SuggestedRules()
             Section {
                 HStack(alignment: .center, spacing: 10) {
-                    TextField("New rule", text: $draft,
-                              prompt: Text("Put Uber receipts in Finance/Rides"))
+                    TextField("New rule", text: $draft, prompt: Text("Put Uber receipts in Finance/Rides"))
                         .textFieldStyle(.plain)
-                        .onSubmit(of: .text) { add() }
+                        .onSubmit { add() }
                     if reading {
                         ProgressView()
                             .controlSize(.small)
@@ -192,7 +201,7 @@ private struct RulesPane: View {
                             .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }
-                if let problem {
+                if let problem = problem {
                     Text(problem)
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -202,16 +211,28 @@ private struct RulesPane: View {
             } footer: {
                 Text("“Never touch installers on my Desktop”, “Don't rename screenshots”, “Invoices from Figma go into Work/Bills”. The first rule that fits a file wins over File Florist's own idea.")
             }
-            Section("Your rules") {
-                ForEach(model.settings.rules) { rule in
-                    RuleRow(rule: rule)
+            if !model.settings.rules.isEmpty {
+                Section {
+                    ForEach(model.settings.rules) { rule in
+                        RuleRow(rule: rule)
+                    }
+                    .onMove { source, destination in
+                        model.settings.rules.move(fromOffsets: source, toOffset: destination)
+                    }
+                } header: {
+                    Text("Your rules")
                 }
-                .onMove(perform: model.settings.rules.count > 1 ? moveRules : nil)
             }
             LearnedSection()
         }
+        .formStyle(.grouped)
+        .frame(height: 480, alignment: .center)
     }
 
+    /// Evidence: add() 0x10028197c — the trimmed draft guarded against empty
+    /// and against a read already running; the task 0x100282508 awaits
+    /// RuleReader.understand(text) and appends under Studio.snap, or leaves
+    /// the problem text (0x1006cd240) for the field.
     private func add() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !reading else { return }
@@ -230,92 +251,100 @@ private struct RulesPane: View {
             }
         }
     }
-
-    private func moveRules(from source: IndexSet, to destination: Int) {
-        model.settings.rules.move(fromOffsets: source, toOffset: destination)
-    }
 }
 
-/// What File Florist learned from your changes, under the rules.
-/// Evidence: body 0x100295a30 `Section { if !model.lessons.taught.isEmpty {
-/// … } } header: { Text("Learned from your changes") } footer: { Text(closure #3
-/// 0x1002976bc "Followed only when a file is what you said by its name…") }`;
-/// closure #1 0x100295d4c: `ForEach(model.lessons.taught.reversed(), id: \.word)` rows
-/// (closure #1 (Taught) 0x1002969b0: `Text("You said so once")`, the kind's
-/// label) then `ForEach(Array(model.lessons.placed.enumerated()), id: \.offset)`
-/// rows (closure #2 (Int, Placed) 0x100296e30: "You moved one there yourself"),
-/// `Text(count == 1 ? "1 name you chose, followed as your style" : "\(count)
-/// names you chose, followed as your style")`, `Button("Forget Everything
-/// Learned…").buttonStyle(.borderless).confirmationDialog("Forget everything
-/// File Florist learned from your changes?", isPresented:, titleVisibility:,
-/// actions: { Button("Forget Everything", role: .destructive) { … } }, message:
-/// { Text("Your rules stay. Sorting goes back to File Florist's own judgement.")
-/// })` (closures #4 0x1002972fc, #5 0x1002975cc).
-private struct LearnedSection: View {
-    @Environment(AppModel.self) private var model
-    @State private var confirming = false
-
-    var body: some View {
-        Section {
-            if !model.lessons.taught.isEmpty {
-                ForEach(model.lessons.taught.reversed(), id: \.word) { taught in
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(taught.word)
-                            Text("You said so once")
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text(taught.category.label)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                ForEach(Array(model.lessons.placed.enumerated()), id: \.offset) { _, placed in
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(placed.word)
-                            Text("You moved one there yourself")
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text(placed.folder)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Text(model.lessons.taught.count == 1
-                     ? "1 name you chose, followed as your style"
-                     : "\(model.lessons.taught.count) names you chose, followed as your style")
-                Button("Forget Everything Learned…") {
-                    confirming = true
-                }
-                .buttonStyle(.borderless)
-                .confirmationDialog("Forget everything File Florist learned from your changes?",
-                                    isPresented: $confirming, titleVisibility: .visible) {
-                    Button("Forget Everything", role: .destructive) {
-                        model.forgetEverythingLearned()
-                    }
-                } message: {
-                    Text("Your rules stay. Sorting goes back to File Florist's own judgement.")
-                }
-            }
-        } header: {
-            Text("Learned from your changes")
-        } footer: {
-            Text("Followed only when a file is what you said by its name, sender or heading, never by a word it mentions, and never against what a paper clearly is: then it waits for you. Said twice, a lesson is offered as a rule above.")
-        }
-    }
-}
-
-/// One rule of yours, with its details and a way to delete it.
-/// Evidence: fieldmd — `rule`, `_model`, `@State editing: Bool`, `@State
-/// words/extensions/places/folder: String`; body 0x100282c54 -> closure #1
-/// 0x100282e20 (`HStack<(VStack<(Text, Text)>, Spacer, Button.help)>`),
-/// the detail pair 0x100283ed0 ("You said so once" / "You moved one there
-/// yourself" 0x1002969b0/0x100296e30), the editing Grid closure #2
-/// x100286860 (GridRow<(Text, fixedSize)>, kinds ForEach<Toggle<Text>> — OPEN).
+/// One of your rules: its sentence, the "when → then" line, and the editor
+/// that opens in place.
+/// fieldmd: RuleRow { let rule: Rule, _model: Environment<AppModel>,
+/// _editing: LazyState<Bool>, _words, _extensions, _places, _folder:
+/// LazyState<String> } (initial values false / "" ×4, lines 614–618).
+/// Evidence (body 0x100282c54, session 40): VStack(alignment: .leading,
+/// spacing: 8) { HStack(alignment: .firstTextBaseline, spacing: 10) { … } ;
+/// if editing { Grid… } }.padding(.vertical, 4) (Edge.vertical 0x100282d2c +
+/// EdgeInsets(_all: 4.0) 0x100282d34-38, _PaddingLayout).onAppear { load() }
+/// (_AppearanceActionModifier, 0x20 bytes: the load() closure + nil, at
+/// 0x100282d70-0x100282dc4; load's partial apply 0x1002a48a4). Body type
+/// (0x100612290): ModifiedContent<ModifiedContent<ModifiedContent<VStack<
+/// TupleView<(HStack<…>, Grid<TupleView<(GridRow<(Text, Menu<Text,
+/// ForEach<[FileCategory], FileCategory, Toggle<Text>>>.fixedSize())>>,
+/// GridRow<(Text, TextField.onSubmit)>, GridRow<(Text, TextField.onSubmit)>,
+/// GridRow<(Text, TextField.onSubmit)>, GridRow<(Text, Picker<Text,
+/// Rule.Action, TupleView<(tag×3)>>.labelsHidden().fixedSize())>,
+/// Optional<GridRow<(Text, TextField.onSubmit)>>)>>.font(Font?).
+/// transition(TransitionTraitKey?)>>, _PaddingLayout>, _AppearanceActionModifier>>.
+///  • HStack content 0x10028342c (line 622): VStack(alignment: .leading,
+///   spacing: 3) (0x1002837c8-cc) { closure 0x100283ed0, line 623:
+///   Text(rule.text).font(.custom("HiraMinProN-W3", fixedSize: 14.5))
+///   (0x100284020-0x100284044).foregroundStyle(rule.isOn ? Studio.serif :
+///   Studio.muted) (isOn byte 0x100284090-c0; 0x100775cf0 = Studio.serif,
+///   0x100775cc8 = Studio.muted); Text("\(rule.when) \(rule.then).") —
+///   interpolation capacity 2/count 2 (0x100284148), literals "", " ",
+///   "." (0x100284158/0x100284180/0x1002841a8), Rule.when 0x100284160 /
+///   Rule.then 0x100284188 — .font(.system(size: 12 * Studio.textScale,
+///   design: .serif)) (fmul 0x1002841fc, design raw 1 at 0x10028421c)
+///   .foregroundStyle(Studio.muted) (0x1002842b0) }; Spacer(); Button(editing
+///   ? "Done" : "Edit") { if editing { save() }; withAnimation(Studio.snap) {
+///   editing.toggle() } } (csel "Do","ne"/"Ed","it" 0x100284814-24; action
+///   0x10028445c line 632: wrappedValue 0x1002844f8, cmp #1, change 0x10028451c
+///   = save inlined, withAnimation 0x100284558; inner 0x100284590 line 634 =
+///   toggle only).buttonStyle(.borderless) 0x10028393c;
+///   Toggle("On", isOn: Binding(get: { rule.isOn }, set: { on in change {
+///   $0.isOn = on } })) (0x100283a70/a98, "On" 0x10028396c; closures lines 637,
+///   specialized change 0x1002847bc) .labelsHidden() 0x100283ad0;
+///   Button(role: .destructive) { withAnimation(Studio.snap) {
+///   model.settings.rules.removeAll { $0.id == rule.id } } } label: {
+///   Image(systemName: "trash") } (role 0x100283af0, init 0x100283b8c, action
+///   0x1002861e8 line 639, withAnimation body 0x10028625c line 640 = the
+///   two-pass removeAll 0x100286460-0x100286840 with UUID == 0x1002864e8,
+///   through the settings didSet 0x100286614) .buttonStyle(.borderless)
+///   0x100283bf0 .help("Delete this rule") 0x100283c94 (literal 0x1006cd950).
+///  • Grid closure 0x100286860 (line 648): Grid(alignment: .leading,
+///   horizontalSpacing: 12, verticalSpacing: 8) { rows } .font(.system(size:
+///   12.5 * Studio.textScale, design: .serif)) .transition(.move(edge:
+///   .top).combined(with: .opacity)) (MoveTransition + OpacityTransition in
+///   the body type; w0 = 0 = .top). Rows: kinds 0x100286e7c (line 649:
+///   Text("Kinds").foregroundStyle(.secondary); Menu { ForEach(
+///   FileCategory.allCases, id: \.self) { kind in Toggle(kind.label, isOn:
+///   Binding(get: { rule.kinds.contains(kind) }, set: { on in change { if on
+///   { $0.kinds.insert(kind) } else { $0.kinds.remove(kind) } } })) } (0x
+///   100287328/0x1002874b4/0x1002875a4/0x100287698, closures 652/654/655,
+///   _Variant.insert 0x100285100 / remove 0x100285120) } label: {
+///   Text(rule.kinds.isEmpty ? "Any kind" : rule.kinds.map(\.label).sorted().
+///   joined(separator: ", ")) } (map 0x10028702c, stable sort 0x10028706c,
+///   ", " 0x1002870c0) .fixedSize()); words 0x10028784c (661: Text
+///   "Mentioning"); extensions 0x100287da8 (665: Text("Ending in"),
+///   TextField("Any type", text: $extensions, prompt: Text("pdf, dmg")).onSubmit
+///   { save() }); places 0x100288300 (669: Text("Only in"), TextField("Any
+///   folder", …, prompt: Text("Desktop"))); action 0x100288858 (673: Text
+///   ("Then"); Picker("Then", selection: Binding(get: { rule.action }, set: {
+///   on in change { $0.action = on } })) { Text("Move to").tag(Rule.Action.
+///   moveTo); Text("Leave alone").tag(.leaveAlone); Text("Keep name").tag(
+///   .keepName) }.labelsHidden().fixedSize() — three explicit Texts with
+///   tag bytes 0/1/2 at 0x100288f18-0x1002890ec, no ForEach; closures 675);
+///   then `if rule.action == .moveTo { GridRow { Text("Folder"); TextField
+///   ("Finance/Rides", text: $folder, prompt: Text("Folder")).onSubmit { save
+///   () } } }` (cbnz on the action tag 0x100286ba0 → 0x10028927c line 684;
+///   else branch empty). The five onSubmit actions all reach the inlined
+///   save() 0x1002a4ec0 through the partial applies 0x1002a4f1c/f10/eb4/8a4/
+///   af4 → change(closure 0x100289ce4).
+///  • load() 0x1002897d0: words = rule.words.joined(separator: ", "), the
+///   same for extensions and places, folder = rule.folder. list(_:) 0x100289948
+///   (line 708): s.split(separator: ",") (maxSplits .max, omitting true,
+///   0x1002899d4-d8).map { $0.trimmingCharacters(in: .whitespaces) } (0x
+///   100289a98-0x100289ab4).filter { !$0.isEmpty } (0x100289bd0-c04). save()
+///   = change { closure 0x100289ce4: words = list(words); extensions =
+///   list(extensions).map { $0.lowercased() (0x100289e84).trimmingCharacters(
+///   in: CharacterSet(charactersIn: ".")) (0x100289e9c-0x100289eb8, line
+///   712) }; places = list(places); folder = folder.trimmingCharacters(in:
+///   .whitespaces) (0x100289fc8-fe4) }. change(_:) 0x100285b1c (line 718):
+///   guard let index = model.settings.rules.firstIndex(where: { $0.id ==
+///   rule.id }) (closure line 719, UUID == 0x100285cd4) else { return }; var
+///   copy = model.settings.rules[index]; body(&copy); guard copy !=
+///   model.settings.rules[index] (Rule.== 0x100285e78) else { return };
+///   model.settings.rules[index] = copy (willSet 0x100285f14).
 private struct RuleRow: View {
-    @Environment(AppModel.self) private var model
     let rule: Rule
+    @Environment(AppModel.self) private var model
     @State private var editing = false
     @State private var words = ""
     @State private var extensions = ""
@@ -323,34 +352,258 @@ private struct RuleRow: View {
     @State private var folder = ""
 
     var body: some View {
-        Toggle(isOn: Binding(get: { rule.isOn },
-                            set: { on in change { $0.isOn = on } })) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(rule.text)
                         .font(.custom("HiraMinProN-W3", fixedSize: 14.5))
+                        .foregroundStyle(rule.isOn ? Studio.serif : Studio.muted)
                     Text("\(rule.when) \(rule.then).")
+                        .font(.system(size: 12 * Studio.textScale, design: .serif))
                         .foregroundStyle(Studio.muted)
                 }
                 Spacer()
-                Button {
+                Button(editing ? "Done" : "Edit") {
+                    if editing { save() }
+                    withAnimation(Studio.snap) { editing.toggle() }
+                }
+                .buttonStyle(.borderless)
+                Toggle("On", isOn: Binding(get: { rule.isOn },
+                                          set: { on in change { $0.isOn = on } }))
+                    .labelsHidden()
+                Button(role: .destructive) {
                     withAnimation(Studio.snap) {
                         model.settings.rules.removeAll { $0.id == rule.id }
                     }
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: "trash")
                 }
                 .buttonStyle(.borderless)
-                .labelsHidden()
                 .help("Delete this rule")
             }
+            if editing {
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
+                    GridRow {
+                        Text("Kinds")
+                            .foregroundStyle(.secondary)
+                        Menu {
+                            ForEach(FileCategory.allCases, id: \.self) { kind in
+                                Toggle(kind.label, isOn: Binding(get: { rule.kinds.contains(kind) },
+                                                               set: { on in change {
+                                    if on { $0.kinds.insert(kind) } else { $0.kinds.remove(kind) }
+                                } }))
+                            }
+                        } label: {
+                            Text(rule.kinds.isEmpty ? "Any kind" : rule.kinds.map(\.label).sorted().joined(separator: ", "))
+                        }
+                        .fixedSize()
+                    }
+                    GridRow {
+                        Text("Mentioning")
+                            .foregroundStyle(.secondary)
+                        TextField("Any words", text: $words, prompt: Text("Uber, Ola"))
+                            .onSubmit { save() }
+                    }
+                    GridRow {
+                        Text("Ending in")
+                            .foregroundStyle(.secondary)
+                        TextField("Any type", text: $extensions, prompt: Text("pdf, dmg"))
+                            .onSubmit { save() }
+                    }
+                    GridRow {
+                        Text("Only in")
+                            .foregroundStyle(.secondary)
+                        TextField("Any folder", text: $places, prompt: Text("Desktop"))
+                            .onSubmit { save() }
+                    }
+                    GridRow {
+                        Text("Then")
+                            .foregroundStyle(.secondary)
+                        Picker("Then", selection: Binding(get: { rule.action },
+                                                         set: { on in change { $0.action = on } })) {
+                            Text("Move to").tag(Rule.Action.moveTo)
+                            Text("Leave alone").tag(Rule.Action.leaveAlone)
+                            Text("Keep name").tag(Rule.Action.keepName)
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                    if rule.action == .moveTo {
+                        GridRow {
+                            Text("Folder")
+                                .foregroundStyle(.secondary)
+                            TextField("Finance/Rides", text: $folder, prompt: Text("Folder"))
+                                .onSubmit { save() }
+                        }
+                    }
+                }
+                .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
-        .toggleStyle(.checkbox)
+        .padding(.vertical, 4)
+        .onAppear { load() }
     }
 
-    private func change(_ edit: (inout Rule) -> Void) {
-        if let index = model.settings.rules.firstIndex(where: { $0.id == rule.id }) {
-            edit(&model.settings.rules[index])
+    private func load() {
+        words = rule.words.joined(separator: ", ")
+        extensions = rule.extensions.joined(separator: ", ")
+        places = rule.places.joined(separator: ", ")
+        folder = rule.folder
+    }
+
+    private func save() {
+        change { rule in
+            rule.words = list(words)
+            rule.extensions = list(extensions).map { $0.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")) }
+            rule.places = list(places)
+            rule.folder = folder.trimmingCharacters(in: .whitespaces)
+        }
+    }
+
+    private func list(_ s: String) -> [String] {
+        s.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    private func change(_ body: (inout Rule) -> ()) {
+        guard let index = model.settings.rules.firstIndex(where: { $0.id == rule.id }) else { return }
+        var copy = model.settings.rules[index]
+        body(&copy)
+        guard copy != model.settings.rules[index] else { return }
+        model.settings.rules[index] = copy
+    }
+}
+
+/// What File Florist learned from your changes — the words you taught, where
+/// you moved things, the names you chose — each with a way to forget it.
+/// fieldmd: LearnedSection { _model: Environment<AppModel>, _confirming:
+/// LazyState<Bool> }.
+/// Evidence (body 0x100295a30; content closure 0x100295d4c on line 1048,
+/// session 40): `if !model.lessons.renamed.isEmpty || !model.lessons.taught.
+/// isEmpty || !model.lessons.placed.isEmpty { Section { … } header: { Text(
+/// "Learned from your changes") } footer: { Text("Followed only when …") } }`
+/// — body type: Section<TupleView<(ForEach<ReversedCollection<[Taught]>,
+/// String, row>, ForEach<Array<(offset: Int, element: Placed)>, Int, row>,
+/// Text?, ModifiedContent<Button<Text>, BorderlessButtonStyle>?…)>. The rows:
+/// ForEach(model.lessons.taught.reversed(), id: \.word) { taught in row(title:
+/// taught.word, detail: "“\(taught.word.capitalized)” files are \(taught.
+/// category.plural.lowercased())" + ((taught.times ?? 0) >= 2 ? " You said so
+/// \(taught.times!) times" : " You said so once"), forget: { withAnimation(
+/// Studio.snap) { model.forgetKind(taught.word) } }) } (closure 0x1002969b0
+/// line 1049: "“" + capitalized 0x100296ac4 + "” files are " 0x100296adc-fc +
+/// plural.lowercased() 0x100296d20-0x100296d68; times tag/value 0x100296b64-
+/// b78 → "You said so once" 0x1006cd930 (count 0x10) or " You said so " +
+/// String(times) 0x100296bcc + " times" 0x100296be4; forget closure
+/// 0x100296d7c → withAnimation(Studio.snap) { model.forgetKind }, partial
+/// apply 0x1002a4884); ForEach(Array(model.lessons.placed.reversed().
+/// enumerated()), id: \.offset) { _, placed in row(title: "“\(placed.word.
+/// capitalized)” \(placed.category.plural.lowercased()) go in \(placed.
+/// folder)", detail: "You moved one there yourself", forget: { withAnimation(
+/// Studio.snap) { model.forgetPlace(placed.word, folder: placed.folder) } }) }
+/// (closure 0x100296e30 line 1055: "” " 0x100296f5c, plural 0x100296f90-fbc,
+/// " go in " 0x100296fc8, folder +0x18 0x100296fe0, literal 0x1006cd910 count
+/// 28 0x1002970b8-c4; forget 0x100297170 → partial apply 0x1002a4720); `if
+/// !model.lessons.renamed.isEmpty { Text(renamed.count == 1 ? "1 name you
+/// chose, followed as your style" : "\(renamed.count) names you chose,
+/// followed as your style") (0x1006cd870 / interpolation 0x1006cd7e0, capacity
+/// 40, specifier append 0x100296344) .font(.system(size: 12.5 * Studio.
+/// textScale, design: .serif)) .foregroundStyle(Studio.muted) }` (cmp #1
+/// 0x1002962b4); Button("Forget Everything Learned…", role: .destructive)
+/// { confirming = true } (literal 0x1006cd810 count 0x1c with the ellipsis,
+/// 0x1002964fc-0x100296514; init 0x1002965d4; action = closure #3 0x100297234,
+/// the confirming LazyState setter 0x1002972dc with 1) .buttonStyle(
+/// .borderless) (0x1002965e4/0x10029665c) .confirmationDialog("Forget
+/// everything File Florist learned from your changes?", isPresented:
+/// $confirming, titleVisibility: .automatic, actions: { Button("Forget
+/// Everything", role: .destructive) { withAnimation(Studio.snap) {
+/// model.forgetAllLessons() } } }, message: { Text("Your rules stay. Sorting
+/// goes back to File Florist's own judgement.") }) (title literal
+/// 0x1006cd830 count 0x28 at 0x100296690, projectedValue 0x1002966e8,
+/// confirmationDialog 0x10029678c; the Button<Text> closure #4 0x1002972fc,
+/// its action 0x1002974dc → withAnimation partial apply 0x1002a45f8 =
+/// AppModel.forgetAllLessons's closure; message Text 0x1002975cc, literal
+/// 0x1006cd8a0; label Text 0x1002976bc "Forget Everything" 0x1006cd8f0).
+/// row(title:detail:forget:) 0x100297864 (line 1084) = HStack(alignment:
+/// .firstTextBaseline, spacing: 10) { VStack(alignment: .leading, spacing: 3)
+/// (0x100297ad8-dc, closure 0x100297ef0 line 1085) { Text(title).font(.custom(
+/// "HiraMinProN-W3", fixedSize: 14)) (0x100297fe8-0x100298020).
+/// foregroundStyle(Studio.serif) (0x10029807c-0x1002980a4); Text(detail).font(
+/// .system(size: 12 * Studio.textScale, design: .serif)).foregroundStyle(
+/// Studio.muted) (0x1002980e8-0x1002981e4) }; Spacer(); Button(role:
+/// .destructive) { forget() } label: { Image(systemName: "xmark.circle") }
+/// (role 0x100297b00, init 0x100297b5c, Image closure 0x100298350 "xmark.ci"
+/// + "rcle" count 12) .buttonStyle(.borderless) (0x100297b64/0x100297bd0)
+/// .help("Forget this") (0x100297bf8-0x100297c14/0x100297c6c).accessibilityLabel
+/// ("Forget: \(title)") (capacity 8 / count 1 0x100297c9c, "Forget:" 0x
+/// 100297ca8, title +0x78 0x100297cc0, accessibilityLabel 0x100297d2c) }.
+struct LearnedSection: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirming = false
+
+    var body: some View {
+        if !model.lessons.renamed.isEmpty || !model.lessons.taught.isEmpty || !model.lessons.placed.isEmpty {
+            Section {
+                ForEach(model.lessons.taught.reversed(), id: \.word) { taught in
+                    row(title: taught.word,
+                        detail: "“\(taught.word.capitalized)” files are \(taught.category.plural.lowercased())"
+                            + ((taught.times ?? 0) >= 2 ? " You said so \(taught.times ?? 0) times" : " You said so once"),
+                        forget: { withAnimation(Studio.snap) { model.forgetKind(taught.word) } })
+                }
+                ForEach(Array(model.lessons.placed.enumerated().reversed()), id: \.offset) { _, placed in
+                    row(title: "“\(placed.word.capitalized)” \(placed.category.plural.lowercased()) go in \(placed.folder)",
+                        detail: "You moved one there yourself",
+                        forget: { withAnimation(Studio.snap) { model.forgetPlace(placed.word, folder: placed.folder) } })
+                }
+                if !model.lessons.renamed.isEmpty {
+                    Text(model.lessons.renamed.count == 1
+                         ? "1 name you chose, followed as your style"
+                         : "\(model.lessons.renamed.count) names you chose, followed as your style")
+                        .font(.system(size: 12.5 * Studio.textScale, design: .serif))
+                        .foregroundStyle(Studio.muted)
+                }
+                Button("Forget Everything Learned…", role: .destructive) {
+                    confirming = true
+                }
+                .buttonStyle(.borderless)
+                .confirmationDialog("Forget everything File Florist learned from your changes?",
+                                    isPresented: $confirming,
+                                    titleVisibility: .automatic) {
+                    Button("Forget Everything", role: .destructive) {
+                        withAnimation(Studio.snap) { model.forgetAllLessons() }
+                    }
+                } message: {
+                    Text("Your rules stay. Sorting goes back to File Florist's own judgement.")
+                }
+            } header: {
+                Text("Learned from your changes")
+            } footer: {
+                Text("Followed only when a file is what you said by its name, sender or heading, never by a word it mentions, and never against what a paper clearly is: then it waits for you. Said twice, a lesson is offered as a rule above.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// One learned thing: what was learned, and the button that forgets it.
+    private func row(title: String, detail: String, forget: @escaping () -> Void) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.custom("HiraMinProN-W3", fixedSize: 14))
+                    .foregroundStyle(Studio.serif)
+                Text(detail)
+                    .font(.system(size: 12 * Studio.textScale, design: .serif))
+                    .foregroundStyle(Studio.muted)
+            }
+            Spacer()
+            Button(role: .destructive) {
+                forget()
+            } label: {
+                Image(systemName: "xmark.circle")
+            }
+            .buttonStyle(.borderless)
+            .help("Forget this")
+            .accessibilityLabel("Forget: \(title)")
         }
     }
 }

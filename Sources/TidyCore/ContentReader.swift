@@ -466,15 +466,3 @@ public     static func read(_ text: String, now: Date = Date.now, calendar: Cale
                     understood: [])
     }
 }
-
-/// Reading a rule put into words. Evidence: static RuleReader.read(String) -> Rule?
-/// 0x10055ebd4, RuleReader.rule(_:about:action:folder:) -> Rule?,
-/// RuleReader.understand(String) async -> Rule? 0x10055e638 (the path the
-/// Settings "Your rules" pane's add() awaits). Bodies OPEN.
-public enum RuleReader {
-    public static func read(_ text: String) -> Rule? { nil }
-
-    static func rule(_ words: String, about kinds: String, action: Rule.Action, folder: String) -> Rule? { nil }
-
-    public static func understand(_ text: String) async -> Rule? { nil }
-}

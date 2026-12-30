@@ -1232,3 +1232,23 @@ point, was missing), PARITY-REPORT.md (all metrics re-measured and dated),
 REMAINING.md (the prioritized work map with every list); audit snapshots
 committed (analysis/API_PARITY.txt, CSTR_GAP.txt, FN_PARITY.json, LIT_AUDIT.txt
 refreshed).
+
+**Session 40 (Z.ai, parallel, 2026-12-30) — RuleReader decoded whole; the rules pane
+reconciled against origin/main by the demangled body types.** Local tree moved from
+3ff2e6f to eb806df and re-verified piece by piece: `RuleReader` (understand / read /
+rule + the ignored / kindWords / extensionWords tables — every prefix, verb, separator,
+word group and extension pair read from the binary, 19 kind groups and 21 extension
+pairs) replaces the "bodies OPEN" stub and moves to Rules.swift, where the binary
+emits it. RulesPane / RuleRow / LearnedSection (mine, more complete) and
+SuggestedRules (Commands.swift) replace origin/main's versions where the demangled
+closure-context types disagreed: Form + grouped + 480-high RulesPane with the
+conditional "Your rules" section and an unconditional onMove; RuleRow as HStack of
+five children (Edit/Done, hidden Toggle, destructive trash) + a six-GridRow editor,
+not a checkbox row; LearnedSection's `placed.enumerated().reversed()`; SuggestedRules
+with the "lightbulb" icon and two buttons (No Thanks → dismiss, Add Rule → adopt).
+Conversely origin/main was right where I was wrong: `@Environment(AppModel.self)`
+with no `model:` argument (Environment.init(Type) is called inside each pane's
+init), `carriesAmount`/`datedByCreation`'s cases, a plain `Task { }` in add().
+Rule's nine stored properties are all `var` (fieldmd); AppModel gets the real
+forgetKind/forgetPlace/forgetAllLessons and the lessons didSet. Gates: TidyCore
+0/4, Tidy 0/5. Details and addresses in SESSIONS.md (Session 40, continued 14).

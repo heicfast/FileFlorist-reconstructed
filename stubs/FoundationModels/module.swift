@@ -7,7 +7,7 @@ public protocol Generable {}
 public struct SystemLanguageModel: Sendable {
     public static let `default` = SystemLanguageModel()
     public var availability: Availability { .available }
-    public enum Availability: Sendable {
+    public enum Availability: Sendable, Equatable {
         case available
         case unavailable(UnavailabilityReason)
     }

@@ -7908,3 +7908,102 @@ In-progress deltas of the parallel session land on top of this green base.
   `additive` → `isAdditive`, `presentationLayer()` → `presentation()`,
   `LayerContentsRedrawPolicy.none`, a missing `layer:` argument) — left to its author.
   (Run 52735388388 on aa91a00 was cancelled, not a compile failure.)
+
+  same for adrp/add pairs. Worth moving into `scripts/` if they prove out.
+
+### Session 40 (Z.ai, 2026-12-30, parallel) — continued, 14: RuleReader decoded whole; the rules pane's four views settled by their demangled body types
+
+- **RuleReader lives in Rules.swift, not ContentReader.swift.** The binary emits `Rule`'s
+  members (0x10055b944–0x10055e634) and then, with no gap, `RuleReader.understand` 0x10055e638,
+  `read` 0x10055ebd4 (mangled `4ready`), `rule(_:about:action:folder:)` 0x1005600f8 and the
+  three statics (`ignored_WZ` 0x100560ad0, `kindWords_WZ` 0x100560c50 + closure 0x100560c6c,
+  `extensionWords_WZ` 0x100561314): one file. The stub moved there and the bodies were written.
+- **understand** = `if let rule = read(text) { return rule }`; `guard
+  SystemLanguageModel.default.availability == .available else { return nil }`
+  (0x10055e78c–0x10055e7b0); the sentence trimmed (0x10055e80c) and captured (context
+  0x100743dc8); `try? await withTimeout(seconds: 20)` (`fmov d0, #20.0` 0x10055e884) `{ try
+  await AppleIntelligence.rule(from:) }` (closure 0x10055e99c tail-calls 0x10035a904).
+- **read** — every array read from the binary: fillers `["please ", "always "]` (0x100743de0;
+  body `t = String(t.dropFirst(filler.count)).lowercased()`, unrolled at 0x10055ed64/0x10055ee1c);
+  the regex `\b(ever|ever again)\b ?` → "" with options 0x401 (0x10055ef10); keep-name prefixes
+  (7, 0x100743ef0) → `.keepName`; leave-alone prefixes (11, 0x100743e20) → `.leaveAlone`, with
+  the `leave … alone` rule (`prefix == "leave "` compare 0x10055f3a0, `hasSuffix(" alone")`
+  0x10055f3e0 else nil); the six move verbs (`verb.count` is a runtime call at 0x10055f8ec — a
+  loop, not an if-chain); `guard t.contains(" go ") || t.contains(" goes ")` (0x10055ffc8/
+  0x100560014); the ten separators (0x100743f80) searched `.backwards`, offsets `dropped +
+  rest.distance(from:to:)` into `Array(t)`; folder normalisation (`my `/`a `/` folder` strips,
+  each followed by `.lowercased()` — the calls at 0x10055fc6c/0x10055fd34 — then
+  `\s+(go|goes)$`, two `isEmpty` guards at 0x10055fe5c/0x10055feac). There is **no** `guard
+  !t.isEmpty` after the regex (0x10055ef68 → 0x10055ef8c has none; an earlier note said so).
+- **rule(_:about:action:folder:)** — `stride(from: words.count - 1, through: 0, by: -1)` (the
+  `b.vs` on `count - 1`, 0x100560318) over `desktop/downloads/documents` (0x1007441e8) →
+  `places` with `prefix(1).uppercased() + dropFirst().lowercased()`; per word `w =
+  word.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "\"“”'’"))` (E2 80 99 =
+  U+2019, not ‘); `guard !ignored.contains(w), !w.isEmpty`; `kindWords[w]` → `formUnion`;
+  the `.`-stripped `extensionWords` lookup; otherwise **`kept.append(word.trimmingCharacters(in:
+  …))` — the original case** (the second trim at 0x1005607ec reads the element saved at
+  0x10056050c; the lowercased spill slot [x29-0xb8] is dead — reused for the Hasher at
+  0x1005605ac). Final guard `!kinds.isEmpty || !kept.isEmpty || !extensions.isEmpty ||
+  !places.isEmpty, kept.count <= 2` (0x100560930–0x10056095c; 0x100560a3c `cmp x8, #2; b.ls`);
+  `places: places.reversed()` (0x100560968); the Rule is built by field stores (UUID() at +0,
+  isOn = 1 at the field-2 offset, 0x10056097c–0x100560a30).
+- **The three tables**: `ignored` = the 22 words at 0x100744238; `kindWords` = 19 `add(_ words,
+  _ kinds)` groups — the local `add` (0x100561168) is a plain `for w in words { d[w] = kinds }`
+  (a store into the values array at 0x1005611ac, no union); group sizes 6, 2, 2, 6, 4, 3, 4, 5,
+  2, 5, 2, 6, 4, 4, 2, 9, 6, 1, 4 (each Set literal follows its words array in memory — the
+  pairing is confirmed by the destroy counts); `extensionWords` = a 21-pair `[String: String]`
+  literal at 0x100744440 (pdf/pdfs→pdf, dmg/dmgs→dmg, pkg, zip/zips→zip, png/pngs→png,
+  jpg/jpgs→jpg, jpeg, heic, mov, mp4, mp3, csv, docx, xlsx, pptx, txt). Static-array pointers
+  carry chained-fixup bits in their high bytes (`e0 7b 6d 00 00 08 40 00` = 0x1006d7be0): take
+  the low 32 bits | 0x100000000.
+- **RulesPane / RuleRow / LearnedSection / SuggestedRules — the demangled closure-context
+  types decide every disputed detail** (`ff_bodytype.py REGEX`, below). `RulesPane.body` is
+  `TupleView<(SuggestedRules, Section<Text, TupleView<(HStack<…onSubmit…, _ConditionalContent<
+  controlSize, disabled>)>, Text?>, Text>, Section<Text, onMove(perform: ((IndexSet, Int) ->
+  ())?), EmptyView>?, LearnedSection)>` — a plain `Form` with `.formStyle(.grouped).frame(height:
+  480, alignment: .center)` (GroupedFormStyle 0x1002802b0, Alignment.center 0x10028044c, 480.0
+  at 0x100280b1c), the rules Section under `if !rules.isEmpty` (count load 0x1002809ac `cbz`),
+  the `perform:` argument stored as `.some` unconditionally (0x100282104 — no `count > 1 ?
+  moveRules : nil`). `RuleRow.body` is `TupleView<(HStack<(VStack<(Text, Text)>, Spacer,
+  Button.buttonStyle, Toggle.labelsHidden, Button.help)>, Grid…?)>` with six GridRows — five
+  children in the HStack (the Edit/Done button, the hidden-label Toggle, the destructive trash
+  button), not a checkbox Toggle wrapping the row; fonts re-read (`HiraMinProN-W3` 14.5,
+  `system(12)` for the when/then line, `system(12.5, design: .serif)` on the Grid, padding 4).
+  `LearnedSection.body` is `TupleView<(ForEach<ReversedCollection<[Taught]>, String, row…>,
+  ForEach<[(offset: Int, element: Placed)], Int, row…>, Text?, confirmationDialog…)>` and the
+  `Array(…)` copy specialisation is over `ReversedCollection<EnumeratedSequence<[Placed]>>` —
+  `placed.enumerated().reversed()`, not `reversed().enumerated()`. `SuggestedRules.body` is
+  `TupleView<(Text?, ForEach<…, HStack<(Image.foregroundStyle, VStack<(Text, Text)>, Spacer,
+  Button<Text>, Button<Text>.buttonStyle)>)>` — two buttons: "No Thanks" (x1 = `x20 + 0x11` on
+  the "lightbulb" register, 0x1000e19b0) → `model.dismiss`, and "Add Rule" (0x1000e1a84) →
+  `model.adopt` (0x1000dec6c), both then `withAnimation(.default) { suggestions.removeAll {
+  $0.rule.text == suggestion.rule.text } }`; `HStack(alignment: .top, spacing: 10)` (0x4024…,
+  0x1000e16e0), `VStack(alignment: .leading, spacing: 3)`; the icon is `"lightbulb"` (9 bytes,
+  disc 0xE9, 0x1000e1944–0x1000e1958) — not "arrow.turn.down.right" (that string belongs to
+  another Commands.swift view) and not "lightbulb.fill".
+- **The `@Environment` convention.** `SuggestedRules._model` is initialised inside the pane's
+  own init by `Environment.init(_ wrappedValue: WrappedValue.Type)` (0x1005f7604, called at
+  0x100280794 with the Observable conformance and no object): `@Environment(AppModel.self)
+  private var model`, `SuggestedRules()` with no argument — the same init for `SettingsView` in
+  TidyApp (0x1002f2ae8). The earlier "memberwise `Pane(model:)`" rule was wrong; the
+  `SettingsView(model:)` / `ProPane` edits are dropped.
+- **Rule's nine stored properties are all `var`** (fieldmd 0x1006c2308 — `Taught.word` reads
+  `let` there, so the flag is read correctly); `RuleRow.save()` rewrites words/extensions/
+  places/folder through `change { inout Rule }`.
+- **AppModel**: `forgetKind(_:)` / `forgetPlace(_:folder:)` / `forgetAllLessons()` (0x10002a53c /
+  0x10002a6dc / 0x10002a884; partial applies 0x1002a4884 / 0x1002a4720 / 0x1002a45f8) replace
+  the invented `forgetEverythingLearned()`; `lessons` has `didSet { saveLessons() }`.
+  `FileCategory.carriesAmount` = `{invoice, receipt}` (`tst w0, #0xfe; cset eq`, 0x1004f6e60)
+  and `datedByCreation` = `{screenshot, photo, graphic, audio, video}` (mask 0xC1C00,
+  0x1004f6e40) — origin/main's cases were right, the older local ones wrong.
+- **`Task { … }` in `RulesPane.add()`** is plain: the closure is mangled `…addyyFyyYacfU_` with
+  no `ScM` (MainActor) marker, unlike `RuleRow`'s `…yyScMYccfU0_` closures.
+- Gates: TidyCore 0 errors / 4 warnings, Tidy 0 errors / 5 warnings (origin/main: 11). Stub:
+  `Availability: Equatable` (the SDK enum is Equatable; the Linux stub's associated-value case
+  blocked `== .available`), `Grid`/`GridRow`, `Button(role:action:label:)` added.
+- Tools: `/tmp/ff_bodytype.py REGEX [N]` (demangled closure-context trees for a body — the
+  fastest way to settle a view's shape), `/tmp/ff_smallchain.py DUMP` (every small Swift string
+  built by mov/movk chains in a rawdis dump), `/tmp/ff_smallref.py TEXT…` (functions whose code
+  builds a small string — matches the first word only, noisy), `/tmp/ff_dict.py ADDR N`
+  ((String, String) pairs, 32 bytes each), `/tmp/ff_strctx.py DUMP REGEX` (x0/x1 string decode
+  at matching calls; keeps x19–x28 across calls).

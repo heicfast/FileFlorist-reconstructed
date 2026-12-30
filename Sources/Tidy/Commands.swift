@@ -88,23 +88,33 @@ struct FloristCommands: Commands {
     }
 }
 
-/// The "Suggested from what you do" section above the rules.
-/// Evidence (`Tidy.SuggestedRules`, unit Commands (`#file "Tidy/Commands.
-/// swift"`); fields `_model: Environment<AppModel>`, `_suggestions:
-/// LazyState<[RuleSuggestion]>` starting empty): body 0x1000e0d5c = `Section {
-/// if suggestions.isEmpty { Text("Nothing yet. When you keep putting back a
-/// kind of file, or keep its old name, File Florist suggests a rule here.") };
-/// ForEach(suggestions) { suggestion in HStack(alignment: .leading, spacing: 3)
-/// { Image(systemName: "arrow.turn.down.right").foregroundStyle(Studio.
-/// accentText); VStack { Text(…suggestion.rule…); Text(suggestion.because).font(
-/// .callout) }; Spacer(); Button(…) { … }.buttonStyle(.borderedProminent) } } }
-/// header: { Text("Suggested from what you do") }.task { suggestions = await
-/// model.ruleSuggestions() }` (closures 0x1000e1254/0x1000e1664/0x1000e172c/
-/// 0x1000e1e0c, task 0x1000e2718).  The button (merged closures 0x1000e2150/
-/// 0x1000e2250) is `withAnimation(.default) { model.settings.rules.append(
-/// suggestion.rule); suggestions.removeAll { $0.id == suggestion.id } }` (Rule
-/// metadata, string compare, _ArrayBuffer).  The interpolated first text and
-/// the button label are OPEN.
+/// Rules File Florist suggests from what you do, listed above the rule
+/// editor in the Sorting > Your Rules pane.
+/// Evidence (Tidy/Commands.swift 122-150): body.getter 0x1000e0d5c —
+/// Section.create (0x1000e0f04) with header Text("Suggested from what to
+/// do")… header closure inlined at line 147 ("Suggested from what you do",
+/// 26 chars at 0x1006c6bb0); .task → _TaskModifier2 (priority
+/// TaskPriority.userInitiated 0x1005f986c, name "View.task @
+/// Tidy/Commands.swift:" line 150); content closure #1 0x1000e1254 (line
+/// 122): `if suggestions.isEmpty { Text("Nothing yet. …") .font(.callout)
+/// .foregroundStyle(.secondary) }` then ForEach(suggestions) (Identifiable
+/// init 0x1002a7248) → row closure 0x1000e1664 → HStack { … } content
+/// closure #1 0x1000e172c (line 129): Image(systemName: "lightbulb")
+/// .foregroundStyle(Studio.accentText) (static 0x100775ce0);
+/// VStack(alignment: .leading, spacing: 3) (0x4008…) content 0x1000e1e0c
+/// (line 131): Text(“…”) (literal 0xE2 80 9C +
+/// String interpolation + "”"), Text(suggestion.because) .font(.callout)
+/// .foregroundStyle(.secondary); Spacer(); Button("No Thanks") { … }
+/// (action = closure #2, line 136: model.dismiss(suggestion) then
+/// withAnimation(.default) { suggestions.removeAll { $0.rule.text ==
+/// suggestion.rule.text } } — merged bodies 0x1000e2150 / 0x1000e2250 with
+/// the action function pointer passed in x3: AppModel.dismiss 0x1000def38
+/// via PAF 0x1000e48c0); Button("Add Rule") { … } (closure #3, line 140,
+/// same shape with AppModel.adopt 0x1000dec6c via PAF 0x1000e4a44)
+/// .buttonStyle(.borderedProminent) (0x1000e1b34/0x1000e1ba4). The task
+/// closure 0x1000e2718 → resume #1 0x1000e2784 reads Environment.wrappedValue
+/// and awaits AppModel.ruleSuggestions() (0x1000dd460); resume #3 0x1000e2834
+/// stores the result into the suggestions state (LazyState.wrappedValue.set).
 struct SuggestedRules: View {
     @Environment(AppModel.self) private var model
     @State private var suggestions: [RuleSuggestion] = []
@@ -113,22 +123,27 @@ struct SuggestedRules: View {
         Section {
             if suggestions.isEmpty {
                 Text("Nothing yet. When you keep putting back a kind of file, or keep its old name, File Florist suggests a rule here.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
             ForEach(suggestions) { suggestion in
-                HStack(alignment: .top, spacing: 3) {
-                    Image(systemName: "arrow.turn.down.right")
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "lightbulb")
                         .foregroundStyle(Studio.accentText)
-                    VStack {
-                        Text(suggestion.rule.text)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("“\(suggestion.rule.text)”")
                         Text(suggestion.because)
                             .font(.callout)
+                            .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Make it a rule") {
-                        withAnimation(.default) {
-                            model.settings.rules.append(suggestion.rule)
-                            suggestions.removeAll { $0.id == suggestion.id }
-                        }
+                    Button("No Thanks") {
+                        model.dismiss(suggestion)
+                        withAnimation(.default) { suggestions.removeAll { $0.rule.text == suggestion.rule.text } }
+                    }
+                    Button("Add Rule") {
+                        model.adopt(suggestion)
+                        withAnimation(.default) { suggestions.removeAll { $0.rule.text == suggestion.rule.text } }
                     }
                     .buttonStyle(.borderedProminent)
                 }

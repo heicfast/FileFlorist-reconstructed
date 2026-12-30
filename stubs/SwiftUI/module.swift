@@ -999,12 +999,23 @@ public func withAnimation<Result>(_ animation: Animation? = .default, _ body: ()
 
 // MARK: - Controls
 
+// real API (macOS 13+): the two-dimensional layout RuleRow's editor uses
+public struct Grid<Content: View>: View {
+    public init(alignment: Alignment = .center, horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil, @ViewBuilder content: () -> Content) {}
+    public var body: EmptyView { EmptyView() }
+}
+public struct GridRow<Content: View>: View {
+    public init(alignment: Alignment? = nil, @ViewBuilder content: () -> Content) {}
+    public var body: EmptyView { EmptyView() }
+}
+
 public struct Button<Label: View>: View {
     public init(action: @escaping @MainActor () -> Void, @ViewBuilder label: () -> Label) {}
     public init(@ViewBuilder label: () -> Label, action: @escaping @MainActor () -> Void) { self.init(action: action, label: label) }
     public init(_ titleKey: LocalizedStringKey, action: @escaping @MainActor () -> Void) where Label == Text {}
     public init<S: StringProtocol>(_ title: S, action: @escaping () -> Void) where Label == Text {}
     public init(_ titleKey: LocalizedStringKey, role: ButtonRole? = nil, action: @escaping () -> Void) where Label == Text {}
+    public init(role: ButtonRole?, action: @escaping @MainActor () -> Void, @ViewBuilder label: () -> Label) {}
     public var body: EmptyView { EmptyView() }
 }
 public enum ButtonRole: Sendable, Hashable { case destructive, cancel }
