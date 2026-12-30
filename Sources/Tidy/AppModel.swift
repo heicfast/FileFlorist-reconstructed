@@ -1595,16 +1595,54 @@ extension AppModel {
     func undoLastSort(in url: URL) { }
     func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }
     func clearHistory() { history.removeAll() }
-    /// OPEN. Evidence: countTowardMilestones(_:) 0x10000f6c4 (1988 B) — only
-    /// sort's consumer calls it (0x10002f988 and the two duplicated tails),
-    /// with the batch's history count; `sortsFinished` is raised separately
-    /// by sort itself (0x10002f710), so this is NOT that counter. Seen: the
-    /// test-mode `LaunchArguments.string` / `.number` overrides, a
-    /// `profile.defaults.object(forKey:)` read bridged to Int
-    /// (0x10000f82c-0x10000f898), thresholds 0x48 / 0x18 / 0x28
-    /// (0x10000fb4c-0x10000fc7c), withAnimation and three Task creations —
-    /// a milestone celebration. Body still to decode.
-    func countTowardMilestones(_ count: Int) {}
+    /// The sorted-file counts that earn a celebration: the six-element
+    /// static array at 0x10071d5f0 (elements 0x10071d610-0x10071d638), walked
+    /// from the last to the first by countTowardMilestones.
+    static let milestones = [100, 500, 1000, 5000, 10000, 50000]
+
+    /// Counts a sort's files toward the next celebration. Evidence:
+    /// countTowardMilestones(_:) 0x10000f6c4 (1988 B): `guard count >= 1`
+    /// (0x10000f72c); in a test profile the launch argument "milestone" in
+    /// ["yes", "true", "1"] (0x10000f774-0x10000f7ec) forces the picture:
+    /// `Int(exactly: LaunchArguments.number("milestone"))` (0x10000f7fc, the
+    /// range check 0x10000fe1c-0x10000fe50) becomes the total from a zero
+    /// base; otherwise `before = profile.defaults.object(forKey: "sorted")
+    /// as? Int ?? 0` (the dynamic cast 0x10000f898, 0x10000f82c) and
+    /// `total = before + count`; `profile.defaults.set(total, forKey:
+    /// "sorted")` (setInteger:forKey: 0x10000fb34); then the milestones from
+    /// the last (0x48) down to the first (0x20): the first one with `before <
+    /// milestone && total >= milestone` (the ccmp at 0x10000fbb8) is
+    /// celebrated and the function returns (0x10000fdb4):
+    /// `withAnimation(Studio.settle) { milestone = n }` (closure #4
+    /// 0x10000fe88, the _milestone store 0x10000ffac, key path 0x100602b70)
+    /// and `Task { @MainActor [weak self] in try? await Task.sleep(for:
+    /// .seconds(3.1)); withAnimation(Studio.gentle) { self?.milestone = nil
+    /// } }` (closure #5 0x10000ffd8; resume (1) 0x10001006c with 3.1 s,
+    /// resumes (3)/(4) 0x100010180 / 0x100010234 both reaching closure #1
+    /// 0x1000102f4 — nil already → nothing, else withMutation(\.milestone) {
+    /// _milestone = nil }).
+    func countTowardMilestones(_ count: Int) {
+        guard count >= 1 else { return }
+        var before = 0
+        var total = count
+        if profile.isTest,
+           ["yes", "true", "1"].contains(LaunchArguments.string("milestone")?.lowercased() ?? ""),
+           let forced = LaunchArguments.number("milestone"), let exact = Int(exactly: forced) {
+            total = exact
+        } else {
+            before = profile.defaults.object(forKey: "sorted") as? Int ?? 0
+            total = before + count
+        }
+        profile.defaults.set(total, forKey: "sorted")
+        for milestone in Self.milestones.reversed() where before < milestone && total >= milestone {
+            withAnimation(Studio.settle) { self.milestone = milestone }
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(3.1))
+                withAnimation(Studio.gentle) { self?.milestone = nil }
+            }
+            return
+        }
+    }
 
     // Cards & decks
     func deck(for url: URL) -> FlightDeck { decks[url] ?? FlightDeck() }

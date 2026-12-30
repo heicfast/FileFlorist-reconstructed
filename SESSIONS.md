@@ -8456,6 +8456,14 @@ binding silenced in the copy (`typecheck.sh` currency rewrite).
     OPEN stub. `FolderState.lastSorted` is no longer written by sort — the binary's FolderState has no such field (19 fields);
     the "Nothing waiting · last sorted %@" line lives in `TopBar.status` (0x10011b340) → `readyLine` (0x10011cc3c) / `idleLine`
     (0x10011d8b0), whose date source is still to decode (the field at +0x370 read at 0x10011b4dc).
+- `countTowardMilestones(_:)` (0x10000f6c4, 1988 B) decoded after all (the "still to decode" above is closed): the six milestones
+  are the static array at 0x10071d5f0 — 100, 500, 1000, 5000, 10 000, 50 000, walked last-to-first; `guard count >= 1`; a test profile's
+  "milestone" launch argument (yes/true/1) forces `Int(exactly: LaunchArguments.number("milestone"))` from a zero base, otherwise
+  `before = defaults.object(forKey: "sorted") as? Int ?? 0`, `total = before + count`, stored back with setInteger:forKey:; the first
+  milestone with `before < m && total >= m` (ccmp 0x10000fbb8) is celebrated and the function returns:
+  `withAnimation(Studio.settle) { milestone = n }` (closure #4 0x10000fe88) and `Task { sleep 3.1 s;
+  withAnimation(Studio.gentle) { milestone = nil } }` (closure #5 0x10000ffd8, resumes 0x10001006c/0x100010180/0x100010234,
+  closure #1 0x1000102f4). Written as such (`AppModel.milestones` static).
 - `noteEdits(_:in:)` (0x10002ce1c, 1592 B) added: `edited[original]` → `lessons.noteRename(category:suggested:chosen:old:)` with the
   lessons didSet's saveLessons inlined (`profile.searchIndex.deletingLastPathComponent()` + "lessons.json", atomic write).
 - Types corrected from fieldmd/exports: `Sounds.Cue` has **eight** cases (brush, land, seal, chime, undo, attention, open, close; String,
