@@ -1372,7 +1372,7 @@ struct FolderCard: View {
                     // closure #2 0x10012e7e8 (the placeholder scaled), closure #3
                     // 0x10012e874: two SpringKeyframes — 1.025 / 0.09 s / no
                     // bounce, then 1.0 / 0.3 s / bounce 0.3, both 0.5 s springs.
-                    (placeholder: PlaceholderContentView<Double>, scale: Double) in
+                    placeholder, scale in
                     placeholder.scaleEffect(scale, anchor: .center)
                 } keyframes: { (_: Double) in
                     KeyframeTrack {
