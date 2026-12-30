@@ -24,6 +24,120 @@ public struct PrintedCode: Equatable, Sendable {
 /// Codes found in text (barcodes, product codes) — reconstructed.
 public enum Codes {
     public static func find(in text: String) -> [PrintedCode]? { nil }
+
+    /// Barcodes on a page's image, each turned into the printed code it carries.
+    /// Evidence (session 39): `Codes.read(in:)` 0x1003aec5c + resume 0x1003aee58 (2,784 B) runs a barcode
+    /// request through `Eyes.pictures` with an 8-second budget and routes every payload to
+    /// gstInvoice / boardingPass / sepa ("BC" prefix) / swiss ("SP") / pix / upi; the readers themselves
+    /// are not decoded yet, so no code is reported.
+    public static func read(in image: CGImage) async -> [PrintedCode] { [] }
+
+    /// The e-invoice embedded in a PDF (Factur-X / ZUGFeRD / XRechnung): the XML attachment's
+    /// seller, total, currency, number and date.
+    public static func eInvoice(in url: URL) -> PrintedCode? {
+        guard let document = CGPDFDocument(url as CFURL) else { return nil }
+        guard let catalog = CGPDFDocumentGetCatalog(document) else { return nil }
+        var names: CGPDFDictionaryRef?
+        guard CGPDFDictionaryGetDictionary(catalog, "Names", &names), let names else { return nil }
+        var files: CGPDFDictionaryRef?
+        guard CGPDFDictionaryGetDictionary(names, "EmbeddedFiles", &files), let files else { return nil }
+        for xml in embeddedXML(in: files, depth: 0) {
+            if let code = eInvoice(xml: xml) { return code }
+        }
+        return nil
+    }
+
+    /// Every `.xml` file attached under a PDF name tree, walking its Kids to five levels.
+    private static func embeddedXML(in dictionary: CGPDFDictionaryRef, depth: Int) -> [String] {
+        guard depth <= 5 else { return [] }
+        var found: [String] = []
+        var names: CGPDFArrayRef?
+        if CGPDFDictionaryGetArray(dictionary, "Names", &names), let names, CGPDFArrayGetCount(names) >= 2 {
+            var index = 1
+            while index < CGPDFArrayGetCount(names) {
+                var entry: CGPDFDictionaryRef?
+                if CGPDFArrayGetDictionary(names, index, &entry), let entry, let text = embeddedText(entry) {
+                    found.append(text)
+                }
+                index += 2
+            }
+        }
+        var kids: CGPDFArrayRef?
+        if CGPDFDictionaryGetArray(dictionary, "Kids", &kids), let kids {
+            for position in 0..<CGPDFArrayGetCount(kids) {
+                var kid: CGPDFDictionaryRef?
+                if CGPDFArrayGetDictionary(kids, position, &kid), let kid {
+                    found.append(contentsOf: embeddedXML(in: kid, depth: depth + 1))
+                }
+            }
+        }
+        return found
+    }
+
+    /// The text of one attached file, when it is an XML under five megabytes.
+    private static func embeddedText(_ spec: CGPDFDictionaryRef) -> String? {
+        var name: CGPDFStringRef?
+        guard CGPDFDictionaryGetString(spec, "UF", &name) || CGPDFDictionaryGetString(spec, "F", &name),
+              let name, let filename = CGPDFStringCopyTextString(name) as String? else { return nil }
+        guard filename.lowercased().hasSuffix(".xml") else { return nil }
+        var ef: CGPDFDictionaryRef?
+        guard CGPDFDictionaryGetDictionary(spec, "EF", &ef), let ef else { return nil }
+        var stream: CGPDFStreamRef?
+        guard CGPDFDictionaryGetStream(ef, "F", &stream) || CGPDFDictionaryGetStream(ef, "UF", &stream),
+              let stream else { return nil }
+        var format = CGPDFDataFormat.raw
+        guard let data = CGPDFStreamCopyData(stream, &format) as Data?, data.count < 5_000_000 else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    /// The fields of an e-invoice XML: UN/CEFACT (CrossIndustryInvoice) or UBL syntax.
+    static func eInvoice(xml: String) -> PrintedCode? {
+        guard xml.contains("CrossIndustryInvoice") || xml.contains("urn:oasis:names:specification:ubl") else { return nil }
+        let first = { (pattern: String) -> String? in
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: .dotMatchesLineSeparators) else { return nil }
+            guard let match = regex.firstMatch(in: xml, options: [], range: NSRange(xml.startIndex..., in: xml)),
+                  match.numberOfRanges > 1, let range = Range(match.range(at: 1), in: xml) else { return nil }
+            var text = String(xml[range]).trimmingCharacters(in: .whitespacesAndNewlines)
+            text = text.replacingOccurrences(of: "&lt;", with: "<")
+            text = text.replacingOccurrences(of: "&gt;", with: ">")
+            text = text.replacingOccurrences(of: "&quot;", with: "\"")
+            text = text.replacingOccurrences(of: "&apos;", with: "'")
+            text = text.replacingOccurrences(of: "&amp;", with: "&")
+            return text
+        }
+        let seller: String?
+        let amount: Double?
+        let currency: String?
+        let number: String?
+        let date: String?
+        if xml.contains("CrossIndustryInvoice") {
+            seller = first("<(?:\\w+:)?SellerTradeParty>.*?<(?:\\w+:)?Name>([^<]+)</")
+            amount = first("<(?:\\w+:)?GrandTotalAmount[^>]*>([^<]+)</").flatMap { Double($0) }
+            currency = first("<(?:\\w+:)?InvoiceCurrencyCode>([^<]+)</")
+                ?? first("GrandTotalAmount[^>]*currencyID=\"([A-Z]{3})\"")
+            number = first("<(?:\\w+:)?ExchangedDocument>.*?<(?:\\w+:)?ID>([^<]+)</")
+            if let stamp = first("<(?:\\w+:)?IssueDateTime>.*?<(?:\\w+:)?DateTimeString[^>]*>(\\d{8})</") {
+                date = String(stamp.prefix(4)) + "-" + String(stamp.dropFirst(4).prefix(2)) + "-" + String(stamp.suffix(2))
+            } else {
+                date = nil
+            }
+        } else {
+            seller = first("<cac:AccountingSupplierParty>.*?<cbc:(?:RegistrationName|Name)>([^<]+)</")
+            amount = first("<cbc:PayableAmount[^>]*>([^<]+)</").flatMap { Double($0) }
+            currency = first("<cbc:DocumentCurrencyCode[^>]*>([^<]+)</")
+                ?? first("PayableAmount[^>]*currencyID=\"([A-Z]{3})\"")
+            number = first("<cbc:ID>([^<]+)</cbc:ID>")
+            date = first("<cbc:IssueDate>(\\d{4}-\\d{2}-\\d{2})</")
+        }
+        var code = PrintedCode()
+        code.kind = .eInvoice
+        code.payee = seller
+        code.amount = amount
+        code.currency = currency
+        code.reference = number
+        code.date = date
+        return code
+    }
 }
 
 // TidyCore/Paperwork.swift — paper documents: the codes printed on them, the tax periods they belong to

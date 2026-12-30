@@ -25,6 +25,10 @@
 set -u
 export LD_LIBRARY_PATH=${FF_LIBS:-/tmp/lib:/tmp/tc/usr/lib/swift/linux:/tmp/tc/usr/lib/swift/host/compiler}
 SWIFT=${SWIFTBIN:-$( [ -x /tmp/tc/usr/bin/swiftc ] && echo /tmp/tc/usr/bin || echo /tmp/toolchain/bin )}
+# the symlink is the only thing /tmp/tc/usr holds; a careless `rm -rf /tmp/tc/*` removes it and would
+# otherwise leave the gate silently green with no compiler at all
+[ -e /tmp/tc/usr ] && [ -x /tmp/swift-full/usr/bin/swiftc ] && [ ! -x /tmp/tc/usr/bin/swiftc ] && ln -sfn /tmp/swift-full/usr /tmp/tc/usr
+if [ ! -x "$SWIFT/swiftc" ]; then echo "NO TOOLCHAIN at $SWIFT — run scripts/toolchain_setup.sh (or set SWIFTBIN)"; exit 2; fi
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 STUBS="$REPO/stubs"
 BUILD=/tmp/stubbuild

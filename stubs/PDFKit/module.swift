@@ -34,6 +34,8 @@ public class PDFDocument {
 }
 public class PDFPage {
     public var string: String? { fatalError() }
+    public func thumbnail(of size: CGSize, for box: PDFDisplayBox) -> AppKit.NSImage { fatalError() }
+    public var attributedString: NSAttributedString? { fatalError() }
     public var bounds: CGRect { get { fatalError() } set { fatalError() } }
     public func characterBounds(at index: Int) -> CGRect { fatalError() }
     public func bounds(for box: PDFDisplayBox) -> CGRect { fatalError() }

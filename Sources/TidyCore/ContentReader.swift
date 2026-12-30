@@ -81,43 +81,79 @@ public enum ContentReader {
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Read a PDF's words, title and headings — page kind from BestShot's paper heuristics.
-    public static func readPDF(_ url: URL) async throws -> FileContent {
-        guard let document = PDFDocument(url: url) else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        var content = FileContent()
-        content.pageCount = document.pageCount
-        content.documentTitle = documentAttributes(of: document).title
-        if document.isLocked { content.locked = true }
-        var words: [String] = []
-        var headings: [String] = []
-        var scannedPages = 0
-        for index in 0..<document.pageCount {
-            guard let page = document.page(at: index) else { continue }
-            let pageWords = pageWords(in: page.string ?? "")
-            words.append(contentsOf: pageWords)
-            if let text = page.string {
-                let tall = text.split(separator: "\n").filter { $0.count < 60 && $0 == $0.uppercased() }.map(String.init)
-                headings.append(contentsOf: tall)
-            }
-            if (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).count < 12 { scannedPages += 1 }
-        }
-        content.text = words.joined(separator: " ")
-        content.scanned = document.pageCount > 0 && scannedPages == document.pageCount
-        content.headings = headings
-        if let code = Codes.find(in: content.text) { content.codes = code }
-        return content
-    }
+    /// The words that name a paper you travel or pay with, in many languages.
+    static let paperWords = [
+        "boarding", "gate", "seat", "pnr", "flight", "iban", "upi", "gstin", "irn", "pix", "qr", "e-invoice",
+        "bordkarte", "flug", "embarquement", "embarque", "imbarco", "instapkaart", "vlucht", "vuelo", "volo", "voo",
+        "搭乗", "登机", "탑승", "посадоч", "рейс", "बोर्डिंग", "उड़ान", "صعود", "biniş", "uçuş", "penerbangan",
+        "zahlbar", "überweisung", "virement", "bonifico", "transferencia", "zahlteil", "payable", "pay by", "pay now",
+        "scan", "invoice", "bill", "rechnung", "facture", "factura", "fattura", "factuur", "fatura", "faktur",
+        "請求", "发票", "청구", "счёт", "счет", "बिल", "فاتورة",
+        "ticket", "billet", "billete", "biglietto", "bilhete", "fahrkarte", "乗車券", "火车票", "승차권",
+        "билет", "bilet", "tiket",
+    ]
 
-    /// Title, author, creator and dates from a PDF's document attributes.
-    static func documentAttributes(of document: PDFDocument) -> (title: String?, author: String?, creator: String?) {
+    /// A PDF's words, title, headings, page kind and codes: the text layer where there is one,
+    /// the camera-like read (OCR, barcodes, page kind) where there is not.
+    public static func readPDF(_ url: URL) async throws -> FileContent {
+        var content = FileContent()
+        guard let document = PDFDocument(url: url) else { return content }
+        content.pageCount = document.pageCount
+        if document.isLocked, !document.unlock(withPassword: "") {
+            content.locked = true
+            return content
+        }
         let attributes = document.documentAttributes ?? [:]
-        let title = (attributes[PDFDocumentAttribute.titleAttribute] as? String)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let author = attributes[PDFDocumentAttribute.authorAttribute] as? String
-        let creator = attributes[PDFDocumentAttribute.creatorAttribute] as? String
-        return (title, author, creator)
+        content.documentTitle = (attributes[.titleAttribute] as? String).flatMap(cleanDocumentTitle)
+        var text = ""
+        for index in 0..<min(3, document.pageCount) where text.count <= 5999 {
+            if let page = document.page(at: index), let string = page.string {
+                text += string + "\n"
+            }
+        }
+        if document.pageCount >= 4, let page = document.page(at: document.pageCount - 1), let last = page.string {
+            text += String(last.prefix(4500)) + "\n"
+            text += String(last.suffix(1500))
+        }
+        if let page = document.page(at: 0) { content.headings = headings(of: page) }
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).count < 20 {
+            content.scanned = true
+            text = ""
+        } else if paperWords.contains(where: String(text.prefix(6000)).lowercased().contains),
+                  let page = document.page(at: 0),
+                  let image = page.thumbnail(of: CGSize(width: 1800, height: 1800), for: .mediaBox)
+                      .cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            let codes = await Codes.read(in: image)
+            if !codes.isEmpty { content.codes = codes }
+        }
+        var nothingRead = false
+        if document.pageCount > 0 {
+            for index in 0..<max(document.pageCount, 2) {
+                if index == 1 {
+                    let lower = text.lowercased()
+                    if text.count >= 250, lower.contains("cover sheet"), lower.contains("fax") { break }
+                }
+                guard let page = document.page(at: index),
+                      let image = page.thumbnail(of: CGSize(width: 1800, height: 1800), for: .mediaBox)
+                          .cgImage(forProposedRect: nil, context: nil, hints: nil) else { continue }
+                guard let reading = await bestReading(of: image, starting: nil) else {
+                    nothingRead = true
+                    continue
+                }
+                text += reading.rowLines.joined(separator: "\n") + "\n"
+                if index == 0 {
+                    content.headings = reading.headings
+                    if let kind = await PaperPictures.kind(ofPage: image) {
+                        content.pageKind = kind.category.rawValue
+                        content.pageKindProbability = kind.probability
+                    }
+                }
+            }
+        }
+        content.wordsMissed = nothingRead && text.isEmpty
+        if let code = Codes.eInvoice(in: url) { content.codes = (content.codes ?? []) + [code] }
+        content.text = tidy(text)
+        return content
     }
 
     /// The lines that stand out on a page: the largest type among its first lines,
@@ -161,7 +197,7 @@ public enum ContentReader {
         if inLetterhead, words.count >= 3 {
             let first = words[0]
             if first.count >= 1, first.count < 4, first.allSatisfy({ $0.isLetter && $0.isUppercase }), words[1].count >= 3,
-               words[1...].prefix(first.count).compactMap { $0.first.map { String($0).uppercased() } }.joined() == first {
+               words[1...].prefix(first.count).compactMap({ $0.first.map { String($0).uppercased() } }).joined() == first {
                 words.removeFirst()
             }
         }
@@ -206,6 +242,27 @@ public enum ContentReader {
         guard initials.count >= text.count else { return false }
         if text.count == 1, initials.count == 1, initials[0].count <= 3 { return false }
         return initials.prefix(text.count).compactMap { $0.first.map { String($0).uppercased() } }.joined() == text
+    }
+
+    /// A PDF's title attribute as a document name: Office's "Microsoft Word - " prefixes
+    /// and file extensions taken off, web and UNC paths and the unhelpful ones refused.
+    static func cleanDocumentTitle(_ title: String) -> String? {
+        var text = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        for prefix in ["Microsoft Word - ", "Microsoft PowerPoint - ", "Microsoft Excel - "] where text.hasPrefix(prefix) {
+            text = String(text.dropFirst(prefix.count))
+        }
+        let ext = (text as NSString).pathExtension.lowercased()
+        if ["html", "htm", "php", "asp", "aspx", "jsp", "txt", "png", "jpg", "jpeg", "gif", "svg", "eml", "msg"].contains(ext) {
+            return nil
+        }
+        if text.contains("://") || text.hasPrefix("file:") || text.hasPrefix("/") { return nil }
+        if ["doc", "docx", "pages", "ppt", "pptx", "key", "xls", "xlsx", "indd", "pdf"].contains(ext) {
+            text = (text as NSString).deletingPathExtension
+        }
+        text = text.replacingOccurrences(of: "_", with: " ")
+        if text.isEmpty || text.count > 119 { return nil }
+        if NameQuality.isUnclear(text) { return nil }
+        return text
     }
 
     /// Read one image's labels, hints, faces and EXIF facts.

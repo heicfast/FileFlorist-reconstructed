@@ -39,7 +39,7 @@ def decode_array(b, vm, count=None):
         o, sec = off(a)
         w0, w1 = struct.unpack_from("<QQ", d, o)
         disc = w1 >> 56
-        if (disc & 0xF0) == 0xE0:
+        if (disc & 0xF0) in (0xE0, 0xA0):          # 0xE0 small ASCII, 0xA0 small with non-ASCII bytes
             n = disc & 0xF
             raw = struct.pack("<QQ", w0, w1 & 0x00FFFFFFFFFFFFFF)[:n]
             return raw.decode("utf-8", "replace"), "small"
