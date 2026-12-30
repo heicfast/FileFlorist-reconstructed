@@ -43,11 +43,38 @@ def unescape(m):
         return body
 
 
+class _M:
+    """Stand-in for a re match: group(1) the raw marker, group(2) the body."""
+    def __init__(self, raw, body):
+        self._g = (raw, body)
+
+    def group(self, i):
+        return self._g[i - 1]
+
+
+def ml(body, raw):
+    """A multi-line literal's value before escapes: the newline after the
+    opening delimiter goes, and so does the indentation of the closing line
+    from every content line (Swift's rule); the last content line keeps its
+    newline."""
+    if body.startswith("\n"):
+        body = body[1:]
+    lines = body.split("\n")
+    if not lines[-1].strip():
+        indent = lines[-1]
+        body = "\n".join(ln[len(indent):] if ln.startswith(indent) else ln.lstrip() for ln in lines[:-1]) + "\n"
+    return _M(raw, body)
+
+
 lits = set(m.group(0) for m in re.finditer(r'#{0,2}"((?:[^"\\\n]|\\.)*)"', src_text))
 lits_unescaped = set()
 for l in lits:
     m = re.match(r'(#{0,2})"(.*)"$', l, re.S)
     lits_unescaped.add(unescape(m))
+# multi-line literals (""" … """ / #""" … """) hold real newlines; the
+# single-line pattern above only sees their empty opening quotes.
+for m in re.finditer(r'(#{0,2})"""((?:[^\\]|\\.)*?)"""', src_text, re.S):
+    lits_unescaped.add(unescape(ml(m.group(2), m.group(1))))
 # also literal segments of interpolations
 segs = set()
 for l in lits_unescaped:

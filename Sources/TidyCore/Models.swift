@@ -76,6 +76,49 @@ struct AIVerdict {
     var kind: AIKind
 }
 
+extension AIKind {
+    /// The kind a category asks the model for: the nine document kinds keep
+    /// their names, every later category (document onward) is `otherDocument`.
+    /// Evidence: TidyCore.AIKind.init(TidyCore.FileCategory) 0x1004ee150
+    /// (`<Arg[1] = Dead>`): the category's tag passes when below 9 (`csel w0, w0, #9, lo`),
+    /// else 9 — a switch the compiler folded to that select.
+    init(_ category: FileCategory) {
+        switch category {
+        case .invoice: self = .invoice
+        case .receipt: self = .receipt
+        case .bankStatement: self = .bankStatement
+        case .taxDocument: self = .taxDocument
+        case .contract: self = .contract
+        case .idDocument: self = .idDocument
+        case .ticket: self = .ticket
+        case .resume: self = .resume
+        case .studyMaterial: self = .studyMaterial
+        default: self = .otherDocument
+        }
+    }
+}
+
+extension FileCategory {
+    /// The category a model kind names: the same nine names, `otherDocument`
+    /// being `document`. Evidence: ModelJudge.verdict 0x1004d6b18 stores the
+    /// answer's `kind` byte straight into the Judgement — the conversion is
+    /// the identity on tags (0-8 same-named, 9 → 9).
+    init(_ kind: AIKind) {
+        switch kind {
+        case .invoice: self = .invoice
+        case .receipt: self = .receipt
+        case .bankStatement: self = .bankStatement
+        case .taxDocument: self = .taxDocument
+        case .contract: self = .contract
+        case .idDocument: self = .idDocument
+        case .ticket: self = .ticket
+        case .resume: self = .resume
+        case .studyMaterial: self = .studyMaterial
+        case .otherDocument: self = .document
+        }
+    }
+}
+
 @Generable
 enum AIPictureKind {
     case photo
@@ -89,6 +132,7 @@ enum AIPictureKind {
 
 @Generable
 enum AITheme {
+    @Guide(description: "The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport (balls, sports gear, games, exercise), music (instruments, records, art), work (computers, desks), text (pages, notes), people (a person is the subject), none.")
     case people
     case food
     case travel

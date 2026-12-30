@@ -82,6 +82,24 @@ public     var repeated: [Taught] {
         return Set(titles)
     }
 
+    /// The newest three renamings of a kind, phrased for the model.
+    /// Evidence: `Lessons.styleExamples(for:)` 0x1004a8a70 (700 B, `<Arg[1] =
+    /// Exploded>`): `renamed` count 0 → the empty array (0x1004a8b98/0x1004a8cf8);
+    /// the loop 0x1004a8ab0-0x1004a8b08 walks the 40-byte `Renamed` elements
+    /// from the last (index −1, pointer −0x28) and copies those whose category
+    /// byte (`ldurb w19, [x20, #-0x10]`) equals the argument into a new
+    /// `[Renamed]`; `n = min(count, 3)` 0x1004a8b9c; per element, `StringGuts.grow`
+    /// (0x1a) then `append` of "Not “" (small string, 0x1004a8c18), `suggested`
+    /// (0x1004a8c40), "” but “" (0x1004a8c44-0x1004a8c5c), `chosen`
+    /// (0x1004a8c6c) and "”." (0x1004a8c74).
+    func styleExamples(for category: FileCategory) -> [String] {
+        var matches: [Renamed] = []
+        for lesson in renamed.reversed() where lesson.category == category {
+            matches.append(lesson)
+        }
+        return matches.prefix(3).map { "Not “\($0.suggested)” but “\($0.chosen)”." }
+    }
+
     // Month names, so "March" in a name can be told from a word you taught.
     static let months: Set<String> = [
         "january", "february", "march", "april", "may", "june", "july",

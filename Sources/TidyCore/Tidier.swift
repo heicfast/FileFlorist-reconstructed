@@ -375,10 +375,11 @@ public struct Tidier {
     ///   `<` 0x1005bbc60: resting → (8) 0x1005bbcc0 `health.trouble += 1` in one on-actor
     ///   hop (an inlined actor method — `troubled()` here; overflow trap brk #1), (9) 0x1005bbcf0
     ///   `heard = nil`, (10) 0x1005bbd5c reads `health.trouble`
-    ///   again; else → (12) 0x1005bc76c: `AnswerBook.key(facts, deeper, wantsName:)`
-    ///   0x1005bc7a8, `Classifier.judge` 0x1005bc7bc → `lessons.exampleTitles(for:)`
-    ///   0x1005bc7c4, `AnswerBook.shared.answer(for: key, work:)` 0x1005bc940 with the
-    ///   closure capturing facts, deeper, wantsName and lessons (0x1005bc884) → (13) →
+    ///   again; else → (12) 0x1005bc76c: `ModelJudge.judge(…)` inlined — its
+    ///   `AnswerBook.key(facts, deeper, wantsName:)` 0x1005bc7a8, `Classifier.judge`
+    ///   0x1005bc7bc → `lessons.exampleTitles(for:)` 0x1005bc7c4, its
+    ///   `AnswerBook.shared.answer(for: key, work:)` 0x1005bc940 with the closure
+    ///   capturing facts, deeper, wantsName and lessons (0x1005bc884) → (13) →
     ///   (14) 0x1005bc9bc: an answer whose title, lowercased, is an example title gets
     ///   `title = nil` (0x1005bca3c-0x1005bca9c), `heard = answer` 0x1005bca14 → (10).
     /// - (11) 0x1005bbd80: `troubled = heard == nil && troubleBefore < troubleAfter`
@@ -430,11 +431,8 @@ public struct Tidier {
                     await AppleIntelligence.health.troubled()
                     heard = nil
                 } else {
-                    let key = AnswerBook.key(facts, deeper, wantsName: wantsName)
                     let examples = lessons.exampleTitles(for: Classifier.judge(facts, deeper).category)
-                    var answer = await AnswerBook.shared.answer(for: key) {
-                        await ModelJudge.judge(facts, deeper, wantsName: wantsName, lessons: lessons)
-                    }
+                    var answer = await ModelJudge.judge(facts, deeper, wantsName: wantsName, lessons: lessons)
                     if let title = answer?.title, examples.contains(title.lowercased()) { answer?.title = nil }
                     heard = answer
                 }

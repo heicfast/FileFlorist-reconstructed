@@ -1,4 +1,4 @@
-# units 97; strings referenced 1371; missing from sources 541 (39%)
+# units 97; strings referenced 1371; missing from sources 500 (36%)
 
 == Tidy/FolderView  missing 46/75
    0x1006c7130 <- 0x100111010 closure #1 () -> SwiftUI.ScrollPosition in static Tidy.FolderView.($s4Tidy10FolderViewV14s
@@ -274,138 +274,6 @@
    0x1006d2550 <- 0x10047a508 function signature specialization <Arg[1] = Dead> of static TidyCore.Insights.storage(Tidy
         'arrived this month'
 
-== TidyCore/ModelJudge  missing 36/56
-   0x1006d4b00 <- 0x1004c4db4 one-time initialization function for documents
-        "You sort a person's files and give them clear, short names. Decide what one file IS, by its purpose, never by words it happens to mention.\ninvoice: a bill still asking to be paid, sent by a seller or "
-   0x1006d5170 <- 0x1004c4db4 one-time initialization function for documents
-        "Use only what you are given. Never invent names, places, dates or amounts. Never guess who someone is from their face: use a person's name only if it is said or written. Never mention the file format "
-   0x1006d59c0 <- 0x1004c4e44 one-time initialization function for pictures
-        'You look at one picture and name it for its owner. Name exactly what you see, as specifically as you can: for a ball, which sport it\'s from; "flute" rather than "instrument"; "parrot" rather than "bir'
-   0x1006d5810 <- 0x1004c4ed4 one-time initialization function for writtenPictures
-        '\nThe words written in a picture say which one it is, not what it is: a card printed "Saffron Table" is a business card, a page headed "Masala chai" is a recipe.'
-   0x1006d53f0 <- 0x1004c4f70 one-time initialization function for videos
-        "You name a person's video files. You get frames from one video, in order, and anything known about it. What is said tells you the topic. What is seen tells you the place or the subject. When nothing t"
-   0x1006d5770 <- 0x1004c5000 one-time initialization function for recordings
-        "You name a person's voice recordings by what is talked about. "
-   0x1006d5360 <- 0x1004c6928 (3) suspend resume partial function for static TidyCore.ModelJudge.(aboutVideo in _E029C7D
-        'model: fetching frames'
-   0x1006d5280 <- 0x1004c7bac (9) suspend resume partial function for static TidyCore.ModelJudge.(aboutVideo in _E029C7D
-        '^(JPE?G|PNG|HEIC|HEIF|GIF|TIFF|WebP|MP4|MOV)\\s+(image|photo|picture|file|video)\\s+(of\\s+)?'
-   0x1006d52e0 <- 0x1004c7bac (9) suspend resume partial function for static TidyCore.ModelJudge.(aboutVideo in _E029C7D
-        '^(a |an |the )?(short |quick )?(video|clip|footage|recording|film|photo|picture|image)\\s+(of|showing|about)\\s+(a |an |the )?'
-   0x1006d5750 <- 0x1004c9ed0 (5) suspend resume partial function for static TidyCore.ModelJudge.(aboutRecording in _E02
-        'model: recording'
-   0x1006d57d0 <- 0x1004cbff8 (5) suspend resume partial function for static TidyCore.ModelJudge.(aboutPicture in _E029C
-        'model: picture with writing'
-   0x1006d57b0 <- 0x1004d09f4 (29) suspend resume partial function for static TidyCore.ModelJudge.(aboutPicture in _E029
-        'model: picture, exactly which'
-   0x1006d4900 <- 0x1004d66a8 (1) suspend resume partial function for static TidyCore.ModelJudge.verdict(_: TidyCore.Fil
-        '. Look again, carefully, at what it is for.'
-   0x1006d5bc0 <- 0x1004d7270 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #1 () async throws -> TidyCore
-        '\nThe picture is the first page of the file.'
-   0x1006d5ba0 <- 0x1004d73bc one-time initialization function for pictureRoom
-        'FLORIST_PICTURE_ROOM'
-   0x1006d57f0 <- 0x1004d7774 one-time initialization function for pictureSide
-        'FLORIST_PICTURE_SIDE'
-   0x1006d5b80 <- 0x1004d7b1c closure #1 @Sendable (Swift.Int) -> Swift.String in static TidyCore.ModelJudge.(aboutPictu
-        'Words written in the picture'
-   0x1006d53a0 <- 0x1004d7b1c closure #1 @Sendable (Swift.Int) -> Swift.String in static TidyCore.ModelJudge.(aboutPictu
-        '\nA simpler program thinks it shows: '
-   0x1006d58c0 <- 0x1004d7d3c closure #1 @Sendable (Swift.Int) -> Swift.String in closure #6 () async throws -> TidyCore
-        'The picture was called “'
-   0x1006d58e0 <- 0x1004d7d3c closure #1 @Sendable (Swift.Int) -> Swift.String in closure #6 () async throws -> TidyCore
-        "”. Say exactly what it is, as specifically as you can: for a ball, which sport's ball; for a bird, an animal or a flower, which kind; for food, which dish; for a vehicle, which kind. Answer in 1 to 4 "
-   0x1006d5380 <- 0x1004d7de0 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #3 () async throws -> TidyCore
-        'Words seen on screen'
-   0x1006d53d0 <- 0x1004d7de0 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #3 () async throws -> TidyCore
-        '\nThe pictures are frames from '
-   0x1006d4570 <- 0x1004e5d54 static TidyCore.AIWrittenPicture.generationSchema.getter : FoundationModels.GenerationSche
-        'The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport ('
-   0x1006d4950 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'Current file name: '
-   0x1006d4ae0 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'Downloaded from '
-   0x1006d4ac0 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'This is a screenshot.'
-   0x1006d4aa0 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        ', filmed vertically'
-   0x1006d4a80 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        ', filmed horizontally'
-   0x1006d4a60 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'Its own description: '
-   0x1006d4a20 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'It has no sound.'
-   0x1006d4a40 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'It has little sound.'
-   0x1006d4970 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'What is said in it:\n"""\n'
-   0x1006d49e0 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        "Someone speaks in it, in a language that couldn't be followed."
-   0x1006d4990 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'Its subtitles:\n"""\n'
-   0x1006d49b0 <- 0x1004ee164 function signature specialization <Arg[5] = Dead> of static TidyCore.ModelJudge.lines(abou
-        'How the owner likes such files named:\n'
-   0x1006cf330 <- 0x1004ef86c function signature specialization <Arg[1] = Dead> of TidyCore.AIKind.init(FoundationModels
-        'Unexpected value "'
-
-== TidyCore/Scoreboard  missing 28/33
-   0x1006d7c70 <- 0x100565be8 (6) suspend resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.U
-        'video: %.0f s, %.0f×%.0f, still %.2f, frames %@'
-   0x1006d7cb0 <- 0x100565be8 (6) suspend resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.U
-        'sort by itself: '
-   0x1006d7c50 <- 0x100566da0 (7) await resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.URL
-        'paper model alone: '
-   0x1006d5c10 <- 0x100566da0 (7) await resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.URL
-        'appleIntelligence'
-   0x1006d7cd0 <- 0x10056dc58 (3) suspend resume partial function for static TidyCore.Scoreboard.time(_: Foundation.URL,
-        '%d files in %.1f s (getting ready first took %.1f s)'
-   0x1006d7d10 <- 0x10056dc58 (3) suspend resume partial function for static TidyCore.Scoreboard.time(_: Foundation.URL,
-        '  %-12@ %3d files, %6.2f s each, %6.2f s at most'
-   0x1006d7d50 <- 0x10056dc58 (3) suspend resume partial function for static TidyCore.Scoreboard.time(_: Foundation.URL,
-        'Stages (a stage can sit inside another):'
-   0x1006d7f10 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        'not found as a copy of '
-   0x1006d7f30 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        'taken for a copy of '
-   0x1006d7d80 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        '%-26@ %3d of %3d  %3.0f%%  %5.1f s a file'
-   0x1006d7de0 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        '“Not sure” on '
-   0x1006d7e00 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        ' of them wrong; sure but wrong on '
-   0x1006d7680 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        "\\b(do not share|don't share|valid for|is your)\\b"
-   0x1006d7e80 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        ' wrong (not shown, never tuned on).'
-   0x1006d7e30 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        '“Not sure” (✓ right, ✗ wrong):'
-   0x1006d7e60 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        'Named by their heading alone:'
-   0x1006d7eb0 <- 0x100576448 (7) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        'Named by their heading alone: '
-   0x1006d7ed0 <- 0x100576448 (7) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        ' pictures renamed or kept'
-   0x1006d7ef0 <- 0x100576448 (7) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
-        ' of them sealed)'
-   0x1006d7f80 <- 0x10057e108 function signature specialization <Arg[0] = Owned To Guaranteed> of generic specialization
-        "Duplicate values for key: '"
-   0x1006d7f50 <- 0x10057e108 function signature specialization <Arg[0] = Owned To Guaranteed> of generic specialization
-        'Swift/arm64e-apple-macos.swiftinterface'
-   0x1006d80f0 <- 0x10057efd8 function signature specialization <Arg[1] = Dead> of static TidyCore.Scoreboard.namedByHea
-        '\\s*\\d{4}-\\d{2}-\\d{2}(\\s+\\d+)?$'
-   0x1006d8060 <- 0x10057f5f4 function signature specialization <Arg[1] = Dead> of static TidyCore.Scoreboard.sumInName(
-        '(?:(?:R\\$|[$€£₹¥₩]|\\brs\\.?)\\s?(\\d[\\d.,]*\\d|\\d)(?![\\d-]))|(?:(?<![\\d-])(\\d[\\d.,]*\\d|\\d)\\s?(?:€|£|₹|¥|₩|\\bEUR\\b|\\bINR\\b))'
-   0x1006d8020 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
-        "name doesn't say which: "
-   0x1006d7fe0 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
-        "name doesn't have the total "
-   0x1006d7fc0 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
-        '(19|20)\\d{2}-\\d{2}-\\d{2}'
-   0x1006d8000 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
-        "”, which isn't in the file"
-   0x1006d7fa0 <- 0x10057fe18 function signature specialization <Arg[2] = Dead> of static TidyCore.Scoreboard.mistakes(i
-        " isn't printed on it"
-
 == Tidy/SearchView  missing 22/25
    0x1006cafb0 <- 0x100252adc Tidy.SearchView.body.getter : some
         'Tidy/SearchView.swift'
@@ -451,6 +319,50 @@
         '*"cd || kMDItemDisplayName == "*'
    0x1006caf90 <- 0x1002618f8 (1) suspend resume partial function for function signature specialization <Arg[2] = Dead> 
         'files(containing:in:)'
+
+== TidyCore/Scoreboard  missing 21/33
+   0x1006d7c70 <- 0x100565be8 (6) suspend resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.U
+        'video: %.0f s, %.0f×%.0f, still %.2f, frames %@'
+   0x1006d7cb0 <- 0x100565be8 (6) suspend resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.U
+        'sort by itself: '
+   0x1006d7c50 <- 0x100566da0 (7) await resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.URL
+        'paper model alone: '
+   0x1006d5c10 <- 0x100566da0 (7) await resume partial function for static TidyCore.Scoreboard.explain(_: Foundation.URL
+        'appleIntelligence'
+   0x1006d7cd0 <- 0x10056dc58 (3) suspend resume partial function for static TidyCore.Scoreboard.time(_: Foundation.URL,
+        '%d files in %.1f s (getting ready first took %.1f s)'
+   0x1006d7d10 <- 0x10056dc58 (3) suspend resume partial function for static TidyCore.Scoreboard.time(_: Foundation.URL,
+        '  %-12@ %3d files, %6.2f s each, %6.2f s at most'
+   0x1006d7d50 <- 0x10056dc58 (3) suspend resume partial function for static TidyCore.Scoreboard.time(_: Foundation.URL,
+        'Stages (a stage can sit inside another):'
+   0x1006d7f10 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        'not found as a copy of '
+   0x1006d7f30 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        'taken for a copy of '
+   0x1006d7d80 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        '%-26@ %3d of %3d  %3.0f%%  %5.1f s a file'
+   0x1006d7de0 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        '“Not sure” on '
+   0x1006d7e00 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        ' of them wrong; sure but wrong on '
+   0x1006d7680 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        "\\b(do not share|don't share|valid for|is your)\\b"
+   0x1006d7e80 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        ' wrong (not shown, never tuned on).'
+   0x1006d7e30 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        '“Not sure” (✓ right, ✗ wrong):'
+   0x1006d7e60 <- 0x1005719c8 (3) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        'Named by their heading alone:'
+   0x1006d7eb0 <- 0x100576448 (7) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        'Named by their heading alone: '
+   0x1006d7ed0 <- 0x100576448 (7) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        ' pictures renamed or kept'
+   0x1006d7ef0 <- 0x100576448 (7) suspend resume partial function for static TidyCore.Scoreboard.run(on: Foundation.URL,
+        ' of them sealed)'
+   0x1006d7f80 <- 0x10057e108 function signature specialization <Arg[0] = Owned To Guaranteed> of generic specialization
+        "Duplicate values for key: '"
+   0x1006d7f50 <- 0x10057e108 function signature specialization <Arg[0] = Owned To Guaranteed> of generic specialization
+        'Swift/arm64e-apple-macos.swiftinterface'
 
 == Tidy/OverviewView  missing 16/50
    0x1006c8df0 <- 0x1001ef5d0 function signature specialization <Arg[0] = [Closure Propagated : closure #5 ((key: TidyCo
@@ -579,6 +491,36 @@
         'QuickLook/Thumbnail.jpg'
    0x1006d1e40 <- 0x100431654 function signature specialization <Arg[1] = Dead> of static TidyCore.Formats.decodeWords(S
         '=\\?([^?]+)\\?([bBqQ])\\?([^?]*)\\?='
+
+== TidyCore/ModelJudge  missing 14/56
+   0x1006d5280 <- 0x1004c7bac (9) suspend resume partial function for static TidyCore.ModelJudge.(aboutVideo in _E029C7D
+        '^(JPE?G|PNG|HEIC|HEIF|GIF|TIFF|WebP|MP4|MOV)\\s+(image|photo|picture|file|video)\\s+(of\\s+)?'
+   0x1006d52e0 <- 0x1004c7bac (9) suspend resume partial function for static TidyCore.ModelJudge.(aboutVideo in _E029C7D
+        '^(a |an |the )?(short |quick )?(video|clip|footage|recording|film|photo|picture|image)\\s+(of|showing|about)\\s+(a |an |the )?'
+   0x1006d5750 <- 0x1004c9ed0 (5) suspend resume partial function for static TidyCore.ModelJudge.(aboutRecording in _E02
+        'model: recording'
+   0x1006d57d0 <- 0x1004cbff8 (5) suspend resume partial function for static TidyCore.ModelJudge.(aboutPicture in _E029C
+        'model: picture with writing'
+   0x1006d57b0 <- 0x1004d09f4 (29) suspend resume partial function for static TidyCore.ModelJudge.(aboutPicture in _E029
+        'model: picture, exactly which'
+   0x1006d5bc0 <- 0x1004d7270 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #1 () async throws -> TidyCore
+        '\nThe picture is the first page of the file.'
+   0x1006d5b80 <- 0x1004d7b1c closure #1 @Sendable (Swift.Int) -> Swift.String in static TidyCore.ModelJudge.(aboutPictu
+        'Words written in the picture'
+   0x1006d53a0 <- 0x1004d7b1c closure #1 @Sendable (Swift.Int) -> Swift.String in static TidyCore.ModelJudge.(aboutPictu
+        '\nA simpler program thinks it shows: '
+   0x1006d58c0 <- 0x1004d7d3c closure #1 @Sendable (Swift.Int) -> Swift.String in closure #6 () async throws -> TidyCore
+        'The picture was called “'
+   0x1006d58e0 <- 0x1004d7d3c closure #1 @Sendable (Swift.Int) -> Swift.String in closure #6 () async throws -> TidyCore
+        "”. Say exactly what it is, as specifically as you can: for a ball, which sport's ball; for a bird, an animal or a flower, which kind; for food, which dish; for a vehicle, which kind. Answer in 1 to 4 "
+   0x1006d5380 <- 0x1004d7de0 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #3 () async throws -> TidyCore
+        'Words seen on screen'
+   0x1006d53d0 <- 0x1004d7de0 closure #1 @Sendable (Swift.Int) -> Swift.String in closure #3 () async throws -> TidyCore
+        '\nThe pictures are frames from '
+   0x1006d4570 <- 0x1004e5d54 static TidyCore.AIWrittenPicture.generationSchema.getter : FoundationModels.GenerationSche
+        'The subject: food (dishes, drinks), travel (places, landmarks, cities), nature (plants, flowers, landscapes, weather), animals (any animal or bird), style (clothes), spaces (rooms, furniture), sport ('
+   0x1006cf330 <- 0x1004ef86c function signature specialization <Arg[1] = Dead> of TidyCore.AIKind.init(FoundationModels
+        'Unexpected value "'
 
 == TidyCore/NameDetails  missing 14/21
    0x1006d6000 <- 0x100517a00 function signature specialization <Arg[1] = Dead> of static TidyCore.NameDetails.logName([
@@ -724,26 +666,6 @@
    0x1006cf330 <- 0x10035f130 function signature specialization <Arg[1] = Dead> of TidyCore.AIRuleAction.init(Foundation
         'Unexpected value "'
 
-== TidyCore/Models  missing 9/17
-   0x1006d5c80 <- 0x1004f92e8 TidyCore.FileContent.(CodingKeys in _08C4869C0E4C0E2368C48797962B85ED).stringValue.getter 
-        'pageKindProbability'
-   0x1006d5c10 <- 0x1004fbeb8 TidyCore.Proposal.Source.rawValue.getter : Swift.String
-        'appleIntelligence'
-   0x1006d5d90 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
-        'useAppleIntelligence'
-   0x1006d5d70 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
-        'onlyUnclearNames'
-   0x1006d5cc0 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
-        'namesFromCalendar'
-   0x1006d5cf0 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
-        'notesForSpotlight'
-   0x1006d5dc0 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
-        'gatherDuplicates'
-   0x1006d5c40 <- 0x100500cc4 TidyCore.TidyError.errorDescription.getter : Swift.String?
-        'Reading the file took too long.'
-   0x1006d5c60 <- 0x100500cc4 TidyCore.TidyError.errorDescription.getter : Swift.String?
-        '” is no longer there.'
-
 == Tidy/CameraImport  missing 8/8
    0x1006c6020 <- 0x1000baa7c generic specialization <()?> of static Swift.MainActor.assumeIsolated<A where A: Swift.Sen
         'Incorrect actor executor assumption; Expected same executor as '
@@ -798,24 +720,6 @@
    0x1006cff00 <- 0x10037eee4 function signature specialization <Arg[2] = Dead> of static TidyCore.Classifier.judge(Tidy
         ' (university|college|school|institute|academy) '
 
-== TidyCore/FileQuestions  missing 8/13
-   0x1006d17a0 <- 0x100411138 (1) suspend resume partial function for static TidyCore.FileQuestions.summary(of: Swift.St
-        "You sum up one of the user's files in three short points, using only its text. Write the points in "
-   0x1006d1810 <- 0x100411138 (1) suspend resume partial function for static TidyCore.FileQuestions.summary(of: Swift.St
-        ', even when the file is in another language. Keep names and amounts exactly as they are. No opinions.'
-   0x1006d1880 <- 0x1004118b0 (3) suspend resume partial function for static TidyCore.FileQuestions.summary(of: Swift.St
-        ". Use no numbers at all: say what the file is and what it's about in words. No opinions."
-   0x1006d18e0 <- 0x100414dd4 (1) suspend resume partial function for static TidyCore.FileQuestions.outline(_: [TidyCore
-        'You name the parts of a recording from what is said in each. Titles are 2 to 6 words, plain, never invented.'
-   0x1006d1950 <- 0x100414dd4 (1) suspend resume partial function for static TidyCore.FileQuestions.outline(_: [TidyCore
-        'The recording has '
-   0x1006d1970 <- 0x100414dd4 (1) suspend resume partial function for static TidyCore.FileQuestions.outline(_: [TidyCore
-        'Give a title for the whole recording, and one title for each part, in order.'
-   0x1006d1c60 <- 0x100419b44 function signature specialization <Arg[3] = Dead> of static TidyCore.FileQuestions.checked
-        'not in these files'
-   0x1006d1b10 <- 0x10041a324 (1) suspend resume partial function for function signature specialization <Arg[2] = Dead> 
-        "You answer questions about the user's own files, using only the text given from them. Answer in one or two short sentences. Copy amounts, dates and names exactly as they are written. Say which numbere"
-
 == Tidy/Island  missing 7/11
    0x1006c8900 <- 0x1001abfd8 Tidy.Island.showSample() -> ()
         '/tmp/Finance/Uber receipt ₹1,255.00 2026-10-14.pdf'
@@ -847,6 +751,22 @@
         'file-florist.eyes.clock'
    0x1006d1600 <- 0x100404910 (1) suspend resume partial function for TidyCore.Turns.enter() async -> ()
         'TidyCore/Eyes.swift'
+
+== TidyCore/Models  missing 7/17
+   0x1006d5c80 <- 0x1004f92e8 TidyCore.FileContent.(CodingKeys in _08C4869C0E4C0E2368C48797962B85ED).stringValue.getter 
+        'pageKindProbability'
+   0x1006d5c10 <- 0x1004fbeb8 TidyCore.Proposal.Source.rawValue.getter : Swift.String
+        'appleIntelligence'
+   0x1006d5d90 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
+        'useAppleIntelligence'
+   0x1006d5d70 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
+        'onlyUnclearNames'
+   0x1006d5cc0 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
+        'namesFromCalendar'
+   0x1006d5cf0 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
+        'notesForSpotlight'
+   0x1006d5dc0 <- 0x1004ff1e0 TidyCore.TidySettings.CodingKeys.rawValue.getter : Swift.String
+        'gatherDuplicates'
 
 == TidyCore/VideoReader  missing 7/7
    0x1006c58f0 <- 0x1005d5dbc (3) suspend resume partial function for static TidyCore.VideoReader.read(TidyCore.FileFact
@@ -1013,14 +933,6 @@
         'View.task @ Tidy/Paperwork.swift:'
    0x1006c58f0 <- 0x10021782c (1) suspend resume partial function for function signature specialization <Arg[3] = Dead> 
         '_createCheckedThrowingContinuation(_:)'
-
-== Tidy/Viewer  missing 3/15
-   0x1006ceae0 <- 0x10031e28c closure #1 () -> () in Tidy.AppModel.preview(_: Foundation.URL, among: [Foundation.URL], a
-        'Tidy/Viewer.swift'
-   0x1006cebb0 <- 0x100323d04 Tidy.PhotoView.body.getter : some
-        'View.task @ Tidy/Viewer.swift:'
-   0x1006cec60 <- 0x10032a474 closure #1 () -> SwiftUI.TupleView<(Tidy.CapsLabel, SwiftUI._ConditionalContent<SwiftUI._C
-        "No speech this Mac can read in this recording. Transcripts need Apple's speech model, which comes with Dictation."
 
 == Tidy/Vortex  missing 3/4
    0x1006cda50 <- 0x1003329e4 function signature specialization <Arg[1] = [Closure Propagated : closure #1 (Swift.Int, S

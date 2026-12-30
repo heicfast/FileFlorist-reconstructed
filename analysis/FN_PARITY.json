@@ -285,30 +285,6 @@
    "ratio": 1464.0
   },
   {
-   "addr": "0x10044bfe8",
-   "size": 1380,
-   "module": "TidyCore",
-   "name": "TidyCore.IndexStore.write(_: [TidyCore.SearchItem], removing: [Swift.String]) -> ()",
-   "short": "write",
-   "type": "IndexStore",
-   "labels": [
-    "_",
-    "removing"
-   ],
-   "candidates": [
-    [
-     "IndexStore.swift",
-     51,
-     0
-    ]
-   ],
-   "n_cands": 3,
-   "exact": true,
-   "src": "IndexStore.swift:51",
-   "body": 0,
-   "ratio": 1380.0
-  },
-  {
    "addr": "0x10023b054",
    "size": 1328,
    "module": "Tidy",
@@ -695,27 +671,6 @@
    "src": "Insights.swift:534",
    "body": 8,
    "ratio": 519.1
-  },
-  {
-   "addr": "0x10044bbf0",
-   "size": 1016,
-   "module": "TidyCore",
-   "name": "TidyCore.IndexStore.load() -> [TidyCore.SearchItem]",
-   "short": "load",
-   "type": "IndexStore",
-   "labels": [],
-   "candidates": [
-    [
-     "IndexStore.swift",
-     46,
-     1
-    ]
-   ],
-   "n_cands": 7,
-   "exact": true,
-   "src": "IndexStore.swift:46",
-   "body": 1,
-   "ratio": 508.0
   },
   {
    "addr": "0x1003e4c18",
@@ -1185,13 +1140,13 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     68,
+     187,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileQuestions.swift:68",
+   "src": "FileQuestions.swift:187",
    "body": 1,
    "ratio": 318.0
   },
@@ -1253,13 +1208,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     232,
+     250,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:232",
+   "src": "Lessons.swift:250",
    "body": 1,
    "ratio": 308.0
   },
@@ -1307,31 +1262,6 @@
    "src": "CameraCard.swift:41",
    "body": 1,
    "ratio": 306.0
-  },
-  {
-   "addr": "0x100587dd4",
-   "size": 304,
-   "module": "TidyCore",
-   "name": "TidyCore.SearchIndex.update(folders: [Foundation.URL], insides: Swift.Bool, progress: @Sendable (Swift.Int, Swift.Int) async -> ()) async -> ()",
-   "short": "update",
-   "type": "SearchIndex",
-   "labels": [
-    "folders",
-    "insides",
-    "progress"
-   ],
-   "candidates": [
-    [
-     "SearchIndex.swift",
-     42,
-     0
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "SearchIndex.swift:42",
-   "body": 0,
-   "ratio": 304.0
   },
   {
    "addr": "0x10051115c",
@@ -1508,13 +1438,13 @@
    "candidates": [
     [
      "Models.swift",
-     585,
+     629,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Models.swift:585",
+   "src": "Models.swift:629",
    "body": 1,
    "ratio": 264.0
   },
@@ -1532,13 +1462,13 @@
    "candidates": [
     [
      "Models.swift",
-     617,
+     667,
      6
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "Models.swift:617",
+   "src": "Models.swift:667",
    "body": 6,
    "ratio": 262.9
   },
@@ -1555,13 +1485,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     61,
+     65,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentCache.swift:61",
+   "src": "ContentCache.swift:65",
    "body": 4,
    "ratio": 261.6
   },
@@ -1578,13 +1508,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     228,
+     246,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:228",
+   "src": "Lessons.swift:246",
    "body": 1,
    "ratio": 254.0
   },
@@ -1807,13 +1737,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     69,
+     73,
      8
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "ContentCache.swift:69",
+   "src": "ContentCache.swift:73",
    "body": 8,
    "ratio": 220.4
   },
@@ -1922,13 +1852,13 @@
    "candidates": [
     [
      "Models.swift",
-     543,
+     587,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:543",
+   "src": "Models.swift:587",
    "body": 9,
    "ratio": 210.8
   },
@@ -1968,24 +1898,24 @@
    ],
    "candidates": [
     [
-     "Updates.swift",
-     212,
+     "Viewer.swift",
+     494,
      4
     ],
     [
-     "Updates.swift",
-     242,
+     "Viewer.swift",
+     524,
      3
     ],
     [
-     "Updates.swift",
-     276,
+     "Viewer.swift",
+     558,
      1
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Updates.swift:212",
+   "src": "Viewer.swift:494",
    "body": 4,
    "ratio": 201.6
   },
@@ -2072,24 +2002,24 @@
    ],
    "candidates": [
     [
-     "Updates.swift",
-     212,
+     "Viewer.swift",
+     494,
      4
     ],
     [
-     "Updates.swift",
-     242,
+     "Viewer.swift",
+     524,
      3
     ],
     [
-     "Updates.swift",
-     276,
+     "Viewer.swift",
+     558,
      1
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Updates.swift:212",
+   "src": "Viewer.swift:494",
    "body": 4,
    "ratio": 195.2
   },
@@ -2131,13 +2061,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     197,
+     215,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:197",
+   "src": "Lessons.swift:215",
    "body": 4,
    "ratio": 190.4
   },
@@ -2198,13 +2128,13 @@
    "candidates": [
     [
      "Models.swift",
-     627,
+     677,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:627",
+   "src": "Models.swift:677",
    "body": 4,
    "ratio": 188.8
   },
@@ -2224,13 +2154,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     217,
+     235,
      8
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:217",
+   "src": "Lessons.swift:235",
    "body": 8,
    "ratio": 188.4
   },
@@ -2319,13 +2249,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     51,
+     55,
      6
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "ContentCache.swift:51",
+   "src": "ContentCache.swift:55",
    "body": 6,
    "ratio": 182.3
   },
@@ -2537,7 +2467,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -2548,7 +2478,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 174.3
   },
@@ -2624,31 +2554,6 @@
    "ratio": 166.4
   },
   {
-   "addr": "0x100585950",
-   "size": 656,
-   "module": "TidyCore",
-   "name": "static TidyCore.SearchIndex.read(_: Foundation.URL, root: Foundation.URL, insides: Swift.Bool) async -> TidyCore.SearchItem",
-   "short": "read",
-   "type": "SearchIndex",
-   "labels": [
-    "_",
-    "root",
-    "insides"
-   ],
-   "candidates": [
-    [
-     "SearchIndex.swift",
-     54,
-     3
-    ]
-   ],
-   "n_cands": 12,
-   "exact": true,
-   "src": "SearchIndex.swift:54",
-   "body": 3,
-   "ratio": 164.0
-  },
-  {
    "addr": "0x100036438",
    "size": 1732,
    "module": "Tidy",
@@ -2718,6 +2623,30 @@
    "src": "AppModel.swift:1804",
    "body": 3,
    "ratio": 156.0
+  },
+  {
+   "addr": "0x10056cc50",
+   "size": 2588,
+   "module": "TidyCore",
+   "name": "static TidyCore.Scoreboard.differences([TidyCore.Scoreboard.Golden], [TidyCore.Scoreboard.Golden]) -> [Swift.String]",
+   "short": "differences",
+   "type": "Scoreboard",
+   "labels": [
+    "[TidyCore.Scoreboard.Golden]",
+    "[TidyCore.Scoreboard.Golden]"
+   ],
+   "candidates": [
+    [
+     "Scoreboard.swift",
+     236,
+     16
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Scoreboard.swift:236",
+   "body": 16,
+   "ratio": 152.2
   },
   {
    "addr": "0x1003341e0",
@@ -2960,13 +2889,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     485,
+     483,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:485",
+   "src": "Tidier.swift:483",
    "body": 9,
    "ratio": 139.2
   },
@@ -3006,18 +2935,18 @@
    "candidates": [
     [
      "FileInspector.swift",
-     139,
+     141,
      6
     ],
     [
      "FileInspector.swift",
-     154,
+     156,
      7
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:154",
+   "src": "FileInspector.swift:156",
    "body": 7,
    "ratio": 137.0
   },
@@ -3036,13 +2965,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     1118,
+     1122,
      7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:1118",
+   "src": "Tidier.swift:1122",
    "body": 7,
    "ratio": 136.5
   },
@@ -3199,13 +3128,13 @@
    "candidates": [
     [
      "PhotoLooks.swift",
-     152,
+     160,
      6
     ]
    ],
    "n_cands": 5,
    "exact": true,
-   "src": "PhotoLooks.swift:152",
+   "src": "PhotoLooks.swift:160",
    "body": 6,
    "ratio": 129.7
   },
@@ -3245,7 +3174,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -3256,7 +3185,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 129.3
   },
@@ -3346,18 +3275,18 @@
    "candidates": [
     [
      "FileInspector.swift",
-     139,
+     141,
      6
     ],
     [
      "FileInspector.swift",
-     154,
+     156,
      7
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:154",
+   "src": "FileInspector.swift:156",
    "body": 7,
    "ratio": 125.5
   },
@@ -3399,13 +3328,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     557,
+     555,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:557",
+   "src": "Tidier.swift:555",
    "body": 6,
    "ratio": 124.6
   },
@@ -3533,13 +3462,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     102,
+     106,
      6
     ]
    ],
    "n_cands": 5,
    "exact": true,
-   "src": "ContentCache.swift:102",
+   "src": "ContentCache.swift:106",
    "body": 6,
    "ratio": 118.9
   },
@@ -3769,7 +3698,7 @@
      76
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "BasicNamer.swift:50",
    "body": 76,
@@ -3985,7 +3914,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -3996,7 +3925,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 103.3
   },
@@ -4020,7 +3949,7 @@
      4
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "HistoryDatabase.swift:296",
    "body": 4,
@@ -4178,13 +4107,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     183,
+     201,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:183",
+   "src": "Lessons.swift:201",
    "body": 10,
    "ratio": 100.0
   },
@@ -4363,15 +4292,38 @@
    "candidates": [
     [
      "BestShot.swift",
-     49,
+     54,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "BestShot.swift:49",
+   "src": "BestShot.swift:54",
    "body": 4,
    "ratio": 93.6
+  },
+  {
+   "addr": "0x100568150",
+   "size": 1576,
+   "module": "TidyCore",
+   "name": "static TidyCore.Scoreboard.regressions(in: Foundation.URL) -> [Swift.String]",
+   "short": "regressions",
+   "type": "Scoreboard",
+   "labels": [
+    "in"
+   ],
+   "candidates": [
+    [
+     "Scoreboard.swift",
+     262,
+     16
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Scoreboard.swift:262",
+   "body": 16,
+   "ratio": 92.7
   },
   {
    "addr": "0x1000def38",
@@ -4409,38 +4361,13 @@
    "candidates": [
     [
      "Updates.swift",
-     35,
+     29,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Updates.swift:35",
-   "body": 1,
-   "ratio": 92.0
-  },
-  {
-   "addr": "0x1004d65f0",
-   "size": 184,
-   "module": "TidyCore",
-   "name": "static TidyCore.ModelJudge.verdict(_: TidyCore.FileFacts, _: TidyCore.FileContent, hint: TidyCore.FileCategory?) async throws -> TidyCore.Judgement?",
-   "short": "verdict",
-   "type": "ModelJudge",
-   "labels": [
-    "_",
-    "_",
-    "hint"
-   ],
-   "candidates": [
-    [
-     "ModelJudge.swift",
-     280,
-     1
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "ModelJudge.swift:280",
+   "src": "Updates.swift:29",
    "body": 1,
    "ratio": 92.0
   },
@@ -4607,7 +4534,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -4618,7 +4545,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 88.3
   },
@@ -4638,13 +4565,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     605,
+     603,
      229
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:605",
+   "src": "Tidier.swift:603",
    "body": 229,
    "ratio": 86.1
   },
@@ -4732,13 +4659,13 @@
    "candidates": [
     [
      "Eyes.swift",
-     60,
+     54,
      1
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
-   "src": "Eyes.swift:60",
+   "src": "Eyes.swift:54",
    "body": 1,
    "ratio": 84.0
   },
@@ -4755,7 +4682,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -4766,7 +4693,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 83.7
   },
@@ -4836,27 +4763,6 @@
    "exact": false,
    "src": "Formats.swift:217",
    "body": 11,
-   "ratio": 82.0
-  },
-  {
-   "addr": "0x1005978ac",
-   "size": 492,
-   "module": "TidyCore",
-   "name": "static TidyCore.SpeechLanguages.all() async -> [TidyCore.SpeechLanguages.Language]",
-   "short": "all",
-   "type": "SpeechLanguages",
-   "labels": [],
-   "candidates": [
-    [
-     "SpeechReader.swift",
-     234,
-     5
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "SpeechReader.swift:234",
-   "body": 5,
    "ratio": 82.0
   },
   {
@@ -4941,13 +4847,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     968,
+     966,
      31
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:968",
+   "src": "Tidier.swift:966",
    "body": 31,
    "ratio": 79.6
   },
@@ -4965,13 +4871,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     935,
+     933,
      7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:935",
+   "src": "Tidier.swift:933",
    "body": 7,
    "ratio": 79.5
   },
@@ -5197,13 +5103,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     521,
+     519,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:521",
+   "src": "Tidier.swift:519",
    "body": 11,
    "ratio": 72.7
   },
@@ -5338,7 +5244,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -5349,7 +5255,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 68.7
   },
@@ -5418,7 +5324,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -5429,7 +5335,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 68.3
   },
@@ -5541,13 +5447,13 @@
    "candidates": [
     [
      "Models.swift",
-     522,
+     566,
      13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:522",
+   "src": "Models.swift:566",
    "body": 13,
    "ratio": 67.4
   },
@@ -5685,7 +5591,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -5696,7 +5602,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 65.3
   },
@@ -5867,6 +5773,27 @@
    "ratio": 60.7
   },
   {
+   "addr": "0x100404618",
+   "size": 360,
+   "module": "TidyCore",
+   "name": "TidyCore.Vigil.silent() -> ()",
+   "short": "silent",
+   "type": "Vigil",
+   "labels": [],
+   "candidates": [
+    [
+     "Eyes.swift",
+     103,
+     5
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Eyes.swift:103",
+   "body": 5,
+   "ratio": 60.0
+  },
+  {
    "addr": "0x1005b8530",
    "size": 240,
    "module": "TidyCore",
@@ -5902,18 +5829,13 @@
    "candidates": [
     [
      "BestShot.swift",
-     91,
+     96,
      6
-    ],
-    [
-     "BestShot.swift",
-     133,
-     0
     ]
    ],
-   "n_cands": 3,
+   "n_cands": 2,
    "exact": false,
-   "src": "BestShot.swift:91",
+   "src": "BestShot.swift:96",
    "body": 6,
    "ratio": 58.9
   },
@@ -6013,6 +5935,48 @@
    "ratio": 56.0
   },
   {
+   "addr": "0x100404b88",
+   "size": 276,
+   "module": "TidyCore",
+   "name": "TidyCore.Turns.leave() -> ()",
+   "short": "leave",
+   "type": "Turns",
+   "labels": [],
+   "candidates": [
+    [
+     "Eyes.swift",
+     139,
+     4
+    ]
+   ],
+   "n_cands": 2,
+   "exact": true,
+   "src": "Eyes.swift:139",
+   "body": 4,
+   "ratio": 55.2
+  },
+  {
+   "addr": "0x10044bbf0",
+   "size": 1016,
+   "module": "TidyCore",
+   "name": "TidyCore.IndexStore.load() -> [TidyCore.SearchItem]",
+   "short": "load",
+   "type": "IndexStore",
+   "labels": [],
+   "candidates": [
+    [
+     "IndexStore.swift",
+     39,
+     18
+    ]
+   ],
+   "n_cands": 7,
+   "exact": true,
+   "src": "IndexStore.swift:39",
+   "body": 18,
+   "ratio": 53.5
+  },
+  {
    "addr": "0x10044b2c8",
    "size": 264,
    "module": "TidyCore",
@@ -6032,7 +5996,7 @@
      4
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "HistoryDatabase.swift:296",
    "body": 4,
@@ -6073,13 +6037,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     167,
+     169,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:167",
+   "src": "FileInspector.swift:169",
    "body": 1,
    "ratio": 52.0
   },
@@ -6096,7 +6060,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -6107,7 +6071,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 51.3
   },
@@ -6147,7 +6111,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -6158,7 +6122,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 50.0
   },
@@ -6221,13 +6185,13 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 49.0
   },
@@ -6406,13 +6370,13 @@
    "candidates": [
     [
      "BestShot.swift",
-     57,
+     62,
      2
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "BestShot.swift:57",
+   "src": "BestShot.swift:62",
    "body": 2,
    "ratio": 46.7
   },
@@ -6452,7 +6416,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -6463,7 +6427,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 46.3
   },
@@ -6494,36 +6458,6 @@
    "src": "ZipReader.swift:50",
    "body": 15,
    "ratio": 44.5
-  },
-  {
-   "addr": "0x100414714",
-   "size": 132,
-   "module": "TidyCore",
-   "name": "static TidyCore.FileQuestions.ask(_: Swift.String, among: [TidyCore.SearchItem], meaning: TidyCore.MeaningSearch) async -> TidyCore.FileQuestions.Answer",
-   "short": "ask",
-   "type": "FileQuestions",
-   "labels": [
-    "_",
-    "among",
-    "meaning"
-   ],
-   "candidates": [
-    [
-     "FileQuestions.swift",
-     35,
-     1
-    ],
-    [
-     "FileQuestions.swift",
-     40,
-     2
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "FileQuestions.swift:40",
-   "body": 2,
-   "ratio": 44.0
   },
   {
    "addr": "0x1002359f4",
@@ -6584,13 +6518,13 @@
    "candidates": [
     [
      "SearchIndex.swift",
-     45,
+     63,
      4
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
-   "src": "SearchIndex.swift:45",
+   "src": "SearchIndex.swift:63",
    "body": 4,
    "ratio": 41.6
   },
@@ -6704,13 +6638,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     190,
+     192,
      2
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:190",
+   "src": "FileInspector.swift:192",
    "body": 2,
    "ratio": 40.0
   },
@@ -6727,7 +6661,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -6738,7 +6672,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 40.0
   },
@@ -6755,7 +6689,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -6766,29 +6700,32 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 40.0
   },
   {
-   "addr": "0x100404b88",
-   "size": 276,
+   "addr": "0x10044bfe8",
+   "size": 1380,
    "module": "TidyCore",
-   "name": "TidyCore.Turns.leave() -> ()",
-   "short": "leave",
-   "type": "Turns",
-   "labels": [],
+   "name": "TidyCore.IndexStore.write(_: [TidyCore.SearchItem], removing: [Swift.String]) -> ()",
+   "short": "write",
+   "type": "IndexStore",
+   "labels": [
+    "_",
+    "removing"
+   ],
    "candidates": [
     [
-     "AppleIntelligence.swift",
-     29,
-     6
+     "IndexStore.swift",
+     61,
+     34
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": true,
-   "src": "AppleIntelligence.swift:29",
-   "body": 6,
+   "src": "IndexStore.swift:61",
+   "body": 34,
    "ratio": 39.4
   },
   {
@@ -6827,7 +6764,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -6838,7 +6775,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 39.0
   },
@@ -7082,40 +7019,15 @@
    "candidates": [
     [
      "Tidier.swift",
-     908,
+     906,
      13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:908",
+   "src": "Tidier.swift:906",
    "body": 13,
    "ratio": 36.6
-  },
-  {
-   "addr": "0x100410f40",
-   "size": 504,
-   "module": "TidyCore",
-   "name": "static TidyCore.FileQuestions.summary(of: Swift.String, name: Swift.String, in: Swift.String) async -> [Swift.String]?",
-   "short": "summary",
-   "type": "FileQuestions",
-   "labels": [
-    "of",
-    "name",
-    "in"
-   ],
-   "candidates": [
-    [
-     "FileQuestions.swift",
-     50,
-     13
-    ]
-   ],
-   "n_cands": 2,
-   "exact": false,
-   "src": "FileQuestions.swift:50",
-   "body": 13,
-   "ratio": 36.0
   },
   {
    "addr": "0x10023c434",
@@ -7160,6 +7072,27 @@
    "exact": false,
    "src": "Seasons.swift:46",
    "body": 16,
+   "ratio": 35.1
+  },
+  {
+   "addr": "0x1005978ac",
+   "size": 492,
+   "module": "TidyCore",
+   "name": "static TidyCore.SpeechLanguages.all() async -> [TidyCore.SpeechLanguages.Language]",
+   "short": "all",
+   "type": "SpeechLanguages",
+   "labels": [],
+   "candidates": [
+    [
+     "SpeechReader.swift",
+     244,
+     13
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "SpeechReader.swift:244",
+   "body": 13,
    "ratio": 35.1
   },
   {
@@ -7223,7 +7156,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -7234,7 +7167,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 33.7
   },
@@ -7262,33 +7195,25 @@
    "ratio": 32.6
   },
   {
-   "addr": "0x1004141e4",
-   "size": 96,
+   "addr": "0x100557e38",
+   "size": 676,
    "module": "TidyCore",
-   "name": "static TidyCore.FileQuestions.ask(_: Swift.String, in: [Foundation.URL]) async -> TidyCore.FileQuestions.Answer",
-   "short": "ask",
-   "type": "FileQuestions",
-   "labels": [
-    "_",
-    "in"
-   ],
+   "name": "static TidyCore.ReadingHelperStatus.describe() -> Swift.String",
+   "short": "describe",
+   "type": "ReadingHelperStatus",
+   "labels": [],
    "candidates": [
     [
-     "FileQuestions.swift",
-     35,
-     1
-    ],
-    [
-     "FileQuestions.swift",
-     40,
-     2
+     "ReaderHelper.swift",
+     272,
+     20
     ]
    ],
    "n_cands": 2,
-   "exact": false,
-   "src": "FileQuestions.swift:40",
-   "body": 2,
-   "ratio": 32.0
+   "exact": true,
+   "src": "ReaderHelper.swift:272",
+   "body": 20,
+   "ratio": 32.2
   },
   {
    "addr": "0x1001a3cb8",
@@ -7343,6 +7268,31 @@
    "src": "AppModel.swift:1678",
    "body": 8,
    "ratio": 31.6
+  },
+  {
+   "addr": "0x100410f40",
+   "size": 504,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileQuestions.summary(of: Swift.String, name: Swift.String, in: Swift.String) async -> [Swift.String]?",
+   "short": "summary",
+   "type": "FileQuestions",
+   "labels": [
+    "of",
+    "name",
+    "in"
+   ],
+   "candidates": [
+    [
+     "FileQuestions.swift",
+     154,
+     15
+    ]
+   ],
+   "n_cands": 2,
+   "exact": false,
+   "src": "FileQuestions.swift:154",
+   "body": 15,
+   "ratio": 31.5
   },
   {
    "addr": "0x100340ae0",
@@ -7438,7 +7388,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -7449,7 +7399,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 29.7
   },
@@ -7508,7 +7458,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -7519,7 +7469,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 29.0
   },
@@ -7557,7 +7507,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -7568,7 +7518,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 28.7
   },
@@ -7585,7 +7535,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -7596,7 +7546,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 28.3
   },
@@ -7647,7 +7597,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -7658,7 +7608,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 27.3
   },
@@ -7842,13 +7792,13 @@
    "candidates": [
     [
      "ModelJudge.swift",
-     118,
+     119,
      6
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:118",
+   "src": "ModelJudge.swift:119",
    "body": 6,
    "ratio": 22.9
   },
@@ -7992,18 +7942,18 @@
    "candidates": [
     [
      "BestShot.swift",
-     101,
+     106,
      3
     ],
     [
      "BestShot.swift",
-     108,
+     113,
      14
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "BestShot.swift:108",
+   "src": "BestShot.swift:113",
    "body": 14,
    "ratio": 20.0
   },
@@ -8022,13 +7972,13 @@
    "candidates": [
     [
      "ModelJudge.swift",
-     226,
+     514,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ModelJudge.swift:226",
+   "src": "ModelJudge.swift:514",
    "body": 9,
    "ratio": 20.0
   },
@@ -8047,7 +7997,7 @@
      3
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "MoveJournal.swift:71",
    "body": 3,
@@ -8090,13 +8040,13 @@
    "candidates": [
     [
      "ModelJudge.swift",
-     133,
+     134,
      14
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:133",
+   "src": "ModelJudge.swift:134",
    "body": 14,
    "ratio": 19.5
   },
@@ -8127,30 +8077,6 @@
    "exact": true,
    "src": "LivingBranch.swift:242",
    "body": 9,
-   "ratio": 19.2
-  },
-  {
-   "addr": "0x100414bf4",
-   "size": 480,
-   "module": "TidyCore",
-   "name": "static TidyCore.FileQuestions.outline(_: [TidyCore.SpokenPiece], duration: Swift.Double) async -> TidyCore.RecordingOutline",
-   "short": "outline",
-   "type": "FileQuestions",
-   "labels": [
-    "_",
-    "duration"
-   ],
-   "candidates": [
-    [
-     "FileQuestions.swift",
-     194,
-     24
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "FileQuestions.swift:194",
-   "body": 24,
    "ratio": 19.2
   },
   {
@@ -8208,6 +8134,31 @@
    "src": "Fuzz.swift:55",
    "body": 27,
    "ratio": 18.7
+  },
+  {
+   "addr": "0x1004d65f0",
+   "size": 184,
+   "module": "TidyCore",
+   "name": "static TidyCore.ModelJudge.verdict(_: TidyCore.FileFacts, _: TidyCore.FileContent, hint: TidyCore.FileCategory?) async throws -> TidyCore.Judgement?",
+   "short": "verdict",
+   "type": "ModelJudge",
+   "labels": [
+    "_",
+    "_",
+    "hint"
+   ],
+   "candidates": [
+    [
+     "ModelJudge.swift",
+     568,
+     9
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "ModelJudge.swift:568",
+   "body": 9,
+   "ratio": 18.4
   },
   {
    "addr": "0x1002d3ee4",
@@ -8295,13 +8246,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     1076,
+     1080,
      5
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:1076",
+   "src": "Tidier.swift:1080",
    "body": 5,
    "ratio": 16.7
   },
@@ -8327,6 +8278,64 @@
    "src": "PracticeFiles.swift:65",
    "body": 11,
    "ratio": 16.3
+  },
+  {
+   "addr": "0x100324b34",
+   "size": 192,
+   "module": "Tidy",
+   "name": "Tidy.PDFPages.makeNSView(context: SwiftUI.NSViewRepresentableContext<Tidy.PDFPages>) -> __C.PDFView",
+   "short": "makeNSView",
+   "type": "PDFPages",
+   "labels": [
+    "context"
+   ],
+   "candidates": [
+    [
+     "Viewer.swift",
+     480,
+     11
+    ],
+    [
+     "Viewer.swift",
+     515,
+     6
+    ],
+    [
+     "Viewer.swift",
+     545,
+     10
+    ]
+   ],
+   "n_cands": 7,
+   "exact": true,
+   "src": "Viewer.swift:480",
+   "body": 11,
+   "ratio": 16.0
+  },
+  {
+   "addr": "0x100585950",
+   "size": 656,
+   "module": "TidyCore",
+   "name": "static TidyCore.SearchIndex.read(_: Foundation.URL, root: Foundation.URL, insides: Swift.Bool) async -> TidyCore.SearchItem",
+   "short": "read",
+   "type": "SearchIndex",
+   "labels": [
+    "_",
+    "root",
+    "insides"
+   ],
+   "candidates": [
+    [
+     "SearchIndex.swift",
+     164,
+     40
+    ]
+   ],
+   "n_cands": 12,
+   "exact": true,
+   "src": "SearchIndex.swift:164",
+   "body": 40,
+   "ratio": 16.0
   },
   {
    "addr": "0x1004b90a0",
@@ -8415,7 +8424,7 @@
    "candidates": [
     [
      "Codes.swift",
-     52,
+     70,
      0
     ],
     [
@@ -8470,37 +8479,28 @@
    "ratio": 15.2
   },
   {
-   "addr": "0x100324b34",
-   "size": 192,
-   "module": "Tidy",
-   "name": "Tidy.PDFPages.makeNSView(context: SwiftUI.NSViewRepresentableContext<Tidy.PDFPages>) -> __C.PDFView",
-   "short": "makeNSView",
-   "type": "PDFPages",
+   "addr": "0x100598610",
+   "size": 132,
+   "module": "TidyCore",
+   "name": "static TidyCore.SpeechLanguages.download(_: Foundation.Locale, progress: @Sendable (Swift.Double) -> ()) async throws -> ()",
+   "short": "download",
+   "type": "SpeechLanguages",
    "labels": [
-    "context"
+    "_",
+    "progress"
    ],
    "candidates": [
     [
-     "Updates.swift",
-     197,
-     12
-    ],
-    [
-     "Updates.swift",
-     233,
-     6
-    ],
-    [
-     "Updates.swift",
-     263,
-     10
+     "SpeechReader.swift",
+     261,
+     8
     ]
    ],
-   "n_cands": 7,
+   "n_cands": 1,
    "exact": true,
-   "src": "Updates.swift:197",
-   "body": 12,
-   "ratio": 14.8
+   "src": "SpeechReader.swift:261",
+   "body": 8,
+   "ratio": 14.7
   },
   {
    "addr": "0x100480510",
@@ -8583,13 +8583,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     236,
+     254,
      3
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:236",
+   "src": "Lessons.swift:254",
    "body": 3,
    "ratio": 14.0
   },
@@ -8689,18 +8689,18 @@
    "candidates": [
     [
      "Codes.swift",
-     56,
+     74,
      14
     ],
     [
      "Codes.swift",
-     117,
+     135,
      45
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:117",
+   "src": "Codes.swift:135",
    "body": 45,
    "ratio": 13.7
   },
@@ -8737,40 +8737,16 @@
    "labels": [],
    "candidates": [
     [
-     "AppleIntelligence.swift",
-     19,
+     "Eyes.swift",
+     129,
      7
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "AppleIntelligence.swift:19",
+   "src": "Eyes.swift:129",
    "body": 7,
    "ratio": 13.5
-  },
-  {
-   "addr": "0x100598610",
-   "size": 132,
-   "module": "TidyCore",
-   "name": "static TidyCore.SpeechLanguages.download(_: Foundation.Locale, progress: @Sendable (Swift.Double) -> ()) async throws -> ()",
-   "short": "download",
-   "type": "SpeechLanguages",
-   "labels": [
-    "_",
-    "progress"
-   ],
-   "candidates": [
-    [
-     "SpeechReader.swift",
-     243,
-     9
-    ]
-   ],
-   "n_cands": 1,
-   "exact": true,
-   "src": "SpeechReader.swift:243",
-   "body": 9,
-   "ratio": 13.2
   },
   {
    "addr": "0x1005d2e80",
@@ -8912,6 +8888,30 @@
    "ratio": 11.8
   },
   {
+   "addr": "0x100414bf4",
+   "size": 480,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileQuestions.outline(_: [TidyCore.SpokenPiece], duration: Swift.Double) async -> TidyCore.RecordingOutline",
+   "short": "outline",
+   "type": "FileQuestions",
+   "labels": [
+    "_",
+    "duration"
+   ],
+   "candidates": [
+    [
+     "FileQuestions.swift",
+     388,
+     40
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "FileQuestions.swift:388",
+   "body": 40,
+   "ratio": 11.7
+  },
+  {
    "addr": "0x1005ba6d0",
    "size": 728,
    "module": "TidyCore",
@@ -8925,20 +8925,53 @@
    "candidates": [
     [
      "Tidier.swift",
-     405,
-     67
+     406,
+     64
     ],
     [
      "Tidier.swift",
-     480,
+     478,
      1
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:405",
-   "body": 67,
-   "ratio": 10.7
+   "src": "Tidier.swift:406",
+   "body": 64,
+   "ratio": 11.2
+  },
+  {
+   "addr": "0x1003250fc",
+   "size": 132,
+   "module": "Tidy",
+   "name": "Tidy.QuickLookView.makeNSView(context: SwiftUI.NSViewRepresentableContext<Tidy.QuickLookView>) -> __C.QLPreviewView",
+   "short": "makeNSView",
+   "type": "QuickLookView",
+   "labels": [
+    "context"
+   ],
+   "candidates": [
+    [
+     "Viewer.swift",
+     480,
+     11
+    ],
+    [
+     "Viewer.swift",
+     515,
+     6
+    ],
+    [
+     "Viewer.swift",
+     545,
+     10
+    ]
+   ],
+   "n_cands": 7,
+   "exact": true,
+   "src": "Viewer.swift:480",
+   "body": 11,
+   "ratio": 11.0
   },
   {
    "addr": "0x100449820",
@@ -8964,39 +8997,6 @@
    "ratio": 10.4
   },
   {
-   "addr": "0x1003250fc",
-   "size": 132,
-   "module": "Tidy",
-   "name": "Tidy.QuickLookView.makeNSView(context: SwiftUI.NSViewRepresentableContext<Tidy.QuickLookView>) -> __C.QLPreviewView",
-   "short": "makeNSView",
-   "type": "QuickLookView",
-   "labels": [
-    "context"
-   ],
-   "candidates": [
-    [
-     "Updates.swift",
-     197,
-     12
-    ],
-    [
-     "Updates.swift",
-     233,
-     6
-    ],
-    [
-     "Updates.swift",
-     263,
-     10
-    ]
-   ],
-   "n_cands": 7,
-   "exact": true,
-   "src": "Updates.swift:197",
-   "body": 12,
-   "ratio": 10.2
-  },
-  {
    "addr": "0x1003e8614",
    "size": 92,
    "module": "TidyCore",
@@ -9019,6 +9019,27 @@
    "src": "Events.swift:335",
    "body": 8,
    "ratio": 10.2
+  },
+  {
+   "addr": "0x1003fe788",
+   "size": 20,
+   "module": "TidyCore",
+   "name": "static TidyCore.Eyes.silences() async -> (words: Swift.Int, pictures: Swift.Int)",
+   "short": "silences",
+   "type": "Eyes",
+   "labels": [],
+   "candidates": [
+    [
+     "Eyes.swift",
+     81,
+     1
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Eyes.swift:81",
+   "body": 1,
+   "ratio": 10.0
   },
   {
    "addr": "0x100585588",
@@ -9070,27 +9091,6 @@
    "src": "ContentReader.swift:393",
    "body": 19,
    "ratio": 9.4
-  },
-  {
-   "addr": "0x100557e38",
-   "size": 676,
-   "module": "TidyCore",
-   "name": "static TidyCore.ReadingHelperStatus.describe() -> Swift.String",
-   "short": "describe",
-   "type": "ReadingHelperStatus",
-   "labels": [],
-   "candidates": [
-    [
-     "BasicNamer.swift",
-     50,
-     76
-    ]
-   ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "BasicNamer.swift:50",
-   "body": 76,
-   "ratio": 8.8
   },
   {
    "addr": "0x1001c1a78",
@@ -9149,28 +9149,34 @@
    "ratio": 8.0
   },
   {
-   "addr": "0x10040f294",
-   "size": 120,
+   "addr": "0x100414714",
+   "size": 132,
    "module": "TidyCore",
-   "name": "static TidyCore.FileQuestions.answer(_: Swift.String, from: [TidyCore.FileQuestions.Source]) async -> TidyCore.FileQuestions.Answer?",
-   "short": "answer",
+   "name": "static TidyCore.FileQuestions.ask(_: Swift.String, among: [TidyCore.SearchItem], meaning: TidyCore.MeaningSearch) async -> TidyCore.FileQuestions.Answer",
+   "short": "ask",
    "type": "FileQuestions",
    "labels": [
     "_",
-    "from"
+    "among",
+    "meaning"
    ],
    "candidates": [
     [
-     "ModelJudge.swift",
-     133,
-     14
+     "FileQuestions.swift",
+     51,
+     5
+    ],
+    [
+     "FileQuestions.swift",
+     67,
+     17
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:133",
-   "body": 14,
-   "ratio": 8.0
+   "src": "FileQuestions.swift:67",
+   "body": 17,
+   "ratio": 7.3
   },
   {
    "addr": "0x100423b94",
@@ -9225,6 +9231,31 @@
    "src": "Tidier.swift:288",
    "body": 24,
    "ratio": 6.7
+  },
+  {
+   "addr": "0x100587dd4",
+   "size": 304,
+   "module": "TidyCore",
+   "name": "TidyCore.SearchIndex.update(folders: [Foundation.URL], insides: Swift.Bool, progress: @Sendable (Swift.Int, Swift.Int) async -> ()) async -> ()",
+   "short": "update",
+   "type": "SearchIndex",
+   "labels": [
+    "folders",
+    "insides",
+    "progress"
+   ],
+   "candidates": [
+    [
+     "SearchIndex.swift",
+     71,
+     46
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "SearchIndex.swift:71",
+   "body": 46,
+   "ratio": 6.5
   },
   {
    "addr": "0x1003e7b1c",
@@ -9340,6 +9371,35 @@
    "ratio": 5.9
   },
   {
+   "addr": "0x1004141e4",
+   "size": 96,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileQuestions.ask(_: Swift.String, in: [Foundation.URL]) async -> TidyCore.FileQuestions.Answer",
+   "short": "ask",
+   "type": "FileQuestions",
+   "labels": [
+    "_",
+    "in"
+   ],
+   "candidates": [
+    [
+     "FileQuestions.swift",
+     51,
+     5
+    ],
+    [
+     "FileQuestions.swift",
+     67,
+     17
+    ]
+   ],
+   "n_cands": 3,
+   "exact": false,
+   "src": "FileQuestions.swift:67",
+   "body": 17,
+   "ratio": 5.3
+  },
+  {
    "addr": "0x1005ad264",
    "size": 96,
    "module": "TidyCore",
@@ -9379,7 +9439,7 @@
      36
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "Cleanup.swift:125",
    "body": 36,
@@ -9431,6 +9491,35 @@
    "src": "ContentReader.swift:43",
    "body": 6,
    "ratio": 3.4
+  },
+  {
+   "addr": "0x10040f294",
+   "size": 120,
+   "module": "TidyCore",
+   "name": "static TidyCore.FileQuestions.answer(_: Swift.String, from: [TidyCore.FileQuestions.Source]) async -> TidyCore.FileQuestions.Answer?",
+   "short": "answer",
+   "type": "FileQuestions",
+   "labels": [
+    "_",
+    "from"
+   ],
+   "candidates": [
+    [
+     "FileQuestions.swift",
+     99,
+     19
+    ],
+    [
+     "FileQuestions.swift",
+     279,
+     35
+    ]
+   ],
+   "n_cands": 3,
+   "exact": false,
+   "src": "FileQuestions.swift:279",
+   "body": 35,
+   "ratio": 3.3
   },
   {
    "addr": "0x1002da448",
@@ -9494,20 +9583,20 @@
    "candidates": [
     [
      "Tidier.swift",
-     405,
-     67
+     406,
+     64
     ],
     [
      "Tidier.swift",
-     480,
+     478,
      1
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:405",
-   "body": 67,
-   "ratio": 2.4
+   "src": "Tidier.swift:406",
+   "body": 64,
+   "ratio": 2.5
   },
   {
    "addr": "0x1001c37b0",
@@ -9619,13 +9708,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     164,
+     178,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppleIntelligence.swift:164",
+   "src": "AppleIntelligence.swift:178",
    "body": 1,
    "ratio": 2.0
   },
@@ -9749,13 +9838,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     173,
+     187,
      23
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppleIntelligence.swift:173",
+   "src": "AppleIntelligence.swift:187",
    "body": 23,
    "ratio": 1.2
   },
@@ -10053,13 +10142,13 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     93,
+     212,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileQuestions.swift:93",
+   "src": "FileQuestions.swift:212",
    "body": 6,
    "ratio": 0.6
   },
@@ -10169,13 +10258,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     206,
+     208,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:206",
+   "src": "FileInspector.swift:208",
    "body": 10,
    "ratio": 0.4
   },
@@ -10222,6 +10311,29 @@
    "n_cands": 1,
    "exact": false,
    "src": "PictureWords.swift:56",
+   "body": 8,
+   "ratio": 0.4
+  },
+  {
+   "addr": "0x100565514",
+   "size": 4,
+   "module": "TidyCore",
+   "name": "static TidyCore.Scoreboard.namedByHeading(TidyCore.Proposal) -> Swift.Bool",
+   "short": "namedByHeading",
+   "type": "Scoreboard",
+   "labels": [
+    "TidyCore.Proposal"
+   ],
+   "candidates": [
+    [
+     "Scoreboard.swift",
+     38,
+     8
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Scoreboard.swift:38",
    "body": 8,
    "ratio": 0.4
   },
@@ -10284,18 +10396,18 @@
    "candidates": [
     [
      "BestShot.swift",
-     101,
+     106,
      3
     ],
     [
      "BestShot.swift",
-     108,
+     113,
      14
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "BestShot.swift:108",
+   "src": "BestShot.swift:113",
    "body": 14,
    "ratio": 0.3
   },
@@ -13661,13 +13773,13 @@
    "candidates": [
     [
      "Updates.swift",
-     35,
+     29,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Updates.swift:35",
+   "src": "Updates.swift:29",
    "body": 1,
    "ratio": 0.0
   },
@@ -13731,25 +13843,25 @@
    ],
    "candidates": [
     [
-     "Updates.swift",
-     197,
-     12
+     "Viewer.swift",
+     480,
+     11
     ],
     [
-     "Updates.swift",
-     233,
+     "Viewer.swift",
+     515,
      6
     ],
     [
-     "Updates.swift",
-     263,
+     "Viewer.swift",
+     545,
      10
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Updates.swift:197",
-   "body": 12,
+   "src": "Viewer.swift:480",
+   "body": 11,
    "ratio": 0.0
   },
   {
@@ -13765,24 +13877,24 @@
    ],
    "candidates": [
     [
-     "Updates.swift",
-     212,
+     "Viewer.swift",
+     494,
      4
     ],
     [
-     "Updates.swift",
-     242,
+     "Viewer.swift",
+     524,
      3
     ],
     [
-     "Updates.swift",
-     276,
+     "Viewer.swift",
+     558,
      1
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Updates.swift:212",
+   "src": "Viewer.swift:494",
    "body": 4,
    "ratio": 0.0
   },
@@ -13798,25 +13910,25 @@
    ],
    "candidates": [
     [
-     "Updates.swift",
-     197,
-     12
+     "Viewer.swift",
+     480,
+     11
     ],
     [
-     "Updates.swift",
-     233,
+     "Viewer.swift",
+     515,
      6
     ],
     [
-     "Updates.swift",
-     263,
+     "Viewer.swift",
+     545,
      10
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Updates.swift:197",
-   "body": 12,
+   "src": "Viewer.swift:480",
+   "body": 11,
    "ratio": 0.0
   },
   {
@@ -13832,24 +13944,24 @@
    ],
    "candidates": [
     [
-     "Updates.swift",
-     212,
+     "Viewer.swift",
+     494,
      4
     ],
     [
-     "Updates.swift",
-     242,
+     "Viewer.swift",
+     524,
      3
     ],
     [
-     "Updates.swift",
-     276,
+     "Viewer.swift",
+     558,
      1
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "Updates.swift:212",
+   "src": "Viewer.swift:494",
    "body": 4,
    "ratio": 0.0
   },
@@ -14137,13 +14249,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     164,
+     178,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "AppleIntelligence.swift:164",
+   "src": "AppleIntelligence.swift:178",
    "body": 1,
    "ratio": 0.0
   },
@@ -14160,13 +14272,13 @@
    "candidates": [
     [
      "AppleIntelligence.swift",
-     173,
+     187,
      23
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "AppleIntelligence.swift:173",
+   "src": "AppleIntelligence.swift:187",
    "body": 23,
    "ratio": 0.0
   },
@@ -14230,7 +14342,7 @@
      76
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "BasicNamer.swift:50",
    "body": 76,
@@ -14249,13 +14361,13 @@
    "candidates": [
     [
      "BestShot.swift",
-     49,
+     54,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "BestShot.swift:49",
+   "src": "BestShot.swift:54",
    "body": 4,
    "ratio": 0.0
   },
@@ -14272,13 +14384,13 @@
    "candidates": [
     [
      "BestShot.swift",
-     57,
+     62,
      2
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "BestShot.swift:57",
+   "src": "BestShot.swift:62",
    "body": 2,
    "ratio": 0.0
   },
@@ -14296,18 +14408,18 @@
    "candidates": [
     [
      "BestShot.swift",
-     101,
+     106,
      3
     ],
     [
      "BestShot.swift",
-     108,
+     113,
      14
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "BestShot.swift:108",
+   "src": "BestShot.swift:113",
    "body": 14,
    "ratio": 0.0
   },
@@ -14324,18 +14436,18 @@
    "candidates": [
     [
      "BestShot.swift",
-     101,
+     106,
      3
     ],
     [
      "BestShot.swift",
-     108,
+     113,
      14
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "BestShot.swift:108",
+   "src": "BestShot.swift:113",
    "body": 14,
    "ratio": 0.0
   },
@@ -14352,18 +14464,13 @@
    "candidates": [
     [
      "BestShot.swift",
-     91,
+     96,
      6
-    ],
-    [
-     "BestShot.swift",
-     133,
-     0
     ]
    ],
-   "n_cands": 3,
+   "n_cands": 2,
    "exact": false,
-   "src": "BestShot.swift:91",
+   "src": "BestShot.swift:96",
    "body": 6,
    "ratio": 0.0
   },
@@ -14479,7 +14586,7 @@
      36
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": false,
    "src": "Cleanup.swift:125",
    "body": 36,
@@ -14746,13 +14853,13 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -14769,18 +14876,18 @@
    "candidates": [
     [
      "Codes.swift",
-     56,
+     74,
      14
     ],
     [
      "Codes.swift",
-     117,
+     135,
      45
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:117",
+   "src": "Codes.swift:135",
    "body": 45,
    "ratio": 0.0
   },
@@ -14918,13 +15025,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     51,
+     55,
      6
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "ContentCache.swift:51",
+   "src": "ContentCache.swift:55",
    "body": 6,
    "ratio": 0.0
   },
@@ -14941,13 +15048,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     61,
+     65,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ContentCache.swift:61",
+   "src": "ContentCache.swift:65",
    "body": 4,
    "ratio": 0.0
   },
@@ -14965,13 +15072,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     69,
+     73,
      8
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "ContentCache.swift:69",
+   "src": "ContentCache.swift:73",
    "body": 8,
    "ratio": 0.0
   },
@@ -14986,13 +15093,13 @@
    "candidates": [
     [
      "ContentCache.swift",
-     102,
+     106,
      6
     ]
    ],
    "n_cands": 5,
    "exact": true,
-   "src": "ContentCache.swift:102",
+   "src": "ContentCache.swift:106",
    "body": 6,
    "ratio": 0.0
   },
@@ -15292,7 +15399,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -15303,7 +15410,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -15463,14 +15570,56 @@
    "candidates": [
     [
      "Eyes.swift",
-     60,
+     54,
      1
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
-   "src": "Eyes.swift:60",
+   "src": "Eyes.swift:54",
    "body": 1,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x1003fe788",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.Eyes.silences() async -> (words: Swift.Int, pictures: Swift.Int)",
+   "short": "silences",
+   "type": "Eyes",
+   "labels": [],
+   "candidates": [
+    [
+     "Eyes.swift",
+     81,
+     1
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Eyes.swift:81",
+   "body": 1,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x100404618",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "TidyCore.Vigil.silent() -> ()",
+   "short": "silent",
+   "type": "Vigil",
+   "labels": [],
+   "candidates": [
+    [
+     "Eyes.swift",
+     103,
+     5
+    ]
+   ],
+   "n_cands": 1,
+   "exact": true,
+   "src": "Eyes.swift:103",
+   "body": 5,
    "ratio": 0.0
   },
   {
@@ -15483,14 +15632,14 @@
    "labels": [],
    "candidates": [
     [
-     "AppleIntelligence.swift",
-     19,
+     "Eyes.swift",
+     129,
      7
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "AppleIntelligence.swift:19",
+   "src": "Eyes.swift:129",
    "body": 7,
    "ratio": 0.0
   },
@@ -15504,15 +15653,15 @@
    "labels": [],
    "candidates": [
     [
-     "AppleIntelligence.swift",
-     29,
-     6
+     "Eyes.swift",
+     139,
+     4
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 2,
    "exact": true,
-   "src": "AppleIntelligence.swift:29",
-   "body": 6,
+   "src": "Eyes.swift:139",
+   "body": 4,
    "ratio": 0.0
   },
   {
@@ -15552,13 +15701,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     190,
+     192,
      2
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:190",
+   "src": "FileInspector.swift:192",
    "body": 2,
    "ratio": 0.0
   },
@@ -15636,18 +15785,18 @@
    "candidates": [
     [
      "FileInspector.swift",
-     139,
+     141,
      6
     ],
     [
      "FileInspector.swift",
-     154,
+     156,
      7
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:154",
+   "src": "FileInspector.swift:156",
    "body": 7,
    "ratio": 0.0
   },
@@ -15689,18 +15838,18 @@
    "candidates": [
     [
      "FileInspector.swift",
-     139,
+     141,
      6
     ],
     [
      "FileInspector.swift",
-     154,
+     156,
      7
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileInspector.swift:154",
+   "src": "FileInspector.swift:156",
    "body": 7,
    "ratio": 0.0
   },
@@ -15718,13 +15867,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     167,
+     169,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:167",
+   "src": "FileInspector.swift:169",
    "body": 1,
    "ratio": 0.0
   },
@@ -15765,13 +15914,13 @@
    "candidates": [
     [
      "FileInspector.swift",
-     206,
+     208,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileInspector.swift:206",
+   "src": "FileInspector.swift:208",
    "body": 10,
    "ratio": 0.0
   },
@@ -15788,13 +15937,13 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     68,
+     187,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileQuestions.swift:68",
+   "src": "FileQuestions.swift:187",
    "body": 1,
    "ratio": 0.0
   },
@@ -15813,13 +15962,13 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     93,
+     212,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileQuestions.swift:93",
+   "src": "FileQuestions.swift:212",
    "body": 6,
    "ratio": 0.0
   },
@@ -15836,15 +15985,20 @@
    ],
    "candidates": [
     [
-     "ModelJudge.swift",
-     133,
-     14
+     "FileQuestions.swift",
+     99,
+     19
+    ],
+    [
+     "FileQuestions.swift",
+     279,
+     35
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:133",
-   "body": 14,
+   "src": "FileQuestions.swift:279",
+   "body": 35,
    "ratio": 0.0
   },
   {
@@ -15862,14 +16016,14 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     50,
-     13
+     154,
+     15
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "FileQuestions.swift:50",
-   "body": 13,
+   "src": "FileQuestions.swift:154",
+   "body": 15,
    "ratio": 0.0
   },
   {
@@ -15940,19 +16094,19 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     35,
-     1
+     51,
+     5
     ],
     [
      "FileQuestions.swift",
-     40,
-     2
+     67,
+     17
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
-   "src": "FileQuestions.swift:40",
-   "body": 2,
+   "src": "FileQuestions.swift:67",
+   "body": 17,
    "ratio": 0.0
   },
   {
@@ -15970,19 +16124,19 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     35,
-     1
+     51,
+     5
     ],
     [
      "FileQuestions.swift",
-     40,
-     2
+     67,
+     17
     ]
    ],
-   "n_cands": 2,
+   "n_cands": 3,
    "exact": false,
-   "src": "FileQuestions.swift:40",
-   "body": 2,
+   "src": "FileQuestions.swift:67",
+   "body": 17,
    "ratio": 0.0
   },
   {
@@ -15999,14 +16153,14 @@
    "candidates": [
     [
      "FileQuestions.swift",
-     194,
-     24
+     388,
+     40
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "FileQuestions.swift:194",
-   "body": 24,
+   "src": "FileQuestions.swift:388",
+   "body": 40,
    "ratio": 0.0
   },
   {
@@ -16758,7 +16912,7 @@
      4
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "HistoryDatabase.swift:296",
    "body": 4,
@@ -16775,14 +16929,14 @@
    "candidates": [
     [
      "IndexStore.swift",
-     46,
-     1
+     39,
+     18
     ]
    ],
    "n_cands": 7,
    "exact": true,
-   "src": "IndexStore.swift:46",
-   "body": 1,
+   "src": "IndexStore.swift:39",
+   "body": 18,
    "ratio": 0.0
   },
   {
@@ -16799,14 +16953,14 @@
    "candidates": [
     [
      "IndexStore.swift",
-     51,
-     0
+     61,
+     34
     ]
    ],
    "n_cands": 3,
    "exact": true,
-   "src": "IndexStore.swift:51",
-   "body": 0,
+   "src": "IndexStore.swift:61",
+   "body": 34,
    "ratio": 0.0
   },
   {
@@ -17138,7 +17292,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17149,7 +17303,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17167,7 +17321,7 @@
    "candidates": [
     [
      "Codes.swift",
-     52,
+     70,
      0
     ],
     [
@@ -17300,7 +17454,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17311,7 +17465,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17328,7 +17482,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17339,7 +17493,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17356,7 +17510,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17367,7 +17521,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17386,13 +17540,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     197,
+     215,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:197",
+   "src": "Lessons.swift:215",
    "body": 4,
    "ratio": 0.0
   },
@@ -17409,13 +17563,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     228,
+     246,
      1
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:228",
+   "src": "Lessons.swift:246",
    "body": 1,
    "ratio": 0.0
   },
@@ -17433,13 +17587,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     232,
+     250,
      1
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:232",
+   "src": "Lessons.swift:250",
    "body": 1,
    "ratio": 0.0
   },
@@ -17454,13 +17608,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     236,
+     254,
      3
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:236",
+   "src": "Lessons.swift:254",
    "body": 3,
    "ratio": 0.0
   },
@@ -17480,13 +17634,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     217,
+     235,
      8
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "Lessons.swift:217",
+   "src": "Lessons.swift:235",
    "body": 8,
    "ratio": 0.0
   },
@@ -17504,13 +17658,13 @@
    "candidates": [
     [
      "Lessons.swift",
-     183,
+     201,
      10
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Lessons.swift:183",
+   "src": "Lessons.swift:201",
    "body": 10,
    "ratio": 0.0
   },
@@ -17527,7 +17681,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17538,7 +17692,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17626,7 +17780,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17637,7 +17791,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17706,7 +17860,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17717,7 +17871,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17855,7 +18009,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -17866,7 +18020,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -17885,14 +18039,14 @@
    "candidates": [
     [
      "ModelJudge.swift",
-     280,
-     1
+     568,
+     9
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "ModelJudge.swift:280",
-   "body": 1,
+   "src": "ModelJudge.swift:568",
+   "body": 9,
    "ratio": 0.0
   },
   {
@@ -17910,13 +18064,13 @@
    "candidates": [
     [
      "ModelJudge.swift",
-     226,
+     514,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "ModelJudge.swift:226",
+   "src": "ModelJudge.swift:514",
    "body": 9,
    "ratio": 0.0
   },
@@ -17956,13 +18110,13 @@
    "candidates": [
     [
      "ModelJudge.swift",
-     118,
+     119,
      6
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:118",
+   "src": "ModelJudge.swift:119",
    "body": 6,
    "ratio": 0.0
   },
@@ -17980,13 +18134,13 @@
    "candidates": [
     [
      "ModelJudge.swift",
-     133,
+     134,
      14
     ]
    ],
-   "n_cands": 1,
+   "n_cands": 3,
    "exact": false,
-   "src": "ModelJudge.swift:133",
+   "src": "ModelJudge.swift:134",
    "body": 14,
    "ratio": 0.0
   },
@@ -18024,7 +18178,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -18035,7 +18189,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -18052,7 +18206,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -18063,7 +18217,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -18080,7 +18234,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -18091,7 +18245,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -18108,13 +18262,13 @@
    "candidates": [
     [
      "Models.swift",
-     585,
+     629,
      1
     ]
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Models.swift:585",
+   "src": "Models.swift:629",
    "body": 1,
    "ratio": 0.0
   },
@@ -18131,7 +18285,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -18142,7 +18296,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -18160,13 +18314,13 @@
    "candidates": [
     [
      "Models.swift",
-     522,
+     566,
      13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:522",
+   "src": "Models.swift:566",
    "body": 13,
    "ratio": 0.0
   },
@@ -18183,13 +18337,13 @@
    "candidates": [
     [
      "Models.swift",
-     543,
+     587,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:543",
+   "src": "Models.swift:587",
    "body": 9,
    "ratio": 0.0
   },
@@ -18254,7 +18408,7 @@
      3
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "MoveJournal.swift:71",
    "body": 3,
@@ -18583,7 +18737,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -18594,7 +18748,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -18729,13 +18883,13 @@
    "candidates": [
     [
      "Models.swift",
-     617,
+     667,
      6
     ]
    ],
    "n_cands": 2,
    "exact": true,
-   "src": "Models.swift:617",
+   "src": "Models.swift:667",
    "body": 6,
    "ratio": 0.0
   },
@@ -18752,13 +18906,13 @@
    "candidates": [
     [
      "Models.swift",
-     627,
+     677,
      4
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Models.swift:627",
+   "src": "Models.swift:677",
    "body": 4,
    "ratio": 0.0
   },
@@ -18875,7 +19029,7 @@
      4
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
    "src": "HistoryDatabase.swift:296",
    "body": 4,
@@ -19128,13 +19282,13 @@
    "candidates": [
     [
      "PhotoLooks.swift",
-     152,
+     160,
      6
     ]
    ],
    "n_cands": 5,
    "exact": true,
-   "src": "PhotoLooks.swift:152",
+   "src": "PhotoLooks.swift:160",
    "body": 6,
    "ratio": 0.0
   },
@@ -19267,15 +19421,15 @@
    "labels": [],
    "candidates": [
     [
-     "BasicNamer.swift",
-     50,
-     76
+     "ReaderHelper.swift",
+     272,
+     20
     ]
    ],
-   "n_cands": 1,
-   "exact": false,
-   "src": "BasicNamer.swift:50",
-   "body": 76,
+   "n_cands": 2,
+   "exact": true,
+   "src": "ReaderHelper.swift:272",
+   "body": 20,
    "ratio": 0.0
   },
   {
@@ -19365,7 +19519,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -19376,7 +19530,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -19465,7 +19619,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -19476,7 +19630,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -19493,7 +19647,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -19504,8 +19658,54 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x100565514",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.Scoreboard.namedByHeading(TidyCore.Proposal) -> Swift.Bool",
+   "short": "namedByHeading",
+   "type": "Scoreboard",
+   "labels": [
+    "TidyCore.Proposal"
+   ],
+   "candidates": [
+    [
+     "Scoreboard.swift",
+     38,
+     8
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Scoreboard.swift:38",
+   "body": 8,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x100568150",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.Scoreboard.regressions(in: Foundation.URL) -> [Swift.String]",
+   "short": "regressions",
+   "type": "Scoreboard",
+   "labels": [
+    "in"
+   ],
+   "candidates": [
+    [
+     "Scoreboard.swift",
+     262,
+     16
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Scoreboard.swift:262",
+   "body": 16,
    "ratio": 0.0
   },
   {
@@ -19521,7 +19721,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -19532,8 +19732,32 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
+   "ratio": 0.0
+  },
+  {
+   "addr": "0x10056cc50",
+   "size": 0,
+   "module": "TidyCore",
+   "name": "static TidyCore.Scoreboard.differences([TidyCore.Scoreboard.Golden], [TidyCore.Scoreboard.Golden]) -> [Swift.String]",
+   "short": "differences",
+   "type": "Scoreboard",
+   "labels": [
+    "[TidyCore.Scoreboard.Golden]",
+    "[TidyCore.Scoreboard.Golden]"
+   ],
+   "candidates": [
+    [
+     "Scoreboard.swift",
+     236,
+     16
+    ]
+   ],
+   "n_cands": 1,
+   "exact": false,
+   "src": "Scoreboard.swift:236",
+   "body": 16,
    "ratio": 0.0
   },
   {
@@ -19635,14 +19859,14 @@
    "candidates": [
     [
      "SearchIndex.swift",
-     54,
-     3
+     164,
+     40
     ]
    ],
    "n_cands": 12,
    "exact": true,
-   "src": "SearchIndex.swift:54",
-   "body": 3,
+   "src": "SearchIndex.swift:164",
+   "body": 40,
    "ratio": 0.0
   },
   {
@@ -19660,14 +19884,14 @@
    "candidates": [
     [
      "SearchIndex.swift",
-     42,
-     0
+     71,
+     46
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "SearchIndex.swift:42",
-   "body": 0,
+   "src": "SearchIndex.swift:71",
+   "body": 46,
    "ratio": 0.0
   },
   {
@@ -19681,13 +19905,13 @@
    "candidates": [
     [
      "SearchIndex.swift",
-     45,
+     63,
      4
     ]
    ],
-   "n_cands": 4,
+   "n_cands": 5,
    "exact": true,
-   "src": "SearchIndex.swift:45",
+   "src": "SearchIndex.swift:63",
    "body": 4,
    "ratio": 0.0
   },
@@ -19878,7 +20102,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -19889,7 +20113,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -19904,14 +20128,14 @@
    "candidates": [
     [
      "SpeechReader.swift",
-     234,
-     5
+     244,
+     13
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "SpeechReader.swift:234",
-   "body": 5,
+   "src": "SpeechReader.swift:244",
+   "body": 13,
    "ratio": 0.0
   },
   {
@@ -19928,14 +20152,14 @@
    "candidates": [
     [
      "SpeechReader.swift",
-     243,
-     9
+     261,
+     8
     ]
    ],
    "n_cands": 1,
    "exact": true,
-   "src": "SpeechReader.swift:243",
-   "body": 9,
+   "src": "SpeechReader.swift:261",
+   "body": 8,
    "ratio": 0.0
   },
   {
@@ -20315,7 +20539,7 @@
    "candidates": [
     [
      "Codes.swift",
-     200,
+     218,
      11
     ],
     [
@@ -20326,7 +20550,7 @@
    ],
    "n_cands": 2,
    "exact": false,
-   "src": "Codes.swift:200",
+   "src": "Codes.swift:218",
    "body": 11,
    "ratio": 0.0
   },
@@ -20373,19 +20597,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     405,
-     67
+     406,
+     64
     ],
     [
      "Tidier.swift",
-     480,
+     478,
      1
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:405",
-   "body": 67,
+   "src": "Tidier.swift:406",
+   "body": 64,
    "ratio": 0.0
   },
   {
@@ -20401,13 +20625,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     1076,
+     1080,
      5
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:1076",
+   "src": "Tidier.swift:1080",
    "body": 5,
    "ratio": 0.0
   },
@@ -20425,13 +20649,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     485,
+     483,
      9
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:485",
+   "src": "Tidier.swift:483",
    "body": 9,
    "ratio": 0.0
   },
@@ -20449,13 +20673,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     521,
+     519,
      11
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:521",
+   "src": "Tidier.swift:519",
    "body": 11,
    "ratio": 0.0
   },
@@ -20473,13 +20697,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     935,
+     933,
      7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:935",
+   "src": "Tidier.swift:933",
    "body": 7,
    "ratio": 0.0
   },
@@ -20499,13 +20723,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     605,
+     603,
      229
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:605",
+   "src": "Tidier.swift:603",
    "body": 229,
    "ratio": 0.0
   },
@@ -20523,13 +20747,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     968,
+     966,
      31
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:968",
+   "src": "Tidier.swift:966",
    "body": 31,
    "ratio": 0.0
   },
@@ -20548,13 +20772,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     1118,
+     1122,
      7
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:1118",
+   "src": "Tidier.swift:1122",
    "body": 7,
    "ratio": 0.0
   },
@@ -20627,19 +20851,19 @@
    "candidates": [
     [
      "Tidier.swift",
-     405,
-     67
+     406,
+     64
     ],
     [
      "Tidier.swift",
-     480,
+     478,
      1
     ]
    ],
    "n_cands": 3,
    "exact": false,
-   "src": "Tidier.swift:405",
-   "body": 67,
+   "src": "Tidier.swift:406",
+   "body": 64,
    "ratio": 0.0
   },
   {
@@ -20683,13 +20907,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     908,
+     906,
      13
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:908",
+   "src": "Tidier.swift:906",
    "body": 13,
    "ratio": 0.0
   },
@@ -20755,13 +20979,13 @@
    "candidates": [
     [
      "Tidier.swift",
-     557,
+     555,
      6
     ]
    ],
    "n_cands": 1,
    "exact": false,
-   "src": "Tidier.swift:557",
+   "src": "Tidier.swift:555",
    "body": 6,
    "ratio": 0.0
   },
@@ -27035,54 +27259,6 @@
    "exact": false
   },
   {
-   "addr": "0x1003fe788",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.Eyes.silences() async -> (words: Swift.Int, pictures: Swift.Int)",
-   "short": "silences",
-   "type": "Eyes",
-   "labels": [],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x1003fe788",
-   "size": 20,
-   "module": "TidyCore",
-   "name": "static TidyCore.Eyes.silences() async -> (words: Swift.Int, pictures: Swift.Int)",
-   "short": "silences",
-   "type": "Eyes",
-   "labels": [],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100404618",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "TidyCore.Vigil.silent() -> ()",
-   "short": "silent",
-   "type": "Vigil",
-   "labels": [],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100404618",
-   "size": 360,
-   "module": "TidyCore",
-   "name": "TidyCore.Vigil.silent() -> ()",
-   "short": "silent",
-   "type": "Vigil",
-   "labels": [],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
    "addr": "0x10040eaac",
    "size": 0,
    "module": "TidyCore",
@@ -30767,34 +30943,6 @@
    "exact": false
   },
   {
-   "addr": "0x100565514",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.Scoreboard.namedByHeading(TidyCore.Proposal) -> Swift.Bool",
-   "short": "namedByHeading",
-   "type": "Scoreboard",
-   "labels": [
-    "TidyCore.Proposal"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100565514",
-   "size": 4,
-   "module": "TidyCore",
-   "name": "static TidyCore.Scoreboard.namedByHeading(TidyCore.Proposal) -> Swift.Bool",
-   "short": "namedByHeading",
-   "type": "Scoreboard",
-   "labels": [
-    "TidyCore.Proposal"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
    "addr": "0x100565518",
    "size": 0,
    "module": "TidyCore",
@@ -30819,34 +30967,6 @@
    "labels": [
     "_",
     "settings"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100568150",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.Scoreboard.regressions(in: Foundation.URL) -> [Swift.String]",
-   "short": "regressions",
-   "type": "Scoreboard",
-   "labels": [
-    "in"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x100568150",
-   "size": 1576,
-   "module": "TidyCore",
-   "name": "static TidyCore.Scoreboard.regressions(in: Foundation.URL) -> [Swift.String]",
-   "short": "regressions",
-   "type": "Scoreboard",
-   "labels": [
-    "in"
    ],
    "candidates": [],
    "n_cands": 0,
@@ -30937,36 +31057,6 @@
     "_",
     "settings",
     "replay"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x10056cc50",
-   "size": 0,
-   "module": "TidyCore",
-   "name": "static TidyCore.Scoreboard.differences([TidyCore.Scoreboard.Golden], [TidyCore.Scoreboard.Golden]) -> [Swift.String]",
-   "short": "differences",
-   "type": "Scoreboard",
-   "labels": [
-    "[TidyCore.Scoreboard.Golden]",
-    "[TidyCore.Scoreboard.Golden]"
-   ],
-   "candidates": [],
-   "n_cands": 0,
-   "exact": false
-  },
-  {
-   "addr": "0x10056cc50",
-   "size": 2588,
-   "module": "TidyCore",
-   "name": "static TidyCore.Scoreboard.differences([TidyCore.Scoreboard.Golden], [TidyCore.Scoreboard.Golden]) -> [Swift.String]",
-   "short": "differences",
-   "type": "Scoreboard",
-   "labels": [
-    "[TidyCore.Scoreboard.Golden]",
-    "[TidyCore.Scoreboard.Golden]"
    ],
    "candidates": [],
    "n_cands": 0,

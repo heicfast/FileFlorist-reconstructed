@@ -67,7 +67,7 @@ them public:
   (same Swift 6.3.3 compiler, newer SDK), so a build on the original's SDK would need the
   guard widened.
 
-## P1 — Original strings absent from our sources: 541/1371 (39%)
+## P1 — Original strings absent from our sources: 500/1371 (36%)
 
 `python3 -I scripts/cstr_gap.py` / `analysis/CSTR_GAP.txt` (per-string with the
 referencing function address). Worst units:
@@ -79,7 +79,7 @@ referencing function address). Worst units:
 | Tidy/Welcome | 4/34 | collapsed in the parallel decode (was 34/34) |
 | Tidy/OverviewView | 16/50 | overview cards (partly decoded in 494363b) |
 | Tidy/SearchView | 22/25 | search UI |
-| TidyCore/ModelJudge | 36/56 | judgement prompts/results — `settled` decoded, `verdict` skeleton (session 42); the rest is the `ask<A>`/`lines`/`aboutX` cluster |
+| TidyCore/ModelJudge | 14/56 | `lines(about:)`, `ask`/`once`/`serviceFault`, `verdict`, `judge`, the instruction constants, `pictureRoom`/`pictureSide`, `AITheme`'s guide decoded (session 42); left: `aboutVideo` (3), `aboutRecording` (1), `aboutPicture` (7), `AIKind.init`'s macro-made 'Unexpected value "' (synthesised by `@Generable`) |
 | TidyCore/Insights | 42/55 | insight bodies |
 | TidyCore/Formats | 14/21 | |
 | TidyCore/NameDetails | 14/21 | |
@@ -90,8 +90,9 @@ referencing function address). Worst units:
 
 Each string carries the referencing function address — decode the function, then
 write the string verbatim. 612 is down from 903 (session 39) → 712 (1710d80) → 707 (33ed879) →
-612 → 541 (Tidier 1/37 after `sharpened`/`spokenTitle`/`wantsCloserLook`; Lessons 0/2) —
-steady progress, keep the loop. The Tidier gap also caught a wording slip: `build`'s doubt
+612 → 541 (Tidier 1/37 after `sharpened`/`spokenTitle`/`wantsCloserLook`; Lessons 0/2) → 522
+(`cstr_gap.py` now reads `"""` literals with Swift's indentation rule) → 500 (ModelJudge 36 → 14)
+— steady progress, keep the loop. The Tidier gap also caught a wording slip: `build`'s doubt
 is "…but its own description doesn't say so." (the binary), not "didn't" — fixed.
 
 ## P1 — Function bodies: 378 stub-suspect + 378 missing functions

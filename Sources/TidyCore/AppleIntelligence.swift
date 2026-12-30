@@ -63,6 +63,20 @@ public actor ModelHealth {
         missed += 1
     }
 
+    /// An ask ended well (or the trouble was not the model's): the rest is
+    /// lifted, the trouble and the failures forgotten.
+    /// Evidence: ModelJudge.ask closure #1, resume (5) 0x1004df2ac on the
+    /// actor: `str xzr, [x19, #0x70]` (trouble = 0), `str xzr, [x19, x9]` with
+    /// x9 the `failures` offset (0x10076f368), a `.none` `Instant?` stored
+    /// (`storeEnumTagSinglePayload`, whichCase 1, 0x1004df2f0) and taken into
+    /// `restingUntil` (0x1004df328) — inlined at the hop site, so its own name
+    /// is gone (OPEN, `recovered` is our word).
+    func recovered() {
+        trouble = 0
+        failures = 0
+        restingUntil = nil
+    }
+
     /// A file went by while the model was resting: one more trouble to count
     /// against the answer that is being waited for (`Tidier.sharpened`'s resting
     /// branch, resume (8) 0x1005bbcc0 does `trouble += 1` on the actor in one

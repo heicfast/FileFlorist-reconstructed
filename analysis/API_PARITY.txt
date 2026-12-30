@@ -1,6 +1,7 @@
 module TidyCore: binary exports 836 members of 130 types; sources declare 638 public members of 129 public types
 
-A. exported in the binary but not public in the sources: 8
+A. exported in the binary but not public in the sources: 9
+   not public       FileCategory.init   TidyCore/Models.swift
    member missing   HighlightReel.make   TidyCore/BestShot.swift
    member missing   Journal.make   
    member missing   Scoreboard.calibration   TidyCore/Scoreboard.swift
