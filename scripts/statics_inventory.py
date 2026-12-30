@@ -91,13 +91,99 @@ for owner in owners:
         "arrays": [(hex(a), arr) for a, arr in arrays],
     })
 
+# --file MOD/Base: every owner the file owns, each array as a Swift literal, the
+# initializer classified by its call targets (set-literal / array-literal / other)
+if "--file" in argv:
+    want = argv[argv.index("--file") + 1]
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_ARM64, capstone.CS_MODE_LITTLE_ENDIAN)
+    md.detail = True
+    def classify(owner):
+        short_owner = owner[len("one-time initialization function for "):] if owner.startswith("one-time initialization function for ") else None
+        if short_owner not in inits:
+            return "no-init"
+        a, size, _f = inits[short_owner]
+        code = b.data[b.vm2off(a):b.vm2off(a) + size]
+        calls, notes = set(), set()
+        pages, regs = {}, {}
+        for ins in md.disasm(code, a):
+            ops = ins.operands
+            m = ins.mnemonic
+            if m == "adrp" and len(ops) == 2:
+                pages[ops[0].reg] = ops[1].imm
+            elif m == "add" and len(ops) == 3 and ops[2].type == capstone.arm64.ARM64_OP_IMM and pages.get(ops[1].reg) is not None:
+                regs[ops[0].reg] = pages[ops[1].reg] + ops[2].imm
+            elif m == "ldr" and len(ops) == 2 and ops[1].type == capstone.arm64.ARM64_OP_MEM and pages.get(ops[1].mem.base) is not None:
+                t = pages[ops[1].mem.base] + ops[1].mem.disp
+                nm = fx_got.get(str(t)) or storage_at.get(t)
+                if nm:
+                    notes.add(nm[:60])
+            elif m in ("bl", "b") and ops and ops[0].type == capstone.arm64.ARM64_OP_IMM:
+                t = ops[0].imm
+                nm = b.stub_names.get(t) if hasattr(b, "stub_names") else None
+                if not nm:
+                    sym = b.sym(t)
+                    nm = b.cache.get(sym[1], sym[1]) if sym else ""
+                if nm:
+                    calls.add(re.sub(r"\s+", " ", nm)[:70])
+        kind = "other " + " | ".join(sorted(calls))[:200]
+        if any("_SetStorage" in c and "allocate" in c for c in calls):
+            kind = "set-literal" if not any(re.search(r"formUnion|union|filter|\\bmap\b|compactMap", c) for c in calls) else "set-derived"
+        elif any("_createNewBuffer" in c for c in calls):
+            kind = "map/filter"
+        elif len(calls) <= 2 and any("allocate" in c or "_swift_allocObject" in c for c in calls):
+            kind = "array-literal(heap)"
+        elif not calls or all("_swift_" in c for c in calls):
+            kind = "array-literal"
+        return kind
+    fx_got = json.load(open(os.path.join(ff_fn.ROOT, "analysis/FF_FIXUPS.json")))["got"]
+    storage_at = {}
+    for _t, _n, _d, _v, _nm in b.nlist:
+        if _t == 0x26 and _nm:
+            storage_at[_v] = b.cache.get(_nm, _nm)
+    for owner in owners:
+        short_owner = owner[len("one-time initialization function for "):] if owner.startswith("one-time initialization function for ") else None
+        arrays = []
+        seen = set()
+        for a, _d in sorted(objs.get(owner, [])):
+            if a in seen:
+                continue
+            seen.add(a)
+            arr = const_array.decode_array(a)
+            if isinstance(arr, list):
+                arrays.append((a, arr))
+        if not arrays:
+            continue
+        f = None
+        if short_owner in inits:
+            f = inits[short_owner][2]
+        else:
+            for _a, dem in storage.get(short_owner, ()):
+                mm = re.match(r"static ((?:[A-Za-z_][A-Za-z0-9_]*\.)+)[A-Za-z_][A-Za-z0-9_]* : ", dem)
+                if mm and mm.group(1)[:-1] in type_file_global:
+                    f = type_file_global[mm.group(1)[:-1]]
+                    break
+        if f != want:
+            continue
+        globals_here = [d for _a, d in storage.get(short_owner, [])]
+        print(f"== {owner[:100]}  [{classify(owner)}]  init {inits.get(short_owner, ('-','-','-'))[:2]}")
+        for d in globals_here:
+            print(f"   storage: {d}")
+        for a, arr in arrays:
+            print(f"   {a:#x} ({len(arr)}): [" + ", ".join(json.dumps(x, ensure_ascii=False) for x in arr) + "]")
+    sys.exit(0)
+
+fm = json.load(open(os.path.join(ff_fn.ROOT, "analysis/FF_FILE_MAP.json")))
+type_file = {}
+type_file_global = {}
+for f, types in fm.items():
+    tf = f if "/" in f else ("TidyCore/" + f if "Tidy" not in f.split("/")[0] else f)
+    for t in types:
+        type_file[t] = tf
+        type_file_global[t] = tf
+
 # --parity: which of each owner's strings does the reconstructed source file contain?
 if "--parity" in argv:
-    fm = json.load(open(os.path.join(ff_fn.ROOT, "analysis/FF_FILE_MAP.json")))
-    type_file = {}
-    for f, types in fm.items():
-        for t in types:
-            type_file[t] = f
     def owner_file(owner):
         short_owner = owner[len("one-time initialization function for "):] if owner.startswith("one-time initialization function for ") else None
         if short_owner in inits:
