@@ -21,16 +21,18 @@ public final class FolderWatcher: @unchecked Sendable {
         self.handler = nil
     }
 
-    /// The FSEvents callback (0x1004247e0): the C array of paths (CFStrings,
-    /// toll-free bridged here as NSString) and the parallel flags array go to
-    /// the Handler as two Swift arrays.
+    /// The FSEvents callback (0x1004247e0 → its specialization 0x100424ce4):
+    /// with UseCFTypes set, `paths` is one CFArray of CFStrings, not a C array
+    /// of pointers — the binary retains it as an NSArray (objc_retain at
+    /// 0x100424d1c), bridges it with Array._conditionallyBridgeFromObjectiveC
+    /// into [String] (0x100424d30) and falls back to [] (the csel at
+    /// 0x100424d4c); the flags are memcpy'd into a [UInt32] (0x100424d70);
+    /// both go to the Handler. (Run 52825227354's rebuilt crashed in
+    /// objc_retain here: reading the CFArray as a pointer array.)
     private static let callback: FSEventStreamCallback = { _, info, count, paths, flags, _ in
         guard let info else { return }
         let handler = Unmanaged<Handler>.fromOpaque(info).takeUnretainedValue()
-        let raw = UnsafeBufferPointer(start: paths.assumingMemoryBound(to: UnsafeRawPointer?.self), count: count)
-        let names: [String] = raw.map { pointer in
-            pointer.map { Unmanaged<NSString>.fromOpaque($0).takeUnretainedValue() as String } ?? ""
-        }
+        let names = (unsafeBitCast(paths, to: NSArray.self) as? [String]) ?? []
         let bits = Array(UnsafeBufferPointer(start: flags, count: count))
         handler.receive(names, flags: bits)
     }

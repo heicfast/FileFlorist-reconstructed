@@ -1776,7 +1776,41 @@ extension AppModel {
             completion()
         }
     }
-    func undo(_ entry: HistoryEntry) { }
+    /// One history row's Undo (HistoryView's closure #3 0x1000ffb74 and the
+    /// selection's closure #6 0x100107578 call it). Evidence: undo(_:)
+    /// 0x10004e530 (524 B) — `guard !entry.undone else { return }` (the byte
+    /// read 0x10004e5c4, tbnz to the return), then `undo(Batch(id:
+    /// entry.batch, date: entry.date, entries: [entry])) { … }` (the UUID
+    /// and Date copied at 0x10004e5ec/0x10004e614, a one-element
+    /// _ContiguousArrayStorage<HistoryEntry> 0x10004e644, the call
+    /// 0x10004e6f8). Closure #1 0x10004e73c (1 916 B), after a weak self:
+    /// `for folder in folders` (the loop 0x10004e9b8-0x10004e994): `guard
+    /// states[folder] != nil` (find 0x10004ea30), and the folder is where
+    /// the file came from — `entry.from.deletingLastPathComponent() ==
+    /// folder` (0x10004ed24/0x10004ed30, else next); when a landed card of
+    /// that folder is the file (`sorted.contains { $0.id == entry.to }`, the
+    /// loop 0x10004ebd0-0x10004ec50 comparing HistoryEntry field 4), it
+    /// leaves with `withAnimation(Studio.settle) { states[folder]?
+    /// .sorted.removeAll { $0.id == entry.to } }` (closure #2 0x10004eeb8,
+    /// the once token 0x10076b818 = settle); then `states[folder]?.seen.
+    /// remove(entry.from)` (the modify 0x10004ed54, Set._Variant.remove
+    /// 0x10004ee08) and `scan(folder, onlyNew: false, changed: nil)`
+    /// (0x10004ee64).
+    func undo(_ entry: HistoryEntry) {
+        guard !entry.undone else { return }
+        undo(Batch(id: entry.batch, date: entry.date, entries: [entry])) { [weak self] in
+            guard let self else { return }
+            for folder in self.folders {
+                guard self.states[folder] != nil,
+                      entry.from.deletingLastPathComponent() == folder else { continue }
+                if self.states[folder]?.sorted.contains(where: { $0.id == entry.to }) == true {
+                    withAnimation(Studio.settle) { self.states[folder]?.sorted.removeAll { $0.id == entry.to } }
+                }
+                self.states[folder]?.seen.remove(entry.from)
+                self.scan(folder, onlyNew: false, changed: nil)
+            }
+        }
+    }
     /// The Undo pill's action (TopBar.action closure #4 0x10011e658).
     /// Evidence: undoLastSort(in:) 0x100032f3c (2948 B).
     ///  - `states[url]` (dict find 0x100033248), `lastBatch` tag 1 → return
@@ -2061,7 +2095,36 @@ extension AppModel {
     // Answers & commands
     func explain(_ url: URL) { explaining = Explanation(id: UUID(), url: url, entry: nil, proposal: nil) }
     func lookCloser(in url: URL) { }
-    func lookForDocuments(in url: URL) { }
+    /// SearchView's "Look for Separate Documents…". Evidence: lookForDocuments(in:)
+    /// 0x100057b10 (1 464 B) + closure #1 0x1000580c8 + resume (2) 0x1000581f8:
+    /// `if let inside = lookingInside, inside != url { return }` (the two
+    /// Optional<URL> tag reads 0x100057d44/0x100057d74, URL == 0x100057e50,
+    /// the return at 0x100057de8 — a second look at another file is refused,
+    /// the same file goes on); `lookingInside = url` (setter 0x100057ee0);
+    /// `Task { let parts = await PDFSplitter.parts(of: url); lookingInside =
+    /// nil; if parts.count >= 2 { splitOffer = SplitOffer(id: UUID(), url:
+    /// url, parts: parts) } else { message = "“\(url.lastPathComponent)”
+    /// looks like one document." } }` — the await is a tail call at
+    /// 0x100058188, the count test `cmp x8, #2; b.lo` at 0x100058260, the
+    /// SplitOffer store (UUID at +0, url at field 1, parts at field 2,
+    /// 0x10005827c-0x1000582ac) through withMutation(\.splitOffer)
+    /// (0x1006027a8), the message through the merged setter 0x100016d24 fed
+    /// the \.message key path (0x100601168) with "“" (the small string at
+    /// 0x100058394), lastPathComponent and "” looks like one document."
+    /// (0x1006c5cc0).
+    func lookForDocuments(in url: URL) {
+        if let inside = lookingInside, inside != url { return }
+        lookingInside = url
+        Task {
+            let parts = await PDFSplitter.parts(of: url)
+            lookingInside = nil
+            if parts.count >= 2 {
+                splitOffer = SplitOffer(id: UUID(), url: url, parts: parts)
+            } else {
+                message = "“\(url.lastPathComponent)” looks like one document."
+            }
+        }
+    }
     /// Re-read the paperwork of the files sorted most recently.
     /// Evidence: AppModel.readRecentPaperwork() async (0x100357dbc; async
     /// continuation TY0 0x100357f0c): iterates HistoryEntry arrays
@@ -2279,7 +2342,55 @@ extension AppModel {
         keptTogether.insert(photos.best)
         withAnimation(Studio.settle) { similar.removeAll { $0 == photos } }
     }
-    func split(_ offer: SplitOffer) { }
+    /// The split sheet's confirm. Evidence: split(_:) 0x100058434 (3 800 B):
+    /// `splitOffer = nil` first (withMutation(\.splitOffer) 0x100058780); `let
+    /// made = try PDFSplitter.split(offer.url, into: offer.parts)` (0x1000587b4,
+    /// the error path at 0x100059118 → `message = error.localizedDescription`
+    /// through the merged setter 0x100016d24); the parts stay where they were
+    /// written — what moves is the ORIGINAL: its folder is the watched folder
+    /// containing it (`offer.url.path.hasPrefix(folder.path + "/")` over
+    /// folders, 0x100058844-0x10005897c) or else its own parent
+    /// (deletingLastPathComponent 0x1000589c4), `<that>/Cleanup.folderName`
+    /// (0x100058a90-0x100058ab4, isDirectory: true) is created
+    /// (createDirectoryAtURL:withIntermediateDirectories: 0x100058b04) and
+    /// the PDF moves to `NameBuilder.uniqueURL(for: cleanup.appendingPathComponent(
+    /// offer.url.lastPathComponent), ignoring: nil)` (0x100058b44-0x100058b90,
+    /// moveItemAtURL:toURL: 0x100058c04) — one move, no loop over `made` (the
+    /// only back-edges in the function are the folders loop and the scan
+    /// loop); `history.append(HistoryEntry(id: UUID(), batch: UUID(), date:
+    /// .now, from: offer.url, to: to, summary: "Split into \(made.count)
+    /// documents"))` (UUIDs 0x100058c44/0x100058c54, Date.now 0x100058c64,
+    /// the small strings 0x100058cdc/0x100058d1c, the init 0x100058d80 with
+    /// every optional nil: noted tag 2, category 0x16, amount/fileID/device
+    /// zero), saveHistory() 0x100058ed8; `for folder in folders where states
+    /// [folder] != nil && offer.url.path.hasPrefix(folder.path + "/") { scan(
+    /// folder, onlyNew: false, changed: nil) }` (0x100058f3c-0x10005905c);
+    /// `NSWorkspace.shared.activateFileViewerSelecting(made)` (0x1000591dc);
+    /// `if easyGoing { indexWaitsForPower = true } else { refreshSearchIndex(
+    /// after: 2.0) }` (0x1000591f0-0x100059248).
+    func split(_ offer: SplitOffer) {
+        splitOffer = nil
+        do {
+            let made = try PDFSplitter.split(offer.url, into: offer.parts)
+            let base = folders.first { offer.url.path.hasPrefix($0.path + "/") }
+                ?? offer.url.deletingLastPathComponent()
+            let cleanup = base.appendingPathComponent(Cleanup.folderName, isDirectory: true)
+            try FileManager.default.createDirectory(at: cleanup, withIntermediateDirectories: true)
+            let to = NameBuilder.uniqueURL(for: cleanup.appendingPathComponent(offer.url.lastPathComponent),
+                                           ignoring: nil)
+            try FileManager.default.moveItem(at: offer.url, to: to)
+            history.append(HistoryEntry(id: UUID(), batch: UUID(), date: .now, from: offer.url, to: to,
+                                        summary: "Split into \(made.count) documents"))
+            saveHistory()
+            for folder in folders where states[folder] != nil && offer.url.path.hasPrefix(folder.path + "/") {
+                scan(folder, onlyNew: false, changed: nil)
+            }
+            NSWorkspace.shared.activateFileViewerSelecting(made)
+            if easyGoing { indexWaitsForPower = true } else { refreshSearchIndex(after: 2.0) }
+        } catch {
+            message = error.localizedDescription
+        }
+    }
 
     // Licence
     /// Evidence: 0x10023b704 — trim, hasPrefix("FF1-"); a key with the prefix

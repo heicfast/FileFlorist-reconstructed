@@ -9779,3 +9779,16 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   `selection = .folder(url)` (storeEnumTagSinglePayload with six empty cases, 0x10005dd88) and
   `scan(url, onlyNew: false, changed: nil)` — a folder already listed still gets selected and
   scanned, which `watch` does not do.
+- Run 52825227354 (4c62507): the tidy fix held — the rebuilt reached the main window (stages 08-12 at 3.18% changed,
+  the same stills as the original) and made its ten practice files — and then died 21 s after the lesson's Return,
+  the moment FSEvents delivered its first callback: SIGSEGV in objc_retain at FolderWatcher.swift:32. Our callback
+  read `eventPaths` as a C array of pointers; the binary's callback (0x1004247e0 → specialization 0x100424ce4)
+  retains it as an NSArray (objc_retain 0x100424d1c), bridges it with Array._conditionallyBridgeFromObjectiveC
+  into [String] (0x100424d30, nil → [] through the csel at 0x100424d4c) and memcpys the flags (0x100424d70): with
+  UseCFTypes (flag 0x1 of the stream's 0x17) FSEvents hands over ONE CFArray, not a pointer array. Now
+  `(unsafeBitCast(paths, to: NSArray.self) as? [String]) ?? []`.
+- lookForDocuments(in:) (0x100057b10 + closure 0x1000580c8 + resume 0x1000581f8) and split(_:) (0x100058434)
+  decoded whole — see the doc comments in AppModel.swift. The surprise in split: nothing loops over the written
+  parts; what moves is the ORIGINAL PDF, into `<watched folder containing it, else its parent>/Cleanup.folderName`
+  through NameBuilder.uniqueURL, with one history entry ("Split into N documents") from its old place to that
+  one; the parts stay beside where the PDF was and are revealed in Finder.
