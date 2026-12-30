@@ -328,12 +328,6 @@ public struct FileContent: Codable, Sendable {
 
     public init() { }
 
-    /// Evidence: TidyCore.FileContent.isEmpty.getter 0x1004f9244 — seven tests in
-    /// this order, each answering false the moment one of them finds something.
-    public var isEmpty: Bool {
-        text.isEmpty && documentTitle == nil && imageLabels.isEmpty && spoken.isEmpty
-            && goodFrames.isEmpty && subtitles.isEmpty && chapters.isEmpty
-    }
 }
 
 public struct Proposal: Sendable, Identifiable, Equatable {  // derived == (TidyCore.Proposal.__derived_struct_equals)

@@ -65,7 +65,7 @@ public struct AssetInventory {
         public static let notInstalled = Status()
     }
     public static func assetInstallationRequest(supporting modules: [SpeechModule]) async throws -> AssetInstallationRequest? { fatalError() }
-    public static func reserve(locale: Locale) async throws -> Bool { fatalError() }
+    @discardableResult public static func reserve(locale: Locale) async throws -> Bool { fatalError() }
     public static func status(forModules modules: [SpeechModule]) async -> Status { fatalError() }
 }
 

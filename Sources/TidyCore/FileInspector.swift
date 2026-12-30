@@ -117,6 +117,36 @@ public enum FileInspector {
                        total: candidates.count)
     }
 
+    /// The files among a set whose arrival predates a date. Evidence:
+    /// arrivals(among:since:now:) 0x100409090 — listing(among:now:) first, then for
+    /// every listed file `try? url.resourceValues(forKeys: [.addedToDirectoryDateKey])`
+    /// (one-key Set, 0x100409250), `addedToDirectoryDate ?? .distantPast` and
+    /// `Date.<(added, since)` (0x100409358) — a file is kept when it was added
+    /// BEFORE `since` (the b.eq/tbnz at 0x100409370 falls through to the append at
+    /// 0x10040938c only on true); `now` only feeds the listing.
+    public static func arrivals(among urls: [URL], since: Date, now: Date) -> [URL] {
+        var arrivals: [URL] = []
+        for url in listing(among: urls, now: now).files {
+            let values = try? url.resourceValues(forKeys: [.addedToDirectoryDateKey])
+            if (values?.addedToDirectoryDate ?? .distantPast) < since {
+                arrivals.append(url)
+            }
+        }
+        return arrivals
+    }
+
+    /// A folder's arrivals, at most ten thousand newest, none from a project bundle.
+    /// Evidence: arrivals(in:since:now:) throws 0x1004095c4 — FileSafety.isProject
+    /// returns the empty array (0x1004096b0), `try listing(of: folder, newest:
+    /// 0x2710 (10000), now: now)` (0x1004096d0), an empty listing returns [], then
+    /// the same filter as arrivals(among:) inlined (0x10040973c-0x1004099dc).
+    public static func arrivals(in folder: URL, since: Date, now: Date) throws -> [URL] {
+        if FileSafety.isProject(folder) { return [] }
+        let listed = try listing(of: folder, newest: 10000, now: now)
+        guard !listed.files.isEmpty else { return [] }
+        return arrivals(among: listed.files, since: since, now: now)
+    }
+
     /// When a file arrived in its folder — the added-time xattr macOS keeps
     /// on downloads. Evidence: dateAdded(_:) 0x10040947c — a one-element
     /// resource-key Set (GOT 0x100752c08 = NSURLAddedToDirectoryDateKey,

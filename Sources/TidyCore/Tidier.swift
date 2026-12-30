@@ -1421,3 +1421,20 @@ func withTimeout<T: Sendable>(seconds: Double, _ work: @escaping @Sendable () as
         return result
     }
 }
+
+// TidyCore/Tidier.swift — the numbers that tell a saved file from an older build.
+// Evidence: TidyCore.Engine.version.unsafeMutableAddressor 0x1005b8a70 and
+// TidyCore.Engine.reading.unsafeMutableAddressor 0x1005b84b0 (no once function: the
+// globals hold their value in the data section), getters 0x1005b9094/0x1005b909c —
+// `mov w0, #8` each; property descriptors for both; the unit is Tidier.o. Every use
+// folds to the immediate 8, so which constant a site named is not recoverable: the
+// content caches (ContentCache.Saved.engine) read as `Engine.reading`.
+
+/// The versions a saved file carries, so a newer build can tell an older one's work.
+public enum Engine {
+    /// The build's own version.
+    public static let version = 8
+
+    /// The version of the way files are read, stamped on every cached reading.
+    public static let reading = 8
+}

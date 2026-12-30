@@ -76,6 +76,25 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1: Generable\2', text)
     text = re.sub(r'[ \t]*@Guide\((?:[^()"]|"(?:[^"\\]|\\.)*"|\([^()]*\))*\)[ \t]*\n', '', text)
+    # @Generable's macro synthesises `struct PartiallyGenerated` (id + optional
+    # properties): synthesize the same beside each struct for the stub protocol.
+    partials = []
+    for m in re.finditer(r'(?m)^(?:public |final |)*(?:struct|enum) ([A-Za-z0-9_]+)[^{\n]*: Generable[^\n{]*\{', text):
+        start = m.end() - 1
+        depth, i = 0, start
+        while i < len(text):
+            if text[i] == '{': depth += 1
+            elif text[i] == '}':
+                depth -= 1
+                if depth == 0: break
+            i += 1
+        props = re.findall(r'(?m)^\s*var\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([^\n=]+?)\s*(?:=[^\n]*)?$', text[start + 1:i])
+        if props:
+            fields = ''.join('        var %s: %s? = nil\n' % (n, t) for n, t in props)
+            partials.append('\nextension %s {\n    struct PartiallyGenerated: Sendable {\n        var id: Int = 0\n%s    }\n}\n' % (m.group(1), fields))
+        elif 'enum ' in m.group(0).split('{')[0]:
+            partials.append('\nextension %s { struct PartiallyGenerated: Sendable {} }\n' % m.group(1))
+    text += ''.join(partials)
     # SettingsView tabs: `Tab(..., value: .general)` infers through the real
     # TabContentBuilder; the stub's builder cannot bind the implicit member, so
     # spell the base (harness only)
@@ -246,6 +265,17 @@ cat > "$TC/__linux_shim.swift" << 'SHIM'
 import Foundation
 import UniformTypeIdentifiers
 
+// KVO on Progress (Progress.observe(_:options:changeHandler:), NSKeyValueObservingOptions,
+// NSKeyValueObservingChange, NSKeyValueObservation) is macOS-only; SpeechLanguages.download
+// observes fractionCompleted with it. SDK shapes; the Linux shim never fires the handler.
+struct NSKeyValueObservingOptions: OptionSet { let rawValue: UInt; init(rawValue: UInt) { self.rawValue = rawValue } }
+struct NSKeyValueObservingChange<Value> { var newValue: Value? { nil } }
+final class NSKeyValueObservation { init() {} ; func invalidate() {} }
+extension Progress {
+    func observe<Value>(_ keyPath: KeyPath<Progress, Value>, options: NSKeyValueObservingOptions = [],
+                        changeHandler: @escaping (Progress, NSKeyValueObservingChange<Value>) -> Void) -> NSKeyValueObservation { NSKeyValueObservation() }
+}
+
 final class FFDataDetector {
     init?(types: UInt64) throws {}
     func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,
@@ -398,6 +428,25 @@ for f in sorted(os.listdir(src)):
     text = re.sub(r'@Generable +((?:public |final |)*(?:struct|enum|class) [A-Za-z0-9_]+)([ \t]*\{)',
                   r'\1: Generable\2', text)
     text = re.sub(r'[ \t]*@Guide\((?:[^()"]|"(?:[^"\\]|\\.)*"|\([^()]*\))*\)[ \t]*\n', '', text)
+    # @Generable's macro synthesises `struct PartiallyGenerated` (id + optional
+    # properties): synthesize the same beside each struct for the stub protocol.
+    partials = []
+    for m in re.finditer(r'(?m)^(?:public |final |)*(?:struct|enum) ([A-Za-z0-9_]+)[^{\n]*: Generable[^\n{]*\{', text):
+        start = m.end() - 1
+        depth, i = 0, start
+        while i < len(text):
+            if text[i] == '{': depth += 1
+            elif text[i] == '}':
+                depth -= 1
+                if depth == 0: break
+            i += 1
+        props = re.findall(r'(?m)^\s*var\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([^\n=]+?)\s*(?:=[^\n]*)?$', text[start + 1:i])
+        if props:
+            fields = ''.join('        var %s: %s? = nil\n' % (n, t) for n, t in props)
+            partials.append('\nextension %s {\n    struct PartiallyGenerated: Sendable {\n        var id: Int = 0\n%s    }\n}\n' % (m.group(1), fields))
+        elif 'enum ' in m.group(0).split('{')[0]:
+            partials.append('\nextension %s { struct PartiallyGenerated: Sendable {} }\n' % m.group(1))
+    text += ''.join(partials)
     # SettingsView tabs: `Tab(..., value: .general)` infers through the real
     # TabContentBuilder; the stub's builder cannot bind the implicit member, so
     # spell the base (harness only)
@@ -463,6 +512,17 @@ PYDEP
       cat > "$TCDEP/__linux_shim.swift" << 'SHIM'
 import Foundation
 import UniformTypeIdentifiers
+
+// KVO on Progress (Progress.observe(_:options:changeHandler:), NSKeyValueObservingOptions,
+// NSKeyValueObservingChange, NSKeyValueObservation) is macOS-only; SpeechLanguages.download
+// observes fractionCompleted with it. SDK shapes; the Linux shim never fires the handler.
+struct NSKeyValueObservingOptions: OptionSet { let rawValue: UInt; init(rawValue: UInt) { self.rawValue = rawValue } }
+struct NSKeyValueObservingChange<Value> { var newValue: Value? { nil } }
+final class NSKeyValueObservation { init() {} ; func invalidate() {} }
+extension Progress {
+    func observe<Value>(_ keyPath: KeyPath<Progress, Value>, options: NSKeyValueObservingOptions = [],
+                        changeHandler: @escaping (Progress, NSKeyValueObservingChange<Value>) -> Void) -> NSKeyValueObservation { NSKeyValueObservation() }
+}
 final class FFDataDetector {
     init?(types: UInt64) throws {}
     func enumerateMatches(in string: String, options: NSString.EnumerationOptions, range: NSRange,

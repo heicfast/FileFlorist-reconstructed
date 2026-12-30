@@ -8720,3 +8720,56 @@ TidyCore gate: 0 errors (after two rounds of fixes: Listed has `url` not `id`,
 Int64 conversions, SQLite3 import, isEmpty added). Section A: 62 -> expected ~45.
 Next: Engine/HighlightReel/Journal types, SpeechLanguages, Scoreboard, PaperKinds,
 PrintedCode.writtenAmount, Proposal members, Eyes, FileContent.theme, FileInspector.arrivals.
+
+### Session 40 (Z.ai, 2026-12-30, parallel) — continued, 18: FileQuestions whole (`answer`, `ask(_:in:)`, `ask(_:among:)`, `checked`, the real `summary`/`outline`), `Streamed.answer` + `Progress<A>` discovered; PaperKinds, SpeechLanguages, SpokenTitle, Engine, arrivals, writtenAmount, ReadingHelperStatus landed
+- The gate lost its toolchain: `/tmp/tc` was gone with the recycled sandbox (the script printed
+  `EXIT 0` over "no compiler" noise). `scripts/toolchain_setup.sh` streamed Swift back into
+  `/tmp/swift-full`; the gate now runs with `SWIFTBIN=/tmp/swift-full/usr/bin` and
+  `FF_LIBS=/tmp/swift-full/usr/lib/swift/linux:/tmp/swift-full/usr/lib/swift/host/compiler:/tmp/lib`
+  (the old `/tmp/tc/usr` symlink is not needed).
+- `Streamed` is not a `String` box: `fieldmd` gives `Streamed.Progress<A> {lock (private to the
+  file), value: A?, updated: ContinuousClock.Instant, done: Bool}` and the symbol table a
+  generic `static Streamed.answer<A: Generable>(_: LanguageModelSession, prompt:, generating:,
+  maximumTokens:, stall:, firstWord:) async -> A.PartiallyGenerated?` whose closure #1 is
+  specialised for AIAnswer/AISummary/AIOutline (0x10040fa14 / 0x1004101a0 / 0x100410870) and whose
+  polling loop is inlined into every caller. Decoded whole: the task streams
+  `session.streamResponse(to:generating:includeSchemaInPrompt: true, options: GenerationOptions(
+  samplingMode: .greedy, temperature: nil, maximumResponseTokens: maximumTokens))` in a do/catch
+  that drops the error, locks per snapshot (value = snapshot.content, updated = .now), sets `done`
+  under the lock; the caller polls every 150 ms (`try? await ContinuousClock.continuous.sleep(
+  until: clock.now.advanced(by: .milliseconds(150)))`, tolerance nil), reads value/since/done under
+  the lock, breaks when done, cancels and breaks when `since > (value == nil ? firstWord : stall)`
+  or `Task.isCancelled`, returns the last piece. Every caller passes stall `.seconds(6)` and the
+  same 1553255926290448384-attosecond first word (no Double-based Duration constructor is imported
+  anywhere, so it is written as `Duration(secondsComponent: 1, attosecondsComponent: …)`).
+- `FileQuestions.answer(_:from:)` (internal, exported list has no `answer`): availability guard,
+  prompt "Question: …\n\nFiles:\n" + "[i] name\n\"\"\"\npassage(900)\n\"\"\"\n" per source, session with
+  the 325-character instructions at 0x1006d1b30, 160 tokens, trimmed answer, `files` → sources
+  (index − 1 in range), `checked(_:cited:all:)` (numbers of each source's text + " " + name form
+  the Set; every figure of the answer must be in it or the text becomes "" with the urls kept;
+  empty or "not in these files" → `Answer(text: "", sources: [])`). `Source.url` is a `URL`.
+- `ask(_:in:)` lists and reads every file (`SearchIndex.read(_:root:insides: true)`) then calls
+  `ask(_:among:meaning:)` with a fresh `MeaningSearch()`; that one takes `related(…, limit: 5)`,
+  reads each hit through ContentCache or `readFresh` (kept unless `wordsMissed`), falls back to
+  `[summary, text].joined("\n")`, and answers "" with the urls when `answer` is nil.
+- `summary(of:name:in:)` is a model call (text.count >= 41, 2400-character excerpt, 200 tokens,
+  "Write the points in \(language)…" with the default language
+  `Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.
+  identifier ?? "en") ?? "English"`), points trimmed and kept by `checked #1` when their numbers
+  are the file's, at most three. `outline(_:duration:)`: `min(8, max(1, Int((duration / 120).
+  rounded())))` slices joined by `" "`, chapter titles = first six words (+ "…"), then the model
+  names the parts (title for a lone chapter, parts must match the chapter count).
+- Harness: `@Generable` structs/enums get a synthesized `PartiallyGenerated` by the typecheck
+  transform (the macro's nested type; the stub protocol requires it), the FoundationModels stub
+  gained streamResponse/ResponseStream/Snapshot/GenerationOptions/useCase/guardrails, and a
+  Linux shim supplies the macOS-only `Progress.observe` KVO trio. `NSLock.lock()` from an async
+  context warns (as the original must have in Swift 5 mode) — left as is, the binary locks there.
+- Models.swift had a duplicate `TidySettings.folders` and no closing brace after a stash pop —
+  restored to HEAD; `FileContent.isEmpty` and `PhotoLooks.use` each had two declarations.
+- Checked against the binary for the merge with origin/main: the three readers load
+  `"PaperKinds"`, `"PaperWords"` (wordReader), `"PaperWorld"` (worldReader) (0x10053804c /
+  0x100538080 / 0x1005380b4), and `otherLanguage` splits on `isWhitespace` (0x1005378bc), not
+  `isNewline`; `SpokenTitle.cleaned` lowercases both comparisons (three `lowercased` calls in
+  0x10059eeac), so origin's SpokenTitle stands and mine is dropped.
+TidyCore gate: 0 errors, 14 warnings. Section A: the PaperKinds/SpeechLanguages/Engine/arrivals/
+writtenAmount/SpokenTitle entries are now declared; HighlightReel, Journal, Scoreboard remain.

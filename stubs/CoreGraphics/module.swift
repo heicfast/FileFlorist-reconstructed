@@ -97,6 +97,7 @@ public class CGContext {
     public func showText(_ text: String) {}
     public func setFillColor(_ color: CGColor) {}
     public func setFillColor(gray: CGFloat, alpha: CGFloat) {}
+    @discardableResult public func setGrayFillColor(_ gray: CGFloat, alpha: CGFloat) -> () { setFillColor(gray: gray, alpha: alpha) }
     public func setFillColor(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {}
     public func fill(_ rect: CGRect) {}
     public func setStrokeColor(_ color: CGColor) {}

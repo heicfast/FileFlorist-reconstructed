@@ -49,8 +49,8 @@ final class ReaderHelper: @unchecked Sendable {
 
     /// Where the helper executable sits.
     private let executable: URL
-    /// One look at the helper at a time.
-    private let lock = NSLock()
+    /// One look at the helper at a time (fileprivate: the status line reads the counter under it).
+    fileprivate let lock = NSLock()
     /// The helper itself, while it runs.
     private var process: Process?
     /// What is written to the helper.
@@ -62,7 +62,7 @@ final class ReaderHelper: @unchecked Sendable {
     /// The next ask's id.
     private var nextID = 0
     /// How many times the helper has been brought back up.
-    private var restartCount = 0
+    fileprivate var restartCount = 0
     /// Who is waiting for the helper to be ready.
     private var ready: [CheckedContinuation<Bool, Never>] = []
     /// Whether the helper is up.
@@ -253,5 +253,42 @@ final class ReaderHelper: @unchecked Sendable {
         }()
         for continuation in left { continuation.resume(returning: nil) }
         restart()
+    }
+}
+
+// TidyCore/ReaderHelper.swift — one line about the reader helper, for the settings.
+
+/// Whether the reader helper answers at all, in one line.
+public enum ReadingHelperStatus {
+    /// Evidence: static describe() 0x100557e38 — without a helper, "no reading helper
+    /// found beside " + (CommandLine.arguments.first ?? ""); otherwise a
+    /// DispatchSemaphore(value: 0), a box holding the text and a Task (closure #1
+    /// 0x1005580dc + partials 0x1005580f8-0x1005583dc): a 400 x 120 gray bitmap context
+    /// (CGBitmapContextCreate 8 bits, filled white 1.0/1.0, 0x4079000000000000 x
+    /// 0x405e000000000000), makeImage(), helper.read(image, .up, quick: false,
+    /// languages: nil, seconds: 60.0) and then "helper " + ("did not answer" | "answered")
+    /// + " (restarts: " + restartCount (read under helper.lock) + ")", semaphore.signal();
+    /// the caller waits on the semaphore and returns the text.
+    public static func describe() -> String {
+        guard let helper = ReaderHelper.shared else {
+            return "no reading helper found beside " + (CommandLine.arguments.first ?? "")
+        }
+        let semaphore = DispatchSemaphore(value: 0)
+        var text = ""
+        Task {
+            let context = CGContext(data: nil, width: 400, height: 120, bitsPerComponent: 8, bytesPerRow: 0,
+                                    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!
+            context.setGrayFillColor(1, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: 400, height: 120))
+            let image = context.makeImage()!
+            let reading = await helper.read(image, orientation: .up, quick: false, languages: nil, seconds: 60)
+            helper.lock.lock()
+            let restarts = helper.restartCount
+            helper.lock.unlock()
+            text = "helper " + (reading == nil ? "did not answer" : "answered") + " (restarts: \(restarts))"
+            semaphore.signal()
+        }
+        semaphore.wait()
+        return text
     }
 }

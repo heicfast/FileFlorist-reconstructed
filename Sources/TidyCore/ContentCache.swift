@@ -87,7 +87,7 @@ public actor ContentCache {
         loaded = true
         guard let store, let data = try? Data(contentsOf: store),
               let saved = try? PropertyListDecoder().decode(Saved.self, from: data),
-              saved.engine == 8 else { return }
+              saved.engine == Engine.reading else { return }
         entries = saved.entries
     }
 
@@ -107,7 +107,7 @@ public actor ContentCache {
         guard let store else { return }
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
-        guard let data = try? encoder.encode(Saved(engine: 8, entries: entries)) else { return }
+        guard let data = try? encoder.encode(Saved(engine: Engine.reading, entries: entries)) else { return }
         try? FileManager.default.createDirectory(at: store.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: store, options: .atomic)
     }

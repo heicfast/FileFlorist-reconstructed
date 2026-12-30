@@ -207,22 +207,30 @@ public struct SpokenPiece: Hashable, Codable, Sendable {
     }
 }
 
-/// The languages the transcriber can hear.
-/// Evidence (unit SpeechReader): `struct Language { let locale: Locale; let
-/// name: String; let installed: Bool }` (fieldmd order), `var id: String` =
-/// `locale.identifier` (0x10059787c, Identifiable), `name`/`installed`
-/// getters 0x100597820/0x10059785c; `static all() async -> [Language]`
-/// 0x1005978ac (SpeechTranscriber.supportedLocales and .installedLocales,
-/// a map to Language, then a sort whose key uses Locale.Language /
-/// LanguageCode, Character.isLetter and lowercased -- the exact key is
-/// OPEN); `static download(_: Locale, progress: @Sendable (Double) -> ())
-/// async throws` 0x100598610 (`SpeechTranscriber(locale:preset:
-/// .transcription)`, `AssetInventory.assetInstallationRequest(supporting:)`
-/// (optional result), the request's `progress` through `Progress.observe(\.fractionCompleted, options: [.new])`
-/// → `NSKeyValueObservation.invalidate()`, then the request's download and
-/// install -- the exact AssetInstallationRequest calls are OPEN).
+// TidyCore/SpeechReader.swift — the languages speech can be heard in, downloaded on request
+// Evidence: SpeechLanguages.all() 0x1005978ac (+ resume partials 0x100597a98, 0x100597b00,
+// 0x100597b50-0x10059850c) — supported then installed locales awaited, `home` from
+// Locale.current.region?.identifier, a loop over supported whose English entries whose region
+// is not home are kept only when no supported English locale has the home region (the inner
+// contains scan 0x100597fe4-0x1005982c4, LanguageCode == 0x100598174, string compare
+// 0x100598288), names from Locale.current.localizedString(forIdentifier:) falling back to
+// locale.identifier, `installed` by Array.contains with the Locale Equatable witness
+// (0x1005983cc); the result sorted by closure #2, inlined into the merge helper 0x100599a58:
+// `$0.installed && !$1.installed` (eor/and at 0x100599b90) then String.< on name.
+// Language: fieldmd (locale: Locale, name: String, installed: Bool), derived ==, Identifiable
+// with id = locale.identifier. download(_:progress:) 0x100598610 (+ partials 0x100598694-
+// 0x100598bd8): SpeechTranscriber(locale:preset: .transcription) first (0x1005986f0), then
+// AssetInventory.reserve(locale:) (tail call 0x100598748, result never tested), then
+// assetInstallationRequest(supporting: [transcriber]) (0x100598860), `guard let request else
+// { return }` (partial 4's cbz x20), request.progress.observe(\.fractionCompleted, options: [])
+// (x1 = 0 at 0x100598960) with closure 0x10059e220 (objc_msgSend$fractionCompleted),
+// observation.invalidate() (0x100598a8c / 0x100598b8c) and downloadAndInstall().
+
+/// The languages speech can be heard in.
 public enum SpeechLanguages {
-    public struct Language: Identifiable, Hashable, Sendable {
+
+    /// One language as the settings list shows it.
+    public struct Language: Equatable, Identifiable, Sendable {
         public let locale: Locale
         public let name: String
         public let installed: Bool
@@ -230,23 +238,32 @@ public enum SpeechLanguages {
         public var id: String { locale.identifier }
     }
 
-    /// Every language the transcriber supports, the installed ones first.
+    /// Every language the transcriber offers, the ones already on this Mac first, then by name.
+    /// English comes in many regional spellings; the one matching this Mac's region stands in
+    /// for all of them, and only when none matches do the others get listed.
     public static func all() async -> [Language] {
         let supported = await SpeechTranscriber.supportedLocales
         let installed = await SpeechTranscriber.installedLocales
-        return supported
-            .map { Language(locale: $0, name: $0.identifier, installed: installed.contains($0)) }
-            .sorted { $0.name.lowercased() < $1.name.lowercased() }
+        let home = Locale.current.region?.identifier
+        return supported.compactMap { locale -> Language? in
+            if locale.language.languageCode == "en", locale.region?.identifier != home,
+               supported.contains(where: { $0.language.languageCode == "en" && $0.region?.identifier == home }) {
+                return nil
+            }
+            return Language(locale: locale,
+                            name: Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier,
+                            installed: installed.contains(locale))
+        }
+        .sorted { $0.installed && !$1.installed || $0.installed == $1.installed && $0.name < $1.name }
     }
 
-    /// Downloads a language's assets from Apple, reporting progress 0…1.
-    public static func download(_ locale: Locale, progress: @escaping @Sendable (Double) -> ()) async throws {
+    /// Downloads the assets a locale needs, reporting how far along it is.
+    public static func download(_ locale: Locale, progress: @Sendable @escaping (Double) -> ()) async throws {
         let transcriber = SpeechTranscriber(locale: locale, preset: .transcription)
-        guard let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else {
-            return
-        }
-        let observation = request.progress.observe(\.fractionCompleted, options: [.new]) { value, _ in
-            progress(value.fractionCompleted)
+        try await AssetInventory.reserve(locale: locale)
+        guard let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else { return }
+        let observation = request.progress.observe(\.fractionCompleted, options: []) { observed, _ in
+            progress(observed.fractionCompleted)
         }
         defer { observation.invalidate() }
         try await request.downloadAndInstall()

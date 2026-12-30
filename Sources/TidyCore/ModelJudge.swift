@@ -156,20 +156,19 @@ public actor AnswerBook {
         }
     }
 
-    /// Write the book to disk, eventually.
-    /// Binary evidence (closure #1 @ 0x1004e8e48): the Task closure is an
-    /// isolated closure — `_swift_task_switch` at ENTRY with the actor's
-    /// resume part (TY0) — i.e. the whole body (sleep + save) runs on the
-    /// actor. The original toolchain inferred that isolation from a plain
-    /// `self?.save()` (SE-0434, Swift 6.2-era, Swift 5 mode). Xcode 26.6's
-    /// Swift 6.3.3 no longer infers it in Swift 5 mode, so the hop is
-    /// spelled `await` here — semantics identical (actor hop before save),
-    /// same shape as PhotoLooks' scheduleSave.
-    private func scheduleSave() {
-        if saving != nil { return }
-        saving = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            await self?.save()
+    /// Write the book to disk, eventually; an earlier plan is cancelled first.
+    /// Binary evidence (closure #1 @ 0x1004e8e48): the Task closure inherits the
+    /// actor's isolation (swift_task_switch at its entry, `@isolated(any)` in Swift 5
+    /// mode) so sleep and save both run on the actor with no await spelled out.
+    /// Evidence: 0x1004e8980 (1224 B) — the same shape as ContentCache's
+    /// scheduleSave (store != .none, saving?.cancel(), Task.isCancelled before
+    /// save()); the sleep is 0x4563918244f40000 attoseconds (4.5 s).
+    func scheduleSave() {
+        guard store != .none else { return }
+        saving?.cancel()
+        saving = Task {
+            try? await Task.sleep(for: .seconds(4.5))
+            if !Task.isCancelled { save() }
         }
     }
 

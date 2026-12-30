@@ -21,6 +21,11 @@ public struct SimilarPhotos: Codable, Equatable, Sendable {
     /// Every photo in the burst, the best shot first (getter 0x1003665c0:
     /// a fresh array from `best` + `others`).
     public var all: [URL] { [best] + others }
+
+    /// The burst stands for its best shot.
+    /// Evidence: TidyCore.SimilarPhotos.id.getter 0x100367874 — a plain copy of
+    /// the URL at offset 0, which is `best`.
+    public var id: URL { best }
 }
 
 public struct PhotoLook {

@@ -36,12 +36,6 @@ public enum Eyes {
     /// OCR languages, from the Vision recognizer.
     static let languages: [String] = ["en-US", "hi-IN", "de-DE", "es-ES", "ja-JP"]
 
-    /// Whether a reading may wait for the recognizer to warm up; the first answer reads
-    /// without waiting (Tidier.firstAnswer 0x1005b9fe0 pushes false around its read).
-    /// Evidence: $waitsForWarmUp TaskLocal with default true (one-time initialiser
-    /// 0x1003fe638: `mov w8, #1`), getter 0x1003fe714.
-    @TaskLocal static var waitsForWarmUp: Bool = true
-
     /// Read one image: lines and their positions.
     static func reading(in image: CGImage, quick: Bool = false,
                                orientation: CGImagePropertyOrientation = .up,
@@ -64,6 +58,89 @@ public enum Eyes {
     /// The dominant page of a document scan (Vision rectangle detection).
     static func page(in image: CGImage) async -> CGImage? {
         image
+    }
+
+    /// Whether a reading may wait for a cold model to warm up; the first answer reads
+    /// without waiting (Tidier.firstAnswer 0x1005b9fe0 pushes false around its read).
+    /// Exported (public). Evidence: Eyes.$waitsForWarmUp : TaskLocal<Bool> (once-init 0x1003fe638,
+    /// TaskLocal(wrappedValue: true)), the getter 0x1003fe714 reads it with
+    /// swift_task_localValueGet.
+    @TaskLocal public static var waitsForWarmUp = true
+
+    /// The reader gates: `words` lets three reads at once, `pictures` four.
+    /// Evidence: the initializers 0x1003fe3f4/0x1003fe408 carry (3, 0) and
+    /// (4, 0) into the merged once-init 0x1003fe41c, which allocates a Vigil
+    /// and its Turns with that size.
+    static let words = Vigil(turns: Turns(size: 3))
+    static let pictures = Vigil(turns: Turns(size: 4))
+
+    /// How many reads each gate has had to stay quiet for.
+    /// Evidence: static TidyCore.Eyes.silences() 0x1003fe788 — three executor
+    /// hops: to `words` (0x1003fe7e4), to `pictures` (0x1003fe824), and back
+    /// (0x1003fe870); the result is (words.silences, pictures.silences).
+    public static func silences() async -> (words: Int, pictures: Int) {
+        (await words.silences, await pictures.silences)
+    }
+}
+
+/// One gate's memory: how many turns it has taken, how long it has gone
+/// without an answer, and how often it has had to wait.
+/// Evidence: __swift5_fieldmd (turns: Turns, misses: Int, restingUntil:
+/// ContinuousClock.Instant?, hasAnswered: Bool, silences: Int) and
+/// Vigil.silent() 0x100404618.
+actor Vigil {
+    let turns: Turns
+    var misses = 0
+    var restingUntil: ContinuousClock.Instant?
+    var hasAnswered = false
+    var silences = 0
+
+    init(turns: Turns) {
+        self.turns = turns
+    }
+
+    /// A read that produced nothing: after two in a row the gate rests a minute.
+    func silent() {
+        misses += 1
+        silences += 1
+        if misses >= 2 {
+            restingUntil = ContinuousClock.now.advanced(by: .seconds(60))
+        }
+    }
+}
+
+/// A turnstile: at most `size` readers inside at once, the others queued in
+/// arrival order.
+/// Evidence: __swift5_fieldmd (size: Int, taken: Int, waiting:
+/// [CheckedContinuation<(), Never>]); Turns.enter() 0x1004048a4 + resume
+/// 0x100404910 (taken < size: taken += 1, otherwise withCheckedContinuation
+/// and waiting.append, the check reported from Eyes.swift line 0x1aa);
+/// Turns.leave() 0x100404b88 (taken = max(taken - 1, 0), then
+/// waiting.removeFirst().resume() when anyone waits).
+actor Turns {
+    let size: Int
+    var taken = 0
+    var waiting: [CheckedContinuation<(), Never>] = []
+
+    init(size: Int) {
+        self.size = size
+    }
+
+    func enter() async {
+        if taken < size {
+            taken += 1
+            return
+        }
+        await withCheckedContinuation { continuation in
+            waiting.append(continuation)
+        }
+    }
+
+    func leave() {
+        taken = max(taken - 1, 0)
+        if !waiting.isEmpty {
+            waiting.removeFirst().resume()
+        }
     }
 }
 

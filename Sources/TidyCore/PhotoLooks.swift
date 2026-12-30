@@ -139,14 +139,22 @@ public actor PhotoLooks {
         }
     }
 
-    /// Write the looks to disk, eventually.
-    private func scheduleSave() {
-        if saving != nil { return }
-        saving = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            await self?.save()
+    /// Write the looks to disk, eventually; an earlier plan is cancelled first.
+    /// Evidence: 0x10053de20 (1224 B, same shape as ContentCache's) — guard
+    /// `store != .none` (the (URL?, URL?) tuple is the stdlib's Optional.==
+    /// inlined), `saving?.cancel()` (0x10053e0a8), a Task capturing self strongly
+    /// whose context box (0x10053e10c) carries the actor witness, sleep of
+    /// 0x3782dace9d900000 attoseconds (4 s), then `Task.isCancelled` before
+    /// `save()` (0x10053e45c).
+    func scheduleSave() {
+        guard store != .none else { return }
+        saving?.cancel()
+        saving = Task {
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { save() }
         }
     }
+
 
     /// Write the looks to disk now.
     public func save() {

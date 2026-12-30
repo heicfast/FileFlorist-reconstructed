@@ -38,6 +38,42 @@ public struct PrintedCode: Equatable, Sendable {
     public var dayOfYear: Int? = nil
     public var date: String? = nil
     public init() { }
+
+    /// What kind of file a printed code of this sort settles into.
+    /// Evidence: TidyCore.PrintedCode.settles.getter 0x1003a6868 — the byte
+    /// table 0x00160016000006 indexed by Kind: only Kind 0 (boardingPass)
+    /// yields a tag, 6 (.ticket); every other kind is nil.
+    public var settles: FileCategory? {
+        switch kind {
+        case .boardingPass: .ticket
+        default: nil
+        }
+    }
+
+    /// The amount as it would be printed: two decimals with thousands separated, the sign in front.
+    /// Evidence: TidyCore.PrintedCode.writtenAmount.getter 0x1003a6fe8 — nil unless amount is
+    /// positive (tag at +0x20, value +0x18, fcmp/b.le); the key is currency ?? "" and the
+    /// six-sign literal at 0x100730fa8 (EUR €, INR ₹, USD $, GBP £, BRL R$, CHF "CHF "), a
+    /// miss leaving "" for no currency or "<code> " otherwise (append " " 0x1003a713c);
+    /// NumberFormatter with numberStyle 1 (.decimal), min/max fraction digits 2, locale
+    /// en_IN for INR and en_US for every other currency, set only when a currency exists
+    /// (0x1003a7184-0x1003a7218); string(from: NSNumber(double)) falling back to
+    /// String(format: "%.2f") (0x1003a727c-0x1003a72d0); sign + number.
+    public var writtenAmount: String? {
+        guard let amount = amount, amount > 0 else { return nil }
+        let signs = ["EUR": "€", "INR": "₹", "USD": "$", "GBP": "£", "BRL": "R$", "CHF": "CHF "]
+        let code = currency ?? ""
+        let sign = signs[code] ?? (currency == nil ? "" : code + " ")
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        if currency != nil {
+            formatter.locale = Locale(identifier: code == "INR" ? "en_IN" : "en_US")
+        }
+        let number = formatter.string(from: NSNumber(value: amount)) ?? String(format: "%.2f", amount)
+        return sign + number
+    }
 }
 
 /// Codes found in text (barcodes, product codes) — reconstructed.
