@@ -9969,3 +9969,29 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
     String has no deletingPathExtension — dd46d4a/b67a9a8.
   Open: the 52862959500 run (b67a9a8) is to confirm the island fix (no .ips, panel at [132,0,760,230] like the
   original), the window at [0,31,1024,674], the demo folder added, and to read `rebuilt-sort.log` for the lease.
+- Session 40, continued 28 (2e15d98 → 1f87ce4): run 52865325893 (0fe347f) is the first run in which the rebuilt
+  matches the original's WINDOW GEOMETRY all the way: main window [0,31,1024,674] from the first frame (the
+  retrying fit), island panel [132,0,760,224] fixed from the pond stop to the end (the original's is
+  [132,0,760,230] — 6 px taller, open), no crash report, every stage's dump alive. The island now reads like the
+  original's: `AXUnknown "The sorted file"`, "Sorted 4 files", the name, the chip's "Move" + "Archives", "Undo",
+  the old name (stop 3). The settled practice trees (new `practice-tree-after-tour`), original → rebuilt:
+  • Archives/a8f3…zip → same.
+  • invoice (3)/(4).pdf → Finance/"Amazon Web Services invoice $43.12 2026-10-02.pdf" and "… 2.pdf" (the
+    original's apply takes a unique name through NameBuilder.uniqueURL 0x10052a7e8) → left untouched (rebuilt).
+  • IMG_2834.jpg → Finance/"Blue Bottle Coffee receipt $9.75 2026-10-18.jpg" → Images/IMG_2834.jpg.
+  • Screenshot…png → Screenshots/"Payment failed screenshot 2026-10-21.png" → Screenshots/Screenshot…png.
+  • untitled.txt → Documents/"Team sync notes 2026-10-14.txt" → untouched.
+  • Quarterly report Q3 2026.pdf → Documents/ → root.
+  • scan0001.pdf → Documents/"Residential Lease Agreement 2026-03-01.pdf" (the printed date) → root as
+    "Residential Lease Agreement 2026 2026-12-31.pdf" — the headings now give the OCR title, but the date is
+    today's, not the printed one, and no Documents folder is created for contract/document/invoice.
+  • The original's Lately card lists the three applied files and its idle line reads "Nothing waiting · last
+    sorted 1 second ago"; the rebuilt's history stayed empty after the auto-sort (sortArrivals never appended
+    the applied entries — fixed in 1f87ce4, newest first) and its pond was a bare group (label + hint added
+    in 7c9c1d0, "Nothing waiting" / "N files waiting").
+  The rebuilt's island featured the zip ("Sorted 4 files") where the original's featured the lease ("Sorted 10
+  files", run 52829721990): the featured pair is pairs[0] in both binaries (show 0x1001a6424 reads the first
+  pair's from/to), so the arrival order differs — the sort log now notes it (1f87ce4). The demo folder was
+  still not added for EITHER app: Go to Folder (axtool pressmod/type) "did not reach the demo folder" and the
+  row selection closed the panel with nothing chosen; a dump after the failed Go to Folder is in 3e4811d.
+  Also fixed: the Lately card waits for a first sort (the original shows LATELY only from the pond stop on).
