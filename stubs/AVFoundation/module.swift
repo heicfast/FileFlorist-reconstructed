@@ -199,16 +199,32 @@ public class AVAssetImageGenerator: @unchecked Sendable {
     public func generateCGImageAsynchronously(for requestedTime: CMTime, completionHandler: @Sendable @escaping (CGImage?, CMTime?, Error?) -> Void) { fatalError() }
     public func image(at requestedTime: CMTime) async throws -> (image: CGImage, actualTime: CMTime) { fatalError() }
     public func generateCGImage(for requestedTime: CMTime) async throws -> (CGImage, CMTime) { fatalError() }
-    // real API (macOS 13): Images is an AsyncSequence whose Element is the tuple
-    // (image: CGImage, actualTime: CMTime) — VideoReader.look 0x1005d9d8c /
-    // 0x1005da0b8 read .image and .actualTime; its iterator's next() throws
-    // (ScI.next 0x1005d9ca8), which look() catches (0x1005da310).
-    public struct Images: AsyncSequence {
-        public typealias Element = (image: CGImage, actualTime: CMTime)
-        public struct AsyncIterator: AsyncIteratorProtocol {
-            public mutating func next() async throws -> Element? { fatalError() }
+    // real API (macOS 13): Images is an AsyncSequence that is its own iterator
+    // with a non-throwing next(); its Element is a frozen enum whose accessors
+    // throw (images/element: success(requestedTime:image:actualTime:) /
+    // failure(requestedTime:error:)). VideoReader.look calls the image getter
+    // ($sSo21AVAssetImageGeneratorC12AVFoundationE6ImagesV7ElementO5image…,
+    // 0x1005d9d8c) then actualTime (…10actualTime…, 0x1005da0b8), each followed
+    // by swift_errorRelease on the error path, and the protocol's next()
+    // dispatch thunk at 0x1005da2c4.
+    public struct Images: AsyncSequence, AsyncIteratorProtocol {
+        public enum Element {
+            case success(requestedTime: CMTime, image: CGImage, actualTime: CMTime)
+            case failure(requestedTime: CMTime, error: any Error)
+            public var image: CGImage {
+                get throws { guard case .success(_, let image, _) = self else { throw _FFFailure() }; return image }
+            }
+            public var requestedTime: CMTime {
+                get throws { guard case .success(let requested, _, _) = self else { throw _FFFailure() }; return requested }
+            }
+            public var actualTime: CMTime {
+                get throws { guard case .success(_, _, let actual) = self else { throw _FFFailure() }; return actual }
+            }
         }
-        public func makeAsyncIterator() -> AsyncIterator { fatalError() }
+        private struct _FFFailure: Error {}
+        public init() {}
+        public func makeAsyncIterator() -> Images { self }
+        public mutating func next() async -> Element? { fatalError() }
     }
     public func images(for times: [CMTime]) -> Images { fatalError() }
 }

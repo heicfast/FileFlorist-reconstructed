@@ -215,11 +215,15 @@ enum TextClues {
 
     /// The digits a capture group prints, read as a whole number.
     /// Evidence: TextClues.number(_: Substring) -> Int? 0x1005a5580 — every
-    /// scalar's wholeNumberValue, multiplied in (×10 per digit).
+    /// character's wholeNumberValue (Character.wholeNumberValue
+    /// $sSJ16wholeNumberValueSiSgvg at 0x1005a5604, the substring walked with
+    /// subscript + index(after:) at 0x1005a55d4/0x1005a55f4), kept only while
+    /// it is a single digit (unsigned compare with 10 at 0x1005a5628) and
+    /// multiplied in (×10 per digit, the overflow checks at 0x1005a5634).
     static func number(_ printed: Substring) -> Int? {
         var value = 0
-        for scalar in printed.unicodeScalars {
-            guard let digit = scalar.wholeNumberValue, digit >= 0, digit <= 9 else { return nil }
+        for letter in printed {
+            guard let digit = letter.wholeNumberValue, (0...9).contains(digit) else { return nil }
             value = value * 10 + digit
         }
         return value

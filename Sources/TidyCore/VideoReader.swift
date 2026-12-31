@@ -219,23 +219,25 @@ enum VideoReader {
             times.append(CMTime(seconds: seconds * (Double(index) + 0.5) / Double(frames), preferredTimescale: 600))
         }
         var sampled: [Frame] = []
-        // A throwing next() ends the look with the content as it stands (the
-        // await resume (2) 0x1005d9cc0 hands the error to resume (4)
-        // 0x1005da310, which releases the iterator and returns).
-        do {
-            for try await shot in generator.images(for: times) {
-                let time = shot.actualTime.seconds
-                var small = [UInt8](repeating: 0, count: 32 * 24)
-                let space = CGColorSpaceCreateDeviceGray()
-                guard let context = CGContext(data: &small, width: 32, height: 24, bitsPerComponent: 8, bytesPerRow: 32,
-                                              space: space, bitmapInfo: 0) else { continue }
-                context.interpolationQuality = .high
-                context.draw(shot.image, in: CGRect(x: 0, y: 0, width: 32, height: 24), byTiling: false)
-                sampled.append(Frame(sample: FramePicker.sample(pixels: small, at: time), image: shot.image))
-            }
-        } catch {
-            return content
+        // Each element is the SDK's enum (success(requestedTime:image:actualTime:)
+        // / failure(requestedTime:error:)); its image and actualTime accessors
+        // throw, so a failed frame is passed over: the error paths at
+        // 0x1005d9d94 (image) and 0x1005da0c0 (actualTime, the image released)
+        // release the error and go on to next(). The iterator itself never
+        // throws (resume (4) 0x1005da310 is the compiler's unreachable Never
+        // path of the protocol's next(), not a catch).
+        for try await shot in generator.images(for: times) {
+            guard let image = try? shot.image, let moment = try? shot.actualTime else { continue }
+            let time = moment.seconds
+            var small = [UInt8](repeating: 0, count: 32 * 24)
+            let space = CGColorSpaceCreateDeviceGray()
+            guard let context = CGContext(data: &small, width: 32, height: 24, bitsPerComponent: 8, bytesPerRow: 32,
+                                          space: space, bitmapInfo: 0) else { continue }
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: 32, height: 24), byTiling: false)
+            sampled.append(Frame(sample: FramePicker.sample(pixels: small, at: time), image: image))
         }
+
         let samples = sampled.map(\.sample)
         content.stillness = FramePicker.stillness(samples)
         let picked = FramePicker.pick(samples, count: 3)
