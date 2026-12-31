@@ -20,6 +20,9 @@ prefix = next((a for a in args if not a.startswith("--")), "")
 LIST = "--list" in args
 
 def unescape(s):
+    # Swift's \u{XXXX} spellings become the characters themselves before the
+    # generic escape pass (which does not know them)
+    s = re.sub(r"\\u\{([0-9A-Fa-f]{1,8})\}", lambda m: chr(int(m.group(1), 16)), s)
     try:
         return s.encode("utf-8").decode("unicode_escape").encode("latin1").decode("utf-8")
     except Exception:

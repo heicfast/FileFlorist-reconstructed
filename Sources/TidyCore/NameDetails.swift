@@ -7,8 +7,9 @@ enum NameDetails {
 
     /// Everyday settings that don't say where a photo was.
     static let notPlaces: Set<String> = [
-        "home", "house", "work", "school", "office", "gym", "car",
-        "room", "table", "indoors", "outdoors"
+        "welcome", "back", "return", "gateway", "door", "way", "guide", "introduction", "journey",
+        "ready", "time", "up", "down", "home", "add", "go", "how", "subject", "reply", "sent",
+        "paid", "transfer", "from", "valid"
     ]
 
     /// The draft, filled out with what the file itself says.

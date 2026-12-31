@@ -10,18 +10,24 @@ public enum PictureWords {
 
     /// Labels so broad they name nothing in particular.
     static let broad: Set<String> = [
-        "object", "text", "screenshot", "wallpaper", "background", "interface",
-        "device", "computer", "screen", "monitor", "keyboard", "font", "graphic",
-        "design", "pattern", "material", "surface", "equipment", "appliance",
-        "product", "furniture", "building", "room", "city", "area"
+        "recreation", "sport", "sports equipment", "ballgames", "games", "structure",
+        "wood processed", "material", "outdoor", "indoor", "land", "sky", "liquid", "water",
+        "water body", "animal", "mammal", "bird", "raptor", "arthropods", "insect", "invertebrate",
+        "reptile", "plant", "foliage", "people", "adult", "consumable", "food", "baked goods",
+        "conveyance", "vehicle", "machine", "tool", "textile", "art", "music",
+        "musical instrument", "string instrument", "keyboard instrument", "document",
+        "printed page", "electronics", "container", "decoration", "ungulates", "ungulate",
+        "canine", "feline", "primate", "rodent", "carnivore", "herbivore", "bovine", "equine",
+        "vertebrate", "reptilia", "amphibian", "crustacean", "mollusk"
     ]
 
-    /// Labels too vague to sort by.
+    /// Labels too vague to sort by. Evidence: the static string array at
+    /// 0x100743438 (22 entries), the one-time initializer 0x100553a30.
     static let vague: Set<String> = [
-        "close-up", "macro", "angle", "view", "shot", "scene", "still", "frame",
-        "photograph", "snapshot", "image", "picture", "sample", "example",
-        "layout", "illustration", "vector", "render", "stock", "clip art",
-        "art", "display", "cover"
+        "recreation", "sport", "sports equipment", "ballgames", "games", "structure",
+        "wood processed", "material", "outdoor", "indoor", "land", "sky", "liquid", "water",
+        "water body", "consumable", "conveyance", "textile", "container", "decoration", "media",
+        "record"
     ]
 
     // MARK: - Judging

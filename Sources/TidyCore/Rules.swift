@@ -239,9 +239,10 @@ public enum RuleReader {
     }
 
     /// Words that carry no meaning for a rule. Evidence: Set literal 0x100744238 (22).
-    static let ignored: Set<String> = ["all", "any", "every", "my", "the", "a", "an", "of", "on", "in", "from",
-                                       "files", "file", "with", "that", "which", "are", "is", "and", "or",
-                                       "folder", "me"]
+    static let ignored: Set<String> = [
+        "all", "any", "every", "my", "the", "a", "an", "of", "on", "in", "from", "files", "file",
+        "with", "that", "which", "are", "is", "and", "or", "folder", "me"
+    ]
 
     /// What a word means, as the kind of file it names. Evidence: 19 `add`
     /// groups, each a words array (0x1007446e0 … 0x100745080) followed by its

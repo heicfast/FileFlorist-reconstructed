@@ -6,7 +6,10 @@ import UniformTypeIdentifiers
 public enum CameraCard {
 
     /// Media files that mean "a camera was here".
-    public static let mediaExtensions: Set<String> = ["jpg", "jpeg", "heic", "heif", "png", "cr2", "cr3", "nef", "arw", "raf", "dng", "rw2", "orf", "mp4", "mov", "avi", "m4v"]
+    public static let mediaExtensions: Set<String> = [
+        "jpg", "jpeg", "heic", "heif", "png", "dng", "cr2", "cr3", "nef", "arw", "raf", "orf",
+        "rw2", "mov", "mp4", "m4v", "mts", "avi", "insv", "lrv"
+    ]
 
     /// A volume is a camera card when it carries a DCIM folder.
     static func isCard(at url: URL) -> Bool {

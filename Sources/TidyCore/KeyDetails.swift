@@ -85,7 +85,7 @@ public enum DetailReader {
     static let generic: Set<String> = [
         "invoice", "tax invoice", "receipt", "rent receipt", "bill", "electricity bill",
         "statement", "account statement", "booking confirmation", "e-ticket", "boarding pass",
-        "order confirmation", "payment receipt", "quotation", "estimate",
+        "order confirmation", "payment receipt", "quotation", "estimate"
     ]
 
     /// What each date before a label means: 0 a due date, 1 an expiry, 2 the paper's own date.

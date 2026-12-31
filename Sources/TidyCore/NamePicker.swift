@@ -7,9 +7,8 @@ enum NamePicker {
 
     /// Words too vague to insist a name keeps them.
     static let vague: Set<String> = [
-        "document", "file", "image", "photo", "picture", "scan",
-        "new", "untitled", "unknown", "misc", "various", "stuff",
-        "things", "other", "general", "personal", "work", "important"
+        "document", "documents", "file", "details", "information", "paper", "scan", "image",
+        "photo", "copy", "page", "store", "untitled"
     ]
 
     /// The words each kind owns in a name, commonest first.

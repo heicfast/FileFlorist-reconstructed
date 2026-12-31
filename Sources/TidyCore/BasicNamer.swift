@@ -6,7 +6,9 @@ import Foundation
 enum BasicNamer {
 
     /// Words a title is cut at: the attribution begins.
-    static let breakWords: Set<String> = ["by", "from", "via"]
+    static let breakWords: Set<String> = [
+        "between", "for", "with", "from", "by", "regarding"
+    ]
 
     /// Small words that may sit inside a title but never at its ends.
     static let joiningWords: Set<String> = [
@@ -15,10 +17,8 @@ enum BasicNamer {
 
     /// Words the menu bar puts into a screenshot, saying nothing.
     static let menuBarWords: Set<String> = [
-        "file", "edit", "view", "history", "bookmarks", "window", "help",
-        "search", "share", "save", "close", "cut", "paste", "undo", "redo",
-        "settings", "preferences", "account", "inbox", "compose", "reply",
-        "forward", "send", "trash", "sidebar", "reload", "back", "next", "home"
+        "file", "edit", "view", "window", "help", "history", "bookmarks", "go", "format", "insert",
+        "tools"
     ]
 
     /// Each kind's plain noun, and the words that mean it.
