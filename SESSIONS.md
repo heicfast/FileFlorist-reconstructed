@@ -10145,3 +10145,10 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   `.licensed` (sort's guard at 0x10002ba18 says so in our own notes). The harness unlocks both apps, so the
   rebuilt — licensed — ignored arrivals in every folder but the practice one; the original filed the demo
   folder's. Both guards now read `.licensed || the practice folder`; the next run is the rebuilt's demo sort.
+- Session 40, continued 37 (4cee7ac → 911d163): run 52917959733 (4cee7ac) green and alive; the arrival guards'
+  correction did not change the demo stage — the rebuilt's sort log still ends on "changed File Florist Demo: 18
+  paths … easyGoing=true" with no "arrivals in File Florist Demo: looking" after it, although the window answered
+  the drive's AX queries eight and nineteen seconds later (so the main actor was not blocked). For the practice
+  folder the same task logs "looking" and "scanned" every time. The quiet-period task now logs its beginning and
+  its wake (cancelled, model alive); run 911d163's log says which of the three it is. The original's demo sort
+  was observed twice more in these runs with the same fourteen files filed.

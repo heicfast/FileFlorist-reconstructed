@@ -23,7 +23,7 @@ regenerate with the cited scripts.
 | App-bundle resource parity (green build 52733835039) | **108/113 byte-identical, 0 missing, 0 extra**; the 5 diffs are exactly the 4 compiled binaries we build + the CodeResources signature manifest | CI `resource_audit.sh` |
 | Installer window (DMG) | **99.96% pixel-identical** (rms 1.15, 0.04% changed) | session 33/34 screenshot diff |
 | App UI, 23 driven stages | **rms 12.75–29.73, 0.96–17.13% pixels changed**; main-window stage rms 14.84 / 3.32% (improved from 15.47/3.4%); page-folders 12.75/0.96% (best) | `stage-metrics.json` of green run 52733835039 |
-| Build status | **GREEN and alive on 8473465 (run 52896877475), 2999e40 (52892523980) and b7204f8 (52886834524)** — practice tree: the invoices under Finance with the original's exact names, the lease/report/notes under Documents, the receipt photo under Finance (names still differ in three places, see residual gaps); previously GREEN and alive on 0fe347f (run 52865325893) and 3e4811d (run 52870043497): no crash report, every stage's dump populated, the rebuilt's main window at the original's [0,31,1024,674] and its island panel fixed at [132,0,760,224]. Linux gates: TidyCore 0 errors, Tidy 0 errors. Warnings: the deliberate macOS ones only (Text `+` ×4, `try` on non-throwing ×2, Cleanup.swift:139, InsightsView.swift:441) | `typecheck.sh` + CI |
+| Build status | **GREEN and alive on 4cee7ac (run 52917959733), 7839292 (52912626984), f032d9f (52906071777), 01e1b7d (52907853105) and the five runs before them** — practice tree: the invoices under Finance with the original's exact names, the lease/report/notes under Documents, the receipt photo under Finance (names still differ in three places, see residual gaps); previously GREEN and alive on 0fe347f (run 52865325893) and 3e4811d (run 52870043497): no crash report, every stage's dump populated, the rebuilt's main window at the original's [0,31,1024,674] and its island panel fixed at [132,0,760,224]. Linux gates: TidyCore 0 errors, Tidy 0 errors. Warnings: the deliberate macOS ones only (Text `+` ×4, `try` on non-throwing ×2, Cleanup.swift:139, InsightsView.swift:441) | `typecheck.sh` + CI |
 | Byte-level binary parity | Not achievable from a Linux host (different toolchain/entropy); the proxies are the symbol coverage + codegen probe diffs above | — |
 
 ## CI error classes — all closed
@@ -169,8 +169,16 @@ The winter branch's snow ribbon (f0760fa) is in the December stills of 528700434
 **The demo stage (the 20 web-sampled files)**: the folder is now added for both apps (run 52896950177 onward —
 the rebuilt through a HID-tap Go to Folder, the original through the panel row's open action), but a folder's
 existing files are not arrivals, so both windows showed "Nothing waiting"; since 01e1b7d the drive drops the
-files in after adding the folder, which is the run to read for the sorting animation stills (26-demo-sorting-*)
-and the demo trees. The island, the bloom and the landing animation were compared frame by frame in continued
+files in after adding the folder. The ORIGINAL then files 14 of the 20 within seconds (run 52907853105:
+Archives/Backup old.zip, Audio/Voice Memo (12).wav, Code/config.json, Documents/"Dummy PDF file
+2026-12-31.pdf", "Quarterly report 2026-03-12.docx", "Saved page 2026-12-31.html", "Sort the downloads folder
+2026-12-31.md", "Hex Description Hex Description 2026-12-31.txt", budget.xlsx, Images/Pets & animals/"Photo of
+dinosaur.heic", Screenshots/"Screenshot of illustrations 2026-12-30.png", Video/Nature/"Video of grass
+2026-12-30.mp4", and clip_0001.avi left in place beside document.pdf, document (2).pdf, download (3).jpg,
+IMG_0001.jpg, DSC04321.jpg and export.csv). The REBUILT's watcher reports the folder's change and its
+two-second quiet-period task never reaches the arrival look (the sort log ends on the "changed File Florist
+Demo" line in 52912626984 and 52917959733; the arrival guards' access tag was corrected in 4cee7ac, which was
+not the cause) — the rebuilt's demo sort is the open item, with the task's start and wake now logged (911d163). The island, the bloom and the landing animation were compared frame by frame in continued
 27–29; the stage stills of 52896877475 measure rms 12.8–29.1 / 0.96–12.6 % changed against the original's
 (the permissions page the widest), the main window 14.5 / 3.1 %.
 
