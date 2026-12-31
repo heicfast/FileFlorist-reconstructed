@@ -970,22 +970,42 @@ extension AppModel {
         let toRead = state.sphere
         let tidier = Tidier(settings: settings, lessons: lessons)
         // The binary reads easyGoing here (closure #6 resume (1) 0x100022224)
-        // for the group's width — 2 when easy-going, else min(cores / 2, 6)
-        // over 2 on fewer than four cores (activeProcessorCount 0x100022268,
-        // the csel 0x10002228c) — and hands it to the group body (closure #4
-        // 0x100027798, resume (5) 0x100027ec8), whose bounded add/next loop is
-        // not decoded yet; the loop below adds every file at once.
-        Task { @MainActor [weak self] in
+        // for the group's width — 2 when easy-going (tbz 0x100022234, the 2 at
+        // 0x100022294), else min(cores / 2, 6) over 2 on fewer than four cores
+        // (activeProcessorCount 0x100022268, cmp #4 0x100022278, the csel
+        // 0x10002228c) — and hands it to the group body (closure #4 0x100027798,
+        // resume (5) 0x100027ec8): the first min(width, count) children are added
+        // up front (the counter against the width 0x100027bfc and the count
+        // 0x100027c0c), and one more follows each answer.
+        let cores = ProcessInfo.processInfo.activeProcessorCount
+        let width = easyGoing ? 2 : (cores < 4 ? 2 : min(cores / 2, 6))
+        // The naming task is what scan cancels next time: read stores it into
+        // _scans[url] (swift_task_create 0x10001fecc, the [URL: Task<(), Never>]
+        // setValue 0x10001ff94, the key path 0x100600d10), so the next scan's
+        // _scans[url]?.cancel() (0x10001c444-0x10001c484) stops it. The body
+        // sees the cancellation at the top of its answer loop (isCancelled
+        // 0x100027fd0) and cancels the group (cancelAll 0x100028000); the
+        // answers still in flight are drained. Run 408 showed why it matters:
+        // with auto-sort filing the practice files, every apply's rescan ended
+        // the naming there, so no proposal ever reached the pond ("Nothing
+        // waiting" from the first landing frame) and lesson 2 stayed put; the
+        // rebuilt, naming everything at once and never cancelled, showed
+        // "10 files into 6 folders" and had moved on to lesson 3.
+        var started = Date.now
+        var next = 0
+        _scans[url] = Task { @MainActor [weak self] in
             guard let self else { return }
             var fresh: [Proposal] = []
             await withTaskGroup(of: (URL, Proposal).self) { group in
-                for file in toRead {
+                while next < min(width, toRead.count) {
+                    let file = toRead[next]
                     group.addTask { [tidier] in
                         if let other = duplicates[file] {
                             return (file, tidier.duplicate(file, of: other, in: url))
                         }
                         return (file, await tidier.firstAnswer(for: file, in: url, within: 60))
                     }
+                    next += 1
                 }
                 // The binary's flush (closure #1 0x100026520) touches the
                 // state through states.modify in a fixed order: state.seen with
@@ -1012,10 +1032,32 @@ extension AppModel {
                     fresh = []
                     self.states[url] = state
                 }
+                // Each answer is taken as it comes (fileExists 0x1000281e8,
+                // changesSomething 0x100028208); a flush follows only when the
+                // time since the last one is past min(count / 700 + 0.25, 1)
+                // seconds (Date.now 0x100028334, timeIntervalSince 0x100028364,
+                // the 700.0 divisor 0x1000283a4-0x1000283b0, fadd 0.25 0x1000283b8,
+                // the 1.0 cap 0x1000283bc-0x1000283d8), and one more file is
+                // added for every answer (0x1000285c8 onwards).
                 while let (_, proposal) = await group.next() {
+                    if Task.isCancelled { group.cancelAll() }
                     fresh.append(proposal)
-                    flush()
+                    if Date.now.timeIntervalSince(started) > min(Double(fresh.count) / 700 + 0.25, 1) {
+                        flush()
+                        started = .now
+                    }
+                    if next < toRead.count {
+                        let file = toRead[next]
+                        group.addTask { [tidier] in
+                            if let other = duplicates[file] {
+                                return (file, tidier.duplicate(file, of: other, in: url))
+                            }
+                            return (file, await tidier.firstAnswer(for: file, in: url, within: 60))
+                        }
+                        next += 1
+                    }
                 }
+                flush()
             }
             var state = self.state(for: url)
             state.pending.removeAll { arriving.contains($0) }
