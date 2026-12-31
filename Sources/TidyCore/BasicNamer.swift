@@ -146,7 +146,7 @@ enum BasicNamer {
         // (TextClues.firstDate(in:now:), now = Date.now); a kind that carries
         // an amount gets the total its words print (TextClues.totalAmount(in:)).
         let date = category.datedByCreation
-            ? (content.taken ?? Capture.inName(facts.baseName) ?? NameBuilder.dateInName(facts.baseName))
+            ? (content.taken ?? Capture.inName(facts.baseName) ?? BasicNamer.dayIn(facts.baseName))
             : TextClues.firstDate(in: content.text, now: .now)
         let amount = category.carriesAmount ? TextClues.totalAmount(in: content.text) : nil
         return FileDescription(
@@ -199,6 +199,16 @@ enum BasicNamer {
         }
         let title = NameDetails.sentenceCase(kept.joined(separator: " "))
         return title.isEmpty ? nil : title
+    }
+
+    /// The day a name stamps anywhere in it ("Screenshot 2026-10-21 at …"):
+    /// the first yyyy-mm-dd, read as a calendar date.
+    static func dayIn(_ name: String) -> Date? {
+        guard let spot = name.range(of: #"(?:19|20)\d{2}-\d{2}-\d{2}"#, options: .regularExpression) else { return nil }
+        let parts = name[spot].split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(calendar: .current, timeZone: .current,
+                                                         year: parts[0], month: parts[1], day: parts[2]))
     }
 
     /// A length as it reads in a name: "45 s", "12 min", "1 h 05".

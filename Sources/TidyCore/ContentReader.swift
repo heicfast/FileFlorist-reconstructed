@@ -343,7 +343,11 @@ public enum ContentReader {
         var content = FileContent()
         content.pictureSize = CGSize(width: shot.width, height: shot.height)
         if let look = await bestReading(of: shot, starting: nil) {
-            content.text = look.lines.joined(separator: " ")
+            // One line per printed line: the sender, the first date and the
+            // picture rules all read the text by line (readImage's resume (2)
+            // joins the reading's lines at 0x1003cd5ac with the empty
+            // separator — its lines carry their own breaks; ours are trimmed).
+            content.text = look.lines.joined(separator: "\n")
             content.imageLabels = look.rowLines
         }
         if let faces = await Eyes.faces(in: shot) {
