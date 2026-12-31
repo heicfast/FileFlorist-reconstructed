@@ -167,41 +167,106 @@ enum VideoReader {
         return content
     }
 
-    /// What a video shows at a spread of frames, without its length or metadata.
-    /// Evidence: look(at:seconds:) 0x1005d997c and its resume (1) 0x1005d9998 —
-    /// AVAssetImageGenerator(asset:) (allocWithZone + initWithAsset: 0x1005d9a04),
-    /// appliesPreferredTrackTransform = true (0x1005d9a14), maximumSize 1300×1300
-    /// (0x4094000000000000 at 0x1005d9a18), count = min(Int(seconds / 300) + 9, 15)
-    /// (fdiv 0x1005d9a38, adds #9, cmp #0xf / csel 0x1005d9a8c), the requested
-    /// time tolerance before and after = half a slice (× 0.5 at 0x1005d9a9c,
-    /// setRequestedTimeToleranceBefore/After 0x1005d9acc/0x1005d9ae4), the
-    /// times at each slice's middle (CMTime(seconds:preferredTimescale: 600),
-    /// seconds × (i + 0.5) / count, 0x1005d9b20–0x1005d9b70) and the frames read
-    /// through images(for:) (0x1005d9c00) + makeAsyncIterator (0x1005d9c14),
-    /// each element's image and actualTime (0x1005d9c68/0x1005d9c5c); a frame
-    /// that fails to decode ends the walk (swift_errorRelease 0x1005d9d98 —
-    /// look(at:seconds:) does not throw).
+    /// What a video shows, from up to fifteen of its frames (look(at:seconds:)
+    /// 0x1005d997c + resumes (1) 0x1005d9998, (3) 0x1005d9d1c, (6) 0x1005da3f8).
+    /// Evidence: AVAssetImageGenerator(asset:) 0x1005d9a04,
+    /// appliesPreferredTrackTransform = true (0x1005d9a14), maximumSize 1280 ×
+    /// 1280 (0x1005d9a28); frames = min(Int(seconds / 300) + 9, 15)
+    /// (0x1005d9a38-0x1005d9a8c); the tolerance before and after is
+    /// CMTime(seconds: seconds / Double(frames) * 0.5, preferredTimescale: 600)
+    /// (0x1005d9aa4-0x1005d9ae4); the times are seconds * (Double(index) + 0.5)
+    /// / Double(frames) for each index (0x1005db20-0x1005d9b38);
+    /// generator.images(for:) (0x1005d9c00) is iterated with for try await
+    /// (next 0x1005d9ca8); each element's actualTime.seconds (0x1005da0ec) and
+    /// image (0x1005d9d8c) become a 32 × 24 gray bitmap (768 zeroed bytes
+    /// 0x1005da100-0x1005da118, CGBitmapContextCreate 32 × 24, 8 bits, 32 bytes
+    /// a row, CGColorSpaceCreateDeviceGray 0x1005da140; a nil context skips the
+    /// frame), interpolation quality 4 (0x1005da15c), the frame drawn into
+    /// (0, 0, 32, 24) (0x1005da180), FramePicker.sample(pixels:at:)
+    /// (0x1005da198), appended as a Frame holding the image (0x1005da1f4).
+    /// After the loop: content.stillness = FramePicker.stillness(samples)
+    /// (0x1005d9e84, field 28), content.goodFrames = FramePicker.pick(samples,
+    /// count: 3).map(\.time) (0x1005d9f58, field 27, the time at +0
+    /// 0x1005d9fa0). The group (closure #2 0x1005db978, resume (1) 0x1005dba14)
+    /// walks the frames: close = picked.contains { $0.time ==
+    /// frame.sample.time } (0x1005dbb30-0x1005dbb98, w20 = 1); otherwise the
+    /// frame is looked at only when brightness >= 14 and (brightness <= 224 ?
+    /// contrast >= 6 : contrast >= 2.5) (0x1005dbb4c-0x1005dbba8, w20 = 0 at
+    /// 0x1005dbbb4); each task (closure #2 in closure #2 0x1005dc104) answers
+    /// (index, lookClosely(at: frame.image, close:)); the pairs are sorted by
+    /// index (closure #3 0x1005d59b4 at 0x1005dbe4c) and mapped to their looks
+    /// (0x1005dbf7c-0x1005dc058). Then (resume (6)): every look's lines are
+    /// collected (0x1005da490), a close look sets wordsMissed (field 20,
+    /// 0x1005da524-0x1005da540), the labels are collected (0x1005da584),
+    /// faceCount is the most faces in one look (0x1005da630) and largestFace
+    /// the biggest face of all (0x1005da640-0x1005da668); the lines are
+    /// deduplicated case-insensitively (lowercased Set inserts
+    /// 0x1005da6fc-0x1005da720), joined with "\n" (0x1005da830) and tidied
+    /// through ContentReader.tidy (0x1005da858) into content.text; the labels
+    /// are deduplicated (0x1005da8e4) and, when nine or more remain, cut to
+    /// their first seventeen (0x1005da99c-0x1005da9b4) into content.imageLabels.
     static func look(at asset: AVURLAsset, seconds: Double) async -> FileContent {
+        var content = FileContent()
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: 1300, height: 1300)
-        let count = min(Int(seconds / 300) + 9, 15)
-        let tolerance = CMTime(seconds: seconds / Double(count) * 0.5, preferredTimescale: 600)
-        generator.requestedTimeToleranceBefore = tolerance
-        generator.requestedTimeToleranceAfter = tolerance
-        let times = (0..<count).map { index in
-            CMTime(seconds: seconds * (Double(index) + 0.5) / Double(count), preferredTimescale: 600)
+        generator.maximumSize = CGSize(width: 1280, height: 1280)
+        let frames = min(Int(seconds / 300) + 9, 15)
+        let slack = CMTime(seconds: seconds / Double(frames) * 0.5, preferredTimescale: 600)
+        generator.requestedTimeToleranceBefore = slack
+        generator.requestedTimeToleranceAfter = slack
+        var times: [CMTime] = []
+        for index in 0..<frames {
+            times.append(CMTime(seconds: seconds * (Double(index) + 0.5) / Double(frames), preferredTimescale: 600))
         }
-        var looks: [FrameLook] = []
-        var iterator = generator.images(for: times).makeAsyncIterator()
-        while let image = try? await iterator.next() {
-            looks.append(await lookClosely(at: image.image, close: false))
+        var sampled: [Frame] = []
+        // A throwing next() ends the look with the content as it stands (the
+        // await resume (2) 0x1005d9cc0 hands the error to resume (4)
+        // 0x1005da310, which releases the iterator and returns).
+        do {
+            for try await shot in generator.images(for: times) {
+                let time = shot.actualTime.seconds
+                var small = [UInt8](repeating: 0, count: 32 * 24)
+                let space = CGColorSpaceCreateDeviceGray()
+                guard let context = CGContext(data: &small, width: 32, height: 24, bitsPerComponent: 8, bytesPerRow: 32,
+                                              space: space, bitmapInfo: 0) else { continue }
+                context.interpolationQuality = .high
+                context.draw(shot.image, in: CGRect(x: 0, y: 0, width: 32, height: 24), byTiling: false)
+                sampled.append(Frame(sample: FramePicker.sample(pixels: small, at: time), image: shot.image))
+            }
+        } catch {
+            return content
         }
-        var content = FileContent()
-        content.imageLabels = looks.flatMap { $0.labels }
-        content.text = looks.compactMap(\.lines).flatMap { $0 }.joined(separator: " ")
-        content.faceCount = looks.map { $0.faces.count }.max() ?? 0
-        content.largestFace = looks.flatMap { $0.faces }.max() ?? 0
+        let samples = sampled.map(\.sample)
+        content.stillness = FramePicker.stillness(samples)
+        let picked = FramePicker.pick(samples, count: 3)
+        content.goodFrames = picked.map(\.time)
+        let looks = await withTaskGroup(of: (Int, FrameLook).self) { group in
+            for (index, frame) in sampled.enumerated() {
+                let close = picked.contains { $0.time == frame.sample.time }
+                if close || (frame.sample.brightness >= 14
+                             && (frame.sample.brightness <= 224 ? frame.sample.contrast >= 6 : frame.sample.contrast >= 2.5)) {
+                    group.addTask { (index, await lookClosely(at: frame.image, close: close)) }
+                }
+            }
+            var found: [(Int, FrameLook)] = []
+            for await pair in group { found.append(pair) }
+            return found.sorted { $0.0 < $1.0 }.map(\.1)
+        }
+        var lines: [String] = []
+        var labels: [String] = []
+        for look in looks {
+            if let found = look.lines { lines += found }
+            if look.close { content.wordsMissed = true }
+            labels += look.labels
+            content.faceCount = max(content.faceCount, look.faces.count)
+            content.largestFace = max(content.largestFace, look.faces.max() ?? 0)
+        }
+        var seen = Set<String>()
+        let uniqueLines = lines.filter { seen.insert($0.lowercased()).inserted }
+        content.text = ContentReader.tidy(uniqueLines.joined(separator: "\n"))
+        var known = Set<String>()
+        let unique = labels.filter { known.insert($0).inserted }
+        content.imageLabels = unique.count >= 9 ? Array(unique.prefix(17)) : unique
         return content
     }
 
@@ -219,46 +284,52 @@ enum VideoReader {
     static func readRecord(of asset: AVURLAsset, into content: inout FileContent) async {
     }
 
-    /// Frames of a video at named moments, scaled so no side beats the longest.
+    /// Frames of a video at given moments, scaled so no side beats the longest
+    /// (frames(of:at:longestSide:) 0x1005e0c04 + resumes 0x1005e0c20-
+    /// 0x1005e0ee0): AVURLAsset(url:) (initWithURL:options: 0x1005e0c68),
+    /// AVAssetImageGenerator(asset:) (0x1005e0c88), appliesPreferredTrackTransform
+    /// = true (0x1005e0ca4), maximumSize (longestSide, longestSide)
+    /// (0x1005e0cb4); for each moment, try? await generator.image(at:
+    /// CMTime(seconds: moment, preferredTimescale: 600)) (0x1005e0ce4,
+    /// 0x1005e0d3c) appends its image (resume (3) 0x1005e0e08), a throw only
+    /// releases the error (resume (2) 0x1005e0d9c); the generator is released
+    /// before the array answers (0x1005e0d40). Callers: FramePicker.sameWords
+    /// with [seconds * share] and 1280 (0x1005e2a4c), ModelJudge.aboutVideo
+    /// with framesWorthShowing's moments and 768 (0x1004c67a8).
     static func frames(of url: URL, at moments: [Double], longestSide: CGFloat) async -> [CGImage] {
         let asset = AVURLAsset(url: url)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: longestSide, height: longestSide)
         var out: [CGImage] = []
         for moment in moments {
-            if let shot = await frame(at: moment, from: asset) {
+            if let shot = try? await generator.image(at: CMTime(seconds: moment, preferredTimescale: 600)).image {
                 out.append(shot)
             }
         }
         return out
     }
 
-    /// What one frame shows: its labels, faces, and printed lines.
-    static func lookClosely(at image: CGImage, close: Bool) async -> FrameLook {
-        let labels = await labels(in: image, close: close) ?? []
-        let faces = await faces(in: image) ?? []
-        let lines = close ? await lines(in: image) : nil
-        return FrameLook(close: close, lines: lines, labels: labels.map { $0.name }, faces: faces)
-    }
-
-    /// One frame at a moment of an asset. The binary's only frame APIs are
-    /// AVAssetImageGenerator's (image(at:actualTime:) 0x1005f9c44 and the
-    /// images(for:) sequence; the import table holds no composition output), so
-    /// the frame is asked of a generator — which reports failure as a thrown
-    /// error where an AVAssetReader composition output raised an Objective-C
-    /// exception (CI run 53032224085, VideoReader.frame(at:from:) on
-    /// VID_20261230.mp4).
-    static func frame(at seconds: Double, from asset: AVURLAsset) async -> CGImage? {
-        let generator = AVAssetImageGenerator(asset: asset)
-        generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: 1300, height: 1300)
-        return try? await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image
-    }
-
-    /// A CGImage from one sample buffer, flipped the way video frames come.
-    static func imageFrom(_ sample: CMSampleBuffer) -> CGImage? {
-        guard let pixels = CMSampleBufferGetImageBuffer(sample) else { return nil }
-        let ciImage = CIImage(cvPixelBuffer: pixels)
-        guard let image = CIContext().createCGImage(ciImage, from: ciImage.extent) else { return nil }
-        return image
+    /// What one frame shows: its labels, faces, and printed lines
+    /// (lookClosely(at:close:) 0x1005e7ad0 + resumes 0x1005e7aec-0x1005e81a4).
+    /// Not close: only the quick lines are read (Eyes.lines(in:quick: true)
+    /// 0x1005e7cac) into FrameLook(close: false, lines:, labels: [], faces: [])
+    /// (resume (14) 0x1005e81a4). Close: three async lets — lines with quick:
+    /// false (implicit closure #2 0x1005dc1fc), Eyes.labels(in:) (implicit
+    /// closure #3 0x1005dc2a4, 0x100407a4c) and Eyes.faces(in:) (implicit
+    /// closure #4 0x1005dc3e8, the pictures gate) — started at 0x1005e7b78/
+    /// 0x1005e7be4/0x1005e7c4c; the labels are kept above 0.35 (0x1005e7d4c)
+    /// and cut to four (0x1005e7e28), their names taken (0x1005e7e58-
+    /// 0x1005e7ef4); FrameLook(close: true, lines:, labels:, faces:).
+    private static func lookClosely(at image: CGImage, close: Bool) async -> FrameLook {
+        guard close else {
+            return FrameLook(close: false, lines: await Eyes.lines(in: image, quick: true), labels: [], faces: [])
+        }
+        async let lines = Eyes.lines(in: image, quick: false)
+        async let tags = Eyes.labels(in: image)
+        async let faces = Eyes.faces(in: image)
+        let kept = ((await tags) ?? []).filter { $0.confidence > 0.35 }.prefix(4).map(\.name)
+        return FrameLook(close: true, lines: await lines, labels: Array(kept), faces: (await faces) ?? [])
     }
 
     /// Where and when a video was taken, from its metadata items.
@@ -304,35 +375,5 @@ enum VideoReader {
         let pieces = text.split(separator: "/").first ?? ""
         let matches = pieces.ranges(of: #"[+-]\d+\.\d+"#)
         return matches.count > 1 ? Double(pieces[matches[1]]) : nil
-    }
-
-    // MARK: - The Vision passes, on one frame
-
-    /// What a frame shows, as classified labels with their confidences.
-    static func labels(in image: CGImage, close: Bool) async -> [(name: String, confidence: Float)]? {
-        let request = VNClassifyImageRequest()
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        do { try handler.perform([request]) } catch { return nil }
-        let observations = request.results ?? []
-        let wanted = observations.prefix(close ? 10 : 5).map { (name: $0.identifier, confidence: $0.confidence) }
-        return wanted
-    }
-
-    /// The sizes of faces in a frame, as fractions of the image.
-    static func faces(in image: CGImage) async -> [Double]? {
-        let request = VNDetectFaceRectanglesRequest()
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        do { try handler.perform([request]) } catch { return nil }
-        let observations = request.results ?? []
-        return observations.map { Double($0.boundingBox.width * $0.boundingBox.height) }
-    }
-
-    /// Lines of text visible in a frame, read when looked at closely.
-    static func lines(in image: CGImage) async -> [String]? {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        do { try handler.perform([request]) } catch { return nil }
-        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
     }
 }

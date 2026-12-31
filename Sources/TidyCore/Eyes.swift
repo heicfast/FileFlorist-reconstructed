@@ -91,6 +91,38 @@ public enum Eyes {
         return try? boxes.get()
     }
 
+    /// What a frame shows, as the classifier's labels with their confidences
+    /// (labels(in:) 0x100407a4c + resumes 0x100407a64/0x100407b44/0x100407b9c):
+    /// the pictures gate (one-time token 0x100770cf0, Vigil 0x100775ea8,
+    /// turns.enter / turns.leave), a detached task (closure #1 0x1004011ec)
+    /// running VNClassifyImageRequest (alloc 0x100401234, init) through
+    /// VNImageRequestHandler(cgImage:options: [:]) (initWithCGImage:options:
+    /// 0x1004012c0, performRequests:error: 0x100401354), the observations
+    /// bridged as [VNClassificationObservation] (0x1004013b8) and mapped to
+    /// Label(name: identifier with "_" replaced by " " (replacingOccurrences
+    /// 0x1004014f8, 0x5f -> 0x20), confidence: confidence (0x100401510)); the
+    /// result is mapped to (name, confidence) tuples (0x100407bf4-0x100407c08).
+    static func labels(in image: CGImage) async -> [(name: String, confidence: Float)]? {
+        await pictures.turns.enter()
+        let found = await Task.detached(priority: .userInitiated) { () throws -> [Label] in
+            let request = VNClassifyImageRequest()
+            let handler = VNImageRequestHandler(cgImage: image, options: [:])
+            try handler.perform([request])
+            return (request.results ?? []).map { observation in
+                Label(name: observation.identifier.replacingOccurrences(of: "_", with: " "),
+                      confidence: observation.confidence)
+            }
+        }.result
+        await pictures.turns.leave()
+        return (try? found.get())?.map { (name: $0.name, confidence: $0.confidence) }
+    }
+
+    /// One classifier label, as the detached task hands it back.
+    private struct Label {
+        let name: String
+        let confidence: Float
+    }
+
     /// Text lines only, quick pass.
     /// The same read, lines only (Eyes.lines 0x1003fda6c carries the same
     /// 60-odd resume points as the inlined reading).

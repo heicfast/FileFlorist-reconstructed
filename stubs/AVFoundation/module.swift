@@ -199,11 +199,12 @@ public class AVAssetImageGenerator: @unchecked Sendable {
     public func generateCGImageAsynchronously(for requestedTime: CMTime, completionHandler: @Sendable @escaping (CGImage?, CMTime?, Error?) -> Void) { fatalError() }
     public func image(at requestedTime: CMTime) async throws -> (image: CGImage, actualTime: CMTime) { fatalError() }
     public func generateCGImage(for requestedTime: CMTime) async throws -> (CGImage, CMTime) { fatalError() }
+    // real API (macOS 13): Images is an AsyncSequence whose Element is the tuple
+    // (image: CGImage, actualTime: CMTime) — VideoReader.look 0x1005d9d8c /
+    // 0x1005da0b8 read .image and .actualTime; its iterator's next() throws
+    // (ScI.next 0x1005d9ca8), which look() catches (0x1005da310).
     public struct Images: AsyncSequence {
-        public struct Element: Sendable {
-            public let image: CGImage
-            public let actualTime: CMTime
-        }
+        public typealias Element = (image: CGImage, actualTime: CMTime)
         public struct AsyncIterator: AsyncIteratorProtocol {
             public mutating func next() async throws -> Element? { fatalError() }
         }
