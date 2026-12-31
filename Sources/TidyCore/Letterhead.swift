@@ -145,11 +145,34 @@ enum Letterhead {
         return titled
     }
 
+    /// An address written in Korean or Japanese: a Korean city/province word
+    /// (특별시, 광역시), a hangul word ending in 시/구/군/동/로/길, or a Japanese
+    /// prefecture/city/ward/town/village/province/road/number sign.
+    /// Evidence: the literal at 0x1006d3a90, loaded by isForeignAddress at
+    /// 0x1004acca4-0x1004accb0 (109 bytes, flags 0x1000 — not all ASCII).
+    static let asianAddressPattern = "(특별시|광역시|[가-힣]+(시|구|군|동|로|길)(\\s|$))|(都|道|府|県|市|区|町|村|省|路|号)"
+
+    /// A street word from the languages that write it their own way: German,
+    /// French, Spanish, Italian, Portuguese, Dutch, Russian, Turkish and Arabic.
+    /// Evidence: the literal at 0x1006d3b00, loaded at 0x1004acd4c-0x1004acd5c.
+    static let westernStreetPattern = "(?i)(straße|strasse|\\bstr\\.|\\bplatz\\b|\\bweg\\b|\\brue\\b|\\bavenue\\b|\\bboulevard\\b|\\bcalle\\b|\\bavenida\\b|\\bavda\\b|\\bvia\\b|\\bpiazza\\b|\\bcorso\\b|\\brua\\b|\\bpraça\\b|straat\\b|\\blaan\\b|\\bplein\\b|\\bул\\.|\\bпр\\.|улица|проспект|\\bcad\\.|\\bsok\\.|\\bmah\\.|caddesi|sokak|\\bjl\\.|\\bjalan\\b|شارع)"
+
     /// Whether a block is an address in a script the reader can't read yet.
+    /// Evidence: isForeignAddress 0x1004acc34 (432 B): the Asian shape is
+    /// asked first (`range(of:options:locale:)` 0x1004acd14, options 0x400 =
+    /// .regularExpression, the `Locale?` passed as nil through the alloca at
+    /// 0x1004acc90); a nil answer (tag 1, `cmp w20, #1; b.eq 0x1004acd4c`) goes
+    /// straight to the Western street words (0x1004acda8); a match goes on to the
+    /// scalars (`UnicodeScalarView.contains(where:)` 0x1004aa22c, whose closure
+    /// keeps 0x3040 ≤ c < 0xA000 — `(c - 0x3040) >> 6 < 0x1bf` — and
+    /// 0xAC00 ≤ c < 0xD7B0 — `(c - 0xAC00) >> 4 ≤ 0x2ba`), and answers true for
+    /// one (0x1004acd44); otherwise the Western words decide (0x1004acdc0).
     static func isForeignAddress(_ block: String) -> Bool {
-        block.unicodeScalars.contains { scalar in
-            scalar.value > 0x24FF && !scalar.properties.isWhitespace
+        if block.range(of: asianAddressPattern, options: .regularExpression, locale: nil) != nil,
+           block.unicodeScalars.contains(where: { (0x3040..<0xA000).contains($0.value) || (0xAC00..<0xD7B0).contains($0.value) }) {
+            return true
         }
+        return block.range(of: westernStreetPattern, options: .regularExpression, locale: nil) != nil
     }
 
     /// How far two names sit from each other, letter by letter.
@@ -192,15 +215,46 @@ enum Letterhead {
         return "\(cleanWho) \(name)"
     }
 
+    /// The words between a company and whoever else it shares a name with.
+    /// Evidence: the literal at 0x1006d3a00, appended to the escaped candidate
+    /// at 0x1004b2e8c-0x1004b2e9c (34 bytes, flags 0x1000 — the dashes are not ASCII).
+    static let sharedWithPattern = "\\s+(?:to|and|for|-|–|—|x|&)\\s+"
+
     /// A name with the "billed to" company taken out, when the recipient would
     /// otherwise claim a name the sender owns.
+    /// Evidence: withoutRecipient 0x1004b2960: `billedTo(content)` (0x1004b2a2c,
+    /// nil → the name unchanged 0x1004b2fac); its words by `split(separator: " ",
+    /// omittingEmptySubsequences: true)` (0x1004b2a9c, mapped through
+    /// `String.init` 0x1004b2ae4) join a list that starts with the whole billed
+    /// line (the stack array seeded at 0x1004b2a78); while the words are two or
+    /// more (0x1004b2b78) and the last one, lowered and trimmed of punctuation
+    /// (0x1004b2bc4, 0x1004b2c00), is a `companyEnds` word (the Set probe
+    /// 0x1004b2c38-0x1004b2cc4), the words without it are joined by a space
+    /// (`removeLast` 0x1004b2cf4, `joined(separator: " ")` 0x1004b2d48) and the
+    /// joined name joins the list (0x1004b2d6c); then each listed name is asked
+    /// of `name` as `NSRegularExpression.escapedPattern(for:)` (0x1004b2e4c) +
+    /// `sharedWithPattern` + "\\.?(?=\\s|$)" with options 0x401
+    /// (.regularExpression | .caseInsensitive, 0x1004b2f24, locale nil); a match
+    /// (tag ≠ 1, 0x1004b2f68) is cut out (`replacingCharacters(in:with: "")`
+    /// 0x1004b301c), trimmed of whitespace (0x1004b304c) and kept when it still
+    /// has more than two characters (0x1004b30a0), else the name stands.
     static func withoutRecipient(_ name: String, _ content: FileContent) -> String {
-        guard let recipient = billedTo(content)?.lowercased(), recipient.count >= 2 else { return name }
-        let kept = name.split(separator: " ").filter { word in
-            !recipient.contains(word.lowercased())
+        guard let billed = billedTo(content) else { return name }
+        var candidates = [billed]
+        var words = billed.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+        while words.count >= 2 {
+            let last = words[words.count - 1].lowercased().trimmingCharacters(in: .punctuationCharacters)
+            guard companyEnds.contains(last) else { break }
+            words.removeLast()
+            candidates.append(words.joined(separator: " "))
         }
-        let trimmed = kept.joined(separator: " ").trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? name : trimmed
+        for candidate in candidates {
+            let pattern = NSRegularExpression.escapedPattern(for: candidate) + sharedWithPattern + "\\.?(?=\\s|$)"
+            guard let shared = name.range(of: pattern, options: [.regularExpression, .caseInsensitive], locale: nil) else { continue }
+            let trimmed = name.replacingCharacters(in: shared, with: "").trimmingCharacters(in: .whitespaces)
+            return trimmed.count > 2 ? trimmed : name
+        }
+        return name
     }
 
     // MARK: - Inside
