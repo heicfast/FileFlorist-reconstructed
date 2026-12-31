@@ -269,6 +269,32 @@ public enum Insights {
                                     to: calendar.startOfDay(for: date)).day ?? 0
         }
 
+        /// The last twelve months of some files, each month starting on the first
+        /// day: the value every file adds to the month of its date. Evidence:
+        /// Context.months(_: [InsightFile], date: (InsightFile) -> Date, value:
+        /// (InsightFile) -> Double) -> [Insight.Month], specialization
+        /// 0x100459960 (2756 bytes): calendar.dateInterval(of: .month, for: now)
+        /// (0x100459c9c), the eleventh month before its start (date(byAdding: .month,
+        /// value: -11) 0x100459d7c), twelve month starts made by adding 0...11
+        /// months (the dictionary literal of [Date: Double], 0x100459e08), every
+        /// file dated on or after the first start (>= 0x100459f10) adding value to
+        /// the bucket of its own month's start (dateInterval(of: .month) 0x100459f48,
+        /// find 0x10045a024/0x10045a08c, fadd 0x10045a12c); the result maps the
+        /// starts to Month(start, totals[start] ?? 0) (0x10045a1d8-0x10045a2c0).
+        func months(_ files: [InsightFile], date: (InsightFile) -> Date,
+                    value: (InsightFile) -> Double) -> [Insight.Month] {
+            guard let current = calendar.dateInterval(of: .month, for: now),
+                  let first = calendar.date(byAdding: .month, value: -11, to: current.start) else { return [] }
+            let starts = (0..<12).compactMap { calendar.date(byAdding: .month, value: $0, to: first) }
+            var totals = Dictionary(uniqueKeysWithValues: starts.map { ($0, 0.0) })
+            for file in files where date(file) >= first {
+                guard let interval = calendar.dateInterval(of: .month, for: date(file)),
+                      let bucket = totals.index(forKey: interval.start) else { continue }
+                totals.values[bucket] += value(file)
+            }
+            return starts.map { Insight.Month(start: $0, value: totals[$0] ?? 0) }
+        }
+
         /// A date said the short way: "12 Feb".
         /// Evidence: Context.when(Date) -> String
         func `when`(_ date: Date) -> String {
@@ -518,27 +544,114 @@ public enum Insights {
                        files: study.map(\.url), minis: [])
     }
 
-    /// Photos of people and days worth remembering.
-    /// Evidence: memories(Context) -> Insight? — closure #3 filters (String, [InsightFile]) groups.
+    /// Photos of people, places and days worth remembering.
+    /// Evidence: memories(Context) -> Insight? 0x100454f28 (7000 bytes).
+    /// context.of(.photo) (0x1004551e0) with fewer than 20 files answers nil
+    /// (cmp #0x14 / b.lo 0x1004551ec-0x1004551f0). The photos whose folder has the
+    /// prefix "Events/" (hasPrefix 0x100455278) are grouped by folder (closure #1
+    /// (InsightFile) -> String, grouping 0x100455360) and the groups with an empty
+    /// key are dropped (closure #3 { !$0.key.isEmpty }, _NativeDictionary.filter
+    /// 0x100455384): the occasions. Every photo is paired with the first theme whose
+    /// folderName its folder has as suffix (Theme.allCases, 11 raw values at
+    /// 0x1007373a8, hasSuffix 0x1004555e4, the pairing skipped when none matches at
+    /// 0x1004555f8-0x100455600); the pairs are grouped by theme (closure #1
+    /// (Theme, InsightFile) -> Theme, grouping 0x1004556a4) and the groups sorted
+    /// by size, ties by the theme's rawValue (closure #4 0x10045c44c): byTheme.
+    /// context.months(photos, date: \.date, value: { _ in 1 }) (0x100455998, the
+    /// value 1.0 is the fmov d8, #1.0 at 0x100459e38) is the chart, and its total
+    /// (reduce at 0x100455a80-0x100455ae8, fcvtzs 0x100456170) the number of photos
+    /// taken in the past year. When byTheme is not empty (0x100455c28) each group
+    /// becomes a row titled by the theme's folderName (jump table 0x10061c115),
+    /// detailed by Double(count) / Double(photos.count) formatted
+    /// .percent.precision(.fractionLength(0)) (0x100455e24-0x100455ef0) + " of
+    /// photos" (append 0x100455f30), valued "\(count)" (description 0x100455f5c),
+    /// fraction Double(count) / Double(first.count) (fdiv 0x100456058), date nil,
+    /// urgent false, files the group's urls: Section("What you photograph", "by
+    /// subject") (0x10045612c-0x100456168). When the occasions are not empty
+    /// (0x100455b48) each becomes a row titled by the folder, detailed plural(count,
+    /// "photo or video", "photos and videos") (closure #5 0x10045c50c), valued "",
+    /// fraction nil, date the newest file's date (max 0x10045c67c), urgent false,
+    /// files the group's urls, sorted newest first ((date ?? .distantPast) >,
+    /// 0x10045eefc-0x10045f01c): Section("Occasions", plural(occasions.count,
+    /// "occasion", "occasions")) (0x100455b5c-0x100455c04). A photo taken within the
+    /// last sixty days among the occasions makes the insight recent (days(until:)
+    /// >= -60, 0x100456330-0x1004563c0). The line is "Most photographed: " + the
+    /// leading theme's folderName lowercased, then "." when there are no occasions
+    /// (0x1004565e4) else "; " + plural(occasions.count, "occasion", "occasions") +
+    /// " gathered." (0x1004564bc-0x10045652c); with no theme at all it is
+    /// plural(photos.count, "photo", "photos") + " in your folders." (0x100456550-
+    /// 0x1004565d0). relevance 0.35 + min(Double(count) / 1e12, 0.25) + (recent ?
+    /// 0.1 : 0) (0x100456714-0x100456828); figure "\(photos.count)", figureLabel
+    /// "photo in the past year" when exactly one was taken this year else "photos
+    /// in the past year" (0x100456790-0x10045679c); months the chart, monthUnit
+    /// .count, files every photo; the minis come through with(_:_:) as
+    /// (occasions.count, "occasion"/"occasions") and (photos.count, "photos in
+    /// all") (0x1004567c0-0x100456918).
     static func memories(_ context: Context) -> Insight? {
         let photos = context.of(.photo)
-        guard !photos.isEmpty else { return nil }
-        let grouped = Dictionary(grouping: photos) { file in
-            context.calendar.dateComponents([.year, .month], from: file.date)
-            .month.map { context.calendar.monthSymbols[max(0, $0 - 1)] } ?? "Photos"
+        guard photos.count >= 20 else { return nil }
+        let occasions = Dictionary(grouping: photos.filter { $0.folder.hasPrefix("Events/") },
+                                   by: \.folder).filter { !$0.key.isEmpty }
+        let themed = photos.compactMap { file -> (Theme, InsightFile)? in
+            guard let theme = Theme.allCases.first(where: { file.folder.hasSuffix($0.folderName) }) else { return nil }
+            return (theme, file)
         }
-        let rows = grouped.map { name, files in
-            Insight.Row(title: name, detail: "\(files.count)",
-                        value: day(files.map(\.date).min() ?? context.now),
-                        fraction: nil, date: nil, urgent: false, files: files.map(\.url))
+        // The pairs grouped by theme (0x1004556a4), each group reduced to its files
+        // (mapValues: _DictionaryStorage.copy 0x1004556d4, the per-bucket [InsightFile]
+        // built at 0x100455738-0x1004558f8), sorted by size then by rawValue (0x100455974).
+        let byTheme = Dictionary(grouping: themed, by: \.0)
+            .mapValues { $0.map(\.1) }
+            .sorted { lhs, rhs in
+                if lhs.value.count != rhs.value.count { return rhs.value.count < lhs.value.count }
+                return lhs.key.rawValue < rhs.key.rawValue
+            }
+        let months = context.months(photos, date: \.date, value: { _ in 1 })
+        let thisYear = Int(months.reduce(0) { $0 + $1.value })
+        var sections: [Insight.Section] = []
+        if let first = byTheme.first {
+            let share = Double(first.value.count)
+            let rows = byTheme.map { entry in
+                Insight.Row(title: entry.key.folderName,
+                            detail: (Double(entry.value.count) / Double(photos.count))
+                                .formatted(.percent.precision(.fractionLength(0))) + " of photos",
+                            value: "\(entry.value.count)",
+                            fraction: Double(entry.value.count) / share, date: nil, urgent: false,
+                            files: entry.value.map(\.url))
+            }
+            sections.append(Insight.Section(title: "What you photograph", note: "by subject", rows: rows))
         }
-        return Insight(kind: .memories, relevance: 0.5,
-                       figure: plural(photos.count, "photo", "photos"),
-                       figureLabel: "",
-                       line: "",
-                       months: [], monthUnit: .count,
-                       sections: [Insight.Section(title: "Memories", note: nil, rows: rows)],
-                       files: photos.map(\.url), minis: [])
+        if !occasions.isEmpty {
+            let rows = occasions.map { folder, files in
+                Insight.Row(title: folder,
+                            detail: plural(files.count, "photo or video", "photos and videos"),
+                            value: "", fraction: nil, date: files.map(\.date).max(),
+                            urgent: false, files: files.map(\.url))
+            }.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+            sections.append(Insight.Section(title: "Occasions",
+                                            note: plural(occasions.count, "occasion", "occasions"),
+                                            rows: rows))
+        }
+        let recent = occasions.values.joined().contains { context.days(until: $0.date) >= -60 }
+        var line = ""
+        if let top = byTheme.first {
+            line = "Most photographed: " + top.key.folderName.lowercased()
+            if occasions.isEmpty {
+                line += "."
+            } else {
+                line += "; " + plural(occasions.count, "occasion", "occasions") + " gathered."
+            }
+        } else {
+            line = plural(photos.count, "photo", "photos") + " in your folders."
+        }
+        let insight = Insight(kind: .memories,
+                              relevance: 0.35 + min(Double(photos.count) / 1_000_000_000_000, 0.25)
+                                  + (recent ? 0.1 : 0),
+                              figure: "\(photos.count)",
+                              figureLabel: thisYear == 1 ? "photo in the past year" : "photos in the past year",
+                              line: line, months: months, monthUnit: .count, sections: sections,
+                              files: photos.map(\.url), minis: [])
+        return with(insight, [("\(occasions.count)", occasions.count == 1 ? "occasion" : "occasions"),
+                              ("\(photos.count)", "photos in all")])
     }
 
     /// Screenshots taken and never looked at again.
@@ -564,15 +677,86 @@ public enum Insights {
 
     /// Videos and where they live.
     /// Evidence: videos(Context) -> Insight?
+    /// Videos by the sort of video, then the biggest ones. Evidence: videos(Context)
+    /// 0x100456a80 — context.of(.video) (0x100456ca0) with fewer than 5 files answers
+    /// nil (0x100456ca8); the folder names of VideoKind.allCases (static array 0x100748ae0,
+    /// nine raw values) through the switch at 0x100456dc0-0x100456e8c give the names
+    /// "Camera clips", "Screen recordings", "Meetings & talks", "Reels & clips", "Music
+    /// videos", "Films & shows", "Tutorials & how-tos" (0x1006d2590) and "Gameplay" (the
+    /// ninth has none); Dictionary(grouping:) keyed by the first name the file's folder
+    /// contains, else "Other videos" (grouping specialization 0x10046ee2c, contains
+    /// 0x10046ef54, the fallback built at 0x10046ef70); the groups sorted by their
+    /// total size, ties by key (closure #3 0x10045c88c); up to 10 groups (min at
+    /// 0x100457054-0x100457060) each sorted by size (closure #5) become rows titled by
+    /// the key, "1 video" / "N videos" (0x100457124-0x1004571b0),
+    /// ByteCountFormatter.string(fromByteCount:countStyle: .file) of the group
+    /// (0x1004571c8), the group's share of the total bytes (0x1004572fc, 1 when nothing),
+    /// date nil, urgent false; the first group's files, up to 10, become rows titled by
+    /// InsightFile.title, the date as .dateTime.day(.defaultDigits).month(.abbreviated)
+    /// .year(.defaultDigits) (0x100457518-0x100457608), the file's size, fraction nil;
+    /// sections [Section("By sort", "by space", group rows), Section("Biggest", nil,
+    /// file rows)] (0x1004573e4-0x100457440, 0x1004577c8-0x1004577e4); the line is
+    /// plural(count, "video", "videos") + "; " + firstKey.lowercased() + " take the most
+    /// space" + "." (0x1004577e8-0x100457908); relevance 0.3 + min(Double(total) /
+    /// 1e12, 0.2) (0x100457a18-0x100457ae8); figure = the total bytes, figureLabel "of
+    /// videos", months [], files = every video; the minis come through with(_:_:) as
+    /// (count, "videos") and (the biggest file's bytes, "the biggest")
+    /// (0x100457a58-0x100457be8).
     static func videos(_ context: Context) -> Insight? {
         let films = context.of(.video)
-        guard !films.isEmpty else { return nil }
-        return Insight(kind: .videos, relevance: 0.4,
-                       figure: plural(films.count, "video", "videos"),
-                       figureLabel: "Videos",
-                       line: "",
-                       months: [], monthUnit: .count,
-                       sections: [], files: films.map(\.url), minis: [])
+        guard films.count >= 5 else { return nil }
+        let total = films.reduce(0) { $0 + $1.size }
+        let names = ["Camera clips", "Screen recordings", "Meetings & talks", "Reels & clips",
+                     "Music videos", "Films & shows", "Tutorials & how-tos", "Gameplay"]
+        let groups = Dictionary(grouping: films) { file in
+            names.first { file.folder.contains($0) } ?? "Other videos"
+        }.sorted { lhs, rhs in
+            let left = lhs.value.reduce(0) { $0 + $1.size }
+            let right = rhs.value.reduce(0) { $0 + $1.size }
+            return left == right ? lhs.key < rhs.key : left > right
+        }
+        let rows = groups.prefix(10).map { group -> Insight.Row in
+            let ordered = group.value.sorted { $0.size > $1.size }
+            let bytes = ordered.reduce(0) { $0 + $1.size }
+            return Insight.Row(title: group.key,
+                               detail: plural(ordered.count, "video", "videos"),
+                               value: ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file),
+                               fraction: total > 0 ? Double(bytes) / Double(total) : 1,
+                               date: nil, urgent: false, files: ordered.map(\.url))
+        }
+        let biggest = (groups.first?.value ?? []).sorted { $0.size > $1.size }.prefix(10)
+        let fileRows = biggest.map { file in
+            Insight.Row(title: file.title,
+                         detail: file.date.formatted(.dateTime.day(.defaultDigits).month(.abbreviated).year(.defaultDigits)),
+                         value: ByteCountFormatter.string(fromByteCount: file.size, countStyle: .file),
+                         fraction: nil, date: nil, urgent: false, files: [file.url])
+        }
+        var line = plural(films.count, "video", "videos") + "; "
+        if let first = groups.first {
+            line += first.key.lowercased() + " take the most space"
+        }
+        line += "."
+        let insight = Insight(kind: .videos, relevance: 0.3 + min(Double(total) / 1_000_000_000_000, 0.2),
+                              figure: ByteCountFormatter.string(fromByteCount: total, countStyle: .file),
+                              figureLabel: "of videos",
+                              line: line,
+                              months: [], monthUnit: .count,
+                              sections: [Insight.Section(title: "By sort", note: "by space", rows: rows),
+                                         Insight.Section(title: "Biggest", note: nil, rows: fileRows)],
+                              files: films.map(\.url), minis: [])
+        let largest = biggest.first?.size ?? 0
+        return with(insight, [("\(films.count)", "videos"),
+                              (ByteCountFormatter.string(fromByteCount: largest, countStyle: .file), "the biggest")])
+    }
+
+    /// A copy of an insight whose minis are value-label pairs. Evidence: static
+    /// with(_: Insight, [(String, String)]) -> Insight, specialization 0x10046fa60 —
+    /// the insight copied (0x10046fabc), a [Mini] of the pairs' count (0x10046fadc),
+    /// each pair stored as (value, label) (0x10046fb20-0x10046fb24).
+    static func with(_ insight: Insight, _ minis: [(String, String)]) -> Insight {
+        var copy = insight
+        copy.minis = minis.map { Insight.Mini(value: $0.0, label: $0.1) }
+        return copy
     }
 
     /// Big files you may have forgotten, biggest first.
