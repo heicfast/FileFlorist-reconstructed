@@ -10126,3 +10126,15 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   the kind word was looked for) and the screenshot "Checkout screenshot 2026-10-21.png" (the window-title rule
   kept "Checkout"; the original reads "Payment failed screenshot"). The first is addressed in the next commit
   (a picture takes the reading's kind when its words name one); the second is open in PictureTitle.forRules.
+- Session 40, continued 35 (01e1b7d): the demo stage sorts for the ORIGINAL at last — run 52907853105 (green,
+  alive, no crash report): the 20 web-sampled files dropped into the watched folder as arrivals, the original
+  filed 14 of them within seconds ("Nothing waiting · last sorted 2 seconds ago", then "Sort 3 Files" pressed,
+  12 sorting stills): Archives/Backup old.zip + a8f3….zip, Audio/Voice Memo (12).wav, Code/config.json,
+  Documents/"Dummy PDF file 2026-12-31.pdf", "Quarterly report 2026-03-12.docx", "Saved page 2026-12-31.html",
+  "Sort the downloads folder 2026-12-31.md", "Hex Description Hex Description 2026-12-31.txt", budget.xlsx,
+  Images/Pets & animals/"Photo of dinosaur.heic", Screenshots/"Screenshot of illustrations 2026-12-30.png",
+  Video/Nature/"Video of grass 2026-12-30.mp4"; DSC04321.jpg, IMG_0001.jpg, document.pdf, document (2).pdf,
+  download (3).jpg and export.csv stayed in place. The REBUILT sorted nothing — its window read "Nothing
+  waiting" after the same drop and the sort log has no line for the folder: the watcher → folderChanged →
+  tidyArrivals chain stopped before the first log. Diagnostics and a path-based watched-folder match are in
+  the next commit; the rebuilt's demo tree is the open item.
