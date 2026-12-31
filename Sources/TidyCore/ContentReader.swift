@@ -13,17 +13,21 @@ public enum ContentReader {
     /// The bullets a letterhead or a numbered clause opens with.
     static let bulletMarks: Set<Unicode.Scalar> = Set("•●▪■◆◇○◦►▸★☆✓✔➤◉◎".unicodeScalars)
 
-    /// The kinds File Florist can pull words or pictures out of.
+    /// The kinds File Florist can pull words or pictures out of. Evidence:
+    /// canRead 0x1003c8358 → specialization 0x1003d3294: a nil type answers
+    /// false (0x1003d3304); `conforms(to:)` with .pdf (0x1003d330c), .image
+    /// (0x1003d3334), .text (0x1003d3358), .rtf (0x1003d337c) and .rtfd
+    /// (0x1003d33a0), each a `tbnz` to true; else `type.identifier` (0x1003d33e0)
+    /// against the static three-string array at 0x100731e10 —
+    /// "org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc",
+    /// "org.oasis-open.opendocument.text" (Word and OpenDocument pages, whose
+    /// words live behind Quick Look).
     public static func canRead(_ type: UTType?) -> Bool {
         guard let type else { return false }
-        let readable: [UTType] = [.pdf, .plainText, .utf8PlainText, .rtf, .html, .xml, .json, .sourceCode,
-                                   .jpeg, .png, .heic, .tiff, .rawImage, .webP, .gif, .bmp,
-                                   .quickTimeMovie, .mpeg4Movie, .mpeg4Audio, .wav, .aiff, .mp3, .audiovisualContent,
-                                   .zip, .archive]
-        if readable.contains(where: { type.conforms(to: $0) }) { return true }
-        let extensions: [String] = ["csv", "tsv", "md", "markdown", "log", "yaml", "yml", "toml", "txt", "js", "py", "sh"]
-        if let suffix = type.preferredFilenameExtension, extensions.contains(suffix) { return true }
-        return false
+        if type.conforms(to: .pdf) || type.conforms(to: .image) || type.conforms(to: .text)
+            || type.conforms(to: .rtf) || type.conforms(to: .rtfd) { return true }
+        return ["org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc",
+                "org.oasis-open.opendocument.text"].contains(type.identifier)
     }
 
     /// Warm the Vision and PDF machinery before a sorting run, so the first file isn't slow.

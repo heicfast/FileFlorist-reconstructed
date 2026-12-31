@@ -310,12 +310,37 @@ enum Classifier {
         return plainHeadings.contains(plain(top))
     }
 
-    /// Whether a document begins with plain writing headings.
+    /// The subjects that make a document plain writing however it is titled.
+    /// Evidence: the static string array at 0x10072e520 (31 entries, header
+    /// count 0x1f), read by plainlyHeaded 0x10037e9b0 (x23 = 0x10072e000) and
+    /// by judge's name check 0x10037f8a8 (x27 = 0x10072e548, w26 = 0x1f).
+    static let plainSubjects: [String] = [
+        "how to", "guide", "beginner s guide", "press release", "blog", "article", "newsletter", "invitation",
+        "invite you", "recipe", "minutes of", "job description", "cover letter", "tips for", "what is",
+        "explained", "handbook", "packing list", "shopping list", "to do list", "checklist", "trip plan",
+        "travel plan", "release notes", "changelog", "meeting notes", "quotation", "annual report",
+        "application form", "admission form", "सूचना"
+    ]
+
+    /// Whether a document begins with plain writing headings. Evidence:
+    /// plainlyHeaded 0x10037e5dc (1640 B): a picture is plain-headed only when
+    /// it is paper (`conforms(to: .image)` 0x10037e6a4-0x10037e6c8, then
+    /// FileContent field 16 = paper, 0x10037e6d8, clear → false 0x10037e960);
+    /// otherwise the first four lines of the text (`csel … #4` 0x10037e710),
+    /// each `plain` (0x10037e770) and trimmed of whitespace (0x10037e7a8), and
+    /// the answer is true when a line is in `plainHeadings` (the Set probe
+    /// 0x10037e884-0x10037e908 → 0x10037ec08) or, padded with a space on
+    /// either side (0x20, 0x10037e988/0x10037e9f8), contains one of the 31
+    /// plain subjects padded the same way (0x10037e9b0-0x10037ebdc).
     static func plainlyHeaded(_ facts: FileFacts, _ content: FileContent) -> Bool {
-        guard let top = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).first else {
-            return false
+        if let type = facts.type, type.conforms(to: .image), content.paper != true { return false }
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(4)
+            .map { plain(String($0)).trimmingCharacters(in: .whitespaces) }
+        return lines.contains { line in
+            if plainHeadings.contains(line) { return true }
+            let padded = " " + line + " "
+            return plainSubjects.contains { padded.contains(" " + $0 + " ") }
         }
-        return plainHeadings.contains(plain(String(top)))
     }
 
     /// Whether a document's first lines call themselves a form.
