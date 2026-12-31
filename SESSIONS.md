@@ -10735,3 +10735,36 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   (SPENDING $95.99 across 3 payments, most to Amazon Web Services; "More cards
   appear as your folders fill"), consistent with `insightFiles` reading the two AWS
   invoices and the coffee receipt and no paper carrying an expiry.
+
+## Session 40 (continued 42, Z.ai lane, 2027-01-01) — run 408's pond/lesson divergence traced to the naming task
+
+- **What run 408 (689b0b6) showed.** The build was green with no crash. At the
+  pond the original reads "Your File Florist Practice folder is in order /
+  Nothing waiting", stays on lesson 2 and has every practice file filed. The
+  rebuilt reads "10 files into 6 folders - 1 not sure", is on lesson 3 and has
+  filed nothing. At tour stop 7 the original is still on the folder window
+  (lesson 7) and the rebuilt is already on the Insights window (lesson 8).
+- **Cause.** The rebuilt's `read` added every file to its naming group at once
+  through a Task nobody cancelled. Proposals reached the pond while the arrival
+  run was filing the same files, and `hasProposals` advanced the lesson.
+- **The binary stores the naming task in `_scans[url]`** (swift_task_create
+  0x10001fecc, the [URL: Task<(), Never>] setValue 0x10001ff94). Every rescan
+  cancels it (`_scans[url]?.cancel()` 0x10001c444-0x10001c484); the body checks
+  `Task.isCancelled` at the top of its answer loop (0x100027fd0) and cancels its
+  group (0x100028000). With auto-sort on, each apply's rescan ended the naming,
+  so no proposal reached the pond in the original.
+- **Width and pacing.** The group's width is 2 when easy-going, else
+  `min(cores / 2, 6)` with 2 below four cores (activeProcessorCount 0x100022268,
+  cmp #4 0x100022278, csel 0x10002228c). The first `min(width, count)` children
+  are added up front (0x100027bfc / 0x100027c0c) and one more follows each answer
+  (0x100028334-0x1000283d8). A flush runs when `now - started` exceeds
+  `min(fresh.count / 700 + 0.25, 1)` seconds (0x100022224-0x100022294). Written
+  to `Sources/Tidy/AppModel.swift` `read`.
+- **Insights merged with cfa64df.** That commit's decode was checked against the
+  binary and kept: `loading` starts true (`mov w8, #1; strb` 0x10018bf50), the
+  guard is `!soon.isEmpty || ids.count >= 2` (`cbnz` 0x1004707f8), the ID papers
+  are sorted by title (`sort(by:)` 0x1004711e4), and `expiring` reads
+  `details.expires` only. Commit 5abfd07 carries the merge.
+- **Still open.** The rebuilt's reader logged "no answer" misses in runs 407 and
+  408 where the original logged none; whether that is the runner's OCR or the
+  rebuilt's helper is not yet known.
