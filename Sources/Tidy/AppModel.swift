@@ -756,7 +756,7 @@ extension AppModel {
     ///   _ignored.count + 1000` (0x10001cb08-0x10001cb88: ldr +0x10 = done,
     ///   adds 0x1388, the Set's count at +0x10, adds 0x3e8);
     /// - `var since: Date? = nil; if settings.automatic, settings.timing ==
-    ///   .arrival, access == .unlicensed || url == PracticeFiles.folder(for:
+    ///   .arrival, access == .licensed || url == PracticeFiles.folder(for:
     ///   profile) { since = _automaticSince }` (ldrb +0x3a/+0x3b at
     ///   0x10001cbc0/0x10001cbf8, access.getter 0x10001d030, URL.== at
     ///   0x10001d060, the Date? copy 0x10001d0f4);
@@ -792,7 +792,7 @@ extension AppModel {
         let newest = (states[url]?.done ?? 0) + 5000 + ignored.count + 1000
         var since: Date? = nil
         if settings.automatic, settings.timing == .arrival,
-           access == .unlicensed || url == PracticeFiles.folder(for: profile) {
+           access == .licensed || url == PracticeFiles.folder(for: profile) {
             since = _automaticSince
         }
         _scans[url] = Task { @MainActor [weak self] in
@@ -1008,8 +1008,8 @@ extension AppModel {
 
     /// New arrivals in a folder (tidyArrivals(in:changed:) 0x100017520, 2 568 B,
     /// decoded whole): `guard settings.automatic` (ldrb +0x3a at 0x100017730),
-    /// `access == .unlicensed || url == PracticeFiles.folder(for: profile)`
-    /// (0x100017740-0x100017788), `let since = _automaticSince` (the Date? is
+    /// `access == .licensed || url == PracticeFiles.folder(for: profile)`
+    /// (0x100017740-0x100017788: `tst w0, #0xff; b.eq` on tag 0 = .licensed), `let since = _automaticSince` (the Date? is
     /// nil → return at 0x100017820-0x100017840); a run already going means
     /// `_arrivalsAgain.insert(url)` and return (`_arrivalRuns[url]` find
     /// 0x1000178dc → 0x100017a6c, the Set insert 0x100017b20), the same when
@@ -1026,7 +1026,11 @@ extension AppModel {
     /// `sortArrivals(arrived, in: url, since: since)` (0x10003f1e0).
     func tidyArrivals(in url: URL, changed: Set<URL>?) {
         guard settings.automatic else { return }
-        guard access == .unlicensed || url == PracticeFiles.folder(for: profile) else { return }
+        // access tag 0 is .licensed (the same compare as sort's guard at
+        // 0x10002ba18): run 52912626984 showed the rebuilt, licensed by the
+        // harness, ignoring the demo folder's arrivals through the .unlicensed
+        // reading while the original filed them.
+        guard access == .licensed || url == PracticeFiles.folder(for: profile) else { return }
         guard let since = _automaticSince else { return }
         if _arrivalRuns[url] != nil {
             SortLog.note("arrivals in \(url.lastPathComponent) deferred: a run is active")
@@ -1038,6 +1042,7 @@ extension AppModel {
             _arrivalsAgain.insert(url)
             return
         }
+        SortLog.note("arrivals in \(url.lastPathComponent): looking (\(changed?.count ?? -1) changed paths, since \(since))")
         _arrivalRuns[url] = Task { @MainActor [weak self] in
             let arrived = await Task(priority: .userInitiated) { () -> [URL] in
                 if let changed {
@@ -1476,6 +1481,7 @@ extension AppModel {
             changedEverything.remove(url)
             let set: Set<URL>? = everything ? nil : changes
             if easyGoing { tidyArrivals(in: url, changed: set) } else { refreshSearchIndex(after: 0) }
+            SortLog.note("scanned \(url.lastPathComponent) after the change: \(set?.count ?? -1) paths, automatic=\(settings.automatic), access=\(access)")
             scan(url, onlyNew: true, changed: set)
         }
     }
