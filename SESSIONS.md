@@ -10489,3 +10489,55 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   does), the Practice-folder gate, `ModelJudge.aboutVideo`'s `framesWorthShowing` (768 px
   call at 0x1004c67a8), `VideoReader.read`'s 35 resume points (the `whereTaken` /
   `camera` / `software` shapes are still the rebuilt's guesses).
+
+## Session 41 (continued 40, Z.ai lane, 2027-01-01) — the insight builders decoded: videos, memories, expiring; Context.months found
+
+- **Reading aid**: `scripts/ff_full.py @0xADDR SIZE` lists every instruction (the default
+  ff_fn listing drops the operand-setting movs around string appends), annotates
+  branch targets with the debug-map symbol and `adrp/add` pairs with the cstring;
+  `scripts/stringskeleton.py` condenses an ff_fn dump to calls, selects, stores (small
+  strings decoded) and branches.
+- **ABI notes pinned down while reading them**: `String.append` takes self in x20
+  (swiftself) and the operand in x0/x1; `Calendar.startOfDay(for:)` takes the calendar
+  in x20 and the date by address in x0 (the result through x8); `Date?` is a Date plus a
+  tag byte set through `storeEnumTagSinglePayload` (witness slot 7), `Double?` a payload
+  plus a tag byte at +8; `Array` is one word here (Section is 0x28 = title, note, rows;
+  the `(key:, value:)` of a grouped dictionary 16 bytes); a struct's Int32 field
+  offsets are inline at metadata + 0x10 + 4·index.
+- **Insights.videos** (0x100456a80, 672866b): at least five videos, grouped by the
+  folder's sort name ("Camera clips" … "Gameplay", else "Other videos") sorted by total
+  size, rows by size with byte counts, sections "By sort" ("by space") and "Biggest";
+  line plural(count) + "; <sort> take the most space."; relevance 0.3 + min(total / 1e12,
+  0.2); minis (count, "videos"), (biggest, "the biggest").
+- **Insights.memories** (0x100454f28): at least twenty photos; occasions = the
+  "Events/" folders grouped by name; by theme = (theme, photo) pairs grouped by theme,
+  `.mapValues { $0.map(\.1) }`, sorted by size then rawValue; sections "What you
+  photograph" ("by subject": folderName, "<n>% of photos" via `.percent.precision(
+  .fractionLength(0))`, "\(count)", fraction count / first.count) and "Occasions"
+  (plural(count, "occasion", "occasions"); rows by folder, plural(count, "photo or
+  video", "photos and videos"), newest first); line "Most photographed: <theme>; N
+  occasions gathered." / "." / plural(photos) + " in your folders."; relevance
+  0.35 + min(count / 1e12, 0.25) + (a photo of the last sixty days among the occasions
+  ? 0.1 : 0); figureLabel "photo(s) in the past year" by the chart's total; minis
+  (occasions, "occasion(s)"), (photos, "photos in all").
+- **Context.months(_:date:value:)** (0x100459960) was missing from our source: the
+  twelve months ending with the current one, a `[Date: Double]` keyed by each month's
+  start, every file dated on or after the first start adding value to its month.
+- **Insights.expiring** (0x10046fe88, 0410be1): IDs (`.idDocument`) with
+  `details.expires ?? details.due`, not more than thirty days past, sorted soonest
+  first; contracts (`.contract`, none → nil) by `details!.expires!` within 365 days;
+  sections "Runs out" ("soonest first") and "Your ID papers" ("where each one is");
+  relevance 0.9 / 0.6 / 0.35; line "Next to run out: …" or "N ID papers in your
+  folders, each a click away."; minis (within two months, ID papers).
+- **PictureTitle.kind(from:) / which(for:)** (0x100545c54 / 0x100549798, 26e4819, a
+  background agent's decode reviewed and committed): the photo and screen kinds in
+  binary order, the case-to-pattern table with the real option values; the per-case
+  flow of `which(for:)` and closure #19 remain approximations.
+- **Gates**: TidyCore 0 errors on the Linux harness; `cstr_gap` missing 403 → 328 of
+  1371 (24%). The queued CI run 53033271520 (on fcf0383) was left to finish; the head
+  still needs its own dispatch.
+- **Open**: `bills` (0x100450ed8, 10 100 bytes), `tax` (0x10045364c), `spending`,
+  `trips`, `studies`, `screenshots`, `storage` and `subject(of:)` still carry
+  placeholder figure labels; in expiring the identity of the two dates compared at
+  0x100470664 (taken as expires == due) and the exact shape of the nil-return guard at
+  0x1004707f8 are inferences from the branch structure.
