@@ -767,6 +767,14 @@ if choose_demo_folder; then
   # panel with nothing chosen for either app: the row was never selected).
   if wait_for has 'File Florist Demo' 10; then log "the demo folder is in the sidebar after $(elapsed)"
   else log "the demo folder was not added (no sidebar row)"; dump_tree "25-demo-not-added"; fi
+  # Show the folder the way a user does — its sidebar row — so its files stand
+  # in the pond and the pill counts them (run 52896950177: both apps added the
+  # folder, both showed "Nothing waiting" because no folder was selected, and
+  # the 20 files never met a sort).
+  if [ "$AXOK" = 1 ] && resolve_pid; then
+    click_label "File Florist Demo"; sleep 2.5
+    log "demo row clicked; texts: $(texts | grep -iE 'sort|waiting|file' | head -6 | tr '\n' '|' | cut -c1-240)"
+  fi
   wait_for has 'Sort [0-9]+ File|Nothing waiting|waiting to bloom' 30 || true
 else
   log "demo folder not confirmed on screen"
