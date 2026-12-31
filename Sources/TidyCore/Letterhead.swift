@@ -8,50 +8,63 @@ enum Letterhead {
 
     // MARK: - Words that tell
 
-    /// Endings that mark a line as a company's name.
+    /// Endings that mark a line as a company's name. Evidence: the static
+    /// string array at 0x100739af8 (61 entries — "corporation" twice in the
+    /// original), the one-time initializer 0x1004aa3dc.
     static let companyEnds: Set<String> = [
-        "ltd", "ltd.", "limited", "llc", "llp", "inc", "inc.", "incorporated",
-        "plc", "gmbh", "ag", "sa", "sas", "sarl", "bv", "nv", "oy", "ab",
-        "pvt", "pte", "corp", "corp.", "corporation", "company", "co", "co.",
-        "holdings", "group", "partners", "trust", "ventures"
+        "ltd", "limited", "llp", "llc", "inc", "gmbh", "pvt", "private", "corporation", "corp",
+        "co", "company", "plc", "ag", "sa", "bv", "bank", "foundation", "trust", "services",
+        "technologies", "technology", "solutions", "labs", "systems", "group", "hotels", "hotel",
+        "pharmacy", "store", "stores", "mart", "clinic", "hospital", "healthcare", "diagnostics",
+        "pathlabs", "motors", "school", "university", "college", "corporation", "insurance",
+        "finserv", "finance", "securities", "traders", "enterprises", "industries", "electronics",
+        "interiors", "contractors", "plumbing", "studio", "media", "consulting", "advisory",
+        "analytics", "airlines", "airways", "railways"
     ]
 
-    /// Kinds whose names are built from who sent them.
-    static let namedBySender: Set<FileCategory> = [
-        .invoice, .receipt, .bankStatement, .taxDocument, .ticket
-    ]
+    /// Kinds whose names are built from who sent them. Evidence: the static
+    /// array at 0x100739ad0 — four raw values 0, 1, 2, 6 (invoice, receipt,
+    /// bankStatement, ticket), the one-time initializer 0x1004aa9dc.
+    static let namedBySender: Set<FileCategory> = [.invoice, .receipt, .bankStatement, .ticket]
 
-    /// Words that make a line a sentence rather than a name.
+    /// Words that make a line a sentence rather than a name. Evidence: the
+    /// static string array at 0x10073a9a8 (30 entries), the one-time
+    /// initializer 0x1004aa55c.
     static let sentenceWords: Set<String> = [
-        "the", "a", "an", "and", "or", "of", "for", "to", "from", "with", "by",
-        "is", "are", "was", "were", "be", "been", "this", "that", "these", "those",
-        "we", "you", "your", "our", "their", "it", "its", "at", "on", "in", "as",
-        "if", "will", "can", "may", "shall", "not", "no", "all", "any", "per",
-        "please", "dear", "thank", "thanks", "hello", "regards"
+        "your", "our", "their", "with", "has", "have", "been", "thank", "thanks", "welcome",
+        "dear", "please", "is", "are", "was", "we", "you", "i", "my", "this", "that", "here",
+        "hello", "hi", "regards", "sincerely", "faithfully", "subject", "date", "page"
     ]
 
-    /// Headings that say which world of paper this is: an invoice's, a bill's,
-    /// a statement's.
-    static let worldHeadings: Set<String> = [
-        "invoice", "receipt", "statement", "bill", "billing", "quotation", "quote",
-        "order", "confirmation", "reminder", "notice", "summary", "account",
-        "subscription", "membership", "policy", "certificate", "contract",
-        "assessment", "returns", "payslip", "payslips"
-    ]
+    /// The headings every language's signs travel under, flattened for
+    /// comparing. Evidence: the one-time initializer 0x1004ab894 — the six
+    /// `WorldWords.signs` values (0x100776280, the loop count 6 at
+    /// 0x1004ab928) with their heading arrays joined (`arrayInitWithCopy`
+    /// 0x1004aba14, the appends 0x1004aba48) through `Classifier.plain`.
+    static let worldHeadings: Set<String> = Set(WorldWords.signs.values.flatMap { $0.headings.map(Classifier.plain) })
 
-    /// Words that qualify a kind, worth keeping when they tell two papers apart.
+    /// Words that qualify a kind, worth keeping when they tell two papers
+    /// apart. Evidence: the static string array at 0x100739f88 (67 entries),
+    /// the one-time initializer 0x1004aa85c.
     static let kindQualifiers: Set<String> = [
-        "tax", "vat", "gst", "proforma", "final", "revised", "credit", "debit",
-        "purchase", "sales", "monthly", "annual", "yearly", "quarterly", "duplicate",
-        "original", "copy", "amended", "supplementary"
+        "tax", "electricity", "gas", "water", "postpaid", "prepaid", "internet", "broadband",
+        "mobile", "credit", "debit", "donation", "fee", "fees", "offer", "employment",
+        "laboratory", "lab", "medical", "salary", "pay", "account", "of", "the", "order",
+        "boarding", "e", "insurance", "rent", "rental", "sale", "admission", "application",
+        "grade", "marks", "mark", "annual", "monthly", "consolidated", "loan", "service", "job",
+        "cum", "proforma", "commercial", "retail", "gst", "fuel", "property", "and", "for", "&",
+        "cash", "memo", "delivery", "purchase", "trip", "travel", "flight", "train", "bus",
+        "hotel", "event", "entry", "course", "results", "result"
     ]
 
-    /// The nouns a paper can be called by.
+    /// The nouns a paper can be called by. Evidence: the static string array
+    /// at 0x10073a3d8 (36 entries), the one-time initializer 0x1004aa6dc.
     static let kindNouns: Set<String> = [
-        "invoice", "receipt", "statement", "bill", "quote", "quotation", "order",
-        "notice", "reminder", "certificate", "policy", "contract", "agreement",
-        "report", "return", "ticket", "booking", "reservation", "pass", "licence",
-        "license", "permit", "registration", "assessment", "payslip"
+        "invoice", "bill", "receipt", "statement", "quotation", "quote", "estimate", "payslip",
+        "slip", "warranty", "card", "report", "policy", "schedule", "certificate", "letter",
+        "confirmation", "booking", "ticket", "pass", "agreement", "contract", "deed", "form",
+        "handbook", "syllabus", "prescription", "marksheet", "transcript", "itinerary", "challan",
+        "acknowledgement", "notice", "marks", "results", "grades"
     ]
 
     // MARK: - Finding the sender
@@ -73,14 +86,43 @@ enum Letterhead {
         return spelledAsPrinted(best.name, content.text)
     }
 
+    /// Punctuation a name keeps: an initial's dot, an ampersand, a bracketed
+    /// name's closing mark. Evidence: the three-byte small string 0x262e/0x29
+    /// in clean 0x1004acb40 and billedTo 0x1004b2488.
+    static let namePunctuation = CharacterSet(charactersIn: ".&)")
+
+    /// The heads that introduce who a paper was sent to. Evidence: the static
+    /// string array at 0x100739ee8 (8 entries), read by billedTo's loop
+    /// (0x1004b2640-0x1004b2708).
+    static let billedHeads = ["bill to", "billed to", "invoice to", "invoiced to", "client", "customer", "sold to", "issued to"]
+
     /// Who the paper was sent to, from the "billed to" corner.
+    /// Evidence: billedTo 0x1004b22d0: the first 40 lines of the text through
+    /// `clean` (the split 0x1004b23b0, `prefix(40)` 0x1004b23c0, the trims
+    /// 0x1004b24d4 and the replaces 0x1004b254c); a line lowered equal to a
+    /// `billedHeads` word (0x1004b264c), or starting with it and a space
+    /// (`append` 0x1004b2690, `hasPrefix` 0x1004b26a4 — the head in x0/x1, the
+    /// line in x2/x3) or a colon (0x1004b26d0, 0x1004b26e4) gives its name as
+    /// the line past the head (`dropFirst(head.count)` 0x1004b27a0) through
+    /// `clean` (0x1004b27e8), kept when more than two characters (0x1004b2804);
+    /// otherwise the next line names it when it has three or more characters
+    /// (0x1004b2858), at most six words (the split 0x1004b2884, the count
+    /// 0x1004b28a0) and no number in it (the `isNumber` walk 0x1004b28cc-
+    /// 0x1004b28e8); nil when no head fits (0x1004b2910).
     static func billedTo(_ content: FileContent) -> String? {
-        let heads = ["billed to", "invoice to", "sold to", "charge to", "ship to", "customer"]
-        for line in content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init) {
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(40).map { clean(String($0)) }
+        for (index, line) in lines.enumerated() {
             let lowered = line.lowercased()
-            guard let head = heads.first(where: { lowered.hasPrefix($0) }) else { continue }
-            let name = clean(String(line.dropFirst(head.count)))
-            if name.count >= 2 { return name }
+            for head in billedHeads {
+                guard lowered == head || lowered.hasPrefix(head + " ") || lowered.hasPrefix(head + ":") else { continue }
+                let name = clean(String(line.dropFirst(head.count)))
+                if name.count > 2 { return name }
+                guard index + 1 < lines.count else { continue }
+                let next = lines[index + 1]
+                guard next.count >= 3, next.split(separator: " ", omittingEmptySubsequences: true).count <= 6,
+                      !next.contains(where: \.isNumber) else { continue }
+                return next
+            }
         }
         return nil
     }
@@ -136,13 +178,15 @@ enum Letterhead {
         return name
     }
 
-    /// A line turned into a name: trimmed, squashed together, and titled.
+    /// A line turned into a name: its edge punctuation off (but for the
+    /// punctuation a name keeps), its runs of spaces squashed to one.
+    /// Evidence: clean 0x1004aca40 — `whitespaces.union(.punctuationCharacters)
+    /// .subtracting(CharacterSet(charactersIn: ".&)"))` (0x1004acaf8-0x1004acb50),
+    /// `trimmingCharacters` 0x1004acb8c, then "\\s{2,}" → " " with .regularExpression
+    /// (0x1004acbf8).
     static func clean(_ line: String) -> String {
-        let squashed = line.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        let titled = squashed.lowercased().split(separator: " ").map { word in
-            word.prefix(1).uppercased() + word.dropFirst()
-        }.joined(separator: " ")
-        return titled
+        let edges = CharacterSet.whitespaces.union(.punctuationCharacters).subtracting(namePunctuation)
+        return line.trimmingCharacters(in: edges).replacingOccurrences(of: "\\s{2,}", with: " ", options: .regularExpression)
     }
 
     /// An address written in Korean or Japanese: a Korean city/province word

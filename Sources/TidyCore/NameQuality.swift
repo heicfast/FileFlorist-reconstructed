@@ -108,15 +108,16 @@ public enum NameQuality {
     /// and split again where a character is not a letter (closure #3
     /// 0x10052416c, mapped through `String.init` 0x1005256f8); with no word of
     /// three or more characters the name is unclear (0x1005257e4); otherwise
-    /// the lowered name is asked of every `genericStarts` entry
-    /// (`hasPrefix` 0x100525858, the entry the receiver) and an entry that
-    /// starts with it makes the name unclear when what follows it in the name
-    /// is only `unclearWords` (`dropFirst` 0x100525880, the split on
-    /// non-letters 0x1005258f8-0x1005259c8, the Set probes 0x100525bb4-
-    /// 0x100525c68 → true at 0x100525cc8); else a word that is not one
-    /// character (0x100525d58) and that neither `unclearWords` (0x100525d64)
-    /// nor `toolWords` (0x100525e0c) claims makes the name clear (false,
-    /// 0x100525ee4), and the loop's end answers true.
+    /// every `genericStarts` entry is asked of the lowered name (`hasPrefix`
+    /// 0x100525858 — the entry in x0/x1, the name in x2/x3: a String method
+    /// takes its argument first and `self` last) and a name that starts with
+    /// an entry is unclear when what follows the entry is only `unclearWords`
+    /// (`dropFirst(entry.count)` 0x100525880, the split on non-letters
+    /// 0x1005258f8-0x1005259c8, the Set probes 0x100525bb4-0x100525c68 → true
+    /// at 0x100525cc8); else a word that is not one character (0x100525d58)
+    /// and that neither `unclearWords` (0x100525d64) nor `toolWords`
+    /// (0x100525e0c) claims makes the name clear (false, 0x100525ee4), and the
+    /// loop's end answers true.
     public static func isUnclear(_ name: String) -> Bool {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: copySuffixPattern, with: "", options: [.regularExpression, .caseInsensitive])
@@ -128,7 +129,7 @@ public enum NameQuality {
             .split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter })
             .map(String.init)
         guard words.contains(where: { $0.count >= 3 }) else { return true }
-        for start in genericStarts where start.hasPrefix(lowered) {
+        for start in genericStarts where lowered.hasPrefix(start) {
             let rest = lowered.dropFirst(start.count)
                 .split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter })
                 .map(String.init)

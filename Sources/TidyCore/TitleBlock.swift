@@ -7,43 +7,64 @@ enum TitleBlock {
 
     // MARK: - Words that shape a title
 
-    /// The kinds a paper can call itself in its title block.
+    /// The kinds of plain paper a document can be: a manual, a menu, a guide.
+    /// Evidence: the static string array at 0x10074a5f0 (10 entries), the
+    /// one-time initializer 0x1005cf414.
     static let paperKinds: Set<String> = [
-        "invoice", "receipt", "statement", "bill", "quote", "quotation", "order",
-        "contract", "agreement", "policy", "report", "certificate", "notice",
-        "reminder", "ticket", "booking", "pass", "licence", "license", "permit",
-        "return", "form", "application", "assessment"
+        "manual", "menu", "guide", "brochure", "handbook", "newsletter", "prospectus",
+        "warranty", "card", "syllabus"
     ]
 
-    /// Endings that mark a line as an organisation's name.
+    /// Endings that mark a line as an organisation's name. Evidence: the
+    /// static string array at 0x10074a300 (19 entries), the one-time
+    /// initializer 0x1005cf714.
     static let organisations: Set<String> = [
-        "ltd", "limited", "llc", "llp", "inc", "gmbh", "plc", "ag", "bv", "sa",
-        "oy", "ab", "pvt", "corp", "corporation", "company", "trust", "association",
-        "authority", "council", "university", "institute", "college", "school",
-        "bank", "insurance", "hospital", "clinic", "foundation", "society", "board"
+        "college", "school", "university", "academy", "institute", "ltd", "limited",
+        "inc", "llc", "llp", "bank", "hospital", "clinic", "society", "club",
+        "association", "foundation", "trust", "council"
     ]
 
-    /// The kinds a document's title can be about, paper or not.
+    /// The subjects a document's title can name. Evidence: the static string
+    /// array at 0x10074a6b0 (45 entries), the one-time initializer 0x1005cf594.
     static let kinds: Set<String> = [
-        "invoice", "receipt", "statement", "contract", "resume", "cv", "letter",
-        "memo", "report", "manual", "guide", "handbook", "certificate", "form",
-        "application", "notes", "plan", "proposal", "summary", "review"
+        "pitch", "deck", "review", "launch", "plan", "report", "proposal", "update", "roadmap",
+        "strategy", "overview", "results", "timetable", "schedule", "list", "register", "budget",
+        "tracker", "examination", "exam", "quiz", "payroll", "inventory", "agenda", "minutes",
+        "summary", "forecast", "kickoff", "onboarding", "workshop", "retrospective", "recap",
+        "statement", "quotation", "catalogue", "catalog", "itinerary", "planner", "seed",
+        "fundraising", "wedding", "birthday", "anniversary", "project", "syllabus"
     ]
 
     /// Words for the paper itself, which say nothing about what it holds.
-    static let papers: Set<String> = [
-        "paper", "sheet", "page", "scan", "copy", "printout", "document", "doc",
-        "file", "print", "letter"
+    /// Evidence: the static string array at 0x10074aa60 (6 entries), the
+    /// one-time initializer 0x1005cf294.
+    static let papers: Set<String> = ["pdf", "docx", "doc", "pages", "odt", "rtf"]
+
+    /// The formats a file can be, which don't belong in a name. Evidence: the
+    /// static string array at 0x10074a9a0 (10 entries), the one-time
+    /// initializer 0x1005cf114.
+    static let formats: Set<String> = ["pptx", "ppt", "key", "odp", "xlsx", "xls", "numbers", "ods", "csv", "tsv"]
+
+    /// The months as a name spells them, full and short. Evidence: the static
+    /// string array at 0x10074a450 (20 entries), read by the periodPattern
+    /// initializer (0x1005cf8bc).
+    static let months: [String] = [
+        "january", "february", "march", "april", "may", "june", "july", "august",
+        "september", "october", "november", "december", "jan", "feb", "mar", "apr",
+        "jun", "jul", "aug", "sep"
     ]
 
-    /// The formats a page can be, which don't belong in a name.
-    static let formats: Set<String> = [
-        "a4", "a5", "a3", "letter", "legal", "landscape", "portrait", "pdf",
-        "us-letter", "us-legal"
-    ]
-
-    /// The pattern a period prints in: "Q1 2026", "2025/26", "March 2026".
-    static let periodPattern = #"(Q[1-4]|FY ?)? ?(20[0-9]{2})(/[0-9]{2})?|([0-9]{1,2} )?(January|February|March|April|May|June|July|August|September|October|November|December) 20[0-9]{2}"#
+    /// The pattern a period prints in: "March 2026", "Mar. 2026", "FY26",
+    /// "Q1 2026", "2026/03". Evidence: the one-time initializer 0x1005cf894 —
+    /// the literal "(?<!\\d\\s)(?<!\\d)\\b(?:(?:" (0x1006d9ea0), `months` joined
+    /// by "|" (0x1005cf8f4, separator 0x7c), then the 108-byte literal at
+    /// 0x1006d9ec0 (the count 0x18 + 0x54 at 0x1005cf934).
+    static let periodPattern: String = {
+        var pattern = "(?<!\\d\\s)(?<!\\d)\\b(?:(?:"
+        pattern += months.joined(separator: "|")
+        pattern += ")\\.?\\s+(?:19|20)\\d{2}|fy\\s?\\d{2}(?:[-/]\\d{2})?|q[1-4]\\s+(?:19|20)\\d{2}|(?:19|20)\\d{2}[-/]\\d{2}(?![-/.]\\d))\\b"
+        return pattern
+    }()
 
     // MARK: - Reading the block
 
@@ -53,14 +74,37 @@ enum TitleBlock {
             .map { $0.lowercased() }
     }
 
-    /// The smaller line under a title: what it says, with the words for the
-    /// paper itself taken off the end.
+    /// "Written by …" and everything after a comma: the parts of a subtitle
+    /// that say who wrote it rather than what it says. Evidence: the 15-byte
+    /// small string built at 0x1005cfb70-0x1005cfb8c, subtitle's first
+    /// `replacingOccurrences` (0x1005cfbcc, options 0x401).
+    static let bylinePattern = "\\s+by\\s.*$|,.*$"
+
+    /// The smaller line under a title: what it says, without its byline, its
+    /// "our/your/my", or a year standing at its end. Evidence: subtitle
+    /// 0x1005cfa98 (548 B): the text before the first " · " (`components(separatedBy:)`
+    /// 0x1005cfb38, element 0 at 0x1005cfb44), `bylinePattern` → "" and
+    /// "^(?:our|your|my)\\s+" (0x1006d9e60) → "" with 0x401 (0x1005cfbcc,
+    /// 0x1005cfc3c), then "\\s+(?:19|20)\\d{2}$" (0x1006d9e80) → "" with 0x400
+    /// (0x1005cfca0); its letters (`filter(\\.isLetter)` 0x1005cfd14) more than
+    /// three and the text equal to its `uppercased()` (0x1005cfd64-0x1005cfdac)
+    /// make it a shout: with no number in it (the `isNumber` walk 0x1005cfdc4-
+    /// 0x1005cfde0) it is lowered whole (0x1005cfe74); with a number, an
+    /// uppercase first character (0x1005cfe04) and a letter after it (0x1005d024c)
+    /// only that character is lowered (0x1005d026c) and the rest appended
+    /// unchanged (0x1005d0294-0x1005d02d4); otherwise it is returned as it is.
     static func subtitle(_ line: String) -> String {
-        var kept = line.split(whereSeparator: \.isWhitespace).map(String.init)
-        while let last = kept.last, papers.contains(last.lowercased()) {
-            kept.removeLast()
+        let cleaned = (line.components(separatedBy: " · ").first ?? "")
+            .replacingOccurrences(of: bylinePattern, with: "", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "^(?:our|your|my)\\s+", with: "", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "\\s+(?:19|20)\\d{2}$", with: "", options: .regularExpression)
+        let letters = cleaned.filter(\.isLetter)
+        guard letters.count > 3, cleaned == cleaned.uppercased() else { return cleaned }
+        if cleaned.contains(where: \.isNumber), let first = cleaned.first, first.isUppercase,
+           cleaned.dropFirst().first?.isLetter == true {
+            return first.lowercased() + cleaned.dropFirst()
         }
-        return kept.prefix(8).joined(separator: " ")
+        return cleaned.lowercased()
     }
 
     /// A title made whole: the heading, plus the period or the organisation it
