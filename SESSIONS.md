@@ -10058,3 +10058,34 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   Still open from the log: the lease's date came out as today's (2026-12-31) instead of the printed March 1,
   2026; the arrival order featured the zip where the original featured the lease; `Classifier.plainlyHeaded`
   (0x10037e5dc, 1640 B) and `callsItselfForm` (0x10037decc, 752 B) are richer than our two-line versions.
+- Session 40, continued 31 (b7204f8 → 2999e40): run 52886834524 (b7204f8) green and alive (no crash report, stage
+  metrics unchanged: main window rms 14.5 / 3.1 %). The rebuilt's practice tree after the tour now has the
+  original's shape — Archives/a8f3…zip, Installers/Figma-125.2.dmg, Travel/"Air India boarding pass 2026-11-12.pdf",
+  Documents/Quarterly report Q3 2026.pdf, Finance/invoice (3).pdf + invoice (4).pdf, Documents/scan0001.pdf,
+  Documents/untitled.txt, Screenshots/…png, Images/…jpg — where every content-read file had stayed at the root
+  as "other to -". The stray "Screenshot 2026-12-31" folder is gone (folders are no longer listings or arrivals).
+  The new sort log (101 lines) names what is left — the names: "invoice (3).pdf" kept its name (the original:
+  "Amazon Web Services invoice $43.12 2026-10-02.pdf" + " 2"), untitled.txt too (original "Team sync notes
+  2026-10-14.txt"), the photo became Images/Food & drinks/"blue bottle coffee order photo 2026-12-31.jpg"
+  (original Finance/"Blue Bottle Coffee receipt $9.75 2026-10-18.jpg" — its "Thank you for your order" did not
+  settle the receipt sign: our loop wanted two settling words where the binary's signs loop answers on the
+  first find, 0x10037fae0-0x10037fb04), the screenshot "checkout payment failed your screenshot 2026-12-31.png"
+  (original "Payment failed screenshot 2026-10-21.png"), the lease "Residential Lease Agreement 2026
+  2026-12-31.pdf" (the tall "2026" counted as a heading; the date fell to the file's creation).
+  Three causes, fixed in 2999e40: NameQuality's word lists were invented — the binary's genericWords (172,
+  initializer 0x1005246a8), toolWords (56, 0x100524528) and defaultNameWords (32, 0x100524828; months and
+  payment apps) make "invoice (4)" and "untitled" unclear names (`unclearWords` is their union, 0x1005249fc),
+  so the rename gate opens for them as in the original; BasicNamer.describe gave every file `date:
+  content.taken, amount: nil` — the binary names a bill by `Letterhead.sender` + `Letterhead.kindHeading`
+  through `Letterhead.title(sender:kind:)` (0x1003640ec-0x10036411c), a document by `TextClues.topic(of:
+  content.said)` (0x100363e74), takes `firstDate(in:now: .now)` for kinds not dated by creation and
+  `totalAmount(in:)` for kinds that carry an amount (0x10036482c-0x100364918); judge now answers .certain on
+  the first settling word. Also aligned: plainlyHeaded (0x10037e5dc — paper pictures only, the first four
+  lines, plainHeadings or one of the 31 plain subjects at 0x10072e520 padded with spaces) and canRead
+  (0x1003d3294 — pdf, image, text, rtf, rtfd and the Word/OpenDocument identifiers).
+  Harness: run 52878299287's "the demo folder is not listed in the panel" for BOTH apps was axtool failing to
+  compile — the `open` command of 3de467c used kAXOpenAction, which the SDK does not export (16 compiler
+  errors in that drive.log; every AX step skipped, every element dump 0 lines). Fixed in efe09b9 ("AXOpen"),
+  with `hidkey`/`hidtype` (HID-tap keys and typing, which reach the open panel macOS hosts in another process)
+  tried first by the demo picker, and a HARNESS-axtool.txt marker beside the stage dumps whenever the AX path
+  is unavailable, so a green run cannot hide an undriven app again.
