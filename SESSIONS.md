@@ -9995,3 +9995,25 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   still not added for EITHER app: Go to Folder (axtool pressmod/type) "did not reach the demo folder" and the
   row selection closed the panel with nothing chosen; a dump after the failed Go to Folder is in 3e4811d.
   Also fixed: the Lately card waits for a first sort (the original shows LATELY only from the pond stop on).
+- Session 40, continued 29 (1f87ce4 → 27d3683): runs 52870043497 (3e4811d) and 52870492764 (1f87ce4) green and
+  alive, no crash report in either. The history fix shows: the rebuilt's idle line now reads "Nothing waiting ·
+  last sorted 12:52 AM" and its Lately card appears after the practice sort (run 52870492764). In that run the
+  ORIGINAL had sorted nothing by the end of the tour (its tree after the tour still flat — the timing of its
+  auto-sort varies run to run), while the rebuilt had already filed zip → Archives, IMG_2834 → Images, the dmg →
+  Installers, the screenshot → Screenshots, document.pdf → Travel/"Air India boarding pass 2026-11-12.pdf" and
+  renamed the lease "Residential Lease Agreement 2026 2026-12-31.pdf" at the root (today's date, not the printed
+  2026-03-01; still no Documents folder for it).
+  The demo stage: both apps' panels were handed "Documents" (the panel's own folder) — a single click on the
+  "File Florist Demo" row plus "Sort This Folder" does not select the row; the Go to Folder sheet never
+  appeared (axtool's posted Cmd+Shift+G does not reach the panel's menu). Since 457febb the drive double-clicks
+  the row for real (axtool `dblclick`, clickState 1 then 2) so the panel opens the folder, then confirms; the
+  sort log's variable now travels through `open --env` (launchctl's copy never reached the app: "nothing was
+  written").
+  The stage stills side by side (run 52870043497): the main window, the lesson card, the permissions and
+  folders pages match the original's; three differences on the onboarding's third page are fixed in 27d3683 —
+  "Sort as files arrive" wears wand.and.sparkles (the binary's cstring; ours had bolt.badge.clock), the
+  "Good to know" label sits inside its card, and Start Sorting's flower precedes its text. The winter branch
+  now carries its snow ribbon and bark line (drawLimb 0x100268a78-0x100268d50, f0760fa): the December stills
+  show a white band above the dark wood that ours lacked; the original's bud stems (quad curves, lineWidth
+  0.85, 0x3fc999999999999a bow) are drawn too. The landing frames (24 over 12 s) show no pond tiles in either
+  app: with auto-sort on, the practice files are filed before a 0.5 s frame catches them.
