@@ -26,11 +26,26 @@ if callable(sn):
     sn = sn()
 for a, n in sn.items():
     names[a] = n
+prev = None
 for ins in md.disasm(b.data[o:o + size], addr):
     note = ""
+    ops = ins.op_str
+    # adrp xN, page  followed by  add xM, xN, #imm  -> the cstring at page+imm
+    if prev and prev[0] == "adrp" and ins.mnemonic == "add":
+        r, imm = ops.split(", ")[1], ops.split("#")[1]
+        if r == prev[1] and imm.startswith("0x"):
+            try:
+                cs = b.cstr(prev[2] + int(imm, 16))
+            except Exception:
+                cs = None
+            if cs and 0 < len(cs) < 120 and all(32 <= ord(c) < 127 or c in "\n\t" for c in cs):
+                note = '  ;; "' + cs + '"'
+        prev = None
+    else:
+        prev = ("adrp", ops.split(", ")[0], int(ops.split("#")[1], 16)) if ins.mnemonic == "adrp" else None
     if ins.mnemonic in ("bl", "b") and ins.op_str.startswith("#0x"):
         t = int(ins.op_str[1:], 16)
         nm = names.get(t) or (b.sym(t) if hasattr(b, "sym") else None)
         if nm:
-            note = "  -> " + str(nm)
+            note = "  -> " + str(nm)[:110]
     print(f"0x{ins.address:x}: {ins.mnemonic:<8} {ins.op_str}{note}")
