@@ -945,6 +945,9 @@ extension AppModel {
         }
         state.pending = pending
         state.alreadyTidy = already
+        // stp xzr, x9, [x23, #0x10] at 0x10001f654: done back to 0, total
+        // from the listing; scanning (byte +8, 0x10001f650) is its unfinished flag.
+        state.done = 0
         state.total = listing.total
         state.waitingBeyond = max(0, listing.total - files.count)
         state.groups = [:]
@@ -985,11 +988,25 @@ extension AppModel {
                     }
                 }
                 // The binary's flush (closure #1 0x100026520) touches the
-                // state three times through states.modify — no lookCloser and
-                // no settleSphere here; both come once the group is drained.
+                // state through states.modify in a fixed order: state.seen with
+                // the batch's files (the field-offset entry 14 at 0x10002668c and
+                // the merged Set specialization 0x1000266ac), state.done += the
+                // batch's count (0x100026710-0x100026720), state.alreadyTidy +=
+                // the batch's count of answers that change nothing (0x10002677c-
+                // 0x10002678c), then one modify per proposal that passes the
+                // caller's test (0x1000268a8-0x1000268b8), writing it into the
+                // proposals and, when it moves (Proposal.moves 0x1000268dc), its
+                // group into state.groups (0x1000268e0-0x1000269e0). No lookCloser
+                // and no settleSphere here; both come once the group is drained,
+                // where pending.subtract(arriving) runs at four resumes
+                // (0x100023120, 0x100023c54, 0x1000250e0, 0x1000259cc). The seen
+                // write and the per-proposal test are not decoded to the
+                // instruction; the counters are.
                 func flush() {
                     guard !fresh.isEmpty else { return }
                     var state = self.state(for: url)
+                    state.done += fresh.count
+                    state.alreadyTidy += fresh.filter { !$0.changesSomething }.count
                     state.proposals.append(contentsOf: fresh)
                     state.pending.removeAll { arriving.contains($0) }
                     fresh = []
