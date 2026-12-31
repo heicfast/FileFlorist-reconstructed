@@ -10320,3 +10320,75 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   specialization of an async `(containing: [String], in: [URL])` passes x0 = words.buffer,
   x1 = folders.buffer; `MDQuerySetSearchScope` takes the flags (0) explicitly.
 - Typecheck: TidyCore 0 errors, Tidy 0 errors (Linux toolchain, `scripts/typecheck.sh`).
+
+### Session 40 (continued 27) — run 53032224085 is green: the quiet period wakes; CommandBar.commands and TextClues' dates decoded; the demo crash (VideoReader) closed
+- **CI 53032224085 (a40e705, on the parallel session's SDK fixes 7323355) — first green build
+  with the Thumbnails/easyGoing rewrite.** `rebuilt-sort.log` now reads "quiet period for …
+  over, cancelled=false, model=true" for all four folders, "arrivals in File Florist Demo:
+  looking (20 changed paths …)", "arrived in File Florist Demo: … 20 names" — the cooperative
+  pool no longer starves (run 52924477996 ended after the "begins" lines).
+- **The demo stage still diverged (stage metrics 24-demo-reading-04…12 rms ≈ 199, 80 %): the
+  rebuilt crashed at 20:36:05 (`crashes/File Florist-2026-12-31-203605.ips`).** SIGABRT from
+  `-[AVAssetReaderVideoCompositionOutput _prepareForReadingReturningError:]` raised inside
+  `AVAssetReader.startReading()`, called by our invented `VideoReader.frame(at:from:)` on the
+  demo's `VID_20261230.mp4`. The original has no `frame(at:from:)`: its import table holds
+  `AVAssetImageGenerator` only (`image(at:actualTime:)` 0x1005f9c44, `images(for:)`
+  0x1005f9c80, `Images.makeAsyncIterator` 0x1005f9c50, `Element.image/actualTime`
+  0x1005f9c68/0x1005f9c5c; no composition output anywhere). `look(at:seconds:)`'s resume (1)
+  0x1005d9998 decoded: `AVAssetImageGenerator(asset:)`, `appliesPreferredTrackTransform =
+  true`, `maximumSize` 1300×1300, count = `min(Int(seconds / 300) + 9, 15)`, tolerance
+  before/after = half a slice, times at each slice's middle (timescale 600), frames read
+  through `images(for:)`; the per-image work there is `FramePicker.stillness/pick` over
+  grayscale bitmap contexts (resume (2) 0x1005d9d1c — still to decode; our per-frame
+  `lookClosely` stands in). `frame(at:from:)` now asks the generator (`try? await
+  image(at:)`), `look` walks `images(for:)` with `try?` (a failed frame ends the walk —
+  `swift_errorRelease` 0x1005d9d98 in a non-throwing function). Stub: `Images` sequence.
+- **CommandBar.commands (a40e705) decoded to the call** (getter 0x1000d795c, 10 KB): a loop
+  over `model.folders` building sort ("Sort %@", "1 file ready"/"%lld files ready",
+  wand.and.sparkles, ⌘↩ → selection = .folder, sort(state.proposals, in:)), check (the
+  proposals with `sure == false`: "Check Not Sure in %@", "1 file"/"%lld files",
+  questionmark.circle → selection = .folder, checking = folder), undo (lastBatch some,
+  two UUID? payloads compared with `!=`, `sorted` not empty; "Undo the Last Sort in %@",
+  "Every file back where it was", arrow.uturn.backward, ⌥⌘Z → undoLastSort(in:)) and open
+  ("Open %@", the path with the home directory replaced by "~", folder → selection =
+  .folder); then twelve fixed commands: today ⌘3 → .overview ("What needs you",
+  sun.horizon), insights ⌘4 ("Bills, trips, studies, memories", lightbulb), history ⌘5
+  ("Every change, with Undo", clock.arrow.circlepath), filemap ⌘6 ("Go to Every File
+  Sorted" / "The File Map", map), cleanup ⌘7 ("Installers, copies, old screenshots",
+  sparkles), browse ⌘2 ("Browse any folder", square.grid.2x2), auto ("Turn On/Off
+  Auto-sort", "New files sorted as they arrive"/"New files will wait for you", bolt,
+  `withAnimation(Studio.snap) { automatic.toggle() }`), add → addFolder(), rule →
+  showSettings(at: "rules"), places → showSettings(at: "folders"), lesson → startTour(),
+  settings ⌘, → showSettings(at: nil). Our list had 8 invented entries (wrong titles, keys,
+  ids). ABI notes: `Command` is 0x60 bytes stored at `[x8,#0x20…0x78]` (id, title, detail,
+  symbol, keys, run); the "merged outlined init with take/copy of SwiftUI.RoundedRectangle"
+  helpers 0x1000dc6c4/0x1000dc78c are value-witness initializeWithTake/Copy thunks
+  `(dest, src, type accessor)`; `run` closures are `(ctx, fn)` thick functions whose
+  context metadata records sit at 0x10071f3b0…; struct field offsets are 32-bit entries from
+  metadata+0x10 (`ldrsw [meta,#0x28]` = field 6 = Proposal.sure, `[FolderState,#0x3c]` =
+  field 11 = lastBatch); `SidebarItem` empty-case tags 1…6 = browse, insights, overview,
+  history, fileMap, cleanup (storeEnumTagSinglePayload with 6 empty cases 0x1000daa50).
+- **TextClues (9d8d2af)**: numericDates/isoDates/worldDates rebuilt on the binary's
+  patterns (0x1006d8b00, 0x1006d9400, 0x1006d8c90/d10/d60) with `number(_:)` 0x1005a5580
+  (wholeNumberValue per scalar), a gregorian calendar in the current zone, month 1…12 and
+  day 1…31, `DateComponents(calendar:timeZone:year:month:day:)`, and the rebuilt-day check
+  (`Calendar.component(.day, from:) == day`, 0x1005a9144/0x1005a9c74 — numericDates has
+  none); numericDates picks the day as the first number above 12, else the second above 12,
+  else by `dayFirst` (0x1005a856c–0x1005a85e0); worldDates sorts by place (0x1005aa464).
+  `dates(in:now:first:)`: the window `Date(timeIntervalSince1970: 631_152_000)...
+  now.addingTimeInterval(34_560_000)` (ClosedRange precondition 0x1005a2544 — the 1990 floor
+  and 400 days ahead), numeric + iso + world in that order, sorted by place, detector dates
+  kept only inside the window and when not already held, a birth flag over the 18 characters
+  before each place (19 words at 0x1007471f8 → dob, birth, born, जन्म, geboren, geb., né le,
+  née le, nacimiento, nascita, nascimento, geboorte, 生年月日, 出生, 생년월일, doğum, lahir,
+  الميلاد — its consumer in closure #6 is still to decode), `takeNumeric(before:)`, one
+  when `first`. `titleLikeLines`' closure: a trailing `\s+[-–—|]\s+[^-–—|]*\d[^-–—|]*$` of
+  six or more characters is cut, a date pattern (case-insensitive) cuts at its start, 2…10
+  words, 6…70 characters, letters/characters > 0.7, no http/www/@, not "page "/"dear ".
+  Open in TextClues: closure #6 (0x1005a3b70, 4 KB: the `\d{4}|\b(jan|…|dec)` follow-up
+  and `reread`), `paperDayFirst`'s two patterns (US state + ZIP 0x1006d8b50, currency
+  0x1006d8be0) and `worldTotal`'s composed pattern (head 0x1006d88f0 + the 50 total words
+  at 0x100747b08 escaped and "|"-joined + 0x1006d8920 + currency 0x1006d8860 + number
+  0x1006d88a0 + `)\s?(`/`)|(`/`))(?![\d.,]*\d)`).
+- **Gap**: `cstr_gap.py` 406 → 389 (TextClues 14 → 7, CommandBar 0). Typecheck: TidyCore
+  0 errors, Tidy 0 errors (Linux harness: `Unicode.Scalar.wholeNumberValue` shim).

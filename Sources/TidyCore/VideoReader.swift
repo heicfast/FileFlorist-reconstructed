@@ -168,20 +168,34 @@ enum VideoReader {
     }
 
     /// What a video shows at a spread of frames, without its length or metadata.
+    /// Evidence: look(at:seconds:) 0x1005d997c and its resume (1) 0x1005d9998 —
+    /// AVAssetImageGenerator(asset:) (allocWithZone + initWithAsset: 0x1005d9a04),
+    /// appliesPreferredTrackTransform = true (0x1005d9a14), maximumSize 1300×1300
+    /// (0x4094000000000000 at 0x1005d9a18), count = min(Int(seconds / 300) + 9, 15)
+    /// (fdiv 0x1005d9a38, adds #9, cmp #0xf / csel 0x1005d9a8c), the requested
+    /// time tolerance before and after = half a slice (× 0.5 at 0x1005d9a9c,
+    /// setRequestedTimeToleranceBefore/After 0x1005d9acc/0x1005d9ae4), the
+    /// times at each slice's middle (CMTime(seconds:preferredTimescale: 600),
+    /// seconds × (i + 0.5) / count, 0x1005d9b20–0x1005d9b70) and the frames read
+    /// through images(for:) (0x1005d9c00) + makeAsyncIterator (0x1005d9c14),
+    /// each element's image and actualTime (0x1005d9c68/0x1005d9c5c); a frame
+    /// that fails to decode ends the walk (swift_errorRelease 0x1005d9d98 —
+    /// look(at:seconds:) does not throw).
     static func look(at asset: AVURLAsset, seconds: Double) async -> FileContent {
-        let marks: [Double] = stride(from: 0.0, to: max(seconds, 0.1), by: max(seconds / 5, 0.5)).map { $0 }
-        let looks = await withTaskGroup(of: (Int, FrameLook).self) { group in
-            for (index, mark) in marks.enumerated() {
-                group.addTask {
-                    guard let shot = await frame(at: mark, from: asset) else {
-                        return (index, FrameLook(close: false, lines: nil, labels: [], faces: []))
-                    }
-                    return (index, await lookClosely(at: shot, close: false))
-                }
-            }
-            var looks = Array(repeating: FrameLook(close: false, lines: nil, labels: [], faces: []), count: marks.count)
-            for await (index, look) in group { looks[index] = look }
-            return looks
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 1300, height: 1300)
+        let count = min(Int(seconds / 300) + 9, 15)
+        let tolerance = CMTime(seconds: seconds / Double(count) * 0.5, preferredTimescale: 600)
+        generator.requestedTimeToleranceBefore = tolerance
+        generator.requestedTimeToleranceAfter = tolerance
+        let times = (0..<count).map { index in
+            CMTime(seconds: seconds * (Double(index) + 0.5) / Double(count), preferredTimescale: 600)
+        }
+        var looks: [FrameLook] = []
+        var iterator = generator.images(for: times).makeAsyncIterator()
+        while let image = try? await iterator.next() {
+            looks.append(await lookClosely(at: image.image, close: false))
         }
         var content = FileContent()
         content.imageLabels = looks.flatMap { $0.labels }
@@ -225,20 +239,18 @@ enum VideoReader {
         return FrameLook(close: close, lines: lines, labels: labels.map { $0.name }, faces: faces)
     }
 
-    /// One frame at a moment of an asset, decoded through AVAssetReader.
+    /// One frame at a moment of an asset. The binary's only frame APIs are
+    /// AVAssetImageGenerator's (image(at:actualTime:) 0x1005f9c44 and the
+    /// images(for:) sequence; the import table holds no composition output), so
+    /// the frame is asked of a generator — which reports failure as a thrown
+    /// error where an AVAssetReader composition output raised an Objective-C
+    /// exception (CI run 53032224085, VideoReader.frame(at:from:) on
+    /// VID_20261230.mp4).
     static func frame(at seconds: Double, from asset: AVURLAsset) async -> CGImage? {
-        guard let track = try? await asset.loadTracks(withMediaType: .video).first else { return nil }
-        guard let reader = try? AVAssetReader(asset: asset) else { return nil }
-        reader.timeRange = CMTimeRange(start: CMTime(seconds: seconds, preferredTimescale: 600), duration: CMTime(seconds: 0.01, preferredTimescale: 600))
-        let videoOutput = AVAssetReaderVideoCompositionOutput(videoTracks: [track], videoSettings: [
-            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
-        ])
-        reader.add(videoOutput)
-        let output: AVAssetReaderOutput = videoOutput
-        guard reader.startReading() else { return nil }
-        defer { reader.cancelReading() }
-        guard let buffer = output.copyNextSampleBuffer() else { return nil }
-        return imageFrom(buffer)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 1300, height: 1300)
+        return try? await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image
     }
 
     /// A CGImage from one sample buffer, flipped the way video frames come.

@@ -199,6 +199,17 @@ public class AVAssetImageGenerator: @unchecked Sendable {
     public func generateCGImageAsynchronously(for requestedTime: CMTime, completionHandler: @Sendable @escaping (CGImage?, CMTime?, Error?) -> Void) { fatalError() }
     public func image(at requestedTime: CMTime) async throws -> (image: CGImage, actualTime: CMTime) { fatalError() }
     public func generateCGImage(for requestedTime: CMTime) async throws -> (CGImage, CMTime) { fatalError() }
+    public struct Images: AsyncSequence {
+        public struct Element: Sendable {
+            public let image: CGImage
+            public let actualTime: CMTime
+        }
+        public struct AsyncIterator: AsyncIteratorProtocol {
+            public mutating func next() async throws -> Element? { fatalError() }
+        }
+        public func makeAsyncIterator() -> AsyncIterator { fatalError() }
+    }
+    public func images(for times: [CMTime]) -> Images { fatalError() }
 }
 
 
