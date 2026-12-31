@@ -188,6 +188,21 @@ func click(at point: CGPoint, pid: Int32) {
     }
 }
 
+/// A real double-click on a point (clickState 1 then 2, 60 ms apart) — an open
+/// panel's row opens the folder that way.
+func doubleClick(at point: CGPoint, pid: Int32) {
+    let src = CGEventSource(stateID: .combinedSessionState)
+    for state in [1, 2] {
+        for kind in [CGEventType.leftMouseDown, .leftMouseUp] {
+            guard let e = CGEvent(mouseEventSource: src, mouseType: kind, mouseCursorPosition: point, mouseButton: .left) else { continue }
+            if kind == .leftMouseDown { e.setIntegerValueField(.mouseEventClickState, value: Int64(state)) }
+            e.postToPid(pid)
+            usleep(30_000)
+        }
+        usleep(60_000)
+    }
+}
+
 /// Press an element: AX press first, a real mouse click on its centre second.
 func press(_ el: AXUIElement, pid: Int32) -> Bool {
     if AXUIElementPerformAction(el, kAXPressAction as CFString) == .success { return true }
@@ -315,6 +330,27 @@ case "click":
     }
     if !found { fail("not found: \(args[3])", 2) }
     print("clicked \(args[3])")
+case "dblclick":
+    guard args.count >= 4, let pid = Int32(args[2]) else { fail("dblclick <pid> <label>", 1) }
+    let want = args[3].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    var found = false
+    outer: for w in windows(app(pid)) {
+        var candidates: [AXUIElement] = []
+        walk(w, maxDepth: 60) { el, _ in
+            let r = describe(el).role
+            if [kAXRowRole, kAXStaticTextRole, kAXTextFieldRole, kAXImageRole, "AXGroup", "AXCell"].contains(r) || r.isEmpty { candidates.append(el) }
+        }
+        for el in candidates {
+            if labels(el).contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == want }) {
+                guard let r = frame(el), r.width > 0, r.height > 0 else { continue }
+                doubleClick(at: CGPoint(x: r.midX, y: r.midY), pid: pid)
+                found = true
+                break outer
+            }
+        }
+    }
+    if !found { fail("not found: \(args[3])", 2) }
+    print("double-clicked \(args[3])")
 case "clickn":
     guard args.count >= 4, let pid = Int32(args[2]), let n = Int(args[3]) else { fail("clickn <pid> <n>", 1) }
     var all: [AXUIElement] = []

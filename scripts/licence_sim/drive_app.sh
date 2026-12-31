@@ -384,7 +384,13 @@ case "$PREFIX" in
     launchctl setenv FLORIST_SORTLOG "$SORTLOG" 2>/dev/null && log "sort log: $SORTLOG" || { unset SORTLOG; log "launchctl setenv unavailable: no sort log"; }
     ;;
 esac
-open -n "$APP" 2>/dev/null || true
+if [ -n "${SORTLOG:-}" ]; then
+  # --env (macOS 11+) hands the variable straight to the app; launchctl's copy
+  # did not reach it (run 52870043497: "nothing was written").
+  open -n --env "FLORIST_SORTLOG=$SORTLOG" "$APP" 2>/dev/null || open -n "$APP" 2>/dev/null || true
+else
+  open -n "$APP" 2>/dev/null || true
+fi
 wait_window && log "window up after $(elapsed)" || log "no window after 12s (continuing)"
 sleep 1.5
 activate_app
@@ -699,19 +705,25 @@ choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
         key 53; sleep 0.6
       fi
     fi
-    # Second: the row itself, selected through AX, then the confirm button.
+    # Second: a real double-click on the row opens the folder in the panel
+    # (run 52870043497: the Go to Folder sheet never appeared, and a single
+    # click + "Sort This Folder" handed back the panel's own folder,
+    # Documents — both apps showed a "Documents" row afterwards); the confirm
+    # button then returns the folder the panel stands in.
     if wait_for has 'File Florist Demo' 6; then
       if [ "$AXOK" = 1 ] && resolve_pid; then
-        log "select: $("$AX" select "$PID" "File Florist Demo" 2>&1 | head -1)"
-        n=0; until [ "$("$AX" enabled "$PID" "Sort This Folder" 2>/dev/null)" = "1" ] || [ $n -ge 16 ]; do sleep 0.25; n=$((n+1)); done
-        log "Sort This Folder enabled: $("$AX" enabled "$PID" "Sort This Folder" 2>/dev/null) after $n ticks"
+        log "dblclick: $("$AX" dblclick "$PID" "File Florist Demo" 2>&1 | head -1)"
+        sleep 1.2
       fi
-      click_label "Sort This Folder" && sleep 1.2
-      open_panel_up || { log "demo folder chosen from the panel's list after $(elapsed)"; return 0; }
-      key 36                                   # the default button, should the press have missed
-      sleep 1.2
-      open_panel_up || { log "demo folder chosen from the panel's list + Return after $(elapsed)"; return 0; }
-      log "the panel is still up after choosing the folder"
+      if texts | grep -qE 'Backup old\.zip|budget\.xlsx|clip_0001\.avi|config\.json'; then
+        log "the panel opened the demo folder after $(elapsed)"
+        click_label "Sort This Folder"; sleep 1.5
+        open_panel_up || { log "demo folder chosen by opening it after $(elapsed)"; return 0; }
+        log "the panel is still up after Sort This Folder"
+      else
+        log "the panel did not open the demo folder"
+        dump_tree "25-demo-dblclick"
+      fi
     else
       log "the demo folder is not listed in the panel"
     fi
