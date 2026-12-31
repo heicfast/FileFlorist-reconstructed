@@ -10152,3 +10152,15 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   folder the same task logs "looking" and "scanned" every time. The quiet-period task now logs its beginning and
   its wake (cancelled, model alive); run 911d163's log says which of the three it is. The original's demo sort
   was observed twice more in these runs with the same fourteen files filed.
+- Session 40, continued 38 (911d163 → 1f9e7f5): runs 52921339814 (911d163) and 52924477996 (1f9e7f5) green and
+  alive. The rebuilt's demo arrivals stop at one exact place: after "changed File Florist Demo: 18 paths" the
+  watcher's task logs "quiet period for File Florist Demo begins" and its two-second Task.sleep never returns —
+  not "over, cancelled=true" when the next event cancels it, not "over" when it should wake — while the same
+  task for Downloads, Desktop and the practice folder wakes every time (and the cancelled ones log
+  "cancelled=true"). The sidebar-row click was not the cause (1f9e7f5 removed it; same result). What is left:
+  the main queue's draining after the drop — the second folderChanged job ran (so the main actor turned over
+  between the two events), then no continuation from the sleep ever ran again, and the drive's later AX reads
+  ("Nothing waiting", 82-line dumps) may be cached values rather than a live main thread. The demo files are
+  the first mp4/avi/wav/heic the rebuilt meets in a watched folder; a synchronous thumbnail or fact read for
+  the changed paths (the changedFiles mutation notifies observers) is the first thing to check. The original
+  filed its fourteen in both runs.
