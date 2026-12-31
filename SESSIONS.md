@@ -10392,3 +10392,100 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   0x1006d88a0 + `)\s?(`/`)|(`/`))(?![\d.,]*\d)`).
 - **Gap**: `cstr_gap.py` 406 → 389 (TextClues 14 → 7, CommandBar 0). Typecheck: TidyCore
   0 errors, Tidy 0 errors (Linux harness: `Unicode.Scalar.wholeNumberValue` shim).
+
+## Session 40 (continued 40, Z.ai lane, 2027-01-01) — the demo crash was ours: VideoReader.look decoded whole on AVAssetImageGenerator, FramePicker rebuilt, Thumbnails.bake decoded
+
+- **Run 395 (53029387089, 84a2b56) failed to build**: `IOPSGetProvidingPowerSourceType()`
+  takes the IOPSCopyPowerSourcesInfo snapshot — the binary passes nil (`mov x0, #0` at
+  0x10008b4b4) — and the thermal check compares the raw state with 2 and 3 (0x10008b478 /
+  0x10008b488) = `.serious` / `.critical` (NSProcessInfoThermalState nominal 0, fair 1,
+  serious 2, critical 3), not fair/serious. Fixed in 7323355; run 396 (53030864784) is
+  green and its rebuilt-sort.log shows the demo arrivals waking (`arrived in File Florist
+  Practice` at lines 24/67/149/265 — runs 390–395 never woke after the first quiet period).
+- **Run 396's trees (verification-evidence)**: the original leaves the tour's Practice
+  folder unsorted for 50+ s and its pane reads "Your File Florist Practice folder is in
+  order" (Auto-sort On) while the rebuilt sorted it within 12 s (Archives/, Installers/
+  after Return). Open: which gate keeps the practice folder quiet in the original.
+- **Run 396's crash report is the REBUILT's**, not the original's: `procPath
+  /private/tmp/*/File Florist Rebuilt.app/Contents/MacOS/File Florist` (the rebuilt keeps
+  the executable name; ReportCrash names the file after the executable), launched
+  20:19:05, crashed 20:22:45 — two seconds after the demo drop — `SIGABRT` from an
+  uncaught `NSException` in `-[AVAssetReaderVideoCompositionOutput
+  _prepareForReadingReturningError:]` under `VideoReader.frame(at:from:)` on a
+  cooperative thread. The original survived the same Big Buck Bunny file at 20:18 and
+  named it "Video of grass 2026-12-30.mp4". The original's VideoReader unit has no
+  `frame(at:from:)` and the import table has no composition output: it reads frames with
+  `AVAssetImageGenerator` (`image(at:)` 0x1005f9c44, `images(for:)` 0x1005f9c80).
+- **VideoReader.look(at:seconds:) decoded whole** (665fac8; 03b6b6a had the generator
+  with 1300 px and a bare `try?` loop): `AVAssetImageGenerator(asset:)`,
+  `appliesPreferredTrackTransform = true`, `maximumSize` 1280 × 1280
+  (0x4094000000000000 at 0x1005d9a18); `frames = min(Int(seconds / 300) + 9, 15)`
+  (fdiv/fcvtzs/adds/csel 0x1005d9a38–0x1005d9a8c); tolerance before/after
+  `CMTime(seconds: seconds / Double(frames) * 0.5, 600)` (0x1005d9aa4–0x1005d9ae4);
+  times `seconds * (Double(i) + 0.5) / Double(frames)` (0x1005e0b20… the loop at
+  0x1005db20); `generator.images(for:)` walked with `for try await` (next 0x1005d9ca8),
+  an error on `next()` ends the look with the content as it stands (await resume (2)
+  0x1005d9cc0 → resume (4) 0x1005da310 releases the iterator and returns); each element:
+  `actualTime.seconds` (0x1005da0ec), `image` (0x1005d9d8c) drawn into a 32 × 24 gray
+  context (768 zeroed bytes, CGBitmapContextCreate 32 × 24 × 8, 32 a row,
+  CGColorSpaceCreateDeviceGray, quality 4, draw (0, 0, 32, 24)), `FramePicker.sample(
+  pixels:at:)` (0x1005da198), `Frame(sample:image:)` appended (stride 0x30). After the
+  loop `content.stillness = FramePicker.stillness(samples)` (0x1005d9e84, field 28) and
+  `content.goodFrames = FramePicker.pick(samples, count: 3).map(\.time)` (0x1005d9f58,
+  field 27). The task group (closure #2 0x1005db978 / resume (1) 0x1005dba14): `close =
+  picked.contains { $0.time == frame.sample.time }` (0x1005dbb30–0x1005dbb98 → w20 = 1);
+  otherwise a frame is looked at only when `brightness >= 14 && (brightness <= 224 ?
+  contrast >= 6 : contrast >= 2.5)` (0x1005dbb4c–0x1005dbba8; note 224 here, 225 in
+  pick); tasks answer `(index, lookClosely(at: image, close:))`, sorted by index
+  (closure #3 0x1005d59b4), mapped to the looks. Resume (6) 0x1005da3f8: lines collected,
+  a close look sets `wordsMissed` (field 20, 0x1005da524–0x1005da540), labels collected,
+  `faceCount` = most faces in one look (0x1005da630), `largestFace` = biggest face
+  (0x1005da640–0x1005da668); lines deduplicated case-insensitively (lowercased Set
+  inserts 0x1005da6fc–0x1005da720), joined "\n" (0x1005da830), `ContentReader.tidy`
+  (0x1005da858) → `text`; labels deduplicated (0x1005da8e4) and cut to `prefix(17)` when
+  nine or more remain (0x1005da99c–0x1005da9b4) → `imageLabels`.
+- **lookClosely(at:close:)** (0x1005e7ad0 + resumes 0x1005e7aec–0x1005e81a4): not close →
+  `Eyes.lines(in:quick: true)` only (0x1005e7cac) into `FrameLook(close: false, lines:,
+  labels: [], faces: [])`; close → three async lets (lines quick: false 0x1005e7b78,
+  `Eyes.labels(in:)` 0x1005e7be4, `Eyes.faces(in:)` 0x1005e7c4c), the labels kept above
+  0.35 (0x1005e7d4c) and cut to four (0x1005e7e28), their names taken. `Eyes.labels(in:)`
+  (0x100407a4c) added: the pictures gate, VNClassifyImageRequest on a detached task
+  (closure #1 0x1004011ec: identifier with "_" → " " 0x1004014ac–0x1004014f8, confidence
+  0x100401510), mapped to `(name, confidence:)`.
+- **FramePicker rebuilt** (the rebuilt's `pick(from:every:)`, `words(of:at:)` and the
+  ungated Vision passes were inventions): `sample(pixels:at:)` 0x1005e6330 (mean
+  brightness; population contrast `sqrt(Σ(x − mean)² / N)` 0x1005e6e18–0x1005e6e1c;
+  detail = Σ|pixel − right| (columns 0–30) + Σ|pixel − below| (rows 0–22) over 2N
+  0x1005e6d58–0x1005e6e2c; `small` = the pixels 0x1005e6e34; an empty thumbnail traps
+  0x1005e6d34), `gap` (the zip-map specialization 0x1005dfe50: 0 when both empty
+  0x1005dff9c, 255 when lengths differ 0x1005dff80, else mean |a − b| 0x1005e04b0),
+  `stillness` 0x1005e6e68 (`max(1 − mean neighbour gap / 30, 0)`, fewer than two samples
+  → 1), `pick(_:count:)` 0x1005e6f9c (usable = brightness ≥ 14 and (≤ 225 ? contrast ≥ 6
+  : contrast ≥ 2.5); `span = max(last.time − first.time, 0.001)` 0x1005e7134–0x1005e7160;
+  per slot the window `[first + span·slot/count, first + span·(slot+1)/count)` — the last
+  slot closed (ccmp 0x1005e7238) — answers `max(contrast × detail)` (0x1005e731c–
+  0x1005e739c; the `d2`/`d3` there are the low halves of the `(contrast, detail)` q
+  register pairs); a winner within 4 of a kept one (same length, not empty, mean
+  difference < 4, 0x1005e73d8–0x1005e7428) is passed over; sorted by time (closure #4
+  0x1005d584c)), `sameFrames` 0x1005e25ec (≥ 3 prints, equal counts, every pair ≤ 12),
+  `fingerprint(of:seconds:)` 0x1005e2168 (twelve 64 × 48 gray thumbnails at
+  `(i + 0.5)·seconds / 12`, 320 px, zero tolerance), `sameWords` 0x1005e2994 (same
+  frames → true; else shares 0.2/0.5/0.8 — static array 0x10074b680 — through
+  `VideoReader.frames(of:at: 1280)` and `lines(_:)` (Eyes.lines quick: false →
+  Classifier.plain → words > 5 letters → Set, 0x1005dc65c); a share with fewer than two
+  words on either side is skipped; shared / smaller < 0.6 answers false at once; three
+  passing shares answer true).
+- **Thumbnails.bake decoded** (fcf0383): the 1.28·p sRGB bitmap, the paper
+  (margin 0.14p, radius 0.2p, fill 0.984/0.976/0.957 or 0.149/0.137/0.12), the clip inset
+  0.07p at radius × 0.7, the SF Symbol through `NSImage.SymbolConfiguration(pointSize:
+  0.34p, weight: .medium)` drawn `.sourceOut`-tinted at alpha 0.9 inside a transparency
+  layer, else the picture; the shadow's colour alpha is 0 (CGColorCreateGenericGray 0/0;
+  the `dark ? 0.45 : 0.16` at 0x1002e04a0 is never read). CI spellings closed by the
+  parallel lane in a98afaf (`NSImage.SymbolConfiguration`, `setBlendMode(.sourceOut)`).
+- **Gates**: TidyCore 0 errors, Tidy 0 errors on the Linux harness; the AVFoundation stub's
+  `Images.Element` is the SDK tuple and its `next()` throws (CI 53037811350's "property
+  access can throw"). CI run 402 (53040171864) dispatched on 665fac8.
+- **Open**: run 402's drive (the demo video should now be read and named as the original
+  does), the Practice-folder gate, `ModelJudge.aboutVideo`'s `framesWorthShowing` (768 px
+  call at 0x1004c67a8), `VideoReader.read`'s 35 resume points (the `whereTaken` /
+  `camera` / `software` shapes are still the rebuilt's guesses).
