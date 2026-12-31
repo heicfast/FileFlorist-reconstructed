@@ -10541,3 +10541,92 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   placeholder figure labels; in expiring the identity of the two dates compared at
   0x100470664 (taken as expires == due) and the exact shape of the nil-return guard at
   0x1004707f8 are inferences from the branch structure.
+
+## Session 40 (continued 41, Z.ai lane, 2027-01-01) — CI 402's four errors closed with the SDK's real shapes; read's filter and both listings rebuilt; the Practice-folder gap traced to the runner, not to a gate
+
+- **CI 53040171864 (665fac8) failed on four errors, all ours**: `shot.image` /
+  `shot.actualTime` "can throw but is not marked with 'try'" (VideoReader.swift 227/233/234)
+  and `Unicode.Scalar` "has no member wholeNumberValue" (TextClues.swift 222).
+  - The binary settles both. `AVAssetImageGenerator.Images.Element` is a frozen enum
+    (`case success(requestedTime:image:actualTime:)`, `case failure(requestedTime:error:)`;
+    Apple's documentation) whose `image`, `requestedTime` and `actualTime` accessors
+    throw; `next()` does not throw. The import table carries
+    `…ImagesV7ElementO5imageSo10CGImageRefavg` and `…7ElementO10actualTimeSo6CMTimeavg`; look
+    calls image first (0x1005d9d8c) then actualTime (0x1005da0b8) -> CMTime.seconds
+    (0x1005da0ec); each error path releases the error (0x1005d9d98 / 0x1005da0c4, the bound
+    image released at 0x1005da0e4) and goes on to the loop's next() (0x1005da250). So the
+    loop is `for try await shot in generator.images(for: times) { guard let image = try?
+    shot.image, let moment = try? shot.actualTime else { continue } … }` with no catch:
+    resume (4) 0x1005da310 is the compiler's unreachable Never path of the protocol's
+    next() dispatch thunk (the error cast to Never at 0x1005da354, swift_willThrowTypedImpl
+    0x1005da394 only on that impossible branch). Reproduced with a resilient two-module
+    experiment (/tmp/ff_seqtest): `for try await` over a non-throwing next() gives the same
+    try_apply/unreachable SIL without a warning, a do/catch around it warns "catch block is
+    unreachable". The stub's Images now mirrors the SDK (its own iterator, the throwing
+    accessors).
+  - `$sSJ16wholeNumberValueSiSgvg` demangles to **Swift.Character**.wholeNumberValue (SJ is
+    Character, not Unicode.Scalar): number() walks the Substring's Characters with
+    String.subscript (0x1005a55d4) + index(after:) (0x1005a55f4), keeps a digit by the
+    unsigned compare with 10 (cmp x24, #0xa; b.hs 0x1005a5628) and multiplies it in with the
+    overflow checks (smulh 0x1005a5634, adds 0x1005a5648). The Linux shim for
+    Unicode.Scalar.wholeNumberValue was dropped (Character's exists on Linux).
+  - Commits dac66f7 (the four) and 7205872 (below); run 403 (dac66f7) shows those four gone
+    and failed only on a parallel lane's Spotlight code (SearchView.swift MDQuery), which
+    that lane closed in b9e3be0 (run 407).
+- **read's pending filter decoded** (0x10001edf8-0x10001f3a4): state.seen (the field-offset
+  entry 14), ignored by path, tidiedFiles, then arriving: an arriving file is appended only
+  when handledArrivals already holds it, otherwise passed over; a file not arriving is
+  appended. No putBackFiles, no standardizedFileURL, no fileExists in the loop. Rebuilt so
+  (7205872); `alreadyTidy` (+0x20) has no store in read's body -- where the original writes
+  it is still open.
+- **Both listings decoded to the test**: listing(of:) (0x10040c4b4) is opendir/readdir/
+  lstat -- regular files only, UF_HIDDEN (st_flags byte 1 bit 7), the partial-extension set,
+  modified.timeIntervalSince(now) in [-2, 3) -> unfinished, |created - 443779200| < 172800
+  -> unfinished (a creation date within two days of 1984-01-24 08:00 UTC; why is not in the
+  binary), pairs keyed by the birth time sorted newest first, `newest` capping the entries
+  kept while reading; listing(among:) (0x10040d42c) the same through resourceValues
+  (isRegularFile, isAliasFile, isHidden, isPlaceholder, creationDate ?? distantPast).
+  partialExtensions = ["crdownload", "download", "part", "partial", "tmp", "opdownload",
+  "dtapart"] (0x100734818). The rebuilt sorted by addedToDirectoryDate -- with the practice
+  files sharing one back-dated creation moment, the arrival order differed.
+- **The tour's auto-sort stop drops its own arrival** (closure #11 in TourOverlay.body
+  0x100316370): `tour == TourStop(rawValue: 6)`, `settings.automatic`,
+  `folders.contains(PracticeFiles.folder(for: profile))` (the URL == loop 0x1003166a0-
+  0x1003166c0), then an async closure calling `PracticeFiles.arrival(in:)` (0x100316bc0 /
+  0x100316c1c; closure #12's resumes 0x1003173c4 / 0x100317630). The rebuilt has
+  `arrival(in:)` but never calls it -- open.
+- **The Practice-folder gap, read again from run 396**: the original shows "Your File Florist
+  Practice folder is in order / Nothing waiting" two seconds after Make Practice Files, its
+  pond stays empty through every landing frame, lesson 2 never advances (its engine waits
+  for `states[url].proposals`), the ten files are untouched 52 s later, and the sidebar
+  badge stays on Downloads (1), not on the practice folder. The rebuilt reads and files
+  them within seconds (its log: `arrived in File Florist Practice: …` all ten, `apply
+  a8f3….zip -> …/Archives`), advances to lesson 3 and lists them under LATELY.
+  Ruled out by the binary: a tour gate in scan/tidyArrivals/sortArrivals (none: their
+  guards are settings.automatic, timing == .arrival, access == .licensed || the practice
+  folder, _automaticSince, _arrivalRuns, state.sorting), the listings' filters (the back-dated
+  files pass every test), `dateAdded` (the rebuilt's log proves addedToDirectoryDate is the
+  real creation moment, later than automaticSince, for the same back-dated files), the
+  arrival task's guards (fileExists, changesSomething, stillAnArrival all pass for the zip
+  and the dmg, whose quick proposals need no reading), and an apply error (the task would
+  publish it through the +0x168 key path's withMutation at 0x10004300c; no alert shows).
+  What the evidence leaves: the original's *reading* stalls on the runner. In the same run
+  the original's demo arrivals were filed only for the four files whose names need no
+  reading (the wav, mp4, png, txt; "last sorted 1 second ago" at +8 s), the sixteen
+  others waited for "Sort 9 Files" 42 s after the drop, whereas run 52907853105 filed 14
+  within seconds -- the helper-based read (Eyes.reading -> ReaderHelper -> FloristReader)
+  is slow or absent on the runner in some runs, and a sequential arrival task parked on
+  its first reader (180 s budget each) files nothing afterwards. The practice files share
+  one creation date, so their arrival order is the Set's, not newest-first; a reader first
+  parks the run. The rebuilt reads in process and is fast, so it does what the original
+  does on a Mac (the "… 2.pdf" twin in the binary's apply evidence shows the original
+  filing its practice files when its reader answers). Decision: no synthetic gate; the
+  harness should record the original's reader health in the tour stage (the Eyes gates'
+  silences, the helper's launch) before any behaviour is copied.
+- **Gates**: TidyCore 0 errors, Tidy 0 errors on the Linux harness (st_birthtimespec /
+  st_mtimespec shims added). CI run 407 (b9e3be0) in flight; 7205872 needs its own dispatch.
+- **Open**: the flush closure's `seen` maintenance (0x100026520 touches states three times;
+  the rebuilt's flush never writes `seen`), `alreadyTidy`'s store, `FileInspector.candidates(
+  in:now:)` (0x100408f50) and the second pass over `files` in listing(of:) (0x10040d1a0-
+  0x10040d3a8: isAliasFile / isPlaceholder counting, probably `removed`), the stop-6
+  arrival wiring, `ModelJudge.aboutVideo`'s framesWorthShowing, VideoReader.read's 35 resumes.
