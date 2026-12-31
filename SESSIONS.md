@@ -9988,7 +9988,7 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   • The original's Lately card lists the three applied files and its idle line reads "Nothing waiting · last
     sorted 1 second ago"; the rebuilt's history stayed empty after the auto-sort (sortArrivals never appended
     the applied entries — fixed in 1f87ce4, newest first) and its pond was a bare group (label + hint added
-    in 7c9c1d0, "Nothing waiting" / "N files waiting").
+    in 84f0157, "Nothing waiting" / "N files waiting").
   The rebuilt's island featured the zip ("Sorted 4 files") where the original's featured the lease ("Sorted 10
   files", run 52829721990): the featured pair is pairs[0] in both binaries (show 0x1001a6424 reads the first
   pair's from/to), so the arrival order differs — the sort log now notes it (1f87ce4). The demo folder was
