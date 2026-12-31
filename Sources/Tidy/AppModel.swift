@@ -1029,10 +1029,12 @@ extension AppModel {
         guard access == .unlicensed || url == PracticeFiles.folder(for: profile) else { return }
         guard let since = _automaticSince else { return }
         if _arrivalRuns[url] != nil {
+            SortLog.note("arrivals in \(url.lastPathComponent) deferred: a run is active")
             _arrivalsAgain.insert(url)
             return
         }
         if states[url]?.sorting == true {
+            SortLog.note("arrivals in \(url.lastPathComponent) deferred: the folder is sorting")
             _arrivalsAgain.insert(url)
             return
         }
@@ -1451,7 +1453,14 @@ extension AppModel {
     /// `scan(url, onlyNew: true, changed: …)` (0x10005f65c), a nil change
     /// staying nil for both.
     func folderChanged(_ url: URL, _ changed: Set<URL>?) {
-        guard folders.contains(url) else { return }
+        // The watcher reports the path it was given; a folder picked in the
+        // open panel can carry that path in another form (a trailing slash),
+        // so folders are matched by path.
+        guard folders.contains(where: { $0.path == url.path }) else {
+            SortLog.note("changed \(url.path): not a watched folder (watched: \(folders.map(\.path).joined(separator: ", ")))")
+            return
+        }
+        SortLog.note("changed \(url.lastPathComponent): \(changed?.count ?? -1) paths, everything=\(changed == nil), easyGoing=\(easyGoing), sorting=\(states[url]?.sorting == true), arrivalRun=\(_arrivalRuns[url] != nil)")
         if let changed {
             changedFiles[url, default: []].formUnion(changed)
         } else {
