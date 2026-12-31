@@ -94,7 +94,12 @@ extension SakuraBranch {
     /// addLine(left[1...]), addLine(right reversed) (the ReversedCollection
     /// closure 0x100231b6c), closeSubpath.
     static func stroke(through points: [CGPoint], from: CGFloat, to: CGFloat) -> Path {
-        let pts = smooth(points)
+        stroke(smoothed: smooth(points), from: from, to: to)
+    }
+
+    /// The same ribbon over points already smoothed (the winter snow ribbon
+    /// lifts the smoothed points themselves, drawLimb 0x100268b10-0x100268b90).
+    static func stroke(smoothed pts: [CGPoint], from: CGFloat, to: CGFloat) -> Path {
         let n = pts.count
         guard n > 1 else { return Path() }
         let last = n - 1

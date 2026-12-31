@@ -184,13 +184,48 @@ final class BranchView: NSView {
             for unit in limb.points {
                 points.append(CGPoint(x: unit.x * scale, y: unit.y * scale))
             }
+            let from = CGFloat(limb.from) * scale
+            let to = CGFloat(limb.to) * scale
+            // The bud stems first (drawLimb 0x1002686a0-0x1002687c8): between
+            // neighbouring bud points further apart than 3 (fcmp at
+            // 0x1002686d8) a quad curve bows sideways — control = midpoint
+            // pushed by (ay − by)·0.2 / −(ax − bx)·0.2 (0x3fc999999999999a at
+            // [x19+0x88]) — stroked in the ink at 0.75 more opacity (0x100268754)
+            // with lineWidth 0.85 (0x3feccccccccccccd at 0x10026866c), round
+            // caps (the StrokeStyle init at 0x100268790: cap 1, join 0,
+            // miterLimit 10).
+            let near = SakuraBranch.blossoms.map(\.point).map { CGPoint(x: $0.x * scale, y: $0.y * scale) }
+                .filter { bud in points.contains { hypot($0.x - bud.x, $0.y - bud.y) < 14 * scale } }
+            for i in 0..<max(near.count - 1, 0) {
+                let a = near[i], b = near[i + 1]
+                guard hypot(a.x - b.x, a.y - b.y) > 3 else { continue }
+                var stem = Path()
+                stem.move(to: a)
+                stem.addQuadCurve(to: b, control: CGPoint(x: (a.x + b.x) * 0.5 + (a.y - b.y) * 0.2,
+                                                          y: (a.y + b.y) * 0.5 - (a.x - b.x) * 0.2))
+                context.stroke(stem, with: .color(ink.opacity(0.75)),
+                               style: StrokeStyle(lineWidth: 0.85, lineCap: .round, lineJoin: .miter, miterLimit: 10))
+            }
             // from = the root width (meta 10.0 / 3.4 / 3.0 / 2.6 / 2.2),
             // to = the tip width (1.2 / 0.9 / 0.8 / 0.8 / 0.7), both in
             // canvas units.
-            let path = SakuraBranch.stroke(through: points,
-                                           from: CGFloat(limb.from) * scale,
-                                           to: CGFloat(limb.to) * scale)
+            let path = SakuraBranch.stroke(through: points, from: from, to: to)
             context.fill(path, with: .color(ink))
+            // Winter dresses the limb (drawLimb 0x100268a78-0x100268d50, the
+            // season tag 4): a white ribbon over its upper side — the same
+            // points lifted by from·0.3 (0x3fd3333333333333 at 0x100268aec),
+            // from·0.62 wide at the root (0x3fe3d70a3d70a3d7) to max(to·0.9,
+            // 1.2) at the tip (0x3ff6… / 0x3ff3333333333333), white at 0.95
+            // in dark mode (0x3feee147ae147ae1) — then the bark line, the
+            // ribbon's outline stroked 0.7 (0x3fe6666666666666) in
+            // (0.6, 0.57, 0.5) at 0.6. The driven run's December screenshots
+            // show it as the white band above the dark wood.
+            if season == .winter {
+                let lifted = SakuraBranch.smooth(points).map { CGPoint(x: $0.x, y: $0.y - from * 0.3) }
+                let snow = SakuraBranch.stroke(smoothed: lifted, from: from * 0.62, to: max(to * 0.9, 1.2))
+                context.fill(snow, with: .color(Color.white.opacity(dark ? 0.95 : 1)))
+                context.stroke(snow, with: .color(Color(red: 0.6, green: 0.57, blue: 0.5).opacity(0.6)), lineWidth: 0.7)
+            }
         }
         for bud in SakuraBranch.blossoms {
             let point = CGPoint(x: bud.point.x * scale, y: bud.point.y * scale)
