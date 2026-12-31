@@ -1473,7 +1473,9 @@ extension AppModel {
         }
         _pendingChanges[url]?.cancel()
         _pendingChanges[url] = Task { @MainActor [weak self] in
+            SortLog.note("quiet period for \(url.lastPathComponent) begins")
             try? await Task.sleep(for: .seconds(2))
+            SortLog.note("quiet period for \(url.lastPathComponent) over, cancelled=\(Task.isCancelled), model=\(self != nil)")
             guard let self, !Task.isCancelled else { return }
             let everything = changedEverything.contains(url)
             let changes = changedFiles[url] ?? []
