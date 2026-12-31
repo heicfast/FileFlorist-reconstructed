@@ -420,6 +420,7 @@ extension NSAttributedString {
 }
 // macOS Foundation shapes the Linux corelibs lack (local harness only)
 extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }
+extension URLResourceKey { static var fileSize: URLResourceKey { .fileSizeKey } }   // (macOS names it .fileSize — Duplicates.findAll 0x1005b53fc)
 extension URLResourceKey { static var contentType: URLResourceKey { .typeIdentifierKey } }   // (macOS names it .contentTypeKey — run 52743771962) = _NSURLContentTypeKey
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }
@@ -677,6 +678,7 @@ extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
 let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS Foundation shapes the Linux corelibs lack (local harness only)
 extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }
+extension URLResourceKey { static var fileSize: URLResourceKey { .fileSizeKey } }   // (macOS names it .fileSize — Duplicates.findAll 0x1005b53fc)
 extension URLResourceKey { static var contentType: URLResourceKey { .typeIdentifierKey } }   // (macOS names it .contentTypeKey — run 52743771962) = _NSURLContentTypeKey
 extension URLResourceValues { var contentType: UTType? { nil } }
 extension URLResourceKey { static var volumeAvailableCapacityForImportantUsageKey: URLResourceKey { .volumeAvailableCapacityKey } }

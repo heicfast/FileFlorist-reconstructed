@@ -253,28 +253,68 @@ public enum Duplicates {
     }
 
     /// The full pass: same as find, plus videos matched by length and shape.
+    /// Evidence: findAll(in:) 0x1005ad264 and resume (5) — the videos are the
+    /// URLs whose contentType conforms to UTType.movie (closure #1 0x1005ad8d8:
+    /// resourceValues(forKeys: [.contentTypeKey]).contentType?.conforms(to:
+    /// .movie)); each becomes a VideoLength from asset.load(.duration).seconds,
+    /// the first video track's naturalSize and resourceValues(forKeys:
+    /// [.fileSize]).fileSize; they are sorted by seconds (closure #2) and
+    /// walked in order: a run continues while seconds − previous.seconds ≤
+    /// max(previous.seconds × 0.01, 0.3) (0x1005b5528–0x1005b55c0) and is handed
+    /// to settle #1 when it breaks (0x1005b57fc) and at the end; settle runs one
+    /// run at a time (no task group in the function). settle (0x1005adf28 and
+    /// resumes 0x1005adfcc / 0x1005ae1ac / 0x1005ae770): runs shorter than two
+    /// are dropped (0x1005adff4), the run is sorted by (pixels, bytes) descending
+    /// (closure #1: the insertion sort's comparator answers b < a, 0x1005b0ab4),
+    /// every fingerprint is taken once into [URL: [[UInt8]]] (0x1005ae044), and
+    /// each video in turn is compared with the ones kept so far — sameFrames
+    /// (0x1005ae380) then sameWords (0x1005ae61c) — a match pairs it with its
+    /// twin (Dictionary.subscript.setter 0x1005ae8ec), otherwise it is kept
+    /// (0x1005ae41c).
     public static func findAll(in urls: [URL]) async -> [URL: URL] {
         var pairs = find(in: urls)
-        let videoURLs = urls.filter { ["mov", "mp4", "m4v"].contains($0.pathExtension.lowercased()) }
-        if videoURLs.count > 1 {
-            var lengths: [VideoLength] = []
-            for url in videoURLs {
-                let asset = AVURLAsset(url: url)
-                guard let seconds = try? await asset.load(.duration).seconds else { continue }
-                guard let track = try? await asset.loadTracks(withMediaType: .video).first,
-                      let size = try? await track.load(.naturalSize) else { continue }
-                let bytes = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
-                lengths.append(VideoLength(url: url, seconds: seconds, pixels: size.width * size.height, bytes: bytes))
+        let videos = urls.filter { url in
+            (try? url.resourceValues(forKeys: [.contentTypeKey]).contentType?.conforms(to: .movie)) == true
+        }
+        var lengths: [VideoLength] = []
+        for url in videos {
+            let asset = AVURLAsset(url: url)
+            guard let seconds = try? await asset.load(.duration).seconds else { continue }
+            guard let track = try? await asset.loadTracks(withMediaType: .video).first,
+                  let size = try? await track.load(.naturalSize) else { continue }
+            let bytes = (try? url.resourceValues(forKeys: [.fileSize]).fileSize) ?? 0
+            lengths.append(VideoLength(url: url, seconds: seconds, pixels: size.width * size.height, bytes: bytes))
+        }
+        func settle(_ run: [VideoLength]) async {
+            guard run.count >= 2 else { return }
+            let ordered = run.sorted { ($0.pixels, $0.bytes) > ($1.pixels, $1.bytes) }
+            var prints: [URL: [[UInt8]]] = [:]
+            for video in ordered {
+                prints[video.url] = await FramePicker.fingerprint(of: video.url, seconds: video.seconds)
             }
-            let groups = Dictionary(grouping: lengths) { "\($0.seconds)-\($0.pixels)" }
-            for (_, group) in groups where group.count > 1 {
-                let ordered = group.sorted { $0.bytes < $1.bytes }
-                guard let kept = ordered.first else { continue }
-                for other in ordered.dropFirst() {
-                    pairs[other.url] = kept.url
+            var kept: [VideoLength] = []
+            for video in ordered {
+                var twin: VideoLength?
+                for other in kept {
+                    if FramePicker.sameFrames(prints[other.url] ?? [], prints[video.url] ?? []),
+                       await FramePicker.sameWords(other.url, video.url, seconds: video.seconds) {
+                        twin = other
+                        break
+                    }
                 }
+                if let twin { pairs[video.url] = twin.url } else { kept.append(video) }
             }
         }
+        var run: [VideoLength] = []
+        for video in lengths.sorted(by: { $0.seconds < $1.seconds }) {
+            if let previous = run.last,
+               video.seconds - previous.seconds > max(previous.seconds * 0.01, 0.3) {
+                await settle(run)
+                run = []
+            }
+            run.append(video)
+        }
+        await settle(run)
         return pairs
     }
 

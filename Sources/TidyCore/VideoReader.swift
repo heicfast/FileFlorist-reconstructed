@@ -190,7 +190,7 @@ enum VideoReader {
     /// 0x1005d9fa0). The group (closure #2 0x1005db978, resume (1) 0x1005dba14)
     /// walks the frames: close = picked.contains { $0.time ==
     /// frame.sample.time } (0x1005dbb30-0x1005dbb98, w20 = 1); otherwise the
-    /// frame is looked at only when brightness >= 14 and (brightness <= 224 ?
+    /// frame is looked at only when brightness >= 14 and (brightness <= 225 ?
     /// contrast >= 6 : contrast >= 2.5) (0x1005dbb4c-0x1005dbba8, w20 = 0 at
     /// 0x1005dbbb4); each task (closure #2 in closure #2 0x1005dc104) answers
     /// (index, lookClosely(at: frame.image, close:)); the pairs are sorted by
@@ -246,7 +246,7 @@ enum VideoReader {
             for (index, frame) in sampled.enumerated() {
                 let close = picked.contains { $0.time == frame.sample.time }
                 if close || (frame.sample.brightness >= 14
-                             && (frame.sample.brightness <= 224 ? frame.sample.contrast >= 6 : frame.sample.contrast >= 2.5)) {
+                             && (frame.sample.brightness <= 225 ? frame.sample.contrast >= 6 : frame.sample.contrast >= 2.5)) {
                     group.addTask { (index, await lookClosely(at: frame.image, close: close)) }
                 }
             }
