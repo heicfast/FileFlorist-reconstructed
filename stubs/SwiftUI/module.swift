@@ -462,6 +462,9 @@ extension LocalizedStringKey: ExpressibleByStringInterpolation {
 @propertyWrapper
 public struct State<Value> {
     public init(wrappedValue value: Value) { fatalError() }
+    /// real API: the spelling a custom init uses to seed a @State
+    /// (`_thumbnail = State(initialValue:)`, FileTile.init 0x1002dc2b8)
+    public init(initialValue value: Value) { fatalError() }
     public var wrappedValue: Value { get { fatalError() } nonmutating set { fatalError() } }
     public var projectedValue: Binding<Value> { fatalError() }
 }

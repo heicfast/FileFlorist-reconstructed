@@ -29,8 +29,8 @@ enum SoundReader {
         let lock = NSLock()
         var windows = 0
         var totals: [String: Int] = [:]
-        var stopAt: Double = 0
-        var stop: @Sendable () -> () = {}
+        let stopAt: Double = 0
+        let stop: @Sendable () -> () = {}
         var stopped = false
 
         var scape: Soundscape? { nil }

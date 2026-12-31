@@ -124,7 +124,8 @@ public enum FileInspector {
     }
 
     /// Whether a path is a folder rather than a file (a plain stat: S_IFDIR).
-    public static func isFolder(_ url: URL) -> Bool {
+    /// Internal: the export trie has no such symbol (api_parity section B).
+    static func isFolder(_ url: URL) -> Bool {
         var info = stat()
         guard stat(url.path, &info) == 0 else { return false }
         return (info.st_mode & S_IFMT) == S_IFDIR

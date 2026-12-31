@@ -78,7 +78,7 @@ struct SettingsView: View {
     struct Parts<Content: View>: View {
         @Binding var pane: Pane
         let parts: [(title: LocalizedStringKey, pane: Pane)]
-        let content: (Pane) -> Content
+        var content: (Pane) -> Content
 
         init(parts: [(title: LocalizedStringKey, pane: Pane)], pane: Binding<Pane>,
              @ViewBuilder content: @escaping (Pane) -> Content) {

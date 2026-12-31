@@ -490,22 +490,6 @@ struct RollingNumber: View {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Reconstructed-from-reflection stubs kept for the build (to be re-filed
-// against the original's per-file hash discriminants in later passes).
-// ---------------------------------------------------------------------------
-
-enum Appearance: String, CaseIterable {
-    case system
-    case light
-    case dark
-}
-
-enum Motion: String, CaseIterable {
-    case full
-    case quick
-    case off
-}
 
 /// The shop's shared thumbnail cache.
 /// Evidence (field metadata): Thumbnails is a CLASS with lock: NSLock,
@@ -537,7 +521,10 @@ final class Thumbnails {
     /// images[url]; else the image under the path the file moved from
     /// (movedFrom[url] → images[from]); else nil. No failed and no waiting
     /// probe here — those belong to the second look inside the continuation.
-    private func cached(_ url: URL) -> NSImage? {
+    /// Internal: the debug map names the closure "in Tidy.Thumbnails.cached
+    /// (Foundation.URL)" with no file discriminator; FileTile.init (0x1002d3de8)
+    /// and FileTile's task (0x1002ddb68) call it too.
+    func cached(_ url: URL) -> NSImage? {
         lock.withLock {
             if let image = images[url] { return image }
             if let from = movedFrom[url] { return images[from] }
@@ -650,21 +637,24 @@ final class Thumbnails {
                     if !picture, let whole {
                         let tall: CGImage? = thumbnail.cgImage
                         if let tall, tall.height > tall.width {
-                            // 0x1002daee0-0x1002dafd0: the width is scaled by 0.67
-                            // twice through Int (two CGImageGetWidth calls, the
-                            // conversions keep their range checks) and the crop
-                            // is made to CGRect.zero — movi v0.2d, #0 / movi
-                            // v1.2d, #0 zero all four words — so it answers nil.
-                            _ = Int(Double(tall.width) * 0.67)
-                            _ = Int(Double(tall.width) * 0.67)
+                            // 0x1002daee0-0x1002dafd0: the width is scaled by 0.77
+                            // (0x3fe851eb851eb852) twice through Int (two
+                            // CGImageGetWidth calls, the conversions keep their
+                            // range checks) and the crop is made to CGRect.zero —
+                            // the movi v0.2d, #0 / movi v1.2d, #0 at
+                            // 0x1002dafc4-0x1002dafc8 come AFTER the scvtf into
+                            // d2/d3 and zero all four words — so it answers nil
+                            // and the whole image is tested.
+                            _ = Int(Double(tall.width) * 0.77)
+                            _ = Int(Double(tall.width) * 0.77)
                             if let cut = tall.cropping(to: .zero) {
                                 image = NSImage(cgImage: cut, size: CGSize(width: cut.width, height: cut.height))
-                                blank = Thumbnails.isAllButBlank(cut, threshold: 0.9)
+                                blank = Thumbnails.isAllButBlank(cut, threshold: 0.975)
                             } else {
-                                blank = Thumbnails.isAllButBlank(whole, threshold: 0.9)
+                                blank = Thumbnails.isAllButBlank(whole, threshold: 0.975)
                             }
                         } else {
-                            blank = Thumbnails.isAllButBlank(whole, threshold: 0.9)
+                            blank = Thumbnails.isAllButBlank(whole, threshold: 0.975)
                         }
                     }
                 }
@@ -721,29 +711,62 @@ final class Thumbnails {
         }
     }
 
-    /// The letter-glyph for a file with no art (glyph(for:) — static, the
-    /// Arg[1]-dead specialisation survives): derived from the file name.
+    /// The system-symbol glyph for a file with no art of its own (static
+    /// glyph(for:) -> String; the Arg[1]-dead specialisation 0x1002dfd70,
+    /// 892 B): UTType(filenameExtension: url.pathExtension.lowercased(),
+    /// conformingTo: .data) — nil -> "doc" (0x1002dfd70); conforms(to: .pdf)
+    /// -> "doc.richtext" (0x1002dfed8-0x1002dfefc); .spreadsheet
+    /// (0x1002dff04) or .commaSeparatedText (0x1002dff30) -> "tablecells"
+    /// (0x1002dff60-0x1002dff74); .presentation (0x1002dff9c) ->
+    /// "rectangle.on.rectangle" (cstring 0x1006cdd80); .sourceCode
+    /// (0x1002dffec), .json (0x1002e0014) or .xml (0x1002e003c) ->
+    /// "chevron.left.forwardslash.chevron.right" (0x1006cdda0); .text
+    /// (0x1002e0090) -> "doc.text", else "doc" (csel 0x1002e00d8). FileTile's
+    /// fill and glyph colours key off the first four names.
     static func glyph(for url: URL) -> String {
-        let name = url.deletingPathExtension().lastPathComponent
-        return String(name.prefix(1)).uppercased()
+        guard let type = UTType(filenameExtension: url.pathExtension.lowercased(), conformingTo: .data) else {
+            return "doc"
+        }
+        if type.conforms(to: .pdf) { return "doc.richtext" }
+        if type.conforms(to: .spreadsheet) || type.conforms(to: .commaSeparatedText) { return "tablecells" }
+        if type.conforms(to: .presentation) { return "rectangle.on.rectangle" }
+        if type.conforms(to: .sourceCode) || type.conforms(to: .json) || type.conforms(to: .xml) {
+            return "chevron.left.forwardslash.chevron.right"
+        }
+        return type.conforms(to: .text) ? "doc.text" : "doc"
     }
 
     /// True when a CGImage is all but blank (isAllButBlank(_:threshold:) —
-    /// static; Arg[2]-dead specialisation): the share of near-background
-    /// pixels must exceed `threshold`.
+    /// static; the Arg[2]-dead specialisation 0x1002e0104, 496 B): a
+    /// 24 × 24 RGBA buffer (0x900 bytes, bzero 0x1002e0144) backs a bitmap
+    /// context (CGBitmapContextCreate 0x1002e0450: 24 × 24, 8 bits, 96
+    /// bytes a row, kCGImageAlphaPremultipliedLast) in the sRGB space;
+    /// filled white (CGColorCreateGenericGray 1/1, CGContextFillRect 24 × 24,
+    /// 0x1002e01a8-0x1002e01dc), interpolation quality 4 = .high
+    /// (0x1002e01e8), the image drawn into (0, 0, 24, 24) (0x1002e0208);
+    /// the pixels whose red, green and blue are all ≥ 0xE9 are counted
+    /// (0x1002e0248-0x1002e028c) and the answer is threshold < count / 576
+    /// (fdiv/fcmp/cset 0x1002e02c8-0x1002e02d0). A nil space or context
+    /// answers false (0x1002e02a8).
     static func isAllButBlank(_ image: CGImage, threshold: Double) -> Bool {
-        guard let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return false }
-        let count = image.width * image.height
-        let bpr = image.bytesPerRow
-        var uniform = 0
-        let first = bytes[0]
-        for y in 0..<image.height {
-            let row = y * bpr
-            for x in 0..<image.width {
-                if bytes[row + x] == first { uniform += 1 }
-            }
+        var pixels = [UInt8](repeating: 0, count: 24 * 24 * 4)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                  let context = CGContext(data: buffer.baseAddress, width: 24, height: 24,
+                                          bitsPerComponent: 8, bytesPerRow: 24 * 4, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.setFillColor(CGColor(gray: 1, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: 24, height: 24))
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: 24, height: 24), byTiling: false)
+            return true
         }
-        return Double(uniform) / Double(max(1, count)) > threshold
+        guard drawn else { return false }
+        var light = 0
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            if pixels[i] >= 0xE9, pixels[i + 1] >= 0xE9, pixels[i + 2] >= 0xE9 { light += 1 }
+        }
+        return threshold < Double(light) / 576
     }
 
     /// Bake a tile: rounded corners + optional glyph overlay (the static
@@ -779,120 +802,125 @@ final class Thumbnails {
 
 /// A file's rounded icon tile.
 /// Evidence: FileTile fields — url: URL, size: CGFloat, @State thumbnail:
-/// NSImage? (lazy), @State plain: Bool (Tidy/SpendingView.swift).
+/// NSImage? (LazyState storage), @State plain: Bool (field metadata; the
+/// debug map puts the type in Tidy/Studio.swift).
 struct FileTile: View {
     let url: URL
     var size: CGFloat
     @State private var thumbnail: NSImage?
     @State private var plain = false
 
+    /// Evidence (init(url:size:) 0x1002d3b98, 788 B): after the memberwise
+    /// defaults, `_thumbnail = State(initialValue: Thumbnails.shared.cached(url))`
+    /// (lock -> cached closure 0x1002d3de8 -> unlock, then
+    /// State.init(initialValue:) 0x1002dc2b8 at 0x1002d3e20) and
+    /// `_plain = State(initialValue: Thumbnails.shared.isPlain(url))`
+    /// (lock -> isPlain closure 0x1002db348 at 0x1002d3e3c -> unlock).
+    init(url: URL, size: CGFloat) {
+        self.url = url
+        self.size = size
+        _thumbnail = State(initialValue: Thumbnails.shared.cached(url))
+        _plain = State(initialValue: Thumbnails.shared.isPlain(url))
+    }
+
+    /// Evidence (body.getter 0x1002dc514, 3 376 B; MainActor check at
+    /// Tidy/Studio.swift:653): corner radius min(max(size * 0.2, 4), 12)
+    /// (fmul 0x3fc999999999999a, fmaxnm 4, fminnm 12; 0x1002dc558-0x1002dc57c)
+    /// on a .continuous RoundedRectangle (0x1002dc628) filled with
+    /// Studio.canvasBottom when `plain` (0x1002dc804), else by
+    /// Thumbnails.glyph(for: url): "tablecells" -> Color(light: 0x24302A,
+    /// dark: 0xE6EFE7) (0x1002dc700-0x1002dc774), "rectangle.on.rectangle" ->
+    /// Color(light: 0x33291F, dark: 0xF6E8DD) (0x1002dd0f8/0x1002dd148),
+    /// "chevron.left.forwardslash.chevron.right" -> Color(light: 0x2A292C,
+    /// dark: 0xE9E7EA) (0x1002dd15c/0x1002dd1b8), otherwise Color(light:
+    /// 0x2E2820, dark: 0xF1E8D8) (0x1002dda30/0x1002dda8c) — each through
+    /// NSColor.colorWithName:dynamicProvider: (Color.init(light:dark:)).
+    /// .overlay { … } (closure #1 0x1002dd244): `plain` -> Image(systemName:
+    /// glyph).font(.system(size: max(size * 0.42, 9), weight: .medium))
+    /// (0x1002dd458-0x1002dd4b4, 0x3fdae147ae147ae1 = 0.42)
+    /// .foregroundStyle(tint.opacity(0.8)) — tint by glyph: "tablecells"
+    /// Color(light: 0xA9D3B5, dark: 0x3E6B4E), "rectangle.on.rectangle"
+    /// Color(light: 0xE8BE97, dark: 0x8A5A33), "chevron…" Color(light:
+    /// 0xC9C4CF, dark: 0x4A4650), else Color(light: 0xE2B47A, dark: 0x8E561F)
+    /// — .transition(.opacity); else a thumbnail -> Image(nsImage:).resizable
+    /// (capInsets: .zero, resizingMode: .stretch).interpolation(.high)
+    /// .transition(.opacity) (0x1002dd704-0x1002dd7f4); else Image(nsImage:
+    /// FileIcon.for(url)).resizable(...).padding(size * 0.12)
+    /// (EdgeInsets(_all:) 0x3fbeb851eb851eb8, 0x1002dd848-0x1002dd8d4).
+    /// .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+    /// (0x1002dc95c), .overlay(RoundedRectangle(cornerRadius: radius,
+    /// style: .continuous).strokeBorder(Studio.cardBorder, lineWidth: 0.75))
+    /// (StrokeStyle(lineWidth: 0.75) at [x29-0xc0] 0x1002dca08; the _Inset
+    /// stores lineWidth × 0.5 = the strokeBorder inset, 0x1002dca5c — the
+    /// same codegen as StudioCard.body 0x1002d89ac), .frame(width: size,
+    /// height: size) (0x1002dcb80),
+    /// .animation(.easeOut(duration: 0.2), value: thumbnail == nil)
+    /// (0x1002dcbc0-0x1002dcc1c), .task(id: url, priority: .userInitiated)
+    /// (Tidy/Studio.swift:678; closure #2 0x1002dda9c + resumes).
     var body: some View {
-        ZStack {
-            if let thumbnail {
-                Image(nsImage: thumbnail)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Image(systemName: "doc")
-                    .font(.system(size: size * 0.5))
-                    .foregroundStyle(Studio.muted)
+        let radius = min(max(size * 0.2, 4), 12)
+        let fill: Color
+        if plain {
+            fill = Studio.canvasBottom
+        } else {
+            switch Thumbnails.glyph(for: url) {
+            case "tablecells": fill = Color(light: 0x24302A, dark: 0xE6EFE7)
+            case "rectangle.on.rectangle": fill = Color(light: 0x33291F, dark: 0xF6E8DD)
+            case "chevron.left.forwardslash.chevron.right": fill = Color(light: 0x2A292C, dark: 0xE9E7EA)
+            default: fill = Color(light: 0x2E2820, dark: 0xF1E8D8)
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size / 4.6, style: .continuous))
-        .task {
-            thumbnail = await Thumbnails.shared.thumbnail(for: url)
-        }
-    }
-}
-
-
-
-/// A name that writes itself in: the glyphs fade, sharpen and rise one
-/// after another from the left.
-/// Evidence (Tidy/Theme.swift ~L140-150): body 0x1002e44fc = `Text(text).
-/// textRenderer(GlyphReveal(progress:))` (ModifiedContent<Text,
-/// _TextRendererViewModifier<GlyphReveal>>) + an onAppear closure (#1 0x1002e4344,
-/// MainActor) that runs `withAnimation(.easeOut(duration: 0.85).delay(delay))
-/// { progress = 1 }` (0x3feccccccccccccd at 0x1002e43b4, `Animation.delay`
-/// 0x1002e43d0, `LazyState.wrappedValue.setter` in the inner closure
-/// 0x1002e442c storing 1.0 at 0x1002e44b0); `progress` starts at 0 (the
-/// LazyState initial value closure 0x1002e42bc). Used by IslandContent (the
-/// new name, delay 0.1) and StageLabel (a Grid row's Text.renderer).
-struct RevealText: View, Equatable {
-    let text: String
-    var delay: Double
-    @State private var progress = 0.0
-
-    init(text: String, delay: Double) {
-        self.text = text
-        self.delay = delay
-    }
-
-    static func == (lhs: RevealText, rhs: RevealText) -> Bool {
-        lhs.text == rhs.text && lhs.delay == rhs.delay
-    }
-
-    var body: some View {
-        Text(text)
-            .textRenderer(GlyphReveal(progress: progress))
-            .onAppear {
-                withAnimation(.easeOut(duration: 0.85).delay(delay)) {
-                    progress = 1
+        return RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(fill)
+            .overlay {
+                if plain {
+                    let glyph = Thumbnails.glyph(for: url)
+                    let tint: Color = switch glyph {
+                    case "tablecells": Color(light: 0xA9D3B5, dark: 0x3E6B4E)
+                    case "rectangle.on.rectangle": Color(light: 0xE8BE97, dark: 0x8A5A33)
+                    case "chevron.left.forwardslash.chevron.right": Color(light: 0xC9C4CF, dark: 0x4A4650)
+                    default: Color(light: 0xE2B47A, dark: 0x8E561F)
+                    }
+                    Image(systemName: glyph)
+                        .font(.system(size: max(size * 0.42, 9), weight: .medium))
+                        .foregroundStyle(tint.opacity(0.8))
+                        .transition(.opacity)
+                } else if let thumbnail {
+                    Image(nsImage: thumbnail)
+                        .resizable()
+                        .interpolation(.high)
+                        .transition(.opacity)
+                } else {
+                    Image(nsImage: FileIcon.for(url))
+                        .resizable()
+                        .padding(size * 0.12)
                 }
             }
-    }
-}
-
-/// The text renderer behind RevealText.
-/// Evidence: GlyphReveal.draw(layout:in:) 0x1002e36ac (2 956 B) — with
-/// `progress >= 1` (fcmp at 0x1002e3a08) every line is drawn plain
-/// (`GraphicsContext.draw(Text.Layout.Line, options: [])`, 0x1002e3d80);
-/// otherwise the layout's lines and runs are walked (the Collection witnesses
-/// `Text.LayoutVSlAAMc`, `LineVSlAAMc`, `RunVSlAAMc`) into one array of run
-/// slices (`_ArrayBuffer._consumeAndCreateNew<RunSlice>`, 0x1002e4208/0x1002e4228), enumerated
-/// ((offset: Int, element: RunSlice) 0x1002e36c6) and each one drawn through
-/// a copy of the context (0x1002e3ba4) with, for slice i of n,
-/// `t = min(1, max(0, (progress - 0.6 * Double(i) / n) / 0.35))` (0xbfe4cccccccccccd
-/// = -0.6 at 0x1002e3b1c, 0x3fd6666666666666 = 0.35 at 0x1002e3b28, the
-/// clamps 0x1002e3b94-0x1002e3ba0), `opacity = t` (0x1002e3bbc), the blur
-/// `Filter.blur(radius: (1 - t) * 4, options: [])` (fmul with 4.0 at
-/// 0x1002e3bc4, 0x1002e3be0) and `translateBy(x: 0, y: (1 - t) * 4)`
-/// (0x1002e3c18), then `draw(slice, options: [])` (0x1002e3c3c). It is
-/// Animatable (the animatableData witnesses at 0x1002e4280+).
-struct GlyphReveal: TextRenderer, Animatable {
-    var progress: Double
-
-    init(progress: Double) {
-        self.progress = progress
-    }
-
-    var animatableData: Double {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        if progress >= 1 {
-            for line in layout {
-                context.draw(line, options: Text.Layout.DrawingOptions())
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Studio.cardBorder, lineWidth: 0.75))
+            .frame(width: size, height: size)
+            .animation(.easeOut(duration: 0.2), value: thumbnail == nil)
+            .task(id: url, priority: .userInitiated) {
+                // Evidence (closure #2 0x1002dda9c + resumes 0x1002ddb08 /
+                // 0x1002ddd5c / 0x1002ddda8): Thumbnails.shared.cached(url)
+                // under the lock (0x1002ddb54-0x1002ddb74); a hit is stored
+                // only when it is not the very same object
+                // (`thumbnail !== cached`, 0x1002ddbec-0x1002ddc10); a miss
+                // awaits thumbnail(for:) (0x1002ddd40) and stores the answer
+                // (0x1002dde14). Either way `plain` is toggled when it
+                // differs from Thumbnails.shared.isPlain(url) (0x1002ddc74-
+                // 0x1002ddcc8, 0x1002dde78-0x1002ddeec).
+                if let cached = Thumbnails.shared.cached(url) {
+                    if thumbnail !== cached { thumbnail = cached }
+                } else {
+                    thumbnail = await Thumbnails.shared.thumbnail(for: url)
+                }
+                if plain != Thumbnails.shared.isPlain(url) { plain.toggle() }
             }
-            return
-        }
-        let slices = layout.flatMap { $0.flatMap { $0 } }
-        let count = Double(slices.count)
-        guard count > 0 else { return }
-        for (index, slice) in slices.enumerated() {
-            let t = min(1, max(0, (progress - 0.6 * Double(index) / count) / 0.35))
-            var layer = context
-            layer.opacity = t
-            let slip = (1 - t) * 4
-            layer.addFilter(.blur(radius: slip, options: GraphicsContext.BlurOptions()), options: GraphicsContext.FilterOptions())
-            layer.translateBy(x: 0, y: slip)
-            layer.draw(slice, options: Text.Layout.DrawingOptions())
-        }
     }
 }
+
+
 
 // ---------------------------------------------------------------------------
 // The two shared card modifiers the original paints everything onto.
@@ -945,49 +973,5 @@ extension String {
         let result = Bundle.main.localizedString(forKey: self, value: self, table: nil)
         LocalizedCache.found[self] = result
         return result
-    }
-}
-
-// MARK: - file-category symbols (the SF Symbol per kind of paper)
-// Evidence: (extension in Tidy):TidyCore.FileCategory.symbol.getter (0x1002e2f1c)
-// — a 22-case jump table at 0x100613e00 (byte-scaled, x4) with the
-// "percent" default set in the prologue (the one case whose block is a
-// bare ret). All 22 strings decoded from the case blocks:
-// small-string immediates (mov/movk) and cstring literals
-// (0x1006cd970 'dollarsign.circle.fill', 0x1006cde20 'shippingbox.fill',
-// 0x1006cde40 'rectangle.on.rectangle.angled.fill', 0x1006cde50
-// 'play.rectangle.fill', 0x1006cde70 'paintpalette.fill', 0x1006cde90
-// 'graduationcap.fill', 0x1006cdea0 'chevron.left.forwardslash.chevron.right',
-// 0x1006cdeb0 'person.crop.square.fill', 0x1006cdec0? 'signature',
-// 0x1006cded0 'person.text.rectangle.fill', 0x1006cdef0
-// 'building.columns.fill', 0x1006cd011.. 'camera.viewfinder',
-// 0x1006cd970.. 'dollarsign.circle.fill' shared by invoice+receipt).
-
-extension TidyCore.FileCategory {
-    /// The SF Symbol that stands for this kind of paper in lists and charts.
-    var symbol: String {
-        switch self {
-        case .invoice, .receipt: "dollarsign.circle.fill"
-        case .bankStatement: "building.columns.fill"
-        case .taxDocument: "percent"
-        case .contract: "signature"
-        case .idDocument: "person.text.rectangle.fill"
-        case .ticket: "airplane"
-        case .resume: "person.crop.square.fill"
-        case .studyMaterial: "graduationcap.fill"
-        case .document: "doc.text.fill"
-        case .screenshot: "camera.viewfinder"
-        case .photo: "photo.fill"
-        case .graphic: "paintpalette.fill"
-        case .spreadsheet: "tablecells.fill"
-        case .presentation: "rectangle.on.rectangle.angled.fill"
-        case .ebook: "book.fill"
-        case .installer: "shippingbox.fill"
-        case .archive: "archivebox.fill"
-        case .audio: "waveform"
-        case .video: "play.rectangle.fill"
-        case .code: "chevron.left.forwardslash.chevron.right"
-        case .other: "doc.fill"
-        }
     }
 }

@@ -225,6 +225,10 @@ for f in sorted(os.listdir(src)):
     # MacPermissions; the Linux stub's body requirement is not — borrow the
     # isolation for the one page whose body reads it.
     text = text.replace('struct PermissionsPage: View {', '@MainActor struct PermissionsPage: View {')
+    # the IOPS power-source functions live in the IOKit.ps submodule on macOS
+    # (`import IOKit.ps`, AppModel.easyGoing); the Linux stub is a flat module
+    # (swiftc rejects a dotted -module-name), so the import is flattened here
+    text = text.replace('import IOKit.ps', 'import IOKit')
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)
@@ -525,6 +529,10 @@ for f in sorted(os.listdir(src)):
     # an `#if compiler(>=6.3)` split (the 6.3 branch is inactive here and never
     # type-checked), so the binding becomes `_` in the copy — InsightChart.describe.
     text = re.sub(r'case \.money\(let code\):(\s*(?://[^\n]*\n\s*)*#if compiler\(>=6\.3\)\n)', r'case .money(_):\1', text)
+    # the IOPS power-source functions live in the IOKit.ps submodule on macOS
+    # (`import IOKit.ps`, AppModel.easyGoing); the Linux stub is a flat module
+    # (swiftc rejects a dotted -module-name), so the import is flattened here
+    text = text.replace('import IOKit.ps', 'import IOKit')
     # macOS's SwiftUI re-exports AppKit; the Linux stubs do not — add the import
     # when the file uses AppKit types. (This Linux Foundation lacks
     # String(localized:) for literals — plain String(_:) for the typecheck.)

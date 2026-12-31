@@ -4,7 +4,7 @@ import Observation
 import TidyCore
 import UserNotifications
 import ServiceManagement
-import IOKit
+import IOKit.ps
 import FloristWidgetFace
 
 // Tidy/AppModel.swift — the app's central model object.
@@ -1168,13 +1168,16 @@ extension AppModel {
     /// (`handledArrivals.insert` 0x100041dd4…, `remove` 0x100040f0c) and at
     /// the end `if _arrivalsAgain.contains(url) { tidyArrivals(in: url,
     /// changed: nil) }` (0x100040428, 0x10004120c).
+    /// The kept filter has no folder test: the binary's sortArrivals
+    /// (0x10003f428, 5 256 B) calls no stat — directories never arrive
+    /// because both listings record regular files only (FileInspector's
+    /// isFolder guards).
     private func sortArrivals(_ arrived: [URL], in url: URL, since: Date) {
         let tidied = tidiedFiles, putBack = putBackFiles
         let kept = arrived.filter { file in
             let standard = file.standardizedFileURL
             if tidied.contains(standard) || putBack.contains(standard) { return false }
             if handledArrivals.contains(file) { return false }
-            if FileInspector.isFolder(file) { return false }
             return !ignored.contains(file.path)
         }
         guard !kept.isEmpty else { return }

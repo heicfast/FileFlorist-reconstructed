@@ -16,15 +16,11 @@ public class QLThumbnailGenerator {
         public static let lowResThumbnail = QLThumbnailGenerator.RequestRepresentationType(rawValue: 1 << 1)
         public static let thumbnail = QLThumbnailGenerator.RequestRepresentationType(rawValue: 1 << 2)
     }
-    public class QLThumbnail {
-        public var cgImage: CGImage { fatalError() }
-        /// SDK shape (macOS 11+): the representation as an AppKit image (Thumbnails' completion reads it).
-        public var nsImage: NSImage { fatalError() }
-    }
+    public typealias QLThumbnail = QLThumbnailRepresentation
     public func generateBestRepresentation(for request: QLThumbnailGenerator.Request,
-                                           completion: @escaping (QLThumbnail?, Error?) -> Void) {}
+                                           completion: @escaping (QLThumbnailRepresentation?, Error?) -> Void) {}
     public func generateRepresentations(for request: QLThumbnailGenerator.Request,
-                                        update: @escaping (QLThumbnail?, Error?, QLThumbnailGeneratorRepresentationScale) -> Void) {}
+                                        update: @escaping (QLThumbnailRepresentation?, Error?, QLThumbnailGeneratorRepresentationScale) -> Void) {}
 }
 public struct QLThumbnailGeneratorRepresentationScale: Sendable {
     public static let first = QLThumbnailGeneratorRepresentationScale()
@@ -33,3 +29,11 @@ public struct QLThumbnailGeneratorRepresentationScale: Sendable {
 }
 public typealias QLThumbnailGeneratorRepresentationType = QLThumbnailGenerator.RequestRepresentationType
 public typealias QLThumbnailRepresentationScale = QLThumbnailGeneratorRepresentationScale
+
+/// SDK shape (QuickLookThumbnailing): the representation a request answers
+/// with — a top-level class; the ObjC properties NSImage / CGImage import as
+/// nsImage / cgImage (as UIImage does on iOS).
+public class QLThumbnailRepresentation {
+    public var cgImage: CGImage { fatalError() }
+    public var nsImage: NSImage { fatalError() }
+}
