@@ -6,7 +6,7 @@
 import Foundation
 
 public typealias MDQuery = AnyObject
-public typealias MDItem = AnyObject
+public typealias MDItem = OpaquePointer
 public typealias CFOptionFlags = UInt64
 /// SDK shape: kMDQuerySynchronous is an MDQueryOptionFlags (CI 53042200425: "cannot
 /// convert value of type 'MDQueryOptionFlags' to expected argument type
@@ -25,5 +25,5 @@ public func MDQuerySetMaxCount(_ query: MDQuery, _ maxCount: Int) {}
 public func MDQueryExecute(_ query: MDQuery, _ flags: CFOptionFlags) -> Bool { false }
 public func MDQueryStop(_ query: MDQuery) {}
 public func MDQueryGetResultCount(_ query: MDQuery) -> Int { 0 }
-public func MDQueryGetResultAtIndex(_ query: MDQuery, _ idx: Int) -> MDItem? { nil }
-public func MDItemCopyAttribute(_ item: MDItem, _ name: NSString) -> Unmanaged<AnyObject>? { nil }
+public func MDQueryGetResultAtIndex(_ query: MDQuery, _ idx: Int) -> UnsafeMutableRawPointer? { nil }
+public func MDItemCopyAttribute(_ item: MDItem, _ name: NSString) -> AnyObject? { nil }   // CFTypeRef? on macOS

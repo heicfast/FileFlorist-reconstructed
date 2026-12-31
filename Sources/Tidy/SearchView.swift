@@ -142,8 +142,12 @@ enum SpotlightSearch {
                 if MDQueryExecute(query, CFOptionFlags(kMDQuerySynchronous.rawValue)) {
                     let count = MDQueryGetResultCount(query)
                     for index in 0..<count {
-                        guard let item = MDQueryGetResultAtIndex(query, index),
-                              let path = MDItemCopyAttribute(item, kMDItemPath)?.takeUnretainedValue() as? String else { continue }
+                        guard let raw = MDQueryGetResultAtIndex(query, index) else { continue }
+                        // SDK shapes: the result is an UnsafeMutableRawPointer that the caller
+                        // casts to MDItem (an OpaquePointer), and MDItemCopyAttribute answers a
+                        // managed CFTypeRef? (CI 53044380429) -- the binary casts the pointer
+                        // (0x10025ed1c-0x10025ed2c) and bridges the path to String.
+                        guard let path = MDItemCopyAttribute(OpaquePointer(raw), kMDItemPath) as? String else { continue }
                         found.insert(URL(fileURLWithPath: path).standardizedFileURL)
                     }
                 }
