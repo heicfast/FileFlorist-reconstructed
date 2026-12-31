@@ -6,4 +6,4 @@
 // so the shim answers nil and easyGoing's last test is false).
 import Foundation
 
-public func IOPSGetProvidingPowerSourceType() -> Unmanaged<NSObject>? { nil }
+public func IOPSGetProvidingPowerSourceType(_ snapshot: AnyObject?) -> Unmanaged<NSObject>? { nil }

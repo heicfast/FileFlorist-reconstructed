@@ -667,9 +667,12 @@ extension AppModel {
     }
     /// Whether this Mac should take it easy right now (easyGoing.getter, the
     /// Arg[0]-dead specialization 0x10008b438 — `self` is never read): Low
-    /// Power Mode (`isLowPowerModeEnabled`, 0x10008b468), a fair (2) or
-    /// serious (3) thermal state (0x10008b474-0x10008b48c), or a battery
-    /// power source — IOPSGetProvidingPowerSourceType() nil answers false
+    /// Power Mode (`isLowPowerModeEnabled`, 0x10008b468), a serious (raw 2,
+    /// 0x10008b478) or critical (raw 3, 0x10008b488) thermal state
+    /// (NSProcessInfoThermalState: nominal 0, fair 1, serious 2, critical 3
+    /// — CI 53029387089 quoted the SDK header), or a battery power source —
+    /// IOPSGetProvidingPowerSourceType(nil) (x0 = 0 at 0x10008b4b4; the C
+    /// function takes the IOPSCopyPowerSourcesInfo snapshot) answers false
     /// (0x10008b4bc), otherwise the retained description is compared with
     /// the small string "Battery Power" (0x10008b4c0-0x10008b4dc,
     /// _stringCompareWithSmolCheck 0x10008b538). The search index waits for
@@ -678,8 +681,8 @@ extension AppModel {
     var easyGoing: Bool {
         let info = ProcessInfo.processInfo
         if info.isLowPowerModeEnabled { return true }
-        if info.thermalState == .fair || info.thermalState == .serious { return true }
-        guard let source = IOPSGetProvidingPowerSourceType() else { return false }
+        if info.thermalState == .serious || info.thermalState == .critical { return true }
+        guard let source = IOPSGetProvidingPowerSourceType(nil) else { return false }
         return (source.takeUnretainedValue() as? String) == "Battery Power"
     }
     static var buyURL: URL { URL(string: "https://fileflorist.app/buy")! }
