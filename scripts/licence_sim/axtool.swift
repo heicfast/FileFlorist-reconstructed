@@ -386,8 +386,10 @@ case "open":
                 var row: AXUIElement? = el
                 for _ in 0..<6 {
                     if describe(row!).role == kAXRowRole { break }
-                    row = (try? row?.attribute(kAXParentAttribute)) ?? nil
-                    if row == nil { break }
+                    var holder: CFTypeRef?
+                    guard let current = row, AXUIElementCopyAttributeValue(current, kAXParentAttribute as CFString, &holder) == .success,
+                          let parent = holder else { row = nil; break }
+                    row = unsafeBitCast(parent, to: AXUIElement.self)
                 }
                 if let row, describe(row).role == kAXRowRole {
                     AXUIElementSetAttributeValue(row, kAXSelectedAttribute as CFString, kCFBooleanTrue)
