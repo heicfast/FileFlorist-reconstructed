@@ -10017,3 +10017,9 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   show a white band above the dark wood that ours lacked; the original's bud stems (quad curves, lineWidth
   0.85, 0x3fc999999999999a bow) are drawn too. The landing frames (24 over 12 s) show no pond tiles in either
   app: with auto-sort on, the practice files are filed before a 0.5 s frame catches them.
+- Harness note: both apps carry the bundle id com.fileflorist.app, so the ORIGINAL's session leaves the
+  runner's notification decision behind for the rebuilt — the original's stage-05 shows "Allow…" (not yet
+  asked) and the rebuilt's "Open Settings…" + "Not allowed. You can change that in System Settings." (denied
+  after the first app's request went unanswered: "no notification host running"). The rebuilt's row logic
+  (0x10021b464: denied → Open Settings…) matches the binary; the difference is the shared state, not the code.
+  CI warnings are down to the original's own six (Text `+` ×4, `.authorized` ×2) after d50f759.
