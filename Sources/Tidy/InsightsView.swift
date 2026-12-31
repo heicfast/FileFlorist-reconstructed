@@ -40,7 +40,7 @@ import TidyCore
 struct InsightsView: View {
     @Environment(AppModel.self) private var model
     @State private var insights: [Insight] = []
-    @State private var loading = false
+    @State private var loading = true   // initial value closure 0x10018bedc answers 1
     @State private var open: InsightKind?
     @State private var width: CGFloat = 0
 
@@ -53,7 +53,30 @@ struct InsightsView: View {
             } action: { w in
                 width = w
             }
-            .task { await gather() }
+            .task {
+                // closure #6 () async -> () in body 0x10018e3e4 (+ resumes (2)–(8)).
+                let model = self.model
+                if model.access == .unlicensed,
+                   !model.folders.contains(PracticeFiles.folder(for: model.profile)) {
+                    return
+                }
+                for folder in model.folders where model.states[folder] == nil {
+                    model.scan(folder, onlyNew: false, changed: nil)
+                }
+                try? await Task.sleep(for: .seconds(insights.isEmpty ? 0 : 1))
+                // (6) 0x10018ea00: the cached pass, then billingNames, Date.now
+                // (0x10018eb28) and Calendar.current (0x10018eb7c); (8) 0x10018eca0:
+                // the read pass with billingNames taken again (0x10018ed20) and the
+                // same now and calendar.
+                let quick = await model.insightFiles(withDetails: false)
+                let mine = Set(UserDefaults.standard.stringArray(forKey: "billingNames") ?? [])
+                let now = Date()
+                let calendar = Calendar.current
+                show(Insights.found(in: quick, mine: mine, now: now, calendar: calendar))
+                let full = await model.insightFiles(withDetails: true)
+                let mineAgain = Set(UserDefaults.standard.stringArray(forKey: "billingNames") ?? [])
+                show(Insights.found(in: full, mine: mineAgain, now: now, calendar: calendar))
+            }
             // closure #7 (0x10018f55c) is an overlay on the page body
             .overlay { pausedCard() }
         // Session 35: every page sets its OWN window title (navigationTitle
@@ -281,28 +304,23 @@ struct InsightsView: View {
         }
     }
 
-    /// Fetch the board's insights off the main path.
-    /// Evidence: closure #6 () async -> () in body.
-    private func gather() async {
-        loading = true
-        let files: [InsightFile] = model.history.compactMap { entry in
-            guard let category = entry.category else { return nil }
-            return InsightFile(url: entry.to, category: category, date: entry.date,
-                               size: 0, folder: entry.to.deletingLastPathComponent().lastPathComponent,
-                               details: nil, suggestedName: nil)
-        }
-        let found = await Task.detached(priority: .utility) {
-            Insights.found(in: files, mine: [],
-                           now: Date(), calendar: .current)
-        }.value
-        show(found)
-        loading = false
-    }
-
-    /// Record what the board shows. Evidence: show([Insight]) -> ().
+    /// Record what the board shows. Evidence: show([Insight]) -> ()
+    /// 0x10018ee68 (1780 B): `loading` is read first (LazyState<Bool> getter
+    /// 0x10018eebc; true goes straight to the change at 0x10018f4e8); otherwise
+    /// the board is compared field by field — the kinds (map + Array.== for
+    /// [InsightKind] 0x10018f04c), the lines (0x10018f1dc) and the sections
+    /// (0x10018f4cc) — and an unchanged board is left alone; a changed one is
+    /// swapped inside withAnimation (closure #1 0x1001903d0: `insights = list`
+    /// 0x100190488 then `loading = false` 0x100190494–0x1001904b8).
     private func show(_ list: [Insight]) {
-        withAnimation(Studio.pageIn) {
-            insights = list
+        let same = list.map(\.kind) == insights.map(\.kind)
+            && list.map(\.line) == insights.map(\.line)
+            && list.map(\.sections) == insights.map(\.sections)
+        if loading || !same {
+            withAnimation(Studio.pageIn) {
+                insights = list
+                loading = false
+            }
         }
     }
 

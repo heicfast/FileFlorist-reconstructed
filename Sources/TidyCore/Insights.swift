@@ -459,56 +459,52 @@ public enum Insights {
                        files: rows.flatMap(\.files), minis: [])
     }
 
-    /// Papers that run out: visas, insurances, warranties.
-    /// Evidence: expiring(Context) -> Insight?
-    /// Papers that run out: contracts by their expiry, ID papers by where they sit.
-    /// Evidence: expiring(Context) -> Insight? 0x10046fe88 (8732 bytes).
-    /// context.of(.idDocument) (static array 0x100737380 = [11]) filtered at
-    /// 0x100470224-0x100470798: a file needs details, an expiry taken as
-    /// details.expires ?? details.due (the chain 0x100470320-0x10047040c; the
-    /// brk-paths 0x100472064/0x100472068 are the re-derived unwraps of the taken
-    /// side), expires must differ from due when both exist (Date == 0x100470664,
-    /// equal answers the next file at 0x1004706dc), and the expiry must not be more
-    /// than thirty days past (days(until:) <= -31 skipped at 0x1004705f4); the
-    /// papers are sorted soonest first (closure #2, Date < at 0x10045fa50).
-    /// context.of(.contract) (0x100737580 = [5]) with none answers nil
-    /// (0x1004707f8-0x10047080c); every contract's expiry is details!.expires!
-    /// (0x1004708b4/0x1004708e4 trap otherwise) kept while days(until:) <= 365
-    /// (0x100470a34-0x100470a3c): the papers that run out this year, each a row
-    /// titled by InsightFile.title, detailed "Runs out " + when(date) (0x100470f54-
-    /// 0x100470fbc), valued day(date) (0x100470fd8), fraction nil, urgent when
-    /// days < 61 (cset 0x100471020), files [url] -- Section("Runs out", "soonest
-    /// first") (0x100471174-0x1004711a0). The ID papers become rows titled by
-    /// title, detailed by the folder or, when that is empty, the parent folder's
-    /// name (url.deletingLastPathComponent().lastPathComponent 0x100471284-
-    /// 0x1004712b0), valued "", fraction nil, date nil, urgent false:
-    /// Section("Your ID papers", "where each one is") (0x100471474-0x1004714c4).
-    /// relevance 0.9 when a paper runs out within two months (days < 61 at
-    /// 0x100470cf8), else 0.6 when any runs out this year, else 0.35 (0x100471bd4-
-    /// 0x100471c64). The line is "Next to run out: " + title + ", " + when(date) +
-    /// "." for the first of the year's papers (0x1004717dc-0x1004718cc), else
-    /// plural(ids.count, "ID paper", "ID papers") + " in your folders, each a
-    /// click away." (0x100471724-0x10047177c); figure and label are the year's
-    /// count with "paper runs out within a year" / "papers run out within a year"
-    /// (0x100471c50-0x100471ce0), or the ID count with "ID papers"
-    /// (0x100471c70-0x100471cc0); months [], monthUnit .count, files the ID papers
-    /// then the year's (append(contentsOf:) 0x100471cf8); the minis come through
+    /// Papers that run out: visas, insurances, warranties — and where the ID
+    /// papers sit. Evidence: expiring(Context) -> Insight? 0x10046fe88 (8732
+    /// bytes). The first loop (0x100470224-0x100470798) runs over context.files
+    /// itself ([x20] at 0x1004701cc, no Context.of): a file needs details
+    /// (getEnumTagSinglePayload 0x1004702e8, nil takes the next file) and an
+    /// expiry (0x100470320-0x1004703a8: details.expires copied, nil skips at
+    /// 0x1004703d0-0x1004703e8), and context.days(until: details!.expires!)
+    /// must exceed −31 (startOfDay 0x100470564/0x10047057c, dateComponents
+    /// 0x100470598, `cmn x20, #0x1f; b.le` 0x1004705f4); the survivors are
+    /// sorted by expiry, soonest first (closure #2: details!.expires! <
+    /// details!.expires!, Date.< 0x100469520). Context.of is called exactly
+    /// once in this function, with the static array 0x100737580 = [5] =
+    /// .idDocument (0x1004707dc-0x1004707f0); the guard is `!soon.isEmpty ||
+    /// ids.count >= 2` (0x1004707f4-0x10047080c). The papers that run out this
+    /// year are the soon files whose days(until: details!.expires!) <= 365
+    /// (0x100470a34-0x100470a3c), each a row titled by InsightFile.title,
+    /// detailed "Runs out " + when(date) (0x100470f54-0x100470fbc), valued
+    /// day(date) (0x100470fd8), fraction nil, urgent when days < 61 (cset lt
+    /// 0x100471020), files [url] — Section("Runs out", "soonest first")
+    /// (0x100471174-0x1004711a0). The ID papers are sorted by title (closure
+    /// #6: title < title, String.< at 0x100469b00/0x100469d58) and become rows
+    /// titled by title, detailed by the folder or, when that is empty, the
+    /// parent folder's name (url.deletingLastPathComponent().lastPathComponent
+    /// 0x100471284-0x1004712b0), valued "", fraction nil, date nil, urgent
+    /// false: Section("Your ID papers", "where each one is") (0x100471474-
+    /// 0x1004714c4). relevance 0.9 when a paper runs out within two months (days
+    /// < 61 at 0x100470cf8), else 0.6 when any runs out this year, else 0.35
+    /// (0x100471bd4-0x100471c64). The line is "Next to run out: " + title +
+    /// ", " + when(date) + "." for the first of the year's papers
+    /// (0x1004717dc-0x1004718cc), else plural(ids.count, "ID paper", "ID
+    /// papers") + " in your folders, each a click away." (0x100471724-
+    /// 0x10047177c); figure and label are the year's count with "paper runs out
+    /// within a year" / "papers run out within a year" (0x100471c50-
+    /// 0x100471ce0), or the ID count with "ID papers" (0x100471c70-
+    /// 0x100471cc0); months [], monthUnit .count, files the ID papers then the
+    /// year's (append(contentsOf:) 0x100471cf8); the minis come through
     /// with(_:_:) as (the count within two months, "within two months") and
     /// (ids.count, "ID paper"/"ID papers") (0x100471e3c-0x100471f28).
     static func expiring(_ context: Context) -> Insight? {
-        let ids = context.of(.idDocument).filter { file in
-            guard let details = file.details, let date = details.expires ?? details.due,
-                  details.expires != details.due else { return false }
-            return context.days(until: date) > -31
-        }.sorted {
-            ($0.details?.expires ?? $0.details?.due ?? .distantFuture)
-                < ($1.details?.expires ?? $1.details?.due ?? .distantFuture)
-        }
-        let contracts = context.of(.contract)
-        guard !contracts.isEmpty || ids.count >= 2 else { return nil }
-        let year = contracts.filter { file in
-            context.days(until: file.details!.expires!) <= 365
-        }
+        let soon = context.files.filter { file in
+            guard let details = file.details, let expires = details.expires else { return false }
+            return context.days(until: expires) > -31
+        }.sorted { $0.details!.expires! < $1.details!.expires! }
+        let ids = context.of(.idDocument).sorted { $0.title < $1.title }
+        guard !soon.isEmpty || ids.count >= 2 else { return nil }
+        let year = soon.filter { context.days(until: $0.details!.expires!) <= 365 }
         let runsOut = year.map { file -> Insight.Row in
             let date = file.details!.expires!
             let days = context.days(until: date)
@@ -517,7 +513,7 @@ public enum Insights {
                                value: day(date), fraction: nil, date: date,
                                urgent: days < 61, files: [file.url])
         }
-        let soon = year.filter { context.days(until: $0.details!.expires!) < 61 }
+        let twoMonths = year.filter { context.days(until: $0.details!.expires!) < 61 }
         var sections = [Insight.Section(title: "Runs out", note: "soonest first", rows: runsOut)]
         if !ids.isEmpty {
             let rows = ids.map { file in
@@ -530,7 +526,7 @@ public enum Insights {
             }
             sections.append(Insight.Section(title: "Your ID papers", note: "where each one is", rows: rows))
         }
-        let relevance = soon.isEmpty ? (year.isEmpty ? 0.35 : 0.6) : 0.9
+        let relevance = twoMonths.isEmpty ? (year.isEmpty ? 0.35 : 0.6) : 0.9
         let line: String
         let figure: String
         let label: String
@@ -548,7 +544,7 @@ public enum Insights {
                               figureLabel: label, line: line, months: [], monthUnit: .count,
                               sections: sections, files: ids.map(\.url) + year.map(\.url),
                               minis: [])
-        return with(insight, [("\(soon.count)", "within two months"),
+        return with(insight, [("\(twoMonths.count)", "within two months"),
                               ("\(ids.count)", ids.count == 1 ? "ID paper" : "ID papers")])
     }
 

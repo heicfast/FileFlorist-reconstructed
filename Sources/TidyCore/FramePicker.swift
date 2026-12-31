@@ -104,9 +104,11 @@ enum FramePicker {
 
     /// The `count` frames spread most evenly through the usable ones, in time
     /// order. Evidence: pick(_:count:) 0x1005e6f9c — the usable filter first;
-    /// the step is max(last.time − first.time, 0.001) / count (0x1005e7148–
-    /// 0x1005e7160); slot k takes the usable frames with time ≥ start + step·k
-    /// and (time < start + step·(k + 1) or k == count − 1) (0x1005e7230–
+    /// the span is max(last.time − first.time, 0.001) (0x1005e7148–0x1005e7160)
+    /// and slot k's edges are start + span · k / count, the product before the
+    /// quotient (fmul then fdiv, 0x1005e71bc–0x1005e71e0); slot k takes the usable
+    /// frames with time ≥ its lower edge and (time < its upper edge or
+    /// k == count − 1) (0x1005e7230–
     /// 0x1005e7248); the sharpest of the window wins (max by contrast × detail,
     /// 0x1005e731c–0x1005e739c); a frame within 4 of one already picked is
     /// skipped (0x1005e7420–0x1005e7428); the result is sorted by time
@@ -115,11 +117,11 @@ enum FramePicker {
         let usable = samples.filter { FramePicker.usable($0) }
         guard !usable.isEmpty, count >= 1 else { return [] }
         let start = usable[0].time
-        let step = max(usable[usable.count - 1].time - start, 0.001) / Double(count)
+        let span = max(usable[usable.count - 1].time - start, 0.001)
         var picked: [Sample] = []
         for slot in 0..<count {
-            let lower = start + step * Double(slot)
-            let upper = start + step * Double(slot + 1)
+            let lower = start + span * Double(slot) / Double(count)
+            let upper = start + span * Double(slot + 1) / Double(count)
             let window = usable.filter { $0.time >= lower && ($0.time < upper || slot == count - 1) }
             guard let best = window.max(by: { $0.contrast * $0.detail < $1.contrast * $1.detail }) else { continue }
             if picked.contains(where: { difference($0.small, best.small) < 4 }) { continue }

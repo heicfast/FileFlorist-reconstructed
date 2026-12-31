@@ -2145,7 +2145,29 @@ extension AppModel {
         detailCache[url] = details
         return details
     }
-    func currentKind(for url: URL) async -> FileCategory? { kindCache[url] ?? nil }
+    /// What a file certainly is, read off the file itself and kept. Evidence:
+    /// currentKind(for:) 0x10018b51c — a hop to the main actor (the switch at
+    /// 0x10018b5dc, resume (1) 0x10018b5e0); the cache lookup
+    /// 0x10018b618–0x10018b654 (kindCache.beginAccess + find<URL>; a hit
+    /// answers the stored byte, 0x16 = nil included, 0x10018b64c); a miss runs
+    /// Task.detached(priority: .utility) (0x10018b6b4–0x10018b828) whose closure
+    /// #1 0x10018bc8c is `FileInspector.facts(for: url)` (0x10018bd20) →
+    /// `await ContentReader.read(facts)` (tail branch to 0x1003c84cc) →
+    /// (3) 0x10018bda8: an empty content.text answers nil (String.isEmpty at
+    /// 0x10018dc0–0x10018bdd4, 0x16 at 0x10018bdf4), otherwise
+    /// `Tidier.certainKind(facts, content)` (0x10018bde4); the main actor then
+    /// stores `kindCache[url] = kind` (setValue(_:forKey:) 0x10018b958) and
+    /// answers it (resume (3) 0x10018b8ec).
+    func currentKind(for url: URL) async -> FileCategory? {
+        if let cached = kindCache[url] { return cached }
+        let kind = await Task.detached(priority: .utility) {
+            let facts = FileInspector.facts(for: url)
+            let content = await ContentReader.read(facts)
+            return content.text.isEmpty ? nil : Tidier.certainKind(facts, content)
+        }.value
+        kindCache[url] = kind
+        return kind
+    }
     /// The synchronous half of a search. Evidence 0x10000c52c: searchTask?
     /// .cancel() (0x10000c640); the text trimmed of whitespacesAndNewlines
     /// (0x10000c6c4–0x10000c6e0); `answer = nil` (keyPath 0x100601588, 0x10000c71c);
@@ -2282,7 +2304,70 @@ extension AppModel {
         }
         return items
     }
-    func insightFiles(withDetails details: Bool) async -> [InsightFile] { [] }
+    /// The files the insights are read from, newest first. Evidence:
+    /// insightFiles(withDetails:) 0x1001894d8 (320 B) + resumes (2) 0x10018968c
+    /// (3236 B), (4) 0x10018a37c (2176 B), (6) 0x10018ac40 (2268 B).
+    /// (2): `var items = await searchableItems()` (tail call at 0x100189930)
+    /// sorted by date, newest first (closure #1: SearchItem.date > date,
+    /// Date.> 0x1001a0360); `var names: [String: String] = [:]`
+    /// (dictionaryLiteral 0x100189724) filled from every state's proposals,
+    /// `names[proposal.original.standardizedFileURL.path] = proposal.summary`
+    /// (0x1001898d0–0x1001899fc); the static set 0x100722848 = [0, 1, 2, 3, 4,
+    /// 5, 6, 8] = invoice, receipt, bankStatement, taxDocument, contract,
+    /// idDocument, ticket, studyMaterial (Set literal 0x100189a4c) and two
+    /// empty [FileCategory: Int] budgets (0x100189a60 / 0x100189a6c); an empty
+    /// answer array with reserveCapacity(items.count) (0x100189a88). Per item
+    /// (0x100189b3c–0x100189b94): with details on and a category (byte 0x16 is
+    /// nil) in the set or .document (9), the first budget lets at most 400
+    /// kinds be read (`cmp #0x18f; b.gt` 0x100189b8c); the budget is stepped
+    /// (0x10018a0f4–0x10018a14c) and `category = await currentKind(for:
+    /// item.url) ?? item.category` (0x10018a194, `csel` on 0x16 at
+    /// 0x10018a3a8). A category in the set (0x100189bbc / 0x10018a3d0, the
+    /// `== .document` arm is gone) then takes `detailCache[item.url]`
+    /// (0x100189ca8 / 0x10018a4c0; a hit copies the KeyDetails out); on a miss
+    /// only a details-on pass with the second budget under 400 reads the file
+    /// (0x100189d28–0x100189d60, 0x10018a81c–0x10018a858, the step
+    /// 0x10018a198–0x10018a27c, `await details(for: item.url)` 0x10018a2e8).
+    /// Each item becomes `InsightFile(url: item.id, category: category, date:
+    /// item.date, size: item.size, folder: item.folder, details: read,
+    /// suggestedName: names[item.id.path])` (0x100189d84–0x100189ed0,
+    /// 0x10018a558–0x10018a698); the result is the array (0x10018a04c).
+    func insightFiles(withDetails details: Bool) async -> [InsightFile] {
+        var items = await searchableItems()
+        items.sort { $0.date > $1.date }
+        var names: [String: String] = [:]
+        for state in states.values {
+            for proposal in state.proposals {
+                names[proposal.original.standardizedFileURL.path] = proposal.summary
+            }
+        }
+        let papers: Set<FileCategory> = [.invoice, .receipt, .bankStatement, .taxDocument,
+                                         .contract, .idDocument, .ticket, .studyMaterial]
+        var kinds: [FileCategory: Int] = [:]
+        var reads: [FileCategory: Int] = [:]
+        var files: [InsightFile] = []
+        files.reserveCapacity(items.count)
+        for item in items {
+            var category = item.category
+            if details, let kind = category, papers.contains(kind) || kind == .document,
+               kinds[kind, default: 0] < 400 {
+                kinds[kind, default: 0] += 1
+                category = await currentKind(for: item.id) ?? kind
+            }
+            var read: KeyDetails?
+            if let kind = category, papers.contains(kind) {
+                read = detailCache[item.id]
+                if read == nil, details, reads[kind, default: 0] < 400 {
+                    reads[kind, default: 0] += 1
+                    read = await self.details(for: item.id)
+                }
+            }
+            files.append(InsightFile(url: item.id, category: category, date: item.date,
+                                    size: item.size, folder: item.folder, details: read,
+                                    suggestedName: names[item.id.path]))
+        }
+        return files
+    }
     /// Evidence 0x1000dec6c: access(\.settings) → willSet(\.settings) → the 46-byte
     /// settings copy's rules buffer grown and `suggestion.rule` copied in at
     /// index count (0x1000dedb4–0x1000dedf8) → stored back → settingsChanged()

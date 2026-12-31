@@ -190,8 +190,8 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   `Context.months(_:date:value:)`, 0x100459960) and `expiring` (0410be1) are decoded to
   the call. The builders still carrying placeholder figure labels — bills 0x100450ed8
   (10 100 bytes), spending 0x1004720a4, trips 0x1004737fc, tax 0x10045364c, studies
-  0x100476ef8, screenshots 0x100478a94, storage 0x10047a508 — and subject(of:)
-  0x10046d9c8 have the binary's wording: "N bills due in the next two weeks" / "bill
+  0x100476ef8, screenshots 0x100478a94, storage 0x10047a508 — have the binary's wording
+  (subject(of:) 0x10046d9c8 is decoded, caf9c7a): "N bills due in the next two weeks" / "bill
   due in the next two weeks" + "Bills that come back" + " back regularly; how each
   compares with the last is inside.", "spent in the past 12 months" / "spent this
   month" / " in the past year", "journeys in the past year" / "journey in the past
@@ -201,13 +201,51 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   three months." / " are older than three months." / "from their names", "\(category
   .label) take the most: " + "By kind", "\(category) take the most space",
   subject(of:)'s `^(q|no\.?|#)?\d+(st|nd|rd|th)?\.?$` and `^[a-z]{2,4}\d{2,4}[a-z]?$`.
-  In expiring, the two dates compared at 0x100470664 (read as expires == due) and the
-  nil-return guard at 0x1004707f8 are inferences from the branch structure.
-- VideoReader.look(at:seconds:) resume (2) 0x1005d9d1c: per image a grayscale bitmap
-  context (CGBitmapContextCreate device gray, interpolation, draw), `FramePicker.stillness`
-  0x1005e6e68 and `FramePicker.pick` 0x1005e6f9c over the frames, then resume (3)
-  0x1005da3f8 (lowercased label sets joined, `ContentReader.tidy`); our per-frame
-  `lookClosely` stands in.
+  expiring is decoded whole and rewritten (third entry of continued 41): the first
+  loop runs over context.files with details + expires non-nil and days > -31, sorted
+  by expires; Context.of is called once, with [5] = .idDocument (the earlier "[5] =
+  contract" reading was wrong and had invented a contract loop that crashed the
+  rebuilt in CI 53045861137); guard `!soon.isEmpty || ids.count >= 2`; "Runs out"
+  rows from soon within 365 days; ID papers sorted by title. The dead `due`
+  comparison at 0x100470600-0x1004706e0 (fed from a temp set to nil at
+  0x100470348-0x100470388, and the `ldrsw x20, [x8, #0x30]` at 0x100470360 off the
+  Optional<Date> metadata stored at [x19+0xf8]) is unexplained; no path reads
+  details.due in that loop.
+- AppModel.insightFiles(withDetails:) and currentKind(for:) are decoded whole and
+  written (third entry of continued 41), and InsightsView's task closure / show()
+  follow the binary (billingNames from UserDefaults; two passes, cached then read;
+  loading starts true; show compares kinds, lines and sections; the second pass
+  re-reads billingNames (0x10018ed20) and reuses the first now and calendar). Open
+  around them: `show`'s exact condition (`loading || changed`, read from the branch
+  at 0x10018eec4-0x10018f4e8).
+- VideoReader.look(at:seconds:) is decoded whole (665fac8 / d610da2 / c3c6bd8): samples,
+  stillness, pick, the gated task group and the content assembly all follow the binary;
+  FramePicker lives in FramePicker.swift with difference / usable / fingerprint /
+  sameFrames / sameWords (c3c6bd8), and Duplicates.findAll settles the video runs by
+  frames and words. Still open there: whether a run's reference length is its last
+  member (`run.last`, as written) or its first — the loop at 0x1005b5550 copies the
+  reference from a saved slot, and which element fills it was not traced.
+- Insights.studies (0x100476ef8, 7068 B) decoded to the structure, not yet written:
+  `context.of(.studyMaterial)` (the one-category array 0x1007373d8); nil under four
+  papers is *not* the gate — `cmp x8, #4` at 0x10047729c is the grouping loop's
+  vectorising check; `Dictionary(grouping: study) { subject(of: $0.title) ??
+  "Other notes" }` (the key closure inlined at 0x10046e950, the fallback small string
+  0x10046e970); groups sorted by value.count descending then key ascending
+  (0x10046b810–0x10046b83c); a due list of papers whose `details?.due` is 0…30 days
+  from the start of today (two getEnumTagSinglePayload checks at 0x100477460/0x100477480,
+  startOfDay on both ends 0x100477560/0x100477574, the `(0...30).contains(day)` unsigned
+  compare 0x1004775e4), its rows title = paper title, detail = "Due " + Context.when(due),
+  value = day(due), date = due, urgent = days(until:) < 4 (0x10047790c), files = [url],
+  under the section "Due soon" with the note "the next 30 days" (0x100477a74); a
+  "By subject" section (0x1004781b4) whose rows carry "Latest " + the latest paper's
+  `.dateTime.day().month(.abbreviated).year()` and the fraction count / first group's
+  count (0x100478034); the line uses "notes and assignments" and "due in the next 30
+  days" (0x1004788c4 / 0x100478908) with the count of papers dated within thirty days
+  (0x100478214–0x1004783c8); relevance = (latest paper within thirty days ? 0.7 : 0.4,
+  0x100478398–0x1004783d8) + a second term seen as 0.2 (0x100478660) or 0 (0x10047867c)
+  — which condition picks between them, and where the 0.4 set at 0x100478204 is used,
+  are not traced; figureLabel plural(count, "subject", "subjects") (0x100477ac0);
+  minis via Context.months (0x1004786c0).
 
 ## P3 — Environment realities (not code)
 

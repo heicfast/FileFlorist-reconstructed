@@ -10630,3 +10630,108 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   in:now:)` (0x100408f50) and the second pass over `files` in listing(of:) (0x10040d1a0-
   0x10040d3a8: isAliasFile / isPlaceholder counting, probably `removed`), the stop-6
   arrival wiring, `ModelJudge.aboutVideo`'s framesWorthShowing, VideoReader.read's 35 resumes.
+
+## Session 40 (continued 41, Z.ai lane, 2027-01-01, second entry) — FramePicker decoded whole, Duplicates.findAll settled by frames and words, subject(of:) decoded; five CI spellings closed
+
+- **Where the head stood**: run 53037811350 (a98afaf) failed on two spellings the
+  Linux harness hid — `try?` on the images iterator's non-throwing `next()` with a
+  throwing `image` accessor, and `Unicode.Scalar.wholeNumberValue` (the binary imports
+  `Character.wholeNumberValue`). The parallel lane closed the same two in dac66f7 while
+  this lane decoded the same function; this lane rebased onto it, kept its `look` body
+  (corrected to brightness ≤ 225 — 0x406c200000000000 is 225.0, not 224 or 180) and
+  replaced the invented FramePicker it had left in Translator.swift.
+- **FramePicker.swift (c3c6bd8)** — the whole type from the binary: `difference` (255
+  for unequal or empty thumbnails, else the mean |a − b|), `stillness` (max(0, mean /
+  −30 + 1)), `usable` (brightness ≥ 14, contrast ≥ (brightness > 225 ? 2.5 : 6)),
+  `pick` (windows over the *usable* samples, the sharpest of each, none within 4 of a
+  pick, sorted by time), `fingerprint` (320×320, kCMTimeZero tolerances, twelve 64×48
+  prints, a nil context still appends the zeroed pixels), `sameFrames` (the mean of the
+  worst tenth of each pair's sorted differences ≤ 12), `words(in:)` (Eyes.lines through
+  Classifier.plain, longer than five) and `sameWords` (two 1280×1280 generators, frames
+  at 0.2 / 0.5 / 0.8, the shared share of the smaller word set ≥ 0.85). The parallel
+  lane's version (665fac8) had 255 / 225 right in pick but read sameFrames as every
+  pair's mean, sameWords as fingerprints plus a 0.6 share, and took pick's span from
+  `samples` rather than the usable ones.
+- **Duplicates.findAll (c3c6bd8)** — was still the extension-name grouping that kept the
+  *smallest* file: now the URLs whose contentType conforms to `.movie`, VideoLength from
+  `load(.duration)` / the first video track / `.fileSizeKey`, sorted by seconds, runs
+  that last while `seconds − previous.seconds ≤ max(previous.seconds × 0.01, 0.3)`,
+  each run sorted by (pixels, bytes) *descending*, fingerprints taken once per video,
+  and every video compared with the ones kept so far by sameFrames then sameWords.
+- **Insights.subject(of:) (caf9c7a)** — the five cuts (" - ", " – ", "(", ",", ": "),
+  the 40 studyWords (0x100737090), the roman parts, the two part patterns, the seven
+  trailing words, the first four words with the acronym rule; the `^pay` /
+  `(invoice|receipt|bill)s?$` rewrite it replaces was invented.
+- **CI spellings closed**: MDQueryCreate's fourth array (d610da2), kMDQuerySynchronous
+  as CFOptionFlags, `URLResourceKey.fileSizeKey` (06b9bb1), the Spotlight result
+  pointer wrapped with `Unmanaged<MDItem>.fromOpaque` and MDItemCopyAttribute's managed
+  CFTypeRef? (7b2cd3c, b9e3be0); the CoreServices stub mirrors each shape.
+- **Insights.studies** decoded to the structure (grouping key, sort, due list, both
+  sections, the line's strings, the relevance terms) and recorded in REMAINING.md; the
+  condition between its 0.2 and 0 second term is the open point.
+- **Gates**: TidyCore 0 errors, Tidy 0 errors on the Linux harness.
+
+## Session 40 (continued 41, Z.ai lane, 2027-01-01, third entry) — the rebuilt's Insights crash traced to two inventions: expiring's contract loop and the stubbed insightFiles
+
+- **CI 53045861137 (b9e3be0) is green, and the rebuilt still crashes**: all four
+  `ui-screenshots/screenshots/crashes/*.ips` are the rebuilt's, all the same --
+  `Swift runtime failure: Unexpectedly found nil while unwrapping an Optional value`
+  in `closure #3 in static Insights.expiring(_:)`, through `Insights.found` ←
+  `InsightsView.gather()`, on `com.apple.root.utility-qos.cooperative`. The
+  driver's log shows the app dying between tour stops 6 and 7 (22:18:50-22:19:24)
+  and being relaunched four times.
+- **The binary's `expiring` has no contract loop.** Re-read from 0x10046fe88 whole
+  (capstone listing, `/tmp/expiring_cap.txt`): `Context.of` is called exactly once,
+  at 0x1004707e8, with the static array 0x100737580 whose one element is 5 --
+  `.idDocument` (the earlier notes read "[5]" as contract, which is 4). The first
+  loop (0x100470224-0x100470798) runs over `context.files` itself (`ldr x8, [x20]` at
+  0x1004701cc): details non-nil (0x1004702e8), `details.expires` non-nil (the copy at
+  0x100470340 and the nil test 0x1004703a0-0x1004703e8; the `due` comparison at
+  0x100470600 is dead code fed from a temp set to nil at 0x100470348-0x100470388),
+  `days(until: expires) > -31` (`cmn x20, #0x1f; b.le` 0x1004705f4), sorted by
+  `details!.expires!` ascending (closure #2's Date.< at 0x100469520). The guard is
+  `!soon.isEmpty || ids.count >= 2` (0x1004707f4-0x10047080c); the "Runs out" rows
+  come from `soon` filtered `days <= 365` (0x100470a34); the ID papers are
+  `context.of(.idDocument).sorted { $0.title < $1.title }` (closure #6, String.<
+  0x100469b00). Rewritten so: `Sources/TidyCore/Insights.swift` expiring. The
+  rebuilt's `context.of(.contract)` + `details!.expires!` was the crash.
+- **`AppModel.insightFiles(withDetails:)` was a stub returning `[]`**, and
+  `InsightsView.gather()` fed `Insights.found` files built from `model.history`
+  with `details: nil`. Decoded whole from 0x1001894d8 + resumes (2) 0x10018968c,
+  (4) 0x10018a37c, (6) 0x10018ac40: `searchableItems()` sorted `date >` (closure
+  #1, Date.> 0x1001a0360); `names[proposal.original.standardizedFileURL.path] =
+  proposal.summary` over every state's proposals; the paper set 0x100722848 =
+  [0,1,2,3,4,5,6,8] (invoice, receipt, bankStatement, taxDocument, contract,
+  idDocument, ticket, studyMaterial; resume is out) plus `.document` (9) for the
+  kind read; two 400-per-category budgets (kinds: `cmp #0x18f; b.gt` 0x100189b8c;
+  reads: 0x100189d60 / 0x10018a854); `category = await currentKind(for:) ??
+  item.category` (csel on the nil byte 0x10016 at 0x10018a3a8); `detailCache[
+  item.url]` first (0x100189ca8), `await details(for:)` only on a miss with details
+  on; `InsightFile(url:category:date:size:folder:details:suggestedName:
+  names[url.path])`. Written to `Sources/Tidy/AppModel.swift`.
+- **`currentKind(for:)` was `kindCache[url] ?? nil`** (never a read). The binary
+  (0x10018b51c + closure #1 0x10018bc8c) runs `FileInspector.facts(for:)`,
+  `await ContentReader.read(facts)`, answers nil for empty text, else
+  `Tidier.certainKind(facts, content)`, and keeps it in kindCache. Written.
+- **`InsightsView`'s task closure** (closure #6 in body, 0x10018e3e4 + resumes
+  (2)-(8)): unlicensed without the practice folder returns (0x10018e440-0x10018e588);
+  folders with no state yet are scanned (`scan(folder, onlyNew: false, changed:
+  nil)` 0x10018e6c0); `Task.sleep(for: .seconds(insights.isEmpty ? 0 : 1))`
+  (1e18 attoseconds at 0x10018e7a8); `insightFiles(withDetails: false)` then
+  `Insights.found(in:mine:now:calendar:)` with `mine = Set(UserDefaults.standard.
+  stringArray(forKey: "billingNames") ?? [])` (the key at 0x10018ea44), shown; then
+  `insightFiles(withDetails: true)` (w0 = 1 at 0x10018ec28) and shown again.
+  `loading` starts true (initial value closure 0x10018bedc) and is cleared inside
+  `show`'s animation (0x100190494), which first compares kinds, lines and sections
+  (Array.== 0x10018f04c / 0x10018f1dc / 0x10018f4cc) and leaves an unchanged board
+  alone. All written; gather() is gone (the closure sits in `.task`).
+- **Gates**: TidyCore 0 errors, Tidy 0 errors on the Linux harness after rebasing
+  onto 689b0b6.
+- **Seen on the way (CI screenshots, original vs rebuilt at the same stage)**:
+  the original's lesson 2 stays ("Watch them being read" unchecked, "Nothing
+  waiting") for the whole tour while the rebuilt's lesson 2 advances on Return and
+  files the practice files within seconds; the parallel entry above traces this to
+  the runner's reader. The original's Insights board at lesson 9 shows one card
+  (SPENDING $95.99 across 3 payments, most to Amazon Web Services; "More cards
+  appear as your folders fill"), consistent with `insightFiles` reading the two AWS
+  invoices and the coffee receipt and no paper carrying an expiry.
