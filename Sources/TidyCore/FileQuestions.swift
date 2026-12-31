@@ -1,3 +1,4 @@
+import Accelerate
 import Foundation
 import FoundationModels
 
@@ -182,10 +183,34 @@ public enum FileQuestions {
             .filter { !$0.isEmpty && figures(in: $0).allSatisfy { known.contains($0) } }
     }
 
-    /// Whether a string is asking something.
-    /// Evidence: static FileQuestions.isQuestion(String) -> Bool.
+    /// The words a question can open with.
+    /// Evidence: static TidyCore.FileQuestions.openers : Set<String> at 0x100775ed8,
+    /// built once from the twelve-string static array 0x100734e50 (isQuestion's
+    /// swift_once 0x10040f1f8-0x10040f204).
+    static let openers: Set<String> = [
+        "what", "what's", "whats", "when", "how", "who", "whose", "which", "did", "do", "does", "why"
+    ]
+
+    /// The words that make a name a question without carrying its subject.
+    /// Evidence: static TidyCore.FileQuestions.questionWords : Set<String> at 0x100775ee0,
+    /// from the static array 0x100734d50; related(_:to:) filters them out of the
+    /// query's words (0x1004136c0-0x100413840, a question word drops the element).
+    static let questionWords: Set<String> = [
+        "much", "many", "long", "often", "cost", "costs", "total", "i", "my"
+    ]
+
+    /// Whether a string is asking something: three words or more that end in a
+    /// question mark or open with a question word.
+    /// Evidence: static FileQuestions.isQuestion(String) -> Bool 0x10040f014 —
+    /// trimmingCharacters(in: .whitespaces), lowercased, split(omittingEmptySubsequences:
+    /// true, whereSeparator: closure #1 { !$0.isLetter && $0 != "'" } (0x10040e3a4))
+    /// into Strings; count > 2 (0x10040f1b4) answers hasSuffix("?") (0x10040f1cc) or
+    /// openers.contains(words[0]) (0x10040f238); otherwise false.
     public static func isQuestion(_ text: String) -> Bool {
-        text.contains("?") || text.contains("？")
+        let lowered = text.trimmingCharacters(in: .whitespaces).lowercased()
+        let words = lowered.split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter && $0 != "'" }).map(String.init)
+        guard words.count > 2 else { return false }
+        return lowered.hasSuffix("?") || openers.contains(words[0])
     }
 
     /// The numbers written in a text.
@@ -424,5 +449,79 @@ extension FileQuestions {
             }
         }
         return RecordingOutline(title: title, chapters: chapters)
+    }
+}
+
+// The two MeaningSearch members the debug map places in this unit:
+//   TidyCore.MeaningSearch.related(_: [TidyCore.SearchItem], to: Swift.String, now: Foundation.Date,
+//     limit: Swift.Int) -> [TidyCore.SearchHit]            0x100413508 (2,924 bytes)
+//   TidyCore.MeaningSearch.vector(forQuestion: Swift.String) -> [Swift.Float]?
+//                                                           0x100414074
+extension MeaningSearch {
+
+    /// The files related to a name: the name read as a query, its question words
+    /// dropped, then every file scored by how much of it the words touch.
+    /// Evidence: related 0x100413508 — QueryReader.read(name, now:, calendar: .current)
+    /// (0x100413680, Calendar.current 0x100413668); query.words filtered by
+    /// !questionWords.contains (0x1004136c0-0x100413840) and stored back (0x100413860);
+    /// vector(forQuestion: words.joined(separator: " ")) (0x1004138bc-0x1004138cc);
+    /// per item: passes (0x100413970) rejects, prepared(item) (0x1004139b0); score 0
+    /// (d11 = 0, 0x100413a24) takes each asked word's field weight from find
+    /// (0x1004139f8-0x100413a14), +2 and a match when item.category is in
+    /// query.looseKinds (0x100413a4c, d10), +1 per loose word find holds (0x100413a94,
+    /// d9), + Double(vDSP.dot(unit, own)) * 2 when both units exist with equal counts
+    /// (0x100413adc-0x100413b2c; a count mismatch adds 0, 0x100413b80); the match
+    /// count (x27) is kept as matchedAny = matchedAny || matched > 0 (cset 0x100413bbc,
+    /// orr 0x100413c34) and adds Double(matched) * 3 (d8, 0x100413bdc-0x100413be4);
+    /// SearchHit(item:score:reasons:moment: nil) appended (0x100413bd8-0x100413c10);
+    /// afterwards, when anything matched (w28, 0x100413cf4), hits under 3 go
+    /// (fcmp d1, 3.0 at 0x100413d48); sorted by score (closure #4, 0x10040e780) and
+    /// prefix(limit) (0x100413e18).
+    public func related(_ items: [SearchItem], to name: String, now: Date, limit: Int) -> [SearchHit] {
+        var query = QueryReader.read(name, now: now, calendar: .current)
+        query.words = query.words.filter { !FileQuestions.questionWords.contains($0) }
+        let unit = vector(forQuestion: query.words.joined(separator: " "))
+        var hits: [SearchHit] = []
+        var matchedAny = false
+        for item in items {
+            guard let reasons = Self.passes(item, query) else { continue }
+            let ready = prepared(item)
+            var score = 0.0
+            var matched = 0
+            for word in query.words {
+                if let found = Self.find(word, in: ready.fields) {
+                    score += found.weight
+                    matched += 1
+                }
+            }
+            if let category = item.category, query.looseKinds.contains(category) {
+                score += 2
+                matched += 1
+            }
+            for word in query.looseWords where Self.find(word, in: ready.fields) != nil {
+                matched += 1
+                score += 1
+            }
+            if let unit, let own = ready.unit, unit.count == own.count {
+                score += Double(vDSP.dot(unit, own)) * 2
+            }
+            matchedAny = matchedAny || matched > 0
+            score += Double(matched) * 3
+            hits.append(SearchHit(item: item, score: score, reasons: reasons, moment: nil))
+        }
+        if matchedAny {
+            hits.removeAll { $0.score < 3 }
+        }
+        return Array(hits.sorted { $0.score > $1.score }.prefix(limit))
+    }
+
+    /// A question's words as one unit-length vector, remembered for next time.
+    /// Evidence: vector(forQuestion:) 0x100414074 (124 bytes) — an empty question
+    /// answers nil before anything else (count test 0x100414088-0x100414098);
+    /// vector(for: question, remember: true) (0x1004140a4) through closure #1
+    /// (0x1004140f0, each Double narrowed to Float and unit applied); nil stays nil.
+    func vector(forQuestion question: String) -> [Float]? {
+        guard !question.isEmpty else { return nil }
+        return vector(for: question, remember: true).map { Self.unit($0.map { Float($0) }) }
     }
 }
