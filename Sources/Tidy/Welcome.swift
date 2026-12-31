@@ -375,11 +375,15 @@ struct WelcomeView: View {
                            pick: { automatic = false })
                 SortChoice(title: "Sort as files arrive",
                            detail: "New downloads and screenshots are named and filed a moment after they land. Undo is always in History.",
-                           symbol: "bolt.badge.clock",
+                           symbol: "wand.and.sparkles",   // the binary's cstring (17 bytes); it has no bolt.badge.clock
                            chosen: automatic,
                            pick: { automatic = true })
             }
-            VStack(alignment: .leading, spacing: 12) {
+            // The label sits INSIDE the card (the driven run's stage-07: the
+            // original's "GOOD TO KNOW" is 20 px inside the card's top edge
+            // at y 399, the card starting at 378; ours drew the label above a
+            // card that started at 398).
+            VStack(alignment: .leading, spacing: 14) {
                 CapsLabel(text: "Good to know", color: Studio.muted)
                 VStack(alignment: .leading, spacing: 14) {
                     point("graduationcap.fill",
@@ -458,12 +462,12 @@ struct WelcomeView: View {
                 advance()
             } label: {
                 HStack(spacing: 6) {
-                    Text(page == 0 ? "Begin" : page == pageCount - 1 ? "Start Sorting" : "Next")
                     // Evidence (stage-07): "Start Sorting" carries the flower
-                    // icon (Bloom) before its text; Begin (page 0) does not.
+                    // icon (Bloom) BEFORE its text; Begin (page 0) does not.
                     if page == pageCount - 1 {
                         Bloom(size: 12, open: true)
                     }
+                    Text(page == 0 ? "Begin" : page == pageCount - 1 ? "Start Sorting" : "Next")
                 }
             }
             // Evidence: the genuine 1.0.0 stage-01 still's locked Begin is a
