@@ -26,15 +26,18 @@ public enum Organizer {
         let manager = FileManager.default
         let original = proposal.original
         var final = original
+        // Evidence (apply 0x10052a428): the target goes through
+        // NameBuilder.uniqueURL(for:ignoring:) (0x10052a7e8, after
+        // appendingPathComponent 0x10052a794) — a taken name gets the Finder's
+        // " 2" rather than failing; the original's practice run leaves
+        // "Amazon Web Services invoice $43.12 2026-10-02 2.pdf" beside its twin.
         if let destination = proposal.destinationFolder {
             try? manager.createDirectory(at: destination, withIntermediateDirectories: true)
-            let target = destination.appendingPathComponent(proposal.newName)
-            guard !manager.fileExists(atPath: target.path) else { throw Trouble.occupied }
+            let target = NameBuilder.uniqueURL(for: destination.appendingPathComponent(proposal.newName), ignoring: original)
             try move(original, to: target)
             final = target
         } else if proposal.newName != original.lastPathComponent {
-            let target = original.deletingLastPathComponent().appendingPathComponent(proposal.newName)
-            guard !manager.fileExists(atPath: target.path) else { throw Trouble.occupied }
+            let target = NameBuilder.uniqueURL(for: original.deletingLastPathComponent().appendingPathComponent(proposal.newName), ignoring: original)
             try move(original, to: target)
             final = target
         }

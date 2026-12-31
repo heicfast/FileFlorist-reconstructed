@@ -1145,6 +1145,12 @@ extension AppModel {
                 let proposal = await tidier.proposal(for: file, in: url, within: 180)
                 guard let proposal, stillAnArrival(file, since: since), proposal.changesSomething else { continue }
                 guard let entry = try? Organizer.apply(proposal, batch: batch, settings: settings) else { continue }
+                // The entry joins the history newest first (the inlined store
+                // between apply's error release at 0x100041fe8 and the weak
+                // load at 0x100042090): the original's Lately list and its
+                // "Nothing waiting · last sorted …" line show the auto-sorted
+                // practice files, ours showed neither (run 52865325893).
+                history.insert(entry, at: 0)
                 shown.append((entry, proposal.category))
             }
             if !shown.isEmpty { scan(url, onlyNew: true, changed: nil) }
