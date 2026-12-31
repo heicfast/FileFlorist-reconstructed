@@ -170,6 +170,28 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
 - Sparkle `_CodeSignature` layout normalization (canonical `Versions/B` path) —
   the one non-binary resource-audit diff.
 
+- TextClues, the rest of the date layer (SESSIONS 40 continued 27): `worldTotal(in:)`
+  0x1005aaf04 — pattern = head 0x1006d88f0 + the 50 total words at 0x100747b08
+  (rechnungsbetrag, gesamtbetrag, endbetrag, gesamt, summe, montant ttc, total ttc,
+  net à payer, montant dû, importe a pagar, importe total, total a pagar, totale, valor a
+  pagar, valor total, te betalen, totaal, ご請求金額, 請求金額, お支払金額, 合計金額, 合計, 应付金额,
+  合计, 总计, 총 금액, 청구 금액, 합계, к оплате, итого, المجموع, ödenecek tutar, genel toplam,
+  toplam, total tagihan, jumlah tagihan, jumlah, कुल, total) through
+  `NSRegularExpression.escapedPattern(for:)` joined "|" + 0x1006d8920 + currency
+  0x1006d8860 + `)\s?(` + number 0x1006d88a0 + `)|(` + number + `)\s?(` + currency +
+  `))(?![\d.,]*\d)`; per match groups 1/4 (currency) and 2/3 (amount), re-matched with
+  the escaped currency, `amount()`, the 7 pair literal at 0x100747e28 (US$→$, Rp.→Rp,
+  AED →AED), the 3-pair table 0x100747f28, a NumberFormatter in en_US_POSIX.
+  `paperDayFirst` 0x1005a7984: votes over (group 1, group 2) numbers, then the US
+  state+ZIP pattern 0x1006d8b50 and the currency pattern 0x1006d8be0 as tie-breakers.
+  `dates(in:)` closure #6 0x1005a3b70 (4 KB): the birth flag's consumer, the
+  `\d{4}|\b(jan|…|dec)` follow-up, `reread` 0x1005a4b34.
+- VideoReader.look(at:seconds:) resume (2) 0x1005d9d1c: per image a grayscale bitmap
+  context (CGBitmapContextCreate device gray, interpolation, draw), `FramePicker.stillness`
+  0x1005e6e68 and `FramePicker.pick` 0x1005e6f9c over the frames, then resume (3)
+  0x1005da3f8 (lowercased label sets joined, `ContentReader.tidy`); our per-frame
+  `lookClosely` stands in.
+
 ## P3 — Environment realities (not code)
 
 - macos-26 runner-pool evictions: dispatches get claimed-then-cancelled with zero
