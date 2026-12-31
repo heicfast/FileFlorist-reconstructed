@@ -322,6 +322,17 @@ extension ProcessInfo {
     var thermalState: ThermalState { .nominal }
     var isLowPowerModeEnabled: Bool { false }
 }
+extension Unicode.Scalar {
+    // macOS: Unicode.Scalar.wholeNumberValue (TextClues.number 0x1005a5580); the
+    // Linux harness' corelibs snapshot spells it differently, so spell it here.
+    var wholeNumberValue: Int? {
+        let v = value
+        if v >= 0x30 && v <= 0x39 { return Int(v - 0x30) }
+        if v >= 0x660 && v <= 0x669 { return Int(v - 0x660) }
+        if v >= 0x6F0 && v <= 0x6F9 { return Int(v - 0x6F0) }
+        return nil
+    }
+}
 
 // NSAttributedString(url:options:documentAttributes:) throws on macOS (what the
 // source uses) and does not exist on Linux; the shim has the thrown shape.
@@ -589,6 +600,17 @@ extension ProcessInfo {
     enum ThermalState: Int { case nominal, fair, serious, critical }
     var thermalState: ThermalState { .nominal }
     var isLowPowerModeEnabled: Bool { false }
+}
+extension Unicode.Scalar {
+    // macOS: Unicode.Scalar.wholeNumberValue (TextClues.number 0x1005a5580); the
+    // Linux harness' corelibs snapshot spells it differently, so spell it here.
+    var wholeNumberValue: Int? {
+        let v = value
+        if v >= 0x30 && v <= 0x39 { return Int(v - 0x30) }
+        if v >= 0x660 && v <= 0x669 { return Int(v - 0x660) }
+        if v >= 0x6F0 && v <= 0x6F9 { return Int(v - 0x6F0) }
+        return nil
+    }
 }
 // NSAttributedString(url:options:documentAttributes:) throws on macOS (what the
 // source uses) and does not exist on Linux; the shim has the thrown shape.
