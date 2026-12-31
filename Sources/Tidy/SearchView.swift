@@ -110,14 +110,14 @@ enum SpotlightSearch {
     /// results are skipped (0x100261ac8); the clause is "(kMDItemTextContent == \"*" + word +
     /// "\"cd || kMDItemDisplayName == \"*" + word + "\"cd)" (literals at 0x1006caf40 /
     /// 0x1006caf60, `"cd)` built at 0x100261c50), the clauses joined by " && "
-    /// (0x100261d48); MDQueryCreate(kCFAllocatorDefault, query, nil) (0x100261da0), nil
+    /// (0x100261d48); MDQueryCreate(kCFAllocatorDefault, query, nil, nil) (0x100261da0), no sort descriptors or value-list attributes
     /// answers early (0x100261db4), MDQuerySetSearchScope(query, folders.map(\.path), 0)
     /// (URL.path 0x100261e10, NSArray bridge 0x100261e94, 0x100261eb0) and
     /// MDQuerySetMaxCount(query, 5000) (0x1388, 0x100261ec4); then
     /// withCheckedContinuation (0x100261f58, "files(containing:in:)" 0x100261f38) running
     /// closure #4: the continuation goes into a fresh Once (assign 0x10025e870);
     /// DispatchQueue.global(qos: .userInitiated).async (0x10025e8b8-0x10025ea14) runs
-    /// closure #1: MDQueryExecute(query, kMDQuerySynchronous) (0x10025ecb0; false gives the
+    /// closure #1: MDQueryExecute(query, kMDQuerySynchronous) (0x10025ecb0, the constant sent as CFOptionFlags; false gives the
     /// empty set 0x10025edf4), MDQueryGetResultCount (0x10025ecc8), MDQueryGetResultAtIndex
     /// per result (0x10025ed1c), MDItemCopyAttribute(item, kMDItemPath) cast to String
     /// (0x10025ed30-0x10025ed54), URL(fileURLWithPath:).standardizedFileURL
@@ -129,7 +129,7 @@ enum SpotlightSearch {
             .map { String($0.filter { $0.isLetter || $0.isNumber || $0 == "-" }) }
             .filter { !$0.isEmpty }
             .map { "(kMDItemTextContent == \"*\($0)*\"cd || kMDItemDisplayName == \"*\($0)*\"cd)" }
-        guard !clauses.isEmpty, !folders.isEmpty, let query = MDQueryCreate(kCFAllocatorDefault, clauses.joined(separator: " && ") as NSString, nil) else {
+        guard !clauses.isEmpty, !folders.isEmpty, let query = MDQueryCreate(kCFAllocatorDefault, clauses.joined(separator: " && ") as NSString, nil, nil) else {
             return []
         }
         MDQuerySetSearchScope(query, folders.map(\.path) as NSArray, 0)
@@ -139,7 +139,7 @@ enum SpotlightSearch {
             once.continuation = continuation
             DispatchQueue.global(qos: .userInitiated).async {
                 var found = Set<URL>()
-                if MDQueryExecute(query, kMDQuerySynchronous) {
+                if MDQueryExecute(query, CFOptionFlags(kMDQuerySynchronous.rawValue)) {
                     let count = MDQueryGetResultCount(query)
                     for index in 0..<count {
                         guard let item = MDQueryGetResultAtIndex(query, index),

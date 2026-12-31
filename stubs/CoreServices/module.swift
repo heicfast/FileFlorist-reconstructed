@@ -8,11 +8,18 @@ import Foundation
 public typealias MDQuery = AnyObject
 public typealias MDItem = AnyObject
 public typealias CFOptionFlags = UInt64
-public let kMDQuerySynchronous: CFOptionFlags = 1
+/// SDK shape: kMDQuerySynchronous is an MDQueryOptionFlags (CI 53042200425: "cannot
+/// convert value of type 'MDQueryOptionFlags' to expected argument type
+/// 'CFOptionFlags'"), so SpotlightSearch passes its rawValue.
+public struct MDQueryOptionFlags: RawRepresentable, Sendable {
+    public let rawValue: UInt
+    public init(rawValue: UInt) { self.rawValue = rawValue }
+}
+public let kMDQuerySynchronous = MDQueryOptionFlags(rawValue: 1)
 public let kCFAllocatorDefault: UnsafeMutableRawPointer? = nil
 public let kMDItemPath: NSString = "kMDItemPath"
 
-public func MDQueryCreate(_ allocator: UnsafeMutableRawPointer?, _ queryString: NSString?, _ sortingAttributes: NSArray?) -> MDQuery? { nil }
+public func MDQueryCreate(_ allocator: UnsafeMutableRawPointer?, _ queryString: NSString?, _ sortingAttributes: NSArray?, _ valueListAttributes: NSArray?) -> MDQuery? { nil }
 public func MDQuerySetSearchScope(_ query: MDQuery, _ scope: NSArray?, _ optionFlags: CFOptionFlags) {}
 public func MDQuerySetMaxCount(_ query: MDQuery, _ maxCount: Int) {}
 public func MDQueryExecute(_ query: MDQuery, _ flags: CFOptionFlags) -> Bool { false }
