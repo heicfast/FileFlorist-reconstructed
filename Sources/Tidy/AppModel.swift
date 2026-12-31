@@ -964,9 +964,17 @@ extension AppModel {
         // The pond's tiles take their places by name (closure #5 at 0x100020c38:
         // `{ $0.lastPathComponent < $1.lastPathComponent }`, line 723; the sorted
         // array is stored into sphere at 0x10001f804). The [URL: URL] the naming
-        // child consults for duplicates (closure #3 at 0x100027680) is built in
-        // the Task's first resumes — not decoded yet, so no file is pre-paired.
-        let duplicates: [URL: URL] = [:]
+        // child consults for duplicates (closure #3 at 0x100027680) is an async
+        // let inside the naming task: closure #1 () async -> [URL : URL] in
+        // closure #6 (0x100026468, 84 B) is a bare tail call to
+        // Duplicates.findAll(in:) (0x1005ad264) with the task context's array at
+        // +0x680 — the files to read; the child task is created at the top of the
+        // naming task (swift_task_create 0x100021f70, the task stored at context
+        // +0x760) and each naming child reads the map from context +0x20
+        // (0x100027670) before its find (0x100027680): a hit answers
+        // Tidier.duplicate(_:of:in:) (0x1000276c4), a miss reads the file. Run
+        // 408 showed the cost of an empty map: the original filed document.pdf
+        // into Duplicates/ and the rebuilt left it at the top of the demo folder.
         let toRead = state.sphere
         let tidier = Tidier(settings: settings, lessons: lessons)
         // The binary reads easyGoing here (closure #6 resume (1) 0x100022224)
@@ -995,7 +1003,24 @@ extension AppModel {
         var next = 0
         _scans[url] = Task { @MainActor [weak self] in
             guard let self else { return }
+            // The duplicate pairs are found while the first files are read: the
+            // async let's child task (closure #1 0x100026468 -> Duplicates.findAll
+            // 0x1005ad264) is created at the top of the naming task
+            // (swift_task_create 0x100021f70, the task parked at context +0x760)
+            // and runs beside the group; each naming child reads the map from
+            // the task context (+0x20, 0x100027670) before its find, which is
+            // the compiler's await of the async let at first use. Run 408 showed
+            // the cost of the rebuilt's empty map: the original filed
+            // document.pdf into Duplicates/ and the rebuilt left it in place.
+            async let pairs: [URL: URL] = Duplicates.findAll(in: toRead)
             var fresh: [Proposal] = []
+            var seenNow: [URL] = []
+            var answered = 0
+            var alreadyTidyNow = 0
+            // The naming children consult the map synchronously (the find at
+            // 0x100027680 runs before any read), so the parent has the map by
+            // the time the first child is added: await the async let here.
+            let duplicates = await pairs
             await withTaskGroup(of: (URL, Proposal).self) { group in
                 while next < min(width, toRead.count) {
                     let file = toRead[next]
@@ -1008,40 +1033,63 @@ extension AppModel {
                     next += 1
                 }
                 // The binary's flush (closure #1 0x100026520) touches the
-                // state through states.modify in a fixed order: state.seen with
-                // the batch's files (the field-offset entry 14 at 0x10002668c and
-                // the merged Set specialization 0x1000266ac), state.done += the
-                // batch's count (0x100026710-0x100026720), state.alreadyTidy +=
-                // the batch's count of answers that change nothing (0x10002677c-
-                // 0x10002678c), then one modify per proposal that passes the
-                // caller's test (0x1000268a8-0x1000268b8), writing it into the
-                // proposals and, when it moves (Proposal.moves 0x1000268dc), its
-                // group into state.groups (0x1000268e0-0x1000269e0). No lookCloser
-                // and no settleSphere here; both come once the group is drained,
-                // where pending.subtract(arriving) runs at four resumes
-                // (0x100023120, 0x100023c54, 0x1000250e0, 0x1000259cc). The seen
-                // write and the per-proposal test are not decoded to the
-                // instruction; the counters are.
+                // state through separate states accesses in a fixed order — the
+                // seen union, done, alreadyTidy, then one access per proposal —
+                // with no lookCloser and no settleSphere here; both come once the
+                // group is drained, where pending.subtract(arriving) also runs at
+                // four resumes (0x100023120, 0x100023c54, 0x1000250e0, 0x1000259cc).
+                // The rebuild below writes all of it in one access; the order of
+                // the observable effects is the same.
+                // The flush (closure #1 0x100026520, reported from AppModel.swift
+                // line 0x13 col 0x2fb): state.seen.formUnion(seen batch) (0x1000266ac,
+                // the field-offset vector entry for field 14), state.done += the
+                // answer count (0x100026710, +0x10), state.alreadyTidy += the seen
+                // batch's count (0x10002677c, +0x20), then one states access per
+                // proposal that passes the caller's test (0x1000268a8-0x1000268b8)
+                // writing it into proposals and, when it moves (Proposal.moves
+                // 0x1000268dc), its group into state.groups (0x1000268e0-0x1000269e0).
                 func flush() {
-                    guard !fresh.isEmpty else { return }
+                    guard !fresh.isEmpty || !seenNow.isEmpty else { return }
                     var state = self.state(for: url)
-                    state.done += fresh.count
-                    state.alreadyTidy += fresh.filter { !$0.changesSomething }.count
+                    state.seen.formUnion(seenNow)
+                    state.done += answered
+                    state.alreadyTidy += alreadyTidyNow
+                    for proposal in fresh where proposal.moves {
+                        state.groups[proposal.original] = proposal.destinationFolder?.lastPathComponent
+                    }
                     state.proposals.append(contentsOf: fresh)
                     state.pending.removeAll { arriving.contains($0) }
                     fresh = []
+                    seenNow = []
+                    answered = 0
+                    alreadyTidyNow = 0
                     self.states[url] = state
                 }
-                // Each answer is taken as it comes (fileExists 0x1000281e8,
-                // changesSomething 0x100028208); a flush follows only when the
-                // time since the last one is past min(count / 700 + 0.25, 1)
-                // seconds (Date.now 0x100028334, timeIntervalSince 0x100028364,
-                // the 700.0 divisor 0x1000283a4-0x1000283b0, fadd 0.25 0x1000283b8,
-                // the 1.0 cap 0x1000283bc-0x1000283d8), and one more file is
-                // added for every answer (0x1000285c8 onwards).
-                while let (_, proposal) = await group.next() {
+                // Per answer (resume (5) 0x100027ec8): the answer's count steps
+                // (0x100028194), then fileExists(atPath: url.path) (0x1000281e8; a
+                // missing file is passed over, 0x10002831c), then
+                // Proposal.changesSomething (0x100028208): a proposal that changes
+                // nothing adds its file to the seen batch (Set insert 0x1000282d8)
+                // and steps its counter (0x100028308); one that changes something is
+                // appended to the fresh batch (0x10002827c). A flush follows only
+                // when the time since the last one is past min(fresh / 700 + 0.25, 1)
+                // seconds (Date.now 0x100028334, timeIntervalSince 0x100028364, the
+                // 700.0 divisor 0x1000283a4-0x1000283b0, fadd 0.25 0x1000283b8, the
+                // 1.0 cap 0x1000283bc-0x1000283d8); the flush resets the fresh and
+                // seen arrays (0x1000284e8/0x100028500) and the counters
+                // (0x10002851c/0x100028534), then started = Date.now (0x10002853c),
+                // and one more file is added for every answer (0x1000285c8 onwards).
+                while let (file, proposal) = await group.next() {
                     if Task.isCancelled { group.cancelAll() }
-                    fresh.append(proposal)
+                    answered += 1
+                    if FileManager.default.fileExists(atPath: file.path) {
+                        if proposal.changesSomething {
+                            fresh.append(proposal)
+                        } else {
+                            seenNow.append(file)
+                            alreadyTidyNow += 1
+                        }
+                    }
                     if Date.now.timeIntervalSince(started) > min(Double(fresh.count) / 700 + 0.25, 1) {
                         flush()
                         started = .now
