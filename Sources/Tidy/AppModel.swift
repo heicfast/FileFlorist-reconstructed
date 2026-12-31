@@ -2188,14 +2188,16 @@ extension AppModel {
     /// limit: 200)` (0x100049cfc, w4 = 0xc8) or `meaning.rank(items, for:
     /// query, contentMatches:, limit: 60)` (0x100049d10, w3 = 0x3c), and the
     /// hits keep only files still on disk (`FileManager.default.fileExists(
-    /// atPath: hit.item.id.path)`, 0x100049d7c-0x100049db0). OPEN: the pass
-    /// that builds `contentMatches` in resume (6) 0x1000475d8 (an awaited
-    /// call over the query's words, then `Set(hits.map(\.item.id))` at
-    /// 0x1000478ec-0x1000479a8); until it is decoded the content set comes
-    /// from a classic pass over the raw text.
+    /// atPath: hit.item.id.path)`, 0x100049d7c-0x100049db0). The content
+    /// set is Spotlight's: resume (6) 0x1000475d8 stores query.understood
+    /// (the searchUnderstood setter 0x1000476b8), splits the raw text on
+    /// " " (0x100047704, omitting empty, map String.init 0x100047744) and
+    /// awaits SpotlightSearch.files(containing:in: folders) (0x100047844 ->
+    /// 0x10026188c; empty words skip the call, 0x1000477e4-0x100047848).
     private func rank(_ text: String, in items: [SearchItem]) async -> [SearchHit] {
         let query = QueryReader.read(text, now: .now, calendar: .current)
-        let content = Set(meaning.classic(items, for: text, contentMatches: [], limit: 200).map(\.item.id))
+        self.searchUnderstood = query.understood
+        let content = await SpotlightSearch.files(containing: text.split(separator: " ", omittingEmptySubsequences: true).map(String.init), in: folders)
         let hits = searchStyle == .classic
             ? meaning.classic(items, for: text, contentMatches: content, limit: 200)
             : meaning.rank(items, for: query, contentMatches: content, limit: 60)

@@ -1,3 +1,4 @@
+import CoreServices
 import SwiftUI
 import TidyCore
 
@@ -71,3 +72,87 @@ struct FileMenu: View {
 
 
 
+
+
+// Tidy/SearchView.swift — Spotlight's own index of what files say.
+// Evidence: demangled symbols — static Tidy.SpotlightSearch.files(containing: [Swift.String],
+// in: [Foundation.URL]) async -> Set<URL>: specialization <Arg[2] = Dead> 0x10026188c (entry),
+// resume (1) 0x1002618f8 (1,776 B), await resumes (2) 0x100261fe8 / (3) 0x10026203c; closure #4
+// (CheckedContinuation<Set<URL>, Never>) -> () 0x10025e680 (1,412 B); closure #1 @Sendable
+// 0x10025ec04 (564 B); closure #2's partial apply forwarder 0x100262160; the nested class
+// SpotlightSearch.Once (fieldmd 0x1006bd994: continuation var, lock let NSLock) with
+// give<A> 0x10025ee38 and deinit 0x10025efd0. Caller: AppModel's find(_:show:) resume (6)
+// 0x1000475d8 awaits it (0x100047844 -> 0x10026188c).
+
+enum SpotlightSearch {
+
+    /// Hands a continuation its one answer, whatever arrives first.
+    final class Once<Value> {
+        var continuation: CheckedContinuation<Value, Never>?
+        let lock = NSLock()
+
+        /// Evidence: give 0x10025ee38 — lock.lock (0x10025eecc), the continuation copied out
+        /// and set to nil (0x10025eefc-0x10025ef50), unlock (0x10025ef60), resume(returning:)
+        /// (0x10025ef98); nothing happens once it is nil.
+        func give(_ value: Value) {
+            lock.lock()
+            let held = continuation
+            continuation = nil
+            lock.unlock()
+            held?.resume(returning: value)
+        }
+    }
+
+    /// The files whose Spotlight text or name holds every word, asked of Spotlight's own
+    /// index and answered within three seconds.
+    /// Evidence: resume (1) 0x1002618f8 — each word keeps its letters, numbers and "-"
+    /// (isLetter 0x1002619a4, isNumber 0x1002619b4, "-" 0x1002619bc-0x1002619e4) and empty
+    /// results are skipped (0x100261ac8); the clause is "(kMDItemTextContent == \"*" + word +
+    /// "\"cd || kMDItemDisplayName == \"*" + word + "\"cd)" (literals at 0x1006caf40 /
+    /// 0x1006caf60, `"cd)` built at 0x100261c50), the clauses joined by " && "
+    /// (0x100261d48); MDQueryCreate(kCFAllocatorDefault, query, nil) (0x100261da0), nil
+    /// answers early (0x100261db4), MDQuerySetSearchScope(query, folders.map(\.path), 0)
+    /// (URL.path 0x100261e10, NSArray bridge 0x100261e94, 0x100261eb0) and
+    /// MDQuerySetMaxCount(query, 5000) (0x1388, 0x100261ec4); then
+    /// withCheckedContinuation (0x100261f58, "files(containing:in:)" 0x100261f38) running
+    /// closure #4: the continuation goes into a fresh Once (assign 0x10025e870);
+    /// DispatchQueue.global(qos: .userInitiated).async (0x10025e8b8-0x10025ea14) runs
+    /// closure #1: MDQueryExecute(query, kMDQuerySynchronous) (0x10025ecb0; false gives the
+    /// empty set 0x10025edf4), MDQueryGetResultCount (0x10025ecc8), MDQueryGetResultAtIndex
+    /// per result (0x10025ed1c), MDItemCopyAttribute(item, kMDItemPath) cast to String
+    /// (0x10025ed30-0x10025ed54), URL(fileURLWithPath:).standardizedFileURL
+    /// (0x10025ed68 / 0x10025ed80) into a Set (insert 0x10025edb0), once.give (0x10025ee08);
+    /// DispatchQueue.global().asyncAfter(deadline: .now() + 3) (0x10025eab0-0x10025eb98)
+    /// runs closure #2: MDQueryStop(query) (0x100262170) and once.give([]) (0x10026217c).
+    static func files(containing words: [String], in folders: [URL]) async -> Set<URL> {
+        let clauses = words
+            .map { String($0.filter { $0.isLetter || $0.isNumber || $0 == "-" }) }
+            .filter { !$0.isEmpty }
+            .map { "(kMDItemTextContent == \"*\($0)*\"cd || kMDItemDisplayName == \"*\($0)*\"cd)" }
+        guard !clauses.isEmpty, !folders.isEmpty, let query = MDQueryCreate(kCFAllocatorDefault, clauses.joined(separator: " && ") as NSString, nil) else {
+            return []
+        }
+        MDQuerySetSearchScope(query, folders.map(\.path) as NSArray, 0)
+        MDQuerySetMaxCount(query, 5000)
+        return await withCheckedContinuation { continuation in
+            let once = Once<Set<URL>>()
+            once.continuation = continuation
+            DispatchQueue.global(qos: .userInitiated).async {
+                var found = Set<URL>()
+                if MDQueryExecute(query, kMDQuerySynchronous) {
+                    let count = MDQueryGetResultCount(query)
+                    for index in 0..<count {
+                        guard let item = MDQueryGetResultAtIndex(query, index),
+                              let path = MDItemCopyAttribute(item, kMDItemPath)?.takeUnretainedValue() as? String else { continue }
+                        found.insert(URL(fileURLWithPath: path).standardizedFileURL)
+                    }
+                }
+                once.give(found)
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 3) {
+                MDQueryStop(query)
+                once.give([])
+            }
+        }
+    }
+}
