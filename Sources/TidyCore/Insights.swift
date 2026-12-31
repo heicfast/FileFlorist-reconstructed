@@ -466,6 +466,39 @@ public enum Insights {
                        files: papers.map(\.url), minis: [])
     }
 
+    /// The tax year a paper's name prints — "FY 2026-27" — or, for Indian papers
+    /// with none, the April-to-March year its date falls in.
+    /// Evidence: taxYear(of:calendar:indian:) 0x100476218 (3296 B): the name is
+    /// url.lastPathComponent (InsightFile field 0, 0x1004762e8); the FY pattern
+    /// 0x1006d28c0 `(?i)\bFY\s?(\d{4})\s?-\s?(\d{2,4})` and then the AY pattern
+    /// 0x1006d28f0 are searched with .regularExpression (0x1004763cc/0x10047677c),
+    /// the match's digit runs read with Character.isNumber and Int(_:radix: 10)
+    /// (0x1004766fc, 0x100476b8c); the label is "FY " + year + "-" +
+    /// String(format: "%02d", end % 100) (w8 = "FY " 0x5946/0x20 at
+    /// 0x100476840, '-' 0x100476884, the /100 magic 0x70a3…a3d7 and msub at
+    /// 0x1004768f4, "%02d" 0x100476df8); with no match and `indian` set, the
+    /// calendar's month and year of file.date (InsightFile field 2, 0x100476bd4;
+    /// component(_:from:) 0x100476be8/0x100476c2c) pick the start — month > 3
+    /// keeps the year, else the year before (cmp x20,#3 at 0x100476c40).
+    static func taxYear(of file: InsightFile, calendar: Calendar, indian: Bool) -> String? {
+        let name = file.url.lastPathComponent
+        let patterns = [
+            #"(?i)\bFY\s?(\d{4})\s?-\s?(\d{2,4})"#,
+            #"(?i)\bAY\s?(\d{4})\s?-\s?(\d{2,4})"#,
+        ]
+        for pattern in patterns {
+            guard let printed = name.range(of: pattern, options: .regularExpression) else { continue }
+            let numbers = name[printed].split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+            guard numbers.count >= 2 else { continue }
+            return "FY \(numbers[0])-\(String(format: "%02d", numbers[1] % 100))"
+        }
+        guard indian else { return nil }
+        let month = calendar.component(.month, from: file.date)
+        let year = calendar.component(.year, from: file.date)
+        let start = month > 3 ? year : year - 1
+        return "FY \(start)-\(String(format: "%02d", (start + 1) % 100))"
+    }
+
     /// Study material that piles up quietly.
     /// Evidence: studies(Context) -> Insight?
     static func studies(_ context: Context) -> Insight? {
