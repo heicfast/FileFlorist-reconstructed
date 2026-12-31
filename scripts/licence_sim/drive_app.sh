@@ -380,7 +380,7 @@ log "video pid $VID"
 # our diagnostic): launchd hands the variable to apps opened through LaunchServices.
 case "$PREFIX" in
   *rebuilt*)
-    SORTLOG="${PREFIX}-sort.log"   # PREFIX is screenshots/stages/rebuilt
+    SORTLOG="$PWD/${PREFIX}-sort.log"   # PREFIX is screenshots/stages/rebuilt; the app's own cwd is /, so the path must be absolute
     launchctl setenv FLORIST_SORTLOG "$SORTLOG" 2>/dev/null && log "sort log: $SORTLOG" || { unset SORTLOG; log "launchctl setenv unavailable: no sort log"; }
     ;;
 esac
@@ -712,7 +712,8 @@ choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
     # button then returns the folder the panel stands in.
     if wait_for has 'File Florist Demo' 6; then
       if [ "$AXOK" = 1 ] && resolve_pid; then
-        log "dblclick: $("$AX" dblclick "$PID" "File Florist Demo" 2>&1 | head -1)"
+        r="$("$AX" open "$PID" "File Florist Demo" 2>&1 | head -1)"; log "open: $r"
+        case "$r" in opened*) ;; *) log "dblclick: $("$AX" dblclick "$PID" "File Florist Demo" 2>&1 | head -1)" ;; esac
         sleep 1.2
       fi
       if texts | grep -qE 'Backup old\.zip|budget\.xlsx|clip_0001\.avi|config\.json'; then

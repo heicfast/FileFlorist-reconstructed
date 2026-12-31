@@ -188,15 +188,18 @@ func click(at point: CGPoint, pid: Int32) {
     }
 }
 
-/// A real double-click on a point (clickState 1 then 2, 60 ms apart) — an open
-/// panel's row opens the folder that way.
-func doubleClick(at point: CGPoint, pid: Int32) {
+/// A real double-click on a point (clickState 1 then 2, 60 ms apart) through the
+/// HID tap — an open panel's row opens the folder that way (events posted to
+/// the pid alone left the panel on Documents, run 52873730517).
+func doubleClick(at point: CGPoint) {
     let src = CGEventSource(stateID: .combinedSessionState)
+    CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(80_000)
     for state in [1, 2] {
         for kind in [CGEventType.leftMouseDown, .leftMouseUp] {
             guard let e = CGEvent(mouseEventSource: src, mouseType: kind, mouseCursorPosition: point, mouseButton: .left) else { continue }
             if kind == .leftMouseDown { e.setIntegerValueField(.mouseEventClickState, value: Int64(state)) }
-            e.postToPid(pid)
+            e.post(tap: .cghidEventTap)
             usleep(30_000)
         }
         usleep(60_000)
@@ -330,8 +333,34 @@ case "click":
     }
     if !found { fail("not found: \(args[3])", 2) }
     print("clicked \(args[3])")
+case "open":
+    // The row's AXOpen action, as the Finder's panels offer it for folders.
+    guard args.count >= 4, let pid = Int32(args[2]) else { fail("open <pid> <label>", 1) }
+    let openWant = args[3].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    var opened = false
+    outer: for w in windows(app(pid)) {
+        walk(w, maxDepth: 60) { el, _ in
+            if !opened && labels(el).contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == openWant }) {
+                var row: AXUIElement? = el
+                for _ in 0..<6 {
+                    if describe(row!).role == kAXRowRole { break }
+                    row = (try? row?.attribute(kAXParentAttribute)) ?? nil
+                    if row == nil { break }
+                }
+                if let row, describe(row).role == kAXRowRole {
+                    AXUIElementSetAttributeValue(row, kAXSelectedAttribute as CFString, kCFBooleanTrue)
+                    if AXUIElementPerformAction(row, kAXOpenAction as CFString) == .success { opened = true }
+                }
+            }
+        }
+        if opened { break outer }
+    }
+    print(opened ? "opened \(args[3])" : "no open action for \(args[3])")
+    exit(opened ? 0 : 3)
 case "dblclick":
     guard args.count >= 4, let pid = Int32(args[2]) else { fail("dblclick <pid> <label>", 1) }
+    frontmost(pid)
+    usleep(150_000)
     let want = args[3].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     var found = false
     outer: for w in windows(app(pid)) {
@@ -343,7 +372,7 @@ case "dblclick":
         for el in candidates {
             if labels(el).contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == want }) {
                 guard let r = frame(el), r.width > 0, r.height > 0 else { continue }
-                doubleClick(at: CGPoint(x: r.midX, y: r.midY), pid: pid)
+                doubleClick(at: CGPoint(x: r.midX, y: r.midY))
                 found = true
                 break outer
             }
