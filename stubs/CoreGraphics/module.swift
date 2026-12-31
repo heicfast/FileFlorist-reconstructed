@@ -76,6 +76,7 @@ public class CGContext {
     public func setLineJoin(_ join: CGLineJoin) {}
     public func setMiterLimit(_ limit: CGFloat) {}
     public func setShadow(offset: CGSize, blur: CGFloat, color: CGColor?) {}
+    public func setShadow(offset: CGSize, blur: CGFloat) {}
     public func beginPath() {}
     public func setCharacterSpacing(_ spacing: CGFloat) {}
     public func setAllowsAntialiasing(_ v: Bool) {}
@@ -114,6 +115,9 @@ public class CGContext {
     // real API: clip to the current path with a fill rule; interpolation quality in the SDK's CF_ENUM order
     public func clip(using rule: CGPathFillRule) {}
     public var interpolationQuality: CGInterpolationQuality = .default
+    public var blendMode: CGBlendMode = .normal
+    public func beginTransparencyLayer(auxiliaryInfo: CFDictionary?) {}
+    public func endTransparencyLayer() {}
     public func draw(_ image: CGImage, in rect: CGRect, byTiling: Bool) {}
     public func clear(_ rect: CGRect) {}
     public func saveGState() {}
@@ -421,7 +425,8 @@ public class CATransaction {
 public typealias CFTimeInterval = Double
 public enum CGLineCap: Int32 { case butt, round, square }
 public enum CGLineJoin: Int32 { case miter, round, bevel }
-public enum CGInterpolationQuality: Int32 { case `default` = 0, none = 1, low = 2, medium = 4, high = 3 }
+// CGInterpolationQuality in the SDK's CF_ENUM order (bake 0x1002e0a24 passes 3 = medium; isAllButBlank 0x1002e01e8 passes 4 = high)
+public enum CGInterpolationQuality: Int32 { case `default` = 0, none = 1, low = 2, medium = 3, high = 4 }
 public struct CGBitmapInfo: OptionSet { public let rawValue: UInt32; public init(rawValue: UInt32) { self.rawValue = rawValue }
     public static let alphaInfoMask = CGBitmapInfo(rawValue: 0x1F)
     public static let byteOrder32Little = CGBitmapInfo(rawValue: 0x2000) }

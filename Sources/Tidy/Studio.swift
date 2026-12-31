@@ -769,34 +769,127 @@ final class Thumbnails {
         return threshold < Double(light) / 576
     }
 
-    /// Bake a tile: rounded corners + optional glyph overlay (the static
-    /// bake(_:dark:glyph:glyphExtension:pixels:) — Arg[5]-dead specialisation;
-    /// draws into a CGContext of `pixels` square).
+    /// Bake a tile (the static bake(_:dark:glyph:glyphExtension:pixels:) —
+    /// the Arg[5]-dead specialisation 0x1002e02f4, 2812 B). p = Double(pixels)
+    /// (scvtf 0x1002e03bc), margin = p * 0.14 (0x1002e03d4); the bitmap is
+    /// Int(p + margin * 2) square — 122 for 96 (fadd/fadd/fcvtzs
+    /// 0x1002e03d8-0x1002e0434) — in CGColorSpace(name: .sRGB)! (nil traps,
+    /// 0x1002e042c -> brk), 8 bits, premultipliedLast (CGBitmapContextCreate
+    /// 0x1002e0450); a nil context answers nil (0x1002e0460). radius = p * 0.2
+    /// (0x1002e0474). A shadow is set before the paper: offset (0, -p * 0.05),
+    /// blur p * 0.09, CGColorCreateGenericGray(0, 0) (CGContextSetShadowWithColor
+    /// 0x1002e04f0: d0 = 0, d1 = -0.05 p, d2 = 0.09 p, x1 = the colour). Its
+    /// alpha is 0, so nothing shows; the dark ? 0.45 : 0.16 selected at
+    /// 0x1002e04a0 is never read. The paper — CGRect(margin, margin, p, p)
+    /// (0x1002e05a8-0x1002e05c4) as a rounded path of cornerWidth/Height =
+    /// radius (CGPathCreateWithRoundedRect 0x1002e05c4) — is filled with the
+    /// winding rule (0x1002e0608) in CGColorCreateSRGB(dark ? 0.149 : 0.984,
+    /// dark ? 0.137 : 0.976, dark ? 0.12 : 0.957, 1) (0x1002e0508-0x1002e058c);
+    /// the shadow is cleared (CGContextSetShadow 0/0/0, 0x1002e062c) and the
+    /// paper inset by p * 0.07 (CGRectInset 0x1002e065c) is clipped to a
+    /// rounded path of radius * 0.7 (0x1002e068c, clip(using:) 0x1002e06c0).
+    ///
+    /// With a glyph (0x1002e06d0): NSImage(systemSymbolName: glyph,
+    /// accessibilityDescription: nil) (0x1002e06f8), then
+    /// withSymbolConfiguration(NSImageSymbolConfiguration(pointSize: p * 0.34,
+    /// weight: .medium)) (0x1002e074c, 0x1002e0764); a nil at either step
+    /// falls through to the picture. The kind is glyph(for: URL(fileURLWithPath:
+    /// "x." + (glyphExtension ?? "txt"))) (0x1002e0788-0x1002e0800) and the
+    /// inset is filled with its paper colour — "tablecells" 0xE6EFE7/0x24302A,
+    /// "rectangle.on.rectangle" 0xF6E8DD/0x33291F, "chevron.left.forwardslash.
+    /// chevron.right" 0xE9E7EA/0x2A292C, anything else 0xF1E8D8/0x2E2820
+    /// (light/dark; csel 0x1002e086c, 0x1002e0cf0, 0x1002e0d98, 0x1002e0dc4;
+    /// the hex unpacking — >> 16, >> 8 & 0xFF, & 0xFF, each over 255 — is
+    /// inlined at 0x1002e0884-0x1002e08b8, see srgb(_:alpha:)). The configured
+    /// symbol's CGImage is asked for a proposed rect of its own size
+    /// (0x1002e08f0-0x1002e090c); nil answers the paper alone (0x1002e0918 ->
+    /// 0x1002e0ae0). scale = min(inset.width * 0.46 / width, inset.height *
+    /// 0.46 / height) (0x1002e0930-0x1002e0988) and dest = (midX - scale *
+    /// width / 2, midY - scale * height / 2, scale * width, scale * height)
+    /// (CGImageGetWidth/Height twice each, 0x1002e09a8-0x1002e0a04). Then
+    /// beginTransparencyLayer(nil) (0x1002e0a18), interpolation quality 3 =
+    /// .medium (0x1002e0a24), the symbol drawn (0x1002e0a44), blend mode 0x12
+    /// = .sourceOut (0x1002e0a50) and dest filled with the kind's tint at
+    /// alpha 0.9 — "tablecells" 0xA9D3B5/0x3E6B4E, "rectangle.on.rectangle"
+    /// 0xE8BE97/0x8A5A33, chevron… 0xC9C4CF/0x4A4650, else 0xE2B47A/0x8E561F
+    /// (0x1002e0a54-0x1002e0acc) — endTransparencyLayer (0x1002e0ad4).
+    ///
+    /// Without a glyph (or a symbol that will not configure; 0x1002e0afc):
+    /// image.size proposes the rect (0x1002e0b00) and
+    /// image.cgImage(forProposedRect:context:hints:) nil answers the paper
+    /// (0x1002e0b28); scale = min(inset.width / width, inset.height / height)
+    /// (0x1002e0b40-0x1002e0b84), w and h = scale times the pixel size
+    /// (0x1002e0b8c-0x1002e0ba4), quality .medium (0x1002e0bb0), drawn at
+    /// (midX - w / 2, midY - h / 2) (0x1002e0bc4-0x1002e0c08). The answer is
+    /// CGBitmapContextCreateImage (0x1002e0ae4, 0x1002e0c18).
     static func bake(_ image: NSImage, dark: Bool, glyph: String?, glyphExtension: String?, pixels: Int) -> CGImage? {
-        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
-        let side = CGFloat(pixels)
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
-        guard let ctx = CGContext(data: nil, width: pixels, height: pixels,
-                                  bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace,
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        ctx.clear(CGRect(x: 0, y: 0, width: side, height: side))
-        let rect = CGRect(x: 0, y: 0, width: side, height: side)
-        ctx.saveGState()
-        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: side / 5, cornerHeight: side / 5, transform: nil))
-        ctx.clip()
-        ctx.draw(cg, in: rect)
-        ctx.restoreGState()
-        if let glyph {
-            let attributed = NSAttributedString(string: glyph, attributes: [
-                .font: NSFont.systemFont(ofSize: side * 0.4, weight: .medium),
-                .foregroundColor: dark ? NSColor.white : NSColor.black,
-            ])
-            let line = CTLineCreateWithAttributedString(attributed)
-            let bounds = CTLineGetBoundsWithOptions(line, .useOpticalBounds)
-            ctx.textPosition = CGPoint(x: (side - bounds.width) / 2, y: (side - bounds.height) / 2)
-            CTLineDraw(line, ctx)
+        let p = Double(pixels)
+        let margin = p * 0.14
+        let side = Int(p + margin * 2)
+        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let radius = p * 0.2
+        context.setShadow(offset: CGSize(width: 0, height: -p * 0.05), blur: p * 0.09, color: CGColor(gray: 0, alpha: 0))
+        context.setFillColor(CGColor(srgbRed: dark ? 0.149 : 0.984, green: dark ? 0.137 : 0.976,
+                                      blue: dark ? 0.12 : 0.957, alpha: 1))
+        let paper = CGRect(x: margin, y: margin, width: p, height: p)
+        context.addPath(CGPath(roundedRect: paper, cornerWidth: radius, cornerHeight: radius, transform: nil))
+        context.fillPath(using: .winding)
+        context.setShadow(offset: .zero, blur: 0)
+        let inset = paper.insetBy(dx: p * 0.07, dy: p * 0.07)
+        context.addPath(CGPath(roundedRect: inset, cornerWidth: radius * 0.7, cornerHeight: radius * 0.7, transform: nil))
+        context.clip(using: .winding)
+        if let glyph,
+           let symbol = NSImage(systemSymbolName: glyph, accessibilityDescription: nil),
+           let configured = symbol.withSymbolConfiguration(NSImageSymbolConfiguration(pointSize: p * 0.34, weight: .medium)) {
+            let kind = Thumbnails.glyph(for: URL(fileURLWithPath: "x." + (glyphExtension ?? "txt")))
+            let (paperHex, tintHex): (UInt32, UInt32) = switch kind {
+            case "tablecells": (dark ? 0x24302A : 0xE6EFE7, dark ? 0x3E6B4E : 0xA9D3B5)
+            case "rectangle.on.rectangle": (dark ? 0x33291F : 0xF6E8DD, dark ? 0x8A5A33 : 0xE8BE97)
+            case "chevron.left.forwardslash.chevron.right": (dark ? 0x2A292C : 0xE9E7EA, dark ? 0x4A4650 : 0xC9C4CF)
+            default: (dark ? 0x2E2820 : 0xF1E8D8, dark ? 0x8E561F : 0xE2B47A)
+            }
+            context.setFillColor(Thumbnails.srgb(paperHex))
+            context.fill(inset)
+            var proposed = CGRect(x: 0, y: 0, width: configured.size.width, height: configured.size.height)
+            if let cg = configured.cgImage(forProposedRect: &proposed, context: nil, hints: nil) {
+                let scale = min(inset.width * 0.46 / Double(cg.width), inset.height * 0.46 / Double(cg.height))
+                let dest = CGRect(x: inset.midX - scale * Double(cg.width) / 2,
+                                  y: inset.midY - scale * Double(cg.height) / 2,
+                                  width: scale * Double(cg.width),
+                                  height: scale * Double(cg.height))
+                context.beginTransparencyLayer(auxiliaryInfo: nil)
+                context.interpolationQuality = .medium
+                context.draw(cg, in: dest, byTiling: false)
+                context.blendMode = .sourceOut
+                context.setFillColor(Thumbnails.srgb(tintHex, alpha: 0.9))
+                context.fill(dest)
+                context.endTransparencyLayer()
+            }
+            return context.makeImage()
         }
-        return ctx.makeImage()
+        var proposed = CGRect(x: 0, y: 0, width: image.size.width, height: image.size.height)
+        guard let cg = image.cgImage(forProposedRect: &proposed, context: nil, hints: nil) else {
+            return context.makeImage()
+        }
+        let scale = min(inset.width / Double(cg.width), inset.height / Double(cg.height))
+        let w = scale * Double(cg.width)
+        let h = scale * Double(cg.height)
+        context.interpolationQuality = .medium
+        context.draw(cg, in: CGRect(x: inset.midX - w / 2, y: inset.midY - h / 2, width: w, height: h), byTiling: false)
+        return context.makeImage()
+    }
+
+    /// A packed 0xRRGGBB as a CoreGraphics colour (inlined into bake at
+    /// 0x1002e0884-0x1002e08b8 and 0x1002e0a5c-0x1002e0a98: lsr 16, ubfx 8, 8,
+    /// and 0xFF, each converted and divided by 255.0 — no mask on the top
+    /// byte — then CGColorCreateSRGB).
+    private static func srgb(_ hex: UInt32, alpha: CGFloat = 1) -> CGColor {
+        CGColor(srgbRed: CGFloat(hex >> 16) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: alpha)
     }
 }
 

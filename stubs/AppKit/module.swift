@@ -125,9 +125,19 @@ public class NSImage {
     public func addRepresentation(_ rep: NSImageRep) {}
     public func unlockFocus() {}
     public func draw(in rect: CGRect) {}
+    // real API: NSImage(systemSymbolName:accessibilityDescription:) is the failable
+    // factory for +imageWithSystemSymbolName:accessibilityDescription: (bake 0x1002e06f8),
+    // withSymbolConfiguration(_:) for +imageWithSymbolConfiguration: (0x1002e0764)
+    public convenience init?(systemSymbolName name: String, accessibilityDescription: String?) { nil }
+    public func withSymbolConfiguration(_ configuration: NSImageSymbolConfiguration) -> NSImage? { nil }
     public class NSImageRep {
         public enum Hint: Hashable {}
     }
+}
+// real API: NSImageSymbolConfiguration is a top-level AppKit class
+public class NSImageSymbolConfiguration {
+    // +configurationWithPointSize:weight: (bake 0x1002e074c)
+    public init(pointSize: CGFloat, weight: NSFont.Weight = .regular) {}
 }
 public class NSPasteboard {
     public static let general = NSPasteboard()
