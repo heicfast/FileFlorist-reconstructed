@@ -186,6 +186,28 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   state+ZIP pattern 0x1006d8b50 and the currency pattern 0x1006d8be0 as tie-breakers.
   `dates(in:)` closure #6 0x1005a3b70 (4 KB): the birth flag's consumer, the
   `\d{4}|\b(jan|…|dec)` follow-up, `reread` 0x1005a4b34.
+- Insights: `taxYear(of:calendar:indian:)` 0x100476218 is missing from our source —
+  the `FY` / `AY` patterns 0x1006d28c0 / 0x1006d28f0 over `url.lastPathComponent`
+  (InsightFile field 3), the digit runs parsed as Int, the label "FY" + year + "-" + end
+  (w10 = 100 at 0x1004768e8); the `indian` fallback after the AY pass is past the decode
+  window. The eleven builders (bills 0x100450ed8, expiring 0x10046fe88, spending
+  0x1004720a4, trips 0x1004737fc, tax 0x10045364c, studies 0x100476ef8, memories
+  0x100454f28, screenshots 0x100478a94, videos 0x100456a80, storage 0x10047a508,
+  subject(of:) 0x10046d9c8) carry our placeholder figure labels; the binary's are:
+  "N bills due in the next two weeks" / "bill due in the next two weeks", "the next 30
+  days" / "due in the next 30 days", "N photos in the past year" / "photo in the past
+  year" + "Most photographed: " + " in your folders.", "papers run out within a year" /
+  "paper runs out within a year" / "within two months" + "Next to run out: " +
+  "where each one is" + " in your folders, each a click away.", "spent in the past 12
+  months" / "spent this month" / " in the past year", "journeys in the past year" /
+  "journey in the past year" / "in the past year" / " in the past year; the latest was ",
+  "Usually filed with Form 16", "notes and assignments", "screenshots this month" /
+  "screenshot this month" / "older than three months" / "Older than three months" /
+  " One is older than three months." / " are older than three months." / "from their
+  names", "\(category.label) take the most: " + "By kind", "\(category) take the most
+  space", "Bills that come back" + " back regularly; how each compares with the last is
+  inside.", subject(of:)'s `^(q|no\.?|#)?\d+(st|nd|rd|th)?\.?$` and
+  `^[a-z]{2,4}\d{2,4}[a-z]?$`.
 - VideoReader.look(at:seconds:) resume (2) 0x1005d9d1c: per image a grayscale bitmap
   context (CGBitmapContextCreate device gray, interpolation, draw), `FramePicker.stillness`
   0x1005e6e68 and `FramePicker.pick` 0x1005e6f9c over the frames, then resume (3)

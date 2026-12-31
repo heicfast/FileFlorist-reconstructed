@@ -842,7 +842,7 @@ final class Thumbnails {
         context.clip(using: .winding)
         if let glyph,
            let symbol = NSImage(systemSymbolName: glyph, accessibilityDescription: nil),
-           let configured = symbol.withSymbolConfiguration(NSImageSymbolConfiguration(pointSize: p * 0.34, weight: .medium)) {
+           let configured = symbol.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: p * 0.34, weight: .medium)) {
             let kind = Thumbnails.glyph(for: URL(fileURLWithPath: "x." + (glyphExtension ?? "txt")))
             let (paperHex, tintHex): (UInt32, UInt32) = switch kind {
             case "tablecells": (dark ? 0x24302A : 0xE6EFE7, dark ? 0x3E6B4E : 0xA9D3B5)
@@ -862,7 +862,7 @@ final class Thumbnails {
                 context.beginTransparencyLayer(auxiliaryInfo: nil)
                 context.interpolationQuality = .medium
                 context.draw(cg, in: dest, byTiling: false)
-                context.blendMode = .sourceOut
+                context.setBlendMode(.sourceOut)
                 context.setFillColor(Thumbnails.srgb(tintHex, alpha: 0.9))
                 context.fill(dest)
                 context.endTransparencyLayer()

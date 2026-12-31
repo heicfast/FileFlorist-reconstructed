@@ -129,15 +129,17 @@ public class NSImage {
     // factory for +imageWithSystemSymbolName:accessibilityDescription: (bake 0x1002e06f8),
     // withSymbolConfiguration(_:) for +imageWithSymbolConfiguration: (0x1002e0764)
     public convenience init?(systemSymbolName name: String, accessibilityDescription: String?) { nil }
-    public func withSymbolConfiguration(_ configuration: NSImageSymbolConfiguration) -> NSImage? { nil }
+    public func withSymbolConfiguration(_ configuration: NSImage.SymbolConfiguration) -> NSImage? { nil }
     public class NSImageRep {
         public enum Hint: Hashable {}
     }
-}
-// real API: NSImageSymbolConfiguration is a top-level AppKit class
-public class NSImageSymbolConfiguration {
-    // +configurationWithPointSize:weight: (bake 0x1002e074c)
-    public init(pointSize: CGFloat, weight: NSFont.Weight = .regular) {}
+    // real API: the symbol configuration is nested — NSImage.SymbolConfiguration
+    // (CI 53033271520: "'NSImageSymbolConfiguration' has been renamed to
+    // 'NSImage.SymbolConfiguration'")
+    public class SymbolConfiguration {
+        // +configurationWithPointSize:weight: (bake 0x1002e074c)
+        public init(pointSize: CGFloat, weight: NSFont.Weight = .regular) {}
+    }
 }
 public class NSPasteboard {
     public static let general = NSPasteboard()
