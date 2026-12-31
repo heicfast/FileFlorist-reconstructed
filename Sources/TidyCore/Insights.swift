@@ -337,14 +337,79 @@ public enum Insights {
         return subject?.isEmpty == false ? subject : name
     }
 
-    /// The subject of a "Pay X" or "X invoice" style name. Evidence: subject(of:) -> String?.
+    /// The words that name a paper's kind rather than its subject. Evidence:
+    /// the one-time initializer 0x10045c2ac (its only reader is subject(of:),
+    /// 0x10046e2ac) builds a Set<String> from the static array at 0x100737090.
+    private static let studyWords: Set<String> = [
+        "notes", "note", "assignment", "assignments", "lecture", "lectures", "chapter", "unit",
+        "module", "lab", "tutorial", "practical", "worksheet", "homework", "class", "lesson",
+        "revision", "summary", "questions", "answers", "exercise", "exercises", "exam", "test",
+        "quiz", "syllabus", "slides", "handout", "study", "material", "final", "draft", "part",
+        "week", "sem", "semester", "ncert", "pdf", "solutions", "solved",
+    ]
+
+    /// A number or code that names a part rather than a subject ("3", "Q3", "No.
+    /// 12", "#7A", "ch12", "hw03"). Evidence: the two literal patterns compared
+    /// with range(of:options:.regularExpression) in subject(of:) at
+    /// 0x10046e1d8 and 0x10046e270.
+    private static let partNumber = #"^(q|no\.?|#)?\d+(st|nd|rd|th)?\.?$"#
+    private static let partCode = #"^[a-z]{2,4}\d{2,4}[a-z]?$"#
+
+    /// What a paper is about, from its name: the part before any " - ", " – ",
+    /// "(", "," or ": ", without the words that only say what kind of paper it
+    /// is, its numbers and codes, the roman-numeral parts (i … vi) and a
+    /// trailing "and / of / for / the / on / in / to"; at most the first four
+    /// words, the first capitalised and the rest lowercased unless they are a
+    /// short acronym (two to five letters, all caps) — nil when nothing is
+    /// left. Evidence: subject(of:) 0x10046d9c8 — the five cuts in this order
+    /// at 0x10046dab8 / 0x10046db74 / 0x10046dc3c / 0x10046dcfc / 0x10046ddb8
+    /// (each a plain range(of:) and text[..<lowerBound]), split(separator: " ")
+    /// (0x10046de80, maxSplits Int.max, omitting empty) mapped to Strings; the
+    /// filter drops a word whose lowercased form is in studyWords (0x10046e038)
+    /// or in ["i", "ii", "iii", "iv", "v", "vi"] (0x100736f80) or matches
+    /// partNumber / partCode (0x10046e1d8, 0x10046e270); the trailing
+    /// stop words come off last-in-first (0x10046e390–0x10046e54c); the first
+    /// four words (0x10046e594) are kept as they are when they are an acronym
+    /// of two to five letters (count ≤ 5 and == uppercased(), 0x10046e604–
+    /// 0x10046e670), otherwise the first is prefix(1).uppercased() +
+    /// dropFirst().lowercased() (0x10046e69c–0x10046e764) and the rest
+    /// lowercased (0x10046e674); joined with " " (0x10046e878); no words
+    /// left answers nil (0x10046e7dc).
     public static func subject(of name: String) -> String? {
-        let cleaned = name
-            .replacingOccurrences(of: #"^pay\b"#, with: "", options: .regularExpression)
-            .replacingOccurrences(of: #"(invoice|receipt|bill)s?$"#, with: "", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return cleaned.isEmpty ? nil : cleaned.capitalized
+        var text = name
+        for separator in [" - ", " – ", "(", ",", ": "] {
+            if let range = text.range(of: separator) {
+                text = String(text[..<range.lowerBound])
+            }
+        }
+        var kept = text.split(separator: " ", maxSplits: .max, omittingEmptySubsequences: true)
+            .map(String.init)
+            .filter { word in
+                let lower = word.lowercased()
+                if studyWords.contains(lower) || romanParts.contains(lower) { return false }
+                if lower.range(of: partNumber, options: .regularExpression) != nil { return false }
+                if lower.range(of: partCode, options: .regularExpression) != nil { return false }
+                return true
+            }
+        while let last = kept.last, trailingWords.contains(last.lowercased()) {
+            kept.removeLast()
+        }
+        let shown = kept.prefix(4).enumerated().map { index, word -> String in
+            if word.count <= 5, word.count > 1, word == word.uppercased() { return word }
+            if index == 0 { return word.prefix(1).uppercased() + word.dropFirst().lowercased() }
+            return word.lowercased()
+        }
+        return shown.isEmpty ? nil : shown.joined(separator: " ")
     }
+
+    /// The roman numerals dropped from a subject. Evidence: the Set built from
+    /// the static array at 0x100736f80 (six Strings) at 0x10046de48.
+    private static let romanParts: Set<String> = ["i", "ii", "iii", "iv", "v", "vi"]
+
+    /// The words a subject does not end with. Evidence: the static array at
+    /// 0x100737020 destroyed with count 7 at 0x10046de38 and 0x10046e588 (seven
+    /// compares in a row, 0x10046e3b0–0x10046e4f0).
+    private static let trailingWords: [String] = ["and", "of", "for", "the", "on", "in", "to"]
 
     /// Every insight worth showing, best first.
     /// Evidence: found(in:mine:now:calendar:) -> [Insight] builds the full list.
