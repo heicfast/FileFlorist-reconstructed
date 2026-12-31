@@ -201,12 +201,26 @@ enum Classifier {
 
     /// Words that say a document is a form, in any language the words come in.
     static let formPhrases: [String] = WorldWords.formWords.map { plain($0).trimmingCharacters(in: .whitespaces) }
-    /// Read a file's words and name its kind, with how surely.
+    /// Read a file's words and name its kind, with how surely. Evidence: judge
+    /// 0x10037eee4 (9244 B): fixedCategory (0x10037f010) and the content's
+    /// printed codes (`PrintedCode.settles`, 0x10037f078) answer first, certain;
+    /// the name is `plain(facts.name + " " + content.title)` (0x10037f09c-
+    /// 0x10037f130), the lines the first 60 of the text flattened (0x10037f16c),
+    /// the bag the first 4000 letters of the text plus that name (0x10037f5a0-
+    /// 0x10037f644); `callsItselfPlain(name, lines.joined())` sets the plain
+    /// flag (0x10037f7e4, or after `callsItselfForm` when fewer than four lines,
+    /// 0x10037fb6c); a sign whose settling word is in the bag (or a heading
+    /// equal to a line) answers (sign.category, .certain) at once (the signs
+    /// loop 0x10037faa4-0x10037fb14 → 0x10037fc38); an image answers
+    /// fallbackCategory with .likely when no line was read, else .weak
+    /// (0x100380f20-0x100380fe8); the plain flag answers (.document, .certain)
+    /// (0x1003811bc → 0x10037fca0); otherwise .likely / the final (.document,
+    /// .weak) (0x1003811c0-0x1003811f0, 0x10037fca0).
     static func judge(_ facts: FileFacts, _ content: FileContent) -> (category: FileCategory, certainty: Certainty) {
         if let fixed = fixedCategory(facts) { return (fixed, .certain) }
         if let kind = formatKind(facts) { return (kind, .certain) }
-        let top = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(40).map(String.init)
-        if callsItselfForm(top) { return (.document, .likely) }
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).prefix(60).map(String.init)
+        let top = Array(lines.prefix(40))
         var best: (FileCategory, Int, Int)?
         for sign in signs {
             var settled = 0
@@ -214,34 +228,60 @@ enum Classifier {
             for word in sign.settling where has(word, in: content.text) { settled += 1 }
             for word in sign.pointing where has(word, in: content.text) { pointed += 1 }
             for heading in sign.headings {
-            if content.headings.contains(where: { plain($0) == plain(heading) }) { settled += 2 }
-        }
+                if content.headings.contains(where: { plain($0) == plain(heading) }) { settled += 2 }
+            }
             if settled + pointed > 0, best == nil || settled > best!.1 {
                 best = (sign.category, settled, pointed)
             }
         }
         if let best, best.1 >= 2 { return (best.0, .certain) }
+        if callsItselfPlain(name: facts.baseName, top: lines.map(plain).joined(separator: "")) { return (.document, .certain) }
+        if callsItselfForm(top) { return (.document, .likely) }
         if let best, best.1 + best.2 >= 2 { return (best.0, .likely) }
         if selfDescription(content) != nil { return (fallbackCategory(facts, content), .likely) }
         return (fallbackCategory(facts, content), .weak)
     }
 
-    /// A kind fixed by the file's extension alone, or nil.
+    /// A kind fixed by the file's format alone, or nil when the words inside
+    /// must decide. Evidence: fixedCategory 0x10037d1c4 (1352 B) — the extension
+    /// lowercased (0x10037d27c); `codeExtensions.contains` (0x10037d2a8) with
+    /// "ts" (0x7374, 0x10037d2b0) kept for the type tests when
+    /// `isTransportStream(facts.url)` (0x10037d2e0; `tbz` → .code 0x10037d3c4);
+    /// `facts.type` (entry +0x20) non-nil and `conforms(to: .movie)` (0x10037d368-
+    /// 0x10037d390) → .video 0x13; `facts.isScreenshot` (entry +0x34, 0x10037d3a4)
+    /// → .screenshot 0xa; then four static extension arrays — 0x10072e7f0 (8:
+    /// dmg pkg mpkg exe msi appimage deb rpm) → .installer 0x10, 0x10072e890 (9:
+    /// zip rar 7z tar gz tgz bz2 xz zst) → .archive 0x11, 0x10072e940 (5: epub
+    /// mobi azw azw3 ibooks) → .ebook 0xf, `Formats.readable.contains` (0x10037d4cc)
+    /// → nil 0x16, 0x10072e9b0 (6: xlsx xls numbers ods csv tsv) → .spreadsheet
+    /// 0xd, 0x10072ea30 (4: pptx ppt key odp) → .presentation 0xe; a nil type →
+    /// .other 0x15 (0x10037d594); `conforms(to: .audio)` → .audio 0x12 (0x10037d5d0);
+    /// .sourceCode / .json / .shellScript → .code 0x14 (0x10037d5fc-0x10037d650);
+    /// else `ContentReader.canRead(type)` (0x10037d6c4) — true → nil, false →
+    /// .other (0x10037d6e4-0x10037ec). Pictures are therefore NOT a fixed kind:
+    /// a photograph is read like a document (its words can make it a receipt,
+    /// a ticket, a form), and only a screen capture is fixed by its marker.
     static func fixedCategory(_ facts: FileFacts) -> FileCategory? {
-        switch facts.fileExtension.lowercased() {
-        case "jpg", "jpeg", "png", "heic", "tiff", "gif", "webp", "raw", "dng", "cr2", "nef", "arw":
-            return facts.isScreenshot ? .screenshot : .photo
-        case "crdownload", "part", "download": return nil
-        case "pdf": return nil
-        case "zip", "rar", "7z", "tar", "gz", "bz2", "xz", "iso": return .archive
-        case "mp3", "wav", "aac", "flac", "m4a", "ogg", "wma": return .audio
-        case "mov", "mp4", "m4v", "avi", "mkv", "webm", "mts", "ts": return .video
-        case "xls", "xlsx", "numbers", "csv", "tsv": return .spreadsheet
-        case "key", "ppt", "pptx": return .presentation
-        case "epub", "mobi", "azw3": return .ebook
-        case "app", "dmg", "pkg", "deb", "exe", "msi": return .installer
-        default: return codeExtensions.contains(facts.fileExtension.lowercased()) ? .code : nil
+        let ext = facts.fileExtension.lowercased()
+        if codeExtensions.contains(ext) {
+            if ext == "ts", isTransportStream(facts.url) {
+                // a transport stream goes on to the type tests (it is a movie)
+            } else {
+                return .code
+            }
         }
+        if let type = facts.type, type.conforms(to: .movie) { return .video }
+        if facts.isScreenshot { return .screenshot }
+        if ["dmg", "pkg", "mpkg", "exe", "msi", "appimage", "deb", "rpm"].contains(ext) { return .installer }
+        if ["zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "zst"].contains(ext) { return .archive }
+        if ["epub", "mobi", "azw", "azw3", "ibooks"].contains(ext) { return .ebook }
+        if Formats.readable.contains(ext) { return nil }
+        if ["xlsx", "xls", "numbers", "ods", "csv", "tsv"].contains(ext) { return .spreadsheet }
+        if ["pptx", "ppt", "key", "odp"].contains(ext) { return .presentation }
+        guard let type = facts.type else { return .other }
+        if type.conforms(to: .audio) { return .audio }
+        if type.conforms(to: .sourceCode) || type.conforms(to: .json) || type.conforms(to: .shellScript) { return .code }
+        return ContentReader.canRead(type) ? nil : .other
     }
 
     /// Whether a file is one of Apple's own working formats, by extension.
@@ -296,9 +336,32 @@ enum Classifier {
         return nil
     }
 
+    /// Words that make a document plain writing — a note, a letter, a report.
+    /// Evidence: the static string array at 0x10072de00 (21 entries, the loop
+    /// count 0x15 in callsItselfPlain 0x10037e1bc): unsubscribe, meeting notes,
+    /// minutes of, newsletter, blog, draft, recipe, ideas, guide, notes, plan,
+    /// requirements, report, proposal, job description, cover letter, dear,
+    /// agenda, update, article, available.
+    static let plainWords: [String] = [
+        "unsubscribe", "meeting notes", "minutes of", "newsletter", "blog", "draft", "recipe", "ideas", "guide",
+        "notes", "plan", "requirements", "report", "proposal", "job description", "cover letter", "dear",
+        "agenda", "update", "article", "available"
+    ]
+
     /// Whether a name and a top line both say plain writing.
+    /// Evidence: callsItselfPlain(name:top:) 0x10037e1bc (1056 B): the 21 plain
+    /// words above, each tested with `String.contains` against the name and the
+    /// top line (0x10037e2ec, 0x10037e2fc / 0x10037e338), a phrase's first scalar
+    /// routed through a Latin-range test (the SIMD compare at 0x10037e254) and a
+    /// leading "*" (0x2a, 0x10037e31c) handled apart; judge sets its "plain"
+    /// flag from the answer (0x10037f7e4-0x10037f7f0) and returns (.document,
+    /// .certain) for it at the end (0x1003811bc → 0x10037fca0) when no sign
+    /// settled the kind first — which is how "Team sync notes" and "Quarterly
+    /// report" come out as documents in the original's practice folder.
     static func callsItselfPlain(name: String, top: String) -> Bool {
-        plainHeadings.contains(plain(name)) || plainHeadings.contains(plain(top))
+        let saidName = plain(name)
+        let saidTop = plain(top)
+        return plainWords.contains { has($0, in: saidName) || has($0, in: saidTop) }
     }
 
     /// Whether a file's name and first words both call themselves plain writing.
@@ -319,14 +382,17 @@ enum Classifier {
         return .document
     }
 
-    /// Whether a category is named from a file's content rather than its shape.
+    /// Whether a fixed kind is still named from what is inside the file. Evidence:
+    /// namedFromContent 0x100381300 (32 B) — `category.rawValue < 0x14` (`cmp
+    /// w8, #0x14; cset lo`) and bit `rawValue` of the mask 0xe8400 (`mov w9,
+    /// #0x8400; movk w9, #0xe, lsl #16; lsr w9, w9, w0`): bits 10, 15, 17, 18,
+    /// 19 — screenshot, ebook, archive, audio and video. Those are read (and so
+    /// named from their words, title, contents or transcript) even though their
+    /// kind is fixed; a picture's kind is not fixed at all (see fixedCategory).
     static func namedFromContent(_ category: FileCategory) -> Bool {
         switch category {
-        case .invoice, .receipt, .bankStatement, .taxDocument, .contract, .idDocument,
-             .ticket, .resume, .studyMaterial, .document:
-            return true
-        default:
-            return false
+        case .screenshot, .ebook, .archive, .audio, .video: return true
+        default: return false
         }
     }
 

@@ -637,11 +637,19 @@ public struct Tidier {
             candidate = fixed
         } else if plainlyHeaded {
             candidate = known?.category ?? .document
-        } else if known != nil {
+        } else {
+            // OPEN (slice A, OPEN-6): the binary carries the chain's nil (tag
+            // 0x16) into the non-optional FileDescription.category when no
+            // lesson, fixed kind, plain heading or known document applies and
+            // `weigh` has nothing to say (it only runs while `open`); the
+            // original still files a certain reading — the practice folder's
+            // Amazon Web Services invoice lands in Finance, the lease in
+            // Documents (run 52878299287) — so the reading's own kind stands in.
             candidate = format ?? judged?.category ?? reading.category
         }
         let open = fixed == nil && lesson == nil && known == nil && !plainlyHeaded && format == nil
         let weighed = Self.weigh(facts, content, reading: reading, judged: judged?.category, open: open)
+        SortLog.note("judge \(facts.name): reading=\(reading.category) \(reading.certainty) format=\(format.map { "\($0)" } ?? "-") kind=\(formatKind.map { "\($0)" } ?? "-") known=\(known != nil) headed=\(plainlyHeaded) open=\(open) -> weighed=\(weighed.category.map { "\($0)" } ?? "-") candidate=\(candidate)")
         candidate = weighed.category ?? candidate
         if let model = judged?.category, let weighedKind = weighed.category, model == weighedKind,
            [.invoice, .receipt].contains(weighedKind), fixed == nil, lesson == nil, known == nil,

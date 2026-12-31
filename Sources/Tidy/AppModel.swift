@@ -1127,6 +1127,7 @@ extension AppModel {
             let standard = file.standardizedFileURL
             if tidied.contains(standard) || putBack.contains(standard) { return false }
             if handledArrivals.contains(file) { return false }
+            if FileInspector.isFolder(file) { return false }
             return !ignored.contains(file.path)
         }
         guard !kept.isEmpty else { return }

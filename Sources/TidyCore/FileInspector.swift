@@ -86,10 +86,15 @@ public enum FileInspector {
         }
         var children = try manager.contentsOfDirectory(atPath: folder.path)
         // Hidden and placeholder files don't count as work (the .-files and
-        // iCloud scaffolding the original filters via isPlaceholder).
+        // iCloud scaffolding the original filters via isPlaceholder), and
+        // neither do folders: the specialized listing (0x10040c4b4) walks the
+        // directory with opendir/readdir and records regular files only — the
+        // folders the app itself makes (Images, Screenshots, …) never arrive as
+        // work, where a plain contentsOfDirectory listing would rename them
+        // ("Screenshot 2026-12-31", run 52878299287).
         children.removeAll { $0.hasPrefix(".") }
         let urls = children.map { folder.appendingPathComponent($0) }
-            .filter { !FileSafety.isPlaceholder($0) }
+            .filter { !FileSafety.isPlaceholder($0) && !FileInspector.isFolder($0) }
         var pairs: [(url: URL, created: Date)] = urls.map { ($0, dateAdded($0) ?? now) }
         pairs.sort { $0.created > $1.created }
         if let newest, pairs.count > newest {
@@ -109,12 +114,20 @@ public enum FileInspector {
             let name = url.lastPathComponent
             guard !name.hasPrefix(".") else { return false }
             guard !FileSafety.isPlaceholder(url) else { return false }
+            guard !FileInspector.isFolder(url) else { return false }
             return true
         }
         let ordered = candidates.sorted { (dateAdded($0) ?? now) > (dateAdded($1) ?? now) }
         let unfinished = candidates.contains { FileSafety.isPlaceholder($0) }
         return Listing(files: ordered, unfinished: unfinished, removed: nil,
                        total: candidates.count)
+    }
+
+    /// Whether a path is a folder rather than a file (a plain stat: S_IFDIR).
+    public static func isFolder(_ url: URL) -> Bool {
+        var info = stat()
+        guard stat(url.path, &info) == 0 else { return false }
+        return (info.st_mode & S_IFMT) == S_IFDIR
     }
 
     /// When a file arrived in its folder — the added-time xattr macOS keeps

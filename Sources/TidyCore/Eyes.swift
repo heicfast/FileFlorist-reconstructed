@@ -233,7 +233,7 @@ extension Eyes.Reading {
         guard ordered.count >= 2 else { return ordered.map(\.line) }
         let median = ordered.map(\.height).sorted()[ordered.count / 2]
         guard median > 0 else { return [] }
-        return ordered.filter { $0.height >= median * 1.25 && !$0.line.trimmingCharacters(in: .whitespaces).isEmpty }
+        return ordered.filter { $0.height >= median * 1.25 && $0.line.contains(where: \.isLetter) }
             .sorted { $0.top < $1.top }.prefix(4).map(\.line)
     }
 
