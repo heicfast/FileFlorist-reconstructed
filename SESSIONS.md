@@ -10119,3 +10119,10 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   row. The 20 files did not meet a sort in either app: with no folder selected both windows read "Nothing
   waiting" and the pill never counted, so the drive now clicks the demo row once it appears (5678169); the
   after-sort trees of that run are therefore still the before-sort trees.
+- Session 40, continued 34: run 52901613607 (fa9fcda) green and alive; the picture text keeps its lines, so the
+  receipt photo's sender is "Blue Bottle Coffee" alone and the screenshot's name date is 2026-10-21 as in the
+  original. Two names still off: the photo reads "Blue Bottle Coffee 2026 receipt $9.75 2026-12-31.jpg" (the
+  year TitleBlock.completed adds, and today's date because describe guessed .photo from the extension before
+  the kind word was looked for) and the screenshot "Checkout screenshot 2026-10-21.png" (the window-title rule
+  kept "Checkout"; the original reads "Payment failed screenshot"). The first is addressed in the next commit
+  (a picture takes the reading's kind when its words name one); the second is open in PictureTitle.forRules.
