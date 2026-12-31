@@ -10089,3 +10089,24 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   with `hidkey`/`hidtype` (HID-tap keys and typing, which reach the open panel macOS hosts in another process)
   tried first by the demo picker, and a HARNESS-axtool.txt marker beside the stage dumps whenever the AX path
   is unavailable, so a green run cannot hide an undriven app again.
+- Session 40, continued 32 (2999e40 → fa9fcda): runs 52892523980 (2999e40) and 52896877475 (8473465) green and
+  alive, no crash report. The rebuilt's practice tree after the tour (run 52896877475) against the original's
+  (52865325893): Archives/a8f3…zip = same; Installers/Figma-125.2.dmg = same; Travel/"Air India boarding pass
+  2026-11-12.pdf" = same; Finance/"Amazon Web Services invoice $43.12 2026-10-02.pdf" + "… 2.pdf" = same
+  (the currency sign now travels with the total — the binary's totalAmount pattern 0x1006d86b0 — and the kind
+  word is lowercased); Documents/"Quarterly report Q3 2026.pdf" = same; Documents/scan0001.pdf → "Residential
+  Lease Agreement 2026 2026-03-01.pdf" (original "Residential Lease Agreement 2026-03-01.pdf": the printed date
+  is right now, TitleBlock.completed still adds the year); Documents/untitled.txt → "Team sync notes 2026
+  document 2026-10-14.txt" (original "Team sync notes 2026-10-14.txt": TitleBlock adds "2026", NamePatterns
+  "document"); Finance/IMG_2834.jpg → "Blue Bottle Coffee Order 2231 receipt $9.75 2026-12-31.jpg" (original
+  "Blue Bottle Coffee receipt $9.75 2026-10-18.jpg": the receipt is recognised and filed in Finance — one
+  settling word now settles the kind — but the image's words were joined on one line, so the sender ran on and
+  the first date was lost; fixed in fa9fcda by joining the reading's lines with line breaks); Screenshots →
+  "Checkout Payment failed Your card screenshot 2026-12-31.png" (original "Payment failed screenshot
+  2026-10-21.png": PictureTitle.forRules finds nothing to say and the date in the file name was not read —
+  the day-stamp fallback is in fa9fcda, the title is open).
+  isUnclear splits on non-letters after all: with digits kept in the word, "IMG_2834" and "scan0001" read as
+  telling words and were left unrenamed in 52892523980.
+  Harness: the axtool build failed again in 52892523980 (the `open` command's parent walk used a method
+  AXUIElement does not have); fixed in 0d4a68b and parse-checked locally. Run 52896950177 (0d4a68b) is the
+  first with a compiling axtool since 52870492764; its demo stage is the one to read.
