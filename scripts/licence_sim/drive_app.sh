@@ -572,7 +572,13 @@ check_black "23-tour-ended"
 # folder lives INSIDE Documents: the panel's first column lists it by name.
 demo_assets="/tmp/ff-demo-assets"; demo_folder="$HOME/Documents/File Florist Demo"
 UA="FileFloristParityHarness/1.0 (https://github.com/heicfast/FileFlorist-reconstructed; CI sample fetch)"
-make_demo_folder() {
+make_demo_folder() {  # the files wait in a staging folder beside the demo folder
+  # The 20 files are dropped in only after the folder has been added (below):
+  # a folder's existing files are not arrivals, so both apps showed "Nothing
+  # waiting" for a full demo folder (runs 52896950177, 52904490380); files
+  # that land in a watched folder afterwards fly into the pond and are sorted.
+  local demo_stage="$demo_folder.staging"
+  rm -rf "$demo_stage"; mkdir -p "$demo_stage"
   mkdir -p "$demo_assets"
   fetch() { [ -s "$demo_assets/$2" ] || curl -fsSL -A "$UA" --max-time 60 -o "$demo_assets/$2" "$1" || log "fetch failed: $1"; }
   fetch "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" dummy.pdf
@@ -590,20 +596,21 @@ make_demo_folder() {
   fetch "https://raw.githubusercontent.com/rafaelreis-hotmart/Audio-Sample-files/master/sample.wav" voice.wav
   fetch "https://raw.githubusercontent.com/opencv/opencv/master/samples/data/lena.jpg" faces.jpg
   fetch "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/Megamind.avi" clip.avi
-  rm -rf "$demo_folder"; mkdir -p "$demo_folder"
-  [ -s "$demo_assets/dummy.pdf" ]  && cp "$demo_assets/dummy.pdf"  "$demo_folder/scan_final_FINAL.pdf"
-  [ -s "$demo_assets/sample.pdf" ] && cp "$demo_assets/sample.pdf" "$demo_folder/document.pdf"
-  [ -s "$demo_assets/sample.pdf" ] && cp "$demo_assets/sample.pdf" "$demo_folder/document (2).pdf"
-  [ -s "$demo_assets/exif.jpg" ]   && cp "$demo_assets/exif.jpg"   "$demo_folder/IMG_0001.jpg"
-  [ -s "$demo_assets/small.jpg" ]  && cp "$demo_assets/small.jpg"  "$demo_folder/download (3).jpg"
-  [ -s "$demo_assets/small.png" ]  && cp "$demo_assets/small.png"  "$demo_folder/Screenshot 2026-12-30 at 9.00.00 AM.png"
-  [ -s "$demo_assets/bunny.mp4" ]  && cp "$demo_assets/bunny.mp4"  "$demo_folder/VID_20261230.mp4"
-  [ -s "$demo_assets/latin1.txt" ] && cp "$demo_assets/latin1.txt" "$demo_folder/untitled.txt"
-  [ -s "$demo_assets/photo.heic" ] && cp "$demo_assets/photo.heic" "$demo_folder/IMG_2207.heic"
-  [ -s "$demo_assets/voice.wav" ] && cp "$demo_assets/voice.wav" "$demo_folder/Voice Memo (12).wav"
-  [ -s "$demo_assets/faces.jpg" ] && cp "$demo_assets/faces.jpg" "$demo_folder/DSC04321.jpg"
-  [ -s "$demo_assets/clip.avi" ]  && cp "$demo_assets/clip.avi"  "$demo_folder/clip_0001.avi"
-  python3 - "$demo_folder" <<'PY' || log "demo generator failed"
+  rm -rf "$demo_stage"; mkdir -p "$demo_stage"
+  rm -rf "$demo_folder"; mkdir -p "$demo_folder"      # empty when the picker adds it
+  [ -s "$demo_assets/dummy.pdf" ]  && cp "$demo_assets/dummy.pdf"  "$demo_stage/scan_final_FINAL.pdf"
+  [ -s "$demo_assets/sample.pdf" ] && cp "$demo_assets/sample.pdf" "$demo_stage/document.pdf"
+  [ -s "$demo_assets/sample.pdf" ] && cp "$demo_assets/sample.pdf" "$demo_stage/document (2).pdf"
+  [ -s "$demo_assets/exif.jpg" ]   && cp "$demo_assets/exif.jpg"   "$demo_stage/IMG_0001.jpg"
+  [ -s "$demo_assets/small.jpg" ]  && cp "$demo_assets/small.jpg"  "$demo_stage/download (3).jpg"
+  [ -s "$demo_assets/small.png" ]  && cp "$demo_assets/small.png"  "$demo_stage/Screenshot 2026-12-30 at 9.00.00 AM.png"
+  [ -s "$demo_assets/bunny.mp4" ]  && cp "$demo_assets/bunny.mp4"  "$demo_stage/VID_20261230.mp4"
+  [ -s "$demo_assets/latin1.txt" ] && cp "$demo_assets/latin1.txt" "$demo_stage/untitled.txt"
+  [ -s "$demo_assets/photo.heic" ] && cp "$demo_assets/photo.heic" "$demo_stage/IMG_2207.heic"
+  [ -s "$demo_assets/voice.wav" ] && cp "$demo_assets/voice.wav" "$demo_stage/Voice Memo (12).wav"
+  [ -s "$demo_assets/faces.jpg" ] && cp "$demo_assets/faces.jpg" "$demo_stage/DSC04321.jpg"
+  [ -s "$demo_assets/clip.avi" ]  && cp "$demo_assets/clip.avi"  "$demo_stage/clip_0001.avi"
+  python3 - "$demo_stage" <<'PY' || log "demo generator failed"
 import sys, zipfile, os
 d = sys.argv[1]
 with zipfile.ZipFile(os.path.join(d, "a8f3e2b1c4d5e6f7a9b0.zip"), "w") as z:
@@ -659,8 +666,8 @@ open(os.path.join(d, "page.html"), "w").write('<!doctype html><html><head><title
 open(os.path.join(d, "config.json"), "w").write('{"theme": "dark", "autosave": true, "recent": ["a.txt", "b.txt"]}\n')
 open(os.path.join(d, "notes.md"), "w").write('# Ideas\n\n- sort the downloads folder\n- back up photos\n')
 PY
-  log "generated: $(ls "$demo_folder" 2>/dev/null | grep -E "\.(zip|csv|docx|xlsx|html|json|md)$" | tr "\n" " ")"
-  log "demo folder: $(ls "$demo_folder" 2>/dev/null | wc -l | tr -d ' ') files"
+  log "generated: $(ls "$demo_stage" 2>/dev/null | grep -E "\.(zip|csv|docx|xlsx|html|json|md)$" | tr "\n" " ")"
+  log "demo folder: $(ls "$demo_stage" 2>/dev/null | wc -l | tr -d ' ') files"
 }
 open_panel_up() {  # the app's open panel (the window titled "Open") is showing
   [ "$AXOK" = 1 ] && resolve_pid && "$AX" windows "$PID" 2>/dev/null | grep -q '|Open|'
@@ -774,6 +781,13 @@ if choose_demo_folder; then
   if [ "$AXOK" = 1 ] && resolve_pid; then
     click_label "File Florist Demo"; sleep 2.5
     log "demo row clicked; texts: $(texts | grep -iE 'sort|waiting|file' | head -6 | tr '\n' '|' | cut -c1-240)"
+  fi
+  # Now the files arrive: copied from the staging folder into the watched one.
+  mkdir -p "$demo_folder"
+  if cp "$demo_folder.staging"/* "$demo_folder"/ 2>/dev/null; then
+    log "demo files dropped into the folder as arrivals: $(ls "$demo_folder" | wc -l | tr -d ' ')"
+  else
+    log "demo files could not be dropped into the folder"
   fi
   wait_for has 'Sort [0-9]+ File|Nothing waiting|waiting to bloom' 30 || true
 else
