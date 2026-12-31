@@ -98,7 +98,19 @@ enum PictureTitle {
     // MARK: - Which one it is
 
     /// The reference a word points at — the number beside "Invoice", the code
-    /// beside "Booking" — read from the picture's own words.
+    /// beside "Booking" — read from the picture's own words, one branch per kind.
+    /// Evidence: which(for:) specialization 0x100549798 (switch on the word,
+    /// compares 0x100549f64 "weather", 0x10054a098 "map", 0x10054a59c "order",
+    /// 0x10054a918 "invitation", 0x10054addc "recipe", 0x10054b0ac "article",
+    /// 0x10054b340 "email", 0x10054b7a0 "balance", 0x10054bb38 "otp",
+    /// 0x10054be38 "steps", 0x10054bebc "song", 0x10054c070 "nutrition label",
+    /// 0x10054c1d0 "notice", 0x10054c6f8 "terminal", 0x10054c858 "code",
+    /// 0x10054cd64 "quote", 0x10054cee8 "book cover", 0x10054d0ec "wireframe",
+    /// 0x10054d184 "slide", 0x10054d1d0 "ad", 0x10054d25c "meme", 0x10054d3e0
+    /// "alert", 0x10054d484 "video call"); short #1 at 0x1005445ac; whole #1 at
+    /// 0x100544694 (pattern 0x1006d7200 at 0x100544b34); closure #20 at
+    /// 0x100542688 (0x1006d7910), closure #22 at 0x100542800, #23 at 0x100542a04,
+    /// #24 at 0x100542988, #25 at 0x100542ba4 (0x1006d7280).
     static func which(for word: String, in content: FileContent) -> String? {
         // The token glued to the word on the same line: "Invoice #1042".
         func short(_ line: String) -> String? {
@@ -109,17 +121,178 @@ enum PictureTitle {
                   token.contains(where: \.isNumber) else { return nil }
             return String(token)
         }
-        // A whole short line that is itself the reference: "INV-2026-1042".
+        // A whole line that is itself the reference: "INV-2026-1042", so long as
+        // it is not a heading a recipe or an invitation begins with.
         func whole(_ line: String?) -> String? {
-            guard let line, line.count >= 4, line.count <= 32, isReference(line) else { return nil }
+            guard let line, line.count >= 4, line.count <= 32 else { return nil }
+            if line.range(of: #"(?i)^(by|ingredients|method|directions|serves|menu|rsvp|a novel|presents|with|and|or)\b"#,
+                          options: .regularExpression) != nil { return nil }
+            let parts = line.split(separator: " ", omittingEmptySubsequences: true)
+            guard parts.count >= 1, parts.count <= 3, parts.allSatisfy({ $0.contains(where: \.isNumber) }) else { return nil }
             return line
         }
-        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
-        for line in lines {
-            if let token = short(line) { return token }
-        }
-        for line in lines where line.count <= 32 {
-            if let held = whole(line) { return held }
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        let said = lines.filter { !isScreenFurniture($0) }
+        let caseInsensitive: String.CompareOptions = [.regularExpression, .caseInsensitive]
+        switch word {
+        case "weather":
+            // The temperature's line, and the word for the day printed just above it.
+            for (place, line) in lines.enumerated()
+            where line.range(of: #"^-?\d{1,3}\s?°[CF]?$"#, options: .regularExpression) != nil {
+                guard place > 0 else { continue }
+                for before in lines[..<place].reversed() where !isScreenFurniture(before) {
+                    if before.contains(where: \.isNumber) { break }
+                    return short(before)
+                }
+            }
+        case "map":
+            // The place after "to", and the step after the directions.
+            let to = /(?i)\bto\s+([^•\n]{3,40}?)\s*(?:•|\n|$)/
+            for line in lines {
+                if let held = try? to.firstMatch(in: line[...]),
+                   let token = short(String(held.1).trimmingCharacters(in: .whitespaces)) { return token }
+            }
+            for (place, line) in lines.enumerated()
+            where line.range(of: #"(?i)^(directions|route)$"#, options: .regularExpression) != nil {
+                if place + 1 < lines.count, let token = short(lines[place + 1]) { return token }
+                if place + 2 < lines.count, let token = short(lines[place + 2]) { return token }
+            }
+        case "order":
+            // The order's own line, named as a window names a page: "Order #1042 — Shop".
+            let titled = /^(.{2,40}?)\s[—–-]\s.*(?i:order)/
+            for line in lines {
+                if let held = try? titled.firstMatch(in: line[...]) {
+                    let name = String(held.1).trimmingCharacters(in: .whitespaces)
+                    if let token = short(name) ?? whole(name) { return token }
+                }
+            }
+            for line in said
+            where line.range(of: "out for delivery|arriving|delivered|shipped|ordered|\\border\\b|qty|track|expected|on the way|#\\d",
+                             options: caseInsensitive) != nil
+            || line.range(of: #"(?i)\b\d+\s?(min|km|mi|h)\b"#, options: .regularExpression) != nil {
+                if let token = short(line) { return token }
+                if (try? titled.firstMatch(in: line[...])) != nil, let token = whole(line) { return token }
+            }
+        case "invitation":
+            // Who invites, and what they ask for.
+            for line in lines
+            where line.range(of: "you are invited|you're invited|invited|join us|please join|save the date|together with|celebrate|rsvp|presents",
+                             options: caseInsensitive) != nil {
+                if let token = short(line) { return token }
+            }
+        case "recipe":
+            for line in said
+            where line.range(of: #"(?i)^ingredients\b"#, options: .regularExpression) != nil {
+                if let token = short(line) { return token }
+                if let token = whole(line) { return token }
+            }
+        case "article":
+            for line in said
+            where line.range(of: #"(?i)\bmin read\b"#, options: .regularExpression) != nil {
+                if let token = short(line) { return token }
+                if let token = whole(line) { return token }
+            }
+        case "email":
+            // The sender's line: "From: Anna Lee", "By Anna Lee".
+            for line in lines
+            where line.range(of: #"(?i)^from:?\s"#, options: .regularExpression) != nil
+            || line.range(of: #"(?i)^by\s"#, options: .regularExpression) != nil {
+                if let token = short(line) { return token }
+                let sender = line.split(separator: " ").suffix(2).joined(separator: " ").uppercased()
+                if said.contains(where: { $0.uppercased() == sender }), let token = whole(line) { return token }
+            }
+        case "balance":
+            for line in lines
+            where line.range(of: #"(?i)balance|account|savings"#, options: .regularExpression) != nil {
+                let kept = line.split(separator: " ").joined(separator: " ")
+                if let token = short(kept) { return token }
+                var rest = line.split(separator: " ").map(String.init)
+                if rest.count >= 13 { rest.removeFirst() }
+                if let token = short(rest.joined(separator: " ")) { return token }
+            }
+        case "otp":
+            let sender = /[—–-]\s*([A-Z][\w&.' -]{2,40}?)\s*$/
+            for line in lines {
+                if let token = short(line) { return token }
+                if let held = try? sender.firstMatch(in: line[...]) {
+                    let name = String(held.1).trimmingCharacters(in: .whitespaces)
+                    if let token = short(name) { return token }
+                }
+            }
+        case "steps":
+            return "daily"
+        case "song":
+            for line in lines
+            where line.range(of: #"\d{1,2}:\d{2}"#, options: caseInsensitive) != nil {
+                if let token = short(line) { return token }
+            }
+        case "nutrition label":
+            for line in lines
+            where line.range(of: #"(?i)\bnutrition(al)? (facts|information)\b"#, options: .regularExpression) != nil {
+                if let token = short(line) { return token }
+            }
+        case "notice":
+            // When a notice is for: the words around "starts", "tomorrow" and the like.
+            let when: Set<String> = ["starts", "begins", "closes", "off", "shall", "would", "in", "by", "this", "today", "tomorrow"]
+            let dated = lines.filter { line in
+                line.split(separator: " ").contains { when.contains($0.lowercased()) }
+            }.joined(separator: " ")
+            let trimmed = dated.trimmingCharacters(in: .punctuationCharacters)
+            if let token = short(trimmed) { return token }
+            for line in lines where line.range(of: promptPattern, options: .regularExpression) != nil {
+                if let token = short(line) { return token }
+            }
+        case "terminal":
+            let prompt = /^\S+@\S+\s+\S+\s*[%$#]\s+(\S.*)$/
+            for line in lines {
+                if let held = try? prompt.firstMatch(in: line[...]) {
+                    let command = String(held.1).trimmingCharacters(in: .whitespaces)
+                    if let token = short(command) { return token }
+                }
+            }
+        case "code":
+            let file = /^([\w.-]+\.[A-Za-z]{1,5})\s/
+            for line in lines.prefix(2) where line.range(of: codeTitlePattern, options: .regularExpression) != nil {
+                if let token = short(line) { return token }
+                if let held = try? file.firstMatch(in: line[...]),
+                   let token = short(String(held.1).trimmingCharacters(in: .whitespaces)) { return token }
+            }
+        case "quote":
+            let bookish = lines.filter { bookLines.contains($0.lowercased()) }.count
+            for line in lines where line.range(of: #"^[—–-]\s*\p{L}"#, options: .regularExpression) != nil {
+                if bookish > 0, let token = short(line) { return token }
+                let cleaned = said.joined(separator: " ").replacingOccurrences(of: "\"“”'‘’.,:;", with: "")
+                if let token = short(cleaned) { return token }
+            }
+        case "book cover":
+            // The book's own lines, with "— after …" and the like taken off the front.
+            let kept = lines.filter { !bookLines.contains($0.lowercased()) }
+                .map { $0.replacingOccurrences(of: "^[—–-]\\s*(?:after\\s+)?", with: "", options: .regularExpression) }
+            if let token = short(kept.joined(separator: " ")) { return token }
+        case "wireframe":
+            if let first = lines.first(where: { placeholders.contains($0.lowercased()) }),
+               let token = short(first) { return token }
+        case "slide":
+            if let token = short(lines.prefix(2).joined(separator: " ")) { return token }
+        case "ad":
+            if let token = short(lines.joined(separator: " ")) { return token }
+        case "meme":
+            let text = lines.prefix(2).joined(separator: " ")
+            if let token = short(readable(text)) { return token }
+        case "alert":
+            if lines.contains(where: { $0.hasSuffix(".") }), let token = short(lines.joined(separator: " ")) { return token }
+        case "video call":
+            // Who is still on the call: the names printed above "Leave".
+            if lines.contains(where: { $0.range(of: #"(?i)•\s*leave$"#, options: .regularExpression) != nil }) {
+                let callers = lines.map {
+                    $0.replacingOccurrences(of: #"(?i)\s*•\s*leave$"#, with: "", options: .regularExpression)
+                }
+                if let token = short(callers.joined(separator: " ")) { return token }
+            }
+        default:
+            break
         }
         // The printed codes carry references of their own.
         for code in content.codes ?? [] {
@@ -161,12 +334,14 @@ enum PictureTitle {
     }
 
     /// Whether a line is OCR noise: rune soup, lone numbers, bare codes.
+    /// Evidence: isJunk specialization 0x10054f86c — the punctuation a line may
+    /// keep is the literal at 0x1006d7980, `"&'’.,:!?-+#/()"`.
     static func isJunk(_ line: String) -> Bool {
         let bare = line.filter { !$0.isWhitespace }
         guard !bare.isEmpty else { return true }
         let letters = bare.filter(\.isLetter)
         guard Double(letters.count) / Double(bare.count) >= 0.6 else { return true }
-        let allowed = "&’.,:!?-+#/()"
+        let allowed = "&'’.,:!?-+#/()"
         for character in line where !character.isLetter && !character.isNumber && !character.isWhitespace {
             if !allowed.contains(character) { return true }
         }
@@ -230,13 +405,18 @@ enum PictureTitle {
         return bare
     }
 
-    /// The subject when a line describes the picture in so many words.
+    /// The subject when a line describes the picture in so many words, with a
+    /// leading article taken off: "a sunset", not "photo of a sunset".
+    /// Evidence: describe specialization 0x100552f6c — replacingOccurrences of
+    /// 0x1006d79a0 `^(?i)(a|an|the)\s+` with "" at 0x1005530d8 (options 0x400).
     static func described(_ line: String) -> String? {
         let lowered = line.lowercased()
         for head in ["photo of", "picture of", "screenshot of", "image of",
                      "photo showing", "picture showing", "scan of"] {
             if let spot = lowered.range(of: head) {
                 let subject = String(line[spot.upperBound...]).trimmingCharacters(in: .whitespaces)
+                    .replacingOccurrences(of: "^(?i)(a|an|the)\\s+", with: "", options: .regularExpression)
+                    .trimmingCharacters(in: .whitespaces)
                 if subject.count >= 2 { return subject }
             }
         }
@@ -349,9 +529,13 @@ enum PictureTitle {
         return held.contains { !known.contains($0) }
     }
 
-    /// The biggest line a picture prints, when it prints one worth naming.
+    /// The biggest line a picture prints, when it prints one worth naming, with
+    /// the quotes and stops around it taken off.
+    /// Evidence: printed specialization 0x10054fb68 — trimmingCharacters(in:
+    /// .whitespacesAndNewlines.union(CharacterSet(charactersIn: 0x1006d7960
+    /// `"“”'‘’.,:;`))) at 0x10054fc48-0x10054fc88.
     static func printed(_ line: String, in content: FileContent) -> String? {
-        let bare = readable(line)
+        let bare = readable(line).trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\"“”'‘’.,:;")))
         guard !bare.isEmpty else { return nil }
         guard !isJunk(bare), !isScreenFurniture(bare), !isAddress(bare) else { return nil }
         let lowered = bare.lowercased()
@@ -361,21 +545,130 @@ enum PictureTitle {
     }
 
     /// The kind of picture this is, from what it shows of the world.
+    /// Evidence: kind(from:) specialization 0x100545c54 — "business card" 0x100546310
+    /// (phone 0x1006d73d0 @0x100546110, e-mail 0x1006d7410 @0x100546198, web
+    /// 0x1006d7440 @0x100546214, options 0x401 = [.regularExpression, .caseInsensitive]);
+    /// measure words 0x1007426b8 loop 0x100546378; "recipe" 0x1005470e0 (ingredients
+    /// @0x10054659c, method 0x1006d7460 @0x100546630); priced lines 0x1006d74a0 @0x100546734
+    /// (options 0x400); "menu" 0x100547160 (@0x1005468ac); "invitation" 0x1005471a0
+    /// (0x1006d74d0 @0x10054694c, 0x1006d7500 @0x1005469d0); "nutrition label" 0x1005477c0
+    /// (0x1006d7520 @0x100546a54, 0x1006d7550 @0x100546ad8, 0x1006d7570 @0x100546b5c);
+    /// "notice" 0x100547ad0; "quote" 0x100547b24 (0x1006d6ea0 @0x100546e9c, options
+    /// 0x400); "book cover" 0x1005475ac; "wireframe" 0x100547134; "slide" 0x100548404
+    /// (presenterPattern 0x100742748 @0x100547278); "ad" 0x100547438 (0x1006d7770 @0x100547350,
+    /// 0x1006d77f0 @0x1005473e8); "meme" 0x100548c08; then the screen kinds from 0x100547b74:
+    /// "weather" 0x100548430, "song" 0x1005485a0, "map" 0x100548930, "email" 0x1005485f4,
+    /// "balance" 0x1005485cc, "otp" 0x100548980, "steps" 0x1005483cc, "order" 0x100548a2c,
+    /// "article" 0x100548960, "alert" 0x100549074, "terminal" 0x100549010, "code" 0x100549034,
+    /// "video call" 0x100548fc4 (closure #19 0x1005455c8, closure #20 0x100542688).
     static func kind(from content: FileContent, screenshot: Bool, screenLike: Bool) -> String? {
-        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
-        if screenshot || screenLike {
-            for line in lines {
-                let bare = line.trimmingCharacters(in: .whitespaces)
-                if bare.range(of: codeTitlePattern, options: .regularExpression) != nil { return "code" }
-                if bare.range(of: promptPattern, options: .regularExpression) != nil { return "terminal" }
-                if bare.range(of: presenterPattern, options: .regularExpression) != nil { return "presentation" }
-                let lowered = bare.lowercased()
-                if alertKinds.contains(where: { lowered.hasPrefix($0) }) { return "alert" }
-            }
-            return "screenshot"
+        let lines = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        // Every line run together, lowercased, with a space kept at the end so that
+        // patterns anchored at the end still find a word.
+        let flat = content.text.lowercased().replacingOccurrences(of: "\n", with: " ") + " "
+        let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+        func has(_ pattern: String) -> Bool { flat.range(of: pattern, options: options) != nil }
+        // A business card: a phone number, and a web address whenever it has an e-mail,
+        // over a handful of short lines.
+        if !screenshot,
+           has(#"(\+\d{1,3}[\s-]?)?\(?\d{2,5}\)?[\s-]?\d{3,5}[\s-]?\d{3,5}"#),
+           !has(#"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}"#) || has(#"\bwww\.|https?://"#),
+           (3...14).contains(lines.count),
+           lines.allSatisfy({ $0.split(separator: " ").count < 9 }) {
+            return "business card"
         }
-        if let named = content.headings.compactMap({ kindNamed(in: $0) }).first { return named }
-        if !(content.codes ?? []).isEmpty { return "document" }
+        // A recipe names its ingredients, and either its method or a couple of measures.
+        let measures = ["tsp", "tbsp", "teaspoon", "tablespoon", "cup", "cups", "grams", "ml", "pinch"]
+            .filter { has("\\b\($0)\\b") }.count
+        if has(#"\bingredients\b"#),
+           has(#"\b(method|directions|instructions|steps|preparation)\b"#) || measures >= 2 {
+            return "recipe"
+        }
+        // A menu is mostly lines that end in a price.
+        let priced = lines.filter {
+            $0.range(of: #"(\s|^)[₹$€£]?\d{2,4}(\.\d{2})?$"#, options: .regularExpression) != nil
+        }
+        if priced.count > 4, has(#"\bmenu\b"#) { return "menu" }
+        if has(#"\b(you are invited|you're invited|rsvp)\b"#), has(#"\b(invited|join us|celebrate)\b"#) {
+            return "invitation"
+        }
+        if has(#"\bnutrition(al)? (facts|information)\b"#), has(#"\b(energy|calories|kcal)\b"#),
+           has(#"\b(protein|fat|carbohydrates?|sugars?)\b"#) {
+            return "nutrition label"
+        }
+        if lines.count >= 2,
+           noticeHeads.contains(lines[0].lowercased()) || noticeHeads.contains(lines[1].lowercased()) {
+            return "notice"
+        }
+        if let first = lines.first?.first, "\"“'«".contains(first),
+           lines.dropFirst().contains(where: { $0.range(of: #"^[—–-]\s*\p{L}"#, options: .regularExpression) != nil }) {
+            return "quote"
+        }
+        if lines.count <= 8, lines.contains(where: { bookLines.contains($0.lowercased()) }) {
+            return "book cover"
+        }
+        if lines.filter({ placeholders.contains($0.lowercased()) }).count > 2 { return "wireframe" }
+        if lines.count <= 3,
+           lines.dropFirst().contains(where: { $0.range(of: presenterPattern, options: .regularExpression) != nil }) {
+            return "slide"
+        }
+        if lines.count <= 5,
+           has(#"\b(shop now|order now|book now|buy now|sign up|learn more|join us|register now|visit us|shop the|\d+% off|free shipping|sale)\b"#),
+           !has(#"\b(total|paid|invoice|receipt|subtotal)\b"#) {
+            return "ad"
+        }
+        // A meme is a few lines of plain words shouted in capitals.
+        let words = lines.flatMap { $0.split(separator: " ") }
+        let lettered = words.filter { $0.contains { $0.isLetter } }
+        let wordlike = words.filter { $0.count >= 2 && ($0.first?.isLetter == true || $0.first == "'" || $0.first == "’") }
+        if (2...4).contains(lines.count), (3...12).contains(lettered.count), wordlike.count >= 3,
+           lettered.count * 3 <= wordlike.count * 4,
+           content.text.filter(\.isLetter).allSatisfy(\.isUppercase) {
+            return "meme"
+        }
+        guard screenshot || screenLike else { return nil }
+        // What screens print around their content.
+        if has(#"\bh:\s?-?\d+°"#), has(#"\bl:\s?-?\d+°"#) { return "weather" }
+        if has(#"\b\d{1,2}:\d{2}\b"#), has(#"-\d{1,2}:\d{2}\b"#) { return "song" }
+        if has(#"\b\d+\s?min\b"#), has(#"\b\d+(\.\d)?\s?(km|mi)\b"#), has(#"\b(route|directions|go)\b"#) {
+            return "map"
+        }
+        if has(#"\bfrom:?\s"#), has(#"\bto me\b"#) || has(#"\binbox\b"#) { return "email" }
+        if has(#"\bavailable balance\b"#) { return "balance" }
+        if has(#"\b(otp|one[- ]time password|verification code)\b"#),
+           has(#"\b(do not share|don't share|valid for|is your)\b"#) {
+            return "otp"
+        }
+        if has(#"\bsteps\b"#), has(#"\b\d+(\.\d)?\s?km\b"#) || has(#"\bkcal\b"#), !has(#"\bingredients\b"#) {
+            return "steps"
+        }
+        if has(#"\b(out for delivery|arriving (today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b"#),
+           has(#"\border\b"#) {
+            return "order"
+        }
+        if has(#"\b\d+\s?min read\b"#) || has(#"\bmin read\b"#) { return "article" }
+        // An alert: its button first, then the message ending in a full stop.
+        let said = lines.filter { !isScreenFurniture($0) }
+        if (2...6).contains(said.count), alertButtons.contains(said[0].lowercased()),
+           said.dropFirst().contains(where: { $0.hasSuffix(".") }) {
+            return "alert"
+        }
+        if lines.contains(where: { $0.range(of: promptPattern, options: .regularExpression) != nil }) {
+            return "terminal"
+        }
+        if lines.prefix(2).contains(where: { $0.range(of: codeTitlePattern, options: .regularExpression) != nil }) {
+            return "code"
+        }
+        // A call: several lines that are only a person's name, and a Leave button.
+        let named = lines.filter { $0.range(of: #"^\p{Lu}\p{Ll}+$"#, options: .regularExpression) != nil }
+        if named.count >= 3,
+           lines.contains(where: {
+               $0.range(of: #"(?i)(•\s*leave$|^leave$|^end call$|^mute$|^unmute$|^share screen$)"#, options: .regularExpression) != nil
+           }) {
+            return "video call"
+        }
         return nil
     }
 
@@ -413,9 +706,22 @@ enum PictureTitle {
     }
 
     /// A title made sharper by what the picture also shows.
+    /// Evidence: sharpened specialization 0x100550e50 — "sticky note" checked at
+    /// 0x100551154, then range(of: 0x1006d7a60 `note|list|to-do|todo|checklist|
+    /// schedule|plan`, options 0x400) at 0x100551204 returning "note" when it does
+    /// not match (0x10055123c); replacingOccurrences(of: 0x1006d7a00 `\s(about|for|
+    /// with|showing|that|which|from|to|on|in|at|by|listing|containing)\s.*$` with
+    /// "", options 0x400) at 0x100551328.
     static func sharpened(_ title: String, summary: String, content: FileContent) -> String {
-        let sharper = title.trimmingCharacters(in: .whitespaces)
+        var sharper = title.trimmingCharacters(in: .whitespaces)
         guard !sharper.isEmpty else { return summary }
+        // "Sticky note about X" says less than X does; "sticky note" alone stays a note.
+        if sharper == "sticky note",
+           sharper.range(of: "note|list|to-do|todo|checklist|schedule|plan", options: .regularExpression) != nil {
+            return "note"
+        }
+        sharper = sharper.replacingOccurrences(of: #"\s(about|for|with|showing|that|which|from|to|on|in|at|by|listing|containing)\s.*$"#,
+                                               with: "", options: .regularExpression)
         // A generic title is sharpened by any line that tells more than the summary.
         guard generic.contains(sharper.lowercased()) else { return sharper }
         for line in content.text.split(separator: "\n").map(String.init) {
