@@ -74,9 +74,34 @@ enum BasicNamer {
         var title = ""
         var settled = false
         let printed = formTitle(content.documentTitle ?? "") ?? formTitle(content.headings.first ?? "")
-        if let printed {
+        // A bill or ticket is named by who sent it and what it is — "Amazon Web
+        // Services invoice" (describe 0x1003640ec-0x10036411c: Letterhead.sender,
+        // Letterhead.kindHeading, Letterhead.title(sender:kind:)); a plain
+        // document by the first line that has a subject (TextClues.topic(of:
+        // content.said), 0x100363e74-0x100363e7c).
+        if Letterhead.namedBySender.contains(category) {
+            let who = Letterhead.sender(content).map(Letterhead.clean) ?? ""
+            let what = Letterhead.kindHeading(content)?.lowercased() ?? category.label
+            title = Letterhead.title(sender: who, kind: what)
+            settled = true
+        } else if category == .document, let topic = TextClues.topic(of: content.said) {
+            title = topic
+            settled = true
+        } else if let printed {
             title = printed
             settled = true
+        }
+        if title.isEmpty, category == .photo || category == .screenshot || category == .graphic {
+            // What the picture shows, read by the picture rules first (describe
+            // 0x100363cc4-0x100363d44: PictureTitle.kind(from:screenshot:screenLike:),
+            // PictureTitle.forRules(heading:content:screenshot:screenLike:)).
+            let screen = facts.isScreenshot
+            if let shown = PictureTitle.forRules(heading: content.headings.first, content: content,
+                                                 screenshot: screen, screenLike: screen) {
+                let kind = PictureTitle.kind(from: content, screenshot: screen, screenLike: screen)
+                title = kind == "screenshot" ? PictureTitle.compose(what: shown, which: "screenshot") : shown
+                settled = true
+            }
         }
         if title.isEmpty, category == .photo || category == .screenshot || category == .graphic {
             // a label worth keeping: not menu bar, not a bare number
@@ -114,13 +139,22 @@ enum BasicNamer {
             content.imageLabels.first ?? "",
             title
         ]) ?? title
+        // The date and the amount, by kind (describe 0x10036482c-0x100364918):
+        // a kind dated by its creation keeps the moment it was taken (or the
+        // date in its name); any other takes the first date its words print
+        // (TextClues.firstDate(in:now:), now = Date.now); a kind that carries
+        // an amount gets the total its words print (TextClues.totalAmount(in:)).
+        let date = category.datedByCreation
+            ? (content.taken ?? Capture.inName(facts.baseName))
+            : TextClues.firstDate(in: content.text, now: .now)
+        let amount = category.carriesAmount ? TextClues.totalAmount(in: content.text) : nil
         return FileDescription(
             title: title,
-            date: content.taken,
-            amount: nil,
+            date: date,
+            amount: amount,
             category: category,
             summary: summary,
-            undated: content.taken == nil,
+            undated: date == nil,
             settled: settled,
             theme: nil
         )

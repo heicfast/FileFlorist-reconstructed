@@ -234,7 +234,9 @@ enum Classifier {
                 best = (sign.category, settled, pointed)
             }
         }
-        if let best, best.1 >= 2 { return (best.0, .certain) }
+        // One settling word in the bag settles it (the signs loop answers on
+        // the first sign whose settling word is found, 0x10037fae0-0x10037fb04).
+        if let best, best.1 >= 1 { return (best.0, .certain) }
         if callsItselfPlain(name: facts.baseName, top: lines.map(plain).joined(separator: "")) { return (.document, .certain) }
         if callsItselfForm(top) { return (.document, .likely) }
         if let best, best.1 + best.2 >= 2 { return (best.0, .likely) }
