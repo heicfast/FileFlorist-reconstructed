@@ -71,7 +71,7 @@ public enum NameQuality {
     public static func isUnclear(_ name: String) -> Bool {
         // the name's words without digits or punctuation: "IMG_4832" is "img"
         let words = name.lowercased()
-            .split(whereSeparator: { !($0.isLetter || $0.isNumber) })
+            .split(whereSeparator: { !$0.isLetter })
             .map(String.init)
         guard !words.isEmpty else { return true }
         // a word tells you something when no list claims it

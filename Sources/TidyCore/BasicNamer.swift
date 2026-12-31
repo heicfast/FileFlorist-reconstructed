@@ -60,7 +60,7 @@ enum BasicNamer {
             case "jpg", "jpeg", "png", "heic", "tif", "tiff": return .photo
             case "mp4", "mov", "avi": return .video
             case "mp3", "wav", "m4a", "aac": return .audio
-            case "pdf", "doc", "docx", "pages", "rtf": return .document
+            case "pdf", "doc", "docx", "pages", "rtf", "txt", "md", "odt": return .document
             case "xlsx", "numbers", "csv": return .spreadsheet
             case "key", "ppt", "pptx": return .presentation
             case "dmg", "pkg": return .installer
@@ -73,7 +73,8 @@ enum BasicNamer {
         // the title: what it printed, what it shows, what it says, or its plain noun
         var title = ""
         var settled = false
-        let printed = formTitle(content.documentTitle ?? "") ?? formTitle(content.headings.first ?? "")
+        let firstLine = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).first.map(String.init) ?? ""
+        let printed = formTitle(content.documentTitle ?? "") ?? formTitle(content.headings.first ?? firstLine)
         // A bill or ticket is named by who sent it and what it is — "Amazon Web
         // Services invoice" (describe 0x1003640ec-0x10036411c: Letterhead.sender,
         // Letterhead.kindHeading, Letterhead.title(sender:kind:)); a plain
@@ -81,7 +82,7 @@ enum BasicNamer {
         // content.said), 0x100363e74-0x100363e7c).
         if Letterhead.namedBySender.contains(category) {
             let who = Letterhead.sender(content).map(Letterhead.clean) ?? ""
-            let what = Letterhead.kindHeading(content)?.lowercased() ?? category.label
+            let what = Letterhead.kindHeading(content)?.lowercased() ?? category.label.lowercased()
             title = Letterhead.title(sender: who, kind: what)
             settled = true
         } else if category == .document, let topic = TextClues.topic(of: content.said) {
@@ -145,7 +146,7 @@ enum BasicNamer {
         // (TextClues.firstDate(in:now:), now = Date.now); a kind that carries
         // an amount gets the total its words print (TextClues.totalAmount(in:)).
         let date = category.datedByCreation
-            ? (content.taken ?? Capture.inName(facts.baseName))
+            ? (content.taken ?? Capture.inName(facts.baseName) ?? NameBuilder.dateInName(facts.baseName))
             : TextClues.firstDate(in: content.text, now: .now)
         let amount = category.carriesAmount ? TextClues.totalAmount(in: content.text) : nil
         return FileDescription(

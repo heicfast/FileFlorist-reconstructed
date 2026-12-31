@@ -237,15 +237,14 @@ enum TextClues {
 
     /// The total a text prints, as it prints it, for amounts that name a file.
     static func totalAmount(in text: String) -> String? {
-        for line in text.split(separator: "\n") {
-            let lowered = line.lowercased()
-            guard lowered.contains("total") || lowered.contains("amount due") || lowered.contains("balance due") else { continue }
-            guard !lowered.contains("subtotal") else { continue }
-            guard let spot = line.range(of: "[0-9][0-9.,]*", options: .regularExpression) else { continue }
-            let printed = String(line[spot])
-            if amount(printed) != nil { return printed }
-        }
-        return nil
+        // Evidence: totalAmount 0x1005abb58 — one pattern (0x1006d86b0), options
+        // 1 (case-insensitive), over the whole text; group 1 is the answer.
+        guard let re = try? NSRegularExpression(
+            pattern: #"(?:grand total|total due|amount due|balance due|amount paid|total paid|total)\b[^\n\d$€£₹¥]{0,25}((?:[$€£₹¥]|USD|EUR|GBP|INR)\s?\d[\d,]*(?:\.\d{2})?)(?![\d.,]*\d)"#,
+            options: .caseInsensitive) else { return nil }
+        guard let match = re.firstMatch(in: text, options: [], range: NSRange(text.startIndex..<text.endIndex, in: text)),
+              let range = Range(match.range(at: 1), in: text) else { return nil }
+        return String(text[range])
     }
 
     /// The total printed the world's way, with a comma for its decimal mark.
