@@ -258,7 +258,7 @@ public enum Duplicates {
     /// resourceValues(forKeys: [.contentTypeKey]).contentType?.conforms(to:
     /// .movie)); each becomes a VideoLength from asset.load(.duration).seconds,
     /// the first video track's naturalSize and resourceValues(forKeys:
-    /// [.fileSize]).fileSize; they are sorted by seconds (closure #2) and
+    /// [.fileSizeKey]).fileSize; they are sorted by seconds (closure #2) and
     /// walked in order: a run continues while seconds − previous.seconds ≤
     /// max(previous.seconds × 0.01, 0.3) (0x1005b5528–0x1005b55c0) and is handed
     /// to settle #1 when it breaks (0x1005b57fc) and at the end; settle runs one
@@ -282,7 +282,7 @@ public enum Duplicates {
             guard let seconds = try? await asset.load(.duration).seconds else { continue }
             guard let track = try? await asset.loadTracks(withMediaType: .video).first,
                   let size = try? await track.load(.naturalSize) else { continue }
-            let bytes = (try? url.resourceValues(forKeys: [.fileSize]).fileSize) ?? 0
+            let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             lengths.append(VideoLength(url: url, seconds: seconds, pixels: size.width * size.height, bytes: bytes))
         }
         func settle(_ run: [VideoLength]) async {
