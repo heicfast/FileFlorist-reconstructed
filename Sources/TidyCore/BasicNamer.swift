@@ -50,9 +50,17 @@ enum BasicNamer {
     static func describe(_ facts: FileFacts, _ content: FileContent) -> FileDescription? {
         // the kind: its own words first, then its facts
         let said = ([content.text] + content.headings).joined(separator: " ").lowercased()
-        let guessed: FileCategory? = FileCategory.allCases.first { kind in
+        var guessed: FileCategory? = FileCategory.allCases.first { kind in
             guard let plain = kindWords[kind] else { return false }
             return (plain.synonyms + [plain.noun]).contains(where: said.contains)
+        }
+        // A picture whose words name a kind without saying it ("Thank you for
+        // your order" is a receipt) takes the reading's kind: the practice
+        // photo of a coffee receipt is filed as Finance/"Blue Bottle Coffee
+        // receipt $9.75 2026-10-18.jpg" in the original.
+        if guessed == nil, let type = facts.type, type.conforms(to: .image) {
+            let read = Classifier.judge(facts, content).category
+            if read != .photo, read != .document { guessed = read }
         }
         let category: FileCategory = guessed ?? {
             if facts.isScreenshot { return .screenshot }
