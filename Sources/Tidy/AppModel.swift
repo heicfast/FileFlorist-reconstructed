@@ -4,6 +4,7 @@ import Observation
 import TidyCore
 import UserNotifications
 import ServiceManagement
+import IOKit
 import FloristWidgetFace
 
 // Tidy/AppModel.swift — the app's central model object.
@@ -103,14 +104,18 @@ final class AppModel {
         // Evidence: (_folders in _8EE52FBD…).didset 0x100004ffc (332 B):
         // fileMapCache = nil (str xzr at 0x100005024), saveFolders()
         // (0x10000502c), watcher.watch(folders) { … } (0x1000050f0), then
-        // `if !easyGoing { indexWaitsForPower = true }` (easyGoing 0x100005108,
-        // the strb at 0x10000511c) and refreshSearchIndex(after:) (0x10000512c).
+        // `if easyGoing { indexWaitsForPower = true } else {
+        // refreshSearchIndex(after: 2.0) }` (the getter 0x100005108, tbz at
+        // 0x10000510c, the store 0x10000511c, fmov 2.0 at 0x100005124).
         didSet {
             fileMapCache = nil
             saveFolders()
             watchFolders(in: folders)
-            if !easyGoing { indexWaitsForPower = true }
-            refreshSearchIndex(after: 0)
+            if easyGoing {
+                indexWaitsForPower = true
+            } else {
+                refreshSearchIndex(after: 2.0)
+            }
         }
     }
     var appearance: Appearance = .light
@@ -455,22 +460,34 @@ final class AppModel {
         if settings.timing == .arrival {
             for folder in folders { tidyArrivals(in: folder, changed: nil) }
         }
-        // 16. the background tick (closure #8, 0x100017f28).
+        // 16. the background tick (closure #8, 0x100017f28; its resumes
+        //     0x100017fe4 / 0x1000181dc / 0x100018358 repeat the body three
+        //     times — the loop unrolled). After the four housekeeping calls:
+        //     `if !easyGoing { if indexWaitsForPower { indexWaitsForPower =
+        //     false; if easyGoing { indexWaitsForPower = true } else {
+        //     refreshSearchIndex(after: 2.0) } }; pumpCloserLooks() }` — the
+        //     getter at 0x10001807c, tbnz to the sleep at 0x100018080, the
+        //     ldrb/strb pair 0x10001808c/0x100018094, the second getter
+        //     0x100018098, the store back 0x1000180a4 and fmov 2.0 at
+        //     0x1000180e4; pumpCloserLooks (0x1000180ec) sits on the powered
+        //     path only.
         Task { [weak self] in
             while let self {
                 self.runScheduledTidy(now: .now)
                 self.showWeeklyNoteIfDue(now: .now, force: false)
                 self.updateWidgets()
                 self.learnFromYourChanges()
-                if self.easyGoing {
+                if !self.easyGoing {
                     if self.indexWaitsForPower {
                         self.indexWaitsForPower = false
-                        if self.easyGoing { self.refreshSearchIndex(after: 2.0) }
-                    } else {
-                        self.indexWaitsForPower = true
+                        if self.easyGoing {
+                            self.indexWaitsForPower = true
+                        } else {
+                            self.refreshSearchIndex(after: 2.0)
+                        }
                     }
+                    self.pumpCloserLooks()
                 }
-                self.pumpCloserLooks()
                 try? await Task.sleep(for: .seconds(10), tolerance: .milliseconds(10), clock: .continuous)
             }
         }
@@ -648,7 +665,23 @@ extension AppModel {
         nudgeCache = (key, count, .now)
         return count
     }
-    var easyGoing: Bool { settings.timing == .arrival }
+    /// Whether this Mac should take it easy right now (easyGoing.getter, the
+    /// Arg[0]-dead specialization 0x10008b438 — `self` is never read): Low
+    /// Power Mode (`isLowPowerModeEnabled`, 0x10008b468), a fair (2) or
+    /// serious (3) thermal state (0x10008b474-0x10008b48c), or a battery
+    /// power source — IOPSGetProvidingPowerSourceType() nil answers false
+    /// (0x10008b4bc), otherwise the retained description is compared with
+    /// the small string "Battery Power" (0x10008b4c0-0x10008b4dc,
+    /// _stringCompareWithSmolCheck 0x10008b538). The search index waits for
+    /// power while this holds (indexWaitsForPower) and the sort task keeps
+    /// two readers instead of one per pair of cores (read's closure #6).
+    var easyGoing: Bool {
+        let info = ProcessInfo.processInfo
+        if info.isLowPowerModeEnabled { return true }
+        if info.thermalState == .fair || info.thermalState == .serious { return true }
+        guard let source = IOPSGetProvidingPowerSourceType() else { return false }
+        return (source.takeUnretainedValue() as? String) == "Battery Power"
+    }
     static var buyURL: URL { URL(string: "https://fileflorist.app/buy")! }
     static var extraPlaces: [ExtraPlace] { [] }
 
@@ -888,12 +921,8 @@ extension AppModel {
         // recording of the original (run 52531531523, 13:45:20-13:45:35) shows
         // the ten fresh practice files staying off the pond from the first
         // frame with auto-sort on, which only an arrival test explains — taken
-        // here as "added after automatic sorting began" (hypothesis; the exact
-        // predicate in closure #6's resumes is still open).
-        var arriving = arriving
-        if easyGoing, let since = _automaticSince {
-            arriving.formUnion(files.filter { (FileInspector.dateAdded($0) ?? .distantPast) > since })
-        }
+        // here as "added after automatic sorting began"; scan's child task
+        // builds the set (0x10001db40-0x10001dd3c) and read only receives it.
         var pending: [URL] = []
         var already = 0
         for file in files {
@@ -929,7 +958,12 @@ extension AppModel {
         let duplicates: [URL: URL] = [:]
         let toRead = state.sphere
         let tidier = Tidier(settings: settings, lessons: lessons)
-        let easy = easyGoing
+        // The binary reads easyGoing here (closure #6 resume (1) 0x100022224)
+        // for the group's width — 2 when easy-going, else min(cores / 2, 6)
+        // over 2 on fewer than four cores (activeProcessorCount 0x100022268,
+        // the csel 0x10002228c) — and hands it to the group body (closure #4
+        // 0x100027798, resume (5) 0x100027ec8), whose bounded add/next loop is
+        // not decoded yet; the loop below adds every file at once.
         Task { @MainActor [weak self] in
             guard let self else { return }
             var fresh: [Proposal] = []
@@ -942,6 +976,9 @@ extension AppModel {
                         return (file, await tidier.firstAnswer(for: file, in: url, within: 60))
                     }
                 }
+                // The binary's flush (closure #1 0x100026520) touches the
+                // state three times through states.modify — no lookCloser and
+                // no settleSphere here; both come once the group is drained.
                 func flush() {
                     guard !fresh.isEmpty else { return }
                     var state = self.state(for: url)
@@ -949,8 +986,6 @@ extension AppModel {
                     state.pending.removeAll { arriving.contains($0) }
                     fresh = []
                     self.states[url] = state
-                    self.settleSphere(in: url)
-                    if easy { self.lookCloser(in: url) }
                 }
                 while let (_, proposal) = await group.next() {
                     fresh.append(proposal)
@@ -961,9 +996,14 @@ extension AppModel {
             state.pending.removeAll { arriving.contains($0) }
             state.scanning = false
             self.states[url] = state
-            self.lookCloser(in: url)
-            self.settleSphere(in: url)
+            // Resume (5) 0x100022cac: gatherOccasions (0x100023d20), then
+            // lookCloser inside withAnimation(Studio.settle) (0x100023d44-
+            // 0x100023d98), then settleSphere (0x100024060).
             await self.gatherOccasions(in: url)
+            withAnimation(Studio.settle) {
+                self.lookCloser(in: url)
+            }
+            self.settleSphere(in: url)
         }
     }
 
@@ -1408,8 +1448,13 @@ extension AppModel {
             }
             try? await Task.sleep(for: .seconds(2.5))
             self?.scan(url, onlyNew: true, changed: nil)
-            if self?.easyGoing == true { self?.indexWaitsForPower = true }
-            self?.refreshSearchIndex(after: 6)
+            // sort's closure #4 resume (13) 0x1000318c4: the getter 0x100031908,
+            // tbz 0x100031928, the store 0x10003194c, fmov 6.0 0x10003195c.
+            if self?.easyGoing == true {
+                self?.indexWaitsForPower = true
+            } else {
+                self?.refreshSearchIndex(after: 6)
+            }
         }
     }
 
@@ -1443,20 +1488,35 @@ extension AppModel {
     /// a two-second quiet period is awaited before anything is read, so a
     /// download that lands in pieces counts as one arrival.
     /// Evidence: (folderChanged in _8EE52FBD…)(URL, Set<URL>?) 0x100045bac
-    /// (1 812 B) + closure #1 0x10005eecc (resumes (3) 0x10005f118, (4)
-    /// 0x10005f6d8, (7) 0x10005fe38, (9) 0x100060430): the `changedEverything`
-    /// membership (0x100045cac), a nil change marks the folder for a full
-    /// rescan (`changedEverything.insert` 0x100045d08), otherwise
+    /// (1 812 B) + closure #1 0x10005eecc (entry; resumes (1) 0x10005f020,
+    /// (3) 0x10005f118, (4) 0x10005f6d8, (5) 0x10005fca4, (7) 0x10005fe38,
+    /// (8), (9) 0x100060430): the `changedEverything` membership
+    /// (0x100045cac), a nil change marks the folder for a full rescan
+    /// (`changedEverything.insert` 0x100045d08), otherwise
     /// `changedFiles[url, default: []].formUnion(changed)` (the setter
     /// 0x100045d6c, formUnion 0x100045e7c); `_pendingChanges[url]?.cancel()`
     /// (0x100045f64) and `_pendingChanges[url] = Task { … }` (task_create
     /// 0x100046148); the closure sleeps Duration.seconds(2)
-    /// (0x1bc16d674ec80000 at 0x10005f06c), then per folder — four times over
-    /// the four resumes — `changedEverything.remove(url)` (0x10005f428),
-    /// `if easyGoing { tidyArrivals(in: url, changed: …) } else {
-    /// refreshSearchIndex(after:) }` (0x10005f540-0x10005f5cc) and
-    /// `scan(url, onlyNew: true, changed: …)` (0x10005f65c), a nil change
-    /// staying nil for both.
+    /// (0x1bc16d674ec80000 at 0x10005f06c). Resume (3) then runs the loop the
+    /// optimizer unrolled through (4), (5), (7), (8) and (9): while the
+    /// folder's state is sorting (states[url] copied, `ldrb w20, [x21, #0x50]`
+    /// at 0x10005f2e8) and the task is not cancelled (isCancelled 0x10005f308,
+    /// tbz to the second sleep 0x10005f30c), sleep Duration.seconds(16)
+    /// (0xde0b6b3a7640000 at 0x10005f568 — `ContinuousClock.now` then
+    /// `advanced(by:)` at 0x10005fd00); resume (9) switches back to (5) at
+    /// 0x1000608ac. Then `guard let self, !Task.isCancelled` (weakLoadStrong
+    /// 0x10005f33c, isCancelled 0x10005f348), `changedEverything.contains(url)`
+    /// (0x10005f390), `changes = everything ? nil : changedFiles[url]` (the
+    /// retained dictionary read 0x10005f3ac-0x10005f3e8, x21 = 0 on the
+    /// everything path), `changedEverything.remove(url)` (0x10005f428) and
+    /// `changedFiles[url] = nil` (the subscript setter 0x10005f498); `if
+    /// settings.automatic, settings.timing == .arrival { tidyArrivals(in: url,
+    /// changed: changes) }` (the two \.settings accesses 0x10005f4f0/0x10005f52c,
+    /// `ldrb w8, [x19, #0x3a]` / `#0x3b`, the call 0x10005f5b8); `if easyGoing
+    /// { indexWaitsForPower = true } else { refreshSearchIndex(after: 15) }`
+    /// (the getter 0x10005f540/0x10005f5bc, the store 0x10005f550, fmov 15.0 at
+    /// 0x10005f5c4); and when `states[url] != nil` (0x10005f600-0x10005f648),
+    /// `scan(url, onlyNew: true, changed: changes)` (0x10005f65c).
     func folderChanged(_ url: URL, _ changed: Set<URL>?) {
         // The watcher reports the path it was given; a folder picked in the
         // open panel can carry that path in another form (a trailing slash),
@@ -1465,7 +1525,7 @@ extension AppModel {
             SortLog.note("changed \(url.path): not a watched folder (watched: \(folders.map(\.path).joined(separator: ", ")))")
             return
         }
-        SortLog.note("changed \(url.lastPathComponent): \(changed?.count ?? -1) paths, everything=\(changed == nil), easyGoing=\(easyGoing), sorting=\(states[url]?.sorting == true), arrivalRun=\(_arrivalRuns[url] != nil)")
+        SortLog.note("changed \(url.lastPathComponent): \(changed?.count ?? -1) paths, everything=\(changed == nil), sorting=\(states[url]?.sorting == true), arrivalRun=\(_arrivalRuns[url] != nil)")
         if let changed {
             changedFiles[url, default: []].formUnion(changed)
         } else {
@@ -1476,15 +1536,28 @@ extension AppModel {
             SortLog.note("quiet period for \(url.lastPathComponent) begins")
             try? await Task.sleep(for: .seconds(2))
             SortLog.note("quiet period for \(url.lastPathComponent) over, cancelled=\(Task.isCancelled), model=\(self != nil)")
+            // A sort under way in this folder gets sixteen seconds at a time.
+            while self?.states[url]?.sorting == true, !Task.isCancelled {
+                SortLog.note("waiting for the sort in \(url.lastPathComponent)")
+                try? await Task.sleep(for: .seconds(16))
+            }
             guard let self, !Task.isCancelled else { return }
             let everything = changedEverything.contains(url)
-            let changes = changedFiles[url] ?? []
-            changedFiles[url] = nil
+            let changes: Set<URL>? = everything ? nil : changedFiles[url]
             changedEverything.remove(url)
-            let set: Set<URL>? = everything ? nil : changes
-            if easyGoing { tidyArrivals(in: url, changed: set) } else { refreshSearchIndex(after: 0) }
-            SortLog.note("scanned \(url.lastPathComponent) after the change: \(set?.count ?? -1) paths, automatic=\(settings.automatic), access=\(access)")
-            scan(url, onlyNew: true, changed: set)
+            changedFiles[url] = nil
+            if settings.automatic, settings.timing == .arrival {
+                tidyArrivals(in: url, changed: changes)
+            }
+            if easyGoing {
+                indexWaitsForPower = true
+            } else {
+                refreshSearchIndex(after: 15)
+            }
+            if states[url] != nil {
+                SortLog.note("scanned \(url.lastPathComponent) after the change: \(changes?.count ?? -1) paths")
+                scan(url, onlyNew: true, changed: changes)
+            }
         }
     }
 
@@ -2927,7 +3000,6 @@ extension AppModel {
             if !folders.contains(folder) { folders.append(folder) }
             selection = .folder(folder)
             scan(folder, onlyNew: false, changed: nil)
-            if easyGoing { tidyArrivals(in: folder, changed: nil) }
         } catch {
             message = NSLocalizedString("There's already a folder called “File Florist Practice” in your home folder that File Florist didn't make. Rename or move it, then try again.", comment: "")
         }

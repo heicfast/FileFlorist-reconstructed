@@ -310,6 +310,15 @@ extension NSTextCheckingResult {
     var ffDate: Date? { nil }
 }
 
+// ProcessInfo.thermalState / isLowPowerModeEnabled are macOS-only (AppModel.easyGoing
+// reads them beside IOPSGetProvidingPowerSourceType). SDK shapes; Linux answers nominal,
+// never low-power.
+extension ProcessInfo {
+    enum ThermalState: Int { case nominal, fair, serious, critical }
+    var thermalState: ThermalState { .nominal }
+    var isLowPowerModeEnabled: Bool { false }
+}
+
 // NSAttributedString(url:options:documentAttributes:) throws on macOS (what the
 // source uses) and does not exist on Linux; the shim has the thrown shape.
 func FFMakeAttributedString(url: URL, options: [String: Any], documentAttributes: UnsafeMutableRawPointer?) throws -> FFAttributedString {
@@ -563,6 +572,15 @@ final class FFDataDetector {
 }
 extension NSTextCheckingResult {
     var ffDate: Date? { nil }
+}
+
+// ProcessInfo.thermalState / isLowPowerModeEnabled are macOS-only (AppModel.easyGoing
+// reads them beside IOPSGetProvidingPowerSourceType). SDK shapes; Linux answers nominal,
+// never low-power.
+extension ProcessInfo {
+    enum ThermalState: Int { case nominal, fair, serious, critical }
+    var thermalState: ThermalState { .nominal }
+    var isLowPowerModeEnabled: Bool { false }
 }
 // NSAttributedString(url:options:documentAttributes:) throws on macOS (what the
 // source uses) and does not exist on Linux; the shim has the thrown shape.

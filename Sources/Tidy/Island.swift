@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import Observation
 import QuickLookThumbnailing
+import UniformTypeIdentifiers
 import TidyCore
 
 // Tidy/Island.swift — the Dynamic-Island-style notch window that reports sorting.
@@ -781,5 +782,40 @@ private struct ThumbnailStack: View {
         .accessibilityLabel(thumbnails.count == 1
                             ? "The sorted file"
                             : "\(thumbnails.count) of the sorted files")
+    }
+}
+
+/// The system's icon for a file's kind, kept by extension.
+/// Evidence (the unit's statics carry the Island.swift discriminator
+/// _7284AA88…): `lock: NSLock` and `icons: [String: NSImage]` behind
+/// one-time tokens; `for(_:)` (the Arg[1]-dead specialization 0x1002e5128):
+/// pathExtension.lowercased() (0x1002e51c0-0x1002e51c8),
+/// UTType(filenameExtension:conformingTo: .data) (0x1002e5270-0x1002e5290),
+/// lock (0x1002e51f8) → icons[ext] (find 0x1002e523c) → unlock
+/// (0x1002e5268), a hit answers at once; otherwise
+/// NSWorkspace.shared.iconForContentType(type ?? .data) (0x1002e52cc-
+/// 0x1002e5364, the .data fallback 0x1002e52e8), then lock (0x1002e53a0) →
+/// icons[ext] = icon (setValue 0x1002e53fc) → unlock (0x1002e5424).
+/// Internal, not private: Thumbnails.tile(for:dark:) (SpendingView) calls it
+/// across files (0x1002d40c0), while only its two statics carry the file's
+/// private discriminator.
+enum FileIcon {
+    private static let lock = NSLock()
+    private static var icons: [String: NSImage] = [:]
+
+    static func `for`(_ url: URL) -> NSImage {
+        let ext = url.pathExtension.lowercased()
+        let type = UTType(filenameExtension: ext, conformingTo: .data)
+        lock.lock()
+        if let icon = icons[ext] {
+            lock.unlock()
+            return icon
+        }
+        lock.unlock()
+        let icon = NSWorkspace.shared.iconForContentType(type ?? .data)
+        lock.lock()
+        icons[ext] = icon
+        lock.unlock()
+        return icon
     }
 }

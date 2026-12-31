@@ -10164,3 +10164,97 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   the first mp4/avi/wav/heic the rebuilt meets in a watched folder; a synchronous thumbnail or fact read for
   the changed paths (the changedFiles mutation notifies observers) is the first thing to check. The original
   filed its fourteen in both runs.
+- Session 40, continued 39 (a6343d5 → this commit) — the demo arrivals' cause, and `easyGoing` decoded whole:
+  • The cause of "the quiet period never ends" (runs 52921339814/52924477996). The rebuilt's
+    `Thumbnails.thumbnail(for:)` bridged its join through an INVENTED `Waiter`: a
+    `DispatchSemaphore` plus an inner `Task` per call (`Studio.swift` old L733-765), blocking one
+    cooperative-pool thread per request while the inner task needed another. The pond's
+    `rebuildTiles` starts one such task per file the moment files land in a folder; the drive's
+    20 demo files exhausted the 3-4 core runner's pool, and from then on no sleeping task in ANY
+    folder woke (the log's last eight lines are the second wave's four "changed …" and four
+    "quiet period … begins" with no "over" — not even the cancelled first wave's — while the
+    window kept answering AX). The original (thumbnail(for:) 0x1002da448 + TY0 0x1002da4bc,
+    continuation closure 0x1002da6b0, second probe 0x1002daa68, completion closure #3
+    0x1002dade8) is one `withCheckedContinuation` whose body re-probes under the lock (images hit
+    or failed → resume at once, answer false; else `fetch = waiting[url] == nil`, append the
+    continuation, answer fetch) and fetches through QLThumbnailGenerator when it answers true.
+    Written that way; the semaphore and the inner Task are gone. Decoded with it: the first probe
+    `cached(_:)` (0x1002da238) is images[url] → images[movedFrom[url]] → nil with NO failed or
+    waiting test (the old note had the two probes blended); the completion marks `plain` through
+    `isAllButBlank(cgImage, 0.9)` for the non-picture kinds (the `picture` flag is
+    image-or-movie, side 96, else 180) and its portrait branch crops to CGRect.zero — `movi
+    v0.2d, #0` / `movi v1.2d, #0` (keystone: 0x6f00e400/0x6f00e401) zero all four words before
+    CGImageCreateWithImageInRect (0x1002dafc4-0x1002dafd0), the two `Int(Double(width) * 0.67)`
+    conversions surviving only as trap checks (brk #1 at 0x1002db2b8-0x1002db2cc). `nsImage` and
+    `cgImage` are nil-checked in the binary (IUO in the original's SDK) and typed non-optional on
+    the macOS 26 SDK (run 52861843213), so the locals carry `CGImage?`/`NSImage?` explicitly.
+  • `cachedTile(for:dark:)` (closure 0x1002dbae0): the key is `"\(dark)\(url.path)"` (Int.description
+    on the Bool widened to Int, 0x1002dbb58-0x1002dbb74, then url.path), a miss tries
+    `movedFrom[url]` and the moved-from path's key (0x1002dbc14-0x1002dbd60); there is NO failed
+    or plain probe (the old note invented both). `tile(for:dark:)` (0x1002d3ee4, resumes (1)
+    0x1002d3f5c, (3) 0x1002d4090): cachedTile hit → answer; else await thumbnail(for:), fall back
+    to `FileIcon.for(url)` when nil (0x1002d40c0), build the key, read isPlain under the lock,
+    take `Thumbnails.glyph(for:)` only when plain, then `withCheckedContinuation` →
+    `baking.async(group: nil, qos: .unspecified, flags: [])` (0x1002db9b0) → `bake(_:dark:glyph:
+    glyphExtension: pixels:)` with `url.pathExtension` (0x1002db964), the result stored under the
+    key (setValue 0x10007a4f4) and the continuation resumed. Ours baked nothing and keyed
+    `"\(url.absoluteString)-\(dark)"`.
+  • `Tidy.FileIcon` (the Island unit's statics `lock`/`icons`, discriminator _7284AA88…; `for(_:)`
+    0x1002e5128): pathExtension.lowercased() → UTType(filenameExtension:conformingTo: .data) →
+    lock, icons[ext] hit answers, unlock → `NSWorkspace.shared.iconForContentType(type ?? .data)`
+    (0x1002e52cc-0x1002e5364) → lock, store, unlock. Absent from the sources until now; added to
+    Island.swift as an internal enum (Thumbnails in SpendingView calls it, so it is not private).
+  • `easyGoing` was mis-decoded as `settings.timing == .arrival`. The getter (Arg[0]-dead
+    specialization 0x10008b438) reads no AppModel field at all: `ProcessInfo.processInfo.
+    isLowPowerModeEnabled` (0x10008b468) || thermalState == .fair (2) / .serious (3) (0x10008b474-
+    0x10008b48c) || `IOPSGetProvidingPowerSourceType()?.takeUnretainedValue() as? String ==
+    "Battery Power"` (nil → false at 0x10008b4bc; the small string "Battery Power" built at
+    0x10008b4c0-0x1002db4dc, compared at 0x10008b538). It means "this Mac should take it easy".
+    The settings predicate the old decode reached for lives inline where the binary inlines it:
+    `ldrb [self+0x3a]` = settings.automatic, `ldrb [self+0x3b]` = settings.timing == .arrival
+    (TidySettings is packed byte-wise — enums are one byte, 46 bytes — at AppModel+0x10), each
+    under an access of \.settings. Every site re-read: `_folders.didset` (0x100004ffc) is `if
+    easyGoing { indexWaitsForPower = true } else { refreshSearchIndex(after: 2.0) }` (ours had the
+    test inverted and `after: 0` unconditionally); the ten-second tick (closure #8 resumes
+    0x100017fe4/0x1000181dc/0x100018358) is `if !easyGoing { if indexWaitsForPower {
+    indexWaitsForPower = false; if easyGoing { indexWaitsForPower = true } else {
+    refreshSearchIndex(after: 2.0) } }; pumpCloserLooks() }` — pumpCloserLooks only on the powered
+    path (ours nested it the other way round and called it always); init step 18 (0x100016264:
+    fmov 4.0) and `split` (0x1000591f0) were already right; sort's closure #4 resume (13)
+    (0x100031908-0x100031960) is `if easyGoing { indexWaitsForPower = true } else {
+    refreshSearchIndex(after: 6) }` (ours refreshed unconditionally); `startPractice` (resume (3)
+    0x100236498) ends at `scan(folder, onlyNew: false, changed: nil)` — no tidyArrivals (removed);
+    `read`'s sync body has no automaticSince test (the `if easyGoing, let since = _automaticSince`
+    arriving.formUnion block was a hypothesis — removed; scan's child task builds the set).
+  • The quiet-period task itself (closure #1 of folderChanged 0x10005eecc; resumes (1) 0x10005f020,
+    (3) 0x10005f118, (4) 0x10005f6d8, (5) 0x10005fca4, (7) 0x10005fe38, (8), (9) 0x100060430):
+    after the 2 s sleep a LOOP the optimizer unrolled through (4), (5), (7), (8), (9) — while
+    `states[url]?.sorting` (the state copied, `ldrb w20, [x21, #0x50]` at 0x10005f2e8) and the task
+    is not cancelled (0x10005f308, `tbz` to the sleep), `Task.sleep(for: .seconds(16))` (0xde0b6b3a
+    7640000 at 0x10005f568; `ContinuousClock.now` then advanced(by:) at 0x10005fd00; resume (9)
+    switches back to (5) at 0x1000608ac). Then `guard let self, !Task.isCancelled`, `everything =
+    changedEverything.contains(url)`, `changes = everything ? nil : changedFiles[url]` (the
+    Optional is passed on — a missing entry is nil, a full look — where ours passed an empty Set),
+    remove/nil the two stores, `if settings.automatic, settings.timing == .arrival {
+    tidyArrivals(in: url, changed: changes) }`, `if easyGoing { indexWaitsForPower = true } else {
+    refreshSearchIndex(after: 15) }` (fmov 15.0 at 0x10005f5c4; ours said 0), and `if states[url]
+    != nil { scan(url, onlyNew: true, changed: changes) }` (0x10005f600-0x10005f65c).
+  • read's sort task (closure #6 0x100021768): its flush (closure 0x100026520) touches the state
+    three times through states.modify and calls neither lookCloser nor settleSphere (ours called
+    both, the first under an `easy` flag); once the group drains: states write, `await
+    gatherOccasions(in:)` (0x100023d20), `withAnimation(Studio.settle) { lookCloser(in:) }`
+    (0x100023d44-0x100023d98), `settleSphere(in:)` (0x100024060) — ours had lookCloser, settleSphere,
+    gatherOccasions and no animation. The group's width is `easyGoing ? 2 : (cores < 4 ? 2 :
+    min(cores / 2, 6))` (activeProcessorCount 0x100022268, csel 0x10002228c) handed to the group
+    body (closure #4 0x100027798, resume (5) 0x100027ec8: `await group.next()` first, cancelAll
+    when self is gone or cancelled, Date.now ×2, fileExistsAtPath, sorted(using:)); that bounded
+    loop is NOT decoded yet — ours still adds every file at once (open).
+  • Harness: `scripts/disas_addr.py` matched __PAGEZERO (vmaddr 0, 4 GiB) before __TEXT and
+    answered nothing for every address — it skips the segment now. Stubs: IOKit (the one
+    IOPS function), ProcessInfo.thermalState/isLowPowerModeEnabled (both shim blocks),
+    NSWorkspace.iconForContentType(_:), QLThumbnail.nsImage, QuickLookThumbnailing re-exports
+    AppKit. Gates: TidyCore 0 errors; Tidy 0 errors, the four older warnings.
+  Open: read's group body (above); `bake(_:dark:glyph:glyphExtension:pixels:)`'s side — the
+  specialization is Arg[5]-dead, so `pixels` does not reach the bitmap and the real side is still
+  to read (ours draws `pixels` square, 96 passed from tile(for:)); the pond tiles' look against
+  the original's stills once the next run shows them; PictureTitle 46/52 strings.

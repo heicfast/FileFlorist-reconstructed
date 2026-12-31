@@ -1,5 +1,6 @@
 // QuickLookThumbnailing stub (local typecheck harness only — never shipped).
 import Foundation
+@_exported import AppKit
 @_exported import CoreGraphics
 
 public class QLThumbnailGenerator {
@@ -17,6 +18,8 @@ public class QLThumbnailGenerator {
     }
     public class QLThumbnail {
         public var cgImage: CGImage { fatalError() }
+        /// SDK shape (macOS 11+): the representation as an AppKit image (Thumbnails' completion reads it).
+        public var nsImage: NSImage { fatalError() }
     }
     public func generateBestRepresentation(for request: QLThumbnailGenerator.Request,
                                            completion: @escaping (QLThumbnail?, Error?) -> Void) {}

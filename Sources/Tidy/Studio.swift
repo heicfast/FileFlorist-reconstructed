@@ -532,30 +532,30 @@ final class Thumbnails {
     // except through these closures — which is why the original compiles
     // clean while naive lock/unlock in an async fn is a Swift 6 error.
 
-    /// The cached-or-failed probe under the lock.
-    /// Disassembly of the closure (0x1002da238): images.find(url) first;
-    /// if hit return the image; else waiting.find(url) — if this URL is
-    /// already being fetched the caller joins that wait; else failed
-    /// .contains(url) short-circuits to nil; otherwise the closure appends
-    /// a continuation to waiting and returns nil.
-    private func cached(_ url: URL, join continuation: CheckedContinuation<NSImage?, Never>) -> NSImage? {
-        if let image = images[url] { return image }
-        if failed.contains(url) { return nil }
-        waiting[url, default: []].append(continuation)
-        return nil
+    /// The cached image under the lock (cached(_:) 0x1002da1c0, its
+    /// closure 0x1002da238, inlined into thumbnail(for:)'s first resume):
+    /// images[url]; else the image under the path the file moved from
+    /// (movedFrom[url] → images[from]); else nil. No failed and no waiting
+    /// probe here — those belong to the second look inside the continuation.
+    private func cached(_ url: URL) -> NSImage? {
+        lock.withLock {
+            if let image = images[url] { return image }
+            if let from = movedFrom[url] { return images[from] }
+            return nil
+        }
     }
 
     /// The baked-tile probe under the lock (cachedTile closure 0x1002dbae0):
-    /// baked["<url>-<dark>"] hit -> the CGImage; else failed.contains(url)
-    /// -> nil; else plain.contains(url) -> nil; else a second baked lookup
-    /// after the checks; nil when it must be baked.
+    /// baked["\(dark)\(url.path)"] (Int.description on the Bool extended to
+    /// Int, 0x1002dbb58-0x1002dbb74, then url.path appended 0x1002dbb90) — a
+    /// hit answers the tile; otherwise movedFrom[url] (self+0x30, the find at
+    /// 0x1002dbc38) and a second lookup under the moved-from path's key
+    /// (0x1002dbce0-0x1002dbd60); nil otherwise. No failed or plain probe.
     func cachedTile(for url: URL, dark: Bool) -> CGImage? {
         lock.withLock {
-            let key = "\(url.absoluteString)-\(dark)"
-            if let tile = baked[key] { return tile }
-            if failed.contains(url) { return nil }
-            if plain.contains(url) { return nil }
-            return baked[key]
+            if let tile = baked["\(dark)\(url.path)"] { return tile }
+            if let from = movedFrom[url] { return baked["\(dark)\(from.path)"] }
+            return nil
         }
     }
 
@@ -597,77 +597,128 @@ final class Thumbnails {
     /// The icon for a file, whatever the system says it looks like.
     /// Evidence (thumbnail(for:) 0x1002da448 + TY0 0x1002da4bc): lock ->
     /// cached(url) closure -> unlock; on a miss the withCheckedContinuation
-    /// closure (0x1002da6b0) re-locks around the SECOND cached-style probe
-    /// (0x1002daa68 — the Bool closure decides join-vs-fetch), then builds
-    /// the QLThumbnailGenerator.Request — size a CONDITIONAL square 96.0 or
+    /// closure (0x1002da6b0) re-locks around the SECOND probe (0x1002daa68,
+    /// a () -> Bool closure: images hit or failed -> resume at once and
+    /// answer false; otherwise fetch = waiting[url] == nil, the continuation
+    /// joins waiting[url] and fetch is answered), then builds the
+    /// QLThumbnailGenerator.Request — size a CONDITIONAL square 96.0 or
     /// 180.0 (fcsel 0x1002da818-0x1002da8bc from two optional checks),
     /// scale 2.0 (fmov d2, #2.0), representationTypes rawValue 4 — and
-    /// generateBestRepresentation; the completion resumes every waiter.
+    /// generateBestRepresentation; the completion (closure #3 0x1002dade8,
+    /// weak self) stores the image or the failure and resumes every waiter.
+    /// (The earlier reconstruction bridged the join through a semaphore and
+    /// an inner Task — a thread-pool deadlock once a folder's tiles all
+    /// asked at once: run 52924477996's demo arrivals never woke.)
     func thumbnail(for url: URL) async -> NSImage? {
-        let waiter = Waiter()
-        let cachedImage: NSImage? = lock.withLock {
-            cached(url, join: waiter.continuation)
-        }
-        if let cachedImage { return cachedImage }
-        if waiter.joined { return await waiter.value }
-        // Not cached and not yet fetching: generate.
-        // Size (fcsel 0x1002da818-0x1002da8bc): UTType(filenameExtension:
-        // pathExtension.lowercased(), conformingTo: .data) → nil ⇒ 180;
-        // conforms(to: .image) ⇒ 96; conforms(to: .movie) ⇒ 96; else 180.
-        let side: CGFloat
-        if let type = UTType(filenameExtension: url.pathExtension.lowercased(),
-                             conformingTo: .data),
-            type.conforms(to: .image) || type.conforms(to: .movie) {
-            side = 96
-        } else {
-            side = 180
-        }
-        let request = QLThumbnailGenerator.Request(fileAt: url,
-                                                   size: CGSize(width: side, height: side),
-                                                   scale: 2,
-                                                   representationTypes: .thumbnail)
-        let cgImage = await withCheckedContinuation { (continuation: CheckedContinuation<CGImage?, Never>) in
-            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { thumbnail, _ in
-                continuation.resume(returning: thumbnail?.cgImage)
+        if let image = cached(url) { return image }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<NSImage?, Never>) in
+            let fetch: Bool = lock.withLock {
+                if let image = images[url] {
+                    continuation.resume(returning: image)
+                    return false
+                }
+                if failed.contains(url) {
+                    continuation.resume(returning: nil)
+                    return false
+                }
+                let fetch = waiting[url] == nil
+                waiting[url, default: []].append(continuation)
+                return fetch
             }
-        }
-        guard let cgImage else {
-            _ = lock.withLock { failed.insert(url) }
-            resumeWaiters(url, image: nil)
-            return nil
-        }
-        let image = NSImage(cgImage: cgImage, size: CGSize(width: cgImage.width, height: cgImage.height))
-        lock.withLock { images[url] = image }
-        resumeWaiters(url, image: image)
-        return image
-    }
-
-    /// Wake everyone who joined this URL's fetch.
-    private func resumeWaiters(_ url: URL, image: NSImage?) {
-        let waiters: [CheckedContinuation<NSImage?, Never>] = lock.withLock {
-            let list = waiting[url] ?? []
-            waiting[url] = nil
-            return list
-        }
-        for continuation in waiters {
-            continuation.resume(returning: image)
+            guard fetch else { return }
+            // Size (fcsel 0x1002da818-0x1002da8bc): UTType(filenameExtension:
+            // pathExtension.lowercased(), conformingTo: .data) → nil ⇒ 180;
+            // conforms(to: .image) ⇒ 96; conforms(to: .movie) ⇒ 96; else 180.
+            let type = UTType(filenameExtension: url.pathExtension.lowercased(), conformingTo: .data)
+            let picture = type?.conforms(to: .image) == true || type?.conforms(to: .movie) == true
+            let side: CGFloat = picture ? 96 : 180
+            let request = QLThumbnailGenerator.Request(fileAt: url,
+                                                       size: CGSize(width: side, height: side),
+                                                       scale: 2,
+                                                       representationTypes: .thumbnail)
+            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] thumbnail, _ in
+                guard let self else { return }
+                var image: NSImage?
+                var blank = false
+                if let thumbnail {
+                    // The original's SDK imported both properties implicitly
+                    // unwrapped (the binary nil-checks each: 0x1002daedc,
+                    // 0x1002db06c, 0x1002db0a0); the macOS 26 SDK types them
+                    // non-optional, so the locals carry the optional type.
+                    let whole: CGImage? = thumbnail.cgImage
+                    image = thumbnail.nsImage
+                    if !picture, let whole {
+                        let tall: CGImage? = thumbnail.cgImage
+                        if let tall, tall.height > tall.width {
+                            // 0x1002daee0-0x1002dafd0: the width is scaled by 0.67
+                            // twice through Int (two CGImageGetWidth calls, the
+                            // conversions keep their range checks) and the crop
+                            // is made to CGRect.zero — movi v0.2d, #0 / movi
+                            // v1.2d, #0 zero all four words — so it answers nil.
+                            _ = Int(Double(tall.width) * 0.67)
+                            _ = Int(Double(tall.width) * 0.67)
+                            if let cut = tall.cropping(to: .zero) {
+                                image = NSImage(cgImage: cut, size: CGSize(width: cut.width, height: cut.height))
+                                blank = Thumbnails.isAllButBlank(cut, threshold: 0.9)
+                            } else {
+                                blank = Thumbnails.isAllButBlank(whole, threshold: 0.9)
+                            }
+                        } else {
+                            blank = Thumbnails.isAllButBlank(whole, threshold: 0.9)
+                        }
+                    }
+                }
+                let waiters: [CheckedContinuation<NSImage?, Never>]
+                lock.lock()
+                if let image {
+                    images[url] = image
+                } else {
+                    failed.insert(url)
+                }
+                if blank {
+                    plain.insert(url)
+                }
+                waiters = waiting.removeValue(forKey: url) ?? []
+                lock.unlock()
+                for waiter in waiters {
+                    waiter.resume(returning: image)
+                }
+            }
         }
     }
 
     /// The rounded tile art a file's card shows.
-    /// Evidence (tile(for:dark:) TY0 0x1002d3f5c): lock -> cachedTile(url,
-    /// dark) closure (0x1002dbae0) -> unlock; on nil tail-calls
-    /// thumbnail(for:) and bakes via Thumbnails.bake(_:dark:glyph:
-    /// glyphExtension:pixels:) (the static specialisation symbol) on the
-    /// `baking` queue; the bake result is stored back under the same
-    /// "<url>-<dark>" key.
+    /// Evidence (tile(for:dark:) 0x1002d3ee4, resumes (1) 0x1002d3f5c and
+    /// (3) 0x1002d4090): lock -> cachedTile(url, dark) -> unlock, a hit
+    /// answers; a miss tail-calls thumbnail(for:) (0x1002d403c); resume (3)
+    /// takes the picture or, when there is none, FileIcon.for(url)
+    /// (0x1002d40c0), builds the key "\(dark)\(url.path)" (0x1002d40e4-
+    /// 0x1002d4128), reads isPlain(url) under the lock (0x1002db348 through
+    /// 0x1002d4148-0x1002d4150), takes Thumbnails.glyph(for: url) only when
+    /// plain (0x1002d4184-0x1002d418c), then awaits a checked continuation
+    /// ("tile(for:)" 0x1002d4204) whose body (closure #1 0x1002db524) runs
+    /// `baking.async(group: nil, qos: .unspecified, flags: [])` (0x1002db9b0)
+    /// with the inner closure 0x1002db920: url.pathExtension (0x1002db964),
+    /// Thumbnails.bake(_:dark:glyph:glyphExtension:pixels:) (the Arg[5]-dead
+    /// specialization 0x1002e02f4), the result stored under the key (setValue
+    /// 0x10007a4f4 under lock) and the continuation resumed.
     func tile(for url: URL, dark: Bool) async -> CGImage? {
-        let key = "\(url.absoluteString)-\(dark)"
         if let tile = cachedTile(for: url, dark: dark) { return tile }
-        guard let thumbnail = await thumbnail(for: url),
-              let tile = thumbnail.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
-        lock.withLock { baked[key] = tile }
-        return tile
+        let thumbnail = await thumbnail(for: url)
+        let picture = thumbnail ?? FileIcon.for(url)
+        let key = "\(dark)\(url.path)"
+        let plain = lock.withLock { isPlain(url) }
+        let glyph = plain ? Thumbnails.glyph(for: url) : nil
+        return await withCheckedContinuation { (continuation: CheckedContinuation<CGImage?, Never>) in
+            baking.async(group: nil, qos: .unspecified, flags: []) { [weak self] in
+                let tile = Thumbnails.bake(picture, dark: dark, glyph: glyph,
+                                           glyphExtension: url.pathExtension, pixels: 96)
+                if let tile {
+                    self?.lock.withLock { self?.baked[key] = tile }
+                }
+                continuation.resume(returning: tile)
+            }
+        }
     }
 
     /// The letter-glyph for a file with no art (glyph(for:) — static, the
@@ -724,44 +775,6 @@ final class Thumbnails {
         }
         return ctx.makeImage()
     }
-}
-
-/// One in-flight thumbnail fetch that other callers can join.
-/// The original models this with the waiting dictionary holding arrays of
-/// CheckedContinuation<NSImage?, Never>; the join path resumes from the
-/// first fetcher's completion.
-private final class Waiter {
-    let continuation: CheckedContinuation<NSImage?, Never>
-    private let task: Task<NSImage?, Never>
-    var joined: Bool { !task.isCancelled && started }
-    private let started: Bool
-
-    init() {
-        let box = JoinBox()
-        var firstContinuation: CheckedContinuation<NSImage?, Never>?
-        let semaphore = DispatchSemaphore(value: 0)
-        let task = Task<NSImage?, Never> {
-            await withCheckedContinuation { (c: CheckedContinuation<NSImage?, Never>) in
-                box.store(c)
-                semaphore.signal()
-            }
-        }
-        semaphore.wait()
-        firstContinuation = box.load()
-        self.continuation = firstContinuation!
-        self.task = task
-        self.started = true
-    }
-
-    var value: NSImage? {
-        get async { await task.value }
-    }
-}
-
-private final class JoinBox: @unchecked Sendable {
-    private var continuation: CheckedContinuation<NSImage?, Never>?
-    func store(_ c: CheckedContinuation<NSImage?, Never>) { continuation = c }
-    func load() -> CheckedContinuation<NSImage?, Never>? { continuation }
 }
 
 /// A file's rounded icon tile.

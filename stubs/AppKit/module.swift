@@ -151,6 +151,8 @@ public class NSWorkspace {
     public func open(_ url: URL) {}
     public func activateFileViewerSelecting(_ urls: [URL]) {}
     public func activateFileViewerSelectingURLs(_ urls: [URL]) {}
+    /// SDK shape (macOS 11+): the system's icon for a content type (FileIcon.for reads it).
+    public func iconForContentType(_ contentType: UTType) -> NSImage { NSImage() }
     public func recycle(_ urls: [URL]) {}
     /// SDK shape (macOS 10.15+): opens the URLs in the app bundle at `applicationURL`.
     public func open(_ urls: [URL], withApplicationAt applicationURL: URL, configuration: NSWorkspace.OpenConfiguration, completionHandler: ((NSRunningApplication?, Error?) -> Void)? = nil) {}

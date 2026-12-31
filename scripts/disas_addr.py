@@ -16,7 +16,8 @@ for _ in range(ncmds):
     if cmd == 0x19:  # LC_SEGMENT_64
         name = data[off+8:off+24].split(b"\0")[0].decode()
         vmaddr, vmsize, fileoff, filesize = struct.unpack_from("<QQQQ", data, off+24)
-        segs.append((name, vmaddr, vmsize, fileoff, filesize))
+        if name != "__PAGEZERO":  # vmaddr 0 / size 4 GiB shadows every address
+            segs.append((name, vmaddr, vmsize, fileoff, filesize))
     elif cmd == 0x2:  # LC_SYMTAB
         symoff, nsyms, stroff, strsize = struct.unpack_from("<IIII", data, off+8)
     off += cmdsize
