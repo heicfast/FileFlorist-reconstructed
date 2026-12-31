@@ -379,8 +379,8 @@ log "video pid $VID"
 # The rebuilt alone writes its decisions to a sort log (TidyCore/SortLog.swift,
 # our diagnostic): launchd hands the variable to apps opened through LaunchServices.
 case "$PREFIX" in
-  rebuilt*)
-    SORTLOG="$OUT/stages/${PREFIX}-sort.log"
+  *rebuilt*)
+    SORTLOG="${PREFIX}-sort.log"   # PREFIX is screenshots/stages/rebuilt
     launchctl setenv FLORIST_SORTLOG "$SORTLOG" 2>/dev/null && log "sort log: $SORTLOG" || { unset SORTLOG; log "launchctl setenv unavailable: no sort log"; }
     ;;
 esac
@@ -694,6 +694,8 @@ choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
         log "the panel is still up after Sort This Folder"
       else
         log "Go to Folder did not reach the demo folder"
+        dump_tree "25-demo-gotofolder"
+        log "panel texts after Go to Folder: $(texts | head -12 | tr '\n' '|' | cut -c1-300)"
         key 53; sleep 0.6
       fi
     fi
