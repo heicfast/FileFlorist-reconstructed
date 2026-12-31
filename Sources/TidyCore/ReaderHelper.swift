@@ -112,7 +112,7 @@ final class ReaderHelper: @unchecked Sendable {
             // Off it goes: bring the helper up if it is down, then ask it.
             Task { @Sendable in
                 if !up { _ = await self.start() }
-                guard let input = self.input else { return }
+                guard self.input != nil else { return }
                 let picture = folder.appendingPathComponent("\(id).png")
                 let drawn = image
                 guard let destination = CGImageDestinationCreateWithURL(picture as CFURL, UTType.png.identifier as CFString, 1, nil) else {
