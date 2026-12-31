@@ -149,8 +149,30 @@ SiteNames table, NameDetails.addressee/logName, DetailReader, KnownDocuments…)
 
 **Access-level audit (new, `scripts/priv_audit.py`)**: every `Tidy.(Name in _DISC)` in the debug map is a `private`/`fileprivate` declaration and `_DISC` names its file. Tidy: 14 private top-level types missing from the sources (list above; 22 more were made private 2026-12-30, Browser's five, Viewer's two, Island's ThumbnailStack and TidyApp's two reconstructed), 167 private members the sources do not declare private (most are the `body` getters of the missing types; ~40 are missing members outright — PondView ×8, Island ×7 …; MacPermissions' four (pretend, faked, look(at:), refreshCalendar) are declared since Permissions.swift was reconstructed whole), 142 source-`private` declarations with no private symbol in the binary (invented or dead-stripped). TidyCore: no missing private top-level types; nested ones still to privatize or declare: MoveJournal.Line, PaperPictures.Held/Guess (undeclared — the unit is a stub), Eyes.Label and SoundReader.Hearing (undeclared), plus in Tidy StoreLicence.CodingKeys (explicit, needs `private`), SettingsView.Parts, SpotlightSearch.Once and the top-level LearnedSection. The 27 `CodingKeys` the audit used to list as missing `private` are false positives and are skipped now: a 6.0.3 probe shows every *synthesized* CodingKeys is mangled `S.(CodingKeys in _DISC)` even for an all-public struct, so the discriminator says nothing about the source unless the unit declares CodingKeys itself. The B section is the work map for Tidy's private surface.
 
-**Settled practice trees after the tour (run 52865325893, both apps alive end to end)** — original → rebuilt:
-Archives/a8f3…zip → same; invoice (3)/(4).pdf → Finance/"Amazon Web Services invoice $43.12 2026-10-02.pdf" + "… 2.pdf" → left as they were; IMG_2834.jpg → Finance/"Blue Bottle Coffee receipt $9.75 2026-10-18.jpg" → Images/IMG_2834.jpg; the screenshot → Screenshots/"Payment failed screenshot 2026-10-21.png" → Screenshots/ under its old name; untitled.txt → Documents/"Team sync notes 2026-10-14.txt" → untouched; Quarterly report Q3 2026.pdf → Documents/ → root; scan0001.pdf → Documents/"Residential Lease Agreement 2026-03-01.pdf" → root as "Residential Lease Agreement 2026 2026-12-31.pdf" (the OCR title now, today's date instead of the printed one). The rebuilt creates no Documents or Finance folder for content-read files. Diagnosed through the rebuilt's own `rebuilt-sort.log` (TidyCore/SortLog.swift, 83 lines in run 52878299287): every content-read file came out of `build` as `other to -` — closed by the classifier fixes of class 25 (b7204f8 → 8473465, run 52896877475): Archives, Installers, Travel and Finance now match the original file for file and name for name ("Amazon Web Services invoice $43.12 2026-10-02.pdf" + "… 2.pdf"), the report sits under Documents unchanged, and three names still differ — the lease carries an extra year ("Residential Lease Agreement 2026 2026-03-01"), the notes an extra "2026 document", the receipt photo its order line and today's date instead of "Blue Bottle Coffee receipt $9.75 2026-10-18", the screenshot "Checkout Payment failed Your card screenshot 2026-12-31" instead of "Payment failed screenshot 2026-10-21" (fa9fcda addresses the picture text's line breaks and the name date). The winter branch's snow ribbon (f0760fa) is in the December stills of 52870043497 onward.
+**Settled practice trees after the tour — original (run 52865325893) → rebuilt (run 52906071777, f032d9f), both apps alive end to end:**
+Archives/a8f3…zip → same; Installers/Figma-125.2.dmg → same; Travel/"Air India boarding pass 2026-11-12.pdf" → same;
+Finance/"Amazon Web Services invoice $43.12 2026-10-02.pdf" + "… 2.pdf" → same, name for name; Finance/"Blue Bottle
+Coffee receipt $9.75 2026-10-18.jpg" → same; Documents/"Quarterly report Q3 2026.pdf" → same; Documents/"Residential
+Lease Agreement 2026-03-01.pdf" → Documents/"Residential Lease Agreement 2026 2026-03-01.pdf" (TitleBlock.completed
+adds the year); Documents/"Team sync notes 2026-10-14.txt" → Documents/"Team sync notes 2026 document 2026-10-14.txt"
+(the same year plus NamePatterns' kind word); Screenshots/"Payment failed screenshot 2026-10-21.png" →
+Screenshots/"Checkout screenshot 2026-10-21.png" (PictureTitle.forRules keeps the window title where the original
+keeps the message). Eight of the ten files land where the original puts them under the original's names; the
+practice folder's own "Screenshot 2026-12-31" stray folder is gone. How it got here: the rebuilt's own
+`rebuilt-sort.log` (TidyCore/SortLog.swift) showed every content-read file leaving `build` as "other to -";
+the binary's classifier settled the causes — pictures are not a fixed kind (fixedCategory 0x10037d1c4), one
+settling word settles a kind, a plain-document flag answers (.document, .certain) (judge 0x10037eee4),
+NameQuality's word lists (0x100524528-0x1005249fc) make "invoice (4)" and "untitled" unclear names, and
+BasicNamer.describe names a bill by sender and kind with the printed date and total (0x1003640ec-0x100364918).
+The winter branch's snow ribbon (f0760fa) is in the December stills of 52870043497 onward.
+
+**The demo stage (the 20 web-sampled files)**: the folder is now added for both apps (run 52896950177 onward —
+the rebuilt through a HID-tap Go to Folder, the original through the panel row's open action), but a folder's
+existing files are not arrivals, so both windows showed "Nothing waiting"; since 01e1b7d the drive drops the
+files in after adding the folder, which is the run to read for the sorting animation stills (26-demo-sorting-*)
+and the demo trees. The island, the bloom and the landing animation were compared frame by frame in continued
+27–29; the stage stills of 52896877475 measure rms 12.8–29.1 / 0.96–12.6 % changed against the original's
+(the permissions page the widest), the main window 14.5 / 3.1 %.
 
 See [REMAINING.md](REMAINING.md) — the prioritized, complete work map (CI blockers,
 the 62-member Section A list, the per-unit string gaps, the 370 stub-suspect and
