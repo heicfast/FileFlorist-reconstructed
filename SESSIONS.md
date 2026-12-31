@@ -10138,3 +10138,10 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   waiting" after the same drop and the sort log has no line for the folder: the watcher → folderChanged →
   tidyArrivals chain stopped before the first log. Diagnostics and a path-based watched-folder match are in
   the next commit; the rebuilt's demo tree is the open item.
+- Session 40, continued 36 (7839292 → this commit): run 52912626984 (7839292) green and alive; its sort log
+  shows the rebuilt's watcher reporting the demo folder ("changed File Florist Demo: 19 paths … easyGoing=true")
+  and then nothing — the arrival look never began. The cause is a decode slip: tidyArrivals' and scan's guards
+  read the access compare (0x100017744 `tst w0, #0xff; b.eq`, tag 0) as `.unlicensed`, where tag 0 is
+  `.licensed` (sort's guard at 0x10002ba18 says so in our own notes). The harness unlocks both apps, so the
+  rebuilt — licensed — ignored arrivals in every folder but the practice one; the original filed the demo
+  folder's. Both guards now read `.licensed || the practice folder`; the next run is the rebuilt's demo sort.
