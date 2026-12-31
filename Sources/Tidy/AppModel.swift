@@ -916,26 +916,31 @@ extension AppModel {
         let kept = Set(state.proposals.map(\.original))
         state.listedCount = files.filter { kept.contains($0) }.count
         if listing.unfinished { lookAgainSoon(at: url) }
-        let tidied = tidiedFiles, putBack = putBackFiles
-        // Files the arrival run is about to sort never land on the pond. The
-        // sync body reads `_settings`, `handledArrivals` (0x10075e980 after the
-        // keypath at 0x10001ed9c) and `_ignored` (0x10075e940 at 0x10001edc4)
-        // right after `tidiedFiles` (0x10001ed38) and filters with them; the
+        // Files the arrival run is about to sort never land on the pond: the
         // recording of the original (run 52531531523, 13:45:20-13:45:35) shows
-        // the ten fresh practice files staying off the pond from the first
-        // frame with auto-sort on, which only an arrival test explains — taken
-        // here as "added after automatic sorting began"; scan's child task
-        // builds the set (0x10001db40-0x10001dd3c) and read only receives it.
+        // the ten fresh practice files staying off the pond from the first frame
+        // with auto-sort on; scan's child task builds the arriving set
+        // (0x10001db40-0x10001dd3c) and read only receives it.
+        let tidied = tidiedFiles
+        // The binary's loop (0x10001edf8-0x10001f3a4) tests each listed file, in
+        // order: state.seen (the field-offset entry 14 read at 0x10001eec8 and
+        // the Set<URL> probe 0x10001eed0-0x10001efa4, hit -> 0x10001f360), ignored
+        // by path (URL.path 0x10001f004, the String hash and compare
+        // 0x10001f020-0x10001f0b0, hit -> 0x10001f370), tidiedFiles (0x10001f0c0-
+        // 0x10001f190, hit -> 0x10001f38c), then arriving (0x10001f1ac-0x10001f2b0):
+        // a file the arrival run is about to handle is kept only when
+        // handledArrivals already holds it (0x10001f2b4-0x10001f35c -> appended at
+        // 0x10001f3ac), otherwise passed over (0x10001f360); a file not arriving is
+        // appended. No putBackFiles, no standardizedFileURL and no fileExists in
+        // this loop (the existence check is the arrival task's, 0x100041d4c).
         var pending: [URL] = []
         var already = 0
         for file in files {
-            let standard = file.standardizedFileURL
-            if tidied.contains(standard) || putBack.contains(standard)
-                || handledArrivals.contains(standard) || ignored.contains(file.path) || arriving.contains(file) {
+            if state.seen.contains(file) || ignored.contains(file.path) || tidied.contains(file) {
                 already += 1
                 continue
             }
-            guard FileManager.default.fileExists(atPath: file.path) else { continue }
+            if arriving.contains(file) && !handledArrivals.contains(file) { continue }
             pending.append(file)
         }
         state.pending = pending

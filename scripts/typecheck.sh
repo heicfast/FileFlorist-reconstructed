@@ -407,6 +407,10 @@ func ffNameLength(_ entry: inout dirent) -> Int {
     withUnsafePointer(to: &entry.d_name) { $0.withMemoryRebound(to: CChar.self, capacity: 1024) { Int(strlen($0)) } }
 }
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
+// macOS: struct stat carries st_birthtimespec / st_mtimespec (FileInspector's
+// listings read them at 0x10040cd3c-0x10040cd7c); Linux spells them st_ctim / st_mtim.
+extension stat { var st_birthtimespec: timespec { st_ctim } }
+extension stat { var st_mtimespec: timespec { st_mtim } }
 let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS-only Color(nsColor:) (the SwiftUI stub stays free of an AppKit import cycle).
 import SwiftUI
@@ -674,6 +678,10 @@ func ffNameLength(_ entry: inout dirent) -> Int {
     withUnsafePointer(to: &entry.d_name) { $0.withMemoryRebound(to: CChar.self, capacity: 1024) { Int(strlen($0)) } }
 }
 extension stat { var st_flags: UInt32 { 0 } }  // macOS: __uint32_t st_flags
+// macOS: struct stat carries st_birthtimespec / st_mtimespec (FileInspector's
+// listings read them at 0x10040cd3c-0x10040cd7c); Linux spells them st_ctim / st_mtim.
+extension stat { var st_birthtimespec: timespec { st_ctim } }
+extension stat { var st_mtimespec: timespec { st_mtim } }
 let SF_DATALESS: Int32 = 0x40000000  // macOS: #define SF_DATALESS 0x40000000 (bit 30: tbnz w8, #6 on st_flags byte 3 at 0x100409c2c); imported as Int32, st_flags is UInt32 (source needs UInt32(SF_DATALESS))
 // macOS Foundation shapes the Linux corelibs lack (local harness only)
 extension URLResourceKey { static var contentTypeKey: URLResourceKey { .typeIdentifierKey } }

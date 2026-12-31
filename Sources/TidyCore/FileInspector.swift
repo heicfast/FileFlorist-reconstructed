@@ -70,12 +70,38 @@ public enum FileInspector {
         return declared
     }
 
+    /// The extensions a download still in flight wears (partialExtensions: the
+    /// seven-element static literal at 0x100734818, built into a Set by the
+    /// once-init 0x100408dd0): both listings drop a file whose lowercased
+    /// pathExtension is one of them (0x10040ce00 / 0x10040d958).
+    static let partialExtensions: Set<String> = ["crdownload", "download", "part", "partial", "tmp", "opdownload", "dtapart"]
+
+    /// The moment a "created" date must stay away from: a file whose creation
+    /// date lies within two days of 1984-01-24 08:00 UTC (443 779 200 s after
+    /// the Unix epoch) counts as unfinished by both listings (|created - 443779200|
+    /// < 172800: the fadd/fabs/fcmp at 0x10040ce78-0x10040ce8c and
+    /// 0x10040db1c-0x10040db54). The reason for the sentinel is not in the
+    /// binary; the practice files are back-dated to now - 60 s, well clear.
+    static let unfinishedCreationEpoch: Double = 443_779_200
+
     /// The files a folder holds, newest first, with a running total and an
     /// unfinished flag (in-progress downloads/copy-ins). Evidence:
-    /// listing(of:newest:now:) 0x100408fc8 (throwing, specialized 0x10040c4b4)
-    /// — FileManager.defaultManager + contentsOfDirectory + fileExists +
-    /// isReadableFileAtPath + FileSafety.isPlaceholder filter + URL.created
-    /// tuples, feeding Listing(files:unfinished:removed:total:).
+    /// listing(of:newest:now:) 0x100408fc8 (throwing, specialized 0x10040c4b4):
+    /// fileExistsAtPath:isDirectory: (0x10040c6e4) and isReadableFileAtPath:
+    /// (0x10040c744), else fileNoSuchFile / fileReadNoPermission; opendir
+    /// (0x10040c780, a nil DIR is the same fileReadNoPermission error
+    /// 0x10040c80c) then readdir (0x10040c7bc) until it answers nil, per entry:
+    /// the name hasPrefix(".") (0x10040cc60), lstat (0x10040cd08; a failed
+    /// stat drops the entry), st_mode & S_IFMT == S_IFREG (0x10040cd1c-
+    /// 10040cd30), st_flags UF_HIDDEN (byte 1 bit 7, 0x10040cd34), the two
+    /// Dates from st_birthtimespec / st_mtimespec (0x10040cd3c-0x10040cd7c),
+    /// partialExtensions.contains(pathExtension.lowercased()) (0x10040cda8-
+    /// 0x10040ce10), modified.timeIntervalSince(now) in [-2, 3) -> unfinished
+    /// (0x10040ce58-0x10040ce90), the creation sentinel -> unfinished, then the
+    /// (name, created: birth time) pair (0x10040cf60) up to `newest` entries
+    /// (0x10040cf78-0x10040cf98), sorted by created (closure #2 compares the
+    /// dates with Date.>, 0x10040acc0), files = folder.appendingPathComponent
+    /// (0x10040d124).
     public static func listing(of folder: URL, newest: Int? = nil, now: Date = Date()) throws -> Listing {
         let manager = FileManager.default
         guard manager.fileExists(atPath: folder.path) else {
@@ -84,51 +110,93 @@ public enum FileInspector {
         guard manager.isReadableFile(atPath: folder.path) else {
             throw CocoaError(.fileReadNoPermission, userInfo: [NSFilePathErrorKey: folder.path])
         }
-        var children = try manager.contentsOfDirectory(atPath: folder.path)
-        // Hidden and placeholder files don't count as work (the .-files and
-        // iCloud scaffolding the original filters via isPlaceholder), and
-        // neither do folders: the specialized listing (0x10040c4b4) walks the
-        // directory with opendir/readdir and records regular files only — the
-        // folders the app itself makes (Images, Screenshots, …) never arrive as
-        // work, where a plain contentsOfDirectory listing would rename them
-        // ("Screenshot 2026-12-31", run 52878299287).
-        children.removeAll { $0.hasPrefix(".") }
-        let urls = children.map { folder.appendingPathComponent($0) }
-            .filter { !FileSafety.isPlaceholder($0) && !FileInspector.isFolder($0) }
-        var pairs: [(url: URL, created: Date)] = urls.map { ($0, dateAdded($0) ?? now) }
+        guard let dir = opendir(folder.path) else {
+            throw CocoaError(.fileReadNoPermission, userInfo: [NSFilePathErrorKey: folder.path])
+        }
+        defer { closedir(dir) }
+        var pairs: [(url: URL, created: Date)] = []
+        var unfinished = false
+        var seen = 0
+        while let entry = readdir(dir) {
+            let name = withUnsafeBytes(of: &entry.pointee.d_name) { raw -> String in
+                let bytes = raw.bindMemory(to: UInt8.self)
+                let end = bytes.firstIndex(of: 0) ?? bytes.count
+                return String(decoding: bytes[..<end], as: UTF8.self)
+            }
+            guard !name.hasPrefix(".") else { continue }
+            let path = folder.path + "/" + name
+            var info = stat()
+            guard lstat(path, &info) == 0 else { continue }
+            guard info.st_mode & S_IFMT == S_IFREG else { continue }
+            guard info.st_flags & UInt32(UF_HIDDEN) == 0 else { continue }
+            seen += 1
+            let url = URL(fileURLWithPath: path)
+            guard !partialExtensions.contains(url.pathExtension.lowercased()) else { continue }
+            let created = Date(timeIntervalSince1970: Double(info.st_birthtimespec.tv_sec) + Double(info.st_birthtimespec.tv_nsec) / 1e9)
+            let modified = Date(timeIntervalSince1970: Double(info.st_mtimespec.tv_sec) + Double(info.st_mtimespec.tv_nsec) / 1e9)
+            let delta = modified.timeIntervalSince(now)
+            if delta >= -2 && delta < 3 {
+                unfinished = true
+                continue
+            }
+            if abs(created.timeIntervalSince1970 - unfinishedCreationEpoch) < 172_800 {
+                unfinished = true
+                continue
+            }
+            if let newest, pairs.count >= newest { continue }
+            pairs.append((url, created))
+        }
         pairs.sort { $0.created > $1.created }
-        if let newest, pairs.count > newest {
-            pairs = Array(pairs.prefix(newest))
-        }
-        let unfinished = urls.contains { FileSafety.isPlaceholder($0) }
         return Listing(files: pairs.map(\.url), unfinished: unfinished,
-                       removed: nil, total: urls.count)
+                       removed: nil, total: seen)
     }
 
-    /// The files among a given set, in shape to be read (the watcher's path).
-    /// Evidence: listing(among:now:) 0x10040908c (specialized 0x10040d42c):
-    /// resource-key Set (creation/added keys), Sh.contains hidden-names filter,
-    /// UTType lookups, FileSafety.isPlaceholder, then Listing.
+    /// The files among a given set, newest first (the watcher's path).
+    /// Evidence: listing(among:now:) 0x10040908c (specialized 0x10040d42c),
+    /// per file: lastPathComponent.hasPrefix(".") (0x10040d81c) drops it;
+    /// `try? url.resourceValues(forKeys:)` (0x10040d8d0; a thrown error is
+    /// released at 0x10040d8dc and the file dropped, 0x10040da00);
+    /// isRegularFile == true (0x10040d908-0x10040d910); the partial-extension
+    /// Set (pathExtension.lowercased() 0x10040d930-0x10040d938, contains
+    /// 0x10040d958: a hit skips the date windows and drops the file through the
+    /// `orr` with isHidden at 0x10040db90); the modification window
+    /// contentModificationDate.timeIntervalSince(now) in [-2, 3) (0x10040da60-
+    /// 0x10040dab4 -> unfinished, 0x10040db58); the creation sentinel
+    /// (0x10040db1c-0x10040db54 -> unfinished); isAliasFile (0x10040db84) or
+    /// isHidden (0x10040db8c) -> dropped; FileSafety.isPlaceholder
+    /// (0x10040db9c) -> dropped; then (url, created: creationDate ??
+    /// .distantPast) (0x10040dcfc / 0x10040dd2c), sorted by created newest
+    /// first (closure #2, Date.> 0x10040acc0).
     public static func listing(among urls: [URL], now: Date = Date()) -> Listing {
-        let candidates = urls.filter { url in
-            let name = url.lastPathComponent
-            guard !name.hasPrefix(".") else { return false }
-            guard !FileSafety.isPlaceholder(url) else { return false }
-            guard !FileInspector.isFolder(url) else { return false }
-            return true
+        var pairs: [(url: URL, created: Date)] = []
+        var unfinished = false
+        for url in urls {
+            guard !url.lastPathComponent.hasPrefix(".") else { continue }
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isHiddenKey, .isAliasFileKey,
+                                                                 .contentModificationDateKey, .creationDateKey]) else { continue }
+            guard values.isRegularFile == true else { continue }
+            let partial = partialExtensions.contains(url.pathExtension.lowercased())
+            if !partial {
+                if let modified = values.contentModificationDate {
+                    let delta = modified.timeIntervalSince(now)
+                    if delta >= -2 && delta < 3 {
+                        unfinished = true
+                        continue
+                    }
+                }
+                if let created = values.creationDate,
+                   abs(created.timeIntervalSince1970 - unfinishedCreationEpoch) < 172_800 {
+                    unfinished = true
+                    continue
+                }
+            }
+            if values.isAliasFile == true || values.isHidden == true || partial { continue }
+            guard !FileSafety.isPlaceholder(url) else { continue }
+            pairs.append((url, values.creationDate ?? .distantPast))
         }
-        let ordered = candidates.sorted { (dateAdded($0) ?? now) > (dateAdded($1) ?? now) }
-        let unfinished = candidates.contains { FileSafety.isPlaceholder($0) }
-        return Listing(files: ordered, unfinished: unfinished, removed: nil,
-                       total: candidates.count)
-    }
-
-    /// Whether a path is a folder rather than a file (a plain stat: S_IFDIR).
-    /// Internal: the export trie has no such symbol (api_parity section B).
-    static func isFolder(_ url: URL) -> Bool {
-        var info = stat()
-        guard stat(url.path, &info) == 0 else { return false }
-        return (info.st_mode & S_IFMT) == S_IFDIR
+        pairs.sort { $0.created > $1.created }
+        return Listing(files: pairs.map(\.url), unfinished: unfinished, removed: nil,
+                       total: pairs.count)
     }
 
     /// When a file arrived in its folder — the added-time xattr macOS keeps
