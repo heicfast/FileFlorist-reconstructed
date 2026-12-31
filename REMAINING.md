@@ -92,7 +92,8 @@ Each string carries the referencing function address — decode the function, th
 write the string verbatim. 612 is down from 903 (session 39) → 712 (1710d80) → 707 (33ed879) →
 612 → 541 (Tidier 1/37 after `sharpened`/`spokenTitle`/`wantsCloserLook`; Lessons 0/2) → 522
 (`cstr_gap.py` now reads `"""` literals with Swift's indentation rule) → 500 (ModelJudge 36 → 14)
-— steady progress, keep the loop. The Tidier gap also caught a wording slip: `build`'s doubt
+→ 403 (SESSIONS 40 (39): QueryReader.read/dates, MeaningSearch's reasons, SpotlightSearch's
+predicate clauses) — steady progress, keep the loop. The Tidier gap also caught a wording slip: `build`'s doubt
 is "…but its own description doesn't say so." (the binary), not "didn't" — fixed.
 
 ## P1 — Function bodies: 378 stub-suspect + 378 missing functions
@@ -153,7 +154,8 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
 ## P2 — Named open structural items (from SESSIONS.md, still open)
 
 - `AppModel.(read in _8EE52FBD…)` — a 10 KB function + ~20 KB of closure resumes
-  partially decoded (SESSIONS 35 (18)).
+  partially decoded (SESSIONS 35 (18)); its content pass is closed (resume 6 =
+  `SpotlightSearch.files(containing:in:)`, SESSIONS 40 (39)).
 - `Sources/Tidy/HistoryView.swift` — 34 string literals not in the original
   (labels invented around a correct structural frame; SESSIONS 35 (19)).
 - `PondView.rebuildTiles` structure; the remaining `_model`/`model` storage

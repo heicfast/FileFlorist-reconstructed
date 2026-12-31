@@ -10258,3 +10258,65 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   specialization is Arg[5]-dead, so `pixels` does not reach the bitmap and the real side is still
   to read (ours draws `pixels` square, 96 passed from tile(for:)); the pond tiles' look against
   the original's stills once the next run shows them; PictureTitle 46/52 strings.
+
+## Session 40 (continued 39, Z.ai lane, 2027-01-01) — the search layer decoded to the call: MeaningSearch, QueryReader.read/dates, FileQuestions.isQuestion/related, and an undiscovered Spotlight search
+
+- **MeaningSearch (fe57bb9)** — `rank` 0x1004b911c (10,084 B), `classic` 0x1004bb978,
+  `passes` 0x1004be8e8, `fields(of:)` 0x1004bfca0 (seven fields, weights 3/3/2.5/2/2/1.2/0.9 —
+  the field named "folder" is fed the summary, "summary" the text, "text" the spoken words),
+  `find` 0x1004c09cc, `Field.has` 0x1004c0d60 (set hit or a ≥ 4-letter prefix through the
+  ordered binary search), `tokens`/`words` 0x1004bf808, `stem` 0x1004be4f8 (endings array
+  0x10073afc0), `unit` 0x1004be7f4 (vDSP_svesq / vDSP_vsmul), `signature(of:)` 0x1004bf2e8,
+  `description(of:)` 0x1004bf4a4, `prepared` 0x1004b6714, `meaning(of:)` 0x1004b8f90,
+  `vector(for:remember:)` 0x1004b68e8. The old ~30-line guess with its invented reasons
+  ("Says “word”", "Shows label", "Inside the file", "The kind you asked for") is gone; the
+  reasons are the binary's ("“w” in its new name", "“w” in what File Florist wrote", "“w” in
+  the text", "Shows “w”", "In <folder>" / "Tagged “w”", "Says “w” at m:ss", "Close in meaning",
+  "A face up close"). Binary quirk kept as a note: on the loose non-"name" path the score
+  register d15 is never set to 1.0 (only at 0x1004b980c / 0x1004b98c4) — the reconstruction
+  uses the well-defined `var score = 1.0`.
+- `related` 0x100413508 and `vector(forQuestion:)` 0x100414074 live in the FileQuestions
+  unit (now an extension there); `isQuestion` 0x10040f014: trim → lowercased → split on
+  non-letters except "'" → more than two words and ("?" suffix or `openers.contains(words[0])`);
+  `openers` 0x100734e50 (12) and `questionWords` 0x100734d50 (9). A re-read corrected the
+  notes: `related` has NO empty-words guard — the filtered words go straight into
+  `vector(forQuestion:)`, and `matchedAny` gates `removeAll { $0.score < 3 }`.
+- **QueryReader (1d3fd46)** — `read` 0x10058ca1c (5,652 B): trim, lowercased, "’" as "'",
+  split (closure #1 0x10058c608), trim of ".'"; `dates` 0x10058f020 (6,532 B): eight
+  (name, offset, component) rows (today … last year) through `date(byAdding:value:to:)` +
+  `dateInterval(of:for:)`, a 4-letter 19xx/20xx word, or `month #1(of:)` 0x100591344 (twelve
+  names; equality, then `word.hasPrefix(name)` for ≥ 3 letters — abbreviations do NOT work);
+  a month without a year moves back a year when still ahead of now; a year alone is
+  `DateComponents(year:month: 1)`. Statics decoded by address: `ignored` 70 words
+  (0x1007465a0), `themeWords` 11 themes (closure #1 0x100590e40), `broadThemeWords` 39
+  (0x1007458d0), `paperWords` 32 (0x100745c10), `generalPaperWords` 9 (0x100745b60).
+  `askedKinds = kinds ∪ looseKinds`; a theme with no kind takes [.photo, .graphic, .video]
+  (0x100745810), a theme with kinds outside pictures is dropped; `wordsCanAnswer = !broad &&
+  !themes.isEmpty && looseKinds.isEmpty`; `understood` = themes' search names / asked kinds'
+  labels (receipt without invoice, photo without graphic) / ".ext files", joined " or ".
+  The stub in ContentReader.swift is gone; QueryReader now sits in SearchQuery.swift (its
+  debug-map unit) with an empty `SearchQuery.init()` (the inline build 0x10058cbcc).
+- **SpotlightSearch (2ad07ef) — undiscovered.** `AppModel.find(_:show:)`'s resume (6)
+  0x1000475d8 awaits `Tidy.SpotlightSearch.files(containing:in:)` (0x1002618f8 + resumes,
+  closures 0x10025e680 / 0x10025ec04 / 0x100262160, nested `Once<Set<URL>>` 0x1006bd994):
+  an `MDQueryCreate` with `(kMDItemTextContent == "*w*"cd || kMDItemDisplayName == "*w*"cd)`
+  clauses joined " && ", search scope = the folders' paths, max count 5000, executed
+  synchronously on a `DispatchQueue.global(qos: .userInitiated).async`, stopped and answered
+  `[]` by a 3-second `asyncAfter`. Our `contentMatches` was a classic pass over the raw text.
+  New `stubs/CoreServices` for the Linux gate.
+- **Tooling**: `scripts/stackslots.py` (names stack operands `[x29-#0x…]` in a ff_fn.py
+  dump), `scripts/callers_of.py` (every debug-map function reaching an address — found
+  MDQueryCreate's caller), `scripts/dict_literal.py` (the `add #1` dictionary literals:
+  kindWords / themeWords). `static_set.py` labels a set with the NEXT symbol's name —
+  read its addresses (0x1005911c4 is broadThemeWords, 0x100590ca4 generalPaperWords).
+  `lit_full.py`: 818 invented literals, unchanged by the search work (its 8 "not found" in
+  MeaningSearch are immediate-built small strings: "A face up close", "Duplicated", …).
+  `cstr_gap.py`: 406 → 403 missing.
+- ABI notes worth keeping: a `let` with a default initializer (`let lock = NSLock()`) shows
+  as a store before the init body — assigning it again in init is a DI error; `Int?` pairs
+  in registers are (value, tag) with tag 1 = nil; `Optional<Date>` uses
+  `getEnumTagSinglePayload` (w0 == 1 → nil); `_nonEmptyArrayLiteral` + `formUnion(self in
+  x20)` is `kinds.union(other)` when the self is a stack copy; an `<Arg[2] = Dead>`
+  specialization of an async `(containing: [String], in: [URL])` passes x0 = words.buffer,
+  x1 = folders.buffer; `MDQuerySetSearchScope` takes the flags (0) explicitly.
+- Typecheck: TidyCore 0 errors, Tidy 0 errors (Linux toolchain, `scripts/typecheck.sh`).
