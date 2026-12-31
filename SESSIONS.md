@@ -10023,3 +10023,38 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   after the first app's request went unanswered: "no notification host running"). The rebuilt's row logic
   (0x10021b464: denied → Open Settings…) matches the binary; the difference is the shared state, not the code.
   CI warnings are down to the original's own six (Text `+` ×4, `.authorized` ×2) after d50f759.
+- Session 40, continued 30 (f7e4927 → b7204f8): the first real sort log (run 52878299287, 83 lines) explained the
+  practice-tree gaps. Every content-read file left `build` as "other to -": invoice (3)/(4).pdf ("Amazon Web
+  Services", 413 letters), scan0001.pdf (the lease), Quarterly report and untitled.txt — sure=true for the first
+  two, yet no folder and no rename — because `Tidier.build`'s candidate chain has no branch for a certain
+  reading with no lesson, fixed kind, plain heading or known document: `format` (the alternate) is non-nil, so
+  `open` is false, `weigh` answers nil and the category falls to `.other`. The binary (slice A, OPEN-6) stores
+  the chain's nil tag into FileDescription.category on that path — and still files the invoices under Finance —
+  so the reading's own kind now stands in (b7204f8).
+  Reading the binary's classifier settled two earlier guesses. `Classifier.fixedCategory` (0x10037d1c4) is
+  type-based: codeExtensions first ("ts" kept for the type tests when it is a transport stream), a movie type →
+  .video, `isScreenshot` → .screenshot, then four static extension arrays (0x10072e7f0 dmg/pkg/mpkg/exe/msi/
+  appimage/deb/rpm → .installer, 0x10072e890 zip/rar/7z/tar/gz/tgz/bz2/xz/zst → .archive, 0x10072e940 epub/
+  mobi/azw/azw3/ibooks → .ebook), `Formats.readable` → nil, 0x10072e9b0 xlsx/xls/numbers/ods/csv/tsv →
+  .spreadsheet, 0x10072ea30 pptx/ppt/key/odp → .presentation, a nil type → .other, audio → .audio, sourceCode/
+  json/shellScript → .code, else `ContentReader.canRead(type)` — true → nil. Pictures are therefore NOT a fixed
+  kind: the original reads IMG_2834.jpg, finds "Thank you for your order" and files it as Finance/"Blue Bottle
+  Coffee receipt $9.75 2026-10-18.jpg"; ours had "jpg → .photo" and never opened it. `namedFromContent`
+  (0x100381300) is `(rawValue < 20) && (0xe8400 >> rawValue) & 1` — screenshot, ebook, archive, audio, video —
+  the kinds whose names come from inside; ours listed the paper kinds. `judge` (0x10037eee4, 9244 B) keeps a
+  plain-document flag from `callsItselfPlain(name, lines.joined())` (0x10037e1bc: the 21 plain words at
+  0x10072de00 — unsubscribe, meeting notes, minutes of, newsletter, blog, draft, recipe, ideas, guide, notes,
+  plan, requirements, report, proposal, job description, cover letter, dear, agenda, update, article, available —
+  each a `contains` against the name and the lines) and answers (.document, .certain) for it when no sign
+  settled the kind first (0x1003811bc → 0x10037fca0); a sign whose settling word is in the bag answers
+  (sign.category, .certain) at once (the loop 0x10037faa4, closure #1 0x10037c6ac skips words that are
+  themselves plain phrases — "lease agreement" among the 31 at 0x10072e540); an image answers fallbackCategory
+  with .likely when no line was read (0x100380f20-0x100380fe8). Our judge now orders these the same way.
+  Also: `FileInspector.listing` kept directories, so the app's own "Screenshots" folder arrived as work and was
+  renamed "Screenshot 2026-12-31" — the binary's listing (0x10040c4b4) records regular files only; `isFolder`
+  (stat S_IFDIR) guards both listings and `sortArrivals`. `Eyes.Reading.headings` keeps only lines with a
+  letter (the lease's tall "2026" is a year in display type). Gate: TidyCore 0 / Tidy 0 errors, the 4 known
+  warnings; dispatched run 204 on b7204f8 to read the next sort log.
+  Still open from the log: the lease's date came out as today's (2026-12-31) instead of the printed March 1,
+  2026; the arrival order featured the zip where the original featured the lease; `Classifier.plainlyHeaded`
+  (0x10037e5dc, 1640 B) and `callsItselfForm` (0x10037decc, 752 B) are richer than our two-line versions.
