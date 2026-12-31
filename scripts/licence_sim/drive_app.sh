@@ -45,6 +45,14 @@ if [ ! -x "$AX" ]; then
     || { log "axtool build failed:"; sed 's/^/[axtool] /' /tmp/axtool-build.out | tee -a "$OUT/drive.log" | tail -40; }
 fi
 if [ -x "$AX" ] && [ "$("$AX" trusted 2>/dev/null)" = "1" ]; then AXOK=1; log "axtool trusted (fast AX path)"; else log "axtool unavailable/untrusted — AppleScript fallback"; fi
+# A harness fault must not hide behind a green run: when axtool could not be
+# built or is untrusted, every AX step below is skipped and the stills show an
+# undriven app (run 52878299287: kAXOpenAction missing, 16 compiler errors,
+# both apps' demo stage dead). The marker sits beside the stage dumps.
+if [ "$AXOK" != 1 ]; then
+  { echo "axtool unavailable or untrusted for $PREFIX at $(date -u +%FT%TZ)"; echo "every AX-driven step (clicks by label, element dumps, the demo picker) was skipped"; } > "$OUT/HARNESS-axtool.txt"
+  log "HARNESS PROBLEM: axtool unavailable — the AX steps below are skipped (see HARNESS-axtool.txt)"
+fi
 
 PID=""
 ax() {  # ax <subcommand> args…  (prints "ERR …" on failure, never exits)
@@ -683,6 +691,26 @@ choose_demo_folder() {  # → 0 once the panel has closed with the folder chosen
   local start=$(date +%s) tries=0
   while [ $(( $(date +%s) - start )) -lt 60 ]; do
     resolve_pid || true
+    # Zeroth: the same keys through the HID tap. macOS hosts an app's open panel
+    # in openAndSavePanelService, another process — keys posted to the app's pid
+    # never reach it (run 52878299287: the panel's own tree dumped 0 lines and
+    # "the demo folder is not listed in the panel" for BOTH apps), while a HID
+    # event goes to whatever window is frontmost. Cmd+Shift+G opens Go to
+    # Folder, the path is typed, Return navigates, a second Return confirms.
+    if [ "$AXOK" = 1 ] && resolve_pid && open_panel_up; then
+      activate_app; sleep 0.5
+      "$AX" hidkey 5 shift cmd >/dev/null 2>&1; sleep 1.5
+      "$AX" hidtype "$demo_folder" >/dev/null 2>&1; sleep 1.0
+      "$AX" hidkey 36 >/dev/null 2>&1; sleep 1.5
+      "$AX" hidkey 36 >/dev/null 2>&1; sleep 1.5
+      if ! open_panel_up; then
+        log "the panel closed after the HID Go to Folder at $(elapsed)"
+        return 0
+      fi
+      log "the panel is still up after the HID keys"
+      dump_tree "25-demo-hidkeys"
+      key 53; sleep 0.6
+    fi
     # First: Go to Folder (Cmd+Shift+G) with the path typed into its sheet and
     # Return — the panel then stands INSIDE the demo folder, and "Sort This
     # Folder" (its confirm button) hands that folder back. Run 52855225543

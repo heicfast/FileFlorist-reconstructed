@@ -178,6 +178,42 @@ func typeText(_ pid: Int32, _ text: String) {
     }
 }
 
+/// A key with modifiers held, posted through the HID tap — the frontmost
+/// window gets it whatever process owns it. macOS hosts an app's open panel in
+/// another process (openAndSavePanelService), so keys posted to the app's pid
+/// never reach the panel or its Go to Folder sheet (runs 52855225543 onward).
+func hidKey(_ code: CGKeyCode, modifiers: [String]) {
+    let src = CGEventSource(stateID: .combinedSessionState)
+    let keys: [String: (CGKeyCode, CGEventFlags)] = ["cmd": (55, .maskCommand), "shift": (56, .maskShift),
+                                                     "opt": (58, .maskAlternate), "ctrl": (59, .maskControl)]
+    var flags: CGEventFlags = []
+    for name in modifiers { if let k = keys[name] { flags.insert(k.1) } }
+    func post(_ k: CGKeyCode, _ down: Bool, _ f: CGEventFlags) {
+        guard let e = CGEvent(keyboardEventSource: src, virtualKey: k, keyDown: down) else { return }
+        e.flags = f
+        e.post(tap: .cghidEventTap)
+        usleep(40_000)
+    }
+    for name in modifiers { if let k = keys[name] { post(k.0, true, flags) } }
+    post(code, true, flags)
+    post(code, false, flags)
+    for name in modifiers.reversed() { if let k = keys[name] { post(k.0, false, []) } }
+}
+
+/// Text typed through the HID tap, one scalar at a time.
+func hidType(_ text: String) {
+    let src = CGEventSource(stateID: .combinedSessionState)
+    for scalar in text.unicodeScalars {
+        var units = Array(String(scalar).utf16)
+        for down in [true, false] {
+            guard let e = CGEvent(keyboardEventSource: src, virtualKey: 0, keyDown: down) else { continue }
+            e.keyboardSetUnicodeString(stringLength: units.count, unicodeString: &units)
+            e.post(tap: .cghidEventTap)
+            usleep(30_000)
+        }
+    }
+}
+
 func click(at point: CGPoint, pid: Int32) {
     let src = CGEventSource(stateID: .combinedSessionState)
     for kind in [CGEventType.leftMouseDown, .leftMouseUp] {
@@ -253,6 +289,12 @@ case "type":
     frontmost(pid)
     usleep(150_000)
     typeText(pid, args[3])
+case "hidkey":
+    guard args.count >= 3, let code = UInt16(args[2]) else { fail("hidkey <keycode> cmd|shift|opt|ctrl...", 1) }
+    hidKey(code, modifiers: Array(args.dropFirst(3)))
+case "hidtype":
+    guard args.count >= 3 else { fail("hidtype <text>", 1) }
+    hidType(args[2])
 case "clickat":
     guard args.count >= 5, let pid = Int32(args[2]), let x = Double(args[3]), let y = Double(args[4]) else { fail("clickat <pid> <x> <y>", 1) }
     click(at: CGPoint(x: x, y: y), pid: pid)
@@ -349,7 +391,7 @@ case "open":
                 }
                 if let row, describe(row).role == kAXRowRole {
                     AXUIElementSetAttributeValue(row, kAXSelectedAttribute as CFString, kCFBooleanTrue)
-                    if AXUIElementPerformAction(row, kAXOpenAction as CFString) == .success { opened = true }
+                    if AXUIElementPerformAction(row, "AXOpen" as CFString) == .success { opened = true }
                 }
             }
         }
