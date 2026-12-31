@@ -10110,3 +10110,12 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   Harness: the axtool build failed again in 52892523980 (the `open` command's parent walk used a method
   AXUIElement does not have); fixed in 0d4a68b and parse-checked locally. Run 52896950177 (0d4a68b) is the
   first with a compiling axtool since 52870492764; its demo stage is the one to read.
+- Session 40, continued 33 (fa9fcda → 5678169): run 52896950177 (0d4a68b) green and alive with a compiling
+  axtool for the first time since 52870492764 — element dumps populated again (08-main-window 79 lines,
+  23-tour-ended 76 for the original, 100 for the rebuilt), no HARNESS marker, no crash report — and the demo
+  folder was ADDED for both apps: the original through the panel row's open action ("the panel opened the
+  demo folder after 142 s → demo folder chosen by opening it"), the rebuilt through the HID-tap Go to Folder
+  ("the panel closed after the HID Go to Folder at 178 s"), both then showing the "File Florist Demo" sidebar
+  row. The 20 files did not meet a sort in either app: with no folder selected both windows read "Nothing
+  waiting" and the pill never counted, so the drive now clicks the demo row once it appears (5678169); the
+  after-sort trees of that run are therefore still the before-sort trees.
