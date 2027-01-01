@@ -292,6 +292,23 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   (a file dated within 30 days ? 0.7 : 0.4) + (recent empty ? 0 : 0.2); figure
   recent.count with "subject"/"subjects"; minis "notes and assignments" and "due in
   the next 30 days".
+- Insights board views (eighth entry): `MiniFigure.body`, `MiniFigures.body`,
+  `RowRule.body`, `InsightsView.card`, the lead's rows and `DashHeader.body` are
+  decoded and written. Open: `AppModel.access` (0x10023a978, 1592 B) — four
+  Licence?/StoreLicence equality tests (Licence.__derived_struct_equals
+  0x1004b4438, StoreLicence.__derived_struct_equals 0x100248d48) and then
+  `Access(_earlyFriend ? 0 : 1)` (field offset 0x10075e7d8, `bic w0, w9, w8`
+  0x10023afa8); the rebuilt's `licence == nil ? .unlicensed : .licensed` drops
+  the early-friend fallback and the store-licence tests (which field each test
+  reads was not traced: the AppModel field-offset slots 0x10075e760+ are
+  zero in the file and filled by the ObjC runtime at load). `MainView.locked`
+  (0x1001d36c0) is written (history/fileMap never locked; folder/browse/
+  insights/overview/cleanup per the practice folder).
+- Tour popover as a window: the original's dumps carry the lesson as a second
+  AXWindow (empty title, the main window after it); the rebuilt draws it as an
+  overlay in the main window (run 53077475090 stages 13–23). The lesson index
+  also runs one ahead in the rebuilt (3 of 10 at the pond, 9 of 10 on the
+  board).
 
 ## P3 — Environment realities (not code)
 

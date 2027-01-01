@@ -11176,3 +11176,73 @@ in 1053619 — not this lane's files. The last placeholder builders are gone:
   `Eyes.reading` calls (0x1003df570-0x1003df5ac) → `Capture.photo` (0x1003e0394)
   → `Capture.inName(_:)` (0x1003e03fc) → a second source/thumbnail
   (0x1003e0d94/0x1003e0f24). Next decode.
+
+## Session 41 (Z.ai lane, 2027-01-01, eighth entry) — the board's helpers, DashHeader and `locked` follow the binary; the launch-time Focus prompt
+
+- **Run 53077475090 (c646c52, green, no crashes)** read with the new
+  `scripts/ax_diff.py` (per-stage diff of the AX element dumps; windows keyed
+  by order). The board now leads with SPENDING like the original ($95.99 /
+  SPENT IN THE PAST 12 MONTHS / $0 last month / $0 this month / Most: October,
+  $96), so the "no SPENDING card" of run 53069752046 is gone.
+- **Pixel differences fixed from the stage-19 side-by-side:** the kicker and
+  its icon were muted/accent in the rebuilt and are `Studio.serif` (0x100775cf0)
+  in the original (pixel (148,96,42) = #94602A on both the icon and "SPENDING"
+  in the original); the minis were the placeholder (plain small Texts, no
+  divider); the page's line was 11×scale on one line while the original's is
+  14×scale wrapped at 620 pt (the card sat 28 px higher in the rebuilt for it).
+- **Decoded and written:** `MiniFigure.body` (0x1000e72d0), `MiniFigures.body`
+  (witness 0x1000e7da4 + row closure 0x1000e7b90: 1×32 cardBorder rectangle
+  from offset 1), `RowRule.body` (0x1000e8f3c: Rectangle().fill(cardBorder)
+  .frame(height: 1).padding(.leading, inset)), `InsightsView.card`
+  (0x100193020 + label closure 0x100195e98 + closures 0x1001960ac/0x1001967a4/
+  0x100196cc0: a plain Button, dashCard padding 24, figure 28/figureLabel 12/
+  line 12 lineLimit 3), the lead's rows (closures 0x100194d54/0x10019516c/
+  0x10019c1a0: RowRule(inset: 0) from offset 1, title 13 medium, detail 11
+  vermilion/muted by urgent, Spacer(minLength: 8), value 13 semibold
+  monospacedDigit), `DashHeader.body` (0x1000e5000: HStack .bottom/20, VStack
+  .leading/10, CapsLabel serif, MixedTitle 36 with localizesAccent true /
+  translated false, Text 14×scale lineSpacing 2 maxWidth 620 fixedSize).
+- **Method notes worth keeping:** the "merged outlined init with copy of
+  <Type>" stubs are type-agnostic (`initializeWithCopy` through the value
+  witness) and the linker merges them, so the type in the stub's name is only
+  the representative — RowRule's init is named StrokeShapeView<Line, Color,
+  EmptyView> but the relative type ref it is given (0x100607d20) is
+  `_ShapeView<Rectangle, Color>`; read the ref (`Bin.mangled_name_ref`) before
+  trusting the name. A `some(4.0)`/`some(8.0)` pair right after a text is the
+  Spacer's `minLength` (`Spacer(minLength:)`), not a frame. The demangled
+  closure symbols (`ff_fn.py @addr`) print the whole view tree with the opaque
+  modifiers named by method — the fastest way to settle a body's shape.
+- **Stage 01–03:** the original sits on History behind the welcome sheet
+  (window title "History – Every change File Florist made…", "Nothing here
+  yet / When File Florist renames or moves a file…"), the rebuilt showed
+  KeyPage (plus the Pro shop's texts in the AX tree). Cause: `MainView.locked`
+  (0x1001d36c0, 976 B) is not `access == .unlicensed` — it is licensed →
+  false; `.folder(url)` → url != PracticeFiles.folder(for: profile); `.browse`
+  → true; `.history`/`.fileMap` → false; `.insights`/`.overview`/`.cleanup`
+  → the practice folder is not among `folders`. Written.
+- **Stage 01:** the rebuilt showed the system's Focus prompt ("Allow … to share
+  that you have notifications silenced when using Focus") over the welcome
+  sheet; the original never does. Cause: the original's init stores
+  `_quietDuringFocus` itself (`strb w8, [x27, #0x7b]` 0x100014100) and never
+  calls the setter (0x10000848c, whose withMutation closure 0x1000912c4 carries
+  the willSet → FocusWatch.ask()); the rebuilt's `quietDuringFocus = …` in init
+  runs in phase 2 (every property has a default) and went through the setter.
+  The rebuilt now writes the backing field in init.
+- **Stages 08–12:** "Nothing waiting" is AXUnknown in the original and AXGroup
+  in the rebuilt — the pond uses `accessibilityElement(children: .ignore)`
+  (AccessibilityChildBehavior.ignore 0x1005f833c), not `.contain`. Written.
+- **Still open from this run:** the tour's lesson index (the rebuilt runs one
+  lesson ahead: 3 of 10 at the pond, 9 of 10 on the board; the other lane's
+  item); the tour popover is a second AXWindow in the original and an overlay
+  in the rebuilt; the LATELY list's rows are AXButtons with "Finance · now"
+  details in the original and icon+text rows in the rebuilt (the rebuilt had
+  not filed the practice files during the tour in this run — run 416 says the
+  arrival run now files them); `AppModel.access` (0x10023a978, 1592 B) is four
+  Licence?/StoreLicence equality tests (Licence.__derived_struct_equals
+  0x1004b4438, StoreLicence.__derived_struct_equals 0x100248d48) and then
+  `Access(_earlyFriend ? 0 : 1)` (field offset 0x10075e7d8, `bic w0, w9, w8`
+  0x10023afa8) — the rebuilt's `licence == nil ? .unlicensed : .licensed` drops
+  the early-friend fallback; stage 05's permissions row reads "Allow…" in the
+  original and "Not allowed. You can change that in System Settings." in the
+  rebuilt (the rebuilt's bundle had been denied Focus permission by the prompt
+  above — re-check after this commit).
