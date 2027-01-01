@@ -125,7 +125,10 @@ public enum NameQuality {
         if lowered.count < 4 { return true }
         if lowered.range(of: hexDumpPattern, options: .regularExpression, locale: nil) != nil { return true }
         let parts = trimmed.split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter && !$0.isNumber })
-        let words = parts.filter { !looksRandom($0) }.joined().lowercased()
+        // The kept pieces are joined by a space (0x100525668 `mov w0, #0x20`
+        // into the joined(separator:) at 0x100525678), so "Report final" stays
+        // two words; the rebuilt joined them into one until January 2027.
+        let words = parts.filter { !looksRandom($0) }.joined(separator: " ").lowercased()
             .split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter })
             .map(String.init)
         guard words.contains(where: { $0.count >= 3 }) else { return true }

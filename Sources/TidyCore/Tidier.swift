@@ -288,8 +288,11 @@ public struct Tidier {
     public func firstAnswer(for url: URL, in folder: URL) async -> Proposal {
         let facts = FileInspector.facts(for: url)
         let fixed = Classifier.fixedCategory(facts)
+        // The name asked about is the one without its extension: the original
+        // renames "Report final.docx" and "untitled.txt" (runs 53121713542,
+        // 53123587981), which "docx" or "txt" as a clear word would stop.
         let rename = settings.renameFiles
-            && (!settings.onlyUnclearNames || facts.isScreenshot || NameQuality.isUnclear(facts.name))
+            && (!settings.onlyUnclearNames || facts.isScreenshot || NameQuality.isUnclear(facts.baseName))
         if fixed == nil || (Classifier.namedFromContent(fixed!)
                             && (rename || (fixed == .video && settings.sortIntoFolders))) {
             if let guard_ = ReadingGuard.shared, guard_.isSuspect(url) { return waiting(url, in: folder) }

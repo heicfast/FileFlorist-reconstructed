@@ -45,14 +45,26 @@ struct Harness {
                     print("   sender=\(Letterhead.sender(content) ?? "nil") kindHeading=\(Letterhead.kindHeading(content) ?? "nil") headline=\(Letterhead.title(sender: Letterhead.sender(content).map(Letterhead.clean) ?? "", kind: Letterhead.kindHeading(content)?.lowercased() ?? ""))")
                     print("   firstDate=\(TextClues.firstDate(in: content.text, now: Date(timeIntervalSince1970: 1_797_555_200)).map { "\($0)" } ?? "nil") total=\(TextClues.totalAmount(in: content.text) ?? "nil")")
                 }
+                if ProcessInfo.processInfo.environment["FF_PROBE"] == "1" {
+                    print("   unclear2: report=\(NameQuality.isUnclear("report")) final=\(NameQuality.isUnclear("final")) rf=\(NameQuality.isUnclear("report final")) Rf=\(NameQuality.isUnclear("Report final")) notes=\(NameQuality.isUnclear("notes")) untitled=\(NameQuality.isUnclear("untitled")) probe=\(NameQuality.isUnclear("probe-heading"))")
+                    print("   unclear: name=\(NameQuality.isUnclear(facts.name)) base=\(NameQuality.isUnclear(facts.baseName)) renameFiles=\(tidier.settings.renameFiles) onlyUnclear=\(tidier.settings.onlyUnclearNames)")
+                }
                 let reading = Classifier.judge(facts, content)
                 print("   judge: \(reading.category) \(reading.certainty)")
                 if let d = BasicNamer.describe(facts, content) {
+                    if ProcessInfo.processInfo.environment["FF_PROBE"] == "1" {
+                        let t1 = TitleBlock.completed(d.title, facts, content, category: d.category)
+                        let t2 = NameDetails.completed(t1, facts, content, category: d.category)
+                        let t3 = NamePatterns.apply(t2, category: d.category, text: content.text)
+                        print("   ladder: titleBlock=\(t1) nameDetails=\(t2) patterns=\(t3) fileName=\(NameBuilder.fileName(for: d, facts: facts, settings: TidySettings()) ?? "nil")")
+                    }
                     print("   describe: title=\(d.title) date=\(d.date.map { "\($0)" } ?? "nil") amount=\(d.amount ?? "nil") category=\(d.category) settled=\(d.settled) summary=\(d.summary)")
                 } else {
                     print("   describe: nil")
                 }
-                let p = tidier.build(facts, content, judged: nil, folder: url)
+                let trace = ProcessInfo.processInfo.environment["FF_TRACE"] == "1" ? Tidier.Trace() : nil
+                let p = await Tidier.$trace.withValue(trace) { tidier.build(facts, content, judged: nil, folder: url) }
+                if let trace { for line in trace.lines { print("   trace: \(line)") } }
                 print("   build: \(p.newName)  → \(p.destinationFolder?.lastPathComponent ?? "-")  category=\(p.category) sure=\(p.sure) why=\(p.why) doubts=\(p.doubts)")
             }
         }

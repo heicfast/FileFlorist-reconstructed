@@ -708,6 +708,16 @@ open(os.path.join(d, "probe-diary.txt"), "w").write('Dear diary,\n\nToday I sort
 open(os.path.join(d, "probe-list.txt"), "w").write('Shopping list\n- milk\n- eggs\n- bread\n- butter\n')
 open(os.path.join(d, "probe-letter.txt"), "w").write('Acme GmbH\nInvoice 2026-041\n\nBilled to: Jane Doe\nAmount due: 42.00 EUR\n')
 open(os.path.join(d, "probe-sentence.txt"), "w").write('This is a long sentence that goes on and on about nothing in particular at all.\nShort line.\n')
+# Title probes (session 43), named "untitled" so both apps rename them: which
+# title-like line a note is named by when its first line is a markdown heading,
+# a plain heading, or lowercase; a subject line; a long first line.
+open(os.path.join(d, "untitled a.md"), "w").write('Ideas\n\nsort the downloads folder\nback up photos\n')
+open(os.path.join(d, "untitled b.md"), "w").write('# Ideas\n\nsort the downloads folder\nback up photos\n')
+open(os.path.join(d, "untitled c.md"), "w").write('My Great Plan\n\n- sort the downloads folder\n- back up photos\n')
+open(os.path.join(d, "untitled d.md"), "w").write('# My Great Plan\n\nsort the downloads folder\nback up photos\n')
+open(os.path.join(d, "untitled e.txt"), "w").write('The following are the graphical (non-control) characters defined by\n\nHex Description Hex Description\n')
+open(os.path.join(d, "untitled f.md"), "w").write('sort the downloads folder\nback up photos\n\n# Ideas\n')
+open(os.path.join(d, "untitled g.md"), "w").write('Subject: Broken thermostat in room 12\n\nThe heater has not worked since Monday.\n')
 PY
   log "generated: $(ls "$demo_stage" 2>/dev/null | grep -E "\.(zip|csv|docx|xlsx|html|json|md)$" | tr "\n" " ")"
   log "demo folder: $(ls "$demo_stage" 2>/dev/null | wc -l | tr -d ' ') files"

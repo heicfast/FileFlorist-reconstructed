@@ -11775,3 +11775,74 @@ probe-sentence.txt) will show it in the next run's after-sort tree.
 decode `ContentReader.tidy` 0x1003d4d84 and `withoutMarks` 0x1003d3c24
 (bulletMarks, 0x100770988) for the text the original sees; the film's
 "I i" title; the csv; `Letterhead.score`; audit the 153 regex sites.
+
+## Session 43 (Z.ai lane, 2027-01-01, fourteenth entry) — the title before the kind; formTitle's phrases; shorten; isUnclear's join
+
+**Runs.** 53121713542 (5282089) and 53123587981 (19a71d0) succeeded, no
+crashes. The undated fix holds: "Dummy PDF file 2027-01-01.pdf", "Saved
+page 2027-01-01.html" and "Video of grass 2026-12-30.mp4" match the
+original. Still different: notes.md ("# Ideas" against "Sort the
+downloads folder"), untitled.txt (the first line against "Hex Description
+Hex Description"), export.csv and the two Lorem PDFs (renamed against left
+alone), Report final.docx (left alone against "Quarterly report
+2026-03-12.docx"). The six probe-* files were left alone by both apps —
+"probe-" is a clear name, so `onlyUnclearNames` stops them before any
+title is read; seven "untitled x" probes replace them (next run).
+
+**formTitle reads the line that calls itself a form** (0x10036543c-
+0x100365490): `tbnz w23, #0, 0x100365494` takes a line in which a form
+phrase is heard on to the words, and a line no phrase is heard in is
+passed over. The rebuilt had the two outcomes swapped and returned the
+first line without a phrase — the first line of every text. With the
+swap, formTitle answers nothing for the demo texts, as it should.
+
+**The title before the kind is asked** (describe 0x100362e08-0x100363c78,
+decoded whole this time): the kept title-like lines
+(TextClues.titleLikeLines, 25 at most; a line with three or more
+menuBarWords is dropped, and a picture that is not paper also drops "©",
+"@" and "(c)" openers and the watermark regex); then, in order, the
+subject line (`^\s*(subject|sub|re)\s*[:.-]\s*`, what follows it trimmed,
+"request|complaint|application for|regarding" folded to "$1 $2 "), the
+first heading that is a kept line and not the sender's name, the first
+kept line that is not a letter field and has fewer than seven words, the
+first such line, the first kept line. The "< 7 words" rule is how the
+original reaches "Hex Description Hex Description" past the nine-word
+first line of the W3C table, and "Saved page" past nothing. In the
+default arm the printed documentTitle replaces the title when it has two
+or more words; the sender + kindHeading title (Letterhead.title) is
+asked of every kind that reaches the arm when no subject line was found,
+not only of the kinds in namedBySender (that set's test compares the
+title with a lazily built string and changes nothing); formTitle and
+plainKind then apply as before; and every title of every arm goes through
+shorten before the description is built (0x100364804; empty → nil).
+
+**shorten** (0x100365aa4, 1568 B) is not "four words": nothing is cut
+under eight words; with eight or more, a "from" (index ≥ 1) followed by a
+"to" at index k ≤ 8 (k ≥ from + 2) keeps the words before the "to"; else
+a break word (between, for, with, from, by, regarding) at index j ≥ 2,
+j ≤ 8, cuts before it; else nine or more words keep the first eight;
+trailing joining words (and, or, of, to, the, a, an, on, in, at — ten,
+0x100364fe0) come off while more than two words remain.
+
+**NamePatterns.apply** (0x10051f99c): only an invoice, a receipt, a bank
+statement or a ticket get a kind word (withKind 0x10051f4fc); a contract
+with none of nineteen contract words (0x10073e0c8) in its name becomes
+"MoU " + name ("memorandum of understanding" in the text), "NDA " + name
+("non disclosure"), else name + " agreement"; a resume without
+resume/cv/résumé becomes "Resume " + KnownDocuments.person(first piece of
+the text) or "Resume " + name; every other kind, documents included,
+comes back unchanged. The rebuilt's 21-entry kindsSaid table was invented
+and added "letter" to "Hex Description Hex Description".
+
+**isUnclear** joins the kept pieces with a space (0x100525668 `mov w0,
+#0x20` into joined(separator:) 0x100525678); the rebuilt joined them into
+one word, so "Report final" was "reportfinal" and clear. firstAnswer's
+rename test asked about the name with its extension; it now asks about
+the base name, as Tidier.build's own test does.
+
+**Still open:** which line the original names notes.md by — "# Ideas" is
+the first kept line under every rule decoded so far; the "untitled a–g"
+probes (Ideas / # Ideas / My Great Plan / # My Great Plan / the W3C first
+line / lowercase first / a subject line) will show it in the next run.
+withKind's own tables (0x10073e218, 0x10073e2f8, 0x100776088) are not
+decoded yet.

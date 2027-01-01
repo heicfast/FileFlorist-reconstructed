@@ -10,11 +10,6 @@ enum BasicNamer {
         "between", "for", "with", "from", "by", "regarding"
     ]
 
-    /// Small words that may sit inside a title but never at its ends.
-    static let joiningWords: Set<String> = [
-        "and", "or", "at", "in", "of", "with", "to", "for"
-    ]
-
     /// Words the menu bar puts into a screenshot, saying nothing.
     static let menuBarWords: Set<String> = [
         "file", "edit", "view", "window", "help", "history", "bookmarks", "go", "format", "insert",
@@ -37,6 +32,84 @@ enum BasicNamer {
         .ticket: ("ticket", ["ticket", "boarding", "pass", "booking", "itinerary", "reservation"])
     ]
 
+    /// Small words that may sit inside a title but never at its ends. Evidence:
+    /// the one-time initializer 0x100364fe0 — ten literals inserted one by one
+    /// (0x100365020-0x10036516c): and, or, of, to, the, a, an, on, in, at.
+    static let joiningWords: Set<String> = [
+        "and", "or", "of", "to", "the", "a", "an", "on", "in", "at"
+    ]
+
+    /// The line a letter or memo prints as its subject. Evidence: the loop at
+    /// describe 0x10036350c-0x1003637b8 over the text's lines (the merged split
+    /// of content.text at 0x1003634f4): a line is asked for
+    /// `^\s*(subject|sub|re)\s*[:.-]\s*` (31 characters at 0x1006cf930,
+    /// options 0x401 = regularExpression | caseInsensitive, 0x100363600) and
+    /// passed over when nothing is heard (tag 1, 0x10036362c); the matched
+    /// piece trimmed of whitespace (0x100363688) must not be empty
+    /// (0x1003636c8); closure #3 (0x100364ba8) then reads the line again for
+    /// the same pattern, takes what follows the match (the range subscript
+    /// 0x100364d30, `upperBound` 0x100364d44), trims it (0x100364d5c) and
+    /// answers nothing when that is empty (0x100364e24), otherwise answers it
+    /// with `^(request|complaint|application)\s+(for|regarding)\s+` (53
+    /// characters at 0x1006cf950) replaced by "$1 $2 " (0x100364e08). The
+    /// first line to answer is the title (stored at 0x1003637b0).
+    static let subjectHead = try! NSRegularExpression(
+        pattern: #"^\s*(subject|sub|re)\s*[:.-]\s*"#, options: [.caseInsensitive])
+
+    static func subjectLine(in text: String) -> String? {
+        for line in text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
+            let plain = String(line)
+            guard let head = subjectHead.firstMatch(in: plain, options: [], range: NSRange(plain.startIndex..., in: plain)),
+                  let after = Range(head.range, in: plain) else { continue }
+            let rest = plain[after.upperBound...].trimmingCharacters(in: .whitespaces)
+            guard !rest.isEmpty else { continue }
+            return rest.replacingOccurrences(of: #"^(request|complaint|application)\s+(for|regarding)\s+"#,
+                                             with: "$1 $2 ", options: [.regularExpression, .caseInsensitive])
+        }
+        return nil
+    }
+
+    /// The lines of a text that look like titles, minus the ones explained
+    /// otherwise. Evidence: describe 0x100362e28-0x10036335c —
+    /// `TextClues.titleLikeLines(in: content.text, limit: 25)` (0x100362e28);
+    /// per line, the lowercased words (0x100362ea8, split on " " 0x100362ed8)
+    /// found in `menuBarWords` (0x100775df0) are collected (0x10036302c) and a
+    /// line holding three or more is passed over (0x1003630f8 `cmp #3`); a
+    /// picture that did not read as paper (the settled byte, 0x10036310c)
+    /// also loses a line that opens with "©" (0x100363170), "@" (0x100363188)
+    /// or "(c)" (0x1003631b4, lowercased) and one where
+    /// `^(photo|photos|shot|image|picture)\s+by\b|\b(photography|studio|pictures)\b.*\b(19|20)\d{2}\b|\bnot for sale\b|\bwatermark\b`
+    /// (124 characters at 0x1006cf8b0, options 0x401, 0x100363214-0x100363288)
+    /// is heard; the rest are kept (0x1003632c4-0x100363328).
+    static let watermark = try! NSRegularExpression(
+        pattern: #"^(photo|photos|shot|image|picture)\s+by\b|\b(photography|studio|pictures)\b.*\b(19|20)\d{2}\b|\bnot for sale\b|\bwatermark\b"#,
+        options: [.caseInsensitive])
+
+    static func keptTitleLines(in text: String, picture: Bool) -> [String] {
+        var kept: [String] = []
+        for line in TextClues.titleLikeLines(in: text, limit: 25) {
+            let said = line.lowercased().split(separator: " ", omittingEmptySubsequences: true)
+            if said.filter({ menuBarWords.contains(String($0)) }).count >= 3 { continue }
+            if picture {
+                let bare = line.trimmingCharacters(in: .whitespaces)
+                if bare.hasPrefix("©") || bare.hasPrefix("@") || bare.lowercased().hasPrefix("(c)") { continue }
+                let plain = bare
+                if watermark.firstMatch(in: plain, options: [], range: NSRange(plain.startIndex..., in: plain)) != nil { continue }
+            }
+            kept.append(line)
+        }
+        return kept
+    }
+
+    /// The fields of a letter that name someone else, not its subject.
+    /// Evidence: the 146-character literal at 0x1006cf990, options 0x401,
+    /// asked of every kept line at describe 0x100363858-0x1003638f0; a line
+    /// where nothing is heard (tag 1, 0x1003638ec) is a candidate
+    /// (0x100363924).
+    static let letterField = try! NSRegularExpression(
+        pattern: #"^(billed to|bill to|ship to|to|from|dear|date|invoice to|payment due|payment terms|amount due|balance due|due date|due within|pay by|please pay)\b"#,
+        options: [.caseInsensitive])
+
     /// What the file is, from its own facts and words, without any model.
     static func describe(_ facts: FileFacts, _ content: FileContent) -> FileDescription? {
         // The kind is the reading's: Classifier.judge(facts, content) is the
@@ -49,75 +122,42 @@ enum BasicNamer {
         // opposite of its "scanned" byte (0x100362dfc).
         let category = Classifier.judge(facts, content).category
         var settled = false
-        if let type = facts.type, type.conforms(to: .image), content.paper != true {
-            settled = !content.scanned
-        }
+        let picture = facts.type?.conforms(to: .image) == true && content.paper != true
+        if picture { settled = !content.scanned }
+        // The title before the kind is asked (0x100362e08-0x100363c78), in
+        // order: the subject line a letter prints (subjectLine, 0x1003634dc-
+        // 0x1003637b8, kept in the slot read at 0x1003637a0); the first
+        // heading that is also one of the kept title-like lines (0x100363afc-
+        // 0x100363b9c) and is not the sender's own name (Letterhead.sender
+        // 0x100363bbc against Letterhead.clean of the heading 0x100363bd0 —
+        // equal goes on to the next heading 0x100363bf0, different stops
+        // with it 0x100363c2c); else, when the headings run out (0x100363c08
+        // → 0x100363c60), the first kept line that is not a letter field and
+        // has fewer than seven words (0x100363f24-0x100363f6c), else the
+        // first of those (0x100363f84), else the first kept line when there
+        // are no candidates at all (0x100364148-0x100364180); else nothing.
+        let kept = keptTitleLines(in: content.text, picture: picture)
+        let subject = subjectLine(in: content.text)
         var title = ""
-        // A bill or ticket is named by who sent it and what it is — "Amazon Web
-        // Services invoice" (describe 0x1003640ec-0x10036411c: Letterhead.sender,
-        // Letterhead.kindHeading, Letterhead.title(sender:kind:)). TextClues.
-        // topic(of: content.said) is asked only of a recording and a film
-        // (0x100363e7c, 0x10036405c), never of a document: a document's title
-        // is its printed one (formTitle 0x1003651f4 at 0x1003643d8 for the
-        // document kind, tag 9 at 0x1003643c0) or NameDetails.plainKind
-        // (0x100364400), and with neither there is no description (0x10036442c
-        // → 0x100364864) — which is how "Lorem Ipsum" and "document.pdf" keep
-        // their names in the original (run 53104855337).
-        // The picture kinds (photo, graphic, screenshot) and the sound and
-        // film kinds take their own arms of the dispatch at 0x100363c8c-
-        // 0x100363db0 and never reach the sender, the printed title, the
-        // plain kind or the kind word; every other kind does.
-        let ownArm = [.photo, .graphic, .screenshot, .audio, .video].contains(category)
-        if !ownArm, Letterhead.namedBySender.contains(category) {
-            let who = Letterhead.sender(content).map(Letterhead.clean) ?? ""
-            let what = Letterhead.kindHeading(content)?.lowercased() ?? category.label.lowercased()
-            title = Letterhead.title(sender: who, kind: what)
-            settled = true
-        }
-        // A document is titled by what it prints (formTitle 0x1003651f4, called
-        // at 0x1003643d8 for the document kind only, tag 9 at 0x1003643c0, on
-        // the whole text — the slot filled from content.text at 0x100362e10);
-        // whatever NameDetails.plainKind(content) finds replaces it
-        // (0x100364400-0x100364420); an empty title is no description (0x100364434
-        // → 0x100364864) — which is how "Lorem Ipsum" and "document.pdf" keep
-        // their names in the original (run 53104855337).
-        if !ownArm, category == .document, let printed = formTitle(content.text) {
-            title = printed
-        }
-        if !ownArm, let plain = NameDetails.plainKind(content) {
-            title = plain.name
-        }
-        if !ownArm {
-            guard !title.isEmpty else { return nil }
-        }
-        // The kind's own word (0x100364438-0x1003647b8): the title lowercased,
-        // cut into runs of letters (split(whereSeparator:) with the closure
-        // `!$0.isLetter`, 0x10036275c) and made a set; when no synonym of the
-        // kind (kindWords[category].synonyms, 0x100364470) is in it, plain or
-        // with an "s" (0x1003646c4), the kind's noun is appended after a space
-        // ("Ideas" → "Ideas document", 0x100364774-0x10036479c). The settled
-        // flag is cleared on this path (0x100364a50, 0x100364a9c, 0x100364578).
-        if !ownArm {
-            settled = false
-            if let plain = kindWords[category] {
-                let words = Set(title.lowercased()
-                    .split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter })
-                    .map(String.init))
-                if !plain.synonyms.contains(where: { words.contains($0) || words.contains($0 + "s") }) {
-                    title += " \(plain.noun)"
-                }
+        if let subject {
+            title = subject
+        } else if let heading = content.headings.first(where: { heading in
+            kept.contains(heading.trimmingCharacters(in: .whitespaces))
+                && Letterhead.sender(content) != Letterhead.clean(heading)
+        }) {
+            title = heading
+        } else {
+            let plain = kept.map { line -> String in
+                let bare = line
+                return letterField.firstMatch(in: bare, options: [], range: NSRange(bare.startIndex..., in: bare)) == nil ? line : ""
             }
-        }
-        if title.isEmpty, category == .photo || category == .screenshot || category == .graphic {
-            // What the picture shows, read by the picture rules first (describe
-            // 0x100363cc4-0x100363d44: PictureTitle.kind(from:screenshot:screenLike:),
-            // PictureTitle.forRules(heading:content:screenshot:screenLike:)).
-            let screen = facts.isScreenshot
-            if let shown = PictureTitle.forRules(heading: content.headings.first, content: content,
-                                                 screenshot: screen, screenLike: screen) {
-                let kind = PictureTitle.kind(from: content, screenshot: screen, screenLike: screen)
-                title = kind == "screenshot" ? PictureTitle.compose(what: shown, which: "screenshot") : shown
-                settled = true
+            let candidates = plain.filter { !$0.isEmpty }
+            if let short = candidates.first(where: { $0.split(separator: " ", omittingEmptySubsequences: true).count < 7 }) {
+                title = short
+            } else if let first = candidates.first {
+                title = first
+            } else if kept.count > 0, let first = kept.first {
+                title = first
             }
         }
         // What the picture shows (describe 0x1003633f8-0x1003634d0): Vision's
@@ -133,15 +173,89 @@ enum BasicNamer {
         if screenLike, let subject = shown, ["screenshot", "screen", "text"].contains(subject.lowercased()) {
             shown = nil
         }
-        if title.isEmpty, category == .photo || category == .screenshot || category == .graphic {
-            if let seen = shown {
-                title = pictureTitle(seen, category: category, facts: facts)
+        // The picture kinds (photo, graphic, screenshot) and the sound and
+        // film kinds take their own arms of the dispatch at 0x100363c8c-
+        // 0x100363e94 and never reach the sender, the printed title, the
+        // plain kind or the kind word; every other kind does.
+        let ownArm = [.photo, .graphic, .screenshot, .audio, .video].contains(category)
+        if !ownArm {
+            // The printed document title wins when it has two or more words
+            // (0x100363ea8-0x100363f14: content.documentTitle split on " ",
+            // `cmp #2` at 0x100363efc), and stands in when there is no title
+            // at all (0x100363fd4-0x100363fec).
+            if let printed = content.documentTitle,
+               printed.split(separator: " ", omittingEmptySubsequences: true).count >= 2 {
+                title = printed
+            } else if title.isEmpty {
+                title = content.documentTitle ?? ""
+            }
+            // A bill or ticket is named by who sent it and what it is — "Amazon Web
+            // Services invoice" (0x100363ff0 → 0x1003640e8-0x10036411c: Letterhead.sender,
+            // Letterhead.kindHeading, Letterhead.title(sender:kind:)), unless
+            // the subject line already named it (the subject's word at
+            // 0x100363c34 is tested at 0x100363ff0). TextClues.topic(of:
+            // content.said) is asked only of a recording and a film
+            // (0x100363e7c, 0x10036405c), never of a document: a document's
+            // printed form title (formTitle 0x1003651f4 at 0x1003643d8 for the
+            // document kind, tag 9 at 0x1003643c0) or NameDetails.plainKind
+            // (0x100364400) may still replace it, and with neither there is
+            // no description when the title is empty (0x10036442c
+            // → 0x100364864) — which is how "Lorem Ipsum" and "document.pdf"
+            // keep their names in the original (run 53104855337).
+            if subject == nil {
+                if let sender = Letterhead.sender(content), let kind = Letterhead.kindHeading(content) {
+                    title = Letterhead.title(sender: sender, kind: kind)
+                }
+                if category == .document, let form = formTitle(content.text) {
+                    title = form
+                }
+                if let plain = NameDetails.plainKind(content) {
+                    title = plain.name
+                }
+            }
+            guard !title.isEmpty else { return nil }
+            // The kind's own word (0x100364438-0x1003647b8): the title lowercased,
+            // cut into runs of letters (split(whereSeparator:) with the closure
+            // `!$0.isLetter`, 0x10036275c) and made a set; when no synonym of the
+            // kind (kindWords[category].synonyms, 0x100364470) is in it, plain or
+            // with an "s" (0x1003646c4), the kind's noun is appended after a space
+            // ("Ideas" → "Ideas document", 0x100364774-0x10036479c). The settled
+            // flag is cleared on this path (0x100364a50, 0x100364a9c, 0x100364578).
+            settled = false
+            if let plain = kindWords[category] {
+                let words = Set(title.lowercased()
+                    .split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter })
+                    .map(String.init))
+                if !plain.synonyms.contains(where: { words.contains($0) || words.contains($0 + "s") }) {
+                    title += " \(plain.noun)"
+                }
+            }
+        }
+        if category == .photo || category == .screenshot || category == .graphic {
+            // What the picture shows, read by the picture rules first (describe
+            // 0x100363cc4-0x100363d44: PictureTitle.kind(from:screenshot:screenLike:),
+            // PictureTitle.forRules(heading:content:screenshot:screenLike:)); the
+            // heading handed in is the title read above (x27/x23 at
+            // 0x100363ca4-0x100363ca8), whatever the kind.
+            let screen = facts.isScreenshot
+            let heading = title.isEmpty ? nil : title
+            if let read = PictureTitle.forRules(heading: heading, content: content,
+                                                screenshot: screen, screenLike: screen) {
+                let kind = PictureTitle.kind(from: content, screenshot: screen, screenLike: screen)
+                title = kind == "screenshot" ? PictureTitle.compose(what: read, which: "screenshot") : read
                 settled = true
+            } else if title.isEmpty {
+                if let seen = shown {
+                    title = pictureTitle(seen, category: category, facts: facts)
+                    settled = true
+                } else {
+                    // Nothing says what the picture is: no description at all
+                    // (describe 0x1003641c4 → 0x100364af8 → 0x100364864-0x100364888,
+                    // the optional written empty through storeEnumTagSinglePayload).
+                    return nil
+                }
             } else {
-                // Nothing says what the picture is: no description at all
-                // (describe 0x1003641c4 → 0x100364af8 → 0x100364864-0x100364888,
-                // the optional written empty through storeEnumTagSinglePayload).
-                return nil
+                settled = false
             }
         }
         // Sound and film (describe 0x100363d48-0x100363e94, 0x10036403c-0x1003640e0,
@@ -176,6 +290,11 @@ enum BasicNamer {
                 return nil
             }
         }
+        // Every title is cut to name length before it is described (0x100364804
+        // → shorten 0x100365aa4); nothing left is no description (0x10036481c
+        // → 0x100364864).
+        title = shorten(title)
+        guard !title.isEmpty else { return nil }
         // one plain line about it: what it says, what it shows, or its name
         let summary = NameDetails.logName([
             content.text.split(whereSeparator: \.isNewline).first.map(String.init) ?? "",
@@ -235,12 +354,43 @@ enum BasicNamer {
         return "\(kind) of \(seen)"
     }
 
-    /// A title trimmed to name length: four words, none of the filler at the ends.
+    /// A title trimmed to name length. Evidence: shorten 0x100365aa4 — the
+    /// title split on " " (0x100365aec) into words; with fewer than eight
+    /// words nothing is cut (0x100365bc0 `cmp #8`); with eight or more, a
+    /// "from" at the second word or later (lowercased compare 0x100365bf4,
+    /// from index 1) sends the search on from two words past it
+    /// (`dropFirst(i + 2)` 0x100363c4c... 0x100365c4c-0x100365c60) for a
+    /// "to" (0x100365ca8) at index k ≤ 8 (0x100365cfc), and the words before
+    /// it are kept (the slice end 2k + 1 at 0x100365d14, read as `>> 1` by
+    /// the copy at 0x100418378); without such a "to", a break word
+    /// (`breakWords`, 0x100775e00) at index j ≥ 2 (0x100365d74-0x100365e34)
+    /// and j ≤ 8 (0x100365e3c) cuts before it (0x100365e54), and with nine
+    /// or more words and neither (0x100365e60 `cmp #9`) the first eight stay
+    /// (the end 0x11 = 2 × 8 + 1, 0x100365e6c); lastly a trailing joining
+    /// word (`joiningWords`, 0x100775e08) comes off while more than two words
+    /// remain (0x100365ea0-0x100365fd8); the words are joined by " "
+    /// (0x100366034).
     static func shorten(_ title: String) -> String {
-        var words = title.split(whereSeparator: \.isWhitespace).map(String.init)
-        words = Array(words.prefix(4))
-        while let first = words.first, joiningWords.contains(first.lowercased()) { words.removeFirst() }
-        while let last = words.last, joiningWords.contains(last.lowercased()) { words.removeLast() }
+        var words = title.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+        if words.count >= 8 {
+            var cut: Int? = nil
+            if let from = words.dropFirst().firstIndex(where: { $0.lowercased() == "from" }) {
+                if let to = words[(from + 2)...].firstIndex(where: { $0.lowercased() == "to" }), to <= 8 {
+                    cut = to
+                }
+            }
+            if cut == nil {
+                if let j = words.indices.dropFirst(2).first(where: { breakWords.contains(words[$0].lowercased()) }), j <= 8 {
+                    cut = j
+                } else if words.count >= 9 {
+                    cut = 8
+                }
+            }
+            if let cut { words = Array(words.prefix(cut)) }
+        }
+        while words.count > 2, let last = words.last, joiningWords.contains(last.lowercased()) {
+            words.removeLast()
+        }
         return words.joined(separator: " ")
     }
 
@@ -250,9 +400,12 @@ enum BasicNamer {
     /// ten pieces (0x1003652c0) are kept trimmed of whitespace (0x100365334);
     /// a piece in which any of Classifier.formPhrases is heard
     /// (Classifier.has(phrase, in: Classifier.plain(line)), 0x10036543c-
-    /// 0x10036548c) is passed over; the first other piece is the title when
-    /// it has two or more words (0x1003654e8) or is the last line
-    /// (0x1003654f8); a single word takes the line after it when that has
+    /// 0x10036548c) is the one read — `tbnz w23, #0, 0x100365494` takes the
+    /// matched piece on to the words, and a piece no phrase is heard in is
+    /// passed over (0x100365490 → 0x1003653f4, the next piece; the rebuilt
+    /// had the two outcomes swapped until January 2027); the first such
+    /// piece is the title when it has two or more words (0x1003654e8) or is
+    /// the last line (0x1003654f8); a single word takes the line after it when that has
     /// one to six words (0x100365550-0x100365558) and a letter (0x10036558c),
     /// and holds no year-like number, address or link
     /// (\d{4,5}\s+\p{L}|@|www\.|https?: with the regular-expression
@@ -270,7 +423,7 @@ enum BasicNamer {
             .map { $0.trimmingCharacters(in: .whitespaces) }
         for (index, line) in lines.enumerated() {
             let said = Classifier.plain(line)
-            if Classifier.formPhrases.contains(where: { Classifier.has($0, in: said) }) { continue }
+            guard Classifier.formPhrases.contains(where: { Classifier.has($0, in: said) }) else { continue }
             let words = line.split(separator: " ", omittingEmptySubsequences: true)
             if words.count != 1 || index + 1 >= lines.count {
                 return line.count >= 4 ? line : nil
