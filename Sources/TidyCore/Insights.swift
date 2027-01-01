@@ -1054,25 +1054,84 @@ public enum Insights {
                               ("\(photos.count)", "photos in all")])
     }
 
-    /// Screenshots taken and never looked at again.
-    /// Evidence: screenshots(Context) -> Insight? — closure #1 maps InsightFile -> String (folder).
+    /// Screenshots taken and never looked at again. Evidence: screenshots(Context)
+    /// -> Insight? 0x100478a94 (7 308 bytes). Fewer than ten screenshots answer
+    /// nil (cmp #0xa, b.lo 0x100478e1c). They are grouped by the app their title
+    /// starts with — closure #1 0x10045c7a0 walks ScreenApps.apps (30 pairs, 32
+    /// bytes apart) and answers the first name that title.lowercased() hasPrefix
+    /// name.lowercased(), else "Other" (0x10045c854) — and the groups sort by
+    /// count (sort thunk 0x10044d654 / comparator 0x100463e90: cset lo on the two
+    /// counts at 0x100464138, ties keep their order). The largest count (max of
+    /// the counts 0x1004792b0, 1 when there is none) divides each row's share.
+    /// Section "By app" / "from their names" (0x100479710, 0x1006d25f0) has one
+    /// row per group: title the key, detail ByteCountFormatter.string(
+    /// fromByteCount:countStyle: .file) of the group's sizes (0x1004794ac), value
+    /// the count, fraction count / largest (0x100479640), date nil, never urgent,
+    /// files the group's urls newest first (sort thunk 0x10044d2b0 hands Date.>
+    /// 0x100751c20). The screenshots whose days(until: date) are at most -91
+    /// (cmn #0x5b, b.gt 0x1004790f8) are the old ones; their total size is the
+    /// note of section "Older than three months" (0x1006d2610; the formatter
+    /// 0x100479840, the store 0x100479be8), whose rows are the first 60 of them
+    /// oldest first (sort thunk 0x10044d348 hands Date.< 0x100751c28; cmp #0x3c
+    /// 0x100479890): title, empty detail, day(date), fraction nil, date, never
+    /// urgent, files [url]. The screenshots dated on or after the start of the
+    /// current month (calendar.dateInterval(of: .month, for: now)?.start ?? now,
+    /// 0x100479c9c-0x100479d30) are this month's. The line is "Most from " + key
+    /// + " (" + count + ")." for the first group not named "Other" (0x100479e84-
+    /// 0x100479f74), else plural(count, "screenshot", "screenshots") + " in your
+    /// folders." (0x100479f88-0x10047a004) + "" / " One is older than three
+    /// months." (0x1006d26d0) / " " + old.count + " are older than three months."
+    /// (0x10047a068-0x10047a0bc). relevance is min(Double(count) / 400, 0.2) + 0.3
+    /// (fdiv 0x10047a1f0, fcsel 0x10047a208, fadd 0x10047a310); figure is this
+    /// month's count with "screenshot this month" / "screenshots this month"
+    /// (0x1006d26b0 / 0x1006d2670, csel 0x10047a23c); months come from
+    /// Context.months(shots, date: \.date, value: 1) (the specialization 0x100459960
+    /// shared with videos), monthUnit .count; files the urls. The minis are
+    /// (count, "in all") and (the old total's size string, "older than three
+    /// months" 0x1006d2690).
     static func screenshots(_ context: Context) -> Insight? {
         let shots = context.of(.screenshot)
-        guard !shots.isEmpty else { return nil }
-        let byFolder = Dictionary(grouping: shots, by: \.folder)
-        return Insight(kind: .screenshots, relevance: 0.4,
-                       figure: plural(shots.count, "screenshot", "screenshots"),
-                       figureLabel: "",
-                       line: "",
-                       months: [], monthUnit: .count,
-                       sections: [Insight.Section(title: "Screenshots", note: nil,
-                                                  rows: byFolder.map { folder, files in
-                           Insight.Row(title: folder, detail: "",
-                                        value: plural(files.count, "file", "files"),
-                                        fraction: nil, date: nil, urgent: false,
-                                        files: files.map(\.url))
-                       })],
-                       files: shots.map(\.url), minis: [])
+        guard shots.count >= 10 else { return nil }
+        let byApp = Dictionary(grouping: shots) { file in
+            ScreenApps.apps.first { file.title.lowercased().hasPrefix($0.name.lowercased()) }?.name ?? "Other"
+        }.sorted { $0.value.count > $1.value.count }
+        let busiest = Double(byApp.map { $0.value.count }.max() ?? 1)
+        let old = shots.filter { context.days(until: $0.date) <= -91 }
+        var sections = [Insight.Section(title: "By app", note: "from their names",
+            rows: byApp.map { key, files in
+                let bytes = files.reduce(0) { $0 + $1.size }
+                return Insight.Row(title: key,
+                                   detail: ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file),
+                                   value: "\(files.count)", fraction: Double(files.count) / busiest,
+                                   date: nil, urgent: false, files: files.sorted { $0.date > $1.date }.map(\.url))
+            })]
+        let oldBytes = old.reduce(0) { $0 + $1.size }
+        let oldSize = ByteCountFormatter.string(fromByteCount: Int64(oldBytes), countStyle: .file)
+        sections.append(Insight.Section(title: "Older than three months", note: oldSize,
+            rows: old.sorted { $0.date < $1.date }.prefix(60).map { file in
+                Insight.Row(title: file.title, detail: "", value: day(file.date), fraction: nil,
+                            date: file.date, urgent: false, files: [file.url])
+            }))
+        let monthStart = context.calendar.dateInterval(of: .month, for: context.now)?.start ?? context.now
+        let thisMonth = shots.filter { $0.date >= monthStart }
+        var line: String
+        if let top = byApp.first(where: { $0.key != "Other" }) {
+            line = "Most from " + top.key + " (" + "\(top.value.count)" + ")."
+        } else {
+            line = plural(shots.count, "screenshot", "screenshots") + " in your folders."
+            if old.count == 1 {
+                line += " One is older than three months."
+            } else if old.count > 1 {
+                line += " \(old.count) are older than three months."
+            }
+        }
+        let insight = Insight(kind: .screenshots, relevance: min(Double(shots.count) / 400, 0.2) + 0.3,
+                              figure: "\(thisMonth.count)",
+                              figureLabel: thisMonth.count == 1 ? "screenshot this month" : "screenshots this month",
+                              line: line, months: context.months(shots, date: \.date, value: { _ in 1 }),
+                              monthUnit: .count, sections: sections,
+                              files: shots.map(\.url), minis: [])
+        return with(insight, [("\(shots.count)", "in all"), (oldSize, "older than three months")])
     }
 
     /// Videos and where they live.
@@ -1159,26 +1218,60 @@ public enum Insights {
         return copy
     }
 
-    /// Big files you may have forgotten, biggest first.
-    /// Evidence: storage(Context) -> Insight? — closure #2 maps
-    /// (FileCategory, [InsightFile]) -> (FileCategory, Int64, [InsightFile]).
+    /// Big files you may have forgotten, biggest first. Evidence: storage(Context)
+    /// -> Insight? 0x10047a508 (4 408 bytes). Fewer than thirty files answer nil
+    /// (cmp #0x1e, b.lo 0x10047a690) as does an empty total size (cmp #0, b.le
+    /// 0x10047a7b8). The files are grouped by category ?? .other (grouping
+    /// specialization 0x10046f40c: ldrb of the category, cmp #0x16 / csel #0x15 at
+    /// 0x10046f4c4), each group mapped to (category, bytes, files) by closure #2
+    /// 0x10045ca8c and sorted by bytes (sort thunk 0x10044d76c). Section "By kind"
+    /// / "by space" (0x10047aea4, 0x100617c10) takes the first twelve groups
+    /// (cmp #0xc 0x10047a890) as rows: title category.plural (the inlined switch
+    /// 0x10047a958-0x10047ab9c: label + "s" for the regular cases, "Tickets and
+    /// bookings" 0x1006c9420, "Study material", "Audio", "Code", "Other" as they
+    /// are), detail plural(count, "file", "files") (0x10047abf0-0x10047ac54),
+    /// value ByteCountFormatter.string(fromByteCount:countStyle: .file) of the
+    /// group (0x10047ac6c), fraction bytes / total (0x10047add4), date nil,
+    /// never urgent, files the group's urls largest first (sort thunk 0x10044d3e0)
+    /// up to 200 (cmp #0xc8 0x10047acd4). The line is top.plural + " take the
+    /// most: " (0x1006d2530) + the top group's size string + "." (0x10047af3c-
+    /// 0x10047afd4; the plural's switch inlined again at 0x10047af0c-0x10047b5d8).
+    /// relevance is the constant 0.3 (0x3fc3333333333333 at 0x10047b364); figure
+    /// is the total's size string with "in your folders" (0x10047b370); months
+    /// come from Context.months(files, date: \.date, value: Double(size))
+    /// (specialization 0x10045a424: ldrsw +0x1c / scvtf 0x10045ac50), monthUnit
+    /// .bytes; files the urls. The minis are (count, "files") and (the size of
+    /// this month's arrivals — those dated on or after the start of the current
+    /// month, 0x10047b0e8-0x10047b1f8 — "arrived this month" 0x1006d2550).
     static func storage(_ context: Context) -> Insight? {
-        let big = context.files.sorted { $0.size > $1.size }.prefix(10)
-        guard !big.isEmpty else { return nil }
-        let grouped = Dictionary(grouping: big) { $0.category ?? .other }
-        let rows = grouped.map { category, files -> Insight.Row in
-            let bytes = files.map(\.size).reduce(0, +)
-            return Insight.Row(title: "\(category)", detail: "",
-                               value: ByteCountFormatter().string(fromByteCount: bytes),
-                               fraction: Double(bytes) / Double(context.files.map(\.size).reduce(0, +)),
-                               date: nil, urgent: false, files: files.map(\.url))
-        }.sorted { $0.value > $1.value }
-        return Insight(kind: .storage, relevance: 0.3,
-                       figure: ByteCountFormatter().string(fromByteCount: context.files.map(\.size).reduce(0, +)),
-                       figureLabel: "Big files you may have forgotten, biggest first.",
-                       line: "",
-                       months: [], monthUnit: .bytes,
-                       sections: [Insight.Section(title: "Storage", note: nil, rows: rows)],
-                       files: big.map(\.url), minis: [])
+        let files = context.files
+        guard files.count >= 30 else { return nil }
+        let total = files.reduce(0) { $0 + $1.size }
+        guard total > 0 else { return nil }
+        let groups = Dictionary(grouping: files) { $0.category ?? .other }
+            .map { key, files -> (FileCategory, Int64, [InsightFile]) in
+                (key, files.reduce(0) { $0 + $1.size }, files)
+            }
+            .sorted { $0.1 > $1.1 }
+        let sections = [Insight.Section(title: "By kind", note: "by space",
+            rows: groups.prefix(12).map { category, bytes, files in
+                Insight.Row(title: category.plural, detail: plural(files.count, "file", "files"),
+                            value: ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file),
+                            fraction: Double(bytes) / Double(total), date: nil, urgent: false,
+                            files: files.sorted { $0.size > $1.size }.prefix(200).map(\.url))
+            })]
+        let monthStart = context.calendar.dateInterval(of: .month, for: context.now)?.start ?? context.now
+        let arrived = files.filter { $0.date >= monthStart }
+        let arrivedBytes = arrived.reduce(0) { $0 + $1.size }
+        let insight = Insight(kind: .storage, relevance: 0.3,
+                              figure: ByteCountFormatter.string(fromByteCount: total, countStyle: .file),
+                              figureLabel: "in your folders",
+                              line: (groups.first?.0 ?? .other).plural + " take the most: "
+                                  + ByteCountFormatter.string(fromByteCount: groups.first?.1 ?? 0, countStyle: .file) + ".",
+                              months: context.months(files, date: \.date, value: { Double($0.size) }),
+                              monthUnit: .bytes, sections: sections,
+                              files: files.map(\.url), minis: [])
+        return with(insight, [("\(files.count)", "files"),
+                              (ByteCountFormatter.string(fromByteCount: arrivedBytes, countStyle: .file), "arrived this month")])
     }
 }

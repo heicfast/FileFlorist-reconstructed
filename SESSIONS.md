@@ -11010,3 +11010,23 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   remove(url)` then a `Date?` equality and `tidyArrivals` at 0x1000436e0);
   `ModelJudge.aboutVideo` is still `nil` in the rebuilt (0x1004c5e60, 17
   resumes — only reachable with Apple Intelligence's model ready).
+- **`screenshots` (0x100478a94) and `storage` (0x10047a508) decoded whole and
+  rewritten** (run 410's rebuilt showed both where the original shows neither):
+  - screenshots answers nil under ten shots (cmp #0xa); groups by the app the
+    title starts with (closure #1 0x10045c7a0 over ScreenApps.apps, "Other"),
+    rows per app (count, size string, count / largest count, urls newest
+    first), section "Older than three months" (note = the old total's size,
+    rows = first 60 oldest first of the shots with days(until:) <= -91),
+    figure = this month's count ("screenshot(s) this month"), line "Most from X
+    (N)." or "N screenshots in your folders." + the old tail, relevance
+    min(count/400, 0.2) + 0.3, minis (count, "in all"), (old size, "older than
+    three months").
+  - storage answers nil under thirty files or an empty total; groups by
+    category ?? .other (cmp #0x16 / csel #0x15), rows for the first twelve
+    groups by bytes (category.plural, "N files", size string, bytes / total,
+    up to 200 urls largest first), line = top.plural + " take the most: " +
+    size + ".", relevance 0.3, figure = total size "in your folders", months
+    by \.date / Double(size) in bytes, minis (count, "files"), (this month's
+    arrivals' size, "arrived this month").
+- **Sandbox note:** /tmp lost the toolchain and most helper scripts mid-session;
+  `scripts/stubname.py` and `scripts/cstr.py` are now in the repo.
