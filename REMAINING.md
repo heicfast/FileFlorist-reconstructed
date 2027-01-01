@@ -294,16 +294,19 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   the next 30 days".
 - Insights board views (eighth entry): `MiniFigure.body`, `MiniFigures.body`,
   `RowRule.body`, `InsightsView.card`, the lead's rows and `DashHeader.body` are
-  decoded and written. Open: `AppModel.access` (0x10023a978, 1592 B) — four
-  Licence?/StoreLicence equality tests (Licence.__derived_struct_equals
-  0x1004b4438, StoreLicence.__derived_struct_equals 0x100248d48) and then
-  `Access(_earlyFriend ? 0 : 1)` (field offset 0x10075e7d8, `bic w0, w9, w8`
-  0x10023afa8); the rebuilt's `licence == nil ? .unlicensed : .licensed` drops
-  the early-friend fallback and the store-licence tests (which field each test
-  reads was not traced: the AppModel field-offset slots 0x10075e760+ are
-  zero in the file and filled by the ObjC runtime at load). `MainView.locked`
-  (0x1001d36c0) is written (history/fileMap never locked; folder/browse/
-  insights/overview/cleanup per the practice folder).
+  decoded and written. `AppModel.access` (0x10023a978) is decoded and written
+  (ninth entry): `licence != nil || storeLicence != nil || earlyFriend` →
+  licensed.
+- Search page (ninth entry): `SearchView.body`, its heading/title row/chips/
+  caption, the paused-answers card, `SearchRow` (0x100259010) and `AnswerCard`
+  (0x100256bdc) are decoded and written. Open: `CommandCard.body` 0x1000df8e0
+  (Dashboard.swift pool; `destination(_:)` 0x1000df360), the AnswerCard source
+  tile's overlay closure 0x100258524 (FileTile + 12pt medium name, paddings 5
+  and 11), `SplitSheet.body` (SearchView.swift), and the stage-28 comparison
+  once run ae01c0a's artifacts are in.
+- CI drive: `reset_state` now also clears the bundle's row in usernoted's
+  db2/db so the rebuilt's permissions page starts "Allow…" like the original's
+  (the original's sorting-page request left com.fileflorist.app denied).
 - Tour popover as a window: the original's dumps carry the lesson as a second
   AXWindow (empty title, the main window after it); the rebuilt draws it as an
   overlay in the main window (run 53077475090 stages 13–23). The lesson index

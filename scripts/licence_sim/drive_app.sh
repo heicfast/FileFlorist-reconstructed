@@ -374,6 +374,20 @@ reset_state() {
   # counts a non-empty history as welcomed, so the second app must start with
   # the same empty folder the first one had.
   rm -rf "$HOME/Library/Application Support/Tidy" 2>/dev/null && log "support folder cleared"
+  # Notification permission lives in usernoted's own database, keyed by bundle
+  # id (not in defaults): the first app's run asks UNUserNotificationCenter on
+  # the sorting page (automatic on → settingsChanged step 5) and the runner
+  # records a denial, which the second app then shows as "Not allowed…" on its
+  # permissions page (run 53086634058: original "Allow…", rebuilt refused).
+  # Clear the record so both apps start unasked.
+  local ndb="$HOME/Library/Group Containers/group.com.apple.usernoted/db2/db"
+  if sudo test -f "$ndb"; then
+    sudo sqlite3 "$ndb" "DELETE FROM app WHERE identifier = '$bid';" 2>/dev/null \
+      && { sudo killall usernoted 2>/dev/null || true; log "notification record cleared ($bid)"; } \
+      || log "notification record left as is ($bid)"
+  else
+    log "notification database not found at $ndb"
+  fi
 }
 
 log "=== driving $APP (process: $PROC) ==="

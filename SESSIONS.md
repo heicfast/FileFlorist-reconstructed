@@ -11246,3 +11246,131 @@ in 1053619 — not this lane's files. The last placeholder builders are gone:
   original and "Not allowed. You can change that in System Settings." in the
   rebuilt (the rebuilt's bundle had been denied Focus permission by the prompt
   above — re-check after this commit).
+
+## Session 41 (Z.ai lane, 2027-01-01, ninth entry) — the search page, the answer card and `access`
+
+Runs read: 53084118446 (fff0e07) and 53086634058 (c80dcbc), both green, no
+crashes. `scripts/ax_diff.py` over every stage of 53086634058: stages 01–04
+and 06–12 are now identical to the original (History behind the welcome sheet,
+no Focus prompt, "Nothing waiting" as AXUnknown). Pushed ae01c0a (search page,
+answer card) + d0c0223 (`access`) and the drive-script change below.
+
+**SearchView (Tidy/SearchView.swift) decoded and written** (the page was a
+`VStack { }` placeholder; stage 28 was blank):
+- body 0x100252adc: `query = searchText.trimmingCharacters(in:
+  .whitespacesAndNewlines)`, `results = searchResults`, `among =
+  results.map(\.id)` (two [URL] copy loops 0x100252cac / 0x100252d90 — the
+  compiler maps once per closure box), `ScrollView(.vertical,
+  showsIndicators: true) { closure 0x100253158 }.background { StudioCanvas() }`
+  (the `_BackgroundModifier` store 0x100252f78-0x100253008 is the keypath
+  `\.canvasDrawnBehind` 0x10060fb08 + Alignment.center, not a frame) + the two
+  toolbar modifiers.
+- closure 0x100253158: `LazyVStack(alignment: .leading, spacing: 14,
+  pinnedViews: []) { … }.padding(.horizontal, 40).padding(.top, 26).padding(
+  .bottom, 44).frame(maxWidth: 960).frame(maxWidth: .infinity).animation(
+  Studio.settle, value: among)` (FlexFrameLayout inits 0x10025348c / 0x100253534:
+  x0..x3 = (nil, nil, some 960, nil), stack = nil, nil, nil, center; then
+  (nil, nil, some ∞, nil)). `padding(.horizontal, 40)` compiles to Edge.Set.
+  horizontal + EdgeInsets._all(40) + a some-tag — the modifier stores
+  `EdgeInsets?`, `_all` is the payload.
+- closure 0x100253710 = TupleView<(header.padding(.bottom, 8), CommandCard?.
+  transition, pausedAnswers?, AnswerCard?.transition, ForEach)>: `if let
+  command = model.command { CommandCard(command:, hits: results).transition(
+  .opacity.combined(with: .offset(x: 0, y: 8))) }` (Optional<FileCommand>'s
+  nil is `word1 == 0` — the two Strings' spare bits carry the tag, no tag
+  byte); `if model.access != .licensed, !model.folders.contains(
+  PracticeFiles.folder(for: model.profile)), model.command == nil,
+  FileQuestions.isQuestion(query) { pausedAnswers }` (0x100253ce0-0x1002544fc);
+  `if model.answering || model.answer != nil { AnswerCard(answer: model.answer,
+  question: query).transition(…) }` (answering goes straight to the unchecked
+  payload read, so the source must guarantee a non-nil answer while answering);
+  `ForEach(Array(results.enumerated()), id: \.element.id) { offset, hit in
+  SearchRow(hit:, among:).transition(.asymmetric(insertion: .opacity.combined(
+  with: .offset(x: 0, y: 10)).combined(with: .scale(0.98, anchor: .top)),
+  removal: .opacity)).animation(Studio.settle.delay(Double(min(offset, 12)) *
+  0.03), value: among) }`.
+- header 0x1002545c8: VStack(alignment: .leading, spacing: 10) { title row;
+  if !searchUnderstood.isEmpty { HStack(spacing: 6) { Text("Looking for")
+  12pt muted; chips 11.5pt semibold serif on glow.opacity(0.7) capsules, height
+  22 } }; if !results.isEmpty { Text(caption(results.count)) 13pt muted } }.
+  Title row 0x100254c90: `answering || answer != nil || command != nil` →
+  MixedTitle("", query, "", size 34, localizesAccent: false); else
+  MixedTitle.around(results.isEmpty ? (searching ? "Files about %@" : "Nothing
+  about %@") : "Files about %@", query, size 34); Spacer; Button {
+  NSWorkspace.shared.showSearchResults(forQueryString: query) } label: {
+  Label("Search in Finder", systemImage: "magnifyingglass") }.buttonStyle(
+  PillButtonStyle()).help("The same search in Finder, as Spotlight does it").
+- caption 0x100255ec8 is a `[String]` joined by " ": searching → "Looking…";
+  count > 0 → smart ? "Only files that really match, best first. Double-click
+  to open." : "Every file with those words in its name or text."; else smart ?
+  "Try saying what it is or shows: “selfies from March”, “uber receipt”, “the
+  lease”." : "No file has those words in its name or text."; then `if let
+  indexing = model.indexing { "Still reading \(total - done) files, so more may
+  appear." }`. Large literal words: `0xD000…|count` + `(bytes − 0x20) |
+  0x8000…`; small strings: `0xE0|count` ASCII, `0xA0|count` UTF-8.
+- pausedAnswers 0x1002562c0: HStack(spacing: 12) { Image(systemName:
+  "apple.intelligence") accentText; Text("Answers from your files are paused
+  after the free week.") 13pt ink; Spacer; Button("Keep File Florist") {
+  model.needsPro(.askFiles) } (tag byte 1 = .askFiles, 0x1002568cc) }.padding(14)
+  .studioCard(radius: 16, highlighted: false).
+- SearchRow (fieldmd 0x1006bda38: _model, hit, among, __hovering LazyState<Bool>):
+  body 0x100259010 — HStack(spacing: 14) { FileTile(url: hit.item.id, size: 46);
+  VStack(alignment: .leading, spacing: 4) { HStack(spacing: 6) { Text(id.
+  lastPathComponent) 14pt semibold ink, lineLimit(1) + truncationMode(.middle);
+  if !item.upcoming.isEmpty { Image(systemName: "arrow.right") 10pt muted;
+  Text(upcoming) 14pt medium accentText } }; if !item.summary.isEmpty { Text(
+  summary) 12.5pt muted lineLimit(2) }; if !reasons.isEmpty { HStack(spacing: 5)
+  { ForEach(reasons.prefix(3), id: \.self) { Text 10.5pt medium serif.
+  padding(.horizontal, 7).frame(height: 18).background(cardBorder, in: Capsule())
+  } } } }; Spacer(); Button { NSWorkspace.shared.activateFileViewerSelecting([
+  id]) } label: { FolderChip(name: id.deletingLastPathComponent().
+  lastPathComponent, category: item.category ?? .other) }.buttonStyle(.plain).
+  help("Show in Finder").accessibilityLabel("Show in Finder").opacity(hovering
+  ? 1 : 0.35) }.padding(12).studioCard(radius: 16, highlighted: hovering).
+  contentShape(Rectangle()).onHover { hovering = $0 }.onTapGesture(count: 2) {
+  model.preview(id, among:, at: hit.moment) }.contextMenu { FileMenu(url:among:) }
+  .accessibilityElement(children: .combine).accessibilityAction(named: "Open")
+  { preview(…, at: nil) }. `_HoverRegionModifier` is the onHover type.
+- AnswerCard (fieldmd 0x1006bda78: _model, answer: Answer?, question): body
+  0x100256bdc — VStack(alignment: .leading, spacing: 12) { HStack(spacing: 8) {
+  Image(systemName: "apple.intelligence") accentText; CapsLabel("From your
+  files", serif); Spacer; if answer == nil { DottedRing(dots: 8, size: 13,
+  spinning: true) } }; if let answer, !text.isEmpty { Text(text).font(.custom(
+  "HiraMinProN-W3", fixedSize: 19)).foregroundStyle(ink).textSelection(.enabled);
+  if !sources.isEmpty { ScrollView(.horizontal, showsIndicators: false) {
+  HStack(spacing: 8) { ForEach(sources, id: \.self) { FileTile(url:, size: 22).
+  help("Look at it") } } } } else { Text(answer == nil ? "Reading the files
+  about “\(question)”" : sources.isEmpty ? "None of your files says." : "These
+  files may have the answer, but File Florist couldn't find it written in them,
+  so it won't guess. Have a look:") 13.5pt muted }; Text("Answered on this Mac by
+  Apple Intelligence, only from what the files say. Figures are checked against
+  them.") 11pt muted.opacity(0.8) }.padding(18).frame(maxWidth: .infinity,
+  alignment: .leading).studioCard(radius: 16). The source tile's overlay
+  (closure 0x100258524: FileTile + name 12pt medium, padding 5 / 11) is not
+  reconstructed — the tile shows plain.
+- CommandCard (Tidy/Dashboard.swift pool in the original; the rebuilt keeps it
+  in CommandBar.swift): fieldmd 0x1006bbb58 says `command: TidyCore.FileCommand`
+  (the rebuilt had String) — fixed; body 0x1000df8e0 still a stub.
+
+**AppModel.access** (0x10023a978, ProView.swift pool) decoded: the two
+"equality tests" are `Optional` tag comparisons against a nil temp
+(storeEnumTagSinglePayload 0x10023abd4, the second slot is the first copy's
+destination + the Optional's stride): `if licence != nil || storeLicence != nil
+{ .licensed }`, else `earlyFriend ? .licensed : .unlicensed` (`bic w0, #1, w8`
+0x10023afa8 → earlyFriend true gives 0). Written.
+
+**Stage 05 "Not allowed…" is a drive artefact**: the Notifications row reads
+`.denied` in the rebuilt because the original's run (first on the runner) asks
+UNUserNotificationCenter when the sorting page turns automatic on
+(settingsChanged step 5), the runner records a denial for the shared bundle id
+com.fileflorist.app, and the rebuilt inherits it — the notification record is
+not in defaults, so `reset_state` never cleared it. drive_app.sh now deletes
+the bundle's row from usernoted's db2/db between the two apps.
+
+**Still open after this run:** the tour's lesson index runs one lesson ahead
+in the rebuilt (3 of 10 at the pond, the end sheet at stage 20 — other lane);
+the rebuilt's pond keeps 7 files waiting and its counts grow 28 → 34 across the
+tour while the original's folder is "in order" (other lane; run 416 says the
+arrival run files them now); CommandCard.body 0x1000df8e0; the AnswerCard
+source-tile overlay 0x100258524; SplitSheet.body; stage 28's search page is
+in ae01c0a's run.
