@@ -1272,17 +1272,20 @@ extension AppModel {
     /// @MainActor in … }` (the executor check at line 1394, 0x10003f73c).
     /// The Task (closure #2 0x1000408b0, resumes (1) 0x100040b3c, (3)
     /// 0x1000417f0, (5) 0x100043460): `let batch = UUID()` (0x100040b6c),
-    /// `_arrivalRuns[url] = nil` (0x100040d48), a rescan when the folder is
-    /// not scanning (0x100040e0c), `Island.shared.working(on:)` (0x100040ea8),
-    /// per file `await tidier.proposal(for:in:within: 180)` (0x4066… at
-    /// 0x100040c08 and 0x10004262c), `stillAnArrival` (0x100041e04),
-    /// `Proposal.changesSomething` (0x100041e1c), `Organizer.apply(_:batch:
-    /// settings:)` (0x10052a428, throwing), `saveHistory()` (0x100040ec0),
-    /// `Island.shared.show([(entry, category)])` (0x100040f20, gated on
-    /// showsIsland +0x52 and sendsNotifications +0x53), the handled set
-    /// (`handledArrivals.insert` 0x100041dd4…, `remove` 0x100040f0c) and at
-    /// the end `if _arrivalsAgain.contains(url) { tidyArrivals(in: url,
-    /// changed: nil) }` (0x100040428, 0x10004120c).
+    /// `_arrivalRuns[url] = nil` (0x100040d48), then one rescan when the folder
+    /// already has a state (`states` find 0x100040de8, `scan(url, onlyNew: true,
+    /// changed: nil)` 0x100040e0c) — before any file is read; per file `await
+    /// tidier.proposal(for:in:within: 180)` (0x4066… at 0x100040c08 and
+    /// 0x10004262c), `handledArrivals.insert(file)` (0x100041e4c, before the
+    /// tests), `Proposal.changesSomething` (0x100041ea8), `stillAnArrival`
+    /// (0x100041ef0), `Organizer.apply(_:batch:settings:)` (0x10052a428,
+    /// throwing); after the loop `if showsIsland, _arrivalRuns.isEmpty {
+    /// Island.shared.working(on: 0) }` (0x100040e40-0x100040ea8),
+    /// `saveHistory()` (0x100040ec0), `Island.shared.show([(entry, category)])`
+    /// (0x100040f20, gated on showsIsland +0x52 and sendsNotifications +0x53)
+    /// and `if _arrivalsAgain.remove(url) != nil { tidyArrivals(in: url,
+    /// changed: nil) }` (the remove 0x100041040, the nil test 0x1000411a0, the
+    /// call 0x10004120c).
     /// The kept filter has no folder test: the binary's sortArrivals
     /// (0x10003f428, 5 256 B) calls no stat — directories never arrive
     /// because both listings record regular files only (FileInspector's
@@ -1306,10 +1309,25 @@ extension AppModel {
         Task { @MainActor [weak self] in
             guard let self else { return }
             let batch = UUID()
+            // The rescan comes first, once (closure #2 0x100040b3c: `_arrivalRuns[url] = nil`
+            // 0x100040d48, then `states` find 0x100040de8 — the folder must already have a
+            // state — and `scan(url, onlyNew: true, changed: nil)` 0x100040e0c, before
+            // Island.working 0x100040ea8 and the per-file loop at resume (3) 0x1000417f0).
+            // That scan stores its listing task over the folder's naming task, ending the
+            // naming's reads, so the arrival run's own reads are not queued behind them;
+            // the rebuilt rescanned after its applies instead (run 408: one apply per
+            // arrival cycle, ~25 s apart, where the original filed all ten within seconds).
+            if states[url] != nil { scan(url, onlyNew: true, changed: nil) }
             var shown: [(entry: HistoryEntry, category: FileCategory)] = []
             for file in kept {
                 let proposal = await tidier.proposal(for: file, in: url, within: 180)
-                guard let proposal, stillAnArrival(file, since: since), proposal.changesSomething else { continue }
+                // handledArrivals.insert(file) comes before the tests (0x100041e4c,
+                // the Observation willSet/didSet 0x100041e0c/0x100041e88), so a run
+                // started meanwhile through _arrivalsAgain skips this file; then
+                // changesSomething (0x100041ea8, false → the next file at 0x100042020)
+                // and stillAnArrival (0x100041ef0, false → 0x10004201c).
+                handledArrivals.insert(file)
+                guard let proposal, proposal.changesSomething, stillAnArrival(file, since: since) else { continue }
                 guard let entry = try? Organizer.apply(proposal, batch: batch, settings: settings) else { continue }
                 // The entry joins the history newest first (the inlined store
                 // between apply's error release at 0x100041fe8 and the weak
@@ -1319,11 +1337,27 @@ extension AppModel {
                 history.insert(entry, at: 0)
                 shown.append((entry, proposal.category))
             }
-            if !shown.isEmpty { scan(url, onlyNew: true, changed: nil) }
+            // The run's counter closes when no run is left (0x100040e40: showsIsland
+            // ldrb +0x52; arrivalRuns.count == 0 through the key path 0x100600b00 at
+            // 0x100040e74-0x100040e88; Island.shared.working(on: 0) 0x100040ea8), then
+            // saveHistory (0x100040ec0).
+            if showsIsland, _arrivalRuns.isEmpty { Island.shared.working(on: 0) }
             saveHistory()
-            if showsIsland { Island.shared.show(shown) }
-            for file in kept { handledArrivals.insert(file) }
-            if _arrivalsAgain.contains(url) { tidyArrivals(in: url, changed: nil) }
+            // The island is cleared with an empty list (Island.shared.show([]) at
+            // 0x100040f20: the argument is __swiftEmptyArrayStorage through the
+            // GOT slot 0x100756a28; gated on showsIsland +0x52 at 0x100040efc),
+            // then the run's entries go on when notifications are on and the
+            // profile is not a test (sendsNotifications +0x53 at 0x100040f54,
+            // profile.isTest at 0x100040f78, the shown array copied at
+            // 0x1000414c4-0x100041578 and handed to the relative function
+            // pointer at 0x10060d048 — not yet resolved to a symbol).
+            if showsIsland { Island.shared.show([]) }
+            if sendsNotifications, !profile.isTest { Island.shared.show(shown) }
+            // The run closes on its removal from _arrivalsAgain (0x100041040, the
+            // key path 0x100600b68); the removal's answer is tested at 0x1000411a0
+            // (`cmp w0, #1` — nil), and a folder queued again while this run was
+            // busy is sorted once more (tidyArrivals(in:changed: nil) 0x10004120c).
+            if _arrivalsAgain.remove(url) != nil { tidyArrivals(in: url, changed: nil) }
         }
     }
 
