@@ -8,9 +8,13 @@ public enum PictureWords {
 
     // MARK: - Labels
 
-    /// Labels so broad they name nothing in particular.
+    /// Labels so broad they name nothing in particular. Evidence: the static
+    /// string array at 0x1007435b8 (60 entries, the elements from 0x1007435d8:
+    /// "recreation", "sport", "weather forecast" (a large string, 16
+    /// characters, pointed at from 0x1007435f8), "ballgames", …), built into a
+    /// set by the one-time initializer 0x1005538b0.
     static let broad: Set<String> = [
-        "recreation", "sport", "sports equipment", "ballgames", "games", "structure",
+        "recreation", "sport", "weather forecast", "ballgames", "games", "structure",
         "wood processed", "material", "outdoor", "indoor", "land", "sky", "liquid", "water",
         "water body", "animal", "mammal", "bird", "raptor", "arthropods", "insect", "invertebrate",
         "reptile", "plant", "foliage", "people", "adult", "consumable", "food", "baked goods",
@@ -24,7 +28,7 @@ public enum PictureWords {
     /// Labels too vague to sort by. Evidence: the static string array at
     /// 0x100743438 (22 entries), the one-time initializer 0x100553a30.
     static let vague: Set<String> = [
-        "recreation", "sport", "sports equipment", "ballgames", "games", "structure",
+        "recreation", "sport", "weather forecast", "ballgames", "games", "structure",
         "wood processed", "material", "outdoor", "indoor", "land", "sky", "liquid", "water",
         "water body", "consumable", "conveyance", "textile", "container", "decoration", "media",
         "record"
