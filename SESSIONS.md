@@ -10984,3 +10984,29 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
 - **Open:** the rebuilt's unread second invoice (above); `screenshots`
   0x100478a94 and `storage` 0x10047a508 thresholds; `tax` 0x10045364c,
   `studies` 0x100476ef8.
+
+## Session 40 (continued 44, Z.ai lane, 2027-01-01) — the content cache was never fed: read keeps a fresh reading when its words were not missed
+
+- **Run 411 (e69ec4b): green, no crash, the pond still on lesson 3.** The rebuilt's
+  sort log held 87 helper reads and not one "(cached)" line; the same
+  1390x1800 page was OCR'd 21 times while every rescan re-read the folder, so
+  each arrival run queued behind the naming task's reads on the three-wide
+  words gate. The demo folder ended with 13 of 20 files at the top (one apply).
+- **The binary's `ContentReader.read` keeps the fresh reading.** `ContentCache.
+  keep(_:for:)` (0x1003c046c) has four callers: `read`'s resume (6) at 0x1003c87ac,
+  `deepen` (0x1003d17ec, 0x1003d1dc8) and `FileQuestions` (0x10041cc54). In `read`:
+  FileContent's field 20 (`wordsMissed`) is read through the field-offset entry
+  at +0x60 (ldrb 0x1003c8740; tbz skips the keep), then `keep(fresh, for: url)`.
+  The rebuilt's `read` never kept anything. Written (d4bd3cb/85d45ee).
+- **`Notifier.tidied` rebuilt on the binary** (the closure at 0x1001ee1d4 that
+  `sortArrivals` hands its entries to): title "Sorted 1 file" / "Sorted N files";
+  body `from.lastPathComponent → to.lastPathComponent` plus ", and N more" when
+  N > 1; the sorted file's Quick Look thumbnail (160 × 160, scale 2, `.all`) as a
+  PNG attachment written under the temporary directory; a fresh UUID as the
+  request's identifier; no sound and no per-call authorization. The rebuilt's
+  body text ("into X — every change is in History, and Undo puts it back.") is
+  not in the binary's string table. Written (95bc0db).
+- **Open:** the `Task` at 0x10004340c inside the arrival closure (`_arrivalsAgain.
+  remove(url)` then a `Date?` equality and `tidyArrivals` at 0x1000436e0);
+  `ModelJudge.aboutVideo` is still `nil` in the rebuilt (0x1004c5e60, 17
+  resumes — only reachable with Apple Intelligence's model ready).
