@@ -12,13 +12,85 @@ enum SearchStyle: String, CaseIterable {
     case classic
 }
 
+/// The sheet that offers to split one scanned PDF into several, one per
+/// document found in it. Evidence: body 0x10025c73c (Tidy/SearchView.swift,
+/// executor checks cite lines 273-304) — VStack(alignment: .leading
+/// 0x10025c7a8, spacing: 16.0 0x10025c7ac) { header; rows; note; buttons }
+/// .padding(24) (Edge.all 0x10025c7dc, _all 24 0x10025c7e4) .frame(width:
+/// 480.0, alignment: .center) (_FrameLayout 0x10025c848) .background {
+/// StudioCanvas() } (the canvasDrawnBehind keypath 0x10060fb08 + center
+/// 0x10025c864-0x10025c920). Header (closure #1 0x10025d010): HStack(alignment:
+/// .center 0x10025cb24, spacing: 12.0 0x10025cb28) { Bloom(size: 40.0, open:
+/// true) (0x10025d0f0-0x10025d0fc); MixedTitle.around("This scan holds %@",
+/// offer.parts.count.description, size: 24.0) (the 28-byte literal
+/// 0x1006cb040, description 0x10025d198, 24.0 0x10025d1ac) }. Rows: VStack(
+/// alignment: .leading 0x10025cb5c, spacing: 8.0 0x10025cb60) { ForEach(Array(
+/// offer.parts.enumerated()), id: \.offset) (0x10025cbe4-0x10025cc10) {
+/// row } } — row (0x10025d2b0 / 0x10025d538): HStack(alignment: .center
+/// 0x10025d348) { Image(systemName: "doc.text" 0x10025d640).foregroundStyle(
+/// accentText 0x100775ce0); Text(part.title) (Text(String) 0x10025d69c)
+/// .font(.system(size: 13.5 × textScale, weight: .semibold)) (0x10025d6b4-
+/// 0x10025d700).foregroundStyle(ink 0x10025d770); Spacer(); Text(pages.count
+/// == 1 ? "page \(lower)" : "pages \(lower)–\(upper)") (0x10025d7d4-
+/// 0x10025d8d8; "–" is E2 80 93) .font(.system(size: 12 × textScale))
+/// (0x10025d924).foregroundStyle(muted 0x10025d9c4) }.padding(10) (0x10025d3c4-
+/// 0x10025d3d0).studioCard(radius: 10.0 0x10025d4a0, highlighted: false). Note:
+/// Text("Each becomes its own PDF next to “\(offer.url.lastPathComponent)”,
+/// which is set aside in “\(Cleanup.folderName)”." — literals 0x1006cafd0 (36
+/// bytes), 0x1006cb000 (30), 0x1006cb020 (24); lastPathComponent 0x10025cc58,
+/// Cleanup.folderName 0x10025cc88) .font(.callout) (0x10025cd10).foregroundStyle(
+/// muted 0x100775cc8). Buttons (closure #3 0x10025dbf0): HStack(alignment:
+/// .center 0x10025cdc4) { Button("Cancel") { model.splitOffer = nil } (the
+/// action 0x10025e214, keypath \\.splitOffer 0x10060fba8).keyboardShortcut(
+/// .cancelAction 0x10025deec); Spacer(); Button("Split into \(offer.parts.
+/// count) Files") { model.split(offer) } (0x10025e454).keyboardShortcut(
+/// .defaultAction 0x10025e08c) }.buttonStyle(PillButtonStyle) (0x10025e120).
 struct SplitSheet: View {
+    @Environment(AppModel.self) private var model
     let offer: SplitOffer
     init(offer: SplitOffer) {
         self.offer = offer
     }
     var body: some View {
-        VStack { }
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 12) {
+                Bloom(size: 40, open: true)
+                MixedTitle.around("This scan holds %@", offer.parts.count.description, size: 24)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(offer.parts.enumerated()), id: \.offset) { _, part in
+                    HStack(alignment: .center) {
+                        Image(systemName: "doc.text")
+                            .foregroundStyle(Studio.accentText)
+                        Text(part.title)
+                            .font(.system(size: 13.5 * Studio.textScale, weight: .semibold))
+                            .foregroundStyle(Studio.ink)
+                        Spacer()
+                        Text(part.pages.count == 1
+                             ? "page \(part.pages.lowerBound)"
+                             : "pages \(part.pages.lowerBound)–\(part.pages.upperBound)")
+                            .font(.system(size: 12 * Studio.textScale))
+                            .foregroundStyle(Studio.muted)
+                    }
+                    .padding(10)
+                    .studioCard(radius: 10, highlighted: false)
+                }
+            }
+            Text("Each becomes its own PDF next to “\(offer.url.lastPathComponent)”, which is set aside in “\(Cleanup.folderName)”.")
+                .font(.callout)
+                .foregroundStyle(Studio.muted)
+            HStack(alignment: .center) {
+                Button("Cancel") { model.splitOffer = nil }
+                    .keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Split into \(offer.parts.count) Files") { model.split(offer) }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .buttonStyle(PillButtonStyle())
+        }
+        .padding(24)
+        .frame(width: 480, alignment: .center)
+        .background { StudioCanvas() }
     }
 }
 
@@ -380,7 +452,19 @@ struct SearchRow: View {
 /// Studio.ink).textSelection(.enabled) (0x100257220); if !answer.sources.isEmpty
 /// { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8.0) {
 /// ForEach(answer.sources, id: \.self) { url in FileTile(url:, size: 22.0
-/// 0x100258cf8)….help("Look at it" 0x1002583a4) } } } } (0x1002575cc-0x100257658)
+/// 0x100258cf8).overlay { HStack(alignment: .center 0x1002586e0, spacing: 7.0
+/// 0x1002586e4) { FileTile(url: url, size: 22.0 0x100258cf8); Text(url.
+/// lastPathComponent 0x100258d0c).lineLimit(1) (keypath 0x100610…).
+/// truncationMode(.middle 0x100258d88).frame(maxWidth: 256.0 0x100258e08,
+/// alignment: .center) }.font(.system(size: 12.0 × textScale, weight: .medium)
+/// 0x100258718-0x100258760).foregroundStyle(ink 0x100775cd0).padding(.leading,
+/// 5.0) (Edge.leading 0x1002587ec, _all 5 0x1002587f4).padding(.trailing, 11.0)
+/// (0x100258838-0x100258844).frame(height: 32.0, alignment: .center)
+/// (_FrameLayout 0x1002588a4).background(canvasTop 0x100775d00, in: Capsule())
+/// (0x100258910-0x100258980).overlay(Capsule().strokeBorder(cardBorder
+/// 0x100775cb8, lineWidth: 1.0) 0x1002589a8-0x100258a68, alignment: .center)
+/// }.help("Look at it" 0x1002583a4) } } } } (0x1002575cc-0x100257658; the
+/// overlay is closure #2 0x100258524, its content closure #1 0x100258b74)
 /// } else { Text(answer == nil ? "Reading the files about “\(question)”"
 /// (the interpolated key 0x10025725c-0x1002572ac) : answer!.sources.isEmpty ?
 /// "None of your files says." (0x1006cb370) : "These files may have the
@@ -417,6 +501,22 @@ struct AnswerCard: View {
                         HStack(alignment: .center, spacing: 8) {
                             ForEach(answer.sources, id: \.self) { url in
                                 FileTile(url: url, size: 22)
+                                    .overlay {
+                                        HStack(spacing: 7) {
+                                            FileTile(url: url, size: 22)
+                                            Text(url.lastPathComponent)
+                                                .lineLimit(1)
+                                                .truncationMode(.middle)
+                                                .frame(maxWidth: 256)
+                                        }
+                                        .font(.system(size: 12 * Studio.textScale, weight: .medium))
+                                        .foregroundStyle(Studio.ink)
+                                        .padding(.leading, 5)
+                                        .padding(.trailing, 11)
+                                        .frame(height: 32, alignment: .center)
+                                        .background(Studio.canvasTop, in: Capsule())
+                                        .overlay(Capsule().strokeBorder(Studio.cardBorder, lineWidth: 1))
+                                    }
                                     .help("Look at it")
                             }
                         }
