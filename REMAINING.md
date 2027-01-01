@@ -208,29 +208,54 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   `Photo document.heic`, `Screenshot 2026-12-30.png`,
   `Video/Camera clips/Video 10 s.mp4`, `Video.avi`, `Report final.docx`,
   `Ideas document.md`, `The following are the graphical letter.txt` and no
-  duplicate. Its log shows `content IMG_0001.jpg:` empty and `imageLabels`
-  set from the OCR lines. `ContentReader.readImage(URL)` (0x1003cccec) is
-  now decoded whole and written in its shape (8d6d8aa, SESSIONS 41 eleventh
-  entry): quick `Eyes.lines` for camera files, twelve characters, the gated
-  helper read with `hasAnswered ? 8 : 60` seconds, bestReading when the
-  reading is poor, rowLines/headings/codes, the paper test, labels > 0.35
-  (eight) and 0.1…0.35 → `PictureWords.hints` (four), faces. Still open in
-  it: (a) the optional comparison at 0x1003ccf40–0x1003cd22c — two values
-  copied through Date's value witnesses and compared with `==`; equal and
-  both non-nil forces the first extension flag false (0x1003cd230); the
-  second operand is read at `temp + ldrsw [Date? metadata + 0x30]`
-  (0x1003ccf64) — which two dates is not understood; (b) the page
-  detector: `Eyes.onOwnThread(through: pictures) { Shown? }` (0x10061b1e0 →
-  0x1003fcadc) for pictures whose words do not read like a document
+  duplicate. Since then: `ContentReader.readImage(URL)` decoded whole and
+  written (8d6d8aa, SESSIONS 41 eleventh entry), `BasicNamer.describe`'s
+  picture / film / sound branches and `pictureTitle` (5d3fad9, twelfth
+  entry), no topic for documents (2f8459c), no "at <label>" where-word and
+  no letter-less title (b41ce0e). Run 53110483522 (5d3fad9): the screenshot
+  ("Screenshot of illustrations 2026-12-30.png") and the themes match; the
+  photos still differ — "14 at outdoor photo.jpg" vs "Photo of palm tree.jpg"
+  (the rebuilt's subject for IMG_0001 is "blue sky", the original's "palm
+  tree": check `PictureWords.specific`'s broad list against the binary's
+  0x100553bb0, and the labels Vision returns for the 2400-px thumbnail),
+  "Photo of coyote wolf at animal.jpg" (fixed in b41ce0e, to be verified),
+  "I i video.mp4" vs "Video of grass 2026-12-30.mp4" (the film's printed
+  title "I i" comes from the frame OCR; the original's printed title for a
+  film must be empty — decode the printed-title computation at describe
+  0x100363700–0x100363c78). Documents: "Report final.docx" vs "Quarterly
+  report 2026-03-12.docx", "Ideas document.md" vs "Sort the downloads folder
+  2027-01-01.md", "Lorem Ipsum is simply dummy document.pdf" vs a file left
+  alone, "The following are the graphical letter.txt" vs "Hex Description
+  Hex Description 2027-01-01.txt", "Dummy PDF file document.pdf" vs "Dummy
+  PDF file 2027-01-01.pdf", "Saved page document 2.html" vs "Saved page
+  2027-01-01.html", "Date amount vendor document 2026-11-02.csv" vs
+  export.csv left alone, no Duplicates/document.pdf — all in describe's
+  document branch: the printed title (formTitle 0x1003651f4: split on a
+  closure, at most ten words, `Classifier.has(pattern, in: Classifier.plain
+  (word))` against a lazily built pattern list), the kind-word check
+  (0x100364438–0x1003647fc) and the date/amount after it.
+  Still open in readImage: (a) the optional comparison at
+  0x1003ccf40–0x1003cd22c — two values copied through Date's value witnesses
+  and compared with `==`; equal and both non-nil forces the first extension
+  flag false (0x1003cd230); the second operand is read at `temp + ldrsw
+  [Date?.Type metadata + 0x30]` (0x1003ccf64; the cache at 0x10076fd30 is
+  `DateVSg_ADtMd`, a metatype) — which two dates is not understood; (b) the
+  page detector: `Eyes.onOwnThread(through: pictures) { Shown? }` (0x10061b1e0
+  → 0x1003fcadc) for pictures whose words do not read like a document
   (0x1003ce880–0x1003ce9b8), a found page read again through
   `bestReading(of:starting:)` (0x1003cfe1c–0x1003cfe8c, resume 26
   0x1003d00c4) — `Eyes.page(in:)` is a stub in the rebuilt; (c)
-  `Codes.read(in:)` 0x1003aec5c is a stub returning [] (barcode/QR
-  detection through the pictures gate); (d) the in-process read paths
-  (`Eyes.onOwnThread`, `usesHelper == false`) are not modelled — the rebuilt
-  always uses the helper when present; (e) the demo read took ~55 s against
-  the original's 13 s in 53099083810 (before the 2400-px thumbnail); recheck
-  with the run for 8d6d8aa.
+  `Codes.read(in:)` 0x1003aec5c is a stub returning []: VNDetectBarcodesRequest
+  with symbologies [aztec, dataMatrix, microPDF417, microQR, pdf417, QR]
+  (0x1003a7d48–0x1003a7e04, `payloadStringValue` per result 0x1003a8040),
+  through the pictures gate with 8 s (0x1003aedb8), then per payload
+  `gstInvoice` → trimmed `boardingPass` → `sepa` / `swiss` / `pix` / upi (URL
+  components) and a Set<PrintedCode> dedupe (0x1003aee9c–0x1003af854);
+  `pix` 0x1003adcc4 decoded: EMV fields "00" == "01", "59" payee, "54"
+  amount, "53" == "986" → currency "BRL", kind tag 4; (d) the in-process
+  read paths (`Eyes.onOwnThread`, `usesHelper == false`) are not modelled;
+  (e) the demo read's time against the original's 13 s is not yet compared
+  for the thumbnail build.
 - `Sources/Tidy/HistoryView.swift` — 34 string literals not in the original
   (labels invented around a correct structural frame; SESSIONS 35 (19)).
 - `PondView.rebuildTiles` structure; the remaining `_model`/`model` storage
