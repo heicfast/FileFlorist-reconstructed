@@ -22,9 +22,91 @@ struct SplitSheet: View {
     }
 }
 
+// Tidy/SearchView.swift — the search page. Every body below is decoded from
+// the original binary (addresses cite the arm64 listing):
+//   body 0x100252adc: `let query = model.searchText.trimmingCharacters(in:
+//   .whitespacesAndNewlines)` (searchText 0x10075e838, CharacterSet
+//   0x100252eb4/0x100252ed0), `let results = model.searchResults` (0x10075e840),
+//   `let among = results.map(\.url)` (the two [URL] loops 0x100252cac/0x100252d90
+//   copy each hit's first field, URL value witness 0x1005f6458), then
+//   ScrollView(.vertical, showsIndicators: true) { closure 0x100253158 }
+//   (0x100252f0c-0x100252f54), `.background { StudioCanvas() }` (the
+//   _BackgroundModifier store 0x100252f78-0x100253008: keypath
+//   \.canvasDrawnBehind 0x10060fb08 + Alignment.center),
+//   .toolbarBackgroundVisibility(.hidden, for: .windowToolbar) (0x10025308c,
+//   the placement array 0x100253028-0x100253064) and .toolbar(removing: .title)
+//   (0x100253108).
+//   closure 0x100253158: LazyVStack(alignment: .leading 0x100253288, spacing:
+//   14.0 0x100253344, pinnedViews: []) { closure 0x100253710 } (init 0x100253354)
+//   .padding(.horizontal, 40) (0x100253358-0x100253368) .padding(.top, 26)
+//   (0x1002533a8-0x1002533b4) .padding(.bottom, 44) (0x1002533f4-0x100253404)
+//   .frame(maxWidth: 960) (FlexFrameLayout 0x10025348c: maxWidth 0x408e… some,
+//   the rest nil) .frame(maxWidth: .infinity) (0x100253534) .animation(
+//   Studio.settle, value: among) (once token 0x100775c90, the [URL] copy
+//   0x1002535b0-0x100253680).
+//   closure 0x100253710 returns TupleView<(header.padding(.bottom, 8),
+//   CommandCard?.transition, pausedAnswers?, AnswerCard?.transition, ForEach)>:
+//   `if let command = model.command { CommandCard(command: command, hits:
+//   results).transition(.opacity.combined(with: .offset(x: 0, y: 8))) }`
+//   (0x100253ae8-0x100253c64: _command 0x10075e868, nil is word1 == 0);
+//   `if model.access != .licensed, !model.folders.contains(
+//   PracticeFiles.folder(for: model.profile)), model.command == nil,
+//   FileQuestions.isQuestion(query) { pausedAnswers }` (0x100253ce0-0x1002544fc:
+//   the access test `tst w0, #0xff` 0x100253ce4, the URL == loop 0x100253d9c,
+//   isQuestion 0x1002544f4); `if model.answering || model.answer != nil {
+//   AnswerCard(answer: model.answer!, question: query) .transition(…) }`
+//   (0x100253f50-0x1002541b8: _answering 0x10075e860, _answer 0x10075e858);
+//   ForEach(Array(results.enumerated()), id: \.element.id) { offset, hit in
+//   SearchRow(hit: hit, among: among) .transition(.asymmetric(insertion:
+//   .opacity.combined(with: .offset(x: 0, y: 10)).combined(with: .scale(0.98,
+//   anchor: .top)), removal: .opacity)) .animation(Studio.settle.delay(
+//   Double(min(offset, 12)) * 0.03), value: among) } (0x1002541cc-0x100254258,
+//   row closure 0x1002568f4: offset 10.0 0x100256a60, scale 0.98 anchor .top
+//   0x100256a94-0x100256ab0, min(offset, 12) * 0.03 0x100256b1c-0x100256b44).
 struct SearchView: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
-        VStack { }
+        let query = model.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let results = model.searchResults
+        let among = results.map(\.id)
+        ScrollView(.vertical, showsIndicators: true) {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                header(query, results)
+                    .padding(.bottom, 8)
+                if let command = model.command {
+                    CommandCard(command: command, hits: results)
+                        .transition(.opacity.combined(with: .offset(x: 0, y: 8)))
+                }
+                if model.access != .licensed,
+                   !model.folders.contains(PracticeFiles.folder(for: model.profile)),
+                   model.command == nil,
+                   FileQuestions.isQuestion(query) {
+                    pausedAnswers
+                }
+                if model.answering || model.answer != nil {
+                    AnswerCard(answer: model.answer, question: query)
+                        .transition(.opacity.combined(with: .offset(x: 0, y: 8)))
+                }
+                ForEach(Array(results.enumerated()), id: \.element.id) { offset, hit in
+                    SearchRow(hit: hit, among: among)
+                        .transition(.asymmetric(
+                            insertion: .opacity
+                                .combined(with: .offset(x: 0, y: 10))
+                                .combined(with: .scale(0.98, anchor: .top)),
+                            removal: .opacity))
+                        .animation(Studio.settle.delay(Double(min(offset, 12)) * 0.03),
+                                   value: among)
+                }
+            }
+            .padding(.horizontal, 40)
+            .padding(.top, 26)
+            .padding(.bottom, 44)
+            .frame(maxWidth: 960)
+            .frame(maxWidth: .infinity)
+            .animation(Studio.settle, value: among)
+        }
+        .background { StudioCanvas() }
         // Session 35: every page sets its OWN window title (navigationTitle
         // call sites: FolderView 0x100112398, HistoryView 0x100179b54 + the
         // subtitle 0x100179be8, FileMapView 0x1000fc3a4 "File Map", InsightsView
@@ -37,6 +119,261 @@ struct SearchView: View {
         // MainView sets no title itself (navscan over all 147k symbols).
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)   // 0x10025308c
         .toolbar(removing: .title)                                     // 0x100253108
+    }
+
+    // The page's heading block — closure 0x1002545c8: VStack(alignment:
+    // .leading, spacing: 10.0 0x100253a10) { title row 0x100254c90; if
+    // !model.searchUnderstood.isEmpty (0x10075e848) { chips 0x10025557c }; if
+    // !results.isEmpty (count at buffer+0x10, 0x100254830) { Text(caption(
+    // results.count)) .font(.system(size: 13 × textScale)) (0x1002548f8) } }
+    // .padding(.bottom, 8) (Edge.Set.bottom + EdgeInsets._all(8) 0x100253a54).
+    private func header(_ query: String, _ results: [SearchHit]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            titleRow(query, results)
+            if !model.searchUnderstood.isEmpty {
+                HStack(alignment: .center, spacing: 6) {   // 0x100254840-0x100254844
+                    Text("Looking for")
+                        .font(.system(size: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)        // 0x100775cc8
+                    ForEach(model.searchUnderstood, id: \.self) { chip in   // 0x1002558c4
+                        Text(chip)
+                            .font(.system(size: 11.5 * Studio.textScale, weight: .semibold))
+                            .foregroundStyle(Studio.serif)     // 0x100775cf0
+                            .padding(.horizontal, 9)             // 0x100255c44
+                            .frame(height: 22, alignment: .center)
+                            .background(Studio.glow.opacity(0.7), in: Capsule())
+                    }
+                }
+            }
+            if !results.isEmpty {
+                Text(caption(results.count))
+                    .font(.system(size: 13 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+            }
+        }
+    }
+
+    // Closure 0x100254c90: HStack { if model.answer != nil || model.command !=
+    // nil { MixedTitle(before: "", accent: <saved title>, after: "", size: 34,
+    // localizesAccent: false, translated: false) (0x100254fd8) } else {
+    // MixedTitle.around(results.isEmpty ? (model.searching ? "Files about %@" :
+    // "Nothing about %@") : "Files about %@", query, size: 34) (0x1002552d4,
+    // static around 0x1002df564) }; Spacer(); Button { NSWorkspace.shared.
+    // showSearchResults(forQueryString: query) } (action 0x1002553e0, selector
+    // 0x1005ff260) label: { Label("Search in Finder", systemImage:
+    // "magnifyingglass") } (0x1002554b4).buttonStyle(PillButtonStyle())
+    // .help("The same search in Finder, as Spotlight does it") }.
+    private func titleRow(_ query: String, _ results: [SearchHit]) -> some View {
+        HStack {
+            if model.answering || model.answer != nil || model.command != nil {
+                MixedTitle(before: "", accent: query, after: "", size: 34,
+                           localizesAccent: false, translated: false)
+            } else if results.isEmpty {
+                MixedTitle.around(model.searching ? "Files about %@" : "Nothing about %@",
+                                  query, size: 34)
+            } else {
+                MixedTitle.around("Files about %@", query, size: 34)
+            }
+            Spacer()
+            Button {
+                NSWorkspace.shared.showSearchResults(forQueryString: query)
+            } label: {
+                Label("Search in Finder", systemImage: "magnifyingglass")
+            }
+            .buttonStyle(PillButtonStyle())
+            .help("The same search in Finder, as Spotlight does it")
+        }
+    }
+
+    /// The one-line status under the heading. Evidence: caption 0x100255ec8 —
+    /// a `[String]` (buffer created 0x1002560a4) holding `model.searching ?
+    /// "Looking…" (small string 0x100255f78-0x100255f8c) : count > 0 ?
+    /// (searchStyle == .smart ? "Only files that really match, best first.
+    /// Double-click to open." (0x1006cb100) : "Every file with those words in
+    /// its name or text." (0x1006cb0a0)) : (searchStyle == .smart ? "Try
+    /// saying what it is or shows: “selfies from March”, “uber receipt”, “the
+    /// lease”." (0x1006cb170, 94 bytes) : "No file has those words in its name
+    /// or text." (0x1006cb140))`; then `if let indexing = model.indexing {
+    /// parts.append("Still reading \(indexing.total - indexing.done) files, so
+    /// more may appear.") }` (0x100256110-0x1002561e8: _indexing 0x10075e890,
+    /// nil tag 1 at +0x10, `subs x8, x22, x21` = total - done, the literals
+    /// "Still reading " and 0x1006cb170-prefixed " files, so more may appear.")
+    /// and `parts.joined(separator: " ")` (0x1005f9398, the " " small string
+    /// 0x100256234).
+    private func caption(_ count: Int) -> String {
+        var parts = [
+            model.searching ? "Looking…"
+                : count > 0
+                    ? (model.searchStyle == .smart
+                       ? "Only files that really match, best first. Double-click to open."
+                       : "Every file with those words in its name or text.")
+                    : (model.searchStyle == .smart
+                       ? "Try saying what it is or shows: “selfies from March”, “uber receipt”, “the lease”."
+                       : "No file has those words in its name or text.")
+        ]
+        if let indexing = model.indexing {
+            parts.append("Still reading \(indexing.total - indexing.done) files, so more may appear.")
+        }
+        return parts.joined(separator: " ")
+    }
+
+    // Closure 0x1002562c0 (inside the `if` at 0x1002544f0): HStack(alignment:
+    // .center, spacing: 12.0 0x100254504) { Image(systemName:
+    // "apple.intelligence" (0x1006c7210)).foregroundStyle(Studio.accentText
+    // 0x100775ce0); Text("Answers from your files are paused after the free
+    // week." (0x1006cb060)).font(.system(size: 13 × textScale)).foregroundStyle(
+    // Studio.ink 0x10076b890); Spacer(); Button("Keep File Florist") {
+    // model.needsPro(.askFiles) } (action 0x100256844: needsPro(Feature?) with
+    // the tag byte 1 = .askFiles).buttonStyle(PillButtonStyle()) } .padding(14)
+    // (Edge.Set.all + _all(14) 0x10025453c-0x100254548) .studioCard(radius: 16,
+    // highlighted: false) (0x1002545a8-0x1002545b0).
+    private var pausedAnswers: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "apple.intelligence")
+                .foregroundStyle(Studio.accentText)
+            Text("Answers from your files are paused after the free week.")
+                .font(.system(size: 13 * Studio.textScale))
+                .foregroundStyle(Studio.ink)
+            Spacer()
+            Button("Keep File Florist") {
+                _ = model.needsPro(.askFiles)
+            }
+            .buttonStyle(PillButtonStyle())
+        }
+        .padding(14)
+        .studioCard(radius: 16, highlighted: false)
+    }
+}
+
+/// One result card. Evidence: fieldmd 'Tidy.(SearchRow in _0E62B3AB…)' —
+/// _model, hit: SearchHit, among: [URL], __hovering: LazyState<Bool>.
+/// body 0x100259010: HStack(alignment: .center 0x100259264, spacing: 14.0
+/// 0x100259268) { closure 0x100259760 }.padding(12) (0x10025929c-0x1002592a8)
+/// .studioCard(radius: 16.0, highlighted: hovering) (0x1002592fc-0x100259334)
+/// .contentShape(Rectangle()) .onHover { hovering = $0 } (_HoverRegionModifier,
+/// closure #2 0x10025b770 / its setter body 0x10025b864) .onTapGesture(count:
+/// 2) { model.preview(hit.item.id, among: among, at: hit.moment) } (0x1002594b0,
+/// closure #3 0x10025b940: the moment tag 0x10025b9ec) .contextMenu { FileMenu(
+/// url: hit.item.id, among: among) } (0x100259568, closure #4 0x10025ba20)
+/// .accessibilityElement(children: .combine) (0x1002595d0) .accessibilityAction(
+/// named: "Open") { model.preview(hit.item.id, among: among, at: nil) }
+/// (0x1002596f8, closure #5 0x10025bb50).
+struct SearchRow: View {
+    @Environment(AppModel.self) private var model
+    let hit: SearchHit
+    let among: [URL]
+    // fieldmd says LazyState<Bool>; @LazyState is not an attribute on the CI's
+    // Xcode 26.6 (unknown-attribute); kept as @State for CI-green.
+    @State private var hovering = false
+
+    var body: some View {
+        content
+            .padding(12)
+            .studioCard(radius: 16, highlighted: hovering)
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+            .onTapGesture(count: 2) {
+                model.preview(hit.item.id, among: among, at: hit.moment)
+            }
+            .contextMenu {
+                FileMenu(url: hit.item.id, among: among)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAction(named: "Open") {
+                model.preview(hit.item.id, among: among, at: nil)
+            }
+    }
+
+    // Closure 0x100259760: FileTile(url: hit.item.id, size: 46.0 0x100259ae4)
+    // and VStack(alignment: .leading 0x100259afc, spacing: 4.0 0x100259b00) {
+    // title row 0x10025a03c }, Spacer(), the folder chip Button (action 0x10025c534:
+    // NSWorkspace.shared.activateFileViewerSelectingURLs([hit.item.id]);
+    // label FolderChip(name: hit.item.id.deletingLastPathComponent().
+    // lastPathComponent (0x100259b44/0x100259b4c), category: hit.item.category ??
+    // .other (the 22 → 21 remap 0x100259b7c-0x100259b88))).buttonStyle(
+    // PlainButtonStyle()) .help("Show in Finder") .accessibilityLabel("Show in
+    // Finder") .opacity(hovering ? 1 : 0.35) (0x100259e58-0x100259e6c).
+    private var content: some View {
+        HStack(alignment: .center, spacing: 14) {
+            FileTile(url: hit.item.id, size: 46)
+            VStack(alignment: .leading, spacing: 4) {
+                titleRow
+                if !hit.item.summary.isEmpty {           // 0x10025a204-0x10025a224
+                    Text(hit.item.summary)
+                        .font(.system(size: 12.5 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                        .lineLimit(2)                   // keypath \.lineLimit 0x100610170, value 2 (0x10025a3b8)
+                }
+                if !hit.reasons.isEmpty {                // 0x10025a3f8-0x10025a404
+                    HStack(alignment: .center, spacing: 5) {   // 0x10025a408-0x10025a40c
+                        ForEach(hit.reasons.prefix(min(hit.reasons.count, 3)), id: \.self) { reason in
+                            Text(reason)
+                                .font(.system(size: 10.5 * Studio.textScale, weight: .medium))
+                                .foregroundStyle(Studio.serif)      // 0x100775cf0
+                                .padding(.horizontal, 7)             // 0x10025b290
+                                .frame(height: 18, alignment: .center)   // 0x10025b314
+                                .background(Studio.cardBorder, in: Capsule())   // 0x100775cb8
+                        }
+                    }
+                }
+            }
+            Spacer()
+            Button {
+                NSWorkspace.shared.activateFileViewerSelecting([hit.item.id])
+            } label: {
+                FolderChip(name: hit.item.id.deletingLastPathComponent().lastPathComponent,
+                           category: hit.item.category ?? .other)
+            }
+            .buttonStyle(.plain)
+            .help("Show in Finder")
+            .accessibilityLabel("Show in Finder")
+            .opacity(hovering ? 1 : 0.35)
+        }
+    }
+
+    // Closure 0x10025a624: HStack(alignment: .center, spacing: 6.0 0x10025a1c8)
+    // { Text(hit.item.id.lastPathComponent (0x10025a7d8)).font(.system(size: 14 ×
+    // textScale, weight: .semibold (0x1005f84c8))).foregroundStyle(Studio.ink
+    // 0x10076b890).lineLimit(1) (keypath 0x100610170).truncationMode(.middle)
+    // (keypath 0x1006101d0, Text.TruncationMode.middle 0x100754f98); if
+    // !hit.item.upcoming.isEmpty (SearchItem field 14, 0x10025a9cc-0x10025a9f0)
+    // { Image(systemName: "arrow.right").font(.system(size: 10 × textScale)).
+    // foregroundStyle(Studio.muted 0x100775cc8); Text(hit.item.upcoming).font(
+    // .system(size: 14 × textScale, weight: .medium (0x1005f84b0))).foregroundStyle(
+    // Studio.accentText 0x100775ce0).lineLimit(1) } }.
+    private var titleRow: some View {
+        HStack(alignment: .center, spacing: 6) {
+            Text(hit.item.id.lastPathComponent)
+                .font(.system(size: 14 * Studio.textScale, weight: .semibold))
+                .foregroundStyle(Studio.ink)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if !hit.item.upcoming.isEmpty {
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 10 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+                Text(hit.item.upcoming)
+                    .font(.system(size: 14 * Studio.textScale, weight: .medium))
+                    .foregroundStyle(Studio.accentText)
+                    .lineLimit(1)
+            }
+        }
+    }
+}
+
+/// The answer card shown while the model answers or once it has. Evidence:
+/// fieldmd 'Tidy.(AnswerCard in _0E62B3AB…)' — _model, answer:
+/// TidyCore.FileQuestions.Answer?, question: String. The page passes
+/// `AnswerCard(answer: model.answer!, question: query)` (0x100254058-0x1002540c0)
+/// and the body (0x100256bdc, with the source rows 0x100257de4 / 0x100257ff4 /
+/// 0x100258524 / 0x100258b74) is still to be decoded.
+struct AnswerCard: View {
+    @Environment(AppModel.self) private var model
+    let answer: FileQuestions.Answer?
+    let question: String
+
+    var body: some View {
+        VStack { }
     }
 }
 

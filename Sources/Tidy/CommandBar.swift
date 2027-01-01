@@ -330,11 +330,13 @@ struct Command: Identifiable {
 
 /// The card the command bar shows when a file search matched things.
 struct CommandCard: View {
-    // fieldmd: _model, command, hits (an array); the private
+    // fieldmd 'Tidy.CommandCard' (0x1006bbb58): _model: Environment<AppModel>,
+    // command: TidyCore.FileCommand, hits: [SearchHit]; the private
     // destination(_:) -> String takes a TidyCore.SearchHit (0x1000df0a8 / closure
-    // 0x1000df360) — so hits is [SearchHit]. body 0x1000df8e0 still a stub.
+    // 0x1000df360). Built by SearchView as CommandCard(command:, hits: results)
+    // (0x100253b2c-0x100253b70). body 0x1000df8e0 still a stub.
     @Environment(AppModel.self) private var model
-    let command: String
+    let command: FileCommand
     let hits: [SearchHit]
 
     private func destination(_ hit: SearchHit) -> String { "" }
