@@ -11658,3 +11658,120 @@ in: Classifier.plain(word))` against a static pattern list for each word,
 0x10036543c–0x100365488); the document kind's `printed` (0x100363e98–
 0x100363fb0: the title split by " " with at least two words 0x100363efc, and
 a loop over lines with at least seven words 0x100363f68).
+
+## Session 42 (Z.ai lane, 2027-01-01, thirteenth entry) — PictureWords decoded; describe's document path; the Optional tag lesson; a Linux harness
+
+Runs: 53113434122 (b41ce0e) success — the where-words are gone
+("Photo of coyote wolf.jpg", "Photo of dinosaur.heic",
+"Photo of clothing.jpg" match the original; "14 at outdoor photo.jpg" became
+"Photo of blue sky.jpg"); 53115448857 (6edebda) success — every photo name
+matches ("Photo of palm tree.jpg"); the demo's documents and the film
+("I i video.mp4" vs "Video of grass 2026-12-30.mp4") are what still differs.
+No crashes in either run.
+
+Decoded:
+- `PictureWords.broad` / `vague` (the static arrays 0x1007435b8 and
+  0x100743438): element 2 is a large string, "weather forecast" (16
+  characters at 0x1006d7a90); the rebuilt had "sports equipment" in its
+  place (0eb47ae).
+- `PictureWords.specific` 0x100553bb0: lowercase every label, drop the
+  broad ones, return what is left; when the broad ones took everything,
+  the last lowercased label that is not vague, alone (a one-element array
+  built with swift_allocObject, count 1 and capacity 2 at
+  0x1003d3f84–0x1003d3fa0); never a three-character rule, never the vague
+  filter on the main path.
+- `PictureWords.subject` 0x100553fd4: the first of those labels that
+  contains another of them (Foundation's StringProtocol.contains, the
+  candidate as self at 0x1005540d4), else the first. "palm tree" contains
+  "tree" and so wins over "blue sky", which contains nothing the filter
+  kept — the original's name for IMG_0001.
+- `PictureWords.hints` 0x100554158: lowercase, drop broad and vague; no
+  title-casing, no list filter (the cut to four is readImage's).
+- `PictureWords.isList` 0x1005544ac: more than one comma (only "," is
+  appended to a string, String.count > 1). Its fourteen callers are in
+  ModelJudge (the other lane's file).
+- `BasicNamer.describe` 0x100362b14 (8340 B), the default arm:
+  - the kind is `Classifier.judge`'s (0x100362d20; the slot at
+    0x100362d28 is written once and read by the dispatch at 0x100363c84);
+    the settled flag starts false, except a picture that did not read as
+    paper, which starts as `!scanned` (0x100362d90–0x100362dfc)
+  - the pre-switch title: `TextClues.titleLikeLines(in: text, limit: 25)`
+    (0x100362e28) filtered — a watermark line
+    (`^(photo|photos|shot|image|picture)\s+by\b|…|\bwatermark\b`,
+    0x100362e4c) is dropped (a matching range is kept out, 0x1003632b4), a
+    line with three or more `menuBarWords` is dropped (0x1003630f8), so
+    are lines opening with "©", "@" or "(c)" (0x100363170–0x1003631c4);
+    the kept lines that are not letter fields
+    (`^(billed to|bill to|ship to|to|from|dear|date|…)\b`, 0x1003637f0)
+    are matched against `Letterhead.sender(content)` cleaned
+    (0x100363bbc–0x100363c04); the title is empty when no sender matches
+  - the dispatch (0x100363c8c–0x100363db0): tags 0xb–0xc take
+    PictureTitle.forRules/kind/which/tells; 0xa the screenshot path; 0x12
+    and 0x13 the sound and film arms; everything else the default arm
+  - the default arm: `Letterhead.namedBySender` → sender + kindHeading
+    (0x1003640e8–0x1003641e4); a document (tag 9) takes
+    `formTitle(content.text)` (0x1003643c0–0x1003643f4); then
+    `NameDetails.plainKind(content)` replaces it (0x100364400–0x100364420);
+    an empty title is no description (0x100364434)
+  - `formTitle` 0x1003651f4: the text's first ten trimmed lines; a line
+    holding a `Classifier.formPhrases` word is passed over; the first
+    other line of two or more words is the title; a one-word line takes
+    the next line when that has 1–6 words, a letter and no
+    `\d{4,5}\s+\p{L}|@|www\.|https?:`; four characters at least
+  - `kindWords` is five entries (initializer 0x100361e78: invoice,
+    receipt, bank statement, contract, ticket; synonyms at
+    0x10072d7e8–0x10072d958); when none of the kind's synonyms, plain or
+    with an "s", is among the title's runs of letters (split on
+    `!isLetter`, 0x10036275c), the kind's noun is appended
+    (0x100364774–0x1003647b8); settled is cleared on this path
+- `Letterhead.sender` 0x1004ae0bc (3532 B): content.sender first, then the
+  printed codes' payloads, then the text's first fourteen lines — a line
+  opening with one of thirty-one seller words ("seller:", "vendor:",
+  "supplier:", "sold by:", "verkäufer:", …, "penjual:", the array at
+  0x10073a728) loses the prefix and is scored (`Letterhead.score`);
+  the rebuilt's sender answered "file." and "Ideas" where the binary has
+  no sender at all.
+
+**The Optional tag lesson.** An Optional that needs its own tag byte —
+`Range<String.Index>?` from `range(of:options:range:locale:)` is the one
+in every regex test — carries `.some` as 0 and `.none` as 1. A local
+compile of `if s.range(of: r, options: .regularExpression) != nil` emits
+a comparison of the tag with 1 where *equal* means nil. Every earlier
+reading of "tag 1 = match" was backwards:
+- `NameDetails.plainKind` answered "Diary entry" for every text that did
+  not open with "dear diary" and went to logName for one that did; the
+  binary answers "Diary entry" when any of the first three lines opens
+  with "dear diary" (b.ne to 0x100518990 on a match) and goes on to
+  logName otherwise. Fixed (5282089).
+- `formTitle` joins a one-word line to the next when the next has no
+  year-like number, address or link (not when it has one). Fixed.
+- 153 `range(of:)` call sites exist in the binary; the table
+  (`/tmp/rangesites.py`) lists each with its tag branch for an audit of
+  the other decodes.
+
+**The Linux harness** (`scripts/local_harness.sh`, 5282089): the
+transformed TidyCore copy and the stubs linked into one executable
+(`scripts/local_harness/HarnessMain.swift`) — read → judge → describe →
+Tidier.build for a folder in seconds; `FF_PROBE=1` adds titleLikeLines,
+formTitle, logName, plainKind, sender and the dates. The toolchain setup
+now extracts clang, lld and swift-autolink-extract for the link; the
+CoreML stub's model load fails softly and the UniformTypeIdentifiers stub
+has an identifier/conformance/extension table. A docx cannot be read on
+Linux (NSAttributedString), so the docx path still needs CI.
+
+What the harness shows now on the demo texts: html → "Saved page" (the
+original: "Saved page 2027-01-01.html"); md → "# Ideas" (original "Sort
+the downloads folder 2027-01-01.md"); txt → "The following are the
+graphical (non-control) characters defined by" (original "Hex Description
+Hex Description 2027-01-01.txt"); csv → "date,amount,vendor
+2026-11-02,1200.00,Acme" (original: left alone). The original's choices
+are the second title-like line of the txt and the first body line of the
+md — which line the original's reader hands to formTitle is the open
+question; six probe files added to the CI demo (a54005a: probe-heading.md,
+probe-title.txt, probe-diary.txt, probe-list.txt, probe-letter.txt,
+probe-sentence.txt) will show it in the next run's after-sort tree.
+
+**Next:** read the probe results (dispatch after 53121713542 finishes);
+decode `ContentReader.tidy` 0x1003d4d84 and `withoutMarks` 0x1003d3c24
+(bulletMarks, 0x100770988) for the text the original sees; the film's
+"I i" title; the csv; `Letterhead.score`; audit the 153 regex sites.
