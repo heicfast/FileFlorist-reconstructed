@@ -11592,3 +11592,69 @@ same returning `[Double]` (faces, 0x1003faa30), 0x10061b1b0 →
 in-memory offsets seen in the stores: text +0, documentTitle +0x10,
 imageLabels +0x20, imageHints +0x28, pageCount +0x30, duration +0x40,
 pictureSize +0x50, faceCount +0x68, largestFace +0x70.
+
+## Session 41 (Z.ai lane, 2027-01-01, twelfth entry) — run 417: the labels arrive; "Photo of <subject>" decoded in describe and pictureTitle
+
+**Run 53104855337 (8d6d8aa), read.** Green, no crash, all threads idle in
+the samples. The pictures now land in the original's themes (Images/Nature,
+Images/Pets & animals, Images/Selfies & people) — the labels flow — but the
+names are the rebuilt's own composition: "14 at outdoor photo.jpg",
+"Grass animal mammal canine photo.jpg", "Sunhat cowboy hat adult photo.jpg",
+"Illustrations statue animal reptile photo.heic", "Art illustrations
+screenshot 2026-12-30.png", "I i video.mp4" where the original writes "Photo
+of palm tree.jpg", "Photo of coyote wolf.jpg", "Photo of clothing.jpg",
+"Photo of dinosaur.heic", "Screenshot of illustrations 2026-12-30.png",
+"Video of grass 2026-12-30.mp4". The original's history says "This Mac can't
+run Apple Intelligence, so File Florist names files with basic rules" —
+the names are rules, and no "Photo of" literal exists in the binary (neither
+in the string table nor as a small string in any `stp`): the " of " is a
+four-byte immediate (`mov w0, #0x6f20; movk w0, #0x2066, lsl #16`, 19 sites,
+found with a scan of every mov/movk pair in __text).
+
+**BasicNamer.describe 0x1003627xx–0x100364e xx and pictureTitle 0x100365744,
+decoded along the picture, film and sound branches:**
+- the subject is `PictureWords.subject(content.imageLabels)` (0x1003633f8 /
+  0x100363438, the labels at content +0x20); a screen-like picture — a
+  screenshot, the screenshot kind (tag 0xa, 0x10036338c) or a png/gif/webp/
+  tif/tiff/bmp (0x10072d5d8, 0x1003633b0–0x1003633cc) — drops a subject of
+  "screenshot", "screen" or "text" (0x100747ab8, lowercased 0x100363458,
+  dropped 0x100363488 / 0x1003634ac)
+- `pictureTitle(_:category:facts:)`: the kind is "Photo" (tag 0xb), "Video"
+  (0x13), "Screenshot" (0xa), else "Image" (0x100365770–0x1003657d4);
+  `SiteNames.site(from: facts.origins)` first → site + " " + kind
+  (0x100365804–0x100365834), else kind + " of " + seen (0x10036586c–
+  0x100365888)
+- a picture with neither a printed title nor a subject has no description
+  (0x1003641c4 → 0x100364af8 → 0x100364864: the optional written empty
+  through storeEnumTagSinglePayload)
+- a recording (tag 0x12): `TextClues.topic(of: content.said)` or nothing
+  (0x100363e5c–0x100363e94); a film (0x13): site + " video"
+  (0x100363d70–0x100363d9c), the topic (0x10036405c), the printed title +
+  " video" (0x1003640b8), "Video of " + subject (0x1003642e4), "Video " +
+  durationText (0x100364b0c) or nothing
+- `TextClues.topic(of:)` 0x1005a730c: split on closure #1, each line trimmed
+  of whitespaces, split on " " and kept when it has more than three words
+  (0x100364a75d0 — cmp #3); a line that opens with one of twelve words
+  (0x1007479d8: hi, hello, hey, okay, ok, so, alright, welcome, guys, good
+  morning, good evening, thanks — equal, or followed by a space or a comma,
+  0x1005a75fc–0x1005a76bc) is kept only when it says "today" or has more
+  than eight words (0x1005a76d0–0x1005a7724); the first word is dropped when
+  it is "today", "now" or "so" (0x100747ab8, 0x1005a77dc–0x1005a7854); the
+  rest are joined with " " and the first letter uppercased (0x1005a78a8–
+  0x1005a7934)
+- a document (tag 9) takes formTitle (0x1003643d8) or NameDetails.plainKind
+  (0x100364400) and otherwise has no description; topic is never asked of it
+
+Written: describe's subject / pictureTitle / nil / audio / video branches
+and the document branch without topic (5d3fad9, 2f8459c). Dispatched 5d3fad9
+as run 53110483522; 2f8459c waits for the next dispatch.
+
+**Still open in describe:** the kind-word check after the title (0x100364438–
+0x1003647fc: kindWords[category] at 0x100775df8, the title lowercased and
+split, a Set of its words, and a word dropped when its plural with "s" is
+also present, 0x1003646b4–0x100364768); formTitle 0x1003651f4 (1360 B:
+split on a closure, at most ten words 0x1003652c4, `Classifier.has(pattern,
+in: Classifier.plain(word))` against a static pattern list for each word,
+0x10036543c–0x100365488); the document kind's `printed` (0x100363e98–
+0x100363fb0: the title split by " " with at least two words 0x100363efc, and
+a loop over lines with at least seven words 0x100363f68).
