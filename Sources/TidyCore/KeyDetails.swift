@@ -63,12 +63,21 @@ public enum DetailReader {
     /// NSRegularExpression.escapedPattern(for:) and joined by "|"; the 68-byte
     /// number literal at 0x1006d2d80; the pattern is built by appending
     /// "(?:(\(", symbols, ")\s?(", number, "))|(?:(\(", number, ")\s?(", symbols, ")\b)".
-    static let amountPattern: NSRegularExpression = {
+    static let amountPattern: NSRegularExpression = try! {
         let symbols = currencies.map { NSRegularExpression.escapedPattern(for: $0.0) }.joined(separator: "|")
         let number = "\\d{1,3}(?:[,.\\x{00A0} ]\\d{2,3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?"
-        return try! NSRegularExpression(
-            pattern: "(?:(\(symbols))\\s?(\(number))|(?:(\(number))\\s?(\(symbols))\\b)"
-        )
+        let pattern = "(?:(\(symbols))\\s?(\(number))|(?:(\(number))\\s?(\(symbols))\\b)"
+        // Run 53055993184 (CI 409): the rebuilt trapped here (EXC_BREAKPOINT
+        // through swift_unexpectedError, AppModel.details(for:) → amount(in:))
+        // where the original's identical pattern compiles. The pattern and the
+        // error are logged so the next run shows what the runner's Foundation
+        // rejects; the trap stays the binary's (try!).
+        do {
+            return try NSRegularExpression(pattern: pattern)
+        } catch {
+            SortLog.note("amountPattern rejected: \(error.localizedDescription) | symbols=\(symbols) | \(pattern)")
+            throw error
+        }
     }()
 
     /// A bill number after a keyword. Evidence: one-time initialisation
