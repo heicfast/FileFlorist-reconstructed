@@ -112,30 +112,60 @@ enum BasicNamer {
                 settled = true
             }
         }
-        if title.isEmpty, category == .photo || category == .screenshot || category == .graphic {
-            // a label worth keeping: not menu bar, not a bare number
-            let keepable: (String) -> String? = { label in
-                let plain = label.lowercased().trimmingCharacters(in: .whitespaces)
-                if plain.isEmpty || menuBarWords.contains(plain) { return nil }
-                return label
-            }
-            let seen = (content.imageHints + content.imageLabels).compactMap(keepable).joined(separator: " ")
-            title = pictureTitle(seen, category: category, facts: facts)
-            settled = !seen.isEmpty
+        // What the picture shows (describe 0x1003633f8-0x1003634d0): Vision's
+        // first specific label (PictureWords.subject(content.imageLabels),
+        // the labels at content +0x20); a screen-like picture — a screenshot,
+        // the screenshot kind, or a png/gif/webp/tif/tiff/bmp (0x10072d5d8,
+        // 0x1003633b0-0x1003633cc) — does not take "screenshot", "screen" or
+        // "text" for its subject (0x10072d658, lowercased at 0x100363458, the
+        // test 0x100363468; dropped at 0x100363488 / 0x1003634ac).
+        var shown = PictureWords.subject(content.imageLabels)
+        let screenLike = facts.isScreenshot || category == .screenshot
+            || ["png", "gif", "webp", "tif", "tiff", "bmp"].contains(facts.fileExtension.lowercased())
+        if screenLike, let subject = shown, ["screenshot", "screen", "text"].contains(subject.lowercased()) {
+            shown = nil
         }
-        if title.isEmpty, category == .audio || category == .video {
-            if let artist = content.artist, !artist.isEmpty {
-                title = artist
+        if title.isEmpty, category == .photo || category == .screenshot || category == .graphic {
+            if let seen = shown {
+                title = pictureTitle(seen, category: category, facts: facts)
                 settled = true
-            } else if content.heard, !content.spoken.isEmpty {
-                // the first words that could name it, minus the little filler
-                let heard = content.spoken.map(\.text).joined(separator: " ")
-                let naming: (Substring) -> String? = { word in word.count >= 3 ? String(word) : nil }
-                title = shorten(heard.split(whereSeparator: \.isWhitespace).compactMap(naming).joined(separator: " "))
-                settled = true
+            } else {
+                // Nothing says what the picture is: no description at all
+                // (describe 0x1003641c4 → 0x100364af8 → 0x100364864-0x100364888,
+                // the optional written empty through storeEnumTagSinglePayload).
+                return nil
             }
-            if title.isEmpty, let duration = content.duration {
-                title = "\(kindWords[category]?.noun ?? "Recording") \(durationText(duration))"
+        }
+        // Sound and film (describe 0x100363d48-0x100363e94, 0x10036403c-0x1003640e0,
+        // 0x100364ab4-0x100364b34): a recording is named by the topic of what
+        // was said, or has no description (tag 0x12); a film by the site it
+        // came from + " video" (SiteNames.site(from: facts.origins), the origins
+        // at the field offset 0x30, 0x100363d70), else the topic of what was
+        // said, else the printed title + " video" (0x1003640b8), else "Video of
+        // " + the subject (0x1003642e4), else "Video " + durationText(duration)
+        // (0x100364b0c-0x100364b30) when it has a duration, else nothing.
+        if category == .audio {
+            guard let topic = TextClues.topic(of: content.said) else { return nil }
+            title = topic
+            settled = false
+        }
+        if category == .video {
+            if let site = SiteNames.site(from: facts.origins) {
+                title = "\(site) video"
+                settled = true
+            } else if let topic = TextClues.topic(of: content.said) {
+                title = topic
+                settled = false
+            } else if !title.isEmpty {
+                title += " video"
+                settled = false
+            } else if let seen = shown {
+                title = "Video of \(seen)"
+                settled = true
+            } else if let duration = content.duration {
+                title = "Video \(durationText(duration))"
+            } else {
+                return nil
             }
         }
         if title.isEmpty {
@@ -169,23 +199,32 @@ enum BasicNamer {
         )
     }
 
-    /// A title for a picture, from what was shown, each word taken once.
+    /// A title for a picture: the kind of picture, and what it shows — or the
+    /// site it came from and the kind.
+    /// Evidence: pictureTitle(_:category:facts:) 0x100365744 — the kind is
+    /// "Photo" for the photo kind (0x100365770-0x100365778, tag 0xb at
+    /// 0x1003657c0), "Video" for a film (tag 0x13, 0x100365794-0x1003657b8),
+    /// "Screenshot" for a screen grab (tag 0xa, 0x100365784-0x100365790,
+    /// 0x1003657cc) and "Image" otherwise (0x10036579c); SiteNames.site(from:
+    /// facts.origins) (0x1003657e0-0x1003657ec, the origins at the field
+    /// offset 0x30) comes first: site + " " + kind (0x100365804-0x100365834);
+    /// otherwise kind + " of " (0x10036586c, the four bytes 0x20666f20 with
+    /// the count 4) + what was seen (0x100365880). Run 53104855337 showed
+    /// the rebuilt joining the labels instead ("14 at outdoor photo.jpg",
+    /// "Grass animal mammal canine photo.jpg") where the original writes
+    /// "Photo of palm tree.jpg" and "Photo of coyote wolf.jpg".
     static func pictureTitle(_ seen: String, category: FileCategory, facts: FileFacts) -> String {
-        // nothing shown: the kind's plain noun, a screenshot stays a screenshot
-        guard !seen.isEmpty else {
-            return facts.isScreenshot ? "Screenshot" : (kindWords[category]?.noun ?? "Picture")
+        let kind: String
+        switch category {
+        case .photo: kind = "Photo"
+        case .video: kind = "Video"
+        case .screenshot: kind = "Screenshot"
+        default: kind = "Image"
         }
-        // the words that could name it: menu bar out, filler out, onlookers out
-        let onlookers = ["person", "people", "man", "woman", "child", "girl", "boy"]
-        let words = seen.lowercased()
-            .split(whereSeparator: { !$0.isLetter })
-            .map(String.init)
-            .filter { !menuBarWords.contains($0) && !joiningWords.contains($0) && !onlookers.contains($0) }
-        // each word once, commonest order kept
-        var once: [String] = []
-        for word in words where !once.contains(word) { once.append(word) }
-        guard !once.isEmpty else { return kindWords[category]?.noun ?? "Picture" }
-        return NameDetails.sentenceCase(shorten(once.prefix(4).joined(separator: " ")))
+        if let site = SiteNames.site(from: facts.origins) {
+            return "\(site) \(kind)"
+        }
+        return "\(kind) of \(seen)"
     }
 
     /// A title trimmed to name length: four words, none of the filler at the ends.
