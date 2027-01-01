@@ -44,6 +44,15 @@ public enum ContentReader {
         }
         let fresh = await readFresh(facts)
         SortLog.note("content \(facts.name): \(SortLog.brief(fresh.text, to: 120))")
+        // A reading whose words were not missed is kept for next time
+        // (resume (6) 0x1003c8720: FileContent's field 20, wordsMissed, through
+        // the field-offset entry at +0x60 — `ldrb` 0x1003c8740, `tbz` →
+        // ContentCache.keep 0x1003c87ac; a missed reading is not kept, so the
+        // next read tries again). Run 411 showed the rebuilt without this: 87
+        // helper reads and no cache hit, the same page OCR'd 21 times while
+        // every rescan re-read the folder; the original's rescans were served
+        // from the cache.
+        if !fresh.wordsMissed { await ContentCache.shared.keep(fresh, for: facts.url) }
         return fresh
     }
 
