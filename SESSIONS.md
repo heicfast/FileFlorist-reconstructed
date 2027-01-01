@@ -11030,3 +11030,29 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
     arrivals' size, "arrived this month").
 - **Sandbox note:** /tmp lost the toolchain and most helper scripts mid-session;
   `scripts/stubname.py` and `scripts/cstr.py` are now in the repo.
+
+## Session 40 (continued 45, Z.ai lane, 2027-01-01) — run 414: the cache fed, all ten practice files filed, still after the pond
+
+- **Run 414 (1053619): green, no crash.** With `ContentReader.read` keeping its
+  readings, the rebuilt's sort log shows 46 helper reads and 34 "(cached)"
+  lines (run 411: 87 reads, none cached) and all ten practice files applied
+  with the original's names and folders (Residential Lease Agreement 2026-03-01,
+  Air India boarding pass 2026-11-12, Quarterly report Q3 2026, the ZIP, Blue
+  Bottle Coffee receipt $9.75 2026-10-18, two Amazon Web Services invoices,
+  Team sync notes 2026-10-14, Checkout screenshot 2026-10-21, Figma-125.2).
+- **The pond is still on lesson 3.** The first practice apply comes after the
+  pond's capture: the arrival run's first file (`scan0001.pdf`, its content
+  cached by the naming task) is judged and built early, but its apply waits
+  behind the Demo folder's reads (the rebuilt's Demo arrival run and naming
+  task read pictures and video frames at the same time) — the arrival run's
+  Task is on the main actor and every await queues behind them. The log could
+  be ordered but not timed; `SortLog.note` now prefixes every line with the
+  seconds since launch (029ffd0) so the next run shows where the time goes.
+- **`sortArrivals`' failed applies say why:** `message` takes
+  `error.localizedDescription` when it differs from what is showing
+  (0x100041f98-0x100042000, the `message` offset slot 0x10075e908); the
+  rebuilt swallowed the error (c1a912f).
+- **SDK spelling:** `QLThumbnailGenerator.Request(fileAt:size:scale:
+  representationTypes:)` is the Swift name of `initWithFileAtURL:` (CI
+  53068563242 failed on `fileAtURL:`; the stub had both spellings and hid it;
+  1053619). The stub keeps only the SDK's.
