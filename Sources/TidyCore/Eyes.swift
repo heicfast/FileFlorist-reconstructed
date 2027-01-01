@@ -78,17 +78,14 @@ public enum Eyes {
     /// as [VNDetectFaceRectanglesRequest], each box flattened to x, y, w, h.
     static func faces(in image: CGImage) async -> [Double]? {
         await pictures.turns.enter()
-        let boxes = await Task.detached(priority: .userInitiated) { () throws -> [Double] in
-            let request = VNDetectFaceRectanglesRequest()
-            let handler = VNImageRequestHandler(cgImage: image, options: [:])
-            try handler.perform([request])
-            return (request.results ?? []).flatMap { face in
+        let boxes = try? await perform(VNDetectFaceRectanglesRequest(), in: image) { request in
+            (request.results ?? []).flatMap { face in
                 let box = face.boundingBox
                 return [box.minX, box.minY, box.width, box.height].map(Double.init)
             }
-        }.result
+        }
         await pictures.turns.leave()
-        return try? boxes.get()
+        return boxes
     }
 
     /// What a frame shows, as the classifier's labels with their confidences
@@ -104,17 +101,42 @@ public enum Eyes {
     /// result is mapped to (name, confidence) tuples (0x100407bf4-0x100407c08).
     static func labels(in image: CGImage) async -> [(name: String, confidence: Float)]? {
         await pictures.turns.enter()
-        let found = await Task.detached(priority: .userInitiated) { () throws -> [Label] in
-            let request = VNClassifyImageRequest()
-            let handler = VNImageRequestHandler(cgImage: image, options: [:])
-            try handler.perform([request])
-            return (request.results ?? []).map { observation in
+        let found = try? await perform(VNClassifyImageRequest(), in: image) { request in
+            (request.results ?? []).map { observation in
                 Label(name: observation.identifier.replacingOccurrences(of: "_", with: " "),
                       confidence: observation.confidence)
             }
-        }.result
+        }
         await pictures.turns.leave()
-        return (try? found.get())?.map { (name: $0.name, confidence: $0.confidence) }
+        return found?.map { (name: $0.name, confidence: $0.confidence) }
+    }
+
+    /// One Vision request on one image, answered on a queue of Vision's own
+    /// rather than a Swift concurrency thread. The original runs the same
+    /// request inside a detached task (closure #1 0x100401618 / 0x1004011ec);
+    /// on the CI runner (run 53095849978, samples at 25-demo-read and
+    /// 27-demo-sorted) three such tasks — one VNDetectFaceRectanglesRequest and
+    /// two VNClassifyImageRequest — parked every thread of the cooperative pool
+    /// for the rest of the run inside -[VNRequestPerformer _performOrderedRequests:]
+    /// → VNControlledCapacityTasksQueue dispatchGroupWait, so nothing else in
+    /// the app's async code ran again ("Reading 2 of 19 files" from the demo
+    /// drop through the sort click). A Grand Central Dispatch thread is not
+    /// one the pool is made of, so the wait costs the app nothing else.
+    private static let visionQueue = DispatchQueue(label: "tidy.core.vision", qos: .userInitiated)
+
+    private static func perform<R: VNRequest, T>(_ request: R, in image: CGImage,
+                                                 _ body: @escaping (R) -> T) async throws -> T {
+        try await withCheckedThrowingContinuation { continuation in
+            visionQueue.async {
+                let handler = VNImageRequestHandler(cgImage: image, options: [:])
+                do {
+                    try handler.perform([request])
+                    continuation.resume(returning: body(request))
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
     }
 
     /// One classifier label, as the detached task hands it back.

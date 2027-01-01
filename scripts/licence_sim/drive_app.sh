@@ -390,11 +390,20 @@ reset_state() {
   # records a denial, which the second app then shows as "Not allowed…" on its
   # permissions page (run 53086634058: original "Allow…", rebuilt refused).
   # Clear the record so both apps start unasked.
+  # Run 53091832852: the delete ran before each launch and the rebuilt still
+  # read .denied, so the record is kept elsewhere or under another key; the
+  # schema and the matching rows go to the log before and after the delete.
   local ndb="$HOME/Library/Group Containers/group.com.apple.usernoted/db2/db"
   if sudo test -f "$ndb"; then
-    sudo sqlite3 "$ndb" "DELETE FROM app WHERE identifier = '$bid';" 2>/dev/null \
+    log "usernoted tables: $(sudo sqlite3 "$ndb" '.tables' 2>/dev/null | tr -s ' \n' ' ' | cut -c1-300)"
+    log "usernoted app schema: $(sudo sqlite3 "$ndb" '.schema app' 2>/dev/null | tr '\n' ' ' | cut -c1-400)"
+    for t in $(sudo sqlite3 "$ndb" '.tables' 2>/dev/null); do
+      sudo sqlite3 "$ndb" "SELECT '$t', * FROM $t;" 2>/dev/null | grep -i "florist" | cut -c1-200 | while IFS= read -r row; do log "usernoted row: $row"; done
+    done
+    sudo sqlite3 "$ndb" "DELETE FROM app WHERE identifier LIKE '%fileflorist%';" 2>/dev/null \
       && { sudo killall usernoted 2>/dev/null || true; log "notification record cleared ($bid)"; } \
       || log "notification record left as is ($bid)"
+    log "usernoted rows after: $(sudo sqlite3 "$ndb" "SELECT count(*) FROM app WHERE identifier LIKE '%fileflorist%';" 2>/dev/null)"
   else
     log "notification database not found at $ndb"
   fi
