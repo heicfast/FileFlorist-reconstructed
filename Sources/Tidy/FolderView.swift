@@ -2480,8 +2480,13 @@ struct TopBar: View {
         if let last = model.history.first(where: {
             !$0.undone && $0.from.deletingLastPathComponent().standardizedFileURL.path == parent
         })?.date {
+            // The date is relative: Date.RelativeFormatStyle relative(
+            // presentation: .named, unitsStyle: .wide) 0x10011e4e8-0x10011e510,
+            // then Date.formatted 0x10011e584 — "37 seconds ago", "now" — not a
+            // clock time (run 53077475090 stage 23: the original "last sorted 37
+            // seconds ago", the rebuilt "last sorted 2:57 AM").
             return String(format: "Nothing waiting · last sorted %@".localized,
-                          last.formatted(date: .omitted, time: .shortened))
+                          last.formatted(.relative(presentation: .named, unitsStyle: .wide)))
         }
         return "Nothing waiting".localized
     }

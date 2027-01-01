@@ -51,28 +51,42 @@ enum PersonalContext {
         var snapshot = Snapshot()
         guard !occasions.isEmpty else { return snapshot }
 
+        // Both status flags are taken first (resume (1) 0x100227bb0 /
+        // 0x100227bd0: authorizationStatus(for: .event) and (for: .contacts),
+        // `cmp x0, #3` = .authorized) and each read is gated by its own. The
+        // load never asks: the only requestAccessForEntityType calls in the
+        // binary are inside requestAccess() (0x1002287b0, 0x1002289b0). Ours
+        // asked for Contacts here, which put the system prompt up during the
+        // drive and left the rebuilt's Calendar and Contacts row reading "Not
+        // allowed. You can change that in System Settings." at stage 05
+        // (run 53077475090) while the original's still said "Allow…".
+        let eventsAllowed = EKEventStore.authorizationStatus(for: .event) == .authorized
+        let contactsAllowed = CNContactStore.authorizationStatus(for: .contacts) == .authorized
         // The events that overlap any of the occasions, from their first start to their last end.
         let start = occasions.map(\.start).min() ?? .now
         let end = occasions.map(\.end).max() ?? start
-        let store = EKEventStore()
-        let span = store.predicateForEvents(withStart: start, end: end, calendars: nil)
-        snapshot.events = store.events(matching: span).map { event in
-            CalendarEvent(title: event.title ?? "", start: event.startDate,
-                          end: event.endDate, allDay: event.isAllDay)
+        if eventsAllowed {
+            let store = EKEventStore()
+            let span = store.predicateForEvents(withStart: start, end: end, calendars: nil)
+            snapshot.events = store.events(matching: span).map { event in
+                CalendarEvent(title: event.title ?? "", start: event.startDate,
+                              end: event.endDate, allDay: event.isAllDay)
+            }
         }
 
         // The birthdays Contacts knows, so occasion names can mention whose they are.
-        let contacts = CNContactStore()
-        guard (try? await contacts.requestAccess(for: .contacts)) ?? false else { return snapshot }
-        let request = CNContactFetchRequest(keysToFetch: [CNContactGivenNameKey as NSString,
-                                                           CNContactFamilyNameKey as NSString,
-                                                           CNContactBirthdayKey as NSString])
-        try? contacts.enumerateContacts(with: request) { contact, stop in
-            guard let birthday = contact.birthday,
-                  let month = birthday.month, let day = birthday.day,
-                  month > 0, day > 0 else { return }
-            let name = [contact.givenName, contact.familyName].filter { !$0.isEmpty }.joined(separator: " ")
-            snapshot.birthdays.append(TidyCore.Birthday(name: name, month: month, day: day))
+        if contactsAllowed {
+            let contacts = CNContactStore()
+            let request = CNContactFetchRequest(keysToFetch: [CNContactGivenNameKey as NSString,
+                                                               CNContactFamilyNameKey as NSString,
+                                                               CNContactBirthdayKey as NSString])
+            try? contacts.enumerateContacts(with: request) { contact, stop in
+                guard let birthday = contact.birthday,
+                      let month = birthday.month, let day = birthday.day,
+                      month > 0, day > 0 else { return }
+                let name = [contact.givenName, contact.familyName].filter { !$0.isEmpty }.joined(separator: " ")
+                snapshot.birthdays.append(TidyCore.Birthday(name: name, month: month, day: day))
+            }
         }
         return snapshot
     }
