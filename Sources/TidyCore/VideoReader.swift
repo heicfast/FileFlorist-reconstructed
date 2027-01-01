@@ -156,6 +156,7 @@ enum VideoReader {
         }
         var content = await look(at: asset, seconds: seconds)
         content.duration = seconds
+        SortLog.note("video \(facts.name): frames read, metadata next")
         if let place = try? await whereTaken(asset) {
             content.taken = place.taken
             content.latitude = place.latitude
@@ -163,6 +164,7 @@ enum VideoReader {
         }
         if let maker = try? await camera(of: asset) { content.camera = maker }
         if let tool = try? await software(of: asset) { content.software = tool }
+        SortLog.note("video \(facts.name): metadata read")
         await readRecord(of: asset, into: &content)
         return content
     }

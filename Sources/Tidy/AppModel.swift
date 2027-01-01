@@ -1320,7 +1320,9 @@ extension AppModel {
             if states[url] != nil { scan(url, onlyNew: true, changed: nil) }
             var shown: [(entry: HistoryEntry, category: FileCategory)] = []
             for file in kept {
+                SortLog.note("arrival read \(file.lastPathComponent) in \(url.lastPathComponent)")
                 let proposal = await tidier.proposal(for: file, in: url, within: 180)
+                SortLog.note("arrival answered \(file.lastPathComponent): \(proposal.map { "\($0.newName) | \($0.category) sure=\($0.sure)" } ?? "nil")")
                 // handledArrivals.insert(file) comes before the tests (0x100041e4c,
                 // the Observation willSet/didSet 0x100041e0c/0x100041e88), so a run
                 // started meanwhile through _arrivalsAgain skips this file; then
