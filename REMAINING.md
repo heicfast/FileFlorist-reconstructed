@@ -303,14 +303,16 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   0x100258524 (FileTile + 12pt medium name, paddings 5 / 11); `SplitSheet.body`;
   stage 28 still shows no chips/rows in the rebuilt because its folder scan
   stalls (next bullet).
-- Folder scan stall (blocks stages 13–28 of the rebuilt): run 53091832852 — the
-  demo folder reads 2 of 19 files and stays there from +3 s to +50 s while the
-  original auto-sorts all twenty within 13 s; the same stall leaves the pond
-  waiting (2 / 10 files) through the tour and `searching` true at stage 28.
-  drive_app.sh now samples the process at 13/25/27 (`*-sample.txt`): read the
-  rebuilt's stacks for the parked call (speech transcriber preparation, Vision,
-  or the reading guard are the suspects). The rebuilt also shows a "Today · 1"
-  badge from stage 13 on that the original lacks.
+- Folder scan stall (blocks stages 13–28 of the rebuilt): diagnosed from the
+  samples of run 53095849978 — the whole cooperative pool parked in Vision's
+  `VNControlledCapacityTasksQueue dispatchGroupWait` under `Eyes.faces` /
+  `Eyes.labels` (one face request, two classify requests, never answered).
+  Fixed in ef852f3 by performing those two requests on a dispatch queue; the
+  run for ef852f3 shows whether stages 13–28 now match. If Vision still never
+  answers on the runner, the pictures gate fills (size 4) and labels/faces
+  never arrive — then the original's `Eyes.look(through:)` deadline and
+  `Vigil.restingUntil` (rest a minute after two misses; the rebuilt's
+  `reading(in:)` never checks it) are the next things to reconstruct.
 - CI drive: `reset_state` now also clears the bundle's row in usernoted's
   db2/db so the rebuilt's permissions page starts "Allow…" like the original's
   (the original's sorting-page request left com.fileflorist.app denied).

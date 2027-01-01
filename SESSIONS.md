@@ -11449,3 +11449,25 @@ fileMap/cleanup 0x1000e3aa4, wrapped .some 0x1000e3ac8).
 Written: CommandCard (CommandBar.swift), AppModel.run(_:on:), searchText's
 didSet compare, the drive-script samples, the NSWorkspace.showSearchResults
 stub (the local gate's one error). Pushed as 5551b46, CI dispatched.
+
+**The stall, found (run 53095849978, 5551b46 + the samples).** The samples
+of the rebuilt at 25-demo-read and 27-demo-sorted (40 s apart) show the same
+three cooperative-pool threads parked for the whole two seconds in
+`closure #1 in Eyes.faces(in:)` (Eyes.swift:84) and `closure #1 in
+Eyes.labels(in:)` (Eyes.swift:110) → `-[VNImageRequestHandler
+performRequests:gatheredForensics:error:]` → `-[VNRequestPerformer
+_performOrderedRequests:inContext:error:]` → `-[VNControlledCapacityTasksQueue
+dispatchGroupWait:error:]` → `__ulock_wait`: one VNDetectFaceRectanglesRequest
+and two VNClassifyImageRequest that never return. Every thread of the pool is
+in that wait, so no other async work of the app runs — the folder scan stays
+at "Reading 2 of 19 files", auto-sort never happens (the pond keeps its files
+through the tour, "Today · 1" shows the nudge), and the search at stage 28
+is still "searching" with no chips or rows. The sort log agrees: the WAV's
+content arrives at 118.6 s after a 15 s gap and nothing follows. The
+original's equivalent closures (0x100401618 / 0x1004011ec) perform the same
+requests on the same image and the original finishes all twenty files in
+13 s; whatever keeps Vision's queue from completing on the runner, the
+rebuilt's two in-process performs now run on a serial dispatch queue
+(`tidy.core.vision`) and are awaited from the gate, so the pool is never
+blocked (ef852f3). The practice folder at stage 13 showed no Vision frames —
+the hang begins with the demo folder's images.
