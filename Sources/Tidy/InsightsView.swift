@@ -184,52 +184,120 @@ struct InsightsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
-    /// The top insight: its figure large, its chart or rows beneath.
-    /// Evidence: closure #3 in lead — _ConditionalContent<InsightChart,
-    /// VStack(TupleView(padding, ForEach<[(offset, element: Row)], String,
-    ///   TupleView<(RowRule?, padding)>)>)>? — the months chart when there
-    /// are months, the rows otherwise, nil when there's neither.
+    /// The top insight: its kind, figure, minis and line, then its chart or
+    /// its first section's rows.
+    /// Evidence: lead(_:wide:) 0x100192b6c — Group { if wide { HStack(alignment:
+    /// .top, spacing: 44) { header.frame(width: 340, height: nil, alignment:
+    /// .leading); body.frame(maxWidth: .infinity, alignment: .center) } } else {
+    /// VStack(alignment: .leading, spacing: 24) { header; body } } }
+    /// .dashCard(padding: 28) (closure #4 0x1001956ac: VerticalAlignment.top
+    /// 0x100195730 with 44.0, HorizontalAlignment.leading 0x100195770 with
+    /// 24.0; the frames 0x10019595c/0x1001959c8 with 340.0 and infinity;
+    /// padding 28.0 at 0x100192d98). The header (closure #1 0x100193b90) is
+    /// VStack(alignment: .leading, spacing: 14) (the (leading, 14.0) context
+    /// built at 0x100192c50-0x100192c5c) { Label { CapsLabel(insight.title) }
+    /// icon: { Image(insight.symbol).foregroundStyle(…) } (Label.init
+    /// 0x100193e14, Insight.title 0x1001944c4); HeroFigure(label:
+    /// insight.figureLabel, value: insight.figure) (the copies at
+    /// 0x100193e18-0x100193e30, no change pill); MiniFigures? when minis is
+    /// not empty (cbz 0x100193e3c; the labeled-tuple map 0x100193e6c-
+    /// 0x100193f18); Text(insight.line).font(.system(size: 13 *
+    /// Studio.textScale)).foregroundStyle(…).fixedSize(horizontal: false,
+    /// vertical: true) (0x100193f54-0x100194080); Button { open = insight.kind }
+    /// label: { Text("Open \(insight.title)") } (closure #5 0x10019460c,
+    /// "Open " 0x1001946c8; the action is the card's merged closure
+    /// 0x100195db8) .buttonStyle(PillButtonStyle()) .padding(.top, 4)
+    /// (0x1001941a0-0x1001941f0) }. The body (closure #3 0x100194778) is
+    /// insight.months.contains { $0.value > 0 } (the loop 0x100192cec-
+    /// 0x100192d10) ? InsightChart(insight, height: wide ? 152 : 144) (fcsel
+    /// 0x10019481c) : sections.first.map { section in VStack(alignment:
+    /// .leading) { CardTitle(title: section.title, note: section.note)
+    /// .padding(.bottom, 8) (0x100194abc-0x100194ac8); ForEach(Array(section
+    /// .rows.prefix(4).enumerated()), id: \.element.title) { _, row in if let
+    /// fraction = row.fraction { RowRule(inset: fraction).frame(width: 8) };
+    /// HStack(alignment: .center, spacing: 12) { VStack(alignment: .leading,
+    /// spacing: 1) { Text(row.title).font(.system(size: 13 * Studio.textScale,
+    /// weight: .semibold)).monospacedDigit(); row.detail.map { Text($0) } };
+    /// Spacer(); Text(row.value) }.padding(.vertical, 8) } } } (the prefix's
+    /// cmp #4 / csel at 0x100194aec-0x100194af4, the ForEach
+    /// 0x100194b54, the row closure 0x100194d54 with 12.0 at 0x100194dec and
+    /// the vertical 8.0 at 0x100194e88, the texts 0x10019516c with 1.0 at
+    /// 0x100195238, 13.0 / semibold at 0x10019529c-0x1001952e0, monospacedDigit
+    /// 0x10019535c, and 8.0 at 0x100195530).
     private func lead(_ insight: Insight, wide: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Studio.accent)
-                Text(insight.figure)
-                    .font(.custom("HiraMinProN-W6", fixedSize: 30 * Studio.textScale))
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-                Spacer()
-                Text(insight.figureLabel)
-                    .font(.custom("HiraginoSans-W5", fixedSize: 10 * Studio.textScale))
-                    .foregroundStyle(Studio.muted)
-                    .frame(width: wide ? nil : 140, alignment: .trailing)
-            }
-            Text(insight.line)
-                .font(.system(size: 11.5, design: .serif))
-                .foregroundStyle(Studio.muted)
-            if !insight.months.isEmpty {
-                InsightChart(insight: insight, height: 90)
-            } else if let first = insight.sections.first {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(first.rows.enumerated()), id: \.element.title) { _, row in
-                        HStack {
-                            if let fraction = row.fraction {
-                                RowRule(inset: fraction)
-                            }
-                            Text(row.title)
-                                .foregroundStyle(Studio.ink)
-                            Spacer()
-                            Text(row.value)
-                                .foregroundStyle(Studio.muted)
-                        }
-                        .padding(.vertical, 2)
-                    }
+        Group {
+            if wide {
+                HStack(alignment: .top, spacing: 44) {
+                    leadHeader(insight)
+                        .frame(width: 340, height: nil, alignment: .leading)
+                    leadBody(insight, wide: true)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 24) {
+                    leadHeader(insight)
+                    leadBody(insight, wide: false)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dashCard(padding: 18)
+        .dashCard(padding: 28)
+    }
+
+    private func leadHeader(_ insight: Insight) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label {
+                CapsLabel(text: insight.title, color: Studio.muted)
+            } icon: {
+                Image(systemName: insight.symbol)
+                    .foregroundStyle(Studio.accent)
+            }
+            HeroFigure(label: insight.figureLabel, value: insight.figure)
+            if !insight.minis.isEmpty {
+                MiniFigures(figures: insight.minis.map { (value: $0.value, label: $0.label) })
+            }
+            Text(insight.line)
+                .font(.system(size: 13 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                open = insight.kind
+            } label: {
+                Text("Open \(insight.title)")
+            }
+            .buttonStyle(PillButtonStyle())
+            .padding(.top, 4)
+        }
+    }
+
+    @ViewBuilder
+    private func leadBody(_ insight: Insight, wide: Bool) -> some View {
+        if insight.months.contains(where: { $0.value > 0 }) {
+            InsightChart(insight: insight, height: wide ? 152 : 144)
+        } else if let section = insight.sections.first {
+            VStack(alignment: .leading, spacing: 0) {
+                CardTitle(title: section.title, note: section.note)
+                    .padding(.bottom, 8)
+                ForEach(Array(section.rows.prefix(4).enumerated()), id: \.element.title) { _, row in
+                    if let fraction = row.fraction {
+                        RowRule(inset: fraction)
+                            .frame(width: 8)
+                    }
+                    HStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(row.title)
+                                .font(.system(size: 13 * Studio.textScale, weight: .semibold))
+                                .monospacedDigit()
+                            if !row.detail.isEmpty {
+                                Text(row.detail)
+                            }
+                        }
+                        Spacer()
+                        Text(row.value)
+                    }
+                    .padding(.vertical, 8)
+                }
+            }
+        }
     }
 
     /// One tile in the board: the figure, the kind, a tap to open.
@@ -375,24 +443,41 @@ struct InsightChart: View {
         }
     }
 
+    /// Evidence: InsightChart.body.getter 0x100197270 and its closure #1
+    /// 0x100197524 (TupleView<(HStack<TupleView<(Text, Spacer, Text?)>>,
+    /// ColumnChart)>) with the caption closure 0x100197c6c: VStack(alignment:
+    /// .leading, spacing: 14) (0x1001974b0-0x1001974b4) { HStack(alignment:
+    /// .center, 0x10019774c) { Text("Each month") (0x100197ef8, the 11-byte
+    /// small string) .font(.system(size: 12.5 * Studio.textScale, weight:
+    /// .semibold)) (fmul 0x100197f5c, Font.Weight.semibold 0x100197f60,
+    /// Font.system 0x100197fac); Spacer(); the optional "Most: " caption —
+    /// the month with the greatest value, when it is above zero (fcmp #0;
+    /// b.le 0x100198110), as "Most: " + start.formatted(.dateTime.month(
+    /// .wide)) (0x10019814c-0x10019816c) + ", " + describe(value) };
+    /// ColumnChart(columns: months as Column(date: start, value: value)
+    /// (the map 0x10019779c-0x1001978bc), unit: .month, emphasised: Calendar
+    /// .current.dateInterval(of: .month, for: .now)?.start (0x1001973bc-
+    /// 0x100197494), describe: describe, height: height, level: nil,
+    /// axisFormat: .dateTime.month(.abbreviated) (0x10019797c-0x100197998)) }.
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ForEach(insight.months, id: \.start) { month in
-                HStack(spacing: 8) {
-                    Text(month.start.formatted(.dateTime.month(.abbreviated)))
-                        .font(.custom("HiraginoSans-W5", fixedSize: 9 * Studio.textScale))
-                        .foregroundStyle(Studio.muted)
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(Studio.accent)
-                        .frame(width: max(4, CGFloat(month.value) / max(1, insight.months.map(\.value).max() ?? 1) * 120),
-                               height: 8)
-                    Text(describe(month.value))
-                        .font(.custom("HiraginoSans-W5", fixedSize: 9 * Studio.textScale))
-                        .foregroundStyle(Studio.muted)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center) {
+                Text("Each month")
+                    .font(.system(size: 12.5 * Studio.textScale, weight: .semibold))
+                    .foregroundStyle(Studio.ink)
+                Spacer()
+                if let top = insight.months.max(by: { $0.value < $1.value }), top.value > 0 {
+                    Text("Most: " + top.start.formatted(.dateTime.month(.wide)) + ", " + describe(top.value))
+                        .font(.system(size: 12.5 * Studio.textScale, weight: .semibold))
+                        .foregroundStyle(Studio.ink)
                 }
             }
+            ColumnChart(columns: insight.months.map { ColumnChart.Column(date: $0.start, value: $0.value) },
+                        unit: .month,
+                        emphasised: Calendar.current.dateInterval(of: .month, for: .now)?.start,
+                        describe: describe, height: height, level: nil,
+                        axisFormat: .dateTime.month(.abbreviated))
         }
-        .frame(height: height)
     }
 }
 
