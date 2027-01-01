@@ -247,7 +247,13 @@ enum BasicNamer {
             if kept.count == 5 { break }
         }
         let title = NameDetails.sentenceCase(kept.joined(separator: " "))
-        return title.isEmpty ? nil : title
+        // a line of digits and marks names nothing ("14" on a photo's date
+        // stamp): the original leaves such a picture to its subject —
+        // "Photo of palm tree.jpg" for a photo whose only print is "14" (run
+        // 53110483522); formTitle 0x1003651f4's own rule for it is still to
+        // be decoded
+        guard title.contains(where: \.isLetter) else { return nil }
+        return title
     }
 
     /// The day a name stamps anywhere in it ("Screenshot 2026-10-21 at …"):

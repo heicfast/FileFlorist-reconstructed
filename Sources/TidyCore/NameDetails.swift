@@ -47,13 +47,12 @@ enum NameDetails {
                 name = "\(who) \(name)"
             }
         }
-        // photos: a where-word when the name has none of its own
-        if category == .photo, !facts.isScreenshot, !name.isEmpty {
-            let somewhere = content.imageLabels.first(where: { !notPlaces.contains($0.lowercased()) })
-            if let somewhere, !name.localizedCaseInsensitiveContains(somewhere) {
-                name = "\(name) at \(somewhere)"
-            }
-        }
+        // No where-word: the binary never composes "<name> at <label>" — no
+        // " at " or "at " immediate pair exists anywhere in __text (a scan of
+        // every mov/movk pair, January 2027), and the original's demo photo
+        // is "Photo of coyote wolf.jpg" (runs 53099083810-53110483522), not
+        // "Photo of coyote wolf at animal.jpg" as the rebuilt wrote until
+        // it dropped this block.
         // say what it is when the name doesn't
         name = NamePatterns.apply(name, category: category, text: said)
         // a kind word reads better in the small: "Gas Bill" becomes "Gas bill"
