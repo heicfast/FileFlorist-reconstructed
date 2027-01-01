@@ -31,6 +31,12 @@ public class UNMutableNotificationContent: UNNotificationContent {
     public var threadIdentifier: String { get { "" } set { } }
     public var categoryIdentifier: String { get { "" } set { } }
     public var userInfo: [AnyHashable: Any] { get { [:] } set { } }
+    public var attachments: [UNNotificationAttachment] { get { [] } set { } }
+}
+
+/// SDK shape: a notification's attached media (identifier, a file URL, options).
+public class UNNotificationAttachment {
+    public init(identifier: String, url: URL, options: [AnyHashable: Any]?) throws {}
 }
 
 public class UNNotificationContent {

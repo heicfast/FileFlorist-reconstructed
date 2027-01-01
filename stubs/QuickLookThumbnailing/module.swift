@@ -7,6 +7,7 @@ public class QLThumbnailGenerator {
     public static let shared = QLThumbnailGenerator()
     public class Request {
         public init(fileAt url: URL, size: CGSize, scale: CGFloat, representationTypes: QLThumbnailGenerator.RequestRepresentationType) {}
+        public init(fileAtURL fileURL: URL, size: CGSize, scale: CGFloat, representationTypes: QLThumbnailGenerator.RequestRepresentationType) {}
     }
     public struct RequestRepresentationType: OptionSet, Sendable {
         public let rawValue: UInt
