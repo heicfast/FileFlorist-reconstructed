@@ -362,18 +362,84 @@ struct SearchRow: View {
 }
 
 /// The answer card shown while the model answers or once it has. Evidence:
-/// fieldmd 'Tidy.(AnswerCard in _0E62B3AB…)' — _model, answer:
-/// TidyCore.FileQuestions.Answer?, question: String. The page passes
-/// `AnswerCard(answer: model.answer!, question: query)` (0x100254058-0x1002540c0)
-/// and the body (0x100256bdc, with the source rows 0x100257de4 / 0x100257ff4 /
-/// 0x100258524 / 0x100258b74) is still to be decoded.
+/// fieldmd 'Tidy.(AnswerCard in _0E62B3AB…)' (0x1006bda78) — _model, answer:
+/// TidyCore.FileQuestions.Answer?, question: String; the page passes
+/// `AnswerCard(answer: model.answer, question: query)` (0x100254058-0x1002540c0).
+/// body 0x100256bdc: VStack(alignment: .leading 0x100256c4c, spacing: 12.0
+/// 0x100256c50) { closure 0x100256d9c }.padding(18) (0x100256c80-0x100256c8c)
+/// .frame(maxWidth: .infinity, alignment: .leading) (0x100256ccc-0x100256d10)
+/// .studioCard(radius: 16.0, highlighted: …) (0x100256d5c). The content:
+/// header row 0x100257b9c — HStack(alignment: .center, spacing: 8.0) {
+/// Image(systemName: "apple.intelligence" (18 bytes, 0x1006c7210)).
+/// foregroundStyle(Studio.accentText 0x100775ce0); CapsLabel(text: "From your
+/// files", color: Studio.serif 0x100775cf0) (the small string 0x100257cb4-
+/// 0x100257cd0); Spacer(); DottedRing(dots: 8, size: 13.0, spinning: true)
+/// shown while `answer == nil` (0x100257c68: the nil word at +0x18) }; then
+/// `if let answer, !answer.text.isEmpty { Text(answer.text).font(.custom(
+/// "HiraMinProN-W3", fixedSize: 19.0)) (0x1002570e4-0x100257108).foregroundStyle(
+/// Studio.ink).textSelection(.enabled) (0x100257220); if !answer.sources.isEmpty
+/// { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8.0) {
+/// ForEach(answer.sources, id: \.self) { url in FileTile(url:, size: 22.0
+/// 0x100258cf8)….help("Look at it" 0x1002583a4) } } } } (0x1002575cc-0x100257658)
+/// } else { Text(answer == nil ? "Reading the files about “\(question)”"
+/// (the interpolated key 0x10025725c-0x1002572ac) : answer!.sources.isEmpty ?
+/// "None of your files says." (0x1006cb370) : "These files may have the
+/// answer, but File Florist couldn't find it written in them, so it won't
+/// guess. Have a look:" (0x1006cb2f0)) (0x100257410-0x100257440).font(.system(
+/// size: 13.5 × textScale)).foregroundStyle(Studio.muted) }; then Text(
+/// "Answered on this Mac by Apple Intelligence, only from what the files say.
+/// Figures are checked against them." (107 bytes at 0x1006cb280, 0x100257794-
+/// 0x1002577a8)).font(.system(size: 11 × textScale)).foregroundStyle(Studio.muted
+/// .opacity(0.8)) (0x1002578b8-0x1002578c4).
 struct AnswerCard: View {
     @Environment(AppModel.self) private var model
     let answer: FileQuestions.Answer?
     let question: String
 
     var body: some View {
-        VStack { }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: "apple.intelligence")
+                    .foregroundStyle(Studio.accentText)
+                CapsLabel(text: "From your files", color: Studio.serif)
+                Spacer()
+                if answer == nil {
+                    DottedRing(dots: 8, size: 13, spinning: true)
+                }
+            }
+            if let answer, !answer.text.isEmpty {
+                Text(answer.text)
+                    .font(.custom("HiraMinProN-W3", fixedSize: 19))
+                    .foregroundStyle(Studio.ink)
+                    .textSelection(.enabled)
+                if !answer.sources.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .center, spacing: 8) {
+                            ForEach(answer.sources, id: \.self) { url in
+                                FileTile(url: url, size: 22)
+                                    .help("Look at it")
+                            }
+                        }
+                    }
+                }
+            } else if answer == nil {
+                Text("Reading the files about “\(question)”")
+                    .font(.system(size: 13.5 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+            } else {
+                Text(answer?.sources.isEmpty == true
+                     ? "None of your files says."
+                     : "These files may have the answer, but File Florist couldn't find it written in them, so it won't guess. Have a look:")
+                    .font(.system(size: 13.5 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+            }
+            Text("Answered on this Mac by Apple Intelligence, only from what the files say. Figures are checked against them.")
+                .font(.system(size: 11 * Studio.textScale))
+                .foregroundStyle(Studio.muted.opacity(0.8))
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .studioCard(radius: 16, highlighted: false)
     }
 }
 
