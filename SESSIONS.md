@@ -11114,3 +11114,36 @@ in 1053619 — not this lane's files. The last placeholder builders are gone:
 - **Sandbox note:** /tmp was wiped again mid-entry (toolchain, tax.cap,
   when.cap); the toolchain was reinstalled with `SWIFT_ROOT=/tmp/tc
   scripts/toolchain_setup.sh`.
+
+## Session 40 (continued 46, Z.ai lane, 2027-01-01) — run 415 timed: the arrival run is fast once it starts; it starts a minute late
+
+- **Run 415 (029ffd0, SortLog timed): green.** The sort log's clock starts at the
+  first line — the rebuilt reading the practice files, right after the tour's
+  Return makes them (02:14:10). Naming reads run 0–8 s. The pond is captured at
+  ~18 s on that clock. The **first watcher event for any folder arrives at
+  69.09 s** ("changed …: -1 paths, everything=true" for Downloads, Desktop,
+  Practice and Demo in the same instant — the watcher restarting when the Demo
+  folder joins `folders`), the practice arrival run starts at 71.53 s and
+  applies all ten files by 74.30 s (1.8 s for the run itself).
+- **So the rebuilt's arrival run never sees the practice files' creation.**
+  `startPractice` (0x1002362e4 + resume (3) 0x100236498) makes the files
+  first and appends the folder afterwards, and the watcher's stream starts
+  with kFSEventStreamEventIdSinceNow (x4 = -1 at 0x100423fcc, flags 0x17 at
+  0x100423fd0 — the rebuilt has the same), so events before the stream are
+  not delivered. The rebuilt waits for the next event; the original has the
+  files filed by the pond ("Nothing waiting · last sorted now") and its 24
+  landing frames show an empty pond throughout (the tiles never appear).
+  The original's trigger is not identified: not `_folders.didset` (0x100004ffc
+  only saves folders, restarts the watcher and refreshes the index), not
+  `startPractice`'s scan (`changed: nil`, w1 = 0 / x2 = 0 at 0x100236730).
+  Open lead: `AppModel.practiseInTour` (0x100309448) spawns a closure whose
+  body (0x100319828, then a Task at 0x10031c0xx) compares `[TourStop]` values
+  and chains further tasks — not decoded.
+- **The Demo folder's arrival run goes silent.** Started at 76.6 s with 19
+  arrivals; one apply (Voice Memo), picture and video-frame reads to 78.6 s,
+  two picture reads at 91.99/92.28 s, then nothing until the drive ends at
+  ~161 s; the harness's Sort click at that point finds "Reading your File
+  Florist Demo folder". The run is stuck on one file's read (a 180 s
+  `withTimeout` cannot cancel a stuck AVFoundation load). Per-file
+  "arrival read / answered" and "video …: frames read, metadata next /
+  metadata read" lines are logged since 91504d5 to name it.
