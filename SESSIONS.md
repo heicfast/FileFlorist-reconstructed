@@ -10881,3 +10881,48 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
 - **What run 409 still cannot tell.** Whether the original shows a BILLS card
   for the practice folder: the AX tree lists only materialized grid rows, and
   the original's board at lesson 9 shows SPENDING and the footer only.
+
+## Session 40 (continued 43, Z.ai lane, 2027-01-01) — the arrival run rebuilt on its closure; the duplicates async let; read's answer loop to the instruction
+
+- **Run 409 (5abfd07) still showed the pond on lesson 3** ("10 files into 6
+  folders", "Sort 10 Files") where the original is on lesson 2 ("Nothing
+  waiting", every practice file filed), and the rebuilt trapped at tour stop 8
+  in `DetailReader.amountPattern` (the bracket; 5eed5f7).
+- **`sortArrivals`' run (closure #2 0x1000408b0) decoded further.** The rescan
+  comes before any read: `_arrivalRuns[url] = nil` (0x100040d48), the `states`
+  find (0x100040de8) and `scan(url, onlyNew: true, changed: nil)` (0x100040e0c).
+  The rebuilt rescanned only after its applies, so the folder's naming task kept
+  its reads ahead of the arrival run's reads through the first run: run 408's
+  rebuilt applied one practice file per arrival cycle, ~25 s apart.
+- **Per file:** `handledArrivals.insert(file)` (0x100041e4c) precedes
+  `changesSomething` (0x100041ea8) and `stillAnArrival` (0x100041ef0). The
+  rebuilt inserted the whole batch at the end.
+- **After the loop:** `if showsIsland, _arrivalRuns.isEmpty {
+  Island.shared.working(on: 0) }` (0x100040e40-0x100040ea8), `saveHistory()`
+  (0x100040ec0), `Island.shared.show([])` (0x100040f20; the argument is
+  `__swiftEmptyArrayStorage`, GOT 0x100756a28), then — when `sendsNotifications`
+  (+0x53) and `!profile.isTest` — the copied entries go to Tidy/Notifier's
+  async closure (the relative pointer at 0x10060d048 → 0x1001ee1d4: setTitle:
+  0x1001ee490, setBody: 0x1001ee58c, a UNNotificationAttachment 0x1001ee5d0).
+  The rebuilt showed the entries on the island and never called `Notifier.
+  tidied`. The run closes on `_arrivalsAgain.remove(url) != nil` (0x100041040,
+  the nil test 0x1000411a0, `tidyArrivals(in:changed: nil)` 0x10004120c).
+- **`read`'s naming task to the instruction** (6b8f20a): the duplicates are an
+  `async let` — closure #1 () async -> [URL : URL] (0x100026468) tail-calls
+  `Duplicates.findAll(in:)` (0x1005ad264) over the files to read (context
+  +0x680); the child task starts at the top of the naming task
+  (swift_task_create 0x100021f70) and each naming child finds the map at
+  context +0x20 (0x100027670). The rebuilt passed `[:]`: run 408's original
+  filed document.pdf into Duplicates/, the rebuilt left it in place. The answer
+  loop (resume (5) 0x100027ec8): `done` steps per answer (0x100028194),
+  `fileExists(atPath:)` (0x1000281e8), `changesSomething` (0x100028208) — false
+  adds the file to the seen batch (0x1000282d8) and its counter (0x100028308),
+  true appends to the fresh batch (0x10002827c); the flush (0x100026520) writes
+  `seen.formUnion` (0x1000266ac), `done` (0x100026710, +0x10), `alreadyTidy`
+  (0x10002677c, +0x20), then proposals and groups gated on `Proposal.moves`.
+- **`expiring`'s due-only question closed:** `ldrsw x20, [x8, #0x30]` at
+  0x100470360 reads the field-offset entry of `expires`; a nil `expires` goes to
+  the next file (0x1004703e8 → 0x10047043c). cfa64df's reading is right.
+- **Open:** the nested task at 0x10004340c inside the arrival closure (another
+  `_arrivalsAgain.remove`, `Date?` stores); `Notifier.tidied`'s content (title,
+  body, the attachment); the arrival run's resume (5) 0x100043460.
