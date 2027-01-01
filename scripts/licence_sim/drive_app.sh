@@ -699,6 +699,15 @@ open(os.path.join(d, "page.html"), "w").write('<!doctype html><html><head><title
     '<body><h1>Recipe: sourdough</h1><p>500 g flour, 350 g water, 100 g starter.</p></body></html>\n')
 open(os.path.join(d, "config.json"), "w").write('{"theme": "dark", "autosave": true, "recent": ["a.txt", "b.txt"]}\n')
 open(os.path.join(d, "notes.md"), "w").write('# Ideas\n\n- sort the downloads folder\n- back up photos\n')
+# Title probes (session 42): the same bytes go to the original and the rebuilt, so
+# the after-sort tree shows how each names a heading, a first-line title, a
+# diary page, a list, a letter-style file and a long first sentence.
+open(os.path.join(d, "probe-heading.md"), "w").write('# Project Plan\n\nThis document describes the plan for the migration.\nMore body text follows.\n')
+open(os.path.join(d, "probe-title.txt"), "w").write('Migration Plan\n\nThis document describes the plan for the migration.\nMore body text follows.\n')
+open(os.path.join(d, "probe-diary.txt"), "w").write('Dear diary,\n\nToday I sorted the downloads folder and it felt good.\n')
+open(os.path.join(d, "probe-list.txt"), "w").write('Shopping list\n- milk\n- eggs\n- bread\n- butter\n')
+open(os.path.join(d, "probe-letter.txt"), "w").write('Acme GmbH\nInvoice 2026-041\n\nBilled to: Jane Doe\nAmount due: 42.00 EUR\n')
+open(os.path.join(d, "probe-sentence.txt"), "w").write('This is a long sentence that goes on and on about nothing in particular at all.\nShort line.\n')
 PY
   log "generated: $(ls "$demo_stage" 2>/dev/null | grep -E "\.(zip|csv|docx|xlsx|html|json|md)$" | tr "\n" " ")"
   log "demo folder: $(ls "$demo_stage" 2>/dev/null | wc -l | tr -d ' ') files"
