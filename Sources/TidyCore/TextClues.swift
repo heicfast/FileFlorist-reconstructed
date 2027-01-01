@@ -387,7 +387,11 @@ enum TextClues {
 
     /// Lines that look like titles: short, mostly letters, saying no date.
     /// Evidence: titleLikeLines(in:limit:) closure #1 0x1005a59a4 —
-    /// trimmingCharacters(.whitespaces) 0x1005a5ae0; a trailing
+    /// trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
+    /// (CharacterSet.whitespaces 0x1005a5a90, punctuationCharacters
+    /// 0x1005a5a98, union 0x1005a5aa4, the trim 0x1005a5ae0), so "# Ideas"
+    /// is "Ideas" — one word, not a title — and "- sort the downloads
+    /// folder" is "sort the downloads folder"; a trailing
     /// `\s+[-–—|]\s+[^-–—|]*\d[^-–—|]*$` of six or more characters is cut off
     /// (range(of:) 0x1005a5b84, distance 0x1005a5bd0, cmp #6) and a date
     /// `(19|20)\d\d|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}|jan|feb|…|dec` (options 0x401 =
@@ -398,7 +402,7 @@ enum TextClues {
     /// no "http", "www", "@" and starts with neither "page " nor "dear ".
     static func titleLikeLines(in text: String, limit: Int) -> [String] {
         let titled: (Substring) -> String? = { line in
-            var bare = line.trimmingCharacters(in: .whitespaces)
+            var bare = line.trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
             if let suffix = bare.range(of: #"\s+[-–—|]\s+[^-–—|]*\d[^-–—|]*$"#, options: .regularExpression),
                bare.distance(from: suffix.lowerBound, to: suffix.upperBound) >= 6 {
                 bare = String(bare[..<suffix.lowerBound])
