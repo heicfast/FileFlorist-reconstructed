@@ -189,9 +189,35 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   exist) — e.g. a `dtrace`/`fs_usage` on the practice folder in the CI run, or
   compare the watcher's first callback time in both apps through a temporary
   rebuilt-only log line against the harness's timestamps.
-- The rebuilt's Demo arrival run goes silent after one apply (run 415: last
-  read at 92 s, the drive runs to 161 s); per-file "arrival read/answered" and
-  "video …: metadata" lines (91504d5) name the file in the next run.
+- **Run 416 (c646c52): the rebuilt files all 20 Demo files and all 10 practice
+  files** (30 applies; the per-file lines of 91504d5 show the slow steps are the
+  two videos, ~4 s and ~11 s, and three PDFs at 3–5 s; the rest ~10 ms). The
+  practice files were filed at 12–21 s this run — inside the pond's window —
+  so the late start of run 415 is not constant; its trigger is still the open
+  question above.
+- **Ten of the twenty Demo files still differ in name or folder** (run 416
+  after-sort trees): the original reads pictures and videos by content —
+  `Images/Nature/Photo of palm tree.jpg`, `Images/Pets & animals/Photo of
+  dinosaur.heic`, `Images/Selfies & people/Photo of clothing.jpg`,
+  `Screenshots/Screenshot of illustrations 2026-12-30.png`,
+  `Video/Nature/Video of grass 2026-12-30.mp4`, `Video/clip_0001.avi` (kept),
+  `Documents/Quarterly report 2026-03-12.docx`,
+  `Documents/Sort the downloads folder 2026-01-01.md`,
+  `Documents/Hex Description Hex Description 2026-01-01.txt` (Latin-1) and
+  `Duplicates/document.pdf`; the rebuilt answers `Photo document.jpg`,
+  `Photo document.heic`, `Screenshot 2026-12-30.png`,
+  `Video/Camera clips/Video 10 s.mp4`, `Video.avi`, `Report final.docx`,
+  `Ideas document.md`, `The following are the graphical letter.txt` and no
+  duplicate. Its log shows `content IMG_0001.jpg:` empty and `imageLabels`
+  set from the OCR lines. The binary's `ContentReader.readImage(URL)`
+  (0x1003cccec, resume 0x1003cce74) is a different shape: `FileContent()`,
+  `ContentReader.picture(_:longestSide: URL?)` (0x1003dec04, longestSide
+  0x960 = 2400: CGImageSourceCreateWithURL, CGImageSourceCreateThumbnailAtIndex,
+  four `Eyes.reading(in:quick:orientation:languages:extra:seconds:)` calls),
+  `Capture.photo(taken:latitude:longitude:)` (0x1003cceec), two path-extension
+  lists, then `Eyes.lines(in:quick: false)` (0x1003cd2e0). `picture` is the
+  next decode: it is where the classifier labels ("palm tree", "dinosaur",
+  "grass") and the faces enter the content.
 - `Sources/Tidy/HistoryView.swift` — 34 string literals not in the original
   (labels invented around a correct structural frame; SESSIONS 35 (19)).
 - `PondView.rebuildTiles` structure; the remaining `_model`/`model` storage
