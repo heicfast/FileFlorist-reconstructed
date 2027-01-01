@@ -328,21 +328,108 @@ struct Command: Identifiable {
     let run: () -> Void
 }
 
-/// The card the command bar shows when a file search matched things.
+/// The card the command bar shows when a file search matched things: what
+/// would move, where to, and the button that does it.
+/// Evidence: fieldmd 'Tidy.CommandCard' (0x1006bbb58): _model:
+/// Environment<AppModel>, command: TidyCore.FileCommand, hits: [SearchHit];
+/// built by SearchView as CommandCard(command:, hits: results)
+/// (0x100253b2c-0x100253b70). The original's file pool is Tidy/Commands.swift
+/// (the executor checks in every closure cite it, e.g. line 84 at 0x1000dfbb4).
 struct CommandCard: View {
-    // fieldmd 'Tidy.CommandCard' (0x1006bbb58): _model: Environment<AppModel>,
-    // command: TidyCore.FileCommand, hits: [SearchHit]; the private
-    // destination(_:) -> String takes a TidyCore.SearchHit (0x1000df0a8 / closure
-    // 0x1000df360). Built by SearchView as CommandCard(command:, hits: results)
-    // (0x100253b2c-0x100253b70). body 0x1000df8e0 still a stub.
     @Environment(AppModel.self) private var model
     let command: FileCommand
     let hits: [SearchHit]
 
-    private func destination(_ hit: SearchHit) -> String { "" }
+    /// The folder a hit would be moved under, by name: the deepest watched
+    /// folder holding it, else the file's own folder.
+    /// Evidence: closure #1 (SearchHit) -> String 0x1000df360 — model.folders
+    /// read under Observation (keypath 0x100605740), filtered by
+    /// `hit.item.id.path.hasPrefix($0.path + "/")` (URL.path 0x1000df5c0/0x1000df5d0,
+    /// the "/" append 0x1000df5f0, hasPrefix 0x1000df60c), the longest path kept
+    /// (path counts 0x1000df874/0x1000df890, replace when less 0x1000df8ac);
+    /// the fallback deletingLastPathComponent 0x1000df794; lastPathComponent
+    /// 0x1000df7a0 on the result.
+    private func destination(_ hit: SearchHit) -> String {
+        let home = model.folders
+            .filter { hit.item.id.path.hasPrefix($0.path + "/") }
+            .max { $0.path.count < $1.path.count }
+        return (home ?? hit.item.id.deletingLastPathComponent()).lastPathComponent
+    }
 
+    /// Where the files go, as the title says it: the one folder they sit in
+    /// followed by the command's folder path, or the command's folder "in each
+    /// of N folders" when they sit in several.
+    /// Evidence: the private destination getter 0x1000df0a8 — Set(hits.map(...))
+    /// (0x10008a4f8), command.folder.replacingOccurrences(of: "/", with: " › ")
+    /// (0x1005f9e84; " › " = E2 80 BA at 0x1000df184, "/" at 0x1000df1ac), count
+    /// == 1 → first! + " › " + path (Collection.first 0x1000e4f48, appends
+    /// 0x1000df23c-0x1000df264; the nil case traps 0x1000df35c); otherwise
+    /// "“" + path + "” in each of " + count + " folders" (0x1000df290-0x1000df334;
+    /// the count through CustomStringConvertible.description 0x1005fa298).
+    private var destination: String {
+        let names = Set(hits.map(destination))
+        let path = command.folder.replacingOccurrences(of: "/", with: " › ")
+        if names.count == 1 {
+            return "\(names.first!) › \(path)"
+        }
+        return "“\(path)” in each of \(names.count) folders"
+    }
+
+    /// Evidence: body 0x1000df8e0 — VStack(alignment: .leading 0x1000df944,
+    /// spacing: 10.0 0x1000df948) { header row; title; footer row }
+    /// .padding(18) (EdgeInsets._all 0x1000df984) .frame(maxWidth: .infinity,
+    /// alignment: .leading) (_FlexFrameLayout 0x1000dfa08, leading 0x1000df9c4)
+    /// .studioCard(radius: 16.0 0x1000dfa54, highlighted: true 0x1000dfa5c).
+    /// Header row (closure #1 0x1000e0030): HStack(alignment: .center 0x1000dfbc4,
+    /// spacing: 8.0 0x1000dfbc8) { Image(systemName: "arrow.turn.down.right")
+    /// (0x1006c6b90, 0x1000e00b4).foregroundStyle(accentText 0x100775ce0),
+    /// CapsLabel(text: "A command", color: serif 0x100775cf0) }. Title (closure
+    /// #1 0x1000dfa88): the empty case interpolates command.folder into the
+    /// 18-char literal at 0x1006c6af0 and the 27-char one at 0x1006c6b10
+    /// (0x1000dfcc0-0x1000dfd18); otherwise "Move " + count + " file" +
+    /// (count == 1 ? "" : "s") + " into " + destination + "." (0x1000dfbf4-
+    /// 0x1000dfcb4); .font(.custom("HiraMinProN-W3", fixedSize: 19.0))
+    /// (0x1000dfd60-0x1000dfd84) .foregroundStyle(ink 0x100775cd0). Footer
+    /// (closure #2 0x1000e01a4): HStack(alignment: .center 0x1000dfe34, default
+    /// spacing) { Text(0x1006c6b30, 87 chars).font(.system(size: 12.0 ×
+    /// textScale)) (0x1000e0380).foregroundStyle(muted), Spacer, Button {
+    /// needsPro(.commands) (w0 = 5, 0x1000e0824) then run(_:on:) 0x1000e0850 }
+    /// label: HStack(spacing: 7.0 0x1000e08f0) { Bloom(size: 15.0, open: true)
+    /// (0x1000e0a44-0x1000e0a50), Text(count == 1 ? "Move 1 File" (0x1000e0ac4) :
+    /// "Move \(count) Files") } .buttonStyle(PillButtonStyle()).disabled(count == 0)
+    /// (0x1000e0614) }.
     var body: some View {
-        VStack { }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: "arrow.turn.down.right")
+                    .foregroundStyle(Studio.accentText)
+                CapsLabel(text: "A command", color: Studio.serif)
+            }
+            Text(hits.isEmpty
+                 ? "No files match “\(command.folder)”, so nothing would move."
+                 : "Move \(hits.count) file\(hits.count == 1 ? "" : "s") into \(destination).")
+                .font(.custom("HiraMinProN-W3", fixedSize: 19))
+                .foregroundStyle(Studio.ink)
+            HStack(alignment: .center) {
+                Text("They're listed below. Nothing moves until you press the button, and Undo is in History.")
+                    .font(.system(size: 12 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+                Spacer()
+                Button {
+                    if model.needsPro(.commands) { model.run(command, on: hits) }
+                } label: {
+                    HStack(spacing: 7) {
+                        Bloom(size: 15, open: true)
+                        Text(hits.count == 1 ? "Move 1 File" : "Move \(hits.count) Files")
+                    }
+                }
+                .buttonStyle(PillButtonStyle())
+                .disabled(hits.isEmpty)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .studioCard(radius: 16, highlighted: true)
     }
 }
 

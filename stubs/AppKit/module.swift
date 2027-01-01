@@ -163,6 +163,9 @@ public class NSWorkspace {
     public func open(_ url: URL) {}
     public func activateFileViewerSelecting(_ urls: [URL]) {}
     public func activateFileViewerSelectingURLs(_ urls: [URL]) {}
+    /// SDK shape (macOS 10.7+): a Spotlight search shown in Finder (the
+    /// search page's "Search in Finder" button).
+    public func showSearchResults(forQueryString queryString: String) {}
     /// SDK shape (macOS 11+): the system's icon for a content type — the
     /// Swift name of iconForContentType: is icon(for:) (FileIcon.for reads it).
     public func icon(for contentType: UTType) -> NSImage { NSImage(size: NSSize(width: 1, height: 1)) }

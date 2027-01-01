@@ -286,6 +286,16 @@ capture() {  # capture <stage-name>
   screencapture -x "$PREFIX-$1.png" 2>/dev/null || true
   log "captured $1 ($(elapsed))"
 }
+sample_app() {  # sample_app <stage-name> — two seconds of every thread's stacks
+  # Run 53091832852: the rebuilt's folder scan sat at "Reading 2 of 19 files"
+  # from the demo drop (stage 24) through the sort click (stage 27) while the
+  # original had read and auto-sorted all twenty within 13 s. A sample of the
+  # process while it waits shows which call the reader is parked in.
+  if resolve_pid; then
+    sample "$PID" 2 -mayDie -file "$PREFIX-$1-sample.txt" >/dev/null 2>&1 || true
+    log "sampled $1 (pid $PID)"
+  fi
+}
 
 # Dismiss a system permission panel (Focus sharing, notifications, folders…)
 # by clicking its negative button. The runner rarely shows one (five
@@ -543,6 +553,7 @@ capture "13a-post-return"; dump_tree "13a-post-return"
 for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do capture "13b-landing-$i"; sleep 0.5; done
 tree_of "$HOME/File Florist Practice" "practice-tree"
 capture "13-tour-pond"; dump_tree "13-tour-pond"
+sample_app "13-tour-pond"
 prev="$(tour_counter)"; log "tour at: ${prev:-?}"
 # Mid cards: End Lesson (1), Back (2), Skip (3). Prefer the label; the
 # index is the fallback for cards whose buttons expose no label.
@@ -809,6 +820,7 @@ fi
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "24-demo-reading-$i"; sleep 0.5; done
 sleep 6
 capture "25-demo-read"; dump_tree "25-demo-read"
+sample_app "25-demo-read"
 tree_of "$demo_folder" "demo-tree-before-sort"
 log "demo texts: $(texts | grep -iE 'sort|waiting|bloom|tidy' | tr '\n' '|' | cut -c1-300)"
 # The real pill (TopBar.action) reads "Sort 1 File" / "Sort N Files" while the
@@ -830,6 +842,7 @@ fi
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do capture "26-demo-sorting-$i"; sleep 0.5; done
 sleep 5
 capture "27-demo-sorted"; dump_tree "27-demo-sorted"
+sample_app "27-demo-sorted"
 tree_of "$demo_folder" "demo-tree-after-sort"
 
 # 5d. The search field: "invoice" typed through the accessibility value of

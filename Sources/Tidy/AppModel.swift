@@ -215,7 +215,12 @@ final class AppModel {
             profile.defaults.set(name, forKey: "lastPage")
         }
     }
-    var searchText = "" { didSet { search() } }
+    /// Evidence: the macro-generated storage setter _searchText.setter 0x10000ce64
+    /// stores the new value (0x10000ce90), then the didSet compares it with the
+    /// old one (_stringCompareWithSmolCheck 0x10000cf04; the `searchText` read is
+    /// the access at 0x10000cedc) and calls search() only when they differ
+    /// (0x10000cf10) — assigning the same text does not search again.
+    var searchText = "" { didSet { if oldValue != searchText { search() } } }
     var searchResults: [SearchHit] = []
     var searchUnderstood: [String] = []
     var searching = false
@@ -2168,6 +2173,73 @@ extension AppModel {
         }
     }
     func record(_ entries: [HistoryEntry]) { history.append(contentsOf: entries) }
+
+    /// Runs a command from the command bar: every hit moves, named as it is,
+    /// into the command's folder under the watched folder holding it (or under
+    /// the file's own folder when none does). Files already in place are left
+    /// alone; whatever fails is reported, one line per file.
+    /// Evidence: function signature specialization <Arg[0] = Exploded> of
+    /// AppModel.run(_:on:) 0x1000e2aec (Tidy/Commands.swift pool). One UUID()
+    /// before the loop (0x1005f6890 at 0x1000e2de4). Per hit: folders read
+    /// under Observation (keypath 0x100605740), filtered by
+    /// `hit.item.id.path.hasPrefix($0.path + "/")` (0x1000e2ffc-0x1000e3048,
+    /// appended 0x1000e3088-0x1000e30ec), the longest path kept (path counts
+    /// 0x1000e3498/0x1000e34b4, replaced when less 0x1000e34cc); the base is
+    /// that folder or hit.item.id.deletingLastPathComponent() (0x1000e32b4);
+    /// appendingPathComponent(command.folder, isDirectory: true) 0x1000e3324,
+    /// standardizedFileURL 0x1000e3370; skipped when it equals the file's own
+    /// folder standardized (0x1000e334c, Optional.== 0x1000e33a4, equal →
+    /// 0x1000e33c8 continues the loop). Proposal(original: hit.item.id,
+    /// newName: lastPathComponent 0x1000e3544, destinationFolder: the target
+    /// (some, 0x1000e3580), category: category ?? .other (tag 22 → 21,
+    /// 0x1000e3594-0x1000e359c), summary: hit.item.summary (field offset 1,
+    /// 0x1000e35a4), source: .unchanged (w7 = 2, 0x1000e35e0), amount: nil)
+    /// 0x1000e35e4; Organizer.apply(_:batch:settings:) (settings through the
+    /// keypath 0x1006054f0) 0x1000e366c; on success Thumbnails.shared.moved(
+    /// from: hit.item.id, to: entry.to) (the closure body called with &entry.to
+    /// 0x1000e3794 and the hit 0x1000e379c; movedFrom[to] = movedFrom[from] ??
+    /// from, 0x1002dbfc8) and the entry appended (0x1000e37b4-0x1000e3920); on
+    /// error localizedDescription (0x1005fa340) appended to a [String]
+    /// (0x1000e3688-0x1000e36ec). After the loop record([HistoryEntry])
+    /// 0x1000e3938; message = failed.isEmpty ? nil : failed.joined(separator:
+    /// "\n") (count zero → nil 0x1000e393c-0x1000e39a0, joined 0x1000e3994
+    /// with "\n" = 0xa, message.setter 0x1000e39a8); searchText = "" (the
+    /// macro setter's shouldNotifyObservers branch 0x1000e39c8-0x1000e39f0 and
+    /// withMutation 0x1000e3a7c); showWindow(.history) (SidebarItem tag 4 of
+    /// folder/browse/insights/overview/history/fileMap/cleanup, storeEnumTag
+    /// 0x1000e3aa4, wrapped in some 0x1000e3ac8, 0x1000e3ad4).
+    func run(_ command: FileCommand, on hits: [SearchHit]) {
+        let batch = UUID()
+        var moved: [HistoryEntry] = []
+        var failed: [String] = []
+        for hit in hits {
+            let home = folders
+                .filter { hit.item.id.path.hasPrefix($0.path + "/") }
+                .max { $0.path.count < $1.path.count }
+            let target = (home ?? hit.item.id.deletingLastPathComponent())
+                .appendingPathComponent(command.folder, isDirectory: true)
+                .standardizedFileURL
+            guard target != hit.item.id.deletingLastPathComponent().standardizedFileURL else { continue }
+            let proposal = Proposal(original: hit.item.id,
+                                    newName: hit.item.id.lastPathComponent,
+                                    destinationFolder: target,
+                                    category: hit.item.category ?? .other,
+                                    summary: hit.item.summary,
+                                    source: .unchanged,
+                                    amount: nil)
+            do {
+                let entry = try Organizer.apply(proposal, batch: batch, settings: settings)
+                Thumbnails.shared.moved(from: hit.item.id, to: entry.to)
+                moved.append(entry)
+            } catch {
+                failed.append(error.localizedDescription)
+            }
+        }
+        record(moved)
+        message = failed.isEmpty ? nil : failed.joined(separator: "\n")
+        searchText = ""
+        showWindow(.history)
+    }
     func clearHistory() { history.removeAll() }
     /// The sorted-file counts that earn a celebration: the six-element
     /// static array at 0x10071d5f0 (elements 0x10071d610-0x10071d638), walked
