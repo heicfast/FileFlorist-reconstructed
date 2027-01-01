@@ -1352,7 +1352,16 @@ extension AppModel {
             // 0x1000414c4-0x100041578 and handed to the relative function
             // pointer at 0x10060d048 — not yet resolved to a symbol).
             if showsIsland { Island.shared.show([]) }
-            if sendsNotifications, !profile.isTest { Island.shared.show(shown) }
+            // The entries are announced, not shown on the island: the copied array
+            // (0x1000414c4-0x100041578) goes to Tidy/Notifier's async closure
+            // (the relative function pointer at 0x10060d048 resolves to 0x1001ee1d4,
+            // between UNNotificationAttachment's init and the notification completion
+            // handlers; setTitle: 0x1001ee490, setBody: 0x1001ee58c, the attachment
+            // 0x1001ee5d0) — awaited in the run (the `br x1` tail at 0x1000415f8
+            // is a direct async call), the rebuilt's Notifier.tidied([HistoryEntry]).
+            if sendsNotifications, !profile.isTest {
+                await Notifier.tidied(shown.map(\.entry))
+            }
             // The run closes on its removal from _arrivalsAgain (0x100041040, the
             // key path 0x100600b68); the removal's answer is tested at 0x1000411a0
             // (`cmp w0, #1` — nil), and a folder queued again while this run was

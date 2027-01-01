@@ -34,3 +34,7 @@ if __name__ == '__main__':
     pattern = sys.stdin.read().rstrip('\n')
     regex, status = compile_pattern(pattern)
     print(f'U_ZERO_ERROR={status == 0} {error_name(status)}')
+    if status != 0 or not regex.value:
+        sys.exit(1)
+    close_name = next(n for n in ('uregex_close', 'uregex_close_76', 'uregex_close_75', 'uregex_close_74') if hasattr(i18n, n))
+    getattr(i18n, close_name)(regex)
