@@ -153,9 +153,24 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
 
 ## P2 — Named open structural items (from SESSIONS.md, still open)
 
-- `AppModel.(read in _8EE52FBD…)` — a 10 KB function + ~20 KB of closure resumes
-  partially decoded (SESSIONS 35 (18)); its content pass is closed (resume 6 =
-  `SpotlightSearch.files(containing:in:)`, SESSIONS 40 (39)).
+- `AppModel.(read in _8EE52FBD…)` — a 10 KB function + ~20 KB of closure resumes;
+  its content pass is closed (resume 6 = `SpotlightSearch.files(containing:in:)`,
+  SESSIONS 40 (39)), and its naming task is decoded to the instruction (SESSIONS 40
+  (42)/(43)): stored in `_scans` (0x10001fecc / cancel 0x10001c444), width 2 or
+  min(cores/2, 6) (0x100022224), the `async let` duplicates → `Duplicates.findAll(in:)`
+  (0x100026468 → 0x1005ad264), the per-answer fresh/seen batches (0x100027ec8) and
+  the flush's `seen`/`done`/`alreadyTidy` writes (0x100026520). Still open: the
+  flush's per-proposal test (0x1000268a8) beyond `Proposal.moves`.
+- `sortArrivals`' run is rebuilt on its closure (SESSIONS 40 (43)): the rescan before
+  the reads, `handledArrivals.insert` per file, `working(on: 0)` when no run is
+  left, `show([])`, `Notifier.tidied` awaited when `sendsNotifications && !profile.
+  isTest`, `_arrivalsAgain.remove(url) != nil` → re-run, a failed apply's reason →
+  `message`. Still open: the `Task` at 0x10004340c inside the closure (another
+  `_arrivalsAgain.remove`, a `Date?` equality, `tidyArrivals` at 0x1000436e0) and
+  resume (5) 0x100043460.
+- `ContentReader.read` keeps a fresh reading when `!wordsMissed` (0x1003c87ac;
+  SESSIONS 40 (44)); runs 407–411 re-OCR'd every page on every rescan (87 reads,
+  no cache hit in run 411) and the arrival runs queued behind the naming reads.
 - `Sources/Tidy/HistoryView.swift` — 34 string literals not in the original
   (labels invented around a correct structural frame; SESSIONS 35 (19)).
 - `PondView.rebuildTiles` structure; the remaining `_model`/`model` storage
