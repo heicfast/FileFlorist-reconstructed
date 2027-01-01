@@ -295,16 +295,45 @@ public enum Insights {
             return starts.map { Insight.Month(start: $0, value: totals[$0] ?? 0) }
         }
 
-        /// A date said the short way: "12 Feb".
-        /// Evidence: Context.when(Date) -> String
+        /// A date said the relative way: "Today", "Tomorrow", "Yesterday",
+        /// "in 5 days", "3 days ago", "in 2 months", "in 1 years"…
+        /// Evidence: Context.when(Date) -> String 0x10045af54 (568 bytes). The
+        /// day count is days(until:) (0x10045afb4); -1 is "Yesterday" (cmn #1,
+        /// 0x10045afb8, the 9-byte small string at 0x10045aff8), 0 "Today"
+        /// (cbz, 0x10045afc0), 1 "Tomorrow" (cmp #1, 0x10045afc4); day - 2 <= 58
+        /// (0x10045b018-0x10045b020) is "in " + day + " days" (lowercase "in ",
+        /// 0x10045b024, " days" 0x10045b064); every other negative count is
+        /// -day + " days ago" (cmn #2 / b.gt 0x10045b078, negs 0x10045b080,
+        /// " days ago" 0x10045b0a8); a count past 60 falls to the month count
+        /// calendar.dateComponents([.month], from: now, to: date).month
+        /// (0x10045b19c, the getter 0x10045b1b0), taken as 1 when nil or under
+        /// 1 (csinc gt 0x10045b1d0, csinc ne 0x10045b1d8), "in " + months +
+        /// " months" up to 23 (cmp #0x17 0x10045b1e8, " months" 0x10045b224)
+        /// else "in " + months / 12 + " years" (umulh 0x10045b244, " years"
+        /// 0x10045b280). Callers that show it after a word capitalise its first
+        /// letter (trips' rows).
         func `when`(_ date: Date) -> String {
-            date.formatted(.dateTime.day().month(.wide))
+            let day = days(until: date)
+            if day == -1 { return "Yesterday" }
+            if day == 0 { return "Today" }
+            if day == 1 { return "Tomorrow" }
+            if (2...60).contains(day) { return "in \(day) days" }
+            if day < 0 { return "\(-day) days ago" }
+            let months = max(calendar.dateComponents([.month], from: now, to: date).month ?? 1, 1)
+            if months < 24 { return "in \(months) months" }
+            return "in \(months / 12) years"
         }
     }
 
-    /// A day said shortly, for rows and figures. Evidence: day(Date) -> String.
+    /// A date said shortly, for rows and figures: "5 Oct 2026".
+    /// Evidence: day(Date) -> String, specialization <Arg[1] = Dead> 0x10046fc20
+    /// — Date.FormatStyle.dateTime (0x10046fd80), day(.defaultDigits)
+    /// (0x10046fd88/0x10046fd94), month(.abbreviated) (0x10046fdbc/0x10046fdcc),
+    /// year(.defaultDigits) (0x10046fdf4/0x10046fe04), Date.formatted
+    /// (0x10046fe54); the same four calls are inlined into trips' taken rows
+    /// (0x10047531c-0x100475408).
     static func day(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month())
+        date.formatted(.dateTime.day().month(.abbreviated).year())
     }
 
     /// An amount of money with its currency. Evidence: money(Double, String) -> String,
@@ -740,26 +769,105 @@ public enum Insights {
                                          : (money(total, code), "past 12 months")])
     }
 
-    /// Trips, from tickets and boarding passes.
-    /// Evidence: trips(Context) -> Insight? — returns Optional of Optional
-    /// (a found trip can itself be empty).
+    /// Trips, from tickets and boarding passes. Evidence: trips(Context) ->
+    /// Insight? 0x1004737fc (10 780 bytes). The tickets are context.of(.ticket)
+    /// (the static array 0x100737530 = [6], 0x100473e5c), each dated
+    /// details?.date ?? date (KeyDetails +0x24, InsightFile +0x18; the tag test
+    /// on the fallback is the ??'s residue, 0x100473f14-0x100473fdc). The ones
+    /// not yet past keep day >= 0 through days(until:) (nil day kept: cmp #1 /
+    /// b.eq 0x100474134, tbz #63 0x10047413c) and sort by date < (sort thunk
+    /// 0x10044d0e8 hands Date.< 0x100751c28 to the merged stable sort
+    /// 0x10045d27c); the rest keep day < 0 (0x10047451c-0x100474528) and sort by
+    /// date > (thunk 0x10044d180, Date.> 0x100751c20). Nothing coming up and
+    /// under two tickets answers nil (0x10047462c-0x100474638). The past year
+    /// starts a year before now (Calendar.date(byAdding: .year, value: -1, to:)
+    /// 0x1004746a0, the .year tag from 0x100751ea8; a nil answer falls back to
+    /// now, getEnumTag 0x1004746c8 / initializeWithCopy of context.now
+    /// 0x1004746d4) and the past tickets dated on or after it are the recent
+    /// ones (Comparable.>= with Date's witness 0x1005f93bc at 0x1004748dc, tbnz
+    /// 0x1004748f4). Section "Coming up" / "soonest first"
+    /// (0x100475124, 0x100617c20) is added only when something is coming up
+    /// (0x1004749d4) with one row per ticket: title, detail when(date) with its
+    /// first letter uppercased (prefix(1) 0x100474ba0, uppercased 0x100474bd0,
+    /// dropFirst 0x100474bf8, append(contentsOf:) 0x100474c3c), value day(date)
+    /// (0x100474d70), fraction nil, date, urgent when days(until:) < 3 (cmp #3
+    /// cset lt 0x100474f9c), files [url]. Section "Journeys taken" / "newest
+    /// first" (0x1004756b8, 0x100617c30) is added when any ticket is past and
+    /// lists the first 60 of the past tickets (csel 0x100475168): title, empty
+    /// detail (xzr / 0xE0 at 0x1004755c8), value day(date) inlined
+    /// (0x10047531c-0x100475408), fraction nil, date, never urgent (strb wzr
+    /// 0x1004755ec), files [url]. relevance is 0.9 when a coming ticket is within
+    /// 30 days (cmp #0x1f, b.lt 0x100475d1c, 0x3feccccccccccccd at 0x100475a8c)
+    /// and 0.7 otherwise (0x3fe6666666666666 at 0x100475d3c), or with
+    /// nothing coming up min(Double(tickets.count) / 50, 0.3) + 0.3 (fdiv by 50
+    /// 0x100475d60, fcsel 0x100475d74, fadd 0x100475d84). The line is "Next: " +
+    /// title + ", " + when(date) + "." for the first coming ticket (0x100475738-
+    /// 0x1004759f4), else plural(recent.count, "journey", "journeys") + " in the
+    /// past year; the latest was " + (past.first?.title ?? "") + "." (0x1004757d0-
+    /// 0x100475a64, the 35-byte literal at 0x1006d2980). figure is the coming
+    /// count with "trip coming up" / "trips coming up" (0x100475e24-0x100475e6c)
+    /// or the recent count with "journey in the past year" / "journeys in the
+    /// past year" (0x1006d2960 / 0x1006d2940, csel 0x100475de4). months comes
+    /// from Context.months(tickets, date: details?.date ?? date, value: 1) (the
+    /// specialization 0x100458d70: the 1.0 at 0x100459290), monthUnit .count;
+    /// files are the tickets' urls (0x100475e9c-0x100475f50). The minis
+    /// (with(_:_:) 0x1004760bc) are (coming.count, "coming up") and
+    /// (recent.count, "in the past year" 0x1006d2920).
     static func trips(_ context: Context) -> Insight? {
         let tickets = context.of(.ticket)
-        guard !tickets.isEmpty else { return nil }
-        let rows = tickets.map { file in
-            Insight.Row(title: [file.details?.vendor, file.details?.number]
-                            .compactMap { $0 }.joined(separator: " "),
-                        detail: file.folder, value: day(file.date),
-                        fraction: nil, date: file.date, urgent: false,
-                        files: [file.url])
+        let upcoming = tickets.filter { context.days(until: $0.details?.date ?? $0.date) >= 0 }
+            .sorted { ($0.details?.date ?? $0.date) < ($1.details?.date ?? $1.date) }
+        let past = tickets.filter { context.days(until: $0.details?.date ?? $0.date) < 0 }
+            .sorted { ($0.details?.date ?? $0.date) > ($1.details?.date ?? $1.date) }
+        guard !upcoming.isEmpty || tickets.count >= 2 else { return nil }
+        let since = context.calendar.date(byAdding: .year, value: -1, to: context.now) ?? context.now
+        let recent = past.filter { ($0.details?.date ?? $0.date) >= since }
+        var sections: [Insight.Section] = []
+        if !upcoming.isEmpty {
+            sections.append(Insight.Section(title: "Coming up", note: "soonest first",
+                rows: upcoming.map { file in
+                    let date = file.details?.date ?? file.date
+                    let when = context.when(date)
+                    return Insight.Row(title: file.title,
+                                       detail: when.prefix(1).uppercased() + when.dropFirst(),
+                                       value: day(date), fraction: nil, date: date,
+                                       urgent: context.days(until: date) < 3, files: [file.url])
+                }))
         }
-        return Insight(kind: .trips, relevance: 0.6,
-                       figure: plural(rows.count, "trip", "trips"),
-                       figureLabel: "",
-                       line: "",
-                       months: [], monthUnit: .count,
-                       sections: [Insight.Section(title: "Trips", note: nil, rows: rows)],
-                       files: tickets.map(\.url), minis: [])
+        if !past.isEmpty {
+            sections.append(Insight.Section(title: "Journeys taken", note: "newest first",
+                rows: past.prefix(60).map { file in
+                    let date = file.details?.date ?? file.date
+                    return Insight.Row(title: file.title, detail: "", value: day(date),
+                                       fraction: nil, date: date, urgent: false, files: [file.url])
+                }))
+        }
+        let relevance: Double, figure: String, figureLabel: String
+        if upcoming.isEmpty {
+            relevance = min(Double(tickets.count) / 50, 0.3) + 0.3
+            figure = "\(recent.count)"
+            figureLabel = recent.count == 1 ? "journey in the past year" : "journeys in the past year"
+        } else {
+            relevance = upcoming.contains { context.days(until: $0.details?.date ?? $0.date) < 31 }
+                ? 0.9 : 0.7
+            figure = "\(upcoming.count)"
+            figureLabel = upcoming.count == 1 ? "trip coming up" : "trips coming up"
+        }
+        let line: String
+        if let next = upcoming.first {
+            line = "Next: " + next.title + ", " + context.when(next.details?.date ?? next.date) + "."
+        } else {
+            line = plural(recent.count, "journey", "journeys") + " in the past year; the latest was "
+                + (past.first?.title ?? "") + "."
+        }
+        let insight = Insight(kind: .trips, relevance: relevance, figure: figure,
+                              figureLabel: figureLabel, line: line,
+                              months: context.months(tickets, date: { $0.details?.date ?? $0.date },
+                                                     value: { _ in 1 }),
+                              monthUnit: .count, sections: sections,
+                              files: tickets.map(\.url), minis: [])
+        return with(insight, [("\(upcoming.count)", "coming up"),
+                              ("\(recent.count)", "in the past year")])
     }
 
     /// Tax documents gathered for the year's pack.

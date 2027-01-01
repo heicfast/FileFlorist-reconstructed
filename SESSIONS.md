@@ -10926,3 +10926,61 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
 - **Open:** the nested task at 0x10004340c inside the arrival closure (another
   `_arrivalsAgain.remove`, `Date?` stores); `Notifier.tidied`'s content (title,
   body, the attachment); the arrival run's resume (5) 0x100043460.
+
+## Session 41 (Z.ai lane, 2027-01-01, fifth entry) — run 410's board, trips decoded whole, `when` and `day` were guesses and are now the binary's
+
+- **Run 410 (53061601195, 5eed5f7): success, no crash report** — the amountPattern
+  fix held; this is the first run whose rebuilt reaches the Insights board. What
+  the dumps say (`ui-screenshots/screenshots/stages/*-19-tour-stop8-elements.txt`):
+  - original: one card — SPENDING / "SPENT IN THE PAST 12 MONTHS, $95.99" /
+    "$0, last month" / "$0, this month" / "$95.99 across 3 payments in the past
+    year; most to Amazon Web Services." / Each month / "Most: October, $96".
+  - rebuilt (one tour stop later, LESSON · 9): "1 trip" / "Nov 12", "1 screenshot"
+    / "1" / "194 KB" / "10" / "Screenshots" / "Big files you may have forgotten,
+    biggest first." — and **no SPENDING card**.
+  - The rebuilt's practice tree at that point still holds `invoice (3).pdf`,
+    `Screenshot 2026-10-21 at 4.32.11 PM.png`, `Quarterly report Q3 2026.pdf` and
+    `untitled.txt` unfiled (`verification-evidence/tree-practice-tree.diff`); the
+    original has filed all three payments (two AWS invoices, the Blue Bottle
+    receipt). With two read payments `spending`'s `papers.count > 2` is false —
+    the missing card follows the unread/unfiled second invoice (the arrival-run
+    work of 39143f3/e69ec4b), not the builder.
+  - The "1 trip" card is the placeholder `trips` (the practice boarding pass is
+    dated 2026-11-12, past on the runner); the binary's trips answers nil for one
+    past ticket. The screenshot and 194 KB cards are the `screenshots` /
+    `storage` placeholders answering where the original answers nil — their
+  thresholds are the next decodes.
+- **`Context.when(_:)` was a guess** (55715a5: `date.formatted(.dateTime.day()
+  .month(.wide))`). The binary's 0x10045af54 says the date relative to today:
+  "Yesterday" (-1), "Today" (0), "Tomorrow" (1), "in N days" (2...60), "N days
+  ago" (every other negative count), then the month count from
+  `calendar.dateComponents([.month], from: now, to: date).month` taken as 1 when
+  nil or under 1 — "in N months" under 24, else "in N/12 years". Rewritten. This
+  changes every "Due " / "Runs out " / ", due " detail built on it.
+- **`Insights.day(_:)` was a guess** (`.day().month()`): the binary's
+  specialization 0x10046fc20 formats `.dateTime.day().month(.abbreviated).year()`
+  (the same four calls are inlined into trips' taken rows). Rewritten.
+- **`trips` (0x1004737fc, 10 780 bytes) decoded whole and rewritten**: tickets
+  = of(.ticket) (array 0x100737530 = [6]); each ticket's date is
+  `details?.date ?? date`; upcoming = days(until:) >= 0 sorted by date <,
+  past = days(until:) < 0 sorted by date > (the sort thunks 0x10044d0e8 /
+  0x10044d180 hand Date.< / Date.> to the merged stable sort 0x10045d27c); nil
+  unless something is coming up or there are two tickets; recent = past dated
+  >= `calendar.date(byAdding: .year, value: -1, to: now) ?? now`; sections
+  "Coming up" / "soonest first" (title, when(date) capitalised, day(date), urgent
+  when days < 3) and "Journeys taken" / "newest first" (the first 60 past
+  tickets, empty detail, day(date)); relevance 0.9 / 0.7 / min(count/50, 0.3) +
+  0.3; line "Next: " + title + ", " + when + "." or plural(recent, "journey",
+  "journeys") + " in the past year; the latest was " + title + "."; figure and
+  label per branch; months(tickets, date, value: 1); minis (coming, "coming
+  up"), (recent, "in the past year").
+- **Decode notes:** the comparator closures in trips are merged specializations
+  that take the comparison as a GOT argument (Date.< 0x100751c28 / Date.>
+  0x100751c20) — read the thunk's `adrp/ldr` pair to tell the order; a value
+  witness table is 0x58 bytes for a struct (eight witnesses, size and stride as
+  eight-byte fields at +0x40/+0x48, flags/extra inhabitants at +0x50) and
+  +0x58..+0x70 more for an enum; the static `…VWV` of a type holding `Date?`
+  has zero size/stride (resilient layout, filled by the `…VMa` accessor).
+- **Open:** the rebuilt's unread second invoice (above); `screenshots`
+  0x100478a94 and `storage` 0x10047a508 thresholds; `tax` 0x10045364c,
+  `studies` 0x100476ef8.

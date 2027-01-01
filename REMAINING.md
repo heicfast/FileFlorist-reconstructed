@@ -189,9 +189,11 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
 - Insights: `taxYear` (c00dc86), `videos` (672866b), `memories` (with the new
   `Context.months(_:date:value:)`, 0x100459960) and `expiring` (0410be1) are decoded to
   the call. `spending` (0x1004720a4) and `bills` (0x100450ed8) are decoded whole and
-  rewritten (fourth entry of continued 41); the builders still carrying placeholder
-  figure labels — trips 0x1004737fc, tax 0x10045364c, studies 0x100476ef8, screenshots
-  0x100478a94, storage 0x10047a508 — have the binary's wording (subject(of:)
+  rewritten (fourth entry of continued 41); `trips` (0x1004737fc) is decoded whole
+  (fifth entry), and `Context.when` / `Insights.day` were rewritten from the binary
+  (relative "in N days" phrasing; `.day().month(.abbreviated).year()`); the builders
+  still carrying placeholder figure labels — tax 0x10045364c, studies 0x100476ef8,
+  screenshots 0x100478a94, storage 0x10047a508 — have the binary's wording (subject(of:)
   0x10046d9c8 is decoded, caf9c7a): "journeys in the past year" / "journey in the past
   year" / "in the past year" / " in the past year; the latest was ", "Usually filed
   with Form 16", "notes and assignments", "screenshots this month" / "screenshot this
