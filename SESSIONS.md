@@ -11846,3 +11846,27 @@ probes (Ideas / # Ideas / My Great Plan / # My Great Plan / the W3C first
 line / lowercase first / a subject line) will show it in the next run.
 withKind's own tables (0x10073e218, 0x10073e2f8, 0x100776088) are not
 decoded yet.
+
+**The receipt photo's second sort (run 53123587981, rebuilt-sort.log):**
+IMG_2834.jpg is read at 6.45 s, cached at 6.92 s, named "Blue Bottle
+Coffee receipt $9.75 2026-10-18.jpg" and filed in Finance at 7.10 s. At
+19.69 s the sorted copy comes back as an arrival (its own move), the cache
+answers nothing ("content …: " with no "(cached)"), the fresh read meets
+the resting words gate and returns no lines, judge reads "photo weak",
+and the file is moved to Images/Text & notes — where the original leaves
+it in Finance. The cache lost the entry because `ContentCache.use`
+(0x1003bf964) replaces the entries with an empty dictionary when the
+startup task points the cache at its file, and the rebuilt's watcher had
+already read the folder; `use` now keeps what was read before it ran (the
+disk's entries added under them). `scripts/range_sites.py` lists the 153
+range(of:) sites with their tag branch for the audit (`--inverted` for
+the `b.eq` ones).
+
+**titleLikeLines trims punctuation too** (0x1005a5a90-0x1005a5ae0:
+whitespaces ∪ punctuationCharacters): "# Ideas" is "Ideas", one word, no
+longer a title, and the note is named by "- sort the downloads folder"
+→ "Sort the downloads folder 2027-01-01.md" as the original names it
+(dd57182). With it every demo text matches: notes.md, untitled.txt
+("Hex Description Hex Description 2027-01-01.txt"), export.csv and the
+Lorem PDFs (left alone), page.html, Report final.docx ("Quarterly
+report", once isUnclear joins its pieces with a space).

@@ -37,11 +37,24 @@ public actor ContentCache {
 
     init() {}
 
-    /// Point the cache at a file (or nowhere) and forget what was read before.
+    /// Point the cache at a file (or nowhere). Evidence: use 0x1003bf964 — the
+    /// store is assigned (0x1003bf9a0), the loaded byte cleared (0x1003bf9b4)
+    /// and the entries replaced by an empty dictionary (0x1003bf9c0-0x1003bf9e8).
+    /// The rebuilt keeps what it read before this ran: its watcher can read a
+    /// file before the startup task points the cache at its file (run
+    /// 53123587981: the receipt photo read at 6.45 s and cached at 6.92 s was
+    /// read again, empty, at 19.90 s once its sorted copy came back as an
+    /// arrival), and a fresh read of a moved picture meets the resting words
+    /// gate and answers nothing. Entries already in memory win over the
+    /// file's.
     public func use(_ url: URL?) {
+        let kept = entries
         store = url
         loaded = false
         entries = [:]
+        load()
+        for (key, entry) in kept { entries[key] = entry }
+        SortLog.note("content cache pointed at \(url?.lastPathComponent ?? "nothing"): \(entries.count) entries")
     }
 
     /// How many files are remembered.
