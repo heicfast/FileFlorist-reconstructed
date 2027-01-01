@@ -376,7 +376,15 @@ final class AppModel {
         soundVoice = SoundVoice(rawValue: defaults.string(forKey: "soundVoice") ?? "") ?? .water
         islandShowsNames = defaults.object(forKey: "islandShowsNames") as? Bool ?? true
         islandGlowsUntilSeen = defaults.object(forKey: "islandGlowsUntilSeen") as? Bool ?? true
-        quietDuringFocus = defaults.object(forKey: "quietDuringFocus") as? Bool ?? true
+        // Stored straight into the backing field: the original's init writes
+        // the byte itself (`strb w8, [x27, #0x7b]` at 0x100014100) and never
+        // calls the setter (0x10000848c, whose withMutation closure 0x1000912c4
+        // runs the willSet → FocusWatch.ask()). Going through the setter here
+        // fired that willSet at launch and put the system's "Allow … to share
+        // that you have notifications silenced when using Focus" prompt on the
+        // rebuilt's first window (run 53077475090, stage 01) — the original
+        // only asks when the setting flips or from the Notifications pane.
+        _quietDuringFocus = defaults.object(forKey: "quietDuringFocus") as? Bool ?? true
         trackpadTaps = defaults.object(forKey: "trackpadTaps") as? Bool ?? true
         offersCameraImport = defaults.object(forKey: "offersCameraImport") as? Bool ?? true
         importFolder = defaults.string(forKey: "importFolder").map { URL(fileURLWithPath: $0, isDirectory: true) }   // closure at line 474

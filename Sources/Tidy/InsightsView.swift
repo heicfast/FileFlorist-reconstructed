@@ -195,8 +195,8 @@ struct InsightsView: View {
     /// 24.0; the frames 0x10019595c/0x1001959c8 with 340.0 and infinity;
     /// padding 28.0 at 0x100192d98). The header (closure #1 0x100193b90) is
     /// VStack(alignment: .leading, spacing: 14) (the (leading, 14.0) context
-    /// built at 0x100192c50-0x100192c5c) { Label { CapsLabel(insight.title) }
-    /// icon: { Image(insight.symbol).foregroundStyle(…) } (Label.init
+    /// built at 0x100192c50-0x100192c5c) { Label { CapsLabel(insight.title,
+    /// color: serif) } icon: { Image(insight.symbol).foregroundStyle(serif) } (Label.init
     /// 0x100193e14, Insight.title 0x1001944c4); HeroFigure(label:
     /// insight.figureLabel, value: insight.figure) (the copies at
     /// 0x100193e18-0x100193e30, no change pill); MiniFigures? when minis is
@@ -213,17 +213,29 @@ struct InsightsView: View {
     /// 0x10019481c) : sections.first.map { section in VStack(alignment:
     /// .leading) { CardTitle(title: section.title, note: section.note)
     /// .padding(.bottom, 8) (0x100194abc-0x100194ac8); ForEach(Array(section
-    /// .rows.prefix(4).enumerated()), id: \.element.title) { _, row in if let
-    /// fraction = row.fraction { RowRule(inset: fraction).frame(width: 8) };
-    /// HStack(alignment: .center, spacing: 12) { VStack(alignment: .leading,
-    /// spacing: 1) { Text(row.title).font(.system(size: 13 * Studio.textScale,
-    /// weight: .semibold)).monospacedDigit(); row.detail.map { Text($0) } };
-    /// Spacer(); Text(row.value) }.padding(.vertical, 8) } } } (the prefix's
-    /// cmp #4 / csel at 0x100194aec-0x100194af4, the ForEach
-    /// 0x100194b54, the row closure 0x100194d54 with 12.0 at 0x100194dec and
-    /// the vertical 8.0 at 0x100194e88, the texts 0x10019516c with 1.0 at
-    /// 0x100195238, 13.0 / semibold at 0x10019529c-0x1001952e0, monospacedDigit
-    /// 0x10019535c, and 8.0 at 0x100195530).
+    /// .enumerated()), id: \.element.title) { offset, row in if offset > 0 {
+    /// RowRule(inset: 0) }; HStack(alignment: .center, spacing: 12) { VStack(
+    /// alignment: .leading, spacing: 1) { Text(row.title).font(.system(size:
+    /// 13 * Studio.textScale, weight: .medium)).foregroundStyle(Studio.ink)
+    /// .lineLimit(1); row.detail unless empty: Text(row.detail).font(.system(
+    /// size: 11 * Studio.textScale)).foregroundStyle(row.urgent ?
+    /// Studio.vermilion : Studio.muted).lineLimit(1) }; Spacer(minLength: 8);
+    /// Text(row.value).font(.system(size: 13 * Studio.textScale, weight:
+    /// .semibold)).monospacedDigit() }.padding(.vertical, 8) } } } (the
+    /// prefix's cmp #4 / csel at 0x100194aec-0x100194af4, the ForEach
+    /// 0x100194b54; the row closure 0x100194d54 is (Int, Row) -> TupleView<
+    /// (RowRule?, padding.0)> with `cmp x22, #1 / cset lt` → the rule shows
+    /// from offset 1 and its payload is xzr (inset 0); the HStack closure
+    /// 0x10019516c is TupleView<(VStack<TupleView<(lineLimit.0, lineLimit.0?)>>,
+    /// Spacer, Text)> with 12.0 at 0x100194dec, the vertical 8.0 at
+    /// 0x100194e88, 8.0 (some) at 0x100195530 = Spacer(minLength: 8), the
+    /// value text 0x100195280 with 13.0 / semibold 0x10019529c-0x1001952e0
+    /// and monospacedDigit 0x10019535c; the VStack closure 0x10019c1a0:
+    /// (leading, 1.0) 0x100195234, the title 13.0 / medium 0x10019c2b0-
+    /// 0x10019c2f8, ink 0x100775cd0, lineLimit 1 at 0x10019c5fc, the detail's
+    /// emptiness test 0x10019c3d8, 11.0 × textScale 0x10019c424, vermilion
+    /// 0x100775d20 / muted 0x100775cc8 by row.urgent 0x10019c4c4-0x10019c51c,
+    /// lineLimit 1 at 0x10019c5d8).
     private func lead(_ insight: Insight, wide: Bool) -> some View {
         Group {
             if wide {
@@ -246,10 +258,14 @@ struct InsightsView: View {
     private func leadHeader(_ insight: Insight) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Label {
-                CapsLabel(text: insight.title, color: Studio.muted)
+                // closure #1 0x100194448: CapsLabel(text: insight.title, color:
+                // serif — the once token 0x10076b8a48 → storage 0x100775cf0)
+                CapsLabel(text: insight.title, color: Studio.serif)
             } icon: {
+                // closure #2 0x10019452c: Image(systemName: insight.symbol)
+                // .foregroundStyle(serif 0x100775cf0, 0x1001945c4)
                 Image(systemName: insight.symbol)
-                    .foregroundStyle(Studio.accent)
+                    .foregroundStyle(Studio.serif)
             }
             HeroFigure(label: insight.figureLabel, value: insight.figure)
             if !insight.minis.isEmpty {
@@ -277,22 +293,27 @@ struct InsightsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 CardTitle(title: section.title, note: section.note)
                     .padding(.bottom, 8)
-                ForEach(Array(section.rows.prefix(4).enumerated()), id: \.element.title) { _, row in
-                    if let fraction = row.fraction {
-                        RowRule(inset: fraction)
-                            .frame(width: 8)
+                ForEach(Array(section.rows.prefix(4).enumerated()), id: \.element.title) { offset, row in
+                    if offset > 0 {
+                        RowRule(inset: 0)
                     }
                     HStack(alignment: .center, spacing: 12) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.title)
-                                .font(.system(size: 13 * Studio.textScale, weight: .semibold))
-                                .monospacedDigit()
+                                .font(.system(size: 13 * Studio.textScale, weight: .medium))
+                                .foregroundStyle(Studio.ink)
+                                .lineLimit(1)
                             if !row.detail.isEmpty {
                                 Text(row.detail)
+                                    .font(.system(size: 11 * Studio.textScale))
+                                    .foregroundStyle(row.urgent ? Studio.vermilion : Studio.muted)
+                                    .lineLimit(1)
                             }
                         }
-                        Spacer()
+                        Spacer(minLength: 8)
                         Text(row.value)
+                            .font(.system(size: 13 * Studio.textScale, weight: .semibold))
+                            .monospacedDigit()
                     }
                     .padding(.vertical, 8)
                 }
@@ -300,34 +321,86 @@ struct InsightsView: View {
         }
     }
 
-    /// One tile in the board: the figure, the kind, a tap to open.
-    /// Evidence: the card() mangling —
-    ///   dashCard(padding:) -> contentShape(Rectangle) -> frame(...) -> VStack(
-    ///     HStack(Image.font.foregroundStyle(Color), Text.minimumScaleFactor
-    ///       .lineLimit, Spacer, Text.fixedSize), Text)
+    /// One tile in the board: a plain-style Button whose label is the card.
+    /// Evidence: card() 0x100193020 (1748 B) — Button.init(action:label:)
+    /// 0x100193424 with the action thunk 0x1001a1268 → the merged action
+    /// closure 0x1001a14fc (it calls lead's action 0x100195db8: open =
+    /// insight.kind) and the label thunk 0x1001a1278 → closure #2 0x100195e98,
+    /// then buttonStyle(PlainButtonStyle()) 0x10019342c/0x100193498,
+    /// accessibilityElement(children: .combine) 0x1001934d8/0x100193524,
+    /// accessibilityAddTraits(.isButton) 0x100193568/0x1001935ac and help(
+    /// "Open \(insight.title)") 0x1001935f4-0x1001936b0 (the literal "Open "
+    /// 0x1001935f8, Insight.title 0x100193614, String.localizedString 0x100193674).
+    /// The label closure 0x100195e98: VStack(alignment: .leading 0x100195f14,
+    /// spacing: 10.0 0x100195f18) { closure #1 0x1001960ac }.frame(maxWidth:
+    /// .infinity 0x100195f84, alignment: .leading 0x100195f38; the other five
+    /// _FlexFrameLayout arguments nil).contentShape(Rectangle).dashCard(
+    /// padding: 24.0 0x100196064). Closure #1 (mangled TupleView<(HStack<
+    /// TupleView<(foregroundStyle.0, Text, Spacer, foregroundStyle.0)>>,
+    /// VStack<TupleView<(minimumScaleFactor.0, lineLimit.0)>>, fixedSize.0)>):
+    /// HStack(alignment: .center 0x100196180, spacing: 8.0 0x100196184) {
+    /// closure #1a 0x1001967a4 } — Image(systemName: insight.symbol
+    /// 0x10019686c-0x100196870).font(.system(size: 13 × textScale, weight: nil,
+    /// design: .default) 0x10019687c-0x1001968c0).foregroundStyle(serif
+    /// 0x100775cf0 0x100196904); Text(insight.title 0x100196910).font(.system(
+    /// size: 13 × textScale, weight: .semibold 0x100196948)).foregroundStyle(ink
+    /// 0x100775cd0 0x1001969f4); Spacer(minLength: 4) (4.0 some at 0x100196b10);
+    /// Image(systemName: "chevron.right" 0x100196a48-0x100196a68).font(.system(
+    /// size: 10 × textScale, weight: .semibold 0x100196a78-0x100196a80)).
+    /// foregroundStyle(muted 0x100775cc8 0x100196af0). Closure #2 0x100196cc0:
+    /// VStack(alignment: .leading 0x1001961a4, spacing: 2.0 0x1001961a8) {
+    /// Text(insight.figure 0x100196d94).font(.system(size: 28.0, weight:
+    /// .semibold) 0x100196dd4-0x100196e14).foregroundStyle(ink 0x100775cd0)
+    /// .lineLimit(1) 0x100196ef0-0x100196f14 .minimumScaleFactor(0.6)
+    /// 0x100196f18; Text(insight.figureLabel 0x100196f28).font(.system(size:
+    /// 12.0 × textScale) 0x100196f6c-0x100196fa4).foregroundStyle(muted
+    /// 0x100775cc8 0x100197020).lineLimit(1) 0x1001970ec-0x1001970f4 }. The
+    /// third element: Text(insight.line 0x1001961c8-0x1001961f8).font(.system(
+    /// size: 12.0 × textScale) 0x10019620c-0x100196250).foregroundStyle(muted
+    /// 0x100775cc8 0x1001962cc).lineLimit(3) (keypath 0x10060a090 + 3 at
+    /// 0x100196340) .fixedSize(horizontal: false, vertical: true) (0x1001965d4).
     private func card(_ insight: Insight) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 11))
-                    .foregroundStyle(Studio.accent)
-                Text(insight.figure)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Spacer()
-                Text("\(insight.files.count)")
-                    .fixedSize()
+        Button {
+            open = insight.kind
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 8) {
+                    Image(systemName: insight.symbol)
+                        .font(.system(size: 13 * Studio.textScale))
+                        .foregroundStyle(Studio.serif)
+                    Text(insight.title)
+                        .font(.system(size: 13 * Studio.textScale, weight: .semibold))
+                        .foregroundStyle(Studio.ink)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10 * Studio.textScale, weight: .semibold))
+                        .foregroundStyle(Studio.muted)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(insight.figure)
+                        .font(.system(size: 28, weight: .semibold))
+                        .foregroundStyle(Studio.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(insight.figureLabel)
+                        .font(.system(size: 12 * Studio.textScale))
+                        .foregroundStyle(Studio.muted)
+                        .lineLimit(1)
+                }
+                Text(insight.line)
+                    .font(.system(size: 12 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(label(for: insight.kind))
-                .font(.custom("HiraginoSans-W5", fixedSize: 10 * Studio.textScale))
-                .foregroundStyle(Studio.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .dashCard(padding: 24)
         }
-        .frame(minWidth: 130, idealWidth: 150, maxWidth: .infinity,
-               minHeight: 70, alignment: .leading)
-        .contentShape(Rectangle())
-        .dashCard(padding: 14)
-        .onTapGesture { open = insight.kind }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .help("Open \(insight.title)")
     }
 
     /// The card that says insights are locked. Evidence (session 38, closure
@@ -399,20 +472,6 @@ struct InsightsView: View {
         }
     }
 
-    private func label(for kind: InsightKind) -> String {
-        switch kind {
-        case .bills: "Bills to pay and papers to renew, added to Reminders on the right day."
-        case .expiring: "Reminders from documents"
-        case .spending: "Spending"
-        case .trips: "Trips"
-        case .tax: "Tax Pack"
-        case .studies: "Study material"
-        case .memories: "Photos"
-        case .screenshots: "Screenshots"
-        case .videos: "Videos"
-        case .storage: "Big files you may have forgotten, biggest first."
-        }
-    }
 }
 
 /// A chart of an insight's months. Evidence: fields insight: Insight,

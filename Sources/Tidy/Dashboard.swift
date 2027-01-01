@@ -32,6 +32,32 @@ struct MiniFigure: Equatable {
     let label: String
 }
 
+// MiniFigure.body — 0x1000e72d0: VStack(alignment: .leading 0x1000e737c,
+// spacing: 3.0 0x1000e7380) { closure #1 0x1000e73b8: Text(value).font(.
+// system(size: 21, weight: .semibold)).tracking(-0.4).foregroundStyle(ink
+// 0x100775cd0).contentTransition(.numericText(countsDown: false))
+// .minimumScaleFactor(0.6); Text(label).font(.system(size: 11.5 *
+// Studio.textScale)).foregroundStyle(muted 0x100775cc8) }.frame(maxWidth:
+// .infinity (0x7ff0… 0x1000e73f0), alignment: .leading 0x1000e73bc)
+// .accessibilityElement(children: .combine 0x1000e7434).
+extension MiniFigure: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(value)
+                .font(.system(size: 21, weight: .semibold))
+                .tracking(-0.4)
+                .foregroundStyle(Studio.ink)
+                .contentTransition(.numericText(countsDown: false))
+                .minimumScaleFactor(0.6)
+            Text(label)
+                .font(.system(size: 11.5 * Studio.textScale))
+                .foregroundStyle(Studio.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// The round initial-letter disc that stands for a person or site.
 /// Evidence: fieldmd 'Tidy.Monogram' — name: String, size: CGFloat; used as a
 /// View beside Text in the dash trees (so Equatable AND View).
@@ -67,13 +93,26 @@ struct RankBar: View {
     }
 }
 
+/// A hairline between rows, pushed in from the leading edge by `inset`.
+/// Evidence: body witness 0x1000e8f3c — `ldr d8, [x20]` (inset), the cardBorder
+/// once token 0x10076b8a0 (storage 0x100775cb8 = Studio.cardBorder) retained
+/// 0x1000e8f7c, _FrameLayout.init(width: nil, height: 1.0, alignment: .center)
+/// 0x1000e8fa4 (x0 = 0 / w1 = 1 → width nil, x2 = 0x3ff0… / w3 = 0 → height
+/// 1.0), Edge.Set.leading 0x1000e8fb4 and EdgeInsets._all(inset) 0x1000e8ff4
+/// (v0 = d8) → padding(.leading, inset); the outlined init 0x1000f79fc is the
+/// merged _ShapeView<Rectangle, Color> copy (relative type ref 0x100607d20 =
+/// ModifiedContent<_ShapeView<Rectangle, Color>, _FrameLayout>), i.e.
+/// Rectangle().fill(Studio.cardBorder).
 struct RowRule: View {
     var inset: CGFloat
     init(inset: CGFloat) {
         self.inset = inset
     }
     var body: some View {
-        VStack { }
+        Rectangle()
+            .fill(Studio.cardBorder)
+            .frame(height: 1, alignment: .center)
+            .padding(.leading, inset)
     }
 }
 
@@ -104,19 +143,30 @@ struct MiniFigures: Equatable {
     }
 }
 
+// MiniFigures.body — witness thunk 0x1000e7da4: HStack(alignment: .center
+// 0x1000e7dc0, spacing: 18.0 0x1000e7dc4) { ForEach(Array(figures.enumerated()),
+// id: \.offset 0x1000e7e54) { offset, figure in … } }.frame(alignment:
+// .leading 0x1000e7f08, _FlexFrameLayout with no size arguments). The row
+// closure 0x1000e7b90 (mangled: ForEach<[(offset: Int, value: String, label:
+// String)], Int, TupleView<(frame(_ShapeView<Rectangle, Color>)?, MiniFigure)>>):
+// `cmp x25, #1 / b.lt 0x1000e7cb0` — offset > 0 shows the divider
+// Rectangle().fill(Studio.cardBorder, the once token 0x10076b8a0 → storage
+// 0x100775cb8).frame(width: 1.0, height: 32.0, alignment: .center
+// 0x1000e7c4c-0x1000e7c6c, _FrameLayout.init(width:height:alignment:) with
+// both tags 0); every row shows MiniFigure(value:label:).
 extension MiniFigures: View {
     var body: some View {
-        // TODO(decode): the figure-row body — placeholder pending the
-        // MiniFigures body disassembly (tree: sibling of HeroFigure in
-        // HStack{HeroFigure, Spacer, MiniFigures?}).
-        HStack {
-            ForEach(0..<figures.count, id: \.self) { index in
-                VStack {
-                    Text(verbatim: figures[index].value)
-                    Text(verbatim: figures[index].label)
+        HStack(alignment: .center, spacing: 18) {
+            ForEach(Array(figures.enumerated()), id: \.offset) { offset, figure in
+                if offset > 0 {
+                    Rectangle()
+                        .fill(Studio.cardBorder)
+                        .frame(width: 1, height: 32, alignment: .center)
                 }
+                MiniFigure(value: figure.value, label: figure.label)
             }
         }
+        .frame(alignment: .leading)
     }
 }
 

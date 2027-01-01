@@ -555,10 +555,35 @@ extension MainView {
         return "\(model.selection)"
     }
 
-    /// Whether the florist still needs a licence (Access.unlicensed == case 1
-    /// in the binary’s locked getter at 0x1001d36c0).
+    /// Whether the page behind the current selection needs a licence. Evidence:
+    /// MainView.(locked in _6164D24B…).getter 0x1001d36c0 (976 B) —
+    /// access.getter 0x1001d379c, `cbz w24 → 0x1001d3910` (licensed → false);
+    /// then _selection (field offset 0x10075e790) through its getEnumTag
+    /// (6 empty cases): tag 0 (.folder) → access re-checked 0x1001d38ac, then
+    /// URL.== 0x1001d38dc against PracticeFiles.folder(for: profile)
+    /// 0x1001d38d0, `eor w20, w21, #1` (locked when the folder is not the
+    /// practice one); tag 1 (.browse) → true (0x1001d3938); tags 4–5 (.history,
+    /// .fileMap: `sub w8, w0, #4 / cmp w8, #2 / b.lo`) → false; every other tag
+    /// (.insights, .overview, .cleanup) → the _folders array (0x1001d399c,
+    /// count at +0x10: empty → true at 0x1001d3a58) is scanned for the
+    /// practice folder (URL.== 0x1005f93e0 in the loop 0x1001d3a00-0x1001d3a28;
+    /// found → false, absent → true at 0x1001d3a2c). The run's stage-01 AX
+    /// dump shows the consequence: the original sits on History behind the
+    /// welcome sheet ("Nothing here yet…" under the window title "History –
+    /// Every change File Florist made…"), while the rebuilt showed KeyPage.
     private var locked: Bool {
-        model.access == .unlicensed
+        if model.access == .licensed { return false }
+        let practice = PracticeFiles.folder(for: model.profile)
+        switch model.selection {
+        case .folder(let url):
+            return url != practice
+        case .browse:
+            return true
+        case .history, .fileMap:
+            return false
+        case .insights, .overview, .cleanup:
+            return !model.folders.contains { $0 == practice }
+        }
     }
 
     /// Computed, not stored: the getter (0x1001d356c) reads `_model.searchText`

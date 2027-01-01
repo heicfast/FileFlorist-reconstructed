@@ -351,6 +351,22 @@ struct CommandCard: View {
 // CapsLabel eyebrow + MixedTitle(before:accent:) so callers pass strings,
 // not views (the body _symbolic shows DashHeader<EmptyView> — trailing empty
 // in the Overview and Insights pages).
+// body 0x1000e5000 (in Dashboard.swift's pool): HStack(alignment: .bottom
+// 0x1000e501c, spacing: 20.0 0x1000e50a4) { VStack(alignment: .leading
+// 0x1000e51e0, spacing: 10.0 0x1000e51e4) { closure #1 0x1000e5334 }, Spacer,
+// trailing } — the instantiated type is HStack<TupleView<(VStack<TupleView<(
+// CapsLabel, MixedTitle, ModifiedContent<ModifiedContent<ModifiedContent<Text,
+// _EnvironmentKeyWritingModifier<CGFloat?>>, _FlexFrameLayout>, _FixedSizeLayout>)>>,
+// Spacer, A)>>. Closure #1: CapsLabel(text: eyebrow [x25+0], color: serif
+// 0x100775cf0 0x1000e5420); MixedTitle(before: [x25+0x10], accent: [x25+0x20],
+// after: "", size: 36.0 0x1000e543c, localizesAccent: true, translated: false
+// — the flag halfword 1 at 0x1000e5448); Text(line [x25+0x30] 0x1000e544c)
+// .font(.system(size: 14.0 × textScale, weight: nil, design: .default)
+// 0x1000e54ac-0x1000e54ec).foregroundStyle(muted 0x100775cc8 0x1000e5568)
+// .lineSpacing(2) (keypath 0x1006062e8 + 2.0 some at 0x1000e5624) .frame(
+// maxWidth: 620.0 0x1000e55fc, alignment: .leading 0x1000e55c8; the other five
+// _FlexFrameLayout arguments nil) .fixedSize(horizontal: false, vertical: true)
+// (0x1000e56bc).
 
 struct DashHeader<Trailing: View>: View {
     let eyebrow: String
@@ -369,20 +385,20 @@ struct DashHeader<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 6) {
-                CapsLabel(text: eyebrow, color: Studio.muted)
+        HStack(alignment: .bottom, spacing: 20) {
+            VStack(alignment: .leading, spacing: 10) {
+                CapsLabel(text: eyebrow, color: Studio.serif)
                 MixedTitle(before: before, accent: accent, after: "", size: 36,
-                           localizesAccent: true, translated: true)
-                if !line.isEmpty {
-                    Text(line)
-                        .font(.system(size: 11 * Studio.textScale))
-                        .foregroundStyle(Studio.muted)
-                }
+                           localizesAccent: true, translated: false)
+                Text(line)
+                    .font(.system(size: 14 * Studio.textScale))
+                    .foregroundStyle(Studio.muted)
+                    .lineSpacing(2)
+                    .frame(maxWidth: 620, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             trailing
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

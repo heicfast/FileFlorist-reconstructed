@@ -606,14 +606,18 @@ private struct SphereStage: View {
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
-            .accessibilityElement(children: .contain)
+            // children: .ignore — the behaviour is AccessibilityChildBehavior.ignore
+            // (0x1005f833c, loaded right before the call), which is also why the
+            // original's dumps show the pond as `AXUnknown | Nothing waiting |
+            // 476,375,300,175` (no role on the element); .contain made ours an
+            // AXGroup in run 53077475090 (stages 08–12).
+            .accessibilityElement(children: .ignore)
             // The pond speaks for itself (closure #1 0x1001257a4: accessibilityElement
             // 0x100125b54, accessibilityLabel 0x100125d20, accessibilityHint
             // 0x100125d78): "Nothing waiting" (0x100125b94) with nothing pending,
             // else "1 file waiting" (0x100125bf4) / "%lld files waiting" (0x100125c1c),
             // with the 76-byte hint "Files waiting to be sorted. The cards beside
-            // it show where each one will go." The original's dumps show it as
-            // `AXUnknown | Nothing waiting | 476,375,300,175`; ours was a bare group.
+            // it show where each one will go."
             .accessibilityLabel(waitingLabel)
             .accessibilityHint("Files waiting to be sorted. The cards beside it show where each one will go.")
             // The caption under the pond (content closure 0x1001257a4:
