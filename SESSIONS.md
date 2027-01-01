@@ -11147,3 +11147,32 @@ in 1053619 — not this lane's files. The last placeholder builders are gone:
   `withTimeout` cannot cancel a stuck AVFoundation load). Per-file
   "arrival read / answered" and "video …: frames read, metadata next /
   metadata read" lines are logged since 91504d5 to name it.
+
+## Session 40 (continued 47, Z.ai lane, 2027-01-01) — run 416: every Demo and practice file filed; the remaining ten names point at ContentReader.picture
+
+- **Run 416 (c646c52, green):** 30 applies — all ten practice files (12.8–21.7 s
+  on the sort log's clock, inside the pond's window this time) and all twenty
+  Demo files (90–127 s). The per-file lines show the cost: `VID_20261230.mp4`
+  ~4 s, `Video 10 s.mp4` ~11 s, three PDFs 3–5 s, every other file ~10 ms.
+- **The after-sort Demo trees agree on ten files** (Archives ×2, Audio, Code,
+  budget.xlsx, document (2).pdf, export.csv, Dummy PDF file, Saved page, Sort
+  the downloads folder) and differ on ten, all content reads: the pictures
+  (`Photo of palm tree` / `of dinosaur` / `of clothing` under Images/<theme>
+  vs `Photo document.jpg` / `.heic` under Documents), the screenshot's title,
+  the video (`Video of grass 2026-12-30.mp4` under Video/Nature vs `Video 10
+  s.mp4` under Video/Camera clips; `clip_0001.avi` kept vs `Video.avi`), the
+  docx, the markdown, the Latin-1 text and the duplicate pair.
+- **Why:** the rebuilt's `readImage` is a sketch — `bestReading` + `Eyes.faces`
+  + EXIF, with `imageLabels` set to the OCR lines; its log shows `content
+  IMG_0001.jpg:` empty. The binary's `readImage(URL)` (0x1003cccec, resume
+  0x1003cce74) builds `FileContent()` through
+  `ContentReader.picture(_:longestSide: URL?)` (0x1003dec04, longestSide 2400),
+  `Capture.photo(taken:latitude:longitude:)` (0x1003cceec), two path-extension
+  lists and `Eyes.lines(in:quick: false)` (0x1003cd2e0). `picture`'s skeleton:
+  CGImageSourceCreateWithURL → CGImageSourceGetCount (0x1003dec48) →
+  CGImageSourceCreateThumbnailAtIndex (0x1003ded80) → `Eyes.reading(in:…)`
+  (0x1003df324) → concurrent `Eyes.faces(in:)` (0x1003df4b4), `Eyes.page(in:)`
+  (0x1003df508, its closure's result `Eyes.Shown { image }`) and four more
+  `Eyes.reading` calls (0x1003df570-0x1003df5ac) → `Capture.photo` (0x1003e0394)
+  → `Capture.inName(_:)` (0x1003e03fc) → a second source/thumbnail
+  (0x1003e0d94/0x1003e0f24). Next decode.
