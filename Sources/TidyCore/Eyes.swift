@@ -211,6 +211,18 @@ actor Vigil {
         return ContinuousClock.now < until
     }
 
+    /// An answer: the gate forgets its misses and its rest, and remembers
+    /// that it has answered (so the next read need not wait for a cold model).
+    /// Evidence: inlined in readImage 0x1003ce260-0x1003ce2e8 — misses = 0
+    /// (str xzr, +0x78), restingUntil = nil (storeEnumTagSinglePayload 1/1,
+    /// then assignWithTake into the field at the direct offset 0x100770cf8),
+    /// hasAnswered = true (strb 1 at the offset 0x100770d00).
+    func answered() {
+        misses = 0
+        restingUntil = nil
+        hasAnswered = true
+    }
+
     /// A read that produced nothing: after two in a row the gate rests a minute.
     func silent() {
         misses += 1
