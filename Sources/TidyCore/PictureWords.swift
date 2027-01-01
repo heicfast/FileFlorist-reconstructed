@@ -36,41 +36,67 @@ public enum PictureWords {
 
     // MARK: - Judging
 
-    /// The labels worth naming by, with the broad and vague ones washed out.
+    /// The labels worth naming by. Evidence: the specialization of
+    /// `specific` at 0x100553bb0 — the labels are lowercased first
+    /// (`String.lowercased()` through the per-element loop 0x100553c04),
+    /// the broad ones are dropped (the set at 0x100776148, the loop
+    /// 0x100553ca8-0x100553dcc), and when anything is left it is returned
+    /// as it is (0x100553e08-0x100553e1c). When the broad ones took
+    /// everything, the lowercased labels are walked from the end
+    /// (0x100553e64-0x100553f34) and the last one that is not vague
+    /// (the set at 0x100776150) is returned alone, in a one-element array
+    /// built by hand (swift_allocObject, count 1 and capacity 2 at
+    /// 0x100553f84-0x100553fa0); with none left, the empty array.
     public static func specific(_ labels: [String]) -> [String] {
-        labels.map { $0.lowercased().trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
-            .filter { !broad.contains($0) && !vague.contains($0) }
-            .filter { $0.count >= 3 }
+        let lowered = labels.map { $0.lowercased() }
+        let kept = lowered.filter { !broad.contains($0) }
+        if !kept.isEmpty { return kept }
+        if let last = lowered.last(where: { !vague.contains($0) }) { return [last] }
+        return []
     }
 
     /// Whether a label is really a list of things, not one thing at all.
+    /// Evidence: the specialization of `isList` at 0x1005544ac — every
+    /// character equal to "," (0x2c, the small string at 0x10055453c) is
+    /// appended to a string that starts empty (0x1005544c4) and the answer
+    /// is whether that string has more than one character
+    /// (`String.count` at 0x100554570, `cset gt` at 0x100554584).
     public static func isList(_ label: String) -> Bool {
-        let marks = label.filter { $0 == "," || $0 == "/" || $0 == "&" }
-        guard !marks.isEmpty else { return false }
-        return label.split(separator: " ").count >= 3
+        label.filter { $0 == "," }.count > 1
     }
 
-    /// The one thing a picture is of, from its labels, or nil when the labels
-    /// can't agree on a subject.
-    public static func subject(_ labels: [String]) -> String? {
-        let held = specific(labels).filter { !isList($0) }
-        guard let best = held.first else { return nil }
-        // Vision's first specific label is its best guess; long ones are trimmed.
-        let words = best.split(separator: " ").map(String.init)
-        guard words.count > 4 else { return best }
-        return words.prefix(4).joined(separator: " ")
-    }
-
-    /// Naming hints from labels: the specific ones, titled the way names go.
+    /// The labels worth a glance, for the name's "about" words: the labels
+    /// lowercased, without the broad or vague ones. Evidence: the
+    /// specialization of `hints` at 0x100554158 — the per-element
+    /// `String.lowercased()` at 0x1005541b0, the broad check from
+    /// 0x10055426c, the vague check from 0x100554328, the plain append at
+    /// 0x10055441c. The cut to four is the caller's (`readImage`).
     public static func hints(_ labels: [String]) -> [String] {
-        var made: [String] = []
-        for label in specific(labels).prefix(4) where !isList(label) {
-            let titled = label.split(separator: " ").map { word in
-                word.prefix(1).uppercased() + word.dropFirst()
-            }.joined(separator: " ")
-            if !made.contains(titled) { made.append(titled) }
+        labels.map { $0.lowercased() }
+            .filter { !broad.contains($0) && !vague.contains($0) }
+    }
+
+    /// The one thing a picture is of, from its labels, or nil when there is
+    /// no label worth naming by. Evidence: the specialization of `subject`
+    /// at 0x100553fd4 — `specific` (0x100553ff4); an empty result is nil
+    /// (0x100554000-0x100554114); the first label is kept (0x100554004,
+    /// returned at 0x100554148); each label in turn is the candidate
+    /// (0x100554044-0x10055406c) and the others are walked (0x10055408c),
+    /// a candidate equal to the other skipped (`_stringCompareWithSmolCheck`
+    /// at 0x1005540bc), and the first candidate that contains another of
+    /// the labels (Foundation's `StringProtocol.contains`, the candidate as
+    /// self at 0x1005540d4, the other as the argument at 0x1005540d0) is
+    /// the subject (0x1005540e8-0x100554104) — "palm tree" over "tree",
+    /// which is how the original names IMG_0001 "Photo of palm tree" where
+    /// the first specific label alone ("blue sky") would name it wrong
+    /// (run 53110483522).
+    public static func subject(_ labels: [String]) -> String? {
+        let held = specific(labels)
+        for candidate in held {
+            for other in held where other != candidate {
+                if candidate.contains(other) { return candidate }
+            }
         }
-        return made
+        return held.first
     }
 }
