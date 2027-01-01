@@ -640,7 +640,20 @@ struct FolderState {
 extension AppModel {
 
     // Computed
-    var access: Access { licence == nil ? .unlicensed : .licensed }
+    /// Evidence: access.getter 0x10023a978 — the Observation access on
+    /// \AppModel.licence (keypath 0x10060e7e0, field 0x10075e7b8) and the
+    /// Optional<Licence> tag tests against a nil temp (storeEnumTagSinglePayload
+    /// 0x10023abd4-0x10023abe8, getEnumTag 0x10023ac1c/0x10023ac58, the payload
+    /// compare via Licence.__derived_struct_equals 0x10023ad00): any non-nil
+    /// licence returns 0 (.licensed, 0x10023aeb8); the same for
+    /// \AppModel.storeLicence (field 0x10075e7c0, 0x10023ad54-0x10023af64,
+    /// StoreLicence.__derived_struct_equals 0x10023af14); otherwise
+    /// `earlyFriend` (0x10075e7d8) decides — `bic w0, #1, w8` 0x10023afa8:
+    /// true → 0 (.licensed), false → 1 (.unlicensed).
+    var access: Access {
+        if licence != nil || storeLicence != nil { return .licensed }
+        return earlyFriend ? .licensed : .unlicensed
+    }
     var batches: [Batch] { batchCache ?? [] }
     var pendingCount: Int { states.values.reduce(0) { $0 + $1.pending.count } }
     /// The week count the menu-bar pond card shows. Evidence: the pond's
