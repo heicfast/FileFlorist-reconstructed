@@ -171,6 +171,27 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
 - `ContentReader.read` keeps a fresh reading when `!wordsMissed` (0x1003c87ac;
   SESSIONS 40 (44)); runs 407–411 re-OCR'd every page on every rescan (87 reads,
   no cache hit in run 411) and the arrival runs queued behind the naming reads.
+- **The original files the ten practice files within 19 s of their creation and
+  the rebuilt does not (the pond's lesson 2 vs 3).** Run 415's timing: the
+  rebuilt's first watcher event for any folder is at 69 s (the watcher restart
+  when the Demo folder joins `folders`), its practice arrival run then files all
+  ten in 1.8 s — too late for the pond (captured at ~18 s). The original's tree
+  at Return + 19 s already shows every file filed with content-derived names,
+  and its 24 landing frames never show a tile. The trigger is not identified:
+  both apps' `startPractice` make the files before appending the folder
+  (0x100236498), both watchers start `kFSEventStreamEventIdSinceNow` with flags
+  0x17 (0x100423fcc/0x100423fd0), `_folders.didset` (0x100004ffc) does not tidy,
+  `selection`'s setter does not tidy, `sort` (0x10002b6f0) has only UI callers,
+  and `tidyArrivals` (0x100017520) is called from init, runScheduledTidy
+  (0x1000184ec, the scheduled mode), folderChanged and sortArrivals' closure.
+  `practiseInTour`'s closure (0x100319828) is the tour overlay's body task, not
+  a model action. Next: trace the original at run time (its sort log does not
+  exist) — e.g. a `dtrace`/`fs_usage` on the practice folder in the CI run, or
+  compare the watcher's first callback time in both apps through a temporary
+  rebuilt-only log line against the harness's timestamps.
+- The rebuilt's Demo arrival run goes silent after one apply (run 415: last
+  read at 92 s, the drive runs to 161 s); per-file "arrival read/answered" and
+  "video …: metadata" lines (91504d5) name the file in the next run.
 - `Sources/Tidy/HistoryView.swift` — 34 string literals not in the original
   (labels invented around a correct structural frame; SESSIONS 35 (19)).
 - `PondView.rebuildTiles` structure; the remaining `_model`/`model` storage
