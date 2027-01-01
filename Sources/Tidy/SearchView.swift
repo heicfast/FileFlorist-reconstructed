@@ -93,7 +93,7 @@ struct SearchView: View {
                         .transition(.asymmetric(
                             insertion: .opacity
                                 .combined(with: .offset(x: 0, y: 10))
-                                .combined(with: .scale(0.98, anchor: .top)),
+                                .combined(with: .scale(scale: 0.98, anchor: .top)),
                             removal: .opacity))
                         .animation(Studio.settle.delay(Double(min(offset, 12)) * 0.03),
                                    value: among)
