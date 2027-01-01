@@ -413,17 +413,31 @@ public enum Insights {
 
     /// Every insight worth showing, best first.
     /// Evidence: found(in:mine:now:calendar:) -> [Insight] builds the full list.
+    /// Evidence: found(in:mine:now:calendar:) 0x100450734. The files are
+    /// filtered first: a file with a category stays (category byte non-zero,
+    /// 0x100450834); one without stays unless `mine` holds the lowercased
+    /// payee(details?.vendor) ?? details?.vendor (payee 0x100450890, the
+    /// vendor's own words when payee answers nil 0x1004508d0, lowercased
+    /// 0x1004508ec, the Set probe 0x100450900-0x100450990) — `mine` is the
+    /// billing names marked "not a bill". The ten builders run on the rest
+    /// (0x100450adc-0x100450c70); a nil result is a 69th tag byte of zero and
+    /// is dropped (cbnz 0x100450d08); the sort (closure #1 0x100457cc0) is
+    /// relevance descending, ties in the declaration order of InsightKind
+    /// (firstIndex(of:) over 0x100736bf8), which a stable sort already gives.
     public static func found(in files: [InsightFile], mine: Set<String>,
                              now: Date, calendar: Calendar) -> [Insight] {
-        let context = Context(files: files, now: now, calendar: calendar)
+        let kept = files.filter { file in
+            guard file.category == nil else { return true }
+            guard let name = payee(file.details?.vendor) ?? file.details?.vendor else { return true }
+            return !mine.contains(name.lowercased())
+        }
+        let context = Context(files: kept, now: now, calendar: calendar)
         let all: [Insight?] = [
             bills(context), expiring(context), spending(context), trips(context),
             tax(context), studies(context), memories(context), screenshots(context),
             videos(context), storage(context),
         ]
-        return all.compactMap { $0 }.filter { insight in
-            !mine.contains(insight.kind.rawValue)
-        }.sorted { $0.relevance > $1.relevance }
+        return all.compactMap { $0 }.sorted { $0.relevance > $1.relevance }
     }
 
     /// Turn files into insights, best first.
@@ -431,32 +445,132 @@ public enum Insights {
         found(in: context.files, mine: [], now: context.now, calendar: context.calendar)
     }
 
-    /// Bills to pay and papers to renew, added to Reminders on the right day.
-    /// Evidence: bills(Context) -> Insight? — closure #8 builds rows grouped by payee.
+    /// Bills due soon and the ones that come back. Evidence: bills(Context) ->
+    /// Insight? 0x100450ed8 (10 100 bytes). The due papers are context.files
+    /// (not Context.of) whose details are some and whose details.due is some
+    /// (0x1004512b4-0x1004513bc; the expires test fed a temp set to nil at
+    /// 0x100451320 and the Date == at 0x100451488 on that temp are dead, as in
+    /// expiring), kept when the category byte is at most 3 and not 1 — invoice,
+    /// bankStatement or taxDocument (cmp #3; b.hi / cmp #1; b.eq 0x100451410) —
+    /// and then within thirty days by context.days(until:), with no lower bound:
+    /// day + 3 <= 33 (0x1004517ec), a nil day kept; sorted by details!.due! <
+    /// (closure #1, the force unwraps trap at 0x1004620d4-0x1004620fc). The
+    /// papers due within two weeks are that list filtered by day <= 14 (0x100451b2c).
+    /// The papers that come back: context.of(.invoice) (the static array
+    /// 0x1007375a8 = [0]) with details and value some (0x100451c9c-0x100451cac),
+    /// Dictionary(grouping:) by payee(details?.vendor) ?? title (0x10046d11c,
+    /// closure #2: payee at 0x10046d220, the title getter at 0x10046d23c), the
+    /// groups of more than one kept (_NativeDictionary.filter, closure #4 at
+    /// 0x10045b2c0: count > 1). Nothing due and nothing coming back answers nil
+    /// (0x100451d94 -> 0x1004522cc -> 0x100452c28). Section "Due soon" / "the
+    /// next 30 days" (0x100452274-0x100452294) has one row per due paper: title
+    /// payee(vendor) ?? title (0x100451e9c-0x100451ecc), detail "Due " +
+    /// context.when(due) (0x100451ed0-0x100451efc), value details.amount ?? "",
+    /// fraction nil, date due, urgent when days(until:) < 4 (ccmp #4 at
+    /// 0x1004520e8), files [url]. Section "Bills that come back" / "latest
+    /// first" (0x1006d2ae0, 0x100617be0) is added only when there are groups
+    /// (0x1004522b0): closure #6 (0x10045b2d4) sorts a group's papers latest
+    /// first by details?.date ?? date (inner closure 0x10045bb34, Date.>
+    /// 0x10045be0c), starts the detail with plural(count, "bill", "bills")
+    /// (0x10045b538), and when both lead papers have values and the earlier
+    /// value is positive (fcmp; b.le 0x10045b5bc) and their currencies are
+    /// equal (0x10045b5c0-0x10045b670) compares them: change = (latest -
+    /// earlier) / earlier (0x10045b674-0x10045b678); abs(change) < 0.01 (0x3f74
+    /// 7ae1 47ae 147b at 0x10045b680) appends " · the same as last time"
+    /// (0x1006d2b80), else " · " + abs(change).formatted(.percent.precision
+    /// (.fractionLength(0)).locale(.autoupdatingCurrent)) (0x10045b6f4-
+    /// 0x10045b74c) + (change > 0 ? "more" : "less" at 0x10045b7fc-0x10045b80c)
+    /// + " than last time" (0x10045b818); the row is titled by the key, valued
+    /// details?.amount ?? "", dated details?.due ?? date of the latest paper,
+    /// never urgent, files the group's urls; the rows sort by (date ??
+    /// .distantPast) > (closure #7, Date.> 0x10045f01c, distantPast
+    /// 0x10045efe0). relevance is 0.5 with nothing due, 0.7 with something due
+    /// but nothing within two weeks, else 1.0, or 1.3 (0x3ff4cccccccccccd) when
+    /// a paper within two weeks is due in three days (cmp #3; b.le 0x100452590,
+    /// fcsel 0x100453224). The line is "Next: " + (payee(vendor) ?? title) +
+    /// (amount.map { ", " + $0 } ?? "") + ", due " + when(due) + "." for the
+    /// first due paper not yet overdue (0x1004527c0-0x100452db8), else plural
+    /// (groups.count, "bill comes", "bills come") + " back regularly; how each
+    /// compares with the last is inside." (0x1004527f8-0x100452880). figure is
+    /// the two-week count and its label "bill due in the next two weeks" /
+    /// "bills due in the next two weeks" (0x1006d2b20 / 0x1006d2b00, csel
+    /// 0x10045328c); months [], monthUnit .count; files the due papers' urls
+    /// then every group's (append(contentsOf:) 0x1004532a8). The minis
+    /// (with(_:_:) 0x1004534cc) are (money(the not-overdue papers' values,
+    /// Set of their currencies .first ?? ""), "due in the next 30 days"
+    /// (0x1006d2840, Set.first 0x100453174, money 0x100453198)) and
+    /// (groups.count, "bill comes back" / "bills come back" at 0x100453420-
+    /// 0x10045345c).
     static func bills(_ context: Context) -> Insight? {
-        let due = context.of(.invoice, .receipt)
-            .compactMap { file -> (InsightFile, Date)? in
-                guard let date = file.details?.due else { return nil }
-                return (file, date)
+        let due = context.files.filter { file in
+            guard let details = file.details, details.due != nil else { return false }
+            guard let category = file.category else { return false }
+            return category == .invoice || category == .bankStatement || category == .taxDocument
+        }
+        let soon = due.filter { context.days(until: $0.details!.due!) <= 30 }
+            .sorted { $0.details!.due! < $1.details!.due! }
+        let twoWeeks = soon.filter { context.days(until: $0.details!.due!) <= 14 }
+        let invoices = context.of(.invoice).filter { file in
+            guard let details = file.details else { return false }
+            return details.value != nil
+        }
+        let recurring = Dictionary(grouping: invoices) { payee($0.details?.vendor) ?? $0.title }
+            .filter { $0.value.count > 1 }
+        guard !soon.isEmpty || !recurring.isEmpty else { return nil }
+        let dueRows = soon.map { file -> Insight.Row in
+            let details = file.details!
+            let date = details.due!
+            return Insight.Row(title: payee(details.vendor) ?? file.title,
+                               detail: "Due " + context.when(date),
+                               value: details.amount ?? "", fraction: nil, date: date,
+                               urgent: context.days(until: date) < 4, files: [file.url])
+        }
+        var sections = [Insight.Section(title: "Due soon", note: "the next 30 days", rows: dueRows)]
+        let back = recurring.map { key, files -> Insight.Row in
+            let files = files.sorted { ($0.details?.date ?? $0.date) > ($1.details?.date ?? $1.date) }
+            let latest = files[0], earlier = files[1]
+            var detail = plural(files.count, "bill", "bills")
+            if let a = latest.details, let b = earlier.details, let latestValue = a.value,
+               let earlierValue = b.value, earlierValue > 0, a.currency == b.currency {
+                let change = (latestValue - earlierValue) / earlierValue
+                if abs(change) < 0.01 {
+                    detail += " · the same as last time"
+                } else {
+                    detail += " · " + abs(change).formatted(.percent.precision(.fractionLength(0))
+                        .locale(.autoupdatingCurrent)) + (change > 0 ? "more" : "less") + " than last time"
+                }
             }
-            .filter { context.days(until: $0.1) >= -30 }
-        guard !due.isEmpty else { return nil }
-        let grouped = Dictionary(grouping: due, by: { payee($0.0.details?.vendor ?? $0.0.suggestedName) ?? "Unknown" })
-        let rows = grouped.map { payeeName, files -> Insight.Row in
-            let soonest = files.map(\.1).min() ?? context.now
-            let days = context.days(until: soonest)
-            return Insight.Row(title: payeeName, detail: "",
-                               value: context.when(soonest),
-                               fraction: nil, date: soonest,
-                               urgent: days <= 7, files: files.map(\.0.url))
-        }.sorted { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }
-        return Insight(kind: .bills, relevance: 0.9,
-                       figure: plural(rows.count, "bill", "bills"),
-                       figureLabel: "Bills to pay and papers to renew, added to Reminders on the right day.",
-                       line: rows.first.map { "Due \($0.value)" } ?? "",
-                       months: [], monthUnit: .count,
-                       sections: [Insight.Section(title: "Bills", note: nil, rows: rows)],
-                       files: rows.flatMap(\.files), minis: [])
+            return Insight.Row(title: key, detail: detail,
+                               value: latest.details?.amount ?? "", fraction: nil,
+                               date: latest.details?.due ?? latest.date, urgent: false,
+                               files: files.map(\.url))
+        }.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+        if !back.isEmpty {
+            sections.append(Insight.Section(title: "Bills that come back", note: "latest first", rows: back))
+        }
+        let relevance = twoWeeks.isEmpty ? (soon.isEmpty ? 0.5 : 0.7)
+            : (twoWeeks.contains { context.days(until: $0.details!.due!) <= 3 } ? 1.3 : 1.0)
+        let line: String
+        if let next = soon.first(where: { context.days(until: $0.details!.due!) >= 0 }) {
+            line = "Next: " + (payee(next.details?.vendor) ?? next.title)
+                + (next.details?.amount.map { ", " + $0 } ?? "")
+                + ", due " + context.when(next.details!.due!) + "."
+        } else {
+            line = plural(recurring.count, "bill comes", "bills come")
+                + " back regularly; how each compares with the last is inside."
+        }
+        let upcoming = soon.filter { context.days(until: $0.details!.due!) >= 0 }
+        let total = upcoming.compactMap { $0.details?.value }.reduce(0, +)
+        let code = Set(upcoming.compactMap { $0.details?.currency }).first ?? ""
+        let insight = Insight(kind: .bills, relevance: relevance,
+                              figure: "\(twoWeeks.count)",
+                              figureLabel: twoWeeks.count == 1 ? "bill due in the next two weeks"
+                                                                : "bills due in the next two weeks",
+                              line: line, months: [], monthUnit: .count, sections: sections,
+                              files: soon.map(\.url) + recurring.values.flatMap { $0.map(\.url) },
+                              minis: [])
+        return with(insight, [(money(total, code), "due in the next 30 days"),
+                              ("\(recurring.count)", recurring.count == 1 ? "bill comes back" : "bills come back")])
     }
 
     /// Papers that run out: visas, insurances, warranties — and where the ID
@@ -548,34 +662,82 @@ public enum Insights {
                               ("\(ids.count)", ids.count == 1 ? "ID paper" : "ID papers")])
     }
 
-    /// Where the money went, by month and by who was paid.
-    /// Evidence: spending(Context) -> Insight? — months charted in money.
+    /// Where the money went, by month and by who was paid. Evidence:
+    /// spending(Context) -> Insight? 0x1004720a4 (5976 bytes). The papers are
+    /// context.of(.receipt, .invoice) (the static array 0x100737558 = [1, 0] at
+    /// 0x1004722b8) kept when details is some, its value some (the nil byte at
+    /// +0x38 is not 1, 0x100472364) and its currency some (+0x48 nonzero,
+    /// 0x100472370); fewer than three (cmp #2; b.ls 0x100472424) answers nil.
+    /// Dictionary(grouping:) by details!.currency! (0x10046d414, closure #3's
+    /// nil paths both trap) and max(by:) { $0.value.count < $1.value.count }
+    /// (0x10044db74, cmp at 0x10044dc38) name the currency code; the kept papers
+    /// are those whose currency equals it (_stringCompareWithSmolCheck
+    /// 0x100472524). context.months(kept, date:, value:) (0x1004580dc, closures
+    /// #4 details?.date ?? date and #5 details?.value ?? 0 -- fcsel d9 at
+    /// 0x100458944) charts the twelve months; total is their sum (0x10047271c-
+    /// 0x1004727a4) and this the last month's value (0x100473664, 0 when there
+    /// are no months). The papers with a payee (payee(details?.vendor) non-nil,
+    /// 0x1004727b8-0x100472918) are grouped by payee(details!.vendor)! (0x10046d6dc,
+    /// closure #6), each group summed over details?.value (compactMap's nil test
+    /// 0x100472ac0, the reduce 0x100472b78-0x100472c20), and max(by:) { $0.value
+    /// < $1.value || ($0.value == $1.value && $1.key < $0.key) } (0x10044dd38:
+    /// fcmp/b.mi 0x10044de14, the tie going to the alphabetically first key via
+    /// _stringCompareWithSmolCheck expecting .less 0x10044de3c) names the one
+    /// paid most. relevance is 0.7 when a kept paper's details?.date ?? date is
+    /// within the last thirty days (startOfDay 0x100472ec4/0x100472edc,
+    /// dateComponents([.day]) 0x100472ef8, cmn #0x1f; b.gt 0x100472f68), else
+    /// 0.5 (0x100472f84), plus min(Double(kept.count) / 200, 0.2) (ucvtf
+    /// 0x10047349c, fdiv by 200.0, fcsel against 0.2 at 0x1004734c0, fadd
+    /// 0x1004734e4). The line is money(total, code) + " across " + plural(the
+    /// kept papers dated on or after months.first?.start ?? .distantPast,
+    /// "payment", "payments") (0x100473008-0x10047335c, distantPast 0x1004731d8,
+    /// >= 0x100473240) + " in the past year" (0x100473378) + ("; most to " +
+    /// payee + "." when there is one, else ".": 0x100473390-0x100473404). The
+    /// figure is money(this == 0 ? total : this, code) (fcsel d0, d8, d10, eq
+    /// 0x1004734e0) labelled "spent in the past 12 months" or "spent this month"
+    /// (0x1006d29f0 / 0x1006d29d0, csel 0x1004734f4); months, monthUnit
+    /// .money(code), no sections, files the kept papers' urls (0x100473518-
+    /// 0x1004735e0). The minis (with(_:_:) 0x100473744) are (money(last month's
+    /// value, code), "last month") -- months.dropLast().last?.value ?? 0 at
+    /// 0x10047340c-0x100473494 -- and this == 0 ? (money(this, code), "this
+    /// month") : (money(total, code), "past 12 months") (fcmp/fcsel 0x100473670,
+    /// the small strings built at 0x100473654-0x1004736ac).
     static func spending(_ context: Context) -> Insight? {
-        let papers = context.of(.invoice, .receipt, .bankStatement)
-        guard !papers.isEmpty else { return nil }
-        let byMonth = Dictionary(grouping: papers) { file in
-            context.calendar.dateComponents([.year, .month], from: file.date)
+        let papers = context.of(.receipt, .invoice).filter { file in
+            guard let details = file.details else { return false }
+            return details.value != nil && details.currency != nil
         }
-        let months = byMonth.compactMap { parts, files -> Insight.Month? in
-            guard let year = parts.year, let month = parts.month else { return nil }
-            let comps = DateComponents(year: year, month: month, day: 1)
-            guard let start = context.calendar.date(from: comps) else { return nil }
-            let total = files.compactMap { $0.details?.value }.reduce(0, +)
-            return Insight.Month(start: start, value: total)
-        }.sorted { $0.start < $1.start }
-        let total = months.map(\.value).reduce(0, +)
-        // The currency most papers were in: Dictionary(grouping:by:) over the papers by
-        // currency (closure propagated into 0x10044db74), the largest group taken with
-        // max(by:) (closure #3: ((key: String, value: [InsightFile]), (key: String,
-        // value: [InsightFile])) -> Bool); its key feeds money(total, code) four times.
-        let byCurrency = Dictionary(grouping: papers) { $0.details?.currency ?? "" }
+        guard papers.count > 2 else { return nil }
+        let byCurrency = Dictionary(grouping: papers) { $0.details!.currency! }
         let code = byCurrency.max { $0.value.count < $1.value.count }?.key ?? ""
-        return Insight(kind: .spending, relevance: 0.7,
-                       figure: money(total, code),
-                       figureLabel: "Where the money went, by month and by who was paid.",
-                       line: "",
-                       months: months, monthUnit: .money(code),
-                       sections: [], files: papers.map(\.url), minis: [])
+        let kept = papers.filter { $0.details!.currency! == code }
+        let months = context.months(kept, date: { $0.details?.date ?? $0.date },
+                                    value: { $0.details?.value ?? 0 })
+        let total = months.map(\.value).reduce(0, +)
+        let this = months.last?.value ?? 0
+        let named = kept.filter { payee($0.details?.vendor) != nil }
+        let byPayee = Dictionary(grouping: named) { payee($0.details!.vendor)! }
+        let sums = byPayee.mapValues { files in
+            files.compactMap { $0.details?.value }.reduce(0, +)
+        }
+        let top = sums.max { $0.value < $1.value || ($0.value == $1.value && $1.key < $0.key) }
+        var relevance = kept.contains { context.days(until: $0.details?.date ?? $0.date) > -31 }
+            ? 0.7 : 0.5
+        relevance += min(Double(kept.count) / 200.0, 0.2)
+        let since = months.first?.start ?? .distantPast
+        let recent = kept.filter { ($0.details?.date ?? $0.date) >= since }
+        var line = money(total, code) + " across " + plural(recent.count, "payment", "payments")
+            + " in the past year"
+        line += top.map { "; most to " + $0.key + "." } ?? "."
+        let insight = Insight(kind: .spending, relevance: relevance,
+                              figure: money(this == 0 ? total : this, code),
+                              figureLabel: this == 0 ? "spent in the past 12 months" : "spent this month",
+                              line: line, months: months, monthUnit: .money(code),
+                              sections: [], files: kept.map(\.url), minis: [])
+        let lastMonth = months.dropLast().last?.value ?? 0
+        return with(insight, [(money(lastMonth, code), "last month"),
+                              this == 0 ? (money(this, code), "this month")
+                                         : (money(total, code), "past 12 months")])
     }
 
     /// Trips, from tickets and boarding passes.

@@ -188,29 +188,25 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   `\d{4}|\b(jan|…|dec)` follow-up, `reread` 0x1005a4b34.
 - Insights: `taxYear` (c00dc86), `videos` (672866b), `memories` (with the new
   `Context.months(_:date:value:)`, 0x100459960) and `expiring` (0410be1) are decoded to
-  the call. The builders still carrying placeholder figure labels — bills 0x100450ed8
-  (10 100 bytes), spending 0x1004720a4, trips 0x1004737fc, tax 0x10045364c, studies
-  0x100476ef8, screenshots 0x100478a94, storage 0x10047a508 — have the binary's wording
-  (subject(of:) 0x10046d9c8 is decoded, caf9c7a): "N bills due in the next two weeks" / "bill
-  due in the next two weeks" + "Bills that come back" + " back regularly; how each
-  compares with the last is inside.", "spent in the past 12 months" / "spent this
-  month" / " in the past year", "journeys in the past year" / "journey in the past
+  the call. `spending` (0x1004720a4) and `bills` (0x100450ed8) are decoded whole and
+  rewritten (fourth entry of continued 41); the builders still carrying placeholder
+  figure labels — trips 0x1004737fc, tax 0x10045364c, studies 0x100476ef8, screenshots
+  0x100478a94, storage 0x10047a508 — have the binary's wording (subject(of:)
+  0x10046d9c8 is decoded, caf9c7a): "journeys in the past year" / "journey in the past
   year" / "in the past year" / " in the past year; the latest was ", "Usually filed
   with Form 16", "notes and assignments", "screenshots this month" / "screenshot this
   month" / "older than three months" / "Older than three months" / " One is older than
   three months." / " are older than three months." / "from their names", "\(category
   .label) take the most: " + "By kind", "\(category) take the most space",
   subject(of:)'s `^(q|no\.?|#)?\d+(st|nd|rd|th)?\.?$` and `^[a-z]{2,4}\d{2,4}[a-z]?$`.
-  expiring is decoded whole and rewritten (third entry of continued 41): the first
-  loop runs over context.files with details + expires non-nil and days > -31, sorted
-  by expires; Context.of is called once, with [5] = .idDocument (the earlier "[5] =
-  contract" reading was wrong and had invented a contract loop that crashed the
-  rebuilt in CI 53045861137); guard `!soon.isEmpty || ids.count >= 2`; "Runs out"
-  rows from soon within 365 days; ID papers sorted by title. The dead `due`
-  comparison at 0x100470600-0x1004706e0 (fed from a temp set to nil at
-  0x100470348-0x100470388, and the `ldrsw x20, [x8, #0x30]` at 0x100470360 off the
-  Optional<Date> metadata stored at [x19+0xf8]) is unexplained; no path reads
-  details.due in that loop.
+  `found` (0x100450734) is decoded whole and written: the file pre-filter (a file
+  without a category is dropped when `mine`, the billing names, holds its payee
+  lowercased) and the sort's tie-break (declaration order, equivalent to the stable
+  sort). Open in the dead-branch residue:
+  the two-slot `(Date?, Date?)` temp whose second slot is stored nil in expiring
+  (0x100470348-0x100470388) and bills (0x100451320) — the source shape that lowers
+  this way is not identified; the effective reads are `details.expires` and
+  `details.due`.
 - AppModel.insightFiles(withDetails:) and currentKind(for:) are decoded whole and
   written (third entry of continued 41), and InsightsView's task closure / show()
   follow the binary (billingNames from UserDefaults; two passes, cached then read;

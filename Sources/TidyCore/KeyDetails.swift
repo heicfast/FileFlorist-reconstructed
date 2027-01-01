@@ -66,12 +66,17 @@ public enum DetailReader {
     static let amountPattern: NSRegularExpression = try! {
         let symbols = currencies.map { NSRegularExpression.escapedPattern(for: $0.0) }.joined(separator: "|")
         let number = "\\d{1,3}(?:[,.\\x{00A0} ]\\d{2,3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?"
-        let pattern = "(?:(\(symbols))\\s?(\(number))|(?:(\(number))\\s?(\(symbols))\\b)"
         // Run 53055993184 (CI 409): the rebuilt trapped here (EXC_BREAKPOINT
-        // through swift_unexpectedError, AppModel.details(for:) → amount(in:))
-        // where the original's identical pattern compiles. The pattern and the
-        // error are logged so the next run shows what the runner's Foundation
-        // rejects; the trap stays the binary's (try!).
+        // through swift_unexpectedError, AppModel.details(for:) → amount(in:)).
+        // The cause was the literal, not the runner: it read
+        // "(?:(\(symbols))\\s?(\(number))|(?:(\(number))…" — the interpolation's own
+        // bracket is not a pattern bracket, so the first alternative closed
+        // only the number's group and left its (?: open (6 opens, 5 closes;
+        // the rebuilt binary's piece after the number was ")|(?:(", six
+        // characters, where the original's is "))|(?:(\(", seven). The binary's
+        // pieces are kept verbatim below; a rejection is still logged before
+        // the binary's trap (try!) so a future runner difference shows.
+        let pattern = "(?:(\(symbols))\\s?(\(number)))|(?:(\(number))\\s?(\(symbols))\\b)"
         do {
             return try NSRegularExpression(pattern: pattern)
         } catch {

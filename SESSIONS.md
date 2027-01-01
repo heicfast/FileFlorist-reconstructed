@@ -10768,3 +10768,116 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
 - **Still open.** The rebuilt's reader logged "no answer" misses in runs 407 and
   408 where the original logged none; whether that is the runner's OCR or the
   rebuilt's helper is not yet known.
+
+## Session 40 (continued 41, Z.ai lane, 2027-01-01, fourth entry) — run 409's trap was our own amountPattern literal; spending and bills decoded whole
+
+- **Runs 53054237680 (cfa64df) and 53055993184 (5abfd07) were green, and
+  green hid a trap.** `crashes/` of 53055993184 holds
+  `File Florist-2026-12-31-234933.ips`: procPath `File Florist Rebuilt.app`,
+  EXC_BREAKPOINT through `_assertionFailure` ← `swift_unexpectedError` ←
+  `closure #1 in variable initialization expression of static
+  DetailReader.amountPattern` (KeyDetails.swift 69) ← `DetailReader.amount(in:)`
+  ← `read(_:name:)` ← `closure #1 in AppModel.details(for:)`. The expiring crash
+  of run 407 is gone; the rebuilt now reaches the detail reader (cfa64df wired
+  `insightFiles(withDetails:)` to `details(for:)`) and dies in the amount
+  pattern. The rebuilt's stages 19-23 have empty element dumps and one PNG
+  (the About window); the drive went on against a dead app.
+- **Cause: the literal, not the runner.** Our source read
+  `"(?:(\(symbols))\\s?(\(number))|(?:(\(number))\\s?(\(symbols))\\b)"`. The
+  interpolation's bracket is not a pattern bracket: the first alternative
+  closed only the number's group and left its `(?:` open (6 opens, 5 closes).
+  The rebuilt binary carries the proof — the piece after the number is
+  `)|(?:(` (0x100328394: mov #0x7c29, movk #0x3f28, movk #0x283a; count 6)
+  where the original's is `))|(?:(` (0x100493ef0: mov #0x2929, movk #0x287c,
+  movk #0x3a3f, movk #0x28; count 7). The number literal (0x1006d2d80, 68
+  bytes) and the 14 symbols at 0x100737d28 (₹, Rs., Rs, INR, US$, $, USD, €,
+  EUR, Euro, £, GBP, ¥, JPY) were already right. Fixed: `))|(?:(`; the lane's
+  do/catch that logs a rejection before the binary's trap (67161f5) is kept,
+  and `scripts/icu_check.py` answers U_ZERO_ERROR for the expanded text.
+  Every other `NSRegularExpression(pattern:)` literal in the sources balances
+  (Classifier 301, Cleanup 520, KeyDetails 76, NameDetails 85, Scoreboard 144).
+- **spending (0x1004720a4) decoded whole and rewritten.** Papers are
+  `context.of(.receipt, .invoice)` (array header 0x100737558: count 2, elements
+  [1, 0] at +0x20; the pointer passed to `Context.of` is the buffer header, so
+  `+0x10` is the count and `+0x20` the elements) kept when details, value
+  (byte +0x38 ≠ 1) and currency (+0x48 ≠ 0) are some; `guard papers.count > 2`
+  (cmp #2; b.ls 0x100472424). Currency = `Dictionary(grouping:)` by
+  `details!.currency!` (0x10046d414, both nil paths trap) then
+  `max { $0.value.count < $1.value.count }` (0x10044db74, no tie-break);
+  kept = papers in that currency. `context.months(kept, date: { $0.details?.date
+  ?? $0.date }, value: { $0.details?.value ?? 0 })` (0x1004580dc, fcsel d9 at
+  0x100458944). Payees: the kept papers with `payee(details?.vendor)` non-nil,
+  grouped by `payee(details!.vendor)!` (0x10046d6dc), summed over
+  `details?.value` (mapValues through `_DictionaryStorage.copy` 0x100472950),
+  `max { $0.value < $1.value || ($0.value == $1.value && $1.key < $0.key) }`
+  (0x10044dd38: fcmp/b.mi 0x10044de14, the tie to the alphabetically first key
+  through `_stringCompareWithSmolCheck` expecting `.less`, 0x10045de3c).
+  relevance = 0.7 when a kept paper's `details?.date ?? date` is within thirty
+  days (`cmn #0x1f; b.gt` 0x100472f68), else 0.5, `+= min(kept.count / 200,
+  0.2)` (ucvtf 0x10047349c, fdiv 200.0, fcsel 0x1004734c0). Line:
+  `money(total, code) + " across " + plural(kept.filter { date >= months.first?
+  .start ?? .distantPast }.count, "payment", "payments") + " in the past year"`
+  + `"; most to " + key + "."` or `"."` (0x100473390-0x100473404). Figure
+  `money(this == 0 ? total : this, code)` with `this = months.last?.value ?? 0`
+  (fcsel d0, d8, d10, eq 0x1004734e0), label "spent in the past 12 months" /
+  "spent this month" (0x1006d29f0 / 0x1006d29d0). Minis: `(money(months.dropLast
+  ().last?.value ?? 0, code), "last month")` and — the part our placeholder had
+  backwards — `this == 0 ? (money(this, code), "this month") : (money(total,
+  code), "past 12 months")` (fcmp/fcsel 0x100473670, csel 0x100473698, the
+  small strings built at 0x100473654-0x1004736ac). That is why the original's
+  card reads "$0, this month" under "$95.99 / spent in the past 12 months".
+- **bills (0x100450ed8, 10 100 bytes) decoded whole and rewritten.** Due
+  papers are `context.files` (not `Context.of`) with details and `details.due`,
+  category byte ≤ 3 and ≠ 1 (invoice, bankStatement, taxDocument), then
+  `days(until:) + 3 <= 33` (no lower bound: overdue papers stay), sorted by
+  `details!.due! <` (closure #1; the force unwraps trap at 0x1004620d4-0x1004620fc).
+  Two weeks = that list at `day <= 14`. Papers that come back: `context.of
+  (.invoice)` (header 0x1007375a8 = [0]) with details and value, grouped by
+  `payee(details?.vendor) ?? title` (0x10046d11c), groups of more than one
+  (closure #4 at 0x10045b2c0: `cmp #1; cset hi`). `guard !soon.isEmpty ||
+  !recurring.isEmpty` (0x100451d94 → 0x1004522cc → 0x100452c28 returns the
+  zeroed Insight with tag 0, which `found` drops at `cbnz x24` 0x100450d08 —
+  `Optional<Insight>` carries its tag as a 69th byte, stride 0x70 in `found`).
+  Rows "Due soon" / "the next 30 days": title `payee(vendor) ?? title`, detail
+  "Due " + when(due), value `details.amount ?? ""`, urgent `days < 4` (ccmp #4
+  0x1004520e8; our placeholder said 7). "Bills that come back" / "latest
+  first" only with groups: closure #6 (0x10045b2d4) sorts a group latest first
+  by `details?.date ?? date` (inner closure 0x10045bb34, Date.>), starts with
+  `plural(count, "bill", "bills")`, and when both lead values exist, the
+  earlier is > 0 and the currencies match, appends `" · the same as last time"`
+  when `abs((latest - earlier) / earlier) < 0.01` (0x3f747ae147ae147b) else
+  `" · " + abs(change).formatted(.percent.precision(.fractionLength(0)).locale
+  (.autoupdatingCurrent)) + (change > 0 ? "more" : "less") + " than last time"`;
+  row dated `details?.due ?? date` of the latest paper, never urgent; rows
+  sorted `(date ?? .distantPast) >` (closure #7). relevance 0.5 / 0.7 / 1.0 /
+  1.3 (0x3ff4cccccccccccd when a two-week paper is due within three days,
+  0x100453224). Line "Next: " + payee-or-title + `", " + amount`? + ", due " +
+  when(due) + "." for the first paper not overdue (0x100452b60), else
+  `plural(groups, "bill comes", "bills come") + " back regularly; how each
+  compares with the last is inside."` (0x1004527f8). Figure = two-week count
+  with "bill(s) due in the next two weeks"; minis `(money(not-overdue values,
+  Set(currencies).first ?? ""), "due in the next 30 days")` and `(groups,
+  "bill comes back" / "bills come back")`.
+- **found (0x100450734) has a file pre-filter our source lacked.** A file with
+  a category is kept; one without is kept unless
+  `mine.contains((payee(details?.vendor) ?? details?.vendor ?? "").lowercased
+  ())` (category byte 0x100450834; payee 0x100450890; lowercased 0x1004508ec; the Set probe 0x100450900-0x100450990). `mine` is the billing
+  names, matched against payees, not against `insight.kind.rawValue` as our
+  `found` had it. The sort closure #1 (0x100457cc0) is `$0.relevance >
+  $1.relevance`, ties by `firstIndex(of: kind)` in the declaration-order array
+  0x100736bf8 — the same order a stable sort gives. Both written into
+  `found` (the kind filter removed).
+- **Two decode notes.** (1) `getEnumTagSinglePayload` returns 0 for the payload
+  case and `whichCase` for an empty case (EnumImpl.h), so `cmp w0, #1; b.eq` is
+  the nil test for `Optional<T>` with one payload case and
+  `storeEnumTagSinglePayload(&tmp, 1, 1)` writes nil. (2) The dead `due`
+  comparison in expiring (0x100470600-0x1004706e0) and its mirror in bills
+  (the `expires` test fed a temp set to nil at 0x100451320, Date == at
+  0x100451488) are the same lowering: a two-slot temp `(Date?, Date?)` whose
+  second slot is stored nil before both slots are tested and compared — the
+  optimizer's residue of an optional-chain `??` whose right side it proved nil.
+  Effective semantics: expiring reads `details.expires`, bills reads
+  `details.due`.
+- **What run 409 still cannot tell.** Whether the original shows a BILLS card
+  for the practice folder: the AX tree lists only materialized grid rows, and
+  the original's board at lesson 9 shows SPENDING and the footer only.
