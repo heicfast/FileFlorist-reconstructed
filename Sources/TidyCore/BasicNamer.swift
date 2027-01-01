@@ -197,7 +197,11 @@ enum BasicNamer {
             amount: amount,
             category: category,
             summary: summary,
-            undated: date == nil,
+            // describe never marks a description undated: the byte is written
+            // zero whatever the date search found (strb wzr at 0x1003649cc),
+            // so NameBuilder.fileName falls back to the day in the name or
+            // the file's creation — "Saved page 2027-01-01.html".
+            undated: false,
             settled: settled,
             theme: nil
         )
