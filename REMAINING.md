@@ -217,7 +217,21 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   `Capture.photo(taken:latitude:longitude:)` (0x1003cceec), two path-extension
   lists, then `Eyes.lines(in:quick: false)` (0x1003cd2e0). `picture` is the
   next decode: it is where the classifier labels ("palm tree", "dinosaur",
-  "grass") and the faces enter the content.
+  "grass") and the faces enter the content. Decoded so far (session 41):
+  `picture(_:longestSide:)` 0x1003dec04 = CGImageSourceCreateWithURL (nil
+  options) → CGImageSourceGetCount >= 1 (0x1003dec4c) else nil →
+  CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnail-
+  FromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+  kCGImageSourceThumbnailMaxPixelSize: longestSide]) (0x1003dec80-0x1003decf0;
+  the rebuilt's readImage uses CGImageSourceCreateImageAtIndex with no
+  orientation instead). The two lists in resume (1): ["heic", "heif", "jpg",
+  "jpeg", "dng"] (static array 0x1007326b8, flag at frame +0x4b9, 0x1003cd114-
+  0x1003cd238) and ["heic", "heif", "jpg", "jpeg", "webp", "dng"] (0x100732728,
+  flag +0x4ba, 0x1003cd23c-0x1003cd278). Resumes (3) (5) (8) join lines and
+  tidy them into the content (0x1003cd5ac/0x1003cd718, 0x1003cdbf4,
+  0x1003cdffc); (4) compares ContinuousClock.now with a deadline (0x1003cd9a8,
+  the reading's time budget); (5) (6) (8) read the waitsForWarmUp TaskLocal
+  (swift_task_localValueGet 0x1003cda60 / 0x1003cdd14 / 0x1003cde68).
 - `Sources/Tidy/HistoryView.swift` — 34 string literals not in the original
   (labels invented around a correct structural frame; SESSIONS 35 (19)).
 - `PondView.rebuildTiles` structure; the remaining `_model`/`model` storage
