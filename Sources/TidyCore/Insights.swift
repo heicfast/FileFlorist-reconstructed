@@ -281,8 +281,13 @@ public enum Insights {
         /// the bucket of its own month's start (dateInterval(of: .month) 0x100459f48,
         /// find 0x10045a024/0x10045a08c, fadd 0x10045a12c); the result maps the
         /// starts to Month(start, totals[start] ?? 0) (0x10045a1d8-0x10045a2c0).
-        func months(_ files: [InsightFile], date: (InsightFile) -> Date,
-                    value: (InsightFile) -> Double) -> [Insight.Month] {
+        /// months(_:date:value:) 0x100459960 takes both closures as default
+        /// arguments: `date` is the key path \.date (the specialization's
+        /// Arg[1] is "Closure Propagated: … Constant Propagated KeyPath
+        /// <InsightFile, Date> … implicit closure #1 in default argument 1")
+        /// and `value` is { _ in 1 } (closure #1 in default argument 2).
+        func months(_ files: [InsightFile], date: (InsightFile) -> Date = \.date,
+                    value: (InsightFile) -> Double = { _ in 1 }) -> [Insight.Month] {
             guard let current = calendar.dateInterval(of: .month, for: now),
                   let first = calendar.date(byAdding: .month, value: -11, to: current.start) else { return [] }
             let starts = (0..<12).compactMap { calendar.date(byAdding: .month, value: $0, to: first) }
@@ -870,78 +875,258 @@ public enum Insights {
                               ("\(recent.count)", "in the past year")])
     }
 
-    /// Tax documents gathered for the year's pack.
-    /// Evidence: tax(Context) -> Insight? — closure #3 tests a (String, String) pair.
+    /// Tax papers gathered by the year their names print.
+    /// Evidence: tax(Context) -> Insight? 0x10045364c (6380 bytes). The papers
+    /// are context.of(.taxDocument) (the static array 0x100737400 = [3],
+    /// 0x100453858-0x100453864); fewer than two answers nil (cmp #2; b.lo
+    /// 0x100453874). `explicit` is papers.contains { taxYear(of: $0, calendar:
+    /// context.calendar, indian: false).hasPrefix("FY") } (the loop
+    /// 0x10045388c-0x10045390c calls the 0x100476218 specialization with w2 = 0,
+    /// then hasPrefix "FY" 0x5946 at 0x1004538e0; tbnz leaves it at 0x100453900).
+    /// groups = Dictionary(grouping: papers) { taxYear(of: $0, calendar:
+    /// context.calendar, indian: explicit) } (0x100453938; the partial apply
+    /// 0x10047f1e8 carries the context and the flag). keys = groups.keys
+    /// sorted with the comparator inlined in the sort piece 0x10045d5cc:
+    /// year(lhs) == year(rhs) ? lhs.hasPrefix("FY") : year(lhs) > year(rhs)
+    /// (0x10045d65c-0x10045d6dc), where year(key) = Int(key.split {
+    /// !$0.isNumber }.first ?? "") ?? 0 (closure 0x10045c17c: split
+    /// 0x10044cb98, _parseInteger radix 10, nil -> 0 at 0x10045c27c). Each key
+    /// is a Section titled by the key and noted plural(count, "paper",
+    /// "papers") (0x100453aa4-0x100453b0c), its files sorted by title (the
+    /// sort thunk 0x10044d218 hands the merged stable-sort pieces
+    /// 0x100465ebc/0x100460f14 whose inlined comparison is title < title,
+    /// _stringCompareWithSmolCheck expecting 1 at 0x100466074) as Row(title:
+    /// file.title, detail: "", value: day(file.date), fraction: nil, date:
+    /// file.date, urgent: false, files: [file.url]) (0x100453be4-0x100453e1c;
+    /// fraction's nil is the byte 1 at +0x38 and the date is copied with tag
+    /// 0 at 0x100453d28). The line joins the top key's sorted titles: fewer
+    /// than four -> joined(", ") + "." (cmp #4 at 0x10045402c), else
+    /// prefix(2).joined(", ") + " and " + "\(count - 2)" + " more." (" and "
+    /// 0x100454168, " more." 0x1004541bc, the ArraySlice (0, 5) constant
+    /// 0x100617bf0). When the top key prints "FY" (0x1004542ec) and one of its
+    /// lowercased titles is "form 16" or starts with "form 16 "
+    /// (0x100454320-0x100454398), the known papers 0x1007374c8 -- ("Form 16",
+    /// ["form 16 "]), ("Form 26AS", ["form 26as"]), ("ITR acknowledgement",
+    /// ["itr acknowledgement", "itr v"]) -- that no title matches ((title +
+    /// " ").contains(alias), StringProtocol.contains 0x1005f9ec0 at
+    /// 0x100454a54) are listed: line += " Not here yet: " +
+    /// names.joined(separator: ", ") + "." (0x100454bf8-0x100454cc4) and a
+    /// Section(title: "Not here yet", note: keys[0], rows: names as Row(title:
+    /// name, detail: "Usually filed with Form 16" (0x1006d2a80), value: "",
+    /// fraction: nil, date: nil, urgent: false, files: [])) is inserted at
+    /// index 0 (replaceSubrange 0..<0 with one element, 0x100454ed0). season
+    /// is (6...7).contains(calendar.component(.month, from: now)) ((month &
+    /// ~1) == 6 at 0x100454470) and flag = keys[0].hasPrefix("FY") && season
+    /// (0x1004545b0). relevance = min(Double(papers.count) / 100, 0.1) +
+    /// (flag ? 0.8 : 0.45) (0x1004544c8-0x10045476c); figure is
+    /// "\(groups[keys[0]]!.count)" and figureLabel plural(count, "paper",
+    /// "papers") + " for " + keys[0] (0x10045450c-0x1004545a0); kind byte 4,
+    /// months [], monthUnit .count, files = papers.map(\.url) (0x1004545f0-
+    /// 0x100454688); the minis are (groups.count, groups.count == 1 ? "year" :
+    /// "years") and (papers.count, "papers in all") (0x100454718-0x100454830).
     static func tax(_ context: Context) -> Insight? {
-        let papers = context.of(.taxDocument, .receipt, .invoice)
-            .filter { file in
-                let year = context.calendar.component(.year, from: file.date)
-                return year == context.calendar.component(.year, from: context.now)
+        let papers = context.of(.taxDocument)
+        guard papers.count >= 2 else { return nil }
+        let explicit = papers.contains {
+            taxYear(of: $0, calendar: context.calendar, indian: false).hasPrefix("FY")
+        }
+        let groups = Dictionary(grouping: papers) {
+            taxYear(of: $0, calendar: context.calendar, indian: explicit)
+        }
+        func year(_ key: String) -> Int {
+            Int(key.split { !$0.isNumber }.first ?? "") ?? 0
+        }
+        let keys = groups.keys.sorted { lhs, rhs in
+            let lhsYear = year(lhs), rhsYear = year(rhs)
+            return lhsYear == rhsYear ? lhs.hasPrefix("FY") : lhsYear > rhsYear
+        }
+        var sections = keys.map { key -> Insight.Section in
+            let files = groups[key]!.sorted { $0.title < $1.title }
+            return Insight.Section(title: key, note: plural(files.count, "paper", "papers"),
+                                   rows: files.map { file in
+                Insight.Row(title: file.title, detail: "", value: day(file.date), fraction: nil,
+                            date: file.date, urgent: false, files: [file.url])
+            })
+        }
+        let top = groups[keys[0]]!
+        let titles = top.map(\.title).sorted()
+        var line = titles.count < 4
+            ? titles.joined(separator: ", ") + "."
+            : titles.prefix(2).joined(separator: ", ") + " and \(titles.count - 2) more."
+        let lowercased = top.map { $0.title.lowercased() }
+        if keys[0].hasPrefix("FY"),
+           lowercased.contains(where: { $0 == "form 16" || $0.hasPrefix("form 16 ") }) {
+            let known: [(String, [String])] = [
+                ("Form 16", ["form 16 "]),
+                ("Form 26AS", ["form 26as"]),
+                ("ITR acknowledgement", ["itr acknowledgement", "itr v"]),
+            ]
+            let missing = known.filter { entry in
+                !lowercased.contains { title in
+                    entry.1.contains { alias in (title + " ").contains(alias) }
+                }
             }
-        guard !papers.isEmpty else { return nil }
-        return Insight(kind: .tax, relevance: 0.5,
-                       figure: plural(papers.count, "paper", "papers"),
-                       figureLabel: "",
-                       line: "",
-                       months: [], monthUnit: .count,
-                       sections: [Insight.Section(title: "Tax", note: nil, rows: papers.map { file in
-                           Insight.Row(title: file.url.lastPathComponent, detail: file.folder,
-                                        value: day(file.date), fraction: nil,
-                                        date: file.date, urgent: false, files: [file.url])
-                       })],
-                       files: papers.map(\.url), minis: [])
+            if !missing.isEmpty {
+                let names = missing.map { $0.0 }
+                line += " Not here yet: " + names.joined(separator: ", ") + "."
+                sections.insert(Insight.Section(title: "Not here yet", note: keys[0],
+                                                rows: names.map { name in
+                    Insight.Row(title: name, detail: "Usually filed with Form 16", value: "",
+                                fraction: nil, date: nil, urgent: false, files: [])
+                }), at: 0)
+            }
+        }
+        let season = (6...7).contains(context.calendar.component(.month, from: context.now))
+        let flag = keys[0].hasPrefix("FY") && season
+        let relevance = min(Double(papers.count) / 100, 0.1) + (flag ? 0.8 : 0.45)
+        let insight = Insight(kind: .tax, relevance: relevance,
+                              figure: "\(top.count)",
+                              figureLabel: plural(top.count, "paper", "papers") + " for " + keys[0],
+                              line: line, months: [], monthUnit: .count, sections: sections,
+                              files: papers.map(\.url), minis: [])
+        return with(insight, [("\(groups.count)", groups.count == 1 ? "year" : "years"),
+                              ("\(papers.count)", "papers in all")])
     }
 
-    /// The tax year a paper's name prints — "FY 2026-27" — or, for Indian papers
-    /// with none, the April-to-March year its date falls in.
-    /// Evidence: taxYear(of:calendar:indian:) 0x100476218 (3296 B): the name is
-    /// url.lastPathComponent (InsightFile field 0, 0x1004762e8); the FY pattern
-    /// 0x1006d28c0 `(?i)\bFY\s?(\d{4})\s?-\s?(\d{2,4})` and then the AY pattern
-    /// 0x1006d28f0 are searched with .regularExpression (0x1004763cc/0x10047677c),
-    /// the match's digit runs read with Character.isNumber and Int(_:radix: 10)
-    /// (0x1004766fc, 0x100476b8c); the label is "FY " + year + "-" +
-    /// String(format: "%02d", end % 100) (w8 = "FY " 0x5946/0x20 at
-    /// 0x100476840, '-' 0x100476884, the /100 magic 0x70a3…a3d7 and msub at
-    /// 0x1004768f4, "%02d" 0x100476df8); with no match and `indian` set, the
-    /// calendar's month and year of file.date (InsightFile field 2, 0x100476bd4;
-    /// component(_:from:) 0x100476be8/0x100476c2c) pick the start — month > 3
-    /// keeps the year, else the year before (cmp x20,#3 at 0x100476c40).
-    static func taxYear(of file: InsightFile, calendar: Calendar, indian: Bool) -> String? {
-        let name = file.url.lastPathComponent
-        let patterns = [
-            #"(?i)\bFY\s?(\d{4})\s?-\s?(\d{2,4})"#,
-            #"(?i)\bAY\s?(\d{4})\s?-\s?(\d{2,4})"#,
-        ]
-        for pattern in patterns {
-            guard let printed = name.range(of: pattern, options: .regularExpression) else { continue }
-            let numbers = name[printed].split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
-            guard numbers.count >= 2 else { continue }
-            return "FY \(numbers[0])-\(String(format: "%02d", numbers[1] % 100))"
+    /// The tax year a paper's name prints: "FY 2025-26" for a name printing
+    /// "FY 2025-26" or "AY 2026-27"; with no printed year, Indian papers get
+    /// the April-to-March year of their date and other papers the bare year.
+    /// Evidence: taxYear(of:calendar:indian:) 0x100476218 (3296 B), a String.
+    /// The name is url.lastPathComponent (InsightFile field 0, 0x1004762e8)
+    /// as NSString.deletingPathExtension (0x100476320). The FY pattern
+    /// 0x1006d28c0 `(?i)\bFY\s?(\d{4})\s?-\s?(\d{2,4})` is searched with
+    /// .regularExpression (range(of:options:locale:) 0x1005f9ea8 at
+    /// 0x1004763cc, options 0x400); a match's first digit run -- split {
+    /// !$0.isNumber } (0x1005f9380), first, String.init(Substring) 0x1005f9e18,
+    /// _parseInteger radix 10 (0x1004766fc) -- is the year and the label is
+    /// "FY " + year + "-" + String(format: "%02d", (year + 1) % 100) ("FY "
+    /// 0x5946/0x20 at 0x100476840, '-' 0x100476884, adds #1 at 0x1004768bc,
+    /// the /100 magic 0x70a3…a3d7 and msub at 0x1004768f4, "%02d" 0x100476df8).
+    /// A nil parse or no match tries the AY pattern 0x1006d28f0 (0x10047677c);
+    /// its year labels "FY " + (year - 1) + "-" + String(format: "%02d", year
+    /// % 100) (0x100476d38-0x100476de4). Otherwise the calendar's year of
+    /// file.date (InsightFile field 2, 0x100476bd4; component(_:from:) at
+    /// 0x100476be8) answers "\(year)" when `indian` is clear (tbz at
+    /// 0x100476c04 -> 0x100476d18), else month > 3 keeps the year and earlier
+    /// months take the year before (cmp #3 at 0x100476c40) in "FY " + start +
+    /// "-" + String(format: "%02d", (start + 1) % 100) (0x100476c50-0x100476e04).
+    static func taxYear(of file: InsightFile, calendar: Calendar, indian: Bool) -> String {
+        let name = (file.url.lastPathComponent as NSString).deletingPathExtension
+        let fy = name.range(of: #"(?i)\bFY\s?(\d{4})\s?-\s?(\d{2,4})"#, options: .regularExpression)
+        if let printed = fy, let year = Int(name[printed].split { !$0.isNumber }.first ?? "") {
+            return "FY \(year)-\(String(format: "%02d", (year + 1) % 100))"
         }
-        guard indian else { return nil }
-        let month = calendar.component(.month, from: file.date)
+        let ay = name.range(of: #"(?i)\bAY\s?(\d{4})\s?-\s?(\d{2,4})"#, options: .regularExpression)
+        if let printed = ay, let year = Int(name[printed].split { !$0.isNumber }.first ?? "") {
+            return "FY \(year - 1)-\(String(format: "%02d", year % 100))"
+        }
         let year = calendar.component(.year, from: file.date)
+        guard indian else { return "\(year)" }
+        let month = calendar.component(.month, from: file.date)
         let start = month > 3 ? year : year - 1
         return "FY \(start)-\(String(format: "%02d", (start + 1) % 100))"
     }
 
-    /// Study material that piles up quietly.
-    /// Evidence: studies(Context) -> Insight?
+    /// Study material by subject, with what is due soon.
+    /// Evidence: studies(Context) -> Insight? 0x100476ef8 (7168 bytes). The
+    /// files are context.of(.studyMaterial) (the static array 0x1007373d8 =
+    /// [8], 0x100477288-0x100477294); fewer than four answers nil (cmp #4;
+    /// b.lo 0x1004772a0). groups = Dictionary(grouping: files) { subject(of:
+    /// $0.title) ?? "Other" } (0x1004772bc; the key closure 0x10046e8ac calls
+    /// subject(of:) 0x10046d9c8 and falls back to "Other" at 0x10046e970).
+    /// byCount = Array(groups) sorted (thunk 0x10044d654, the comparator
+    /// inlined in the insertion-sort piece 0x100466a68: value.count
+    /// descending, equal counts by key ascending, _stringCompareWithSmolCheck
+    /// expecting 1 at 0x100466b20). The fraction denominator is
+    /// Double(byCount.first?.value.count ?? 1) (0x100477384-0x1004773a0).
+    /// recent = the files whose details and details.date exist and whose
+    /// details.date is 0...30 days before now (dateComponents([.day], from:
+    /// startOfDay(details.date), to: startOfDay(now)).day, cmp #0x1e; b.hi at
+    /// 0x1004775e4), sorted by details?.date ?? date ascending (thunk
+    /// 0x10044d050, the trips upcoming pieces 0x100466108/0x100461778). When
+    /// recent is not empty the first section is Section(title: "Due soon",
+    /// note: "the next 30 days" (0x1006d2800), rows: recent.map { Row(title:
+    /// file.title, detail: "Due " + when(date), value: day(date), fraction:
+    /// nil, date: date, urgent: days(until: date) < 4 (cmp #4; cset lt
+    /// 0x10047790c), files: [url]) }) (0x1004776e4-0x100477ab8). Then
+    /// Section(title: "By subject", note: plural(byCount.count, "subject",
+    /// "subjects") (0x100477ac0-0x100477af4), rows: byCount.map { key, group
+    /// in Row(title: key, detail: "latest " + day(latest), value:
+    /// "\(group.count)", fraction: Double(group.count) / busiest, date:
+    /// latest, urgent: false, files: group.sorted { $0.date > $1.date
+    /// }.map(\.url)) }) where latest = group.map(\.date).max() ?? context.now
+    /// (the map 0x100477b78-0x100477c0c, Comparable.< 0x1005f93b0 in the max
+    /// loop 0x1004780d8-0x100478150, the context.now copy on the nil path
+    /// 0x100477cdc, "latest " 0x100477d4c; the sort thunk 0x10044d2b0 with
+    /// Date.>; fdiv 0x100478038). The line is "Most notes: " + byCount[0].key
+    /// + " (" + "\(byCount[0].value.count)" + ")." (0x1004783dc-0x100478494),
+    /// plus " Next due: " + recent[0].title + ", " +
+    /// when(recent[0].details!.date!) + "." when recent is not empty
+    /// (0x10047849c-0x100478644). relevance = (files.contains {
+    /// dateComponents([.day], from: startOfDay(file.date), to:
+    /// startOfDay(now)).day ?? 0 >= -30 } ? 0.7 : 0.4) + (recent.isEmpty ? 0 :
+    /// 0.2) (0x100478204-0x1004783c4: cmn #0x1e; b.ge 0x1004783ac, 0.7 =
+    /// 0x3fe6666666666666 at 0x100478398, 0.4 = 0x3fd999999999999a at
+    /// 0x100478204, 0.2 = 0x3fc999999999999a at 0x100478660, fadd 0x100478790).
+    /// figure is "\(recent.count)" and figureLabel is recent.count == 1 ?
+    /// "subject" : "subjects" (0x100478798-0x1004787c0); kind byte 5; months =
+    /// context.months(files) with both defaults (0x1004786c0); monthUnit
+    /// .count; files = files.map(\.url); the minis are (files.count, "notes
+    /// and assignments" (0x1006d2820)) and (recent.count, "due in the next 30
+    /// days" (0x1006d2840)) (0x1004788c0-0x100478920).
     static func studies(_ context: Context) -> Insight? {
-        let study = context.of(.studyMaterial)
-        guard !study.isEmpty else { return nil }
-        return Insight(kind: .studies, relevance: 0.4,
-                       figure: plural(study.count, "paper", "papers"),
-                       figureLabel: "Study material",
-                       line: "",
-                       months: [], monthUnit: .count,
-                       sections: [Insight.Section(title: "Studies", note: nil, rows: study.map { file in
-                           Insight.Row(title: file.suggestedName ?? file.url.lastPathComponent,
-                                        detail: file.folder, value: day(file.date),
-                                        fraction: nil, date: file.date, urgent: false,
-                                        files: [file.url])
-                       })],
-                       files: study.map(\.url), minis: [])
+        let files = context.of(.studyMaterial)
+        guard files.count >= 4 else { return nil }
+        let groups = Dictionary(grouping: files) { subject(of: $0.title) ?? "Other" }
+        let byCount = groups.sorted { lhs, rhs in
+            if lhs.value.count != rhs.value.count { return lhs.value.count > rhs.value.count }
+            return lhs.key < rhs.key
+        }
+        let busiest = Double(byCount.first?.value.count ?? 1)
+        let recent = files.filter { file in
+            guard let details = file.details, let date = details.date else { return false }
+            let days = context.calendar.dateComponents([.day],
+                                                       from: context.calendar.startOfDay(for: date),
+                                                       to: context.calendar.startOfDay(for: context.now)).day ?? 0
+            return (0...30).contains(days)
+        }.sorted { ($0.details?.date ?? $0.date) < ($1.details?.date ?? $1.date) }
+        var sections: [Insight.Section] = []
+        if !recent.isEmpty {
+            sections.append(Insight.Section(title: "Due soon", note: "the next 30 days",
+                                            rows: recent.map { file in
+                let date = file.details!.date!
+                return Insight.Row(title: file.title, detail: "Due " + context.when(date),
+                                   value: day(date), fraction: nil, date: date,
+                                   urgent: context.days(until: date) < 4, files: [file.url])
+            }))
+        }
+        sections.append(Insight.Section(title: "By subject",
+                                        note: plural(byCount.count, "subject", "subjects"),
+                                        rows: byCount.map { key, group in
+            let latest = group.map(\.date).max() ?? context.now
+            return Insight.Row(title: key, detail: "latest " + day(latest),
+                               value: "\(group.count)", fraction: Double(group.count) / busiest,
+                               date: latest, urgent: false,
+                               files: group.sorted { $0.date > $1.date }.map(\.url))
+        }))
+        var line = "Most notes: " + byCount[0].key + " (" + "\(byCount[0].value.count)" + ")."
+        if let next = recent.first {
+            line += " Next due: " + next.title + ", " + context.when(next.details!.date!) + "."
+        }
+        let active = files.contains { file in
+            let days = context.calendar.dateComponents([.day],
+                                                       from: context.calendar.startOfDay(for: file.date),
+                                                       to: context.calendar.startOfDay(for: context.now)).day ?? 0
+            return days >= -30
+        }
+        let relevance = (active ? 0.7 : 0.4) + (recent.isEmpty ? 0 : 0.2)
+        let insight = Insight(kind: .studies, relevance: relevance,
+                              figure: "\(recent.count)",
+                              figureLabel: recent.count == 1 ? "subject" : "subjects",
+                              line: line, months: context.months(files), monthUnit: .count,
+                              sections: sections, files: files.map(\.url), minis: [])
+        return with(insight, [("\(files.count)", "notes and assignments"),
+                              ("\(recent.count)", "due in the next 30 days")])
     }
 
     /// Photos of people, places and days worth remembering.

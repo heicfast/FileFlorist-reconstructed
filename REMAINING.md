@@ -206,16 +206,14 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   the call. `spending` (0x1004720a4) and `bills` (0x100450ed8) are decoded whole and
   rewritten (fourth entry of continued 41); `trips` (0x1004737fc) is decoded whole
   (fifth entry), and `Context.when` / `Insights.day` were rewritten from the binary
-  (relative "in N days" phrasing; `.day().month(.abbreviated).year()`); the builders
-  still carrying placeholder figure labels — tax 0x10045364c, studies 0x100476ef8,
-  screenshots 0x100478a94, storage 0x10047a508 — have the binary's wording (subject(of:)
-  0x10046d9c8 is decoded, caf9c7a): "journeys in the past year" / "journey in the past
-  year" / "in the past year" / " in the past year; the latest was ", "Usually filed
-  with Form 16", "notes and assignments", "screenshots this month" / "screenshot this
-  month" / "older than three months" / "Older than three months" / " One is older than
-  three months." / " are older than three months." / "from their names", "\(category
-  .label) take the most: " + "By kind", "\(category) take the most space",
-  subject(of:)'s `^(q|no\.?|#)?\d+(st|nd|rd|th)?\.?$` and `^[a-z]{2,4}\d{2,4}[a-z]?$`.
+  (relative "in N days" phrasing; `.day().month(.abbreviated).year()`); `screenshots`
+  (0x100478a94) and `storage` (0x10047a508) are decoded whole (sixth entry), and
+  `tax` (0x10045364c) and `studies` (0x100476ef8) likewise (seventh entry: `taxYear`
+  returns a String and labels "FY yyyy-yy" from the printed start year, the calendar
+  fallback is the bare year unless `indian`; the known-papers list 0x1007374c8 and
+  its "Not here yet" section inserted at index 0; `months` carries the defaults
+  `\.date` and `{ _ in 1 }`). Every Insights builder is now the binary's; no
+  placeholder figure labels remain.
   `found` (0x100450734) is decoded whole and written: the file pre-filter (a file
   without a category is dropped when `mine`, the billing names, holds its payee
   lowercased) and the sort's tie-break (declaration order, equivalent to the stable
@@ -238,27 +236,15 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   frames and words. Still open there: whether a run's reference length is its last
   member (`run.last`, as written) or its first — the loop at 0x1005b5550 copies the
   reference from a saved slot, and which element fills it was not traced.
-- Insights.studies (0x100476ef8, 7068 B) decoded to the structure, not yet written:
-  `context.of(.studyMaterial)` (the one-category array 0x1007373d8); nil under four
-  papers is *not* the gate — `cmp x8, #4` at 0x10047729c is the grouping loop's
-  vectorising check; `Dictionary(grouping: study) { subject(of: $0.title) ??
-  "Other notes" }` (the key closure inlined at 0x10046e950, the fallback small string
-  0x10046e970); groups sorted by value.count descending then key ascending
-  (0x10046b810–0x10046b83c); a due list of papers whose `details?.due` is 0…30 days
-  from the start of today (two getEnumTagSinglePayload checks at 0x100477460/0x100477480,
-  startOfDay on both ends 0x100477560/0x100477574, the `(0...30).contains(day)` unsigned
-  compare 0x1004775e4), its rows title = paper title, detail = "Due " + Context.when(due),
-  value = day(due), date = due, urgent = days(until:) < 4 (0x10047790c), files = [url],
-  under the section "Due soon" with the note "the next 30 days" (0x100477a74); a
-  "By subject" section (0x1004781b4) whose rows carry "Latest " + the latest paper's
-  `.dateTime.day().month(.abbreviated).year()` and the fraction count / first group's
-  count (0x100478034); the line uses "notes and assignments" and "due in the next 30
-  days" (0x1004788c4 / 0x100478908) with the count of papers dated within thirty days
-  (0x100478214–0x1004783c8); relevance = (latest paper within thirty days ? 0.7 : 0.4,
-  0x100478398–0x1004783d8) + a second term seen as 0.2 (0x100478660) or 0 (0x10047867c)
-  — which condition picks between them, and where the 0.4 set at 0x100478204 is used,
-  are not traced; figureLabel plural(count, "subject", "subjects") (0x100477ac0);
-  minis via Context.months (0x1004786c0).
+- Insights.studies (0x100476ef8, 7168 B) is decoded whole and written (seventh
+  entry): nil under four files; `Dictionary(grouping:) { subject(of: $0.title) ??
+  "Other" }` sorted by count descending then key ascending; "Due soon" / "the next
+  30 days" rows from `details.date` 0…30 days before now; "By subject" rows with
+  "latest " + day(max date ?? now), fraction count / first group's count, files by
+  date descending; line "Most notes: key (N)." + " Next due: …"; relevance
+  (a file dated within 30 days ? 0.7 : 0.4) + (recent empty ? 0 : 0.2); figure
+  recent.count with "subject"/"subjects"; minis "notes and assignments" and "due in
+  the next 30 days".
 
 ## P3 — Environment realities (not code)
 

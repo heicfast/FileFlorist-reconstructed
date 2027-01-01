@@ -11056,3 +11056,61 @@ concrete class sharing the protocol's name) → `PlainButtonStyle()` in the gate
   representationTypes:)` is the Swift name of `initWithFileAtURL:` (CI
   53068563242 failed on `fileAtURL:`; the stub had both spellings and hid it;
   1053619). The stub keeps only the SDK's.
+
+## Session 41 (Z.ai lane, 2027-01-01, seventh entry) — tax and studies decoded whole; every Insights builder is now the binary's
+
+Run 411 (53065400849, 9acbb4e) completed success and so did the run on
+1e456a9's successor (53069752046, 1053619); the run on 1e456a9 itself
+(53068998044) failed to build on `Sources/Tidy/Notifier.swift:64`
+(`NSImage(fileAtURL:…)` renamed to `fileAt:`), which the parallel lane fixed
+in 1053619 — not this lane's files. The last placeholder builders are gone:
+
+- **`tax` (0x10045364c, 6380 B) decoded whole and rewritten.** Papers are
+  `context.of(.taxDocument)` — the static array 0x100737400 is `[3]`, not
+  `[4, 1]` as the fifth entry's summary said — with two or more required.
+  `explicit` is `papers.contains { taxYear(of: $0, calendar:, indian: false)
+  .hasPrefix("FY") }`; groups by `taxYear(of:calendar:indian: explicit)`; keys
+  sorted by the first digit run (nil → 0) descending, ties by
+  `lhs.hasPrefix("FY")`; one section per key (note "N paper(s)"), its files
+  sorted by title (the thunk 0x10044d218 hands the merged stable-sort pieces
+  whose inlined comparison is `title < title`), rows (title, "", day(date),
+  nil, date, false, [url]). Line: the top key's sorted titles joined, four or
+  more → prefix(2) + " and N more.". When the top key prints "FY" and a
+  lowercased title is "form 16" or starts "form 16 ", the known papers
+  0x1007374c8 — ("Form 16", ["form 16 "]), ("Form 26AS", ["form 26as"]),
+  ("ITR acknowledgement", ["itr acknowledgement", "itr v"]) — that no title
+  matches (`(title + " ").contains(alias)`) add " Not here yet: A, B." to the
+  line and a section "Not here yet" (note = the key, rows "Usually filed with
+  Form 16", empty value/files) inserted at index 0 (`replaceSubrange 0..<0`
+  with one element, 0x100454ed0). relevance = min(count / 100, 0.1) + (top
+  key "FY" and month June/July ? 0.8 : 0.45) — the base is 0.45, not 0.3;
+  figure = top count, label "N paper(s) for KEY"; minis (groups, "year"/
+  "years"), (papers, "papers in all").
+- **`taxYear` returns a String** (the specialization's signature) and only the
+  *first* digit run of the match is parsed: FY → "FY y-(y+1)%02d", AY → "FY
+  (y-1)-y%02d"; otherwise `calendar.component(.year, from: date)` as "\(year)"
+  unless `indian`, then the April–March year as "FY start-(start+1)". The old
+  `String?` with `numbers[1] % 100` was wrong.
+- **`studies` (0x100476ef8, 7168 B) decoded whole and rewritten.** Nil under
+  four files; grouped by `subject(of: title) ?? "Other"`, sorted by count
+  descending then key ascending; "Due soon" / "the next 30 days" lists the
+  files whose `details.date` is 0…30 days before now ("Due " + when(date),
+  urgent when days(until:) < 4), oldest first; "By subject" rows carry
+  "latest " + day(max date ?? now), the count, fraction count / first group's
+  count and the urls newest first; line "Most notes: KEY (N)." + " Next due:
+  TITLE, when." ; relevance (a file dated within 30 days ? 0.7 : 0.4) + (no
+  recent file ? 0 : 0.2); figure = recent count with "subject"/"subjects";
+  minis (count, "notes and assignments"), (recent, "due in the next 30
+  days"). REMAINING's older studies note had "Other notes", `details?.due`
+  and "Latest " — all three were misreads.
+- **`Context.months(_:date:value:)` has defaults in the binary**: `date` is the
+  key path `\.date` (the 0x100459960 specialization propagates "Constant
+  Propagated KeyPath <InsightFile, Date>" for implicit closure #1 of default
+  argument 1) and `value` is `{ _ in 1 }`; studies calls it with both.
+- **Row layout fact** used above: `fraction: Double?` is 9 bytes — its payload
+  at +0x30 and the nil tag byte at +0x38 — so `strb 1, [row, #0x38]` is a nil
+  fraction, not a date tag; `date`, `urgent` and `files` sit at the runtime
+  field offsets [+0x20], [+0x24], [+0x28] of the Row metadata (0x100771cc0).
+- **Sandbox note:** /tmp was wiped again mid-entry (toolchain, tax.cap,
+  when.cap); the toolchain was reinstalled with `SWIFT_ROOT=/tmp/tc
+  scripts/toolchain_setup.sh`.

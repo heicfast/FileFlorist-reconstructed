@@ -318,7 +318,9 @@ enum IntelligenceSteps {
 /// (0x10021f420–0x10021f428) { ForEach(Array(steps.enumerated()), id: \.offset)
 /// (_copySequenceToContiguousArray<EnumeratedSequence<[String]>> 0x100260c90, keypath
 /// 0x10060e3d0) { HStack(alignment: .firstTextBaseline, spacing: 8) (0x10021f344) {
-/// Text("\(offset + 1)%lld") (LocalizedStringKey interpolation 0x10021ed6c–0x10021edc0)
+/// Text("\(offset + 1)") (LocalizedStringKey interpolation 0x10021ed6c–0x10021edc0;
+/// "%lld" is the key's interpolation format, not text -- the original's
+/// accessibility tree reads "1, Press Turn On…", run 53069752046)
 ///   .font(.custom("HiraginoSans-W6", fixedSize: 10.5).monospacedDigit())
 ///   .foregroundStyle(Studio.onInk).frame(width: 17, height: 17, alignment: .center)
 ///   .background(Studio.accent, alignment: .center); Text(element.localized)
@@ -332,7 +334,7 @@ struct NumberedSteps: View {
         VStack(alignment: .leading, spacing: 5) {
             ForEach(Array(steps.enumerated()), id: \.offset) { offset, element in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(offset + 1)%lld")
+                    Text("\(offset + 1)")
                         .font(.custom("HiraginoSans-W6", fixedSize: 10.5).monospacedDigit())
                         .foregroundStyle(Studio.onInk)
                         .frame(width: 17, height: 17, alignment: .center)
