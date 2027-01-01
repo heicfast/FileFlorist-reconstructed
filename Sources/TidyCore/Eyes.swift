@@ -53,6 +53,7 @@ public enum Eyes {
                                languages: [String]? = nil,
                                extra: Bool = false,
                                seconds: Double? = nil) async -> Reading? {
+        if await words.isResting { return nil }
         await words.turns.enter()
         guard let helper = ReaderHelper.shared else {
             await words.turns.leave()
@@ -77,6 +78,7 @@ public enum Eyes {
     /// pictures gate's Turns witness table is in the closure), results bridged
     /// as [VNDetectFaceRectanglesRequest], each box flattened to x, y, w, h.
     static func faces(in image: CGImage) async -> [Double]? {
+        if await pictures.isResting { return nil }
         await pictures.turns.enter()
         let boxes = try? await perform(VNDetectFaceRectanglesRequest(), in: image) { request in
             (request.results ?? []).flatMap { face in
@@ -100,6 +102,7 @@ public enum Eyes {
     /// 0x1004014f8, 0x5f -> 0x20), confidence: confidence (0x100401510)); the
     /// result is mapped to (name, confidence) tuples (0x100407bf4-0x100407c08).
     static func labels(in image: CGImage) async -> [(name: String, confidence: Float)]? {
+        if await pictures.isResting { return nil }
         await pictures.turns.enter()
         let found = try? await perform(VNClassifyImageRequest(), in: image) { request in
             (request.results ?? []).map { observation in
@@ -194,6 +197,18 @@ actor Vigil {
 
     init(turns: Turns) {
         self.turns = turns
+    }
+
+    /// Whether the gate is resting: a read asked of it now answers nothing
+    /// without being attempted. Evidence: Eyes.look(through:) 0x100368afc —
+    /// the gate's restingUntil copied (field offset 0x100770cf8, 0x100368b28-
+    /// 0x100368b40), nil → ContinuousClock.now 0x100368bb8 compared with it
+    /// (Instant.< 0x100368bbc): now < until takes the skip path 0x100368c20,
+    /// otherwise Turns.enter 0x100368cac; the same test is inlined before the
+    /// words reads (bestReading 0x1003d6f00, readImage 0x1003cd910).
+    var isResting: Bool {
+        guard let until = restingUntil else { return false }
+        return ContinuousClock.now < until
     }
 
     /// A read that produced nothing: after two in a row the gate rests a minute.
