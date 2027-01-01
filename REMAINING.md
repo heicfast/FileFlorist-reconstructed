@@ -297,13 +297,20 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   decoded and written. `AppModel.access` (0x10023a978) is decoded and written
   (ninth entry): `licence != nil || storeLicence != nil || earlyFriend` →
   licensed.
-- Search page (ninth entry): `SearchView.body`, its heading/title row/chips/
-  caption, the paused-answers card, `SearchRow` (0x100259010) and `AnswerCard`
-  (0x100256bdc) are decoded and written. Open: `CommandCard.body` 0x1000df8e0
-  (Dashboard.swift pool; `destination(_:)` 0x1000df360), the AnswerCard source
-  tile's overlay closure 0x100258524 (FileTile + 12pt medium name, paddings 5
-  and 11), `SplitSheet.body` (SearchView.swift), and the stage-28 comparison
-  once run ae01c0a's artifacts are in.
+- Search page (ninth/tenth entry): `SearchView.body`, `SearchRow`, `AnswerCard`,
+  `CommandCard` (body, destination(_:), destination) and `AppModel.run(_:on:)`
+  are decoded and written (5551b46). Open: the AnswerCard source-tile overlay
+  0x100258524 (FileTile + 12pt medium name, paddings 5 / 11); `SplitSheet.body`;
+  stage 28 still shows no chips/rows in the rebuilt because its folder scan
+  stalls (next bullet).
+- Folder scan stall (blocks stages 13–28 of the rebuilt): run 53091832852 — the
+  demo folder reads 2 of 19 files and stays there from +3 s to +50 s while the
+  original auto-sorts all twenty within 13 s; the same stall leaves the pond
+  waiting (2 / 10 files) through the tour and `searching` true at stage 28.
+  drive_app.sh now samples the process at 13/25/27 (`*-sample.txt`): read the
+  rebuilt's stacks for the parked call (speech transcriber preparation, Vision,
+  or the reading guard are the suspects). The rebuilt also shows a "Today · 1"
+  badge from stage 13 on that the original lacks.
 - CI drive: `reset_state` now also clears the bundle's row in usernoted's
   db2/db so the rebuilt's permissions page starts "Allow…" like the original's
   (the original's sorting-page request left com.fileflorist.app denied).

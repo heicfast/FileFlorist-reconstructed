@@ -11374,3 +11374,78 @@ tour while the original's folder is "in order" (other lane; run 416 says the
 arrival run files them now); CommandCard.body 0x1000df8e0; the AnswerCard
 source-tile overlay 0x100258524; SplitSheet.body; stage 28's search page is
 in ae01c0a's run.
+
+## Session 41 (Z.ai lane, 2027-01-01, tenth entry) — the command card, `run`, and a stalled scan
+
+**Run 53091832852 (c255441)**: success, no crashes. Stages 01–04, 06–12
+identical. Stage 05 flipped: the original now shows "Allow…" and the rebuilt
+"Not allowed… / Open Settings…" — the usernoted reset did not give the
+rebuilt a fresh "not determined" state (open; the rebuilt may cache the
+answer or ask before the reset takes effect). Stage 28 renders the search
+page's title row ("Files about invoice", "Search in Finder") but no chips,
+caption or rows: the rebuilt's `searching` is still true two seconds after
+the text is set. Stage 27 shows why: the rebuilt's demo folder sits at
+"Reading 2 of 19 files" from the drop (stage 24, +3 s) through the sort click
+(+50 s) — the folder scan is parked, not slow — while the original read and
+auto-sorted all twenty files within 13 s. A "Today · 1" badge appears in the
+rebuilt from stage 13 on (the original has none). drive_app.sh now samples
+the process (`sample`, two seconds) at 13-tour-pond, 25-demo-read and
+27-demo-sorted for both apps; the stacks land in `*-sample.txt`.
+
+**The Swift calling convention on arm64**: `self` travels in x20, so a
+one-word `self` (`URL`, a String's guts) never appears in x0 — `mov x20, x23`
+before `bl URL.path` is "hit.item.id.path". `String.append` takes its
+inout self as an address in x20. The specialized `run` (Arg[0] = Exploded)
+drops the unused fields: only `command.folder` (x0, x1) survives, the hits
+buffer is x2.
+
+**The @Observable macro generates the equality guard**: compiling
+`var x = "" { didSet { if oldValue != x { … } } }` with the local toolchain
+(-emit-sil) yields `shouldNotifyObservers` + `withMutation { _x = new }` or
+the plain `_x = new` — exactly the shape of the original's `searchText.setter`
+0x10000d00c. So `search()` runs only when the text changed (the storage
+setter's own compare 0x10000cf04 is the didSet body).
+
+**CommandCard** (Tidy/Commands.swift pool; the executor checks cite lines
+15, 72, 84): `destination(_:)` 0x1000df360 = the deepest watched folder
+holding the hit (`folders.filter { hit.item.id.path.hasPrefix($0.path +
+"/") }.max { $0.path.count < $1.path.count }`) or the file's own folder,
+lastPathComponent. `destination` 0x1000df0a8 = Set(hits.map(destination)),
+`command.folder.replacingOccurrences(of: "/", with: " › ")`, one name →
+`"\(names.first!) › \(path)"`, else `"“\(path)” in each of \(count) folders"`
+(literals: "“" E2 80 9C, "” in each of " 15 bytes, " folders", " › " E2 80
+BA). Body: VStack(.leading, 10) { HStack(.center, 8) { Image
+"arrow.turn.down.right" accentText; CapsLabel("A command", serif) }; Text(isEmpty
+? "No files match “\(folder)”, so nothing would move." : "Move \(count)
+file\(count == 1 ? "" : "s") into \(destination).") — HiraMinProN-W3 19
+(0x1000dfd60–0x1000dfd84: the small string is 0x506e694d6172_6948 /
+0xee0033572d4e6f72), ink; HStack(.center) { Text(87 chars) 12×ts muted;
+Spacer; Button { needsPro(.commands) (w0 = 5) → run } label: HStack(7) {
+Bloom(15, open: true); Text(count == 1 ? "Move 1 File" : "Move \(count)
+Files") } .buttonStyle(PillButtonStyle).disabled(isEmpty) } } .padding(18)
+.frame(maxWidth: .infinity, alignment: .leading).studioCard(radius: 16,
+highlighted: true) (w22 = 1 at 0x1000dfa5c).
+
+**AppModel.run(_:on:)** 0x1000e2aec (4188 B): `let batch = UUID()` before the
+loop (0x1000e2de4); per hit the same filter+max `home`, base = home ??
+deletingLastPathComponent (0x1000e32b4), target = base.appendingPathComponent(
+command.folder, isDirectory: true) (0x1000e3324).standardizedFileURL
+(0x1000e3370); `continue` when target == hit.item.id.deletingLastPathComponent()
+.standardizedFileURL (0x1000e334c/0x1000e33a4); Proposal.init 0x1000e35e4 =
+(original: hit.item.id, newName: lastPathComponent 0x1000e3544,
+destinationFolder: .some(target) 0x1000e3580, category: tag == 22 ? 21 : tag
+0x1000e3594, summary: hit.item.summary (field offset 1), source: raw 2 =
+.unchanged, amount: nil on the stack); Organizer.apply 0x1000e366c (settings
+via keypath 0x1006054f0); Thumbnails.shared.moved(from: hit.item.id, to:
+entry.to) — the closure body 0x1002dbdd8 computes movedFrom[to] =
+movedFrom[from] ?? from with to = x1 = &entry.to (field offset 4, ldrsw
+0x1000e377c), from = x2 = the hit; entries appended, errors →
+localizedDescription into [String]. After: record([HistoryEntry])
+0x1000e3938, `message = failed.isEmpty ? nil : failed.joined(separator: "\n")`
+(0x1000e393c–0x1000e39a8), `searchText = ""` (0x1000e39c8–0x1000e3a84),
+`showWindow(.history)` (tag 4 of folder/browse/insights/overview/history/
+fileMap/cleanup 0x1000e3aa4, wrapped .some 0x1000e3ac8).
+
+Written: CommandCard (CommandBar.swift), AppModel.run(_:on:), searchText's
+didSet compare, the drive-script samples, the NSWorkspace.showSearchResults
+stub (the local gate's one error). Pushed as 5551b46, CI dispatched.
