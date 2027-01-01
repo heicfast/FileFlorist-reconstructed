@@ -11471,3 +11471,124 @@ rebuilt's two in-process performs now run on a serial dispatch queue
 (`tidy.core.vision`) and are awaited from the gate, so the pool is never
 blocked (ef852f3). The practice folder at stage 13 showed no Vision frames —
 the hang begins with the demo folder's images.
+
+## Session 41 (Z.ai lane, 2027-01-01, eleventh entry) — readImage decoded whole: the quick lines, the gated read, the paper test
+
+**Run 53099083810 (ef852f3), read.** No crash at any stage; the samples at
+25-demo-read and 27-demo-sorted show every thread idle (the dispatch-queue
+fix holds), and the demo folder is auto-sorted by the rebuilt for the first
+time (13 files filed before the sort click; the pond keeps nothing). What
+still differs after the sort is the *names*: the original writes
+`Images/Nature/Photo of palm tree.jpg`, `Images/Pets & animals/Photo of
+dinosaur.heic`, `Images/Selfies & people/Photo of clothing.jpg`,
+`Screenshot of illustrations 2026-12-30.png`, `Documents/Quarterly report
+2026-03-12.docx`, `Duplicates/document.pdf`; the rebuilt wrote `Photo
+document.jpg`, `Photo document.heic`, `Screenshot 2026-12-30.png`,
+`Report final.docx` and no duplicate. The rebuilt's log said `content
+IMG_0001.jpg:` (empty text) with `imageLabels` filled from the OCR row lines
+— the rebuilt never asked the classifier. The demo read also took ~55 s
+where the original takes 13 s.
+
+**readImage(URL) 0x1003cccec, 32 resume points, decoded end to end**
+(`python3 -I scripts/ff_fn.py @0x1003cccec 0x13000`, cross-checked with
+capstone at every branch that decides a path). The shape:
+
+1. `FileContent()` (0x1003ccea0), `picture(url, longestSide: 2400)`
+   (0x1003cceac, `mov w1, #0x960`); a nil picture returns the content
+   as it is (0x1003cd00c → `outlined init with take of FileContent`,
+   `mov x20, #0` on return: no error). Nothing in the function writes
+   pictureSize (the only stores in +0x40…+0x67 are the zeroing of a
+   frame temporary at 0x1003cfe24).
+2. `Capture.photo(url)` (0x1003cceec): taken through the field offset
+   +0x34 (taken), +0x38 (latitude), +0x3c (longitude) of the FileContent
+   metadata — the tuple comes back as (Date? in memory, Double? in x0/x1,
+   Double? in x2/x3).
+3. An optional comparison at 0x1003ccf40–0x1003cd22c whose two operands
+   are both copied through Date's value witnesses and compared with
+   `==` (the merged `Optional<Bool>`... witness table at 0x1003df524);
+   when both are non-nil and equal the first extension flag is forced
+   false (`mov w21, #0` 0x1003cd230). **Open:** which two dates (the
+   second is read at `temp + [Date? metadata +0x30]`, 0x1003ccf64 — not
+   understood; see REMAINING).
+4. `url.pathExtension.lowercased()` (0x1003cd114–0x1003cd120) against
+   two static lists: ["heic", "heif", "jpg", "jpeg", "dng"] (0x1007326b8,
+   flag at frame +0x4b9) and the same plus "webp" (0x100732728, +0x4ba).
+   The first flag alone decides the quick read: `Eyes.lines(in: picture,
+   quick: true)` (0x1003cd2e0, `mov w1, #1`), otherwise the lines are
+   nil and the kept lines empty (0x1003cd2e4).
+5. Resume (3) 0x1003cd528: nil lines → `wordsMissed = true`
+   (0x1003cd690, field offset +0x60); `lines.joined(separator: "")`
+   (0x1003cd5a4: `mov x0, #0; mov x1, #0xe000…`) `.count < 12`
+   (0x1003cd5d8) → `wordsMissed = false`; either way `text = tidy(lines
+   joined with "\n")` (0x1003cd70c–0x1003cd750) and on to the labels.
+   Twelve or more: the lines are kept (0x1003cd5e4) and the full read
+   runs.
+6. The full read is `Eyes.reading`'s gate inlined (helper path when
+   `usesHelper` and `ReaderHelper.shared` are set, 0x1003cd5f8–0x1003cd65c;
+   otherwise `Eyes.onOwnThread(through: words, seconds: nil, counts:
+   true)`, the relative pointer 0x10061b170 → 0x1003fb47c):
+   `words.restingUntil` against `ContinuousClock.now` (0x1003cd8e0–
+   0x1003cd9d8; resting → the trace line "first reading: none"
+   0x1003cda10, `headings = []`, `wordsMissed = true`, empty text);
+   `turns.enter` only when `$waitsForWarmUp` is set (0x1003cdd04–
+   0x1003cdd88); `hasAnswered` (0x1003ce134); `seconds = hasAnswered ?
+   8 : 60` (`fcsel d0, d1(8.0), d0(60.0), ne`, 0x1003ce1c4);
+   `ReaderHelper.read(picture, orientation: .up, quick: true, languages:
+   Eyes.languages or nil when empty, seconds:)` (0x1003ce1f0). A nil
+   answer: `Vigil.silent()` (0x100404618 at 0x1003cec8c) then
+   `turns.leave` (0x1003df658) and the "none" path. An answer: `misses =
+   0` (+0x78), `restingUntil = nil`, `hasAnswered = true`
+   (0x1003ce260–0x1003ce2e8), `turns.leave` (0x1003ce374), and the trace
+   "first reading: " + `summary` (0x1003ce4f0–0x1003ce56c).
+7. The reading stands when `words >= 8 && junk <= 0.3` (0x1003ce438–
+   0x1003ce458); otherwise `bestReading(of: picture, starting: reading)`
+   (0x10061a978 → 0x1003d6160) and the result replaces the reading only
+   when it has more words *and* more letters than the first's letters
+   plus `min(6, letters / 8)` (0x1003cf660–0x1003cf6e8).
+8. `rowLines` → the text, `headings` → the headings (0x1003ceceb0–
+   0x1003ceb68); `Codes.read(in: picture)` (0x10061a2b0 → 0x1003aec5c)
+   when `words > 2` (0x1003ceb74), kept in `codes` (0x1003d0ab4).
+   `paper = true` when `words >= 40 && lines.count >= 12 && junk < 0.35
+   && !FileInspector.facts(for: url).isScreenshot` (0x1003cea9c–
+   0x1003ceb0c; `Optional<Bool>` is one byte, so `strb #1` is
+   `.some(true)`); otherwise paper stays nil. Before the test the
+   original runs the page detector (`Eyes.onOwnThread → Shown?`,
+   0x10061b1e0 → 0x1003fcadc, through the pictures gate) unless the
+   words already read like a document (0x1003ce880–0x1003ce9b8), and a
+   page found is read once more through `bestReading(of:starting:)`
+   (0x1003cfe1c); the rebuilt's `Eyes.page(in:)` is the picture itself,
+   so the detector is skipped. Then `wordsMissed = false`, `text =
+   tidy(rowLines.joined("\n"))` (0x1003d0ae0–0x1003d0ba4).
+9. `Eyes.labels(in: picture)` (0x10061b1b0 → 0x100407a4c) — every exit
+   of the reading tail-calls it (0x1003cd758, 0x1003cdc34, 0x1003ce03c,
+   0x1003ce6e8, 0x1003cf068, 0x1003d0bac); resume (22) 0x1003d0c48:
+   confidence > 0.35 (`fcmp s10, 0x3eb33333`, 0x1003d0cac) kept in
+   order, `min(count, 8)` (0x1003d0db4) → `imageLabels` (+0x20,
+   0x1003d0e8c); 0.1 < confidence ≤ 0.35 (`fcmp 0x3dcccccd`, `fccmp
+   0x3eb33333 #2 gt`, 0x1003d0eec) → `PictureWords.hints` (0x100554158)
+   `.prefix(4)` (0x1003d1098) → `imageHints` (+0x28, 0x1003d10d0).
+10. `Eyes.faces(in: picture)` (0x10061b190 → 0x1003faa30, pictures gate
+    0x1003d10e4): `faceCount = boxes.count` (+0x68, 0x1003d1260),
+    `largestFace = boxes.max() ?? 0` (+0x70, 0x1003d1294).
+
+Written: `ContentReader.readImage`, `ContentReader.firstLook(at:)` (the
+gated read), `Vigil.answered()`; `scripts/edit_readimage.py` holds the
+replacement. Local gate: `0 errors, 7 warnings` (the toolchain had to be
+reinstalled — `/tmp/swift-full` was gone; the five superseded artifact
+folders were removed to make room). Pushed as 8d6d8aa (with 7349f36,
+91a9426, f504db9), CI dispatched.
+
+**Decode notes.** `swift_task_switch` with `x0` = an address inside the
+function is a plain goto (the address is also listed as a "resume partial
+function" by `ff_fn.py`, because it is reachable from a resume slot too);
+the real suspension points are the `stp x22, x8, [x0]` resume-slot stores
+followed by `br`/`b` to the callee. The relative function pointers
+readImage branches through: 0x10061b170 → `Eyes.onOwnThread(through:
+seconds:counts:)` returning `Reading` (0x1003fb47c), 0x10061b190 → the
+same returning `[Double]` (faces, 0x1003faa30), 0x10061b1b0 →
+`Eyes.labels(in:)` (0x100407a4c), 0x10061b1e0 → the same returning `Shown?`
+(the page, 0x1003fcadc), 0x10061a978 → `bestReading(of:starting:)`
+(0x1003d6160), 0x10061a2b0 → `Codes.read(in:)` (0x1003aec5c). FileContent's
+in-memory offsets seen in the stores: text +0, documentTitle +0x10,
+imageLabels +0x20, imageHints +0x28, pageCount +0x30, duration +0x40,
+pictureSize +0x50, faceCount +0x68, largestFace +0x70.

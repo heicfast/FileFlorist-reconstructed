@@ -209,29 +209,28 @@ inventory with `z-ai vision` on the side-by-side PNGs before coding a fix.
   `Video/Camera clips/Video 10 s.mp4`, `Video.avi`, `Report final.docx`,
   `Ideas document.md`, `The following are the graphical letter.txt` and no
   duplicate. Its log shows `content IMG_0001.jpg:` empty and `imageLabels`
-  set from the OCR lines. The binary's `ContentReader.readImage(URL)`
-  (0x1003cccec, resume 0x1003cce74) is a different shape: `FileContent()`,
-  `ContentReader.picture(_:longestSide: URL?)` (0x1003dec04, longestSide
-  0x960 = 2400: CGImageSourceCreateWithURL, CGImageSourceCreateThumbnailAtIndex,
-  four `Eyes.reading(in:quick:orientation:languages:extra:seconds:)` calls),
-  `Capture.photo(taken:latitude:longitude:)` (0x1003cceec), two path-extension
-  lists, then `Eyes.lines(in:quick: false)` (0x1003cd2e0). `picture` is the
-  next decode: it is where the classifier labels ("palm tree", "dinosaur",
-  "grass") and the faces enter the content. Decoded so far (session 41):
-  `picture(_:longestSide:)` 0x1003dec04 = CGImageSourceCreateWithURL (nil
-  options) → CGImageSourceGetCount >= 1 (0x1003dec4c) else nil →
-  CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnail-
-  FromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
-  kCGImageSourceThumbnailMaxPixelSize: longestSide]) (0x1003dec80-0x1003decf0;
-  the rebuilt's readImage uses CGImageSourceCreateImageAtIndex with no
-  orientation instead). The two lists in resume (1): ["heic", "heif", "jpg",
-  "jpeg", "dng"] (static array 0x1007326b8, flag at frame +0x4b9, 0x1003cd114-
-  0x1003cd238) and ["heic", "heif", "jpg", "jpeg", "webp", "dng"] (0x100732728,
-  flag +0x4ba, 0x1003cd23c-0x1003cd278). Resumes (3) (5) (8) join lines and
-  tidy them into the content (0x1003cd5ac/0x1003cd718, 0x1003cdbf4,
-  0x1003cdffc); (4) compares ContinuousClock.now with a deadline (0x1003cd9a8,
-  the reading's time budget); (5) (6) (8) read the waitsForWarmUp TaskLocal
-  (swift_task_localValueGet 0x1003cda60 / 0x1003cdd14 / 0x1003cde68).
+  set from the OCR lines. `ContentReader.readImage(URL)` (0x1003cccec) is
+  now decoded whole and written in its shape (8d6d8aa, SESSIONS 41 eleventh
+  entry): quick `Eyes.lines` for camera files, twelve characters, the gated
+  helper read with `hasAnswered ? 8 : 60` seconds, bestReading when the
+  reading is poor, rowLines/headings/codes, the paper test, labels > 0.35
+  (eight) and 0.1…0.35 → `PictureWords.hints` (four), faces. Still open in
+  it: (a) the optional comparison at 0x1003ccf40–0x1003cd22c — two values
+  copied through Date's value witnesses and compared with `==`; equal and
+  both non-nil forces the first extension flag false (0x1003cd230); the
+  second operand is read at `temp + ldrsw [Date? metadata + 0x30]`
+  (0x1003ccf64) — which two dates is not understood; (b) the page
+  detector: `Eyes.onOwnThread(through: pictures) { Shown? }` (0x10061b1e0 →
+  0x1003fcadc) for pictures whose words do not read like a document
+  (0x1003ce880–0x1003ce9b8), a found page read again through
+  `bestReading(of:starting:)` (0x1003cfe1c–0x1003cfe8c, resume 26
+  0x1003d00c4) — `Eyes.page(in:)` is a stub in the rebuilt; (c)
+  `Codes.read(in:)` 0x1003aec5c is a stub returning [] (barcode/QR
+  detection through the pictures gate); (d) the in-process read paths
+  (`Eyes.onOwnThread`, `usesHelper == false`) are not modelled — the rebuilt
+  always uses the helper when present; (e) the demo read took ~55 s against
+  the original's 13 s in 53099083810 (before the 2400-px thumbnail); recheck
+  with the run for 8d6d8aa.
 - `Sources/Tidy/HistoryView.swift` — 34 string literals not in the original
   (labels invented around a correct structural frame; SESSIONS 35 (19)).
 - `PondView.rebuildTiles` structure; the remaining `_model`/`model` storage
