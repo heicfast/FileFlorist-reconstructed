@@ -85,16 +85,18 @@ enum BasicNamer {
         let printed = formTitle(content.documentTitle ?? "") ?? formTitle(content.headings.first ?? firstLine)
         // A bill or ticket is named by who sent it and what it is — "Amazon Web
         // Services invoice" (describe 0x1003640ec-0x10036411c: Letterhead.sender,
-        // Letterhead.kindHeading, Letterhead.title(sender:kind:)); a plain
-        // document by the first line that has a subject (TextClues.topic(of:
-        // content.said), 0x100363e74-0x100363e7c).
+        // Letterhead.kindHeading, Letterhead.title(sender:kind:)). TextClues.
+        // topic(of: content.said) is asked only of a recording and a film
+        // (0x100363e7c, 0x10036405c), never of a document: a document's title
+        // is its printed one (formTitle 0x1003651f4 at 0x1003643d8 for the
+        // document kind, tag 9 at 0x1003643c0) or NameDetails.plainKind
+        // (0x100364400), and with neither there is no description (0x10036442c
+        // → 0x100364864) — which is how "Lorem Ipsum" and "document.pdf" keep
+        // their names in the original (run 53104855337).
         if Letterhead.namedBySender.contains(category) {
             let who = Letterhead.sender(content).map(Letterhead.clean) ?? ""
             let what = Letterhead.kindHeading(content)?.lowercased() ?? category.label.lowercased()
             title = Letterhead.title(sender: who, kind: what)
-            settled = true
-        } else if category == .document, let topic = TextClues.topic(of: content.said) {
-            title = topic
             settled = true
         } else if let printed {
             title = printed
