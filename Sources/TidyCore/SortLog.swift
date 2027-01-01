@@ -15,9 +15,16 @@ public enum SortLog {
     static let path: String? = ProcessInfo.processInfo.environment["FLORIST_SORTLOG"]
     static let lock = NSLock()
 
-    /// Add a line. Without FLORIST_SORTLOG this does nothing at all.
+    /// The log's zero: every line carries seconds since the process started.
+    static let started = Date.now
+
+    /// Add a line. Without FLORIST_SORTLOG this does nothing at all. Each line
+    /// is prefixed with the seconds since launch (to 10 ms) so the pace of the
+    /// arrival runs and the reads can be read off the log (run 414 could only
+    /// be ordered, not timed).
     public static func note(_ line: String) {
-        guard let path, let data = (line + "\n").data(using: .utf8) else { return }
+        let elapsed = String(format: "%8.2f ", Date.now.timeIntervalSince(started))
+        guard let path, let data = (elapsed + line + "\n").data(using: .utf8) else { return }
         lock.lock()
         defer { lock.unlock() }
         let url = URL(fileURLWithPath: path)
