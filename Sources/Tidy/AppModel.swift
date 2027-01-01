@@ -1328,7 +1328,19 @@ extension AppModel {
                 // and stillAnArrival (0x100041ef0, false → 0x10004201c).
                 handledArrivals.insert(file)
                 guard let proposal, proposal.changesSomething, stillAnArrival(file, since: since) else { continue }
-                guard let entry = try? Organizer.apply(proposal, batch: batch, settings: settings) else { continue }
+                let entry: HistoryEntry
+                do {
+                    entry = try Organizer.apply(proposal, batch: batch, settings: settings)
+                } catch {
+                    // A failed apply's reason goes to `message` when it differs from
+                    // what is showing (0x100041f98 localizedDescription, the String
+                    // compare with the message field's word at model+0x908
+                    // 0x100041fa4-0x100041fd8, the store 0x100042000), then the run
+                    // goes on to the next file (the error released 0x100041fe8).
+                    let reason = error.localizedDescription
+                    if message != reason { message = reason }
+                    continue
+                }
                 // The entry joins the history newest first (the inlined store
                 // between apply's error release at 0x100041fe8 and the weak
                 // load at 0x100042090): the original's Lately list and its
