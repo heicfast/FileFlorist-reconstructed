@@ -21,7 +21,7 @@ enum Notifier {
     /// (0x1001ee4ec-0x1001ee55c); setTitle: 0x1001ee490, setBody:
     /// 0x1001ee58c; no sound and no per-call authorization request. The
     /// attachment is the sorted file's Quick Look thumbnail:
-    /// QLThumbnailGenerator.Request(fileAtURL: to, size: 160 × 160, scale: 2,
+    /// QLThumbnailGenerator.Request(fileAt: to, size: 160 × 160, scale: 2,
     /// representationTypes: .all) (initWithFileAtURL:size:scale:representationTypes:
     /// 0x1001ee5d0: 0x4064000000000000, d2 = 2.0, w3 = 4), generateBestRepresentation
     /// (for:completionHandler:) awaited
@@ -61,7 +61,7 @@ enum Notifier {
 
     /// The sorted file's Quick Look thumbnail, as the notification shows it.
     private static func thumbnail(of url: URL) async -> QLThumbnailRepresentation? {
-        let request = QLThumbnailGenerator.Request(fileAtURL: url, size: CGSize(width: 160, height: 160),
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 160, height: 160),
                                                    scale: 2, representationTypes: .all)
         return await withCheckedContinuation { continuation in
             QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { thumbnail, _ in
