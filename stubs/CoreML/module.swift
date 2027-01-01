@@ -6,7 +6,7 @@ import Foundation
 
 public class MLModelConfiguration {
     public init() {}
-    public var computeUnits: MLComputeUnits { get { fatalError() } set { fatalError() } }
+    public var computeUnits: MLComputeUnits = .cpuOnly
 }
 public struct MLComputeUnits: Sendable {
     public static let cpuOnly = MLComputeUnits()
@@ -15,7 +15,8 @@ public struct MLComputeUnits: Sendable {
     public static let cpuAndNeuralEngine = MLComputeUnits()
 }
 public class MLModel {
-    public init(contentsOf url: URL, configuration: MLModelConfiguration? = nil) throws { fatalError() }
+    // the harness has no model files: the load fails as it would for a missing resource
+    public init(contentsOf url: URL, configuration: MLModelConfiguration? = nil) throws { throw NSError(domain: "CoreML stub", code: 1) }
     public func prediction(from features: MLDictionaryFeatureProvider) throws -> MLModelPrediction { fatalError() }
 }
 public class MLDictionaryFeatureProvider {

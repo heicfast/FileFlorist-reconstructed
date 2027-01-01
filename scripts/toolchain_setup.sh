@@ -22,6 +22,7 @@ if [ ! -x "$ROOT/usr/bin/swiftc" ] || [ ! -e "$ROOT/usr/lib/swift/linux/libswift
     echo "streaming $URL (compiler, runtime, modules, headers only)"
     curl -sSL "$URL" | tar -xz -C "$ROOT" --strip-components=1 --wildcards --no-anchored \
         "*/usr/bin/swift" "*/usr/bin/swiftc" "*/usr/bin/swift-driver" "*/usr/bin/swift-frontend" "*/usr/bin/swift-demangle" \
+        "*/usr/bin/swift-autolink-extract" "*/usr/bin/clang" "*/usr/bin/clang-2?" "*/usr/bin/lld" "*/usr/bin/ld.lld" "*/usr/bin/llvm-ar" \
         "*/usr/lib/swift/linux/*" "*/usr/lib/swift/host/*" "*/usr/lib/swift/os/*" "*/usr/lib/swift/shims/*" "*/usr/lib/swift/Block/*" \
         "*/usr/lib/swift/dispatch/*" "*/usr/lib/swift/CoreFoundation/*" "*/usr/lib/swift/_FoundationCShims/*" \
         "*/usr/lib/swift/_foundation_unicode/*" "*/usr/lib/swift/_InternalSwiftScan/*" "*/usr/lib/swift/apinotes/*" \

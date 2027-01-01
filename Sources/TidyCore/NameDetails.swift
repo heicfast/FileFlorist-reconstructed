@@ -143,16 +143,23 @@ enum NameDetails {
     }
 
     /// A diary page's plain kind (plainKind 0x10051838c). Its trimmed,
-    /// non-empty lines: unless the first three all open with "dear diary" it
-    /// is one entry, "Diary entry"/"diary"; a page of greetings is a log,
-    /// named by logName (kind "log"). When no log name comes of it, a first
-    /// line of 4–40 characters, 1–5 words, opening uppercase without digits
-    /// that mentions a list/notes/plan/to-do/shopping/packing/groceries/checklist,
-    /// followed by three or more unbulleted lines each opening lowercase with
-    /// 4–10 words, no ":" ending and no digit, makes it a poem.
+    /// non-empty lines: when any of the first three opens with "dear diary"
+    /// it is one entry, "Diary entry"/"diary" (the test on line one at
+    /// 0x100518710, line two at 0x1005188e0, line three at 0x100518978: a
+    /// match — the range's tag byte not 1, `b.ne` to 0x100518990, where
+    /// "Diary entry" and "diary" are built); otherwise a log, named by
+    /// logName (kind "log", 0x100518720). When no log name comes of it, a
+    /// first line of 4–40 characters, 1–5 words, opening uppercase without
+    /// digits that mentions a list/notes/plan/to-do/shopping/packing/
+    /// groceries/checklist, followed by three or more unbulleted lines each
+    /// opening lowercase with 4–10 words, no ":" ending and no digit, makes
+    /// it a poem. (The Optional's tag byte is 0 for a found range and 1 for
+    /// none — a local compile of `range(of:) != nil` emits `cmp $1` with
+    /// equal meaning nil — so the rebuilt's earlier `guard … allSatisfy` had
+    /// the two outcomes swapped.)
     static func plainKind(_ content: FileContent) -> (name: String, kind: String)? {
         let lines = content.text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        guard lines.prefix(3).allSatisfy({ $0.range(of: "(?i)^dear diary\\b", options: .regularExpression) != nil }) else {
+        if lines.prefix(3).contains(where: { $0.range(of: "(?i)^dear diary\\b", options: .regularExpression) != nil }) {
             return ("Diary entry", "diary")
         }
         if let name = logName(lines) { return (name, "log") }

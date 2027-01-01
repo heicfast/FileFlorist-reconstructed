@@ -21,68 +21,38 @@ enum BasicNamer {
         "tools"
     ]
 
-    /// Each kind's plain noun, and the words that mean it.
+    /// The kinds named by their sender, each with its plain noun and the words
+    /// that mean it. Evidence: the one-time initializer 0x100361e78 — five
+    /// entries (capacity 5, 0x100361f80) keyed 0, 1, 2, 4 and 6 (invoice,
+    /// receipt, bank statement, contract, ticket; the key bytes at
+    /// 0x100361ea0-0x100361f50); the nouns "invoice", "receipt", "statement",
+    /// "agreement" and "ticket"; the synonym arrays at 0x10072d7e8
+    /// (3 entries), 0x10072d838 (4), 0x10072d898 (1), 0x10072d8c8 (7) and
+    /// 0x10072d958 (6). A kind that is not here keeps its title as it is.
     static let kindWords: [FileCategory: (noun: String, synonyms: [String])] = [
-        .invoice: ("invoice", ["bill", "vat invoice"]),
-        .receipt: ("receipt", ["till receipt"]),
-        .bankStatement: ("statement", ["bank statement"]),
-        .taxDocument: ("tax return", ["tax document"]),
-        .contract: ("contract", ["agreement"]),
-        .idDocument: ("ID document", ["passport", "licence", "license"]),
-        .ticket: ("ticket", ["boarding pass"]),
-        .resume: ("résumé", ["cv", "resume"]),
-        .studyMaterial: ("study notes", ["revision notes"]),
-        .document: ("document", ["letter", "report"]),
-        .screenshot: ("screenshot", ["screen grab"]),
-        .photo: ("photo", ["picture"]),
-        .graphic: ("graphic", ["poster", "logo"]),
-        .spreadsheet: ("spreadsheet", ["sheet"]),
-        .presentation: ("presentation", ["slides", "deck"]),
-        .ebook: ("book", ["novel"]),
-        .installer: ("installer", ["setup"]),
-        .archive: ("archive", ["zip", "backup"]),
-        .audio: ("recording", ["podcast", "track"]),
-        .video: ("video", ["clip", "footage"]),
-        .code: ("code", ["source", "script"])
+        .invoice: ("invoice", ["invoice", "bill", "receipt"]),
+        .receipt: ("receipt", ["receipt", "order", "bill", "invoice"]),
+        .bankStatement: ("statement", ["statement"]),
+        .contract: ("agreement", ["agreement", "contract", "lease", "terms", "offer", "appointment", "letter"]),
+        .ticket: ("ticket", ["ticket", "boarding", "pass", "booking", "itinerary", "reservation"])
     ]
 
     /// What the file is, from its own facts and words, without any model.
     static func describe(_ facts: FileFacts, _ content: FileContent) -> FileDescription? {
-        // the kind: its own words first, then its facts
-        let said = ([content.text] + content.headings).joined(separator: " ").lowercased()
-        var guessed: FileCategory? = FileCategory.allCases.first { kind in
-            guard let plain = kindWords[kind] else { return false }
-            return (plain.synonyms + [plain.noun]).contains(where: said.contains)
-        }
-        // A picture whose words name a kind without saying it ("Thank you for
-        // your order" is a receipt) takes the reading's kind: the practice
-        // photo of a coffee receipt is filed as Finance/"Blue Bottle Coffee
-        // receipt $9.75 2026-10-18.jpg" in the original.
-        if guessed == nil, let type = facts.type, type.conforms(to: .image) {
-            let read = Classifier.judge(facts, content).category
-            if read != .photo, read != .document { guessed = read }
-        }
-        let category: FileCategory = guessed ?? {
-            if facts.isScreenshot { return .screenshot }
-            switch facts.fileExtension.lowercased() {
-            case "jpg", "jpeg", "png", "heic", "tif", "tiff": return .photo
-            case "mp4", "mov", "avi": return .video
-            case "mp3", "wav", "m4a", "aac": return .audio
-            case "pdf", "doc", "docx", "pages", "rtf", "txt", "md", "odt": return .document
-            case "xlsx", "numbers", "csv": return .spreadsheet
-            case "key", "ppt", "pptx": return .presentation
-            case "dmg", "pkg": return .installer
-            case "zip": return .archive
-            case "epub": return .ebook
-            case "swift", "py", "js", "sh": return .code
-            default: return .other
-            }
-        }()
-        // the title: what it printed, what it shows, what it says, or its plain noun
-        var title = ""
+        // The kind is the reading's: Classifier.judge(facts, content) is the
+        // first call of describe (0x100362d20) and its category is the one
+        // described (stored at 0x100362d28, read by the dispatch at
+        // 0x100363c84 and by the sender check at 0x100364368; nothing else
+        // writes the slot). The settled flag starts false — without a type
+        // (0x100362d90) and for anything but a picture, or for a picture that
+        // read as paper (0x100362de4); a picture that did not starts as the
+        // opposite of its "scanned" byte (0x100362dfc).
+        let category = Classifier.judge(facts, content).category
         var settled = false
-        let firstLine = content.text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).first.map(String.init) ?? ""
-        let printed = formTitle(content.documentTitle ?? "") ?? formTitle(content.headings.first ?? firstLine)
+        if let type = facts.type, type.conforms(to: .image), content.paper != true {
+            settled = !content.scanned
+        }
+        var title = ""
         // A bill or ticket is named by who sent it and what it is — "Amazon Web
         // Services invoice" (describe 0x1003640ec-0x10036411c: Letterhead.sender,
         // Letterhead.kindHeading, Letterhead.title(sender:kind:)). TextClues.
@@ -93,14 +63,50 @@ enum BasicNamer {
         // (0x100364400), and with neither there is no description (0x10036442c
         // → 0x100364864) — which is how "Lorem Ipsum" and "document.pdf" keep
         // their names in the original (run 53104855337).
-        if Letterhead.namedBySender.contains(category) {
+        // The picture kinds (photo, graphic, screenshot) and the sound and
+        // film kinds take their own arms of the dispatch at 0x100363c8c-
+        // 0x100363db0 and never reach the sender, the printed title, the
+        // plain kind or the kind word; every other kind does.
+        let ownArm = [.photo, .graphic, .screenshot, .audio, .video].contains(category)
+        if !ownArm, Letterhead.namedBySender.contains(category) {
             let who = Letterhead.sender(content).map(Letterhead.clean) ?? ""
             let what = Letterhead.kindHeading(content)?.lowercased() ?? category.label.lowercased()
             title = Letterhead.title(sender: who, kind: what)
             settled = true
-        } else if let printed {
+        }
+        // A document is titled by what it prints (formTitle 0x1003651f4, called
+        // at 0x1003643d8 for the document kind only, tag 9 at 0x1003643c0, on
+        // the whole text — the slot filled from content.text at 0x100362e10);
+        // whatever NameDetails.plainKind(content) finds replaces it
+        // (0x100364400-0x100364420); an empty title is no description (0x100364434
+        // → 0x100364864) — which is how "Lorem Ipsum" and "document.pdf" keep
+        // their names in the original (run 53104855337).
+        if !ownArm, category == .document, let printed = formTitle(content.text) {
             title = printed
-            settled = true
+        }
+        if !ownArm, let plain = NameDetails.plainKind(content) {
+            title = plain.name
+        }
+        if !ownArm {
+            guard !title.isEmpty else { return nil }
+        }
+        // The kind's own word (0x100364438-0x1003647b8): the title lowercased,
+        // cut into runs of letters (split(whereSeparator:) with the closure
+        // `!$0.isLetter`, 0x10036275c) and made a set; when no synonym of the
+        // kind (kindWords[category].synonyms, 0x100364470) is in it, plain or
+        // with an "s" (0x1003646c4), the kind's noun is appended after a space
+        // ("Ideas" → "Ideas document", 0x100364774-0x10036479c). The settled
+        // flag is cleared on this path (0x100364a50, 0x100364a9c, 0x100364578).
+        if !ownArm {
+            settled = false
+            if let plain = kindWords[category] {
+                let words = Set(title.lowercased()
+                    .split(omittingEmptySubsequences: true, whereSeparator: { !$0.isLetter })
+                    .map(String.init))
+                if !plain.synonyms.contains(where: { words.contains($0) || words.contains($0 + "s") }) {
+                    title += " \(plain.noun)"
+                }
+            }
         }
         if title.isEmpty, category == .photo || category == .screenshot || category == .graphic {
             // What the picture shows, read by the picture rules first (describe
@@ -170,10 +176,6 @@ enum BasicNamer {
                 return nil
             }
         }
-        if title.isEmpty {
-            title = kindWords[category]?.noun ?? ""
-        }
-        guard !title.isEmpty else { return nil }
         // one plain line about it: what it says, what it shows, or its name
         let summary = NameDetails.logName([
             content.text.split(whereSeparator: \.isNewline).first.map(String.init) ?? "",
@@ -238,22 +240,47 @@ enum BasicNamer {
         return words.joined(separator: " ")
     }
 
-    /// A title from a printed line, cut where the attribution begins.
-    static func formTitle(_ line: String) -> String? {
-        var kept: [String] = []
-        for word in line.split(whereSeparator: { $0.isWhitespace || $0.isPunctuation }) {
-            if breakWords.contains(word.lowercased()) { break }
-            kept.append(String(word))
-            if kept.count == 5 { break }
+    /// A title from what a document prints, read from its first ten lines.
+    /// Evidence: formTitle 0x1003651f4 — the text is cut at newlines with the
+    /// empty pieces dropped (the merged split at 0x1003652b4) and the first
+    /// ten pieces (0x1003652c0) are kept trimmed of whitespace (0x100365334);
+    /// a piece in which any of Classifier.formPhrases is heard
+    /// (Classifier.has(phrase, in: Classifier.plain(line)), 0x10036543c-
+    /// 0x10036548c) is passed over; the first other piece is the title when
+    /// it has two or more words (0x1003654e8) or is the last line
+    /// (0x1003654f8); a single word takes the line after it when that has
+    /// one to six words (0x100365550-0x100365558) and a letter (0x10036558c),
+    /// and holds no year-like number, address or link
+    /// (\d{4,5}\s+\p{L}|@|www\.|https?: with the regular-expression
+    /// option at 0x1003655a8-0x100365620; a found range's tag byte is not 1,
+    /// and `b.ne 0x1003656b0` then keeps the word alone), it is joined with
+    /// a space (0x10036564c-0x100365678); whatever is chosen must have four
+    /// characters (0x1003656c8). Run 53110483522 showed the rebuilt reading
+    /// the document title and the headings instead, where the original
+    /// reads the text itself: "Sort the downloads folder" for a note whose
+    /// only heading is "Ideas", "Hex Description Hex Description" for the
+    /// W3C character table, nothing for a page of Lorem Ipsum.
+    static func formTitle(_ text: String) -> String? {
+        let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)
+            .prefix(10)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        for (index, line) in lines.enumerated() {
+            let said = Classifier.plain(line)
+            if Classifier.formPhrases.contains(where: { Classifier.has($0, in: said) }) { continue }
+            let words = line.split(separator: " ", omittingEmptySubsequences: true)
+            if words.count != 1 || index + 1 >= lines.count {
+                return line.count >= 4 ? line : nil
+            }
+            let next = lines[index + 1]
+            let nextWords = next.split(separator: " ", omittingEmptySubsequences: true)
+            if !nextWords.isEmpty, nextWords.count < 7, next.contains(where: \.isLetter),
+               next.range(of: #"\d{4,5}\s+\p{L}|@|www\.|https?:"#, options: .regularExpression) == nil {
+                let joined = line + " " + next
+                return joined.count >= 4 ? joined : nil
+            }
+            return line.count >= 4 ? line : nil
         }
-        let title = NameDetails.sentenceCase(kept.joined(separator: " "))
-        // a line of digits and marks names nothing ("14" on a photo's date
-        // stamp): the original leaves such a picture to its subject —
-        // "Photo of palm tree.jpg" for a photo whose only print is "14" (run
-        // 53110483522); formTitle 0x1003651f4's own rule for it is still to
-        // be decoded
-        guard title.contains(where: \.isLetter) else { return nil }
-        return title
+        return nil
     }
 
     /// The day a name stamps anywhere in it ("Screenshot 2026-10-21 at …"):
